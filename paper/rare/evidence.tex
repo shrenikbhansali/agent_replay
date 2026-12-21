@@ -1,0 +1,36 @@
+\section{Auditing actual updates}\label{sec:experiments}
+
+The theorem compares worst-case risks. We ask three different empirical questions. How informative is the estimate on a single acquisition? How would the design behave under repeated randomization of these same tables? Does reducing feedback save time on a local accelerator? We keep the answers separate.
+
+\paragraph{Study design.}
+All main panels have 50,000 positions, two predecessor checkpoints and a strict 50,000-grade acquisition cap. Given a fixed target and prompt, a local service returns whether a selected checkpoint chose an incorrect label. Only these binary grades are revealed to the allocation rule. We store the request indices before inference in each round. After committing estimates and intervals for a study we separately pay for withheld grades, forming a complete table for comparison. This extra validation cost is outside the audit budget. Local dated analysis plans and commitments are records of the order of operations. They are not independent replication.
+
+\paragraph{Controls.}
+Uniform sampling buys all three grades on 16,666 rows. The sequential comparator uses the longest affordable random prefix with case cost $1+2Y$, a sum-quota design \citep{pathak,kremers}. We batch as many rows as are guaranteed affordable, reserving predecessor calls until the end. It is a strong comparator. Conditional on the unordered accepted set, every ordering of that set remains accepted. Its sample mean is therefore the conditional expectation of the mean on the first 16,666 rows. By Jensen it cannot have higher squared loss in expectation than uniform sampling on \emph{any} fixed table. We also include a two-round screening fraction selected with knowledge of the table. This last control has access to information unavailable at deployment.
+
+\begin{table}[t]
+\caption{Design RMSE in percentage points, computed from completed tables. Lower is better. Topic results average squared errors over 16 transitions. Review results are for an average over seven independently randomized panels per model size. Each entry reports the larger of the two marginal RMSEs.}\label{tab:dev}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+& Topics & Reviews 7B & Reviews 13B\\
+\midrule
+Uniform triples & .16450 & .01389 & .02080\\
+Sum quota & .12226 & .00270 & .00355\\
+Four rounds, \eqref{eq:q} & .12447 & .00272 & .00359\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Development results.}
+We trained OLMo~2 adapters \citep{olmo,lora} on DBpedia and AG News in both orders \citep{zhang,zheng}, with and without rehearsal. The opening example is the 1B DBpedia-first run with seed 23 and rehearsal. Its audited estimate used an earlier four-round design. Across 16 transitions that design's worst normalized RMSE was 82\% below uniform, yet its pooled absolute RMSE was \emph{higher} ($0.17476$ vs.\ $0.16450$ percentage points). This discrepancy motivated our separate reporting of both scales.
+
+The revised estimator in \cref{tab:dev} came within 2\% of sum quota on each displayed comparison. On the topic panels a hindsight choice of the two-round screen fraction achieved $0.11809$ points, beating both. The second set of panels uses Amazon review polarity, comparing the instruction-tuned model with the supervised and preference-tuned checkpoints. Here the actual acquisitions used quota. All entries in \cref{tab:dev} are computed design risks, including \emph{retrospective} evaluation of \eqref{eq:q}. They use hypergeometric summation over random orders, with details in \cref{app:experiments}.
+
+\paragraph{Multilingual updates.}
+For a prospective test of \eqref{eq:q}, we froze the procedure and trained two other model families on MASSIVE localizations \citep{massive,multi}. Each learned a classification task on 20 languages and then incorporated four more. The design compares the new checkpoint to two earlier points in training. We use three seeds with SmolLM2-1.7B and Zephyr-7B \citep{smol,zephyr}, two tasks and two update strategies. The evaluation panel shares 2,500 test utterance IDs across languages. This dependence is permitted by the finite-population analysis.
+
+\paragraph{Physical timing.}
+We additionally ran all four protocols on the same device within each of the 16 topic transitions in balanced orders. With fixed input shapes, warmed weights and one GPU per trial, the median paired saving over sum quota was 13.5 feedback rounds but just 1.1\% of wall time. No measured grade changed across 3,197,198 comparisons to the reference table. A round limits opportunities to use feedback. On local GPUs it need not carry a large latency penalty.

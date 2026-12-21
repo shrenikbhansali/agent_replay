@@ -1,0 +1,15 @@
+# A rule wins by less on the expected individual decision
+
+[Protocol](193_single_pre.md) · [solver](../src/cl_single_calibrate.py) · [1B](../results/cl/single_olmo1/summary.csv) · [7B](../results/cl/single_olmo7/summary.csv) · [SmolLM2 1.7B](../results/cl/single_smol17/summary.csv). CPU 7786730. There are 3,072 request–history pairs per model. The conditional oracle is allowed one arbitrary shift per action and request, constant over menus. It receives evaluation labels and optimizes its own column. The table shows mean accuracy on one uniformly sampled assignment, percent. Near means at least 80 out of 81 correct.
+
+|Model|Direct|Center 81|Oracle|Oracle near|Read 3|Fit 81|Fit 1,944|Nondefault|Anchor|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|1B|36.77|66.82|76.93|34.57|74.37|79.19|82.05|82.24|84.99|
+|7B|38.73|74.88|82.96|51.33|81.77|84.81|88.17|82.57|87.16|
+|Smol|33.46|38.26|49.68|0.46|49.89|50.41|51.22|—|—|
+
+At both OLMo sizes the oracle outperforms Read 3 on average single action, as predicted. At equal observation count, the non-oracle Fit 81 policy outperforms the offset oracle on average, but this reverses in the second 1B split (68.68 vs 71.51). Per-split gains at 7B are +1.76, +1.20 and +2.58. For an entirely wrong entry, a coherent policy still gets 27 of 81 right. Near success thus equals exact for the read policies. The median optimal offset solution gets 63 out of 81 at 1B, 80 at 7B and 38 at Smol. On strict cases the 1B and 7B oracle individual accuracies are 79.39 and 84.25, against Fit 81 at 82.61 and 89.43.
+
+## Assurance of the achieved optimum
+
+The best set of correct decisions admits strictly positive margins, since a small fixed ordering perturbation preserves correct tie breaks. Scale the stored FP32 values to an exact common integer grid. For any feasible subset, nonempty directed cycles in the corresponding three-vertex difference constraint graph have positive integer weight. Their mean is at least one third. Thus every feasible subset admits margin one quarter, including an optimal subset. If any correct target 2 is required, lower the offset for class 2 until a margin of exactly one quarter binds against one of its two rivals. All correct decisions on classes 0 and 1 can only improve. This yields the finite enumerated candidates, fixing the difference to one other class and leaving one free offset. Otherwise the third action can be suppressed. With the first pair fixed, each display has one threshold for the remaining class. Sweep sorted thresholds, respecting equal-value groups, and include both extremes. All three offsets in a witness are stored in the request file. Validate by recomputing greedy accuracy and comparing perfect success to the cycle criterion. An independent mixed-integer solver agreed in 64 problems with nine displays, including all ties, pure offsets and repeated integer scores. That comparison replaced a separate brute-force enumeration on small problems. The calibration result is for the exact score interface in this study. It imposes no restrictions on possible upstream hidden state changes.

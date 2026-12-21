@@ -1,0 +1,3 @@
+# Catalog audit amendment
+
+20 December 2026 at 03:02 UTC. During projection, job 7843224 detected a **perfect match** in normalized (table, column) identifiers with Spider training despite distinct database names and file digests. It failed before emitting the public task archive. No generation or grading. Keep all 20 candidates in the disposition log. Exclude any with Jaccard overlap at least 0.50 in (table, column) pairs or 0.65 on column names alone against any Spider training schema. Do not replace them. Compare normalized full question strings against the adaptation bank in a second check. Report overlap and final counts. This rule is a conservative check for derivatives. No claim that the remaining data are independent in every respect.

@@ -1,0 +1,32 @@
+\section{Checks, budget and scope}
+\label{app:checks}
+
+\paragraph{Model fitting.}
+We use BF16 base models, a frozen language model head, attention projection adapters, an AdamW optimizer with learning rate $10^{-4}$ and weight decay 0.01, and a fresh optimizer at each stage. We do not choose checkpoints by old accuracy. The prompts, calls and assignment multiset for the two initial histories use the same public population. Only the assigned historical answers differ. All later inputs and targets are identical within a paired condition. The scoring procedure uses a separate collection of prompts and selected item IDs. Role and item fields are known in advance. Repeated orders use the same checkpoint and score bank.
+
+\begin{table}[h]
+\centering
+\caption{Paired split summaries after Shuffle and the effects of stable practice. Costs refer to the revised matching policy. Direct gains are percentage points on generated calls. Ideal code savings are in bits on the same 20-person assignment.}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Seed &101&137&173&191&227&257\\
+\midrule
+7B direct gain from Familiar &21.48&17.03&33.83&28.05&27.42&28.28\\
+7B cost before Familiar &0.174&0.000&0.100&0.060&0.246&0.000\\
+7B cost after Familiar &0.264&0.251&0.142&0.349&0.075&0.078\\
+7B savings before Familiar &38.63&58.23&44.75&50.89&31.00&58.23\\
+1B cost before Familiar &0.038&0.240&0.470&0.203&0.231&0.271\\
+1B savings before Familiar &52.59&31.81&20.40&34.66&34.41&33.84\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What a response reveals.}
+The score bank uses full log likelihood. Dividing by completion length gives 0.102 errors at 7B and 0.272 at 1B, compared with 0.097 and 0.242 from unnormalized log scores. Aggregating ranks gives 0.385 and 0.522. One probe instead of four gives 0.226 and 0.448. Counting exact agreement with the generated answers gives 1.282 and 1.339. Partial credit by field gives 1.027 and 1.114. Extending generation to singly overridden requests gives 0.700 and 0.794. The implicit probes have four utterances per name and service. For each two-field service the extended set forces each possible setting for one field while keeping the other unspecified. The one-field service needs no extra probes. At 7B the original four-prompt bundle distinguishes an average of 17.50 of 20 names by exact output patterns. The larger bundle distinguishes all 20. No impossible-recovery claim follows from the weakness of these votes.
+
+\paragraph{The eight ranking rules.}
+We evaluate centered log scores, raw log scores, additive recomposition of within-service field means, the same field effects standardized by their root mean square, popularity from completed visits, a nearest-neighbor kernel, ridge regression with an identity prior and standardized field scores plus log historical field counts smoothed with one pseudocount. The kernel uses the exponential of negative mean squared distance between normalized within-service scores. In dimension $d$ the linear map starts at $I/\sqrt d$ and uses penalty $d$. Each service uses weights proportional to $\exp(-L)$, with $L$ cumulative counterfactual mistakes. There is no online gradient update to the language model. The retrospective outcomes agree with separately simulated service using a sampled ranking rule. Sharing weights across services averages 2.994 mistakes at 7B and 3.413 at 1B. Using a deterministic weighted vote gives 2.945 and 3.407. Neither beats centering. The observation that a completed visit identifies the correct setting is essential for these comparisons.
+
+\paragraph{Study status.}
+These are development experiments on a shared source population. The first split, the preference inventory and some pilot outcomes were visible during method development. We retained the initial attention-only results when we discovered the projection mismatch. The change in correction cost following practice was identified while exploring several checkpoints. The analysis of incomplete records and the test of learning from confirmations were designed subsequently and evaluated on the same tasks. Later analyses on the same panel do not constitute independent replication.

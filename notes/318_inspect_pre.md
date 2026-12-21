@@ -1,0 +1,13 @@
+# 318 | A skill changes the value of an observation
+
+Dec 17, 04:57 UTC. Development. A single inspection in 310 largely ties the keyword benchmark. Before declaring another learner, allow the agent to study a short list. Shoppers can now read product specifications and available options across listings before committing once. Alternative actions for learning still require real simulated trials, with each full commit paid for. The benchmark, safety filters, terminal reward and family separation remain as in 303, 306, 309 and 310. No task from a reserve split.
+
+### Observations
+
+Search the filtered simulator with the keyword template. Keep the top ten results with visible title and price. The first inspected item is the lexical top choice. Read the primary listing, public feature bullets, description and displayed options. Only after opening a product can the agent see those details. Returning to the list permits another inspection. After at most four distinct inspections, allow reopening the chosen product, setting all nonempty option groups and making one simulated commitment. Record the complete sequence, charging detail reads, back actions and reopens. Title and price, presented text fields, query and option labels are public. Keep all hidden goals, sampled prices, catalogue categories, product tags, extracted attributes and reward information out of the learner's input. Check action legality, observable data, search and reward against the original source in separate jobs. The engine and policy remain offline.
+
+### Controls
+
+First measure an untrained family and the original one-inspection lexical system. Same keyword template, same four candidates ranked by the lexical function from 306, same rule for selecting option values. Compare the one-shot lexical score to using the title, configurable options, details or all displayed content to rerank after inspection. Include equal-budget fixed and lower cost early-stop controls. As in 310, this is a restricted simulator with separate train-only paired trials and a single terminal commitment for evaluation. It is not a leaderboard comparison. Reserve any conditioning on the observed results for a new, explicitly labeled protocol.
+
+A second question is whether a learner can eventually make useful choices *before* observing as much information as it needed when it was first learning. Is the evidence from expensive training interactions portable to a cheaper agent? Which savings require better model weights or better reusable rules, and which are served by episodes? A learning objective for the value of detailed information will follow the controls.

@@ -1,0 +1,23 @@
+\section{Which edits can an agent make online?}
+\label{sec:adaptive}
+
+An actual agent might try one solution method, inspect the error, then decide how to proceed. Conditioning a new transition on all replies seen so far can break a service match. We give a local rule for which replies a revision may use.
+
+\paragraph{Adaptive programs.}
+For each action let $y_a$ range over a finite reply alphabet. We require the guarantee on the product of the alphabets. The actual distribution can be arbitrarily correlated. Hold the visible input fixed and supply verification as a separate stop signal. Consider a latent execution in which the stop signal is withheld. For each world $y$, \cref{thm:match} still applies. Moreover each probability $f(S,a,y_S)$ can depend only on $y_S$. No path to $S$ has read anything else. Conversely, nonnegative edge laws of this form satisfying \cref{eq:out,eq:in} for every world implement an adaptive program. Sample from the appropriate row after each reply. The proof of \cref{thm:flow} goes through with the flow inside the expectation. Solving an independent problem for each full world could violate this information constraint.
+
+\paragraph{A local change.}
+Fix $D$ and three distinct actions $i,j,h$ outside it. Denote $D\cup\{i\}$ by $D+i$. Add a mass $b(y_D)$ to the transitions
+\[
+ (D+i,j),\quad(D+j,h),\quad(D+h,i)
+\]
+and subtract that mass on the three reverse pairs. These are changes to latent edge probabilities. Divide by the common row mass to obtain the new conditional probabilities. Each row and column is balanced separately. In particular, although the transition out of $D+i$ has observed $y_i$, the coefficient for this change must use the common replies $y_D$ alone. The entire transition can combine many such edits.
+
+\begin{theorem}[Completeness of local edits]
+\label{thm:adaptive}
+Every difference between two adaptive edge laws with universally matched service is a linear combination of the three-action edits above. From a strictly positive reference, if any service-matched revision improves expected successor value, some feasible single edit strictly improves it.
+\end{theorem}
+The proof in \cref{app:adaptive} decomposes the dependence on replies, then proves a cycle-space identity for each term. Linear span does not guarantee a feasible sequence of individual edits along a boundary. The first possible dependence of a revision on an actual reply requires four actions. For example, a compulsory first call can signal which of two remaining actions will help the next learner. With three actions left and a third action solving the current task, conditioning the orientation on that signal raises availability from the best static $1/2$ to $2/3$.
+
+\paragraph{Estimating a revision's value.}
+One can also compare programs using a single observed execution. The likelihood ratio of their terminal edges suffices for a common downstream learner that takes the final action and unordered log as inputs. This can provide credit even for a policy that would never produce the observed order. \Cref{app:online} gives an estimator and an online guarantee against a fixed revision index at the states actually visited.

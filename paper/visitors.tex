@@ -1,0 +1,66 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage{hyperref}
+\ifdefined\reviewversion
+  \usepackage{icml2027}
+\else
+  \usepackage[preprint]{icml2027}
+\fi
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage[capitalize,noabbrev]{cleveref}
+\graphicspath{{figures/}}
+\newcommand{\tabrows}[1]{\csname @@input\endcsname #1.tex }
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\argmax}{arg\,max}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\wold}{\theta_{\mathrm{A}}}
+\newcommand{\wnew}{\theta_{\mathrm{AB}}}
+\newcommand{\stay}{\mathrm{R}}
+\newcommand{\change}{\mathrm{F}}
+\newcommand{\joint}{\mathrm{J}}
+\newcommand{\deflt}{\mathrm{D}}
+\newcommand{\old}{\mathrm{A}}
+\newcommand{\fresh}{\mathrm{B}}
+\newcommand{\signal}{\mathrm{live}}
+\newcommand{\base}{\mathrm{blank}}
+\newcommand{\other}{\mathrm{other}}
+\newcommand{\commentary}[1]{\emph{#1}}
+\icmltitlerunning{How Many Corrections Does a Forgetful Agent Need?}
+\begin{document}
+\twocolumn[
+  \icmltitle{How Many Corrections Does a Forgetful Agent Need?}
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{draft}
+  \end{icmlauthorlist}
+  \icmlaffiliation{draft}{Private research draft. Development experiments}
+  \icmlcorrespondingauthor{Authors}{withheld}
+  \icmlkeywords{continual learning, language models, agent memory, catastrophic forgetting, personalization}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\input{visit/introduction}
+\input{visit/experiment}
+\input{visit/agent}
+\input{visit/measure}
+\input{visit/stress}
+\input{visit/context}
+\bibliography{references,rare_refs,continual_refs,memory_refs}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{memory/call_protocol}
+\input{memory/visits}
+\input{visit/theory}
+\input{visit/edits}
+\input{visit/repro}
+\end{document}

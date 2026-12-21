@@ -1,0 +1,26 @@
+\begin{abstract}
+A language agent can learn a skill in its weights, consult a manual or retrieve examples of earlier work. How does learning change what its search program should collect? We construct search programs that match current success at every inspection budget and expose each tool equally often, yet leave different combinations of evidence. We derive the largest possible effect for a pair of tools. We then run a continual agent that learns from its own accepted calls and revises where it uses memory. On 1,321 held-out requests, a 7B agent benefits by 4.7 points from collecting two manuals together when reading a random memory key. Directing the same read to a missing manual reverses this to a 3.2-point disadvantage. Changing how the agent practices reduces the effect of addressing from 8.0 to 0.9 points. This interaction replicates across four seeds at 1B and 7B. A fixed-bank intervention isolates the role of how much help the agent receives during practice.
+\end{abstract}
+
+\section{Introduction}
+A database agent is searching for a field in an unfamiliar schema. It opens table descriptions until it finds the field. A second request requires joining two tables. What would the agent like to have seen along the way?
+
+Suppose the agent can solve the join only if both descriptions are in its log. It should favor searches that often leave both. Now give it the skill of identifying a missing table in one further call. Finding either table is enough. A search that tends to reveal exactly one description becomes preferable. Both agents value more information. They disagree about which pieces should arrive together.
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=.993\textwidth]{skill_story.pdf}
+ \caption{\textbf{The same frequency for each page can support different skills.} A lookup among eight APIs stops at a third item. Two programs have the same distribution of time to success in every world. Each of the two later pages arrives half the time. Only the joint pattern changes. A receiver needs both pages and can sometimes supply one missing page. The preferred program switches at probability $1/2$. The curves are exact for this example.}
+ \label{fig:story}
+\end{figure*}
+
+This problem recurs when an agent learns over time. Its harness, the program that controls tool calls and memory use, shapes the experience it can practice. The resulting weights determine whether the next request needs a stored example, a fresh observation, both or neither. Systems already co-evolve harnesses and weights and coordinate memory with training \citep{coharness,cove,evo2}. To isolate the interaction experimentally we need edits that preserve what a search achieves on the current task, including its costs.
+
+\paragraph{Controlling the evidence.}
+We characterize search programs that are equally likely to solve any current instance at any inspection budget. For a block of stable calls, their random sets of first $k$ calls must agree in distribution at each fixed $k$. Yet the sets present \emph{when they stop} can differ. We show how to optimize this difference for a learner, bound it sharply even when every tool has the same exposure rate, and construct edits that react to replies.
+
+\paragraph{Changing what the next agent needs.}
+The value of a matched edit is a finite difference of the learner's response to evidence. This predicts when a new skill should reverse a search preference (\cref{fig:story}). We test that prediction on executed SQL and on an agent that learns to use tools through repeated work, practice and self-tests. Even matching the assignments of every pair among practice, the entire search log and memory key leaves a measurable difference. We separate this effect from the smaller gains of a learned allocation rule over simple alternatives.
+
+\paragraph{Scope.}
+The guarantees condition on the entering state and on stopping at the first verified solution or a fixed cap. They apply to the specified inspection cost. We study controlled adaptations of public data, include unrestricted baselines and report where they win.

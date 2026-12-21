@@ -1,0 +1,3 @@
+# Vocabulary validation in 550
+
+20 December 2026, 10:20 UTC. The first GPU run took 131 seconds just to score and validate its first 768 grid states. The validation loop computed the length of the tokenizer once per generated and target-mode token. The same source of CPU work was identified in [511](../src/seal511.py). Stop the incomplete run and replace the queued variants before any complete measurements. Retain the identical data, model, checks and generation code. Wrap only the report function's tokenizer in the existing fixed-length proxy. Verify the vocabulary digest, size and index bounds before and after reporting. Seal these extra checks in addition to every original receipt.

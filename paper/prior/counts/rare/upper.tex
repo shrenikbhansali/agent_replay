@@ -1,0 +1,86 @@
+\section{A four-round construction for arbitrary prices}\label{app:upper}
+
+We prove the upper bound in \cref{thm:rounds}. The construction here is chosen for a simple proof as $N$ grows. The finite certificate in \cref{app:certificate} uses a different schedule and estimator. For any $e\ge0$ this construction can ignore the extra allowance and spend at most $n$.
+
+\subsection{Conditional expansion and exact variance}\label{app:expand}
+Draw a uniform permutation of the rows. Before screening the next block, $n-L$ rows in the prefix have been screened for $Y$, revealing $c_0$ hits. Choose a reserve $h<L$ and screen the following $s=L-h$ rows in the permutation. There are $a$ further hits, $C=c_0+a$ observed hits in total. In the final round, buy the full predecessor profiles at a uniform sample of
+\[
+ j=\min(C,J),\qquad J=e+\floor{h/W}
+\]
+of the observed hits. We require $J\ge1$. Spending is at most $n-h+Wj\le B$. Omit empty rounds. For a fixed coordinate let $T=Y(1-X_i)$, $t=t_i$. Weight each verified regression by $C/j$ times $1$ in the prefix or $L/s$ in the new block, and sum to obtain $\hat t$. Interpret the estimate as zero if $C=0$.
+
+Given the screened locations and their latent regression marks, averaging over the verification sample gives the sum of prefix regressions and $L/s$ times the regressions in the new block. We call this the \emph{expanded total}. Given the prefix, the new block is a uniform sample of size $s$ from the remaining $L$ rows. Thus the expanded total has conditional expectation $t$ for every prefix history. For $t'$ latent regressions among the $L$, its variance given the prefix is
+\begin{equation}\label{eq:screen}
+ V_Y=\frac{h}{s}\frac{t'(L-t')}{L-1}\le\frac{h}{s}t'.
+\end{equation}
+Use zero if $h=0$. The additional conditional variance given the screened rows is
+\begin{equation}\label{eq:verify}
+ V_X=C^2(1/j-1/C)S_C^2
+ \quad(C>j),\qquad
+ S_C^2=\frac{1}{C-1}\sum_{u=1}^C(z_u-\bar z)^2,
+\end{equation}
+where $z_u$ is the regression mark of hit $u$ multiplied by its block weight $1$ or $L/s$. Set $V_X=0$ otherwise. The MSE is $\EE V_Y+\EE V_X$. These identities apply for every prefix size chosen by a previous batch, assuming the remaining permutation is uniform. They also apply if the identities and latent marks up to the prefix are given for the purpose of the analysis. We will repeatedly use the bound $V_X\le C^2\sigma_C^2/J$ with $\sigma_C^2=(C-1)S_C^2/C$, which follows from $(C-J)/(C-1)\le1$.
+
+\subsection{Schedule}
+It suffices to specify the construction for all sufficiently large $N$ (use the schedule in \cref{app:guard} for smaller budgets with $N\ge2$). Use $e=0$. Choose
+\[
+ p=\floor{n\min(1/4,N^{-1/8}/2)},\quad f=p/n,\quad
+ \tau=N^{-1/12}/4.
+\]
+Screen $p$ current rows, let $H$ be the pilot hit count and put $\hat y=WH/p=H/(fN)$.
+\begin{itemize}
+\item If $\hat y>\tau$, take $L=n-p$, $c_0=H$, $u=(1+\min(1,\hat y))^{-1}$ and $h=n-\floor{un}$. Proceed to the new screen and verification.
+\item Otherwise take $L=\ceil{2n[W(H+1/2)/p]^{3/4}}$, truncated to $[2W,n-p]$. Screen through $n-L$ current rows and let $c_0$ be the total hits so far. With $\rho=N(L/n)^2$ take
+\[
+ b=1+\floor{\sqrt{\rho c_0}/8},\qquad
+ h=\min\{\floor{L/2}, W(c_0+b)\}.
+\]
+Then run the new screen and verification.
+\end{itemize}
+The maximum is three successive batches of current grades and one batch of predecessor grades. All predecessor requests are known before observing any of them. For sufficiently large $N$, $L/s$ is uniformly bounded and $J\ge1$ on every path.
+
+\subsection{Controlling the sparse branch}
+The zero-hit table has zero loss. Take $m\ge1$, $y=m/N$, $x=m/n$, $v=t/m$ and $\ell=L/n$. We bound MSE in units of $m^2/N$. The estimates are uniformly $O(m)$, so events of probability $o(1/N)$ cost $o(1)$ in these units. We make statements along arbitrary sequences of tables, passing to subsequences with bounded $m$ or $m\to\infty$ as necessary.
+
+All the following pilot comparisons hold outside an event with probability smaller than every fixed inverse power of $N$. For $m\ge N^{0.16}$, the hypergeometric relative deviation of $H$ from $fm$ is at most $N^{-0.01}$ by the multiplicative Chernoff bound. For $m<N^{0.16}$, $H\le 4 N^{0.035}$ by the same bound at the upper envelope of the mean. Consequently on the sparse branch $y=o(1)$ and
+\begin{equation}\label{eq:spar}
+ \ell=o(1),\qquad y/\ell=o(1),\qquad \rho/m=o(1).
+\end{equation}
+Indeed for $m\ge N^{0.16}$, $\ell\sim 2y^{3/4}$ and $\rho/m=O(\sqrt y)$. Otherwise $\ell$ is between a constant times $N^{-21/32}$ and $O(N^{-0.63})$, giving $\rho=o(1)$. The truncations are inactive in these ranges.
+
+Given the pilot, let $Z=m-c_0$ be the hit count in the last $L$. Its first two factorial moments satisfy
+\[
+ \EE[Z/L\mid H]=\frac{m-H}{n-p},\qquad
+ \EE[Z(Z-1)\mid H]\le C_1 m^2\ell^2
+\]
+for an absolute constant $C_1$. By \eqref{eq:spar}, $b\le1+o(m)$, $h/L=o(1)$ and the cap at $\floor{L/2}$ is inactive uniformly over $c_0$. Whenever $Z>0$, $h\le W(m+o(m))$ since $c_0\le m-1$. The $+1$ in $b$ is important at bounded $m$. By \eqref{eq:screen}, $t'\le Z$, and the first moment just computed, the scaled screen variance on this branch conditional on a typical pilot is at most $1+o(1)$.
+
+On overload ($C>J$), \eqref{eq:verify} gives $V_X\le C_2 C(C-J)/J$ for an absolute constant $C_2$. If $m$ is bounded, overload requires $Z\ge2$ and $\EE V_X=O_m(\ell^2)=o(m^2/N)$ conditionally. When $m\to\infty$, $\PP(Z>m/2\mid H)$ is superpolynomially small in $N$ by a union bound of order $(4L/(n-p))^{m/2}$. Indeed either $m\ge N^{0.16}$ or the base is polynomially small. Else $J\ge c_0\ge m/2$ and
+\[
+ (C-J)_+\le (Z-b)_+\le Z(Z-1)/b,\qquad
+ b\ge\max\{1,\sqrt{\rho m/2}/8\}.
+\]
+Thus $\rho/b=o(1)$ uniformly there. Using the second factorial moment yields scaled verification variance $o(1)$. This completes the sparse case.
+
+\subsection{Controlling the dense branch}\label{app:dense}
+In this case $m\ge N\tau/2$ on typical pilots. We may impose $|\hat y/y-1|\le N^{-1/5}$ with the same exception convention, since $fm$ is at least a constant times $N^{1-1/8-1/12}$. Write $u$ for the prescribed screening fraction, and put
+\[
+ D=\frac{1-u}{u y},\qquad E=\pos{\frac1{1-u}-\frac1{uy}}.
+\]
+Both are bounded. Indeed $1-u$ is bounded below by a constant times $\tau$, and replacing $y$ by $\hat y$ costs $O(N^{-1/5}/\tau)=o(1)$ in these expressions. At $\hat y\le1$ the pilot versions are $1,0$. At $\hat y>1$ they are $1/\hat y,2(1-1/\hat y)$.
+
+Since at most $H=O(fm)$ regressions are in the pilot, $t'/m=v+O(f)$ and $t'/L=xv+O(f)$. Rounding $un$ to an integer changes the relative value of $1-u$ by $O(1/(n\tau))$. Thus \eqref{eq:screen} gives
+\[
+ NV_Y/m^2=Dv(1-xv)+o(1).
+\]
+For \eqref{eq:verify}, conditional on the pilot, both the number of hits and the number of regressions in the new sample concentrate within $mN^{-1/5}$ of their conditional expectations with superpolynomial probability of success. This follows by viewing the marked items as sampled without replacement from positions and using the additive Hoeffding bound. In particular
+\[
+ C=um(1+O(N^{-1/5})),\qquad
+ \sum_{j'=1}^C z_{j'}/m=v+O(N^{-1/5}),\qquad
+ \frac{C}{m^2}\sum_{j'=1}^C z_{j'}^2=v+O(f+N^{-1/5}).
+\]
+For the first assertion the conditional shift from $um$ is bounded by the error $|H-fm|$ plus rounding. For the third, the pilot contributes at most $H$ and the remaining nonzero weights are $(1+O(f+1/n))/u$. Hence $(C/m)^2S_C^2=v(1-v)+o(1)$. Rounding $J$ costs $O(1/(N\tau^2))$ and concentration of $C$ costs $O(N^{-1/5}/\tau)$ in $N(1/J-1/C)_+$. The result is $E+o(1)$. Thus the scaled error conditional on a typical pilot is
+\[
+ Dv(1-xv)+Ev(1-v)+o(1)\le1+o(1).
+\]
+Indeed at the pilot parameters this is either $v(1-xv)$ or a convex combination of $v(1-xv)$ and $2v(1-v)$, up to $o(1)$. These are marginal calculations uniform in the fixed coordinate, with no union bound over $k$. Together with \cref{lem:row}, this proves $\kseq(e)\sim K_4(e)\sim1$ for $e=o(N)$.

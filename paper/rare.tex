@@ -1,0 +1,126 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage{hyperref}
+% The distributed draft is private. It has not been submitted to a venue.
+\ifdefined\reviewversion
+  \usepackage{icml2027}
+\else
+  \usepackage[preprint]{icml2027}
+\fi
+\usepackage{amsmath,amssymb,mathtools,amsthm,bm}
+\usepackage[capitalize,noabbrev]{cleveref}
+\graphicspath{{figures/}}
+\makeatletter\let\auditrows\@@input\makeatother
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\tran}{^\mathsf{T}}
+\newcommand{\law}{\mathcal P}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\One}{\mathsf{one}}
+\newcommand{\Two}{\mathsf{two}}
+\newcommand{\Seq}{\mathsf{seq}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\tQ}{Q_{\alpha}}
+\newcommand{\tC}{C_{\alpha}}
+\newcommand{\tG}{G_{\alpha}}
+\newcommand{\tV}{V}
+\DeclareMathOperator{\var}{Var}
+\DeclareMathOperator{\cov}{Cov}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\argmin}{arg\,min}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\bin}{Bin}
+\DeclareMathOperator{\Beta}{Beta}
+\newcommand{\pos}[1]{\left(#1\right)_+}
+\newcommand{\kseq}{K_{\mathrm{seq}}}
+\newcommand{\Vseq}{V_{\mathrm{seq}}}
+\newcommand{\wt}{\lambda}
+\newcommand{\Econd}[2]{\EE\left[#1\,\middle|\,#2\right]}
+\newcommand{\combi}[2]{\binom{#1}{#2}}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\risk}{\mathcal K}
+\icmltitlerunning{Can Four Batches Replace a Sequential Model Audit?}
+\begin{document}
+\twocolumn[
+  \icmltitle{Can Four Batches Replace a Sequential Model Audit?}
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{draft}
+  \end{icmlauthorlist}
+  \icmlaffiliation{draft}{Private research draft for discussion}
+  \icmlcorrespondingauthor{Authors}{withheld}
+  \icmlkeywords{model updates, negative flips, adaptive sampling, minimax risk, survey sampling}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\input{audit/opening}
+\input{audit/game}
+\input{audit/logic}
+\input{audit/design}
+\input{audit/evidence}
+\input{audit/closing}
+\bibliography{references,rare_refs}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\makeatletter
+% Continue appendix lettering beyond Z for the separate proofs and audits.
+\renewcommand{\thesection}{\ifnum\value{section}>26 A\@Alph{\numexpr\value{section}-26\relax}\else\Alph{section}\fi}
+\renewcommand{\theHsection}{\thesection}
+\makeatother
+\onecolumn
+\input{audit/roadmap}
+\input{audit/quota}
+\input{audit/obstruction}
+\input{audit/attainment}
+\input{audit/precision}
+\input{audit/balanced}
+\input{audit/pilot}
+\input{audit/calibration}
+\input{audit/complement}
+\input{audit/counts}
+\input{audit/countpolicies}
+\input{audit/countmod}
+\input{audit/mixed}
+\input{audit/comparison}
+\input{rare/rounds}
+\input{rare/algorithm}
+\input{rare/lower}
+\input{rare/cap}
+\input{rare/upper}
+\input{rare/short}
+\input{rare/critical}
+\input{rare/confidence}
+\input{rare/moments}
+\input{rare/finite}
+\input{rare/computation}
+\input{audit/empirical}
+\input{audit/dense}
+\input{rare/experiment}
+\input{audit/fresh}
+\input{audit/earlier}
+\end{document}

@@ -1,0 +1,34 @@
+\section{Practice construction and replication}
+\label{app:practice}
+
+\paragraph{Available observations.}
+The later training stream supplies 768 distinct utterances across the two affected services. We export only the request, service and current default from blank demonstrations. The log is identical across the four histories. All utterances differ from those at the previous date and from calibration and evaluation texts. Each service has 384 utterances, of which the generator chooses 128 uniformly without replacement using a seed derived from the log. An independent parser checks every label with each of the four possible entries. The current adapter is the only history-dependent input. A test set and earlier predictions enter retrospective scoring only. No model is given another model's predictions.
+
+\paragraph{Negative and positive practice.}
+An exercise has four separate presentations of a request. Blank, review and irrelevant live assignments require the default. The fourth presentation varies. Nondefault samples one of the two other actions uniformly, then sends all four applicable entries to that action. Uniform permits any of the three actions. Agreement requires the default, and Unrelated presents a second live menu for the other service. In Plain the four prompts are all blank. We reshuffle the 1,024 rows each cycle. The same requests appear at the same positions across conditions. The target sequence agrees among Agreement, Unrelated and Plain. Changing the common value in Nondefault also changes the target, so that comparison does not control the answer sequence. From the damaged adapter we reset the optimizer and take steps of 16 examples. We measure at 64, 128, 256 (the designated comparison) and 512 steps. All practice examples are correct under every history, so the posterior in \cref{sec:practice} remains uniform even if the entire practice stream is observed.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{First learn, then lose, then practice.} One initial pass comprises 1,152 steps. Before and After measure exact execution of the original conditional rule before and after the unrelated update. Next are all four checkpoints of Nondefault practice. Joint requires all 81 decisions and three fallback decisions. Unrelated and Agree are equal-step practice controls. Stable shows the change on unaffected services. All rates are percentages.}
+\label{tab:practiceMore}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+ & & & &\multicolumn{4}{c}{Practice steps}&\multicolumn{4}{c}{At step 256}\\
+\cmidrule(lr){5-8}\cmidrule(lr){9-12}
+Model & Passes & Before & After &64&128&256&512& Joint & Unrelated & Agree & Stable $\Delta$\\
+\midrule
+OLMo 2 1B&1&75.9&1.4&41.8&44.0&45.8&44.2&45.3&0.1&0&$-9.4$\\
+OLMo 2 7B&1&85.9&3.4&41.1&40.0&39.8&39.4&39.6&0&0.03&$-10.7$\\
+OLMo 2 1B&2&89.7&11.9&75.4&70.3&67.8&69.6&67.3&1.3&1.8&$-3.8$\\
+SmolLM2 1.7B&2&67.1&3.3&28.4&27.2&24.7&21.5&24.4&0.3&0.03&$-15.2$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What if the original skill was weak?}
+SmolLM2 learned to route blank requests (96.3\%) but reached only 0.8\% on all assignments on the original schedule. The best of four later curricula reached only 5.2\%. We therefore repeated the entire initial history once more, resetting the optimizer, for SmolLM2 and a matched OLMo 2 1B. The two-pass models respond differently to the same practice (\cref{tab:practiceMore}). On the strict subset the OLMo model recovers 77.5\% of $102\times4$ cases versus 31.7\% of $63\times4$ for SmolLM2. Overall SmolLM2 success at 256 steps is below 25\% and declines with practice duration. Scores from the unmodified updated model already recover 53.5\% of entries under the three-query strategy, barely higher than the 52.8\% ideal limit for 81 actions. With three initial passes SmolLM2 reaches 82.2\% before and 6.1\% after the unrelated update, and the score and decision comparisons are 61.4 and 52.1\%. At the same duration OLMo 1B reaches 91.0 and 27.5\%, with score and decision comparisons of 82.1 and 76.6\%. The size of a recovery advantage therefore depends on the extent of earlier acquisition and on which behavior remains visible.
+
+\paragraph{Separate information budgets.}
+Replaying a log containing answers that reveal the private rule would make the symmetry argument inapplicable. For the unchanged services the later training stream already repeats earlier data. We separately test retaining this part of the current stream during repair. A batch includes the original 16 affected rows and 16 unaffected demonstrations sampled without replacement across steps. We call this anchoring. It uses rehearsal data on unchanged services. It contributes zero information about which private history occurred on the changing ones.

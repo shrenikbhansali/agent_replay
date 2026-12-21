@@ -1,0 +1,4 @@
+# Cross-family extension before dispatch
+
+The user explicitly requested multiple H100 and H200 jobs to prioritize turnaround. The two Smol models are on H100s. At depth 16 in their initial natural-repeat cell no atomic competence is yet visible. Extend the same 03 design to OLMo 2 1B on H200, QK and full attention LoRA. Predict higher atomic competence with all four attention projections than QK on OLMo at depth 128. Compare both to their own common warm starts and repeat/variable contrast. Since there are twice as many tuned matrices for all-attention, do not attribute a difference to layer or head mechanism. Preserve the same environments and thresholds. Four workers at a time initially. For multi-seed runs, up to 8 simultaneous total if allowed and idle, within the same total 72 GPU-hour hard ceiling and same end time. Check actual scheduler utilization and change course before scaling weak ideas.
+2026-12-15T02:29:02Z

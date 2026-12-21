@@ -1,0 +1,111 @@
+\section{Proof for nonvanishing review fractions}
+\label{app:positive}
+
+We give the information argument for \cref{thm:positive}. In particular the variation of a finite target and its dependence on sampled rows have to be kept at this scale.
+
+\subsection{Equivalent variance expressions}
+For one type abbreviate the law by $\nu$, the log law by $m$, the score of interest by $f$, and expectations by $\EE$. Use the $\nu$ inner product on its support and set
+\[
+ \rho=A\tran q,\qquad (Tz)(s)=\rho_s z_s+\sum_\ell A_{\ell s}(1-q_\ell)\EE[z\mid\ell].
+\]
+Conditional moments on $m_\ell=0$ may be assigned zero. The operator is self-adjoint and
+\[
+ \ip{z}{Tz}=\sum_\ell m_\ell\{(\EE[z\mid\ell])^2+q_\ell\var(z\mid\ell)\},
+ \qquad 0\preceq T\preceq I,\quad T\mathbf 1=\mathbf 1.
+\]
+For any $q$ in the closed unit cube put
+\begin{align}
+ V(\nu,q;f)
+  &=\sup_z\{2\ip fz-\ip z{Tz}-\ip ff\}\label{eq:info}\\
+  &=\ip f{(I-T)f}
+      +\sup_{u:\EE u=0}\{2\ip u{(I-T)f}-\ip u{Tu}\}. \label{eq:centered}
+\end{align}
+Here and below $\ip fz$ means the inner product of $f$ and $z$. The second expression substitutes $z=f+u$, using the unit eigenvalue on constants. The value can be infinite. It is nonnegative and convex in $q$.
+
+Suppose first that $0<q_\ell<1$ for every log. Then $T$ is positive definite on the support. Consider scores $h_\ell$ for unrevealed cases and $v_s$ on revealed cases with
+$A\tran((1-q)\odot h)+\rho\odot v=f$. Their mean conditional variance given the state is minimized at $v=T^{-1}f$, $h_\ell=\EE[v\mid\ell]$. Indeed they are feasible and completing squares about these values, the cross term is zero by the constraint. The minimum is $\ip f{T^{-1}f}-\ip ff$, equal to \eqref{eq:info}. One can extend $v$ to zero-mass states by the constraint since $\rho_s>0$. Writing $b=(1-q)\odot h$ therefore gives
+\begin{equation}\label{eq:pos-cone}
+ V(\nu,q;f)=\inf_b\sum_s\nu_s
+ \left\{\sum_\ell A_{\ell s}\frac{b_\ell^2}{1-q_\ell}
+       +\frac{(f_s-(A\tran b)_s)^2}{(A\tran q)_s}-f_s^2\right\}.
+\end{equation}
+This is jointly convex in $b,q$ before minimization and linear in $\nu$. In particular $V$ is concave in $\nu$ in the interior.
+
+We next show that $\inf_g J=V$ for this type, coordinate and fixed interior $q$. Write the single-coordinate criterion in either form
+\[
+ J=\EE\var(g\mid s)+\sum_\ell m_\ell(q_\ell^{-1}-1)\var(g\mid\ell)
+ =\sum_\ell m_\ell\left\{(\EE[g\mid\ell])^2+\frac{\var(g\mid\ell)}{q_\ell}\right\}-\EE f^2 .
+\]
+Given $g$, set $h_\ell=\EE[g\mid\ell]$ and let a reviewed case supply
+$h_\ell+(g(s,\ell)-h_\ell)/q_\ell$. With a Bernoulli review at rate $q_\ell$ this score has mean $f_s$ conditional on $s$ and mean conditional variance $J$. Replacing a reviewed score by its conditional expectation given $s$ and review can only reduce variance, proving $V\le J$. Conversely take optimal $h,v$ and use $g(s,\ell)=(1-q_\ell)h_\ell+q_\ell v_s$. The first term of $J$ is the variance of this conditional mean given $s$. Its second term is at most $\EE[q_\ell(1-q_\ell)(v_s-h_\ell)^2]$ by the variance bound about a fixed center. These sum to at most $V$.
+
+The second form of $J$ is jointly convex in $g,q$ since the centered conditional deviations are linear in $g$. The first form is concave in $\nu$ since $m_\ell\var(g\mid\ell)$ is an infimum of linear functions obtained by subtracting a common center in that stratum. All these functions are continuous on the compact probability simplex for fixed interior designs, with the stratum contribution tending to zero when $m_\ell\to0$. At fixed $q$ and $m$ one may thus use convex minimax in $g,\nu$, separately for each metric, or use \eqref{eq:pos-cone} instead. The laws can also be exchanged against the design at a fixed mixture of objectives.
+
+Consequently $\tG(\nu)^2$ is the infimum over $q$ of $\max_j\sum_t w_t V(\nu_t,q_t;f_{tj})$. For $\tQ(m)^2$ take the supremum over the fiber inside the maximum for this same expression. One can allow closed rates and cost at most $\alpha$ here. To see this mix any closed rates with constant $\alpha/2$ by a fraction $\delta>0$. The resulting design is strictly feasible and the increase in $V$ is at most $\delta$ times a uniform bound at the constant rate, by convexity. Thus the values agree. This argument avoids any nonsingularity assumption at an optimal boundary design. For a single coordinate, minimax interchange in $J$ proves $\tC(m)=\tQ(m)$.
+
+\subsection{A lower bound for the finite-population target}
+\label{app:positive-lower}
+Fix $m$ and a compatible tuple $\nu$. For each type let $U_t$ be a fixed orthonormal basis matrix of the zero-sum subspace on its states. Give the population independent random states within each type with probabilities
+\[
+ p_t=(1-\delta_n)\nu_t+\delta_n\,\mathrm{Unif}(\cS_t)+U_t\theta_t,
+ \qquad \delta_n=n^{-7/24}.
+\]
+Use independent cosine-squared priors as in \cref{app:lower}, now with half-width $n^{-1/3}$ on the coordinates of each $\theta_t$. All probabilities are positive for large $n$, since the smoothing dominates the perturbation, and the smoothing is $o(n^{-1/4})$. By concentration the empirical log laws violate \eqref{eq:local} with probability $o(1/n)$ uniformly over the prior. This permits clipping and trimming as before. The basis and perturbation distribution are common to the entire fiber, including its boundary.
+
+For any sequence of procedures take a subsequence on which, for every $m_{t\ell}>0$, the expected number of distinct reviewed cases of type $t$ and symbol $\ell$, divided by $n_t m_{t\ell}$, converges to $\bar q_{t\ell}$. These limits belong to $[0,1]$ since the expected available counts are $n_t(m_{t\ell}+o(1))$. Set absent-log rates to zero. Then $\sum_t w_t m_t\tran\bar q_t\le\alpha$. For a batch we may use \emph{one subsequence and one vector} $\bar q$ simultaneously for all compatible $\nu$. Conditional on $\theta$, the full first-log distribution depends only on $m$, the common smoothing and the common perturbations. For sequential rules the vector can depend on the chosen $\nu$.
+
+Take arbitrary centered functions $u_t$ on the supports of $\nu_t$ and choose a directional derivative with additive directions $a_t(s)=\nu_t(s)u_t(s)$ on the probability simplices, or $U_t\tran a_t$ in prior coordinates. These may be chosen after the subsequence because the prior experiment does not depend on the directions. Write $u'_t(s)=a_t(s)/p_t(s)$, uniformly bounded for the fixed directions and tending to $u_t$ on the original supports. Let $S$ denote the directional score of prior and transcript. The log score increment for an initial observation is $\EE_{p_t}[u'_t\mid\ell]$. At each newly reviewed row the increment is $u'_t(s)-\EE_{p_t}[u'_t\mid\ell]$, conditionally centered even when selected adaptively. Conditional moments converge uniformly at positive logs. The expected fraction of newly appearing logs is $o(1)$ and all these increments are bounded. Orthogonality and the $O(n^{2/3})$ prior information yield
+\begin{equation}\label{eq:info-limit}
+  n^{-1}\EE S^2\ \longrightarrow\
+      \sum_t w_t\ip{u_t}{T_tu_t},\qquad T_t=T_{\nu_t,\bar q_t}.
+\end{equation}
+
+Fix one score coordinate and abbreviate it by $f_t$, with empirical target $\tau$. Write $\eta$ for the conditional expectation of $\tau$ given the parameter and transcript. Unreviewed cases remain conditionally independent. Thus
+\begin{align}
+ n\,\EE(\tau-\eta)^2
+ &\longrightarrow \sum_t w_t\sum_\ell m_{t\ell}(1-\bar q_{t\ell})\var_{\nu_t}(f_t\mid\ell)
+   =\sum_t w_t\ip{f_t}{(I-T_t)f_t},\label{eq:noise-limit}\\
+ \EE[(\widehat\tau-\eta)S]=\EE[\partial_a\eta]
+ &\longrightarrow \sum_t w_t\sum_\ell m_{t\ell}(1-\bar q_{t\ell})\cov_{\nu_t}(u_t,f_t\mid\ell)
+   =\sum_t w_t\ip{u_t}{(I-T_t)f_t}. \label{eq:derivative-limit}
+\end{align}
+For the second identity use prior integration by parts with the transcript fixed. Each revealed state is fixed in this derivative. The derivative of an unobserved conditional expectation is the conditional covariance with $u'_t$. In particular the contribution of reviewed rows must not be included in this derivative.
+
+Add \eqref{eq:noise-limit} to the bound
+$n\EE(\widehat\tau-\eta)^2\ge2\EE[(\widehat\tau-\eta)S]-\EE S^2/n$ obtained by completing a square. The two squared errors add exactly by conditional orthogonality. Taking the supremum over the directions gives \eqref{eq:centered} summed over types. For a sequential policy maximize over the coordinates at the same $\bar q$ and bound below by $\tG(\nu)^2$. Then take the supremum over $\nu$. For a batch use the shared $\bar q$ and allow every law per coordinate first, giving $\tQ(m)^2$. Taking the subsequences along the lower limit of nearly optimal policies justifies the minimax conclusions. Terms from the complement of the local class are negligible by bounded losses. The same argument at each $m$ lower-bounds global risks.
+
+\subsection{Attainment with a pathwise cap}
+\label{app:positive-upper}
+
+Fix $g,q$ satisfying \eqref{eq:balance} with strict slack. In a stratum $(t,\ell)$ of size $M>0$ take $b=\lceil Mq_{t\ell}\rceil$ distinct uniform cases, independently across strata. Estimate its total by $M$ times the sample mean of $g$. If the sum of counts exceeds the available budget, take instead a simple random sample without replacement of the available budget from the whole population, using the sample mean of $g(s_i,L_i)$ to estimate the population mean of $g$. Either choice has conditional expectation equal to that mean given all logs. The contribution of this conditional expectation to $n$ times the variance of the overall mean is exactly $\sum_t w_{nt}\EE_{\nu_t^{\rm emp}}\var(g_t\mid s)$.
+
+The conditional variance of each regular stratum total is $M^2(1/b-1/M)S_g^2$, with sample variance over the stratum using denominator $M-1$, set to zero at $M=1$. Divide by $n$ to obtain the contribution to the scaled risk. Replacing $b$ by $Mq$ and the stratum variance by that with denominator $M$ costs $O(1/n)$ per stratum since all rates are bounded away from zero and $g$ is bounded. The result is $M/n$ times $(1/q-1)$ times this latter variance. As a function of the stratum cell frequencies divided by $n$ the weighted variance is continuous at the zero vector, where we set it to zero. By concentration of the finitely many cell frequencies the expected scaled sum differs uniformly by $o(1)$ from the second term of \eqref{eq:J} evaluated at the empirical laws. At the intended laws the fallback probability tends to zero by slack and concentration. Even on a fallback its conditional sampling variance is $O(1/n)$, uniformly over all logs, since $B/n$ is bounded away from zero.
+
+Use finite covers and the same planning rules as in \cref{app:upper}. Choose neighborhoods that preserve strict feasibility and approximate the risk bound, using continuity in the laws of each fixed $J$. A pilot of $O(\sqrt n)$ states is independent of the logs given the fixed corpus. Its answers can be reused, and subtracting its cost before rounding the main allocations preserves slack eventually. When reserving logs for a batch, the reweighted complement target now needs a finer bound. Given a type of size $N$, removing a uniform subset of size $d=O(\sqrt N)$ gives a complement mean with variance $O(d/N^2)$ about the full mean, by the finite-population formula. There are finitely many positive-frequency types, so the resulting variance is $o(1/n)$. The multipliers $w_{nt}/w'_t$ still tend uniformly to one. The risk on a mischosen design is $O(1/n)$ about the complement target, by the uniform bounds and conditional unbiasedness for every member of the finite list. This proves the matching upper bounds.
+
+\paragraph{Relation to the sparse game.}
+Put $q=\alpha z$ in \eqref{eq:pos-cone}. Then $\alpha V$ is bounded below by the sparse infimum over $h$ at intensity $z$ minus $\alpha\EE f^2$, by dropping the first term of \eqref{eq:pos-cone}. The same bound passes through the known-law or batch designs by the minimax interchanges above, with normalization to full cost only improving the sparse objective. Conversely any fixed positive sparse design gives an upper bound converging to its sparse objective by taking $b=h$ for small enough $\alpha$ and allowing an arbitrarily small slack in intensity. Apply the finite-cover argument to pass to outer suprema. Thus $\sqrt\alpha\,(\tQ,\tC)\to(Q,C)$ as $\alpha\downarrow0$, also locally. This iterated limit alone would not give \cref{thm:game}.
+
+\subsection{A strict gap with binary grades at every positive fraction}
+\label{app:binary-gap}
+
+Code grades $X,Y$ by $\{-1,1\}$ and put $F_+=(X+Y)/2$, $F_-=(X-Y)/2$. For two equally common types take scores $(F_+,b F_-)$ and $(b F_+,F_-)$, respectively, with $0<b<1$. First restrict to uniform endpoint marginals. Then in each type the law is indexed by the agreement probability $r$, splitting mass equally across the two signs for agreement and for disagreement. Simultaneous sign reversal and endpoint exchange preserve the law and each score up to sign. This group acts transitively on logs, so by convexity one may take a constant review rate within each type in both the common-law and batch games. For arbitrary margins, any such fixed type rate has no larger $V$ than at the law averaged with its simultaneous sign reversal, by concavity in the law and invariance to changing a score's sign. This symmetrization has uniform endpoint margins, keeping $r$. For the common-law value upper-bound each oracle with the optimal constant rates for its symmetrization. For the batch value use rates robust at the uniform margins for all laws. These designs are feasible at all margins. Thus the uniform margins realize the global values too.
+
+At constant rate $q$ the two unscaled scores are orthogonal eigenfunctions of $T$ with eigenvalues $q+(1-q)r$ and $q+(1-q)(1-r)$, respectively, wherever nonzero. Their variances are $r,1-r$. The corresponding costs are $\phi(r,q)$ and $\phi(1-r,q)$, where for $0<q<1$
+\[
+ \phi(r,q)=\frac{r(1-r)(1-q)}{q+(1-q)r}
+          =\frac r{q+(1-q)r}-r,\qquad
+ \psi(q)=\max_{0\le r\le1}\phi(r,q)=\frac{1-\sqrt q}{1+\sqrt q}.
+\]
+Differentiation gives the unique maximizing $s_q=\sqrt q/(1+\sqrt q)$. For the batch, each coordinate can take its worst $r$ in both types. Averaging the two rates is optimal by symmetry and convexity of that maximum. Therefore $\tQ^2=(1+b^2)\psi(\alpha)/2$.
+
+For a common pair of laws $(r_1,r_2)$ start with both rates equal to $\alpha$. The maximum risk is strictly lower than $\tQ^2$ unless both $r_i=s_\alpha$ or both $r_i=1-s_\alpha$. In each exceptional case exactly one coordinate is tight. Since $\partial_q\phi(r,q)=-r(1-r)/(q+(1-q)r)^2$ and $b\ne1$, giving its higher-stakes type a small increase in rate at fixed rate sum decreases the tight risk and preserves slack in the other. This proves strict improvement for every pair of laws, with interior rates. The infimum over such rates is upper semicontinuous in $(r_1,r_2)$, hence attains its maximum on the compact square. So $\tC^2<\tQ^2$. The scores here are additive and have zero sparse coefficient. For each fixed $\alpha$ the strict gap persists on adding a sufficiently small nonzero multiple of $XY$ to each score. Indeed the global common-law value is upper semicontinuous in scores by a finite cover with interior rates and \eqref{eq:pos-cone}. The batch value at uniform margins is lower semicontinuous by \eqref{eq:info}, taking the minimum over the compact set of closed rates. A small perturbation consequently retains strictness and creates a nonzero interaction.
+
+\paragraph{A numerical enclosure with rational checks.}
+Let $L(\lambda,q)=\max_r\{\lambda\phi(r,q)+(1-\lambda)b^2\phi(1-r,q)\}$. At a fixed pair of laws, equivalently maximize over mixtures of the two coordinates by convex minimax in the rates. For fixed mixture use concavity in $r$ and convexity in the rates to exchange the maximum over laws and the rate minimum. This gives
+\[
+ \tC^2=\max_{0\le\lambda\le1}\ 
+   \inf_{\substack{q_1+q_2=2\alpha\\0<q_1,q_2<1}}
+         \tfrac12\{L(\lambda,q_1)+L(1-\lambda,q_2)\}.
+\]
+For $\lambda\in[i/M,(i+1)/M]$ its two weights are dominated by $1+1/M$ times those at $(i+1)/(M+1)$. This controls the maximum via $M$ points. At each point use rational candidate rates and tangent upper bounds in $r$ at rational near-maximizers. A lower bound at a fixed rational mixture and two fixed laws follows by minimizing a tangent in the rates. \texttt{src/fraction.py} uses rational arithmetic at $M=4096$, also bounding square roots outward. For $\alpha=1/20$, $b=2/5$ this gives $1.1023<\tQ^2/\tC^2<1.1027$. This enclosure and the analytic examples above are distinct from floating-point cone calculations on real margins.

@@ -1,0 +1,25 @@
+\begin{abstract}
+A language model learns a new service's usual policy. Can it still follow a temporary exception?
+We measure this ability on the same requests before and after learning, changing only the applicable value in a short external record.
+Across three language models, replaying all earlier training examples kept performance on earlier services high. The models learned the new defaults, but became less responsive to corrections when training involved records about other requests. The effect extended to generating names after historical revisions.
+In a second experiment, we fixed the entire training set and supplied one correction at every step. Moving a service's corrections from the last quarter of training to the first reduced success on new corrections by 24 and 27 percentage points on tasks built from CLINC150 and BANKING77 with OLMo 2 1B. Ordinary accuracy changed by less than two points.
+Rotating the same corrections among services raised joint success on ordinary requests, corrections and controls by 9 and 7 points.
+These results motivate a continual-learning test of whether a model can still act on a future revision to the knowledge it just acquired.
+\end{abstract}
+
+\section{Introduction}
+
+Consider an assistant learning how a new service handles requests. Before training, it has no reliable idea where to send a customer who has lost a card. Give it a short list containing the applicable rule and it can often route the customer correctly. After training, it knows the usual destination. The next day the destination changes. The same list now contains the temporary assignment. Will the assistant use it?
+
+There are three different tests here. One asks whether the assistant retained the old services. A second asks whether it learned the new service. A third asks whether it can still use a record it may need for the first time \emph{after} learning the service.
+The last ability can exist before the second one. A model can use a newly supplied assignment without knowing what would have happened in its absence. This gives us a way to measure loss of an existing ability on exactly the cases where the model is gaining knowledge.
+
+Continual learning already has the vocabulary to describe this effect. A transfer matrix can include future tasks \citep{gem}. Entering ordinary requests for the next service in that matrix would miss our example. We add a column for requests under alternative versions of an external record. Each row of the matrix is a checkpoint. Two versions of the same request must both succeed at a single checkpoint, so indiscriminately changing an answer earns no credit. Requests that should resist an update are measured separately.
+
+The empirical question is whether this extra column changes the conclusion we would draw from a continual-learning experiment. We train an initial model on one set of services and teach it a disjoint set while interleaving the entire earlier training log. At the second stage, two learners get the very same requests and target actions. One sees no updates on the new services. The other sometimes sees accurate records that happen to concern a different request. These experiences agree on what to do today. They teach different behavior when a relevant update arrives.
+
+We test that contrast on real customer utterances under simulated routing policies and on multi-hop questions requiring the model to generate names from two historical knowledge snapshots. The loss can coexist with \emph{better} old performance, even on old requests with genuine corrections. It also comes with a benefit. The model becomes better at ignoring distracting records. This trade-off matters for the remedy. A method that always defers to an earlier model, or always trusts the latest record, can fail badly on routine use.
+
+We then remove the asymmetry in data support. Every service receives relevant updates. With the entire training set fixed, a service that received them early can end up almost as accurate on ordinary requests as one that received them late, yet much less willing to depart from its usual action. Continual training can change which services stay responsive even when the frequency of changes remains constant at every step.
+
+Our analysis separates the problem of remembering a default from the problem of locating the record that should override it. We measure both in a decoder with an explicit choice of record, then ask a different question for an ordinary decoder. Can a previous checkpoint teach a new one how to react to a record even when its own answer without that record is wrong? We give conditions under which two queries to the previous model suffice, a sharp error bound, and controls for the simpler explanation that generating examples alone is enough.

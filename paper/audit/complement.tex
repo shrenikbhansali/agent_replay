@@ -1,0 +1,53 @@
+\section{A finite guarantee for questions on all rows}\label{app:complement}
+At $n=50{,}000$ and $W=2$ use the effective pilot and reserve in \cref{app:stopped}. In the final batch buy $h-2j$ more current grades from the rest of the random order, even if $j=0$. Keep $q,j$ unchanged. Use all the nonhits seen, including those on these last calls, to form the second sample mean of \eqref{eq:threemodes}.
+\begin{proposition}\label{prop:complement}
+This rule is unbiased and its MSE for each fixed real query on all rows is at most $1.048046$ times sum quota. This includes any fixed residual $z-F\beta$, regardless of which rows have nonzero residuals.
+\end{proposition}
+This statement is for fixed coefficients. It imposes no restriction on how well they predict. It does not apply directly to coefficients fitted on these same measurements.
+
+\begin{proof}
+We check the third coefficient in \eqref{eq:threemodes}. Write $k_0=n-h-C$ for the nonhits before the last batch, $k\ge k_0$ afterwards. With the symbols of \eqref{eq:affineq} and $\Delta=w-w^-$, the exact identity
+\[
+ n-q=(p-H)+w(r-b)+(w+\Delta b/s)(s-a')
+\]
+shows the weights are nonnegative and $k_0=0$ implies $q=n$. Thus both means are well defined with the zero convention. Unbiasedness follows from \cref{app:effective} and the conditional uniformity of identities. If $m=0$ then $k=n$, and if $l=n-m\le1$ no nonhit dispersion is possible. It remains to consider $1\le m\le n-2$.
+
+Cauchy--Schwarz gives the following bound pointwise, including empty samples,
+\[
+ (n-q)^2 (l/k-1)\ \le\
+ (l-k_0)\left\{(p-H)+w^2(r-b)+(w+\Delta b/s)^2(s-a')\right\}.
+\]
+Given $p,H,L,c$, put $d=L-m+c$. Among $L$ positions with $d$ nonhits, $s$ are screened and $h$ held back. Therefore
+\[
+ \EE(l-k_0)=\frac{hd}{L},\qquad
+ \EE[(l-k_0)(s-a')]=\frac{hsd(d-1)}{L(L-1)}.
+\]
+The second equality counts ordered pairs across the split. The conditional bound is quadratic in $b=c-H$. We can thus reuse the retained masses and first two moments in \cref{app:pilotround}.
+
+Specifically, normalize $H_-$ by $ml/N$. For a band of retained mass $A>0$ let $B,E$ be the unnormalized first and second moments of $b$. The contribution per unit retained mass is bounded above by
+\begin{align*}
+ &\frac{Nhd}{m l(l-1)L A}
+ \left\{
+   (p-c)A+B+w^2(rA-B)
+   +\frac{d-1}{(L-1)s}
+    \left[(sw)^2 A+2sw\Delta B+\Delta^2 E\right]\right\}
+\end{align*}
+when $d>0$, and zero otherwise. Charge all omitted mass at $N n^2/(ml)$ per unit. This follows from $0\le q\le n$ and $(l/k-1)/(l-1)\le1$ for $k\ge1$. Independently, $k\ge l-2m$ because the number of unseen rows is $2j\le 2m$. If $l>2m$, take the smaller of the resulting upper bound and $n^3/[l(l-1)(l-2m)]$.
+
+For a lower bound on the reference use the identity for $P_-$ in \cref{lem:fullquota}, and $Q_0/(m^2/N)\le b_m(1-m/n)$ from \eqref{eq:smallcap} and \eqref{eq:bigcap}. This gives
+\[
+ \frac{H_{-,0}}{ml/N}\ \ge\
+ \frac{l-(1+l/N)(m/l)b_m(1-m/n)}{l-1}.
+\]
+The right side is positive for all the counts in question, as also checked in exact arithmetic.
+
+We carried out two integer calculations. With the mode recursion, use the rational band bound exactly, round up to a $2^{-31}$ grid and use the $2^{-60}$ probability grid. With factorial bounds also round $w,\Delta$ up, separately, to multiples of $2^{-40}$, and use $2^{-36}$ for the risk and $2^{-64}$ for probability. In both, round the weighted sum and omitted-mass charge separately upwards. The largest charges were below $5.60\cdot10^{-9}$ and $2.77\cdot10^{-10}$ in normalized units. The maxima of the resulting bounds on $H_-/H_{-,0}$ were
+\[
+ \frac{344436566347559375}{335430235468070912},\qquad
+ \frac{5510985049843840625}{5366883767489134592},
+\]
+both at $m=49{,}998$ and below $1.026851$. Combining with the bounds for $Q,H_+$ in \cref{app:pilotround} proves the proposition.
+\end{proof}
+
+\paragraph{A negative control.}
+Consider using the very same estimate but omitting all additional purchases. For $m=0$ this leaves $k=n-2$ and $H_-=2n^2/[(n-2)(n-1)]$ against zero. At $m=1$ the ratio $H_-/H_{-,0}$ is $1.99924$ without the extension and $0.99999$ with it, to five decimal places. These numbers come from summing over the single hit's position. More generally for $m<64$ one can use the last pilot look only, multiply the hypergeometric probabilities for the pilot and the next two blocks, then the probability of the number of hits in the extra $h-2j$ positions. Each path has nonhit count $k_0$ before the extension and $k_0$ plus the number of extra nonhits after. This direct calculation uses no within-band upper bounds.

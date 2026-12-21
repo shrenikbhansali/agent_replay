@@ -1,0 +1,69 @@
+\section{Exercises with several consistent answers}
+\label{app:joint}
+
+\paragraph{Implicit target.}
+The derivative of $\sum_j\log p_j(y_j)$ with respect to $z_{ta}$ is $\ind\{y_t=a\}-p_t(a)$. Taking the derivative of the negative log sum of probabilities therefore gives the difference between the current prediction and the marginal under $Q$. More generally, vectorize the selection matrix $F_{ta}(y)=\ind\{y_t=a\}$ into $f(y)$. Under linear disturbances of the vectorized logits of the form $Bv$, the log odds between two legal answers change by $\langle B^\top(f(y)-f(u)),v\rangle$. Hence $Q$ is unchanged for all such disturbances precisely when $B^\top f$ is constant over the legal set. This covers fixed output preferences over menus and common preferences for one listing over different clients shown the same two options. In the second example, requiring a fixed number of selections for each listing suffices, provided the listing-specific score offset does not depend on the client.
+
+\paragraph{How a constant decision can still provide a useful target.}
+Consider $z_{ta}=b_a+c_t+\lambda\ind\{a=y_t^*\}+e_{ta}$ with $|e_{ta}|\le\epsilon$ and $\lambda>2\epsilon$. With balanced legal strings the score gap against $y\ne y^*$ is at least $(\lambda-2\epsilon)d_{\rm H}(y^*,y)$. If their minimum distance from the truth is $d$, then
+\[
+ Q(y^*)\ge\left(1+(|\mathcal C|-1)\exp[-d(\lambda-2\epsilon)]\right)^{-1}.
+\]
+This holds for arbitrarily large $b$, including values that force the same wrong prediction on every position where a departure is required. For a wrong argmax $a$ at position $t$, the rate of increase in the correct-versus-chosen margin along the negative loss gradient in independent logits is
+\[
+ q_t(y_t^*)-q_t(a)+p_t(a)-p_t(y_t^*)\ \ge\ 2Q(y^*)-1.
+\]
+A mass above one half thus suffices. The condition is only sufficient, since reducing the current probability of a wrong action can already improve the margin. A neural parameter update couples the logits through the model Jacobian. Neither the positive direction nor an ensuing accuracy gain is guaranteed in that setting.
+
+\paragraph{Why three menus?}
+Two positions have at most two distinct strings with the same counts. With three actions and three positions, the six permutations provide four distinct strings and no two such strings can differ at just one position. Minimum distance two is optimal because four strings with three symbols must share their action at some position. The crossed comparison keeps the pairwise distances exactly fixed. For every pair of entries, equality at the exchanged position is preserved by the cyclic relabeling. Within each triple the first two positions already differ for each entry. Every individual action set is unchanged, since we regroup the prompts and their columns together. The balanced method uses independent choices of entry between the two triples for one utterance. These groups always admit the correct private choices but are less restrictive than requiring one entry across all six prompts.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Implicit targets before any exercise update.} Percent. Conditional mass on truth and on the top choice need not coincide. Direction is the fraction of wrong actions for which the independent logit gradient would improve the margin. Strict uses the populations in \cref{tab:practice}. All means use all 360 designs per request.}
+\label{tab:targets}
+\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Model&Design&Correct entry&Mass on truth&Top mass&Direction&Strict correct\\
+\midrule
+1B&Balanced&62.69&54.04&66.84&99.25&67.08\\
+1B&Crossed&36.68&35.61&87.62&73.70&34.02\\
+1B&Centered&64.89&55.05&67.18&99.24&69.93\\
+7B&Balanced&72.01&61.54&69.48&98.62&75.19\\
+7B&Crossed&41.88&40.44&87.78&73.43&35.95\\
+7B&Centered&73.09&62.07&69.84&98.62&77.15\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Single-answer practice followed by triples.}
+We add 16 current labeled examples from the stable services to each minibatch of 16 other rows. This is rehearsal. The labels and all inputs are common to the four candidate histories. The anchor arm continues single-answer practice throughout the 256 steps. The other arms replace the last 128 steps with triples. Each of four requests per update supplies an ordinary query with the known answer and three live assignments. We divide the summed loss by the number of actions. Marginal uses $-\log\sum_{a\in W_{t:}} p_t(a)$ on each live query with each distinct listed action included once. Joint uses $L$ on the triple. Entropy uses the sum of the three entropies. Without rehearsal removes the stable rows throughout, retaining the joint objective. The hidden labels are used only for held-out evaluation.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Direct and routed behavior after 256 updates.} All results in percent. Full requires every live and fallback decision on that request to be correct. Strict reports all-menu success. Stable uses all live menus on the rehearsed services. The routed system uses the repaired copy for live menus of an affected service, and the current model before repair otherwise. It uses an additional adapter and the public mode and service.}
+\label{tab:contracts}
+\small
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Model&Arm&Exact&Full&Individual&Strict&Unrelated&Stable&Routed full\\
+\midrule
+1B&Anchor&52.47&51.79&84.99&67.10&97.20&92.61&51.86\\
+1B&Marginal&57.91&55.08&86.85&72.84&94.04&92.45&57.32\\
+1B&Joint&73.01&57.36&84.59&89.61&79.62&90.59&72.33\\
+1B&Entropy&52.83&39.00&72.03&61.58&76.27&89.88&52.12\\
+1B&Without rehearsal&55.44&35.74&72.28&60.71&62.92&69.17&54.43\\
+7B&Anchor&56.93&56.61&87.16&64.62&98.05&93.10&56.67\\
+7B&Marginal&60.29&59.47&87.83&68.63&97.43&93.55&59.93\\
+7B&Joint&56.54&49.87&72.47&66.01&87.27&91.63&55.86\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Joint minus Marginal on exact is $+10.84,+32.13,+2.35$ points on the 1B splits and $-12.31,-2.15,+3.22$ at 7B. Requiring consistency has a cost on unrelated prompts in both models. The routed outcomes use paired predictions from the two models on the same requests. In particular, they do not follow by multiplying marginal success rates.
+
+\paragraph{Identical input streams without warmup.}
+The grouping experiment begins at the damaged checkpoint. A step presents two recent utterances, with nine prompts for each, and the same 16 rehearsal examples for all methods. Six active menus per utterance enter the grouping comparison in \cref{sec:joint}. The others have a blank board, an inapplicable board and review mode. Each receives the current usual answer. Over 256 steps the agent sees every one of 256 recent utterances twice. Diagnostic estimates from held-out requests average over all 360 choices of four distinct permutations, across histories, utterances and the two triples in a design. They play no role in the update.
+
+At 1B, requiring one entry per balanced triple from the start gives 76.92\% on every menu, 74.74\% including the three fallback conditions and 92.74\% on the stable services. Crossed gives 73.34, 70.15 and 92.15\%. Centering the crossed targets gives 71.65, 70.12 and 91.60\%. The marginal alternative gives 48.40, 47.75 and 91.18\%. The gain from joint consistency is large on all menus, while the gain from the grouping itself is just 3.58 points, below the eight points we expected. Better estimates before training do not explain the whole improvement.

@@ -1,0 +1,41 @@
+\section{Can dependence cross command formats?}
+\label{sec:transfer}
+Could we change reliance \emph{without changing any prompt}? Would it matter for an agent acting through a different interface? We now vary which tokens receive training credit with and without demonstrations. All prompts include the current menu. At each transition we fit a uniform update and four variants from a common checkpoint. Only the uniform update carries over. We focus on completion for new skills, with 84 games per transition in the same 15 transitions and the same room resampling.
+
+\paragraph{Identical inputs and targets.}
+In one format, F, the agent writes the procedure first and the two arguments afterward. In another, L, it writes the procedure last. The instruction specifies the form. Both answers compile to the same command. Every record appears in both formats, each with and without demonstrations, in \emph{the same optimizer step}. Each update has the same 16 presentations with the same target tokens in the same positions across all learners.
+
+\paragraph{Exchanging credit.}
+For an incoming example let $m$ be the number of procedure tokens, $c$ the remaining target length and $d=\min(m,c)$. Under a positive sign the assisted presentation weights procedure tokens by $1+d/m$ and the rest by $1-d/c$. Its direct partner uses $1-d/m$ and $1+d/c$, respectively. A negative sign reverses this choice. The total weight of a presentation is always $m+c$. Each target token retains weight two across the two views. We vary the signs independently for F and L. Earlier examples receive uniform weights.
+
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{llrrrr}
+\toprule
+&&\multicolumn{2}{c}{First}&\multicolumn{2}{c}{Last}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Size & F, L & Direct & Help & Direct & Help\\
+\midrule
+\tablerows{twoforms}
+\bottomrule
+\end{tabular}
+\caption{Completion of incoming household games (\pct{}). A plus shifts credit for the procedure toward training with examples. Read across to see what the agent can do in either format. Compare rows sharing one sign to isolate what training in the other format changes.}
+\label{tab:forms}
+\end{table}
+
+\paragraph{Measuring transfer.}
+Let $G^v_{ij}$ be assisted minus direct success in format $v$ after training under signs $i$ in F and $j$ in L. We vary supervision in the \emph{other} format, holding fixed every training coefficient in the one used to act. Averaged over the fixed sign and the two directions, the change in reliance is
+\begin{equation}
+ C_{\mathrm{other}}=\frac14\sum_{i,j=\pm1}
+    (j G^F_{ij}+i G^L_{ij}).
+\end{equation}
+Interchanging $i$ and $j$ in the multipliers gives the within-format effect. The two effects sum to the difference between the two equal-sign policies, averaged over deployment formats.
+
+\paragraph{Dependence transfers in both directions.}
+At 7B the other format changes the benefit of examples by 12.66 points $[11.31,14.03]$ (Table~\ref{tab:forms}). It lowers direct success by 12.14 points while raising assisted success by 0.52. Changing L affects F by 12.26 points and changing F affects L by 13.06. Across the three curricula the average response is 7.44, 17.44 and 13.10 points. It is 12.39 on new goal triples, but only $-0.14$ on earlier skills. The within-format effect is larger at 19.48 points $[17.86,21.14]$. At 1B the two estimates are 11.03 and 28.85.
+
+\paragraph{What crosses formats?}
+At 7B the effect in the other format is 17.30 points on identifying the procedure, 0.04 on the object and $-0.12$ on the destination. The same procedure occurs at opposite ends of the response. A change confined to generating that field at the very start would miss the transfer to procedure-last commands. Both formats were trained, so this result concerns shared competence across two known ways of acting.
+
+The signs interact. When F already emphasizes the procedure with help, changing L increases reliance in F by 23.81 points. When F emphasizes the procedure without help, the change is 0.71. The corresponding effects on L are 25.32 and 0.79. Uniform credit remains competitive. The largest observed change comes from impaired unaided performance when both signs are positive. Appendices~\ref{sec:house} and~\ref{app:name} give single-format controls including exchanges on arbitrary token positions.

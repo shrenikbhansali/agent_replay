@@ -1,0 +1,31 @@
+# 259 | Holding every individual tool exposure fixed
+
+16 December 21:51 UTC. Can we show a difference in joint learning opportunities after also fixing how much of every single tool the agent uses? There is a sharp hierarchy for static programs. This attacks a practical cost objection and separates composition from additive replay. All definitions condition on a visible request and fixed replies. No claim about a provider with mutable replies.
+
+Consider a change D in latent edge flows with every unordered prefix probability preserved, as before. For a first-hit current task A with 1<=|A|<=s, and r>=1, require *simultaneously* identical law of
+   (stopping count, success, membership in the executed set of each tool in B)
+for every |B|<=r and every cap. There is no observation of relative order in that statistic. Taking r=1 fixes the expected cost of each call type on each instance even conditional on stopping length and success. r=2 also fixes all pairwise costs. These extra requirements are for the indicated sizes of A. Current success distributions still agree for every monotone stopping predicate without that size limit.
+
+At each level k define d_a(C) = sum_{|S|=k,S contains C} D(S,a) for C not containing a. Then the extra constraints are *equivalent* to d_a(C)=0 for all |C|<=r+s−1. Hence nonzero changes exist precisely at levels
+
+    r+s−1 < k < n−1−(r+s−1).
+
+The first possible n is 2(r+s)+1. In particular five tools suffice to change pair evidence while matching the marginal use of every individual tool under every singleton hit at every length, budget, and success status. If every set can be a success set and each tool exposure must match, no freedom remains.
+
+### Proof
+
+The contribution of a capped failure is already fixed by the latent prefix law. For each success at length k+1 consider the event B is entirely in the stopped set. Inclusion-exclusion over B gives all patterns of membership. The probability difference on that event is
+
+    sum_{a in A} sum_{S disjoint A, S contains B minus {a}} D(S,a).
+
+Exclude S containing other members of A by inclusion-exclusion. Each term now uses d_a(C) with |C|<=r+s−1, proving sufficiency. Necessity for |C|<=r uses A={a}. Induct on t=|A|>=2. For any L of size r+t, choose every t-set A in L and let B=L minus A. Contributions of order below r+t−1 vanish by induction. Thus sum_{a in A} d_a(L minus {a})=0 for every such A. Because r>=1, any two terms can be interchanged holding t−1 others fixed. All terms coincide and must be zero. This proves necessity including the last nonvacuous cardinality.
+
+Put h=r+s−1. At k<=h individual rows are isolated. If n−1−k<=h inclusion-exclusion on a row's complement (other than a) likewise isolates it. At all intermediate levels take three distinct pivots i,j,l and h disjoint pairs outside them. Select one item from each pair and add a common fixed padding set of k−1−h other items. Form the elementary six-cycle based on this (k−1)-set with sign alternating by the choices from the pairs. Adding these moves for all binary choices preserves all prefix laws. For a fixed pivot a the incoming predecessor sets contain one of the other two pivots, and flipping that choice also reverses the sign. The resulting signed array is a product of h+1 binary differences. Every marginal through h vanishes, and a specific h+1-way marginal changes. Add it at small scale to any strictly positive reference.
+
+### Larger constructive gap for a single successful tool
+
+Set s=1. Choose r disjoint pairs. Uniformly and independently draw one member of each pair and visit those r in a fixed pair order. Choose a uniform starting point on a cycle of the remaining m=n−2r tools. Choose orientation by parity of the pair choices. Visit the entire cycle that way, then the r omitted items in pair order. The twin policy flips that orientation. Latent set probabilities match conditional on each vector of pair choices. If the single hit lies in a pair then the stopped sets and lengths agree in distribution. If in the cycle, any r-subset test of stopped membership either depends only on the first r draws or leaves at least one parity bit unexamined. Formal conditional proof needed below for truncations, since the time of the hit is uniform for either orientation. At each length 2,...,m−1 within the cycle one neighbor but not the other of the hit is seen. Pick a future skill requiring the neighbor determined by the parity of the observed pair choices and the identity of the hit (known from the task outcome). One policy supports it at every intermediate length, the other never does. The difference is (m−2)/m, approaching one even though all lower-order observations and resource moments agree. The payoff can be made monotone by accepting the presence of any whole admissible bundle (a choice from every pair and the correct neighbor). No unobserved labels are needed to define the bundle family if the distinguished hit is fixed when defining the future task. This proves a separation for an optimal learning experiment as in 258. It does not give uniform individual ranks across all n calls for every tool, only the same service between policies. Conditional on the first r choices, the two cycles are exact reversals. An arbitrary cap clips both laws. For the failure event the latent unordered sets agree. For a stop inside the cycle because of a hit, its uniform rank is independent of parity. The stated argument applies conditional on each rank. At a paired hit late in the suffix, all cycle items are present.
+
+### Real test
+
+See if on actual multi-table SQL tasks the learned program can increase the probability of observing *every* needed table with the exact same probability of seeing *each* table. No paired policy can improve the expected fraction of tables seen. This targets acquisition of reusable combinations. Generalize the orientation idea to value the complement of a prefix and use a strong common baseline, including evaluating executed queries. Verify all cases independently. Consider the dual update when a partial learner uses exclusions, or the successor has an additional inspection. Search work on trades in block designs and k-wise independence when considering claims.

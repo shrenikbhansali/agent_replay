@@ -1,0 +1,60 @@
+\section{A three-way test with an identical bank of examples}
+\label{app:placement}
+
+The agent in \cref{sec:live} earns its own experience. Two agents can diverge early and might store different examples. We now change a single aspect of how an agent rehearses an experience. We hold fixed every training target, every memory entry and the distribution of every \emph{pair} of design choices. Can expected task success still change?
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.94\textwidth]{skill_doses.pdf}
+\caption{\textbf{What practice teaches.} Whole plans require the same two correct names and both correct argument objects. Paired practice adds a distractor request to half the lessons. Dashed lines use single requests throughout. No native two-call example enters training. All six conditions use the same verified targets in the same order within each model size.}
+\label{fig:doses}
+\end{figure*}
+
+\paragraph{Three choices.}
+Let $W$ select the writer's practice. At $W=0$ each lesson includes the manual for its tool. At $W=1$ we hide the manual in half the lessons in expectation. On a one-call request let $H$ be the harness's decision to fetch the page and $R$ the decision to retrieve a demonstration context. For two calls, we allow exactly one page and one read. Now $H$ and $R$ instead indicate which of the two operations receives each resource. There is no preceding search. Write $V(w,h,r)$ for the probability of a correct answer to a fixed request. This takes in the whole request, including any error in the choice of tools.
+
+\begin{proposition}[Range at fixed pair distributions]
+\label{prop:cube}
+Set $J_w=V(w,0,0)+V(w,1,1)-V(w,0,1)-V(w,1,0)$.
+If two policies agree in their assignment laws for $(W,H),(W,R),(H,R)$, the difference in expected success is at most $|J_1-J_0|/4$. The bound is attained for uniform pair laws. For arbitrary prescribed pair laws, take any joint distribution $q$ matching them. The exact range of expected values has width
+\[
+ |J_1-J_0|\left(\min_{w+h+r\ \mathrm{odd}}q(w,h,r)+
+                  \min_{w+h+r\ \mathrm{even}}q(w,h,r)\right).
+\]
+\end{proposition}
+\begin{proof}
+The difference between two joint densities has sum zero along every axis-parallel edge of the binary cube. Neighbors therefore have opposite entries. All possible densities are $q+t\sigma$, with $\sigma=1$ on odd vertices and $-1$ on even ones. Nonnegativity gives the two endpoints for $t$. The slope of expected value is $J_1-J_0$, and four times the width of the feasible interval for $t$ is at most the total mass. Uniform $q$ attains this bound. Equivalently the two endpoints are uniform on the four odd vertices or on the four even vertices.
+\end{proof}
+
+This is the elementary three-factor interaction in a binary factorial design. One can implement the odd policy by tossing a fair coin for practice \emph{once}, before the task stream, then tossing a fresh fair coin for $H$ on each request. Put $R=1-H$ for the fully documented writer and $R=H$ for the mixed writer. Reverse this rule for the even policy. Each deployed agent uses one checkpoint. The estimand averages over randomized training choices. Only assignments are matched. Measuring outcomes in every cell of a factorial experiment would directly reveal the interaction. The result does not assert indistinguishability given those additional measurements.
+
+For one call, $J_w=s+n-d-r$ in the notation of \cref{sec:addresses}, evaluated at writer $w$. For two calls, $J_w=s_1n_2+n_1s_2-d_1r_2-r_1d_2$. The odd policy improves over the even one by $(J_1-J_0)/4$. Its advantage over always splitting, with the same writer distribution, is $J_1/4$. A large first contrast can therefore coexist with a negative second contrast. In particular, a writer can benefit greatly from a read when there is no manual, then cease to need the read after a weight update, without ever benefiting from receiving both resources together.
+
+\paragraph{Intervention.}
+We reuse the practice curricula in \cref{sec:calls} and verify the identity and order of all 1,536 targets within a model size. We load each unmerged adapter once and generate all contexts afresh. The bank contains the first two approved documented calls per operation in the initial collection, or all available when fewer than two succeed. We use a fixed default example to fill an empty slot. When the bank has no entry for a tool, the read has no effect and reuses the prediction without a read. The bank has 97 examples for 49 operations at 1B and 106 for 54 at 7B. The models can encounter their own stored examples during rehearsal. No downstream answer enters training. A single seed is used throughout this intervention.
+
+\begin{table}[ht]
+\caption{Percentage correct with a fixed memory bank. Odd and even match all pairwise assignment laws. The gap is odd minus even in percentage points. Split and Stack change the joint law of $(H,R)$ by always choosing $H\ne R$ and $H=R$, respectively. A single call under Split receives exactly one aid. Under Stack, it receives both or neither with equal probability. Brackets give paired percentile intervals from 4,000 draws of names or unordered pairs.}
+\label{tab:cube}
+\centering\small
+\begin{tabular}{llrrrrrr}
+\toprule
+Requests & Model & Odd & Even & Gap & 95\% interval & Split & Stack\\
+\midrule
+1,613 one-call & 1B & 58.99 & 53.53 & 5.46 & $[3.49,8.26]$ & 59.98 & 52.54\\
+               & 7B & 71.75 & 64.88 & 6.87 & $[4.55,10.18]$ & 72.23 & 64.40\\
+538 two-call & 1B & 38.01 & 25.56 & 12.45 & $[9.73,15.14]$ & 41.96 & 21.61\\
+             & 7B & 52.65 & 33.74 & 18.91 & $[15.46,22.29]$ & 52.83 & 33.55\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Population and costs.}
+The 1,613 one-call requests name the tool explicitly. They were excluded from practice and collection, although some served as the initial lookup for other requests. The two-call set is the development set of \cref{sec:calls}, including name selection errors. We integrate over assignment randomness exactly. The two policies have equal expected input tokens on every request. Mean differences in generated tokens per one-call request are $-0.014$ and $-0.003$ at 1B and 7B. The corresponding differences on two calls are $-1.094$ and $-0.766$. Training inputs naturally differ in length when pages are hidden. Confidence intervals condition on the fitted writers, this archive and the function inventory. Several pairs share an operation.
+
+\paragraph{What changed?}
+For one call, the 7B writer with fully documented practice scores 22.81, 89.27, 52.08 and 89.15 percent with neither aid, only a page, only memory and both. With mixed practice the values are 56.48, 89.03, 58.52 and 89.15. Most of the interaction comes from a reduction in the additional value of examples when the manual is absent. At 1B the two rows are $(15.31,74.58,40.48,73.96)$ and $(49.47,72.10,52.76,71.42)$. Restricting to the 358 one-call requests whose operation was available in training but whose exact arguments for that operation had never occurred, the gap is 11.10 points $[7.93,14.61]$ at 1B and 14.59 $[11.48,17.63]$ at 7B. For 893 requests to excluded operations it is exactly zero by construction. There are no examples to read. Equal weighting of all 69 operations gives gaps of 10.70 and 12.50 points.
+
+\paragraph{Which aspect of the practice matters?}
+Add a distractor request to half the lessons in \emph{both} writers, keeping the same mask intervention. The gaps on one-call requests are 5.58 and 6.77 points, and on two calls 16.03 and 20.12. Conversely, keep the mixed documentation mask fixed and change only the distractors. The gaps are $-0.09$ and $-0.02$ on one call, and $1.39$ and $-0.74$ on two calls. Changing the distractors can improve task accuracy substantially while affecting this interaction very little.
+

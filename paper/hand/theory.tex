@@ -1,0 +1,56 @@
+\section{Which changes can approved comparisons reproduce?}
+\label{sec:proofs}
+
+All arguments use the metric of the quadratic penalty. A positive definite penalty can be reduced to the identity by changing coordinates. The columns of $D$ include any feature scale factors, so a unit increase in comparison flow has its prescribed effect in each component. The continuous theory allows arbitrary nonnegative weights on comparisons. A list of indices, a bounded number of repetitions, and a finite-step optimizer each impose extra restrictions.
+
+\subsection{From directed comparison flows to a teaching plan}
+
+For request $x$ the incidence matrix of its comparison graph has one column $e_i-e_l$ per arc $l\to i$. Suppose the desired net inflow is $b$. Add a source with capacity $-b_i$ into each vertex with $b_i<0$, and an edge of capacity $b_i$ from each vertex with $b_i>0$ to a sink. Give every original arc capacity strictly greater than the sum $D_+$ of positive demands. If $\sum_i b_i=0$, a flow of value $D_+$ exactly realizes $b$ on the original graph. Any cut of capacity below $D_+$ cannot cross an original arc. Its source side among the original vertices is a set $S$ with no outgoing arc. The cut capacity equals $D_+ + \sum_{i\in S} b_i$. Consequently feasibility is exactly the family of inequalities in \cref{thm:matching}.
+
+When the target is reachable, the total cost in \cref{prop:cone} decomposes across requests. The memory determines the net flow needed at every local slot. Conditional on these balances, any compatible local flows give the same aggregate changes to the model and the program. The price of one unit on comparison $j$ is $1/(-\ell'(o_j+d_j^\top z))$. Thus a minimum-cost flow on each local graph achieves the least possible practice weight. For the logistic loss this unit cost is $1+\exp(o_j+d_j^\top z)$. Two targets at similar Euclidean distances can have very different costs.
+
+\subsection{Why the comparisons suffice for a positive likelihood gradient}
+\label{sec:grad}
+
+At a fixed value of the path preference, the derivative of log probability on an approved graph, with respect to a menu score, is the approved indicator minus its model expectation. For tool selection, subtract any alternative set of the same size. Match missing approved tools to extraneous tools arbitrarily. The difference is a sum of allowed comparison vectors. We allow comparison to any distractor, including one for which the intermediate set in a single exchange might lack a legal wiring.
+
+For links, condition on the approved tools. A feasible directed wiring under our grammar is an undirected spanning tree with one of the admissible directions selected for each edge. Opposite directions of a pair can be viewed as parallel edges. Let $T$ be the approved basis and $U$ an alternative. Contract the edges they share. A new edge $e\in U\setminus T$ can replace any edge on its fundamental path in the remaining approved tree. For any subset $J$ of new edges, the union of their paths must have at least $|J|$ edges. Indeed the incidence vectors of $J$ are independent in the contracted graph and each is a linear combination of the vectors on its path. Hall's condition now gives a matching of all new edges to distinct replaceable edges. Summing the comparisons gives the difference of tree indicators. This argument still applies to the expectation under an arbitrarily reweighted mixture of trees, in particular after the path preference is included.
+
+Multiplying by the feature matrices and combining the two expectations gives a nonnegative combination of the approved columns in $D$. At a stationary point of a quadratically regularized positive fit, the change to the linear blocks therefore belongs to $\cone(D)$, even if the path parameters were optimized jointly. The claim omits the path parameters themselves. For a rejection, the negative factor multiplying the gradient and the absence of the failed request from the dictionary break this argument. The teacher's target can nonetheless be partially reproducible from other requests. A stationary-point statement is distinct from an assertion that any given algorithm attains that point.
+
+\subsection{Memory and joint certificates}
+
+Let $K_P$ stack the approved keys and $K_F$ the remaining keys. For a target memory $M_\star=K_P^\top C_P+K_F^\top C_F$, put $G_{ij}=K_iK_j^\top$ for $i,j\in\{P,F\}$. Any admissible memory has columns in the span of $K_P^\top$. Orthogonal projection gives the squared error bound
+\[
+ \inf_{f\ge0}\|M_\star-(Df)_{\M}\|_F^2
+ \ \ge\ 
+ \mathrm{tr}\!\left(C_F^\top
+       [G_{FF}-G_{FP}G_{PP}^{\dagger}G_{PF}]C_F\right).
+\]
+If the Gram matrix of approved keys is singular the projection still exists. The unique recovery of each local balance in \cref{thm:matching} then needs an additional injectivity argument. In the implementation a small diagonal regularizer ensures a nonsingular Gram matrix. It can create a direction unique to an individual training task. Its contribution need not carry over to new tasks. The memory bound alone is 19.5\% to 26.5\% of the squared target \emph{memory} norm across settings.
+
+For any feasible $f$ and any $q$ satisfying $D^\top q\le0$, Cauchy--Schwarz gives
+\[
+ \frac{[q^\top z]_+^2}{\|q\|^2}
+ \ \le\ \dist^2(z,\cone(D))
+ \ \le\ \|z-Df\|^2 .
+\]
+Here a zero certificate has value zero. The lower bound is exact at a nonzero projection residual, since the cone is closed and finitely generated. The same argument applies to any fixed linear observation map by replacing $D,z$ by their images. Decision accuracy is nonlinear.
+
+To produce a feasible certificate from a numerical solution, take $q=z-Df$. Let $u_j=[d_j^\top q]_++10^{-8}$. For an approved slot assign a correction of minus half the maximum $u_j$ on incident arcs, and for an alternative slot plus half the corresponding maximum. A slot has only one role in its own request. Give isolated slots zero. The difference across comparison $j$ is at most $-u_j$. Stack these corrections in a matrix $C$ at the request-specific addresses and add $K_P^\top (K_PK_P^\top)^{-1}C$ to the memory block of $q$, absorbing its feature scale. This achieves the required local corrections exactly in real arithmetic. In double precision we reevaluate every dot product against the original features and check the sign. These are numerical certificates, with no interval arithmetic guarantee.
+
+\begin{table}[ht]
+\caption{Squared error in the coordinates of the penalty. Independent practice gives a feasible upper bound on its own optimum. The last column is a conservative gap before rounding, subtracting that upper bound from the shared lower bound.}
+\label{tab:reach}
+\centering\small
+\begin{tabular}{lrrrrrrr}\toprule
+& Approvals & Comparisons & $\|z\|^2$ & Shared lower & Shared upper & Separate upper & Gap\\\midrule
+1B HF&552&9,228&264.16&84.339&84.339&49.846&34.493\\
+7B HF&667&10,877&277.88&107.082&107.083&64.359&42.722\\
+1B MM&630&11,302&217.48&81.027&81.028&56.631&24.396\\
+7B MM&714&12,844&225.20&87.281&87.282&59.850&27.431\\
+\bottomrule\end{tabular}
+\end{table}
+
+\paragraph{From a real-valued solution to a list.}
+At step size $\eta$ and residual $q$, inserting $j$ reduces squared error by $2\eta d_j^\top q-\eta^2\|d_j\|^2$. We maximize this expression for each insertion. In a replacement pass first remove the entry being reconsidered and optimize the same expression. A full sweep cannot increase the objective. This is a heuristic, without an integer optimality claim. At equal total list length with separate training, each component receives a third as many entries with three times the increment. This preserves the total mass each receives. Separate training with three full lists uses three times as many indices.

@@ -1,0 +1,50 @@
+\section{Learning from approved plans}
+\label{sec:learner}
+
+A request comes with tool descriptions and a space of possible workflows. The agent selects tools, then connects their inputs and outputs. It can propose several complete plans and sees only whether each passes. It stops at the first success or exhausts its budget. Every success supplies contrasts between an accepted action and a feasible replacement. A contrast is a training target derived from that success. Multiple plans may work, so the rejected side of a contrast need never have failed a real check.
+
+\paragraph{What changes.}
+A program assigns votes to tools and links using generic operations on the request, descriptions and types. An example rule favors an edge between tools mentioned in request order. The agent selects and weights operations from a fixed library. The search algorithm and the library are given. This is a restricted form of harness evolution. A second component stores signed action votes keyed by approved requests. Its readout is a kernel expansion over the store. A third component scores an individual tool or edge with a language model and a trainable adapter.
+
+Index a request--action occurrence by $i$. Its score is
+\begin{equation}
+ u_i(x) + \beta t_i,\qquad
+ u_i(x)=a_i^\top w + f_i^\top v.
+ \label{eq:channels}
+\end{equation}
+Here $x=(w,v)$ comprises the program and the memory. We use coordinates in which the memory penalty is Euclidean. The scalar $t_i\in(-1,1)$ is the model's normalized score, and $\beta>0$ bounds its influence. The neural input needs neither external component. We count one model evaluation per occurrence and also measure actual batched time. The model can share parameters across all occurrences. Our certificates require validity for \emph{every} combination of bounded scores, a conservative guarantee that uses no probabilistic independence assumption.
+
+\paragraph{Refitting.}
+Let $a=(i,j)$ range over a finite set $\A$ of approved versus alternative comparisons. An occurrence always plays the same role within a fit. Write $A_a=a_i^\top-a_j^\top$, $F_a=f_i^\top-f_j^\top$ and $D=[A\ F]$. Given a vector $d$ of external score differences, put
+\begin{align}
+ h_a(d,t)&=r-d_a-\beta(t_i-t_j),\nonumber\\
+ H(d,t)&=\tfrac12\sum_{a\in\A}c_a\pp{h_a(d,t)}^2,
+ \label{eq:loss}
+\end{align}
+where $r>0$ and $c_a>0$. After a round, fit the agent by minimizing
+\begin{align}
+ L(x,t)={}&R(x)+\lambda C(Dx)+H(Dx,t)\nonumber\\
+          &+\alpha H(Aw,t).
+ \label{eq:objective}
+\end{align}
+The regularizer $R$ is nonnegative and strongly convex, with an additional $\ell_1$ term on rules. The price $\lambda\geq 0$ controls how strongly the agent prefers to be able to skip model calls. The final term, weighted by $\alpha\geq 0$, tests the same contrasts with the episodic contribution suppressed. We call this \emph{practice without the store}. Both terms change the rules, only the first exposure directly edits memory, and both influence the next neural update. This particular objective can also be implemented as exact averaging over two states of a feature group subject to dropout \citep{moddrop}. The practice and refit steps below use its comparison-level derivatives.
+
+\paragraph{Charging for calls.}
+Let $n$ be the number of archived requests, $m$ the number of distinct occurrences in comparisons and $\kappa,\eta>0$. Use the convex surrogate
+\begin{align}
+ C(d)&=\frac{n}{m\kappa}\sum_e
+  \eta\log\Big(1+\sum_{a\ni e}\exp(z_a/\eta)\Big),\nonumber\\
+ z_a&=r+2\beta+\kappa-d_a.
+ \label{eq:charge}
+\end{align}
+If $d_a\geq r+2\beta$, the comparison never contributes to~\eqref{eq:loss}. Otherwise the loss may need both calls. Each endpoint incident to such a comparison contributes at least $n/m$ to $C$. Thus $C/n$ upper bounds the fraction of occurrences that would be needed to check the entire local lesson in a single batch before observing any scores at this $x$. The term encourages economical local replay. We price the second exposure separately in our measurements. Optimizing this surrogate makes no guarantee about speed or behavior on a new request.
+
+\paragraph{Choosing weight updates.}
+With $x^\star(t)$ the unique minimizer, set
+\begin{align}
+ q_a = c_a\big(\pp{h_a(Dx^\star,t)}
+             +\alpha\pp{h_a(Aw^\star,t)}\big).
+ \label{eq:force}
+\end{align}
+The derivative of the minimized value with respect to $t$ is the sum over $a$ of $-\beta q_a(e_i-e_j)$, with $e_i$ a coordinate vector. The envelope formula holds despite the sparsity penalty because $t$ enters only the differentiable losses. We use this derivative to select pairs to practice, update the adapter, and then solve~\eqref{eq:objective} again with the changed neural scores. \Cref{app:practice} gives a stochastic update with the correct direction in expectation at the current weights, along with an ordinary pairwise alternative.
+

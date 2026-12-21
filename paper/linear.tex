@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage{hyperref}
+% The distributed draft is private. It has not been submitted to a venue.
+\ifdefined\reviewversion
+  \usepackage{icml2027}
+\else
+  \usepackage[preprint]{icml2027}
+\fi
+\usepackage{amsmath,amssymb,mathtools,amsthm,bm}
+\usepackage[capitalize,noabbrev]{cleveref}
+\graphicspath{{figures/}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\var}{Var}
+\DeclareMathOperator{\cov}{Cov}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\argmin}{arg\,min}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\bin}{Bin}
+\DeclareMathOperator{\Beta}{Beta}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\icmltitlerunning{How Many Labels Does Unbiased Least Squares Need?}
+\begin{document}
+\twocolumn[
+  \icmltitle{How Many Labels Does Unbiased Least Squares Need?}
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{draft}
+  \end{icmlauthorlist}
+  \icmlaffiliation{draft}{Private research draft for discussion}
+  \icmlcorrespondingauthor{Authors}{withheld}
+  \icmlkeywords{active regression, volume sampling, minimax experimental design, unbiased estimation, determinantal processes}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\input{linear/start}
+\input{linear/mainlaw}
+\input{linear/guarantee}
+\input{linear/duality}
+\input{linear/tight}
+\input{linear/examples}
+\input{linear/close}
+\bibliography{rare_refs,linear_refs}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{linear/efficient}
+\input{linear/lower}
+\input{linear/equality}
+\input{linear/infinite}
+\input{linear/verify}
+\end{document}

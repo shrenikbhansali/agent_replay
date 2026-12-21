@@ -1,0 +1,27 @@
+# Agent benchmarks for testing learned intervention and changing competence
+
+20 December 2026. Follow-up to the [replay register](../BENCHMARK_AUDIT.md), [protocol audit](537_literature.md), and [support withdrawal review](541_literature.md). The agent preprints below sharpen the novelty test. Their results require independent verification. We use the studies to specify comparisons.
+
+## What the literature already establishes
+
+| Prior study | How the evaluation works | Direct implication |
+|---|---|---|
+| [VERGE-Mem](https://arxiv.org/pdf/2612.27839), §§3–4, 17 Dec | Frozen actor. Learns an action-conditioned memory intervention policy with at most one memory and one probe per checkpoint. ALFWorld, WebShop, ScienceWorld and seven search QA datasets. It includes selected-action feedback and charges verification tokens. | A gate, a probe, or an estimate of the value of a reminder will not suffice for novelty. The relevant distinction is the joint choice of what to teach a changing actor, how to execute, and what to retain. |
+| [T²-Cache](https://arxiv.org/pdf/2612.24730), §4, 15 Dec | Compares selective interventions with coverage controls on six QA tests, separating memory construction, selector development and held-out queries. Reports changes from correct to incorrect. | Include loss of already-correct decisions at comparable intervention rates. Distinguish meaningful retrieval from extra actions. |
+| [Just-in-Time Memory](https://arxiv.org/pdf/2609.27334), §4 | Frozen executor and trainable curator. Uses 140 ALFWorld games, 500 WebShop and three τ²-Bench domains. Test-time memory evolves between batches. Compares write-time and read-time curation. | Freeze the external state in conventional benchmark results. In a separate online result allow later tasks to use earlier feedback, declare batch size and vary order. |
+| [Model-Aware Skill Alignment](https://arxiv.org/pdf/2605.30723), §§3–4 | Rewrites skills with a target-model profile. Uses ALFWorld and WebShop plus seven search QA tests and transfer to held-out task types. | There is precedent for model-specific skills. Make within-model changes between updates observable, then swap the learned support between old and new weights. |
+| [When Agent Skills Go Stale](https://arxiv.org/pdf/2611.22525), §3 and appendix | Runtime changes tested in four settings. AppWorld uses 51 test-normal tasks. The ScienceWorld study isolates 41 test-conductivity variations. | Isolating a skill is a valid mechanism test. Extending it to a general skill learner requires new task families and other environments. |
+| [AFTER](https://arxiv.org/pdf/2606.23127) | A 382-task enterprise benchmark on procedural skills examines execution histories and transfer across backbones. | Make source diversity explicit and test whether a student exceeds the source policy on fresh tasks. |
+| [The Replay Gap](https://arxiv.org/pdf/2608.08239) | Forks SWE-bench trajectories and compares live execution with static logs and repeated-run controls. | State-level agreement on teacher prefixes is a proxy. An assisted decision can alter all subsequent observations. Score new interactive trajectories with independent verification. |
+
+[HaMo](https://arxiv.org/pdf/2610.34724), §§3.1–3.2, is particularly close on the training side. It retains experience cards and selects representative source trajectories using a leave-one-out nearest-neighbor coverage objective, then adds historical replay during adaptation. Its cross-environment experiments include ScienceWorld, ALFWorld and WebShop. Include trajectory coverage as a baseline. If we substitute a different retriever, practice budget or card construction, label that variant explicitly.
+
+## The decision-theoretic boundary
+
+[Learning to defer](https://proceedings.mlr.press/v119/mozannar20b.html) already distinguishes an expert's correctness from the relative advantage of using that expert. [Exact deferral algorithms](https://proceedings.mlr.press/v206/mozannar23a.html) and [multi-expert underfitting](https://proceedings.mlr.press/v306/liu26g.html) further constrain novelty. Greedy fitting of an override rule on disagreements with a language model would be an implementation choice within this family. The research question is whether *training changes the benefit of delegation enough to require reallocating both execution and practice*, with feedback from real subsequent requests. Endogenous changes require a comparison against separately trained components and a cost-matched adaptive controller.
+
+## Decision
+
+Keep the chosen agent environments. The published evidence makes these credible, stringent domains. Report memory retrieval alone, execution alone, their combination, a strong trained model with uniform practice and a controller conditioned on the current model. Use old and new versions of all components on paired subsequent probes. A publication claim needs more than a significant interaction, a positive comparison with a random fallback or a recovery after total withdrawal. See the [three-way result](536_results.md) and [coverage audit](545_results.md) for concrete negative controls.
+
+Searchable copies in external/cl-papers include 2608.08239, 2606.23127, 2605.30723, 2612.27839, 2612.24730, 2611.22525, 2604.20572, 2610.23554 and 2609.27334. Additional sources overlap [the benchmark register](../BENCHMARK_AUDIT.md). This is a targeted review, with no assumption that benchmark names alone imply comparable scores.

@@ -1,0 +1,61 @@
+\section{What must the user teach again?}
+\label{sec:cost}
+
+\paragraph{A visit.}
+One customer completes a sequence of 64 requests before the next customer arrives. Each service gets eight requests for all defaults, four with one override and four specifying everything. We randomly interleave them. A proposal either matches or fails. The only observation is this bit. In particular the agent cannot ask the customer a separate question, see which argument was wrong or inspect an alternative draft's outcome. The specified item and overrides let the harness render a legal call for any candidate profile. This changes the task relative to free generation. The comparison among policies always grants the same renderer.
+
+There are two distinct sources of memory. The first is a table of scores obtained from the current model using a public list of names and schemas. There are four unused probe prompts per person and service. For each prompt we compute the full autoregressive log likelihood of every legal completion through the end token. This takes $20 \times 4 \times (9+6+3+6) = 1{,}920$ scored completions. The table contains no user feedback. The second source is the unordered multiset of previous profiles, a substantial advantage that we explicitly ablate. The primary analysis asks how much the model adds \emph{given} this list. No old checkpoint, labeled transcript or past link is available to the deployed agent.
+
+\subsection{The strongest anonymous competitor}
+
+Let $S$ be the remaining multiset of profiles at the start of a visit. Give an anonymous agent even the complete future request schedule. The unknown type is a uniformly drawn copy from $S$. At request $t$, overrides partition the surviving copies $U$ according to which action would be correct. Proposing class $A$ makes one mistake on each copy outside $A$. Given the reply, continue on $A$ or $U\setminus A$. The minimum summed cost $V_t(U)$ satisfies
+\begin{align}
+ V_t(U)=\min_{A}\big\{&|U\setminus A|+V_{t+1}(A)\nonumber\\
+                       &+V_{t+1}(U\setminus A)\big\}.
+ \label{eq:one}
+\end{align}
+Terminal and empty states cost zero.
+
+A proposal outside the feasible set is always rejected and reveals nothing. An optimal strategy may always propose a feasible reply. For a service with $d$ configurations, every fully implicit request either confirms a configuration or eliminates at least one. Thus $d-1$ such requests suffice for identification, even with no positive replies. In our experiment there are eight and $d\leq9$. By the end of every visit the type is determined. The distribution of future types is then independent of the policy that found it. This makes \cref{eq:one} optimal for the whole stream after averaging over all subsets of the original copies at every remaining size (\cref{prop:visits}).
+
+For each of 192 schedules we solve for every nonempty subset of the 20 copies. The cost is 5.954 mistakes per visit if each service can use its own histogram but no cross-service evidence. With complete profiles but no memory of earlier visitors, it is 2.468. With all feedback it falls to \textbf{1.680}. This is the expected cost of the best possible anonymous agent in this game. An agent with accurate linked records can of course make zero errors.
+
+\subsection{Changing the harness at each visit}
+
+Let $L_{ij}$ sum, over services, the mean log likelihood for person $i$ under profile $j$ across the four probes. The harness maintains a one-to-one assignment of names to historical copies. For each possible copy $j$ at the start of a visit by person $i$, it computes
+\[
+ R_{ij}=\max_{\pi:\,\pi(i)=j}\sum_{u}L_{u,\pi(u)} .
+\]
+The optimization runs over remaining names and copies. We calculate all conditional scores from one assignment and shortest paths \citep{assignsense}. Adding an arbitrary common bias per answer or a constant per name cannot change the ordering, since every assignment uses each row and column once.
+
+On each request, propose the action of the highest-ranked surviving copy. Eliminate every copy that predicts a different response to that proposal than the bit observed. At the end, consume one resolved copy and recompute the conditional scores for the remaining customers. A correction to one drink can now change a later movie reservation for someone else. This is a bounded form of harness adaptation. The code implementing the rule is fixed. Its executable mapping from customers to calls changes.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Learning from one bit per call after Shuffle.} Corrections per 64 requests. The last column is the percentage of 7B visits beginning with the correct full profile, before feedback from this person. All but the first row know the full list.}
+\label{tab:reuse}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+Evidence and use & 1B & 7B & Profile\\
+\midrule
+No list, centered & 3.334 & 2.810 & 5.00\\
+Anonymous optimum & 1.680 & 1.680 & ---\\
+Individual scores & 1.547 & 1.435 & 32.86\\
+Centered individual & 0.469 & 0.274 & 80.27\\
+Fixed matching & 0.467 & 0.204 & 85.00\\
+Revised matching & \textbf{0.242} & \textbf{0.097} & \textbf{92.26}\\
+Stored links & 0 & 0 & 100\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What does each source buy?}
+Column centering subtracts each candidate's mean score across the registry. Without a list it makes a strong patch to model drafts. At 7B it lifts accuracy on implicit requests from 26.60\% to 55.73\%, with 28.33\% from raw scores. In a full visit the centered policy still costs 2.810 corrections, above the optimum with a list. With the list it costs 0.274, even when scoring each visitor separately among the unclaimed profiles (\cref{tab:reuse}). Fixing the entire matching at the start and allowing within-visit corrections costs 0.204. Recomputing it between customers cuts this to 0.097. Each split beats its own anonymous optimum. Revision repairs a wrong initial prediction on 7.67\% of all visits and breaks a correct one on 0.42\%.
+
+\paragraph{Can ordinary replies do as well?}
+On the same 320 probes we generate a single answer and count exact matches with each candidate profile before solving the assignment. Additional probes forcing one field at a time increase the budget to 1,600 generations. Costs fall from 1.282 to 0.700 (\cref{fig:paired}). The extended signatures uniquely distinguish all 20 names in each measured model after Shuffle. Our result concerns what these particular procedures recover. It cannot establish that decisions alone are insufficient. One scored prompt per name and service costs 0.226 mistakes, scoring all four 0.097. Generation and teacher-forced scoring need different amounts of computation.
+
+\paragraph{Can practice damage a useful readout?}
+After Familiar, 7B direct accuracy increases by 26.02 points. With the same observation budget the matching agent's cost rises from 0.097 to 0.193. This is a small absolute change and an exploratory result. The change is positive in five of six splits, negative in one. At 1B the corresponding means are 0.242 and 0.360, with only three increases. An evaluation based solely on the model's next answer would miss this behavior.

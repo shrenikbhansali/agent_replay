@@ -1,0 +1,34 @@
+\section{When several answers are legal}
+\label{sec:joint}
+
+Can the same restriction help change the model? Suppose the harness synthesizes several menus for the same request. Any of four answer strings implements a possible private rule. It can reward the model for following one consistent rule without telling it which one to follow.
+
+\paragraph{What the model teaches itself.}
+Let $p_t$ be the softmax of the action logits. The semantic loss \citep{semantics,logiclm} of the public constraint $\mathcal C$ is
+\[
+ L=-\log\sum_{y\in\mathcal C}\prod_t p_t(y_t).
+\]
+The gradient with respect to $z_{ta}$ is $p_t(a)-q_t(a)$, where $q_t$ is the marginal of
+\[
+ Q(y)=\frac{\exp s(y)}{\sum_{u\in\mathcal C}\exp s(u)},\quad y\in\mathcal C.
+\]
+Thus the model supplies its own targets. $Q$ is a distribution on legal responses under this model. It need not be a calibrated belief about the private history.
+
+\begin{proposition}[Which exercises remove a fixed preference?]
+\label{prop:balance}
+For finite logits, $Q$ is invariant to every addition $z_{ta}\mapsto z_{ta}+b_a$ if and only if all legal strings have identical action counts.
+\end{proposition}
+\begin{proof}
+For any legal $y,u$, the log ratio of their probabilities changes by $\langle n(y)-n(u),b\rangle$. This vanishes for every $b$ exactly under the stated condition.
+\end{proof}
+
+\noindent
+This is the familiar idea of conditioning on a sufficient statistic \citep{chamberlain}. Here we can \emph{choose} the exercises. Only the target distribution has this invariance. A bias toward the default still affects $p_t$ and therefore the parameter update.
+
+\paragraph{Changing just the grouping.}
+Assign distinct permutations of A, B and C to the four entries over three menus. Make three more menus by cyclically shifting the actions. Every consistent answer within each triple uses each action once. Now exchange just the last prompts of the two triples \emph{inside the loss}. This leaves the model inputs, the set of admissible private rules, the individual permissible actions, the number of valid strings and all pairwise Hamming distances unchanged. Neither grouping allows a constant answer. In the crossed grouping the counts can differ.
+
+Before training, we measure which entry maximizes $Q$ on held-out requests over all 360 ordered choices of the four permutations. At 7B, balanced triples give 72.0\% correct, crossed triples 41.9\%. Mean confidence in the top entry \emph{increases} from 69.5 to 87.8\%. Subtracting each action's average logit over the six prompts before computing the crossed targets restores 73.1\%. The same three accuracies at 1B are 62.7, 36.7 and 64.9\%. The direction holds on every split. This measures the quality of the training targets in isolation.
+
+\paragraph{Does optimizing consistency work?}
+In an initial intervention we mix rehearsal on the stable services into the single-answer practice of \cref{sec:practice}. This raises exact execution to 52.5\% and 56.9\% at 1B and 7B and limits losses on the stable services to under two points. Then, in separate runs, we replace the second half of practice with balanced triples. Compare requiring one entry throughout to independently requiring an action listed on each menu. At 1B consistency improves exact success from 57.9 to 73.0\% but reduces individual accuracy from 86.9 to 84.6\%. At 7B exact success falls from 60.3 to 56.5\%. High-quality initial targets do not ensure successful optimization. \Cref{app:joint} includes rejection failures and the cost of protecting the other requests.

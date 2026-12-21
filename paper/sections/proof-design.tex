@@ -1,0 +1,60 @@
+\section{How to plan and score a binary audit}
+\label{app:design}
+
+\subsection{The rarest grade and the sparse oracle}
+\label{app:rare}
+For \cref{cor:rare}, fix one type and a common law with masses $a,b,c,d$ as in \cref{sec:binary}. The only invisible vectors on the square are multiples of $(1,-1,-1,1)\tran$. Thus all the columns in \eqref{eq:K} form a checkerboard of vectors $z,-z,-z,z$. At a symbol adjacent to two cells of masses $p,p'$ we need
+$\norm z_2^2(1/p+1/p')\le p+p'$, or $\norm z_2^2\le pp'$. If either mass is zero the perspective convention forces $z=0$. The four edges connect every diagonal cell to every off-diagonal one. The minimum product is therefore $uv$, and the minimum sum is $u+v$. Maximizing over $z$ and the unit direction $x$ gives $\sqrt{uv}\norm{\Delta}_\infty$. This also follows for $G$ directly from the fixed common-law version of \cref{lem:dual}. For fixed margins the minimum sum $r$ is prescribed. Since $uv\le r^2/4$, it suffices to split the rarest marginal equally between its two cells. Both other cells have mass at least $r/2$ since their corresponding margins are at least $r$. This gives $C(m)$, and nullity one gives $Q(m)=C(m)$.
+
+For exact unbiasedness, condition on a random balanced split into two folds independent of the observations, and consider one fold conditional on the \emph{other} fold's log. Let $N$ be its size, $b_0$ its designated budget, $K$ the number logged on side $X$, and $M$ the number logged as $X=t$ there. Here the orientation $X=t$ is fixed by the conditioning. Write $\eta(y)=f(t,y)-f(1-t,y)$. Take $b=\min(b_0,M)$ uniform reviews among these $M$ cases. Estimate
+\[
+ \frac{1}{N-K}\sum_{i:L_i\text{ on }Y} f(1-t,Y_i)
+   +\frac{M}{K}\cdot\frac1b\sum_{i:\text{reviewed}}\eta(Y_i).
+\]
+The second term is zero when $M=0$. At $K=0,N$ use instead the full score mean on $b_0$ uniform reviewed cases in the fold. Interchange endpoints for a $Y$ orientation. Conditional on $0<K<N$ and its value, averaging the second term over the reviews gives the mean of $\ind\{X=t\}\eta(Y)$ over the $X$ side. Since the two sides are a uniform random partition, averaging over that partition gives the desired fold mean. This argument applies separately to both folds. Weighting by fold size gives exact unbiasedness, even at ties. Selecting an orientation by reusing the estimating fold's log would generally invalidate the argument.
+
+Let the fold budgets be $\lceil B/2\rceil,\lfloor B/2\rfloor$ respectively, with the larger fold first. The mean squared error of the conditional mean given assignments is $O(1/n)$ by the finite sampling formula on both sides, using the exponential tail of $K$ outside $[N/4,3N/4]$. The bound is uniform over the four orientations, and Cauchy--Schwarz handles the two correlated folds. Conditional on the assignments, review errors are independent and centered. At $M>b_0$ the review variance in one coordinate multiplied by $b_0$ is
+\[
+ (M/K)^2(1-b_0/M)S_\eta^2.
+\]
+Here $S_\eta^2$ is the variance among the $M$ cases with denominator $M-1$. The variance is zero if all $M$ cases are reviewed. The exceptional one-sided events contribute $o(1)$ to the scaled risk.
+
+Along any sequence of tables converging to the stated masses, the frequencies on either side of either fold converge in probability to the corresponding limits. Select the rarest empirical grade in the opposite fold, using the frequency conditional on its side. Break ties by log index and ignore missing sides. Every minimizing symbol in the limit connects masses $u,v$, even when several symbols minimize. When $r>0$ we have $M/K\to r$ and $b_0/M\to0$ in probability. The display converges to $uv\Delta_j^2$ for coordinate $j$. When $r=0$, the factor $(M/K)^2$ alone gives convergence to zero. All scaled conditional variances are bounded, so expectations converge. Summing with squared fold weights and multiplying by $B$ gives $uv\Delta_j^2$. Taking the maximum proves \cref{cor:rare}. If this coefficient vanishes, the conclusion is a smaller order of error. It need not imply exact recovery.
+
+\subsection{From fractional designs to integer requests}
+\label{app:integer}
+Use states in order $00,01,10,11$ and logs in order $X0,X1,Y0,Y1$. Within a fold put
+$g_X=f+d$, $g_Y=f-d$, where $d$ is a score on the four states. This parameterizes every balanced score in \eqref{eq:balance}. For each log $\ell$ denote its diagonal and off-diagonal states by $s_\ell,t_\ell$. Write $\sigma=(1,1,-1,-1)$, $r_\ell=\nu(s_\ell)+\nu(t_\ell)$, $v_\ell=\nu(s_\ell)\nu(t_\ell)$, $a_\ell=r_\ell q_\ell/2$ and
+\begin{equation}\label{eq:edge}
+ u_\ell=\tfrac12\{f(s_\ell)-f(t_\ell)+\sigma_\ell[d(s_\ell)-d(t_\ell)]\}.
+\end{equation}
+Coordinatewise $\sum_\ell u_\ell=\Delta$. This is the only restriction. The signed difference matrix has rank three by connectedness of the square, kernel the constants and column space the zero-sum hyperplane. Thus $d$ is recovered from $u$ up to an additive constant.
+
+For every stratum, multiply the mean reviewed $g$ by the stratum frequency \emph{within its side}. Sum these estimates and divide by two. Empty strata contribute zero. In a nonempty stratum with $u_\ell=0$ we know $g$ without review since it is constant there. Require at least one review in every other nonempty stratum. In the exceptional one-sided fold use the uniform fallback above. Conditional on the opposite log, $d$ must be fixed before using this fold's log, but the allocation may still depend on all logs. The same partition argument gives unbiasedness, with the mean of $g_X$ on one uniform subset and $g_Y$ on the complement. Changing $d$ by a constant has no effect.
+
+For fixed $d$ and strictly positive limiting fractions, the leading variance at scale $N$ for a single coordinate is
+\begin{equation}\label{eq:square}
+ \var_\nu d + \sum_{\ell=0}^3 v_\ell u_\ell^2(1/a_\ell-2/r_\ell).
+\end{equation}
+For the first term the conditional mean is one half the sum of the two side means. If $p=K/N$, its difference from the target is the difference of the two sample means of $(1/2-p)f+d/2$ by the identity for complementary means. The variance given $K$ equals $(1/K+1/(N-K))$ times the finite-population variance of this score, giving $\var_\nu d$ after scaling and taking limits. For the second term use the within-stratum variance $4v_\ell u_\ell^2/r_\ell^2$ with the finite-population correction and limiting coefficient $r_\ell/2$. This expression applies to fixed rate rounding as in \cref{app:positive-upper}, with zero terms for missing strata. We use an exact calculation, including any covariance between fold means, for finite experiments.
+
+At each law, \eqref{eq:square} equals the minimum of $J$ over constant shifts of $d$, since the first part of $J$ is $\EE_\nu d^2$. For a robust design at fixed $q$, the order of optimizing the shift and taking the worst law can be exchanged by convex minimax. In particular the worst value from \eqref{eq:square} for the optimal shape agrees with \eqref{eq:pos-cone}. At fixed margins the law ranges over a line segment. We solve \eqref{eq:pos-cone} with a common $b$ per score across this segment, bounding both endpoints since the objective there is linear in the law before minimizing $b$. Convert back via $g(s,\ell)=b_\ell+q_\ell v_s$ with $v=(f-A\tran b)/(A\tran q)$. Independently, \eqref{eq:square} is a concave quadratic in the free cell so its maximum can be checked at the endpoints and any interior vertex.
+
+\paragraph{Precomputation and rounding.}
+For each review fraction in $\{.02,.05,.10,.25\}$, tabulate $d$ and $a/\alpha$ at both error rates in $\{.01,.02,\ldots,.99\}$. Impose $10^{-4}\alpha\le q_\ell\le1-10^{-4}\alpha$. Use one library for regression and another with a common allocation minimizing the worst risk over regression, improvement, change and net error increase. The corresponding vectors on the square are $(0,1,0,0)$, $(0,0,1,0)$ and their sum and difference. For secondary scores under a regression design, multiply the regression edge vector by the ratio of alternating contrasts. In particular net has $u=0$ and uses the log alone on nondegenerate folds. This extension does not optimize those scores.
+
+Estimate each error rate from the opposite fold as (errors $+1/2$)/(side count $+1$). Round to the nearest grid point with ties to even and cap at the grid limits. Round the planned counts $b_0 a/\alpha$ by largest remainders. In strata rounded to zero, set $u$ to zero and redistribute the removed sum among the others in proportion to the rounded counts. Reconstruct $d$ from \eqref{eq:edge}. These steps use only the other fold and known sizes. Now cap the counts at actual numbers available and redistribute remaining draws, filling in descending order of original planned integer counts. Ties follow log order. Take uniform independent samples without replacement within strata. Each nonempty stratum with a nonzero coefficient receives a draw. Additional draws from constant strata are counted even when redundant. The resulting estimator is exactly unbiased in exact arithmetic. The fixed library, smoothing and rounding provide no finite minimax guarantee.
+
+\subsection{Proof of the eligibility restriction}
+\label{app:eligible}
+
+With the notation of \cref{prop:direct}, the four cell masses in order are $x-t,t,1-x-y+t,y-t$ with $t\in[L,H]$. For any $L<t<H$ use a scalar checkerboard tilt of magnitude $\sqrt{t(H-t)}$ in \cref{app:lower}. Only the two eligible logs need satisfy the information bound since no other log can be reviewed. Their two products are $t(x-t),t(y-t)$ and the tilt respects both, giving the lower bound by taking the supremum and continuity. The fixed orientation on the less prevalent of $X0,Y1$ attains this maximum by the calculation in \cref{app:rare}. One can also select it by the other fold, using exactly the same convergence proof as before. The rarest excluded symbol has prevalence $1-\max(x,y)$, smaller than $H$ if and only if $x+y>1$. The stated example follows since the maximum is then attained at $t=L=1/2-\epsilon$ and the unrestricted coefficient is $\epsilon/2$.
+
+As a numerical comparison, we also restrict the positive-fraction design to mixtures of just these two orientations. For weight $w$ on $X0$ the first term in \eqref{eq:square} becomes $(2w-1)^2 t(1-t)$. With review masses $a,b$ on the two symbols, put $c^2=t(x-t)$, $e^2=t(y-t)$. The second term becomes
+$w^2 c^2(1/a-2/x)+(1-w)^2 e^2(1/b-2/y)$.
+For fixed $t,w$ allocate proportionally to $wc,(1-w)e$ subject to the two capacities $x/2,y/2$. Use as much of $\alpha$ as the capacities permit. On the uncapped piece the minimizing weight is the projection onto $[0,1]$ of
+\[
+ \frac{2t(1-t)-e(c-e)/\alpha-2e^2/y}
+      {2t^2(1/x+1/y-2)+(c-e)^2/\alpha}.
+\]
+If a cap binds, fix that allocation and minimize the quadratic in $w$ again. We test $t=xy$ and a robust version maximizing the optimized value over $t$ by bisection using its envelope derivative. \texttt{src/direct.py} evaluates the resulting design over the entire interval and checks the primal versus optimized-law gap, below $4.1\times10^{-10}$ over the 39,204 original grid entries. The other fold determines which weights to use. When rounding eliminates a direct stratum, transfer its score weight to the other one.

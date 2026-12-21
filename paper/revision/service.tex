@@ -1,0 +1,16 @@
+\subsection{Did the update pay for its own trial?}
+\label{sec:service}
+
+A positive pending gain can hide losses on earlier requests. Let $V_k$ be the total change in successes relative to using the teacher throughout. Include the trial and the policy that switches to the student on pending members of the first $k$ ranked tasks. Here all switches run in this direction. We first assume the solutions are mutually exclusive, as for two SQL results with different multisets of rows. Let $W_B$ count successful student submissions, $F_A$ count teacher failures and $K$ count pending tasks. We predict
+\begin{equation}\label{eq:net}
+ A_k=W_B+F_A-K+S_k .
+\end{equation}
+For each cutoff fixed by the public archive this prediction has zero conditional mean error. A student success is a gain. The trial loses one if the student fails where the teacher would have succeeded. Conditional on the archive such a request is equally likely to be a student failure or pending. The term $-K$ accounts for this cost. On each other unresolved request $F_A$ and $K$ cancel in expectation.
+
+The two errors in predicting trial performance and pending gain are dependent. For $D$ unresolved requests define $U=R_D+\max_{k\le D}R_k$, using the \emph{same} fair walk for both terms, including $k=0$. \Cref{app:net} proves that the maximum over $k$ of $A_k-V_k$ is bounded by $U$ in increasing convex order. In particular, simultaneously with probability at least $1-\alpha$,
+\[
+ V_k\ge A_k-\left\lfloor\min_x
+ \left(x+\frac{\E[(U-x)_+]}{\alpha}\right)\right\rfloor .
+\]
+One can include only eligible disagreements when both solvers take identical actions elsewhere. The bound also has a conservative extension to settings with multiple correct actions. The comparator here is the teacher at trial entry. A second agent learning from another history requires a separate experiment.
+

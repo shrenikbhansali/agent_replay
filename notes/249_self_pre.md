@@ -1,0 +1,6 @@
+# 249 | From a successful solver to the next solver
+
+16 December, 21:09 UTC. Use the g1 procedure collection protocol on a new slice "init" of 768 GSM8K training questions. Plan to use all three generators as separate potential-outcome environments. Greedy decoding, 256 tokens. The primary condition for adaptation is a 1B model receiving its own successful traces and the bank. A larger model's traces as input to 1B are distillation, separated from self-improvement. Include checks of actual downstream behavior using a calculator, a tight time budget measured in generated tokens, and unrestricted text. Keep all teacher observations in their original frozen form and verify controller outputs by independent replay. Fit the acquisition rule using the pilot or observed data only. No ruling over unrealized outcomes allowed for the receiving agent.
+
+The 245 solver interface often produced badly formatted responses. On 247, chat demonstrations helped considerably on both text procedures and direct answer formatting. Use this second protocol for validation. The six solvers are deliberately heterogeneous. A different number of calculator exemplars acquired at the same current-task solution rate would be evidence that the intervention worked, not itself a final skill result. Keep both style-specific and style-neutral results.
+

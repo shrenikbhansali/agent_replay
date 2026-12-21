@@ -1,0 +1,63 @@
+\section{Auditing model updates}\label{sec:experiments}
+How much of the worst-case separation appears on model updates? Can one paid sample support a menu of subgroup queries? Does reducing the number of batches actually save time? We separate these questions in the design and the analysis.
+
+\paragraph{Protocol.}
+Each panel has 50,000 labeled positions, two predecessors, and a cap of 50,000 individual grades. We fix the prompt with a finite set of answer choices, query a service returning the wrong-answer bit and log the indices before each batch. We reconstruct the requests and commit estimates from the paid responses before acquiring missing grades separately for validation. The extra cost is research overhead. The audit never uses the completed table. Inputs, snapshots, end-to-end charges and controls are detailed in \cref{app:empirical,app:experiments,app:fresh,app:earlier}.
+
+We report errors of single paid runs separately from design RMSE. For the latter we take a completed table and integrate over new random permutations, sampling of profiles and any other allocation coins. We average marginal MSEs with equal weight per table in a group, take the square root for each predecessor, then report the larger root in percentage points. This avoids claiming generalization from a collection of dependent training histories.
+
+\paragraph{Methods.}
+Compare the mixed three-batch policy of \cref{thm:threefinite}, the effective pilot, sum quota and uniform sampling of complete rows. We also adapt the equal-group idea of \citet{gamrot} to our hard budget. With groups of 8,334, stop after cumulative price first exceeds 24,998, including the crossing group. Even the most expensive group fits. All hit profiles can be checked in a final batch, for at most four batches. We strengthen this comparator by conditioning the first-group estimate on the entire unordered sample (\cref{app:empirical}).
+
+\paragraph{A prospective comparison.}
+We froze four rules and ran them as separate physical acquisitions on six tables. We used the supervised, preference-tuned and final instruction checkpoints of OLMo~2 at 1B, 7B and 13B \citep{olmo,dpo}. Each size was tested on 5,000 sentence pairs per language in ten languages from XNLI \citep{xnli}. One task is natural language inference. The second asks for the language of the same two sentences. These tasks share inputs and models. Each arm uses the same row order within a table and independently buys its requested grades. The rules and forecasts were fixed before these measurements. Uniform sampling and the previous pilot are offline controls.
+
+
+\begin{table}[t]
+\centering
+\caption{Design RMSE in percentage points. $h$ is the number of tables. Unif.\ buys complete rows uniformly. Group uses equal groups. Mixed and Dense use three batches. Pilot uses four. Dense was added after validation. The top pair of rows uses new measurements. The bottom four compare the rules retrospectively.}\label{tab:main}
+\begingroup\setlength{\tabcolsep}{2.2pt}\footnotesize
+\begin{tabular}{lrrrrrrr}
+\toprule
+Task & $h$ & Unif. & Group & Mixed & Dense & Pilot & Quota\\
+\midrule
+\auditrows audit/generated/primary.tex
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+On inference, Mixed had $70.2\%$ higher design RMSE than quota, exceeding our forecast of at least $25\%$. On language identification its excess was $95.2\%$ (\cref{tab:main}). Pilot stayed within $1.03\%$ on both, as expected from its guarantee. One forecast failed. We expected a larger \emph{absolute} mixed-rule penalty on inference, but it was slightly smaller, $0.1122$ versus $0.1130$ percentage points. An earlier four-batch pilot with a larger worst-case bound was competitive on these data and slightly better pooled across the six tables. Restoring the complete text on all shortened inputs changed 5,224 grades but left the conclusions intact (\cref{app:length}).
+
+
+\paragraph{A stronger three-batch comparison.}
+These are difficult prompts, especially for language identification, where the current models missed 79--94\% of answers. After validation we tested a three-batch policy for just this situation. Dense screens $R=\floor{n/3}$ rows, plugs the observed hit fraction $\hat x$ into $s=\floor{n/(1+2\hat x)}$, screens through $s$, then buys as many profiles as fit, uniformly among observed hits. Return the hit count through $s$ times $n/s$ times the verified mean, or zero if none were verified.
+
+Dense \emph{beats} Pilot on both XNLI tasks, within $0.11\%$ of quota. But with one current mistake, the pilot of Dense misses it about two thirds of the time. It then spends everything on screening. Its RMSE for a single regression is $129$ times quota's. In this example choosing four batches buys protection against unknown rarity while giving up about a percent of precision on dense tables.
+
+We also tested Balanced, the three-batch procedure with a uniform bound from \cref{app:balanced}. It incurred $45.5\%$ more root error than quota on inference and $67.8\%$ more on language identification. On the earlier review panels it was within $2\%$, outperforming Dense. Both alternatives were developed after seeing XNLI.
+
+\paragraph{What does the same sample tell us?}
+The 24 paid runs cost 1,133,504 grades. The four-batch arm used 49,364 to 49,570 per table. Quota took 6 to 15 batches. We needed another 467,188 grades for full validation. For the 13B language panel the effective pilot estimated 88.6 regressions against the supervised checkpoint, with marginal 95\% interval $[64,121]$. The true count was 89. Conversely in the 7B language panel the same method overestimated one count by 114. Across 12 primary counts, mean absolute errors were $0.068$ percentage points for both pilot and quota, $0.117$ for Mixed.
+
+Each sample answered 424 prespecified questions. These included the total number of current errors, the difference in regression counts and a partition by language, genre and predecessor correctness. For the total, Mixed achieved just $0.48$ times quota's RMSE pooled over six tables. For the 2,400 partition counts its ratio was $1.94$. The four-batch ratios were $1.013$ and $1.010$. The effective pilot's simultaneous 95\% intervals covered all 2,544 targets, including 757 zeros. They can be conservative. Median width was 29 counts for partition cells and 846 for differences. This is one joint coverage event.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.993\textwidth]{reversal.pdf}
+\caption{\textbf{Fewer batches can help one query and hurt another.} Left, each point compares the mixed rule to quota on one predecessor with $m/n\ge0.17$. Circles use earlier tables and diamonds use XNLI. Some overlap. The curve is the crossover in \cref{eq:crossover}. The vertical dashed line connects two queries on the same model update. Right, design RMSE ratios for that update over queries $t_1\cos\theta+t_2\sin\theta$, $0\le\theta\le\pi$. Labels omit common scale. The effective pilot stays near one.}\label{fig:reversal}
+\end{figure*}
+
+\paragraph{When can three batches win?}
+We integrated the same rules on 54 earlier tables of review classification and continual updates on topic, scenario and language tasks (\cref{app:earlier}). Mixed nearly matched quota on the reviews. On MASSIVE language identification it \emph{beat} quota by $4.9\%$ on the main summary, yet its RMSE for $t_1-t_2$ was $1.95$ times quota's.
+
+This reversal has a simple explanation. Mixed can screen 38,752 rows but then verify only 5,624 hits. When the cap binds, the long screen can count the errors accurately but determine their composition poorly. With $x=m/n$ and $x_*=5624/38752$, our approximation in \cref{app:crossover} predicts a win for Mixed when
+\[
+ t_i/m > \frac{1}{1+2x_*(1-x)} .
+\]
+That is, most of the mistakes need to be regressions. This retrospective calculation got the sign right in all 52 comparisons with $x\ge0.17$. The inputs to this prediction would themselves be unknown before an audit.
+
+On a 7B model trained on DBpedia then AG News, 6,949 of its 21,402 DBpedia errors were regressions against the initial model and 20,758 against the first-task model. Mixed had $63\%$ more RMSE on the first question and $30\%$ less on the second (\cref{fig:reversal}). The four-batch sample was within $1.2\%$ for both.
+
+\paragraph{What do batches save?}
+In 16 paired timings with warm weights, the earlier fixed pilot saved a median 13.5 batches versus quota but only $1.12\%$ of elapsed time. Both use nearly the same number of calls. A benefit from slow human review or remote synchronization remains to be measured (\cref{app:time}).

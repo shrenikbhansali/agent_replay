@@ -1,0 +1,35 @@
+\subsection{When can three batches be better?}\label{app:crossover}
+The sign of the mixed-minus-quota difference can depend on the predecessor even with an identical current table. Consider a fixed price $W$ and a mixed-style policy that caps the number of profiles at $J$, reserving $\lambda n=WJ$ credits with $0<\lambda<1$. Define $x=m/n$, $s=n-WJ$, $x_*=J/s=\lambda/[W(1-\lambda)]$. Suppose $x$ is separated above $x_*$. When the cap is active both at the observed first count and its predecessor, the deletion estimate is $q=nC/s$. If all profiles are used, its composition term comes from a uniform sample of $J$ hits. For our rule at $n=50000$, $J=5624$ and $x_*\simeq0.14513$.
+
+Here is the large-sample calculation. Consider the analogous schedules with $J=\floor{(L-1)/W}$, fixed $L/n$ in $(0,1)$ up to rounding and pilot length $n-L$. Set the reserve using the empirical hit rate in $n-L$ as in \cref{app:thirdfinite}, allowing a uniformly $o(n)$ perturbation of the plug-in. This includes the specific $W=2$ formula, with the constant cutoff for imputation. If $x\ge x_*+\epsilon$ for fixed $\epsilon>0$, hypergeometric concentration gives exponential probability bounds for failure to hit the cap, including the previous-count lookup, or to observe $J$ hits in the first $s$. Indeed the plug-in reserve is $nx/(1+Wx)+o(n)$ under concentration and exceeds $J$ by order $n$. On the complement of these exceptional paths, the estimator agrees with screening a fixed $s$ rows and buying $J$ profiles. Coupling to that screen gives the following moment expressions up to exponentially small additive errors (polynomial factors absorbed in the exponent).
+\[
+ Q_c=\frac{m(n-m)(n-s)}{s(n-1)},\qquad
+ H_c=(m^2+Q_c)\frac{m-J}{J(m-1)}.
+\]
+The first is the hypergeometric variance and the second follows by taking $\EE q^2=m^2+Q_c$. The coupled variable on shortage can be defined for analysis by filling the sample from the remaining hits. All quantities are polynomially bounded on exceptional paths, including any imputation.
+
+For binary marks put $v=t/m$. Away from the zero-risk endpoints, \eqref{eq:spectral} and \cref{lem:quota} give
+\begin{equation}\label{eq:cross}
+ \frac{\mathrm{MSE}_{\rm mixed}}{V_0}
+ =\frac{(x_*/x)(1-x)v+(\lambda^{-1}-1/(Wx))(1-v)}
+ {1-xv}+o(1).
+\end{equation}
+For $m=n$ the first contribution vanishes exactly. For $m<n$ the first ratio relative to its own mode is $(x_*/x)n/(n-1)$, preserving small $1-x$. The expression is a weighted average of the mode ratios so the approximation remains uniform near cancellation. Its leading term is below one precisely when
+\begin{equation}\label{eq:crossover}
+ v>\{1+W x_*(1-x)\}^{-1}.
+\end{equation}
+In other words, the long first screen improves the total estimate but reduces the number of verified profiles. This helps only if the query is sufficiently close to a constant on the hits. The algebra concerns a specific capped design. The unknown $v$ is supplied by the completed table for explanation and cannot be used as free information by the auditor.
+
+
+\subsection{A three-batch comparator for frequent mistakes}\label{app:plugin}
+This retrospective rule instantiates the $b=3$ construction in \cref{app:precision}. No physical estimates in the prospective XNLI study use it. If $c$ of the initial $R=\floor{n/3}$ rows are hits, the cumulative second screen size is
+\[
+ s=R+\floor{\frac{(n-R-2c)R}{R+2c}}=\floor{\frac{nR}{R+2c}} .
+\]
+Given $c$, take $z\sim\mathrm{HG}(n-R,m-c,n-s)$, so $C=m-z$ are hits in the first $s$. Buy $j=\min(C,\floor{(n-s)/2})$ profiles. Use $q=nC/s$ when $j>0$, else zero. This rule can be biased. We computed \eqref{eq:spectral} by summing over $c$ and $z$. Across the six XNLI tables its largest absolute bias on the estimated current count was $0.50$ cases. Its pooled main RMSE was $0.14091$ percentage points, compared to $0.14080$ for quota, $0.14222$ for the effective pilot and $0.14180$ for the earlier fixed pilot. On the 54 earlier tables the corresponding four numbers are $0.09569$, $0.09559$, $0.09672$ and $0.09844$. On the review panels alone Dense costs $9.1\%$ more RMSE than quota and its largest individual excess across the earlier primary questions is $17.9\%$.
+
+When $m=1$ with a single positive, its exact MSE is
+\[
+ (1-R/n)+(R/n)(n/s_1-1)^2,\qquad s_1=\floor{nR/(R+2)}.
+\]
+Here the reference has MSE $1/(N-1)$. This calculation uses the exact rule for empty verification. Enforcing at least one profile could resolve the singleton case only. For example if the first batch misses \emph{both} hits at $m=2$, a reserve of one profile can verify at most one of them.

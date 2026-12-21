@@ -1,0 +1,21 @@
+# 283 | Rehearsing one comparison at a time after the best external correction
+
+17 December 00:23 UTC. Study 281 suggests a way to allocate each verified experience jointly to the three parts of an agent. On multimedia in 279 the comparisons selected by conflicts helped, but the loss on complete walks was weaker than practicing those very same decisions separately. Study 283 is an exploratory development trial. No additional reserve has been opened.
+
+### A tight bound
+
+Let L(s) denote the minimum value after fitting the external program and memory in 281 with a soft maximum at temperature T>0. At the current weights freeze both fitted objects. Each task x now has a distribution over its admissible exchanges a and a null exchange with violation zero. Its probabilities f include the null term. A change in the model scores changes the gap of each comparison by Δ_a (change to rejected score minus change to accepted). The null change is always zero. Reoptimizing the external program and memory can only help, so
+
+    L(s+change) − L(s)
+       ≤ T sum_x log E_{a∼f_x} exp(Δ_a/T)
+       ≤ T/2 sum_{x,a} log(1 − f_a + f_a exp(2Δ_a/T)).
+
+This also holds with any fixed additional penalties on the external components. The second bound is an additive list of scalar logistic losses, one per comparison, with a zero baseline at the current weights. Its gradient then agrees with the gradient of the fitted value wherever the minimizer gives a unique distribution. An approximate external minimizer costs at most its primal-dual gap in the first inequality if using the distribution calculated at the primal point. Score normalization and regularization must be held fixed when interpreting this bound.
+
+Proof for one task. Put t=Δ/T. Apply Cauchy–Schwarz to the product of exp(max(t,0)) and exp(min(t,0)). For the positive entries, their squared expectation factor in that bound is 1+sum f_a(exp(2 t_a)−1), bounded above by the product of 1+f_a(exp(2 t_a)−1). For the negative entries use the same inequality with all increments between −1 and 0 and the union bound. Multiply and take logs. A universal coefficient smaller than 2 in the expression (1/c) sum log(1−f+f exp(c t)) fails on two equiprobable comparisons with t and −t. Equality holds at 2 in that example. A positive null probability can tend to zero. When every change in a task has the same sign, 1 suffices. The dual version relates a sum of Bernoulli divergences to categorical divergence and relative extropy, so check precedents in that literature and in softmax approximation. Do not claim priority for elementary inequalities.
+
+### Experiment
+
+Use the same approvals and development graphs as 279. No lookup of future labels in the procedure. Unstandardized node and edge model scores. Temperature 0.3, margin 0.5, shared priority H=1, memory M=4 with the cosine unigram/bigram kernel. Also test both zero, shared only, memory only. Fit just once to start. For half the updates use node comparisons and for half use admissible directed links under the graphic relaxation, as in 279. For a decision type, sample with replacement from a mixture of 80 percent proportional to f over non-null comparisons and 20 percent uniformly over tasks with available comparisons then exchanges. In a minibatch of 16 average T/(2 N q_a) times the scalar log term, where N is the number of approved tasks, and q_a the sampling probability. Do not separately add f as a weight. This gives an unbiased estimate of the upper bound per approved task at any fixed logits. The trajectory of AdamW updates on a finite sample does not have a monotonicity guarantee. The exact post-update bounds and changes in the actual fitted value must be evaluated on the entire approval bank.
+
+Controls use identical pairs with the old pairwise softplus loss, and external budgets set to zero, scaled, or individually disabled. Also compare 279 selection by worst arc, walk, uniform or entire softmax competition. Examine whether repeated re-fitting and new verified attempts are needed. Test one-domain pilots at 1B before committing to large runs. Compare fresh estimates at the same settings and equal logical evaluation budget. Preserve all negative algorithmic outcomes. No performance claims on the reserve or other tool collections until separate new tests.

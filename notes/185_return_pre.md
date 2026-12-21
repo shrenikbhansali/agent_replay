@@ -1,0 +1,7 @@
+# Can later simulated clients repair loss on real inventory?
+
+16 December 05:06 UTC. Link [181](181_results.md) and [182](182_reopen_pre.md). Start from all 6 Batch agents per size in 181. 7B old-client per-order generation fell from 71.88% to 51.86%. 1B started at 51.48%, so regard this as weak acquisition there. 16-menu name-score readouts still exceed 70%.
+
+Eight new invented clients with stable simulated priorities balanced by domain, 192 displays per client and service on the 52 cities unused by train, calibration or evaluation of the first two cohorts. Four shuffled passes, 768 steps of 16, as in 173. No name from the first two cohorts in the traveler slot, no information on old preferences. Compare consistent identities vs shuffling these eight names within each batch, same menus, same ordered targets, identical token frequencies per step. Old-client free-generation success per order primary. Report both menu orders, both reversed histories, valid, no badges, score estimates, initial correct then damaged, and second cohort vs original choices. Expect stable to improve over both pre-repair and shuffled by 8 points in 7B with at least two splits positive, 5 points at 1B. Stronger threshold >60% per order on initially both-history-correct then identical valid. Failure to improve over damaged supports prevention alone. No claim for unrestricted travel or skill learning from raw listings.
+
+24 fits, ≤32 minutes for 1B and ≤51 for 7B, expected 3–5 GPU hours charged under [183](183_budget.md). CPU ≤25 minutes each.

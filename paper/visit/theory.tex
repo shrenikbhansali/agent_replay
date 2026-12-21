@@ -1,0 +1,65 @@
+\section{Information with feedback from completed visits}
+\label{app:information}
+
+\paragraph{What is being charged?}
+The initial side information can include a model, a score table, earlier records and any parameters of the harness chosen from experience. The public problem description, schedule, roster and any randomization independent of the assignment are free. For a fixed policy with side information $m$ and public schedule $s$, let $q_m(u\mid s)$ be the mixture code from \cref{sec:reveal} for arrangement $u$. The sum over $u$ is at most one even if some agents cannot identify every customer's profile. Under a uniform source independent of the schedule,
+\[
+ I(X;M\mid S)\ \ge\ \EE\log_2\big[N q_M(X\mid S)\big].
+\]
+Indeed the expected value of $-\log_2 q_M$ dominates the conditional entropy of the assignment. Using a single $x=2^{-\beta}$ yields $\log_2(N/Z(c,x))-\beta\EE K$ as another lower bound. These are statements about population expectations. A realized saving, a necessary information bound at a chosen operating point and the number of bits stored in an entire neural model are distinct quantities \citep{morrisinfo,memfacts}.
+
+For $n$ distinct profiles the count generating function in the text is $\prod_{j=0}^{n-1}(1+jx)$. All children are equivalent after removing the guessed type or any other type. The cumulative coefficients give the optimal count $T$ for every budget. With repeated profiles we instead sort positive multiplicities into a histogram state and retain a branch per distinct type. We verified the counts and mixture masses on eight toy multisets by enumerating achievable loss histograms. Separate binary-request recursions gave the same masses without granting the true type at the end. For $n=1,\ldots,20$ distinct profiles, the implementation also matched all coefficients and masses from the product formula.
+
+\subsection{A finite information objective for rejection costs}
+
+There is a second way to account for the information revealed by a complete visit. We give the derivation to clarify the role of feedback. It uses the established idea of coding with feed-forward \citep{feedforward}. We study a finite mutual information objective. No guarantee of a one-shot message of that length or efficient implementation is implied.
+
+Fix an exogenous schedule known to both the encoder and the policy. Write $X_1,\ldots,X_n$ for the finite string of types in serving order with an arbitrary known joint law. At a prefix $h$ of positive probability let $p_h$ be the conditional distribution of the next type. Let $a$ be a whole within-visit decision tree, including each response to previous receipts during that visit. Its loss $d_h(y,a)$ is the number of mistakes if the next type is $y$, or the indicator of any mistake. Let $\mathcal A_h$ contain the deterministic trees always proposing from their current feasible set. The set starts with all types in the support of $p_h$ even if memory makes some implausible.
+
+\begin{proposition}[Information for a fixed schedule]
+\label{prop:information}
+Assume every feasible tree identifies the type at the end of its visit. For $\beta\geq0$ define
+\[
+ F_h(\beta)=\min_{q\in\Delta(\mathcal A_h)}
+   -\sum_y p_h(y)\log_2 \left(\sum_a q(a)2^{-\beta d_h(y,a)}\right).
+\]
+If an encoder can observe the whole string and generate arbitrary randomized initial side information $M$, then
+\[
+ \inf_{P(M\mid X),\,\mathrm{policy}}
+ \left[I(X;M)+\beta\,\EE\sum_{t=1}^n d_{X_{<t}}(X_t,A_t)\right]
+ =\sum_{t=1}^n\sum_{|h|=t-1}P(X_{<t}=h)F_h(\beta).
+\]
+Without identification, giving the true type at the end of each visit still yields a lower bound. A real agent whose memory is fixed before learning the schedule obeys the converse after conditioning on that schedule.
+\end{proposition}
+
+\begin{proof}
+Any proposal inconsistent with all feasible types can only be rejected. Replace it with a feasible proposal and internally simulate its rejection in the original tree. Keep the actual constraints separately and continue replacing infeasible proposals when needed. No realized loss can increase. Observing the true type after the visit would allow the decoder to reconstruct the past transcript from its private coins, initial memory and the prefix alone. We can include independent coins in the initial memory without increasing information. At a fixed prefix the next decision tree is therefore a function of that memory. By the chain rule and data processing,
+\[
+ I(X;M)=\sum_t I(X_t;M\mid X_{<t})\ \ge\ \sum_t I(X_t;A_t\mid X_{<t}).
+\]
+For a channel $P(a\mid y)$ at prefix $h$, its mutual information equals the minimum over $q$ of the average relative entropy from $P(\cdot\mid y)$ to $q$. The minimizer is its marginal. Adding expected loss times $\beta$ and minimizing over the channel first gives the normalized rows
+\[
+ P_h(a\mid y)=q(a)2^{-\beta d_h(y,a)}/Z_h(y),
+ \qquad Z_h(y)=\sum_{a}q(a)2^{-\beta d_h(y,a)}.
+\]
+The minimum is $F_h(\beta)$, by expanding relative entropy to those rows. This proves the converse.
+
+For equality, a hypothetical initial message contains a table with a tree at \emph{every} positive-probability prefix. As a reference law take independent trees with the minimizing marginal $q_h$ at each prefix. Conditional on the actual string, draw independently from that reference except at prefixes along the realized path. At those prefixes draw the tree from $P_h(\cdot\mid X_t)$ above. The decoder reads the entry for its prefix, implements the chosen tree and reconstructs the next type from receipts. Its conditional costs are the desired ones. The average relative entropy of this table law given the string to the reference law is the sum of the local divergence costs, since the unused entries contribute zero. This upper-bounds the message's mutual information, by subtracting the nonnegative divergence of its marginal to the reference law. The two inequalities coincide.
+\end{proof}
+
+\paragraph{Special cases.}
+For cost equal to the indicator of any mistake, only the initial all-affirmative guess matters. At a prefix with $m$ distinct equiprobable types the minimizing marginal is uniform by symmetry and convexity, giving $F_h=\log_2(m/[1+(m-1)2^{-\beta}])$. Summing these values gives exactly the product bound above. Unequal counts require the actual conditional type probabilities. At $x=2^{-\beta}<1$ the minimizing guess distribution satisfies $q_y=[b\,p_h(y)-x]_+/(1-x)$, with $b$ chosen for unit mass. This follows by differentiating the convex objective and setting a common marginal cost on all active coordinates.
+
+\paragraph{A check on approximate optimization.}
+For any trial marginal $q$ define $G=\max_a \sum_y p_h(y)2^{-\beta d_h(y,a)}/Z_h(y)$. Then $G\geq1$ by averaging over $q$. For any other marginal with normalizers $Z'_h$, Jensen's inequality gives
+\[
+ \sum_y p_h(y)\log_2\frac{Z'_h(y)}{Z_h(y)}
+ \leq \log_2\sum_y p_h(y)\frac{Z'_h(y)}{Z_h(y)}
+ \leq \log_2 G.
+\]
+Hence the objective is within $\log_2 G$ of its minimum. For rejection counts the maximization is a weighted backward recursion. At a feasible split $A$ of $U$ take the maximum over actions of $F_{t+1}(A)+2^{-\beta}F_{t+1}(U\setminus A)$, starting with terminal weights $p_h(y)/Z_h(y)$ summed on the surviving set. Here the recursion's $t$ indexes requests inside one visit. This gives a way to check an approximation without enumerating all trees. The empirical mixture codes in \cref{tab:bits} use only the count recurrence, independent of this extension.
+
+\paragraph{Numerical checks and interpretation.}
+We explicitly materialized the channel on complete tables for six small multisets at five multipliers, verifying its information and distortion. We checked the maximizing tree against enumeration on populations of size three through five, and compared optimization over the generated columns with optimization over all enumerated trees. At the first visit of our first 20-person schedule, gaps for the total rejection objective were below $10^{-7}$ bits for $\beta=2,4,6$. This is a local check, without a full-sequence result for the number of rejections.
+
+The indicator of any mistake allows the exact full-sequence calculation. Given a remaining multiplicity vector $c$, the conditional law is $p_j=c_j/\sum_i c_i$. Average the local solution by following each transition $c\mapsto c-j$ with probability $p_j$ and combine states with the same sorted multiplicities. Varying $\beta$ then traces the finite information objective. For example, if the \emph{expected} number of affected visits under the uniform source were 1.549 of 20, the necessary initial information would be 47.30 bits, attainable in this idealized model. At 3.505 it would be 35.66 bits. We chose these operating points to match the measured split means. Neither value is an estimate of the mutual information of a trained model.

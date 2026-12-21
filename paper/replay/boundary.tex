@@ -1,0 +1,26 @@
+\section{How much is malformed output?}
+\label{app:syntax}
+We partition an incorrect answer into three mutually exclusive events. The output can fail the parser, name a different method in a valid call, or give incorrect arguments to the right method. For any contrast in exact success whose coefficients sum to zero, the sum of the three signed error reductions recovers that contrast. Moving from a wrong method to the right one can increase the last error count.
+
+For a second check, consider the two fits using complementary assignments and the two displays of a single request. We set the signed success difference to zero whenever any of the four responses fails the parser, keeping the original denominator. The result measures a contribution to the original estimate. Since the intervention can affect validity, it cannot recover the effect of enforcing a valid response.
+
+For OLMo 7B in Table~\ref{tab:fresh}, all four calls pass on 99.1\pct{} of the weighted comparisons for access and 99.6\pct{} for order. Their contributions are 28.87 and 15.02 points respectively. For order the full estimate decomposes into $-0.04$ points from invalid calls, $26.27$ from selecting the wrong method and $-11.16$ from errors on its arguments, up to rounding. At 1B the corresponding contributions of comparisons with four valid calls are 30.41 and 20.20 points. For OLMo 13B and Zephyr these comparisons contribute 14.10 and 12.13 points to the order contrast. A contribution can exceed the total when the other comparisons favor the opposite display.
+
+Pooled over all 50 tools, each intervention gives 16,366 responses per initialization. Only OLMo 1B fails to emit an end marker within 160 tokens, in 24 order responses. We score these as invalid.
+
+For OLMo 7B with retrieved examples, comparisons with all four outputs valid account for 26.80 of the 26.75 points in the change in reliance on earlier skills when demonstrations are reassigned. Moving supervision between tokens gives a smaller effect on complete calls. Incorrect selection falls 16.35 points, but argument errors on correctly selected methods increase 13.18 points.
+
+\section{A menu in a changing world}
+\label{app:game}
+Does a similar effect appear when the agent must choose a new action after each observation? We use 28 BabyAI levels \citep{baby} with the task groupings of AgentCL \citep{agentcl} and an adaptation of the AgentBoard command interface \citep{board}. We retain original missions, including temporal connectives. A command costs one query for available actions and one action from a budget of 50. We submit generated commands without an automatic correction. The agent never sees the level ID or seed.
+
+We teach seven earlier and then seven harder levels. We use 512 earlier decisions from successful demonstrations, then 512 more from the harder group interleaved with rehearsal of 512 earlier decisions. There are two passes at each stage. We evaluate on 32 disjoint seeds per level, including 14 additional levels without teaching. The 896 layouts include 220 missions whose text never appeared in a successful teaching episode. Only nine of those belong to the earlier group. This is a supervised adaptation on new layouts.
+
+A program learns to recommend an action from up to 96 saved trajectories. It fits a decision list and uses a memory vote as fallback. We exclude the demonstration's fold when constructing its advice during training. The ranked menu moves the recommendation to the front of a deterministic permutation of legal commands. Each incoming example appears once with each menu. Earlier examples are then rehearsed twice with either the neutral or ranked menu. Models answer with command text.
+
+We measure the increase from showing the ranked menu to the rank-trained agent minus the same increase for the neutral agent. On 224 earlier games, the former wins 91.5\pct{} with and 90.6\pct{} without ranking. The latter wins 90.6\pct{} with and 91.1\pct{} without. The interaction at 7B is 1.34 points $[-1.34,4.46]$, compared with $-1.79$ $[-4.02,0.00]$ at 1B. On all layouts the interactions are 0.45 and $-0.56$ points respectively. We use 10,000 paired resamples of the 32 seed indices across levels.
+
+On 93 earlier layouts the recommendation changes the first item at the initial decision. Neither 7B learner changes its first action on any of these. The agent can name a command without referring to the position it occupies. This setting supplies little evidence for an effect of ranking rehearsal on completion.
+
+\paragraph{Choosing by number.}
+A second pair of agents sees exactly the same numbered menus. One emits the full command and the other its displayed number. Ranking changes both the order and the numbers, preserving the multiset of tokens at a given state. We always update the target number to refer to the demonstrated command. At 7B, the difference between the two ranking interactions on earlier games (number minus command) is $-2.23$ points $[-5.80,1.79]$. At 1B it is $1.79$ $[-2.23,6.25]$. In the 93 earlier initial states with a changed first item, the two 7B number policies each change their action just once. These results leave little support for the conjecture that a short numeric response alone makes rehearsal of the evolving ranking matter for game completion.

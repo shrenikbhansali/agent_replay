@@ -1,0 +1,64 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage{hyperref}
+\ifdefined\reviewversion
+  \usepackage{icml2027}
+\else
+  \usepackage[preprint]{icml2027}
+\fi
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage[capitalize,noabbrev]{cleveref}
+\graphicspath{{figures/}}
+\newcommand{\tabrows}[1]{\csname @@input\endcsname #1.tex }
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\given}{\,\middle|\,}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\A}{\mathcal A}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\pp}[1]{[#1]_+}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\W}{\mathsf{W}}
+\newcommand{\R}{\mathsf{R}}
+\newcommand{\M}{\mathsf{M}}
+\newcommand{\hits}{\mathsf{P}}
+\newcommand{\bits}{\mathsf{B}}
+\DeclareMathOperator{\cone}{cone}
+\DeclareMathOperator{\dist}{dist}
+\icmltitlerunning{What Can an Agent Teach Its Next Version?}
+\begin{document}
+\twocolumn[
+  \icmltitle{What Can an Agent Teach Its Next Version?}
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{draft}
+  \end{icmlauthorlist}
+  \icmlaffiliation{draft}{Research in progress}
+  \icmlcorrespondingauthor{Authors}{withheld}
+  \icmlkeywords{continual learning, agent memory, self-improvement, program synthesis, machine teaching}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\input{hand/start}
+\input{hand/experiment}
+\input{hand/teaching}
+\input{hand/practice}
+\input{hand/execution}
+\input{hand/prior}
+\input{hand/end}
+\bibliography{skill_refs,skill_historical,hand_refs}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{hand/theory}
+\input{hand/calibration}
+\input{hand/implementation}
+\input{hand/ledger}
+\end{document}

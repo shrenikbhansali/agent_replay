@@ -1,0 +1,41 @@
+\section{Allocating credit for a successful game}
+\label{app:name}
+
+At each boundary we make a fresh copy of the adapter from the mixed learner, before it practices the new procedure. We train the copy for 32 steps and discard it after evaluation. The next boundary starts from the original trajectory. We have 15 such starting points, five per curriculum. Each update uses 64 incoming and 64 earlier slots, including repetitions. Each slot is shown twice. The training target contains only a procedure and its arguments. It contains no explanation or reference to a separate skill file.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\columnwidth]{figures/housecredit.pdf}
+\caption{Incoming games after a single update at each boundary. B uses uniform weights. M emphasizes procedure choice without examples, A with them. In A the assisted level changes much less than the direct level.}
+\label{fig:split}
+\end{figure}
+
+\paragraph{What changes?}
+Figure~\ref{fig:split} shows the two components. In the 7B model, A minus M changes direct success by $-18.41$ points $[-21.79,-15.11]$ and assisted success by $2.06$ $[0.44,3.88]$. Retrieval benefit changes by $13.33$, $31.90$ and $16.19$ points in the three curricula. The effect on choosing the correct procedure is $30.24$ points $[27.73,33.06]$. On 581 incoming assessments of previously unseen triples the game effect is $17.10$ points. Some cells are small so we report this descriptively.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrl}
+\toprule
+Model & Contrast & Effect & 95\pct{} interval \\
+\midrule
+\tablerows{housecredit}
+\bottomrule
+\end{tabular}
+\caption{Change in the benefit of examples on incoming game success (points). Adjusted subtracts the random-position result from A versus M. F versus P changes which recipient gets a block of demonstrations.}
+\label{tab:alfrole}
+\end{table}
+
+\paragraph{A different intervention.}
+F uses the nearest three eligible examples for every training record. In P, a matching within each batch reassigns the same blocks, maximizing the number of changed blocks while excluding self matches and normalized duplicates. Each receives 1,960,064 prompt tokens across the 15 updates. The number of presentations with a matching procedure falls from 3,664 to 1,701. At 7B, direct and assisted scores are 54.29\pct{} and 71.75\pct{} for F, 66.83\pct{} and 70.71\pct{} for P. A direct specialist gets 70.87\pct{} without examples. These results reinforce the importance of reporting both levels beside their interaction.
+
+\paragraph{Numerical checks.}
+The treatments in Table~\ref{tab:alfrole} use H100s. Regenerating uniform practice from the original 7B starting points on H100 instead of H200 changes the final adapter by a median of 5.58\pct{} of the original update norm across the 15 transitions. Of 10,080 matched calls, 93 change and 46 games change success, with equal counts in the two directions. At 1B, where both runs use H100s, 75 calls and 44 outcomes change. A direct comparison of parameter arrays alone would give an incomplete picture of behavior.
+
+\paragraph{Replication at 1B.}
+On the original mixed trajectory, the incoming benefit falls by 17.70 points $[14.22,21.73]$ after practice, versus 3.17 on earlier games. Of 292 initially dependent cases, 252 later succeed with either input. In the intervention, A minus M changes direct success by $-25.79$ points and assisted success by $1.03$ (Table~\ref{tab:alfrole}). On either model our estimates condition on these starting points and the same 55 rooms. The two views occur at different steps, which can change effective learning rates.
+
+\paragraph{Relation to skill learning.}
+AUSO weights actions according to changes between distributions with and without skills \citep{auso}. MDSKILL uses multiple views to distill skills \citep{mdskill}. We keep the target action and the sum of its per-token coefficients fixed while moving credit between views.

@@ -1,0 +1,32 @@
+\section{Sharpness}\label{lin:tight}
+For $L=I_d$ let $\mathcal R(n,d,s)$ be the supremum of $\rho$ over $U$, with either convention on unbiasedness. The following holds separately for both.
+
+\begin{theorem}\label{thm:activelower}
+If $q\ge1$ and $h=s-d\to\infty$ with no other restriction on the dimensions, then
+\begin{equation}\label{lin:tightvalue}
+ \mathcal R(n,d,s)\sim \frac{dq}{(h+1)r}.
+\end{equation}
+For finite dimensions the following conditions characterize equality with the right hand side.
+\begin{itemize}
+ \item Equality holds at $s=d$, $s=n$, $d=1$ or $q=1$.
+ \item In all other cases equality holds exactly when $q=2$ and a real equiangular tight frame of $n$ vectors in $\RR^d$ exists.
+\end{itemize}
+For a fixed matrix with $h,q>0$, equality holds exactly when all order-$q$ principal minors of $VV^\top$ are equal.
+\end{theorem}
+
+\paragraph{Why typical subsets do not suffice.}
+Take $T=I_r/r$ and $Z=0$ in \cref{thm:adapt}. The resulting lower bound is
+\begin{equation}\label{lin:traceintro}
+ \frac1r\min_{|S|=s}\tr\big((U_S^\top U_S)^{-1}-I_d\big),
+\end{equation}
+charging singular sets infinity. This is a classical subset selection quantity \citep{avron}. An expectation under volume sampling controls an average over $S$. For a lower bound we must rule out even one unusually favorable $S$.
+
+For proportional $d,h,q$, orthonormalize a standard Gaussian matrix $G$ to obtain $U$. For any fixed $S$, the trace inside the minimum equals
+\[
+ \tr\big(G_{S^c}^\top G_{S^c}(G_S^\top G_S)^{-1}\big).
+\]
+Its lower tail below $(1-\epsilon)dq/h$ has probability at most $\exp(-c_\epsilon n^2)$, which survives a union bound over all $2^n$ sets. The proof in \cref{lin:lower} regularizes the inverse and applies a block Schur complement. It also explains how to handle nonproportional dimensions by padding $U$ or replicating rows of its orthogonal complement. These reductions are important when $s$ is close to rank.
+
+\paragraph{Why exact equality is exceptional.}
+For $h>0$, near equality forces the adverse covariance in \eqref{lin:dualval} toward $I_r/r$ by the strict slack in \eqref{lin:slack}. It also forces the shift $Z$ toward zero. All nonsingular subsets in \eqref{lin:traceintro} must achieve their average, and singular minors cannot lose any cofactor mass. Descending through the sizes of minors shows that row lengths agree. At $q\ge2$ their pairwise absolute inner products agree as well. For $q\ge3$ even the products of inner products around triangles must agree. Over the reals this forces rank or codimension one. See \cref{lin:equality} for the compactness argument needed for a supremum over matrices.
+

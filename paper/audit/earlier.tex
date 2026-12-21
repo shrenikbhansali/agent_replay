@@ -1,0 +1,72 @@
+\section{Earlier panel studies and timing}\label{app:earlier}
+The following experiments precede the effective pilot. We separate the methods physically deployed at the time from the later comparisons integrating over the same tables. Unless stated otherwise each physical audit has its own 50,000-grade limit. A call returns only a binary grade for allocation. An example or a row already seen by a different arm costs the full price again.
+
+\subsection{Review polarity}
+We used 350,000 of the 400,000 public Amazon polarity test positions \citep{zhang}, excluding a uniform 50,000 used previously in development. We divided them into seven equal panels in a PCG64 permutation of remaining source positions with seed 690813. We used the same panels for OLMo~2 at 7B and 13B, with $X_1$ supervised fine-tuning, $X_2$ direct preference optimization and $Y$ Instruct \citep{olmo,dpo}. Concatenate title and review, unescape HTML, normalize spaces and line breaks, and if more than 384 content tokens keep the first and last 192. Use the larger next-token score between the negative and positive choice letters. The panel check found zero repeated inputs within panels or across them under the preprocessing check.
+
+The paid audits used sum quota with independent PCG64 seeds $(690813,\text{size},\text{panel})$. Index logs of the screen precede the predecessor requests. At 7B and 13B we charged 349,999 and 350,000 grades respectively, then 700,001 and 700,000 validation calls, with 5,399 additional control measurements and no changed choices. The main text treats the 14 panels as separate units. The original endpoint was the RMSE of the \emph{average} of seven panels per size. Because the seven orders are independent, this latter number is smaller by $\sqrt7$ than the root mean of their separate MSEs. For example, the original quota values were $0.00270$ and $0.00355$ percentage points, compared with $0.01389$ and $0.02080$ for uniform complete sampling. The panels share versions, and the two sizes share texts.
+
+\subsection{Topic updates}
+We trained local OLMo~2 Instruct adapters \citep{olmo,lora} on DBpedia-14 and AG News \citep{zhang,zheng}, in both orders. Use seeds 11, 23 and 47 at 1B, and 11 at 7B. For each history train on 4,096 distinct positions from each task after excluding exact normalized overlap with the original test sets. Use rank-eight unmerged LoRA on query, key, value and output projections, AdamW at $10^{-4}$, no dropout, unit norm clipping and 256 batches of 16 for each task. Restore the first-task adapter and reset the optimizer before each second-task branch. One branch uses only new examples, the other adds two old examples per step (512 extra). The output vocabulary comprises all 18 answer letters on every call. $X_1$ is the original instruction-tuned checkpoint, $X_2$ the first-task checkpoint, and $Y$ the later one. The eight training histories give 16 old-task transitions. The two branches have different training costs.
+
+The original public tests had already been used in a different study. We selected new panels from unused official training positions, excluding normalized repeats and overlap in tokenized inputs with that earlier study, with permutation seeds $(890011,0,\text{task})$. Both panels consist of 50,000 positions, with 116 and 97 texts shortened respectively. Each model uses the same prompt and fixed $64\times264$ right-padded shape, BF16 backbone, float32 adapter and readout, and the first highest score among all labels.
+
+\paragraph{The original acquisition.}
+This was an earlier four-batch construction with block-specific expansion weights, distinct from both deletion estimators. Use a pilot $p=6250$ and hit count $H$. If $H>250$, set $L=n-p$, $B'=\min\{p,2H\}$ and $J=\ceil{NB'/(p+B')}$. Otherwise take $L$ to be the smallest power of two with $L^4 p^3\ge(2n)^4(2H+1)^3$, extend through $n-L$ with cumulative hit count $c$, and set
+\[
+ J=\min\left\{\floor{L/4},c+1+\floor{cL/(n-L)}+\floor{\sqrt{N L^2 c/(64n^2)}}\right\}.
+\]
+Take $h=2J$ and estimate using \cref{app:expand}. The original intervals condition on the prefix through $n-L$. Invert a hypergeometric test for remaining hit count from the last screen, then for each old correctness total separately in the prefix and remainder, conditioning on the corresponding verification sample sizes. Add endpoints and use an equal split of the failure allowance over these tests and tails. For the study-wide version allocate $0.05/16$ per table.
+
+The paid order seeds are $(890011,1,\text{history},\text{branch})$. We charged 797,100 grades, found 13,276 overlapping grades across the two branches, and made 816,176 withheld calls. These sum to 1,600,000 distinct grades because the old checkpoints are common within a training fork. The 7,936 routine checks showed no grade changes, and 200,000 additional cold repeats assessed stability. The opening example is 1B, DBpedia first, seed 23, with rehearsal, against the first-task model. The paid estimate was 548.79. Its marginal 95\% interval was $[533,570]$ and its simultaneous interval over the 32 directional counts was $[528,580]$. The example is selected for exposition after seeing the tables. All 32 study-wide intervals covered.
+
+The original acquisition reduced the largest normalized RMSE on these tables by $82.3\%$ compared to uniform yet had \emph{higher} pooled absolute RMSE, $0.17476$ versus $0.16450$ percentage points. The later fixed-pilot deletion estimate under \cref{sec:insert} would yield $0.12447$. Hindsight selection of a two-batch screen fraction using table information achieved $0.11809$, compared to quota's $0.12226$. These counterfactuals illustrate the cost of hedging against unknown difficulty. The experiments include severe forgetting. For instance, at 1B with seed 23 after ordinary new-task training, the model fails on all 50,000 DBpedia positions and loses 48,914 successes of the first-task model. On that target the mixed rule's RMSE is $1.986$ times quota's. This example is a stress case, not a usual release claim.
+
+
+\subsection{Incorporating four more languages}
+We froze the fixed-pilot deletion rule of \cref{sec:insert} before training on MASSIVE 1.1 \citep{massive,multi}. We used 20 old locales (ar-SA, de-DE, el-GR, en-US, es-ES, fr-FR, he-IL, hi-IN, id-ID, it-IT, ja-JP, ko-KR, nl-NL, pt-PT, ru-RU, sv-SE, th-TH, tr-TR, vi-VN, zh-CN) and four additions (fa-IR, nb-NO, ro-RO, sw-KE). We used 2,500 test IDs selected once with PCG64 seed $(970011,0)$, shared across old locales. The same utterance may therefore occur as translations, and we retained 774 repeats under the input check. The added-language utility check uses all 2,974 test IDs per added locale. Language identification uses 24 labels and scenario classification 18. Prompts include the ordered labels, utterance and answer prefix. We use single-letter scoring at a verified boundary with at most 216 input tokens and right truncation of the utterance. Depending on model and task between 25 and 202 old-panel inputs were shortened. There were zero detected training collisions in the retained panels.
+
+For SmolLM2-1.7B-Instruct and Zephyr-7B-beta \citep{smol,zephyr} use seeds 11, 23, 47 on both tasks. These are 12 training histories. Train unmerged rank-eight adapters (scale 16) on attention query, key, value and output projections, no dropout or bias, float32 trainables and readout, BF16 backbone, answer-set cross entropy, AdamW at $10^{-4}$ with 0.01 decay and unit norm clipping. Phase one shuffles 384 examples per old locale for 480 steps of 16. $X_1,X_2$ are the checkpoints at steps 120 and 480. Starting from $X_2$ with fresh optimizer, each branch trains on 1,024 examples per added language in 256 batches of 16. With rehearsal it also sees four old examples per step (1,024 additional examples). Each updated checkpoint $Y$ is assessed on the old panel. The forks share new data order. No seed, checkpoint or task was selected by validation performance.
+
+\begin{center}
+\begin{tabular}{llrrrr}
+\toprule
+Model & Task & Uniform & Quota & Fixed pilot & Ratio to quota\\
+\midrule
+SmolLM2 & Language & .16213 & .14480 & .15158 & 1.047\\
+SmolLM2 & Scenario & .13615 & .07339 & .07386 & 1.006\\
+Zephyr & Language & .20104 & .13169 & .13641 & 1.036\\
+Zephyr & Scenario & .11330 & .04100 & .04124 & 1.006\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each entry before the ratio is the larger coordinate RMSE in percentage points after pooling squared errors over the six transitions per cell. The forecast of at most 5\% excess RMSE in each cell held. Only the fixed-pilot column is the design used for the original acquisition. These are design risks calculated on the validated tables.
+
+The paid randomization seeds are $(970011,1,\text{history},\text{branch})$. The 24 trajectories used 1,199,658 grades, 56,882 of which were repeated across branches. Validation acquired 1,257,224 additional old-panel grades and 571,008 grades on the new languages. Across phases the controls repeated 13,056 grades. No checked grade changed. The inversion procedure in \cref{app:ci} covered all 48 regression totals using the study-wide 95\% intervals. Median width was 228.5 counts, compared to 267.5 using only the earlier prefix for $m$. The analogous marginal widths were 150 and 176.5. Coverage in a single experiment is descriptive.
+
+\paragraph{Forgetting and net movement.}
+Before measurement we asked whether any update gained accuracy against $X_2$ or changed by at most half a point while breaking at least two points of previously correct cases. Twelve updates qualified, all on scenario classification and all through a gain. None lay in the narrower half-point band alone. A diagnostic flag in the original log checks the narrower band. The separate table of both conditions is \texttt{massive\_forks.csv}.
+\begin{center}
+\begin{tabular}{llrrrr}
+\toprule
+Task & Update & Regressions & Fixes & Old gain (pp) & Added gain (pp)\\
+\midrule
+Language & Sequential & 18104--46316 & 0--10 & $-92.63$ to $-36.19$ & 36.07 to 99.52\\
+Language & Rehearsal & 447--1390 & 46--132 & $-2.52$ to $-0.74$ & 35.89 to 99.04\\
+Scenario & Sequential & 1679--3456 & 2151--3801 & 0.69 to 1.97 & 9.02 to 12.41\\
+Scenario & Rehearsal & 1277--2554 & 2127--3881 & 1.70 to 3.40 & 9.69 to 12.26\\
+\bottomrule
+\end{tabular}
+\end{center}
+Ranges are over six forks per row and are computed separately per column. The old and added gains use their own population sizes. The purpose of varying rehearsal is to create different updates, without claiming a comparison at equal training cost.
+
+\subsection{Paired elapsed time}\label{app:time}
+In an additional physical experiment on each of the 16 topic panels we ran uniform triples, sum quota, the original schedule and the fixed-pilot deletion schedule in balanced rotations of the four-element order $(0,1,3,2)$. Methods shared a permutation per trial (PCG64 with seed $(920013,\text{history},\text{branch})$), with a separate physical measurement for every request. Every method appeared equally often in each position. We assigned eight trials to H100 and eight to H200. A single accelerator held warm weights for each trial. The input shape was fixed at $64\times264$ including padding. We timed execution of an arm after setup with its actual feedback and switching overhead. There were no grade changes across 3,197,198 comparisons to the completed tables.
+
+The fixed pilot saved a median 13.5 rounds, winning on rounds in 13 of 16 trials and elapsed time in 14 of 16. The median paired wall-time ratio was 0.98883 with range 0.97805 to 1.00034. Separated by device, median ratios were 0.99077 on H100 and 0.98883 on H200. The median ratio of padded slots was 0.98613. Against uniform triples the fixed pilot's median wall-time ratio was 1.00189. This supports the prediction that fewer feedback opportunities alone would save less than 5\% locally. A sensitivity calculation adding one second per decision to both methods yields a median ratio of 0.96664, and ten seconds gives 0.82241. These are hypothetical delays. They do not measure a remote service or the effective-pilot implementation.
+
+
+\subsection{When the fixed-table premise fails}\label{app:generation}
+In an earlier study we considered replacing OLMo~2 Instruct 7B or 13B with 1B. We asked all three models for short solutions and a final number after four hash marks on the 1,319 GSM8K test questions and 300 SVAMP test questions \citep{cobbe,svamp}. Use greedy decoding for at most 384 new tokens in fixed batches of 32. We parsed the last decimal number after the final marker, using the last number in the whole output if necessary, removed commas, and used tolerance $10^{-6}$. A parse failure counts as wrong. These panel sizes and generation settings differ from the classification studies. We exclude them from the claims about precision on fixed tables.
+
+Reproducibility failed. In 4,857 comparisons of binary grades using scaled dot-product attention, a second pass differed on 102. Among 1,319 GSM8K requests the two passes both showed 248 regressions against the 7B checkpoint, yet 42 rows changed membership. With eager attention a planned comparison of H100 in the original order with H200 in a permuted order changed 104 of 4,857 grades. We then completed the other two combinations of order and device. Within each device family the two orders agreed on all grades. Across families the difference of 104 remained at either order, with 66 changes at 1B, 38 at 7B and zero at 13B. This is an observed association across jobs. Other details of the execution environment can vary. Deterministic execution of generative models is an active research topic \citep{llm42,corun}. Our sampling result does not establish that a particular inference service meets this condition.

@@ -1,0 +1,84 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage{hyperref}
+\ifdefined\reviewversion
+  \usepackage{icml2027}
+\else
+  \usepackage[preprint]{icml2027}
+\fi
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage[capitalize,noabbrev]{cleveref}
+\graphicspath{{figures/}}
+\newcommand{\tabrows}[1]{\csname @@input\endcsname #1.tex }
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\argmax}{arg\,max}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\wold}{\theta_{\mathrm{A}}}
+\newcommand{\wnew}{\theta_{\mathrm{AB}}}
+\newcommand{\stay}{\mathrm{R}}
+\newcommand{\change}{\mathrm{F}}
+\newcommand{\joint}{\mathrm{J}}
+\newcommand{\deflt}{\mathrm{D}}
+\newcommand{\old}{\mathrm{A}}
+\newcommand{\fresh}{\mathrm{B}}
+\newcommand{\signal}{\mathrm{live}}
+\newcommand{\base}{\mathrm{blank}}
+\newcommand{\other}{\mathrm{other}}
+\newcommand{\commentary}[1]{\emph{#1}}
+\icmltitlerunning{Can Practice Restore a Rule It Cannot Teach?}
+\begin{document}
+\twocolumn[
+  \icmltitle{Can Practice Restore a Rule It Cannot Teach?}
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{draft}
+  \end{icmlauthorlist}
+  \icmlaffiliation{draft}{Private research draft. Development experiments}
+  \icmlcorrespondingauthor{Authors}{withheld}
+  \icmlkeywords{continual learning, language models, agent memory, catastrophic forgetting, personalization}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\input{memory/intro}
+\input{memory/histories}
+\input{memory/practice}
+\input{memory/travel}
+\input{memory/constraints}
+\input{memory/joint}
+\input{memory/agents}
+\input{memory/prior}
+\input{memory/conclusion}
+\bibliography{references,rare_refs,continual_refs,memory_refs}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{memory/definition}
+\input{memory/decision}
+\input{memory/training}
+\input{memory/practice_detail}
+\input{memory/oracle}
+\input{memory/joint_detail}
+\input{memory/access}
+\input{memory/recovery}
+\input{memory/results}
+\input{memory/example}
+\input{memory/readproof}
+\input{memory/shiftproof}
+\input{memory/profiles}
+\input{memory/evidence}
+\input{memory/timing}
+\input{memory/extras}
+\input{memory/travel_read}
+\input{memory/call_protocol}
+\input{memory/visits}
+\input{memory/responsible}
+\end{document}

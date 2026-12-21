@@ -1,0 +1,53 @@
+\section{Changing the evidence while holding performance fixed}
+\label{sec:flow}
+
+\paragraph{One block of an agent's work.}
+An agent enters a task with state $x=(\theta,B,H)$, comprising model and optimizer state, a memory bank and an executable harness. Condition throughout on $x$ and the visible request. An inspection can describe a table, open a container or try an independent solution procedure. There are $n$ inspections. A world $y$ fixes their replies, including any generation seeds exogenous to the order. A program draws an order $\pi$ before seeing any new reply. For the objectives below, a sampler that uses only the completed set suffices. Let $S_k=\{\pi_1,\ldots,\pi_k\}$ be the \emph{latent} prefix, including the part of the order never executed.
+
+A verifier $d_y(S)$ is monotone in the set of replies and $d_y(\varnothing)=0$. The agent stops at the first success or a cap $K\in\{1,\ldots,n\}$. Write $\tau$ for this clipped length and $Z=S_\tau$ for the set actually observed. We measure cost in unit inspections and report other costs separately. This model applies inside a larger adaptive agent whenever a fresh block has stable replies. Revising a plan in response to an unsuccessful probe within the same block would require further assumptions.
+
+\paragraph{A controlled comparison.}
+We want identical probabilities of current success at every budget from one to $n$, for each possible world separately. We call this \emph{matching service}. It fixes how long an agent must wait for a solution, including the chance that there is none. Averages over task difficulty can conceal violations. The constraint is imposed conditional on the entering state. After a learning update we \emph{want} future behavior to differ.
+
+\begin{theorem}[What current performance identifies]
+\label{thm:match}
+The following three requirements on two programs are equivalent.
+\begin{enumerate}
+\item They match service for all monotone verifiers.
+\item They match service for each first-hit verifier $d(S)=\ind\{S\cap A\ne\varnothing\}$ and every set $A$.
+\item Their probabilities $m(S)=\Prb(S_{|S|}=S)$ agree on every subset $S$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The first implies the second. Choose $A$ to be the complement of $S$. After $|S|$ calls, failure is precisely the event that the latent prefix is $S$. This identifies $m(S)$. Conversely the probability of success by $k$ is $\sum_{|S|=k}m(S)d_y(S)$ by monotonicity.
+\end{proof}
+The distinction between $S_k$ and $Z$ is crucial. At a fixed length the two harnesses have identical distributions over sets. Conditional on \emph{stopping} at that length, they can expose different sets. The coupling between successive lengths determines which sets cross the stopping boundary.
+
+\paragraph{From a learner to a search program.}
+Let $U_x(S,y)$ update all three parts of the state using only the log on $S$, canonicalized within the block. Let $V_y(S)$ value that state on future tasks, averaging over future randomness. It could score a parameter update by the next agent's reward with $B$ removed, or evaluate performance with the bank in place. When using this definition for intermediate prefixes, fix any consistent extension to logs on which the agent would not stop. For $a\notin S$, abbreviate $S\cup\{a\}$ by $S+a$. Define the \emph{latent} edge probability
+\begin{equation}
+ f(S,a)=\Prb(S_{|S|}=S,\ \pi_{|S|+1}=a).
+\end{equation}
+It includes orders on which the agent stops earlier. A score for an edge is
+\begin{equation}
+ c(S,a)=\EE_y[(1-d_y(S))(V_y(S+a)-V_y(S))].
+ \label{eq:price}
+\end{equation}
+
+\begin{theorem}[Optimal program for a given learner]
+\label{thm:flow}
+Fix achievable prefix masses $m$. All attainable edge laws are given exactly by $f\ge0$ and the following constraints between each two successive levels.
+\begin{align}
+ \sum_{a\notin S} f(S,a)&=m(S) &&(|S|<n),\label{eq:out}\\
+ \sum_{a\in T} f(T\setminus\{a\},a)&=m(T) &&(|T|>0).\label{eq:in}
+\end{align}
+The expected improvement $\EE[V_y(Z)-V_y(\varnothing)]$ equals
+$\sum_{|S|<K}\sum_{a\notin S} f(S,a)c(S,a)$.
+An optimal program solves one transportation problem per level. From $S$ it calls $a$ with probability $f(S,a)/m(S)$.
+\end{theorem}
+\begin{proof}
+Counting extensions gives the two constraints. The stated sampler reaches each latent set with its prescribed probability by induction using \cref{eq:in}. A zero-mass row is unreachable. Along a latent order, telescope the change in value until stopping. An edge before the cap contributes exactly when $d_y(S)=0$. Taking expectations gives the objective since the order is sampled independently of the hidden replies. Each edge belongs to one level, whose margins are already fixed.
+\end{proof}
+
+This is a prescription for what to estimate. No knowledge of hidden replies enters the sampler. A forecast of the edge scores can be poor without invalidating the match. A uniform error of $\epsilon$ costs at most $2K\epsilon$ in value, since each layer has mass one. Adding arbitrary row and column potentials to the scores changes no comparison. A deterministic reference leaves no choice. In practice we use small blocks with a stochastic reference, or the closed form below.
+

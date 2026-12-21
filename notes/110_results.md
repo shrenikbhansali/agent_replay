@@ -1,0 +1,8 @@
+# Length sensitivity results
+
+After 107 validation the separate tests used preparation 7769353, launch digest 03474ebc8fa5ad9f1fa31eba7b2eaef8730542b79efc573d1f2780343a6320a0, GPU jobs 7769407–7769412 (three H100 language and three H200 inference), CPU collect 7769841, risk 7770011–7770016 then 7770017. Total so far 57.9431 GPU hours, 72 maximum. No change to 107. See results/length/{measurements,sensitivity,transitions,risks,summary}.csv and paper/audit/fresh.tex. The full tables here are the originals with shortened positions replaced using actual grade acquisitions. Design comparisons on the new tables are integrated risks.
+
+The shape alone changed no measured grade. All unshortened control pairs agreed, as did 1,152 reversed-order checks. Of 48,159 originally shortened language positions times checkpoints, 2,334 changed grade with 1,246 more errors at full length. Of 32,175 NLI grades there were 2,890 changes with 824 fewer errors. All nine NLI checkpoints changed grades, 266–395 each. Most changes were in Greek, Hindi, Thai and Urdu, as these groups contain almost all truncated prompts. Unequal inputs do matter, including 13B ID against the supervised model going from 89 to 78 regressions.
+
+The two 110 forecasts held. NLI Mixed excess remains positive and above 25%, falling from 70.153% to 69.887%. The original prediction in 107 which failed still fails (absolute NLI penalty 0.11184 pp versus 0.11317 pp on ID). Effective pilot increases from 1.0291% to 1.0298% excess on inference. Keep the central estimand and report full-length sensitivity. No new method chosen based on length sensitivity.
+

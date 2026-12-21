@@ -1,0 +1,41 @@
+\section{The earlier fixed-pilot rule for the cap loss}\label{sec:insert}
+The rule below was developed for the cap loss $K$. It preceded the effective pilot and the mixed three-round design. It is included to specify the earlier acquisitions and the associated comparison at $W=2$ and no extra budget.
+
+\paragraph{Reserving money for hits.}
+Use one random permutation. Screen $p=3125$ rows, obtaining $H$ hits. Let $R=n-p$. Choose $L$ by rounding
+\[
+ \frac{2n(H+8)}{p+2(H+8)}
+\]
+up to the next power of two and capping at 35,000. This predicts how much of the panel to leave using a smoothed pilot error rate. Screen through position $n-L$, seeing $c$ hits so far. Reserve $h=2J$ where
+\begin{equation}\label{eq:J}
+ J=\min\left\{\floor{\frac{L-1}{2}},\
+ 1+\floor{\frac{nc}{n-L+2c}}\right\}.
+\end{equation}
+The second term plugs the current hit rate into the number of profiles affordable if the remaining current calls have the same hit rate. Screen another $s=L-h$ rows, with $a$ more hits. Finally buy the old profiles of $j=\min(C,J)$ uniform hits among the $C=c+a$ observed. The total cost is $n-h+2j\le n$, and the choice of $J$ leaves at least one row in the third screen.
+
+\paragraph{Estimating the error count.}
+Conditional expansion would estimate $m$ by $c+aL/s$. But $s$ can be as small as two in this design. The first two blocks contain valuable information about $m$. Reusing them by expanding the whole post-pilot sample is tempting, yet the choice of its length depended on its outcomes.
+
+Fix the pilot. Write $b=c-H$, let $h(c)$ be the reserve from \eqref{eq:J}, and put $w(c)=R/(R-h(c))$. Use
+\begin{align}
+ q={}& H+(b+a)w(c) \nonumber\\
+    &-b(1-a/s)\{w(c)-w(c-1)\}.\label{eq:q}
+\end{align}
+Omit the second line for $b=0$. If $j>0$, estimate each $t_i$ by $q$ times the fraction of verified hits on which predecessor $i$ was correct. Otherwise return zero.
+
+\begin{proposition}[Deletion correction]\label{prop:deletion}
+The estimate is design-unbiased on every fixed table. The result holds for any $L$ depending only on $H$ and any reserve depending only on $H,c$ with $W\le h<L$, taking $J=\floor{h/W}$.
+\end{proposition}
+
+To see why, remove one genuine hit from the permutation after the pilot. Insert it uniformly into one of $R$ positions. Its chance of being seen is $(R-h(c^-))/R$, where $c^-$ counts the hits through the second block \emph{without} it. For a hit seen in the third block, $c^-=c$. For one seen in the second, the first row of the third block moves up when we remove it. That row is a hit with conditional probability $a/s$. Summing inverse probabilities gives \eqref{eq:q}. Finally, conditional on the ordered sequence of current grades, the identities of all hits are exchangeable. Thus the verified marks form a uniform sample from all $m$ hits, which gives the result (\cref{app:deletion}).
+
+\paragraph{A certificate without enumerating tables.}
+At a given $m$ the marginal MSE is a quadratic in $t_i$. Its coefficients use only $\EE(q-m)^2$ and $\EE(q^2/j)-m$. Group orderings by $(L,c)$. Within each group $q$ is affine in $a$ given $b$ and affine in $b$ given $a$. Two hypergeometric moments in each variable give the first coefficient. A second-moment inequality bounds the cost of running short of verifications. We evaluate this bound with directed integer rounding, charging omitted probability at a worst-case rate, and maximize the quadratic over all integer counts (\cref{app:certificate}).
+
+\begin{theorem}[50,000 cases, two unit-price predecessors]\label{thm:fifty}
+At $e=0$, the preceding rule has risk at most $1.000043$. At these same prices
+\[
+ K_2(0)\ge33.3265,\qquad \kseq(0)\ge0.98019.
+\]
+\end{theorem}
+This gives a factor of at least $33.32$ in worst normalized MSE over \emph{every} two-round policy, and a gap of at most $1.1\%$ in worst normalized RMSE from the sequential optimum. Neither comparison implies a pointwise advantage on every table. As a check on the role of the correction, take $m=t_i=2300$. On the same masks, expansion of the last screen separately has numerical normalized MSE $253.92$. Symmetrizing the verified weights reduces it to $246.01$. Equation~\eqref{eq:q} gives $0.956$. Conversely a discontinuous reserve can make deletion much worse than ordinary expansion (\cref{app:deletion}).

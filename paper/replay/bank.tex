@@ -1,0 +1,43 @@
+\section{Which skills benefit from storage?}
+\label{app:bank}
+
+A single bank changes many retrievals at once. For a request about a hammer, retaining two hammer examples might displace instructions for a screwdriver. Even the second example for an unrelated drill can change. We want to measure the effect of retaining the hammer records in place of their partner's, averaging over the other choices. We then ask how prior rehearsal changes this effect.
+
+\paragraph{Assignment.}
+Use the same learners as in Table~\ref{tab:planned}. The bank has one bit per earlier pair. Each bit retains the two examples of exactly one member. We keep all 28 examples of the other 14 tools. Every choice gives 64 records and keeps all 50 actions callable. The primary rule always uses the top two retained examples under E5, with deterministic ties. Training examples for the paired histories were retrieved by lexical similarity. We also give results for a gate. To reuse answers across all banks we fit a common threshold of 0.818755 by maximizing balanced accuracy on the 100 prior requests under a uniform random bank. We exclude the queried record during calibration.
+
+\paragraph{Exact evaluation.}
+Earlier work calculates expected utility under probabilistic document inclusion \citep{retrievalimportance}. Here we need the success of a generated call given a \emph{pair} of examples under coupled decisions. Sort all records once per request and scan in order. At the first record of an undecided pair, recurse on both choices. At later records use the decision already made. Stop as soon as the second retained example is found. A leaf $\ell$ fixing $d_\ell$ bits represents $2^{18-d_\ell}$ indices returning the same examples in the same order. Each index follows one path, so the leaves partition all indices. If $y_\ell$ denotes success at that leaf, the uniform score is
+\[
+  \bar y=\sum_\ell 2^{-d_\ell} y_\ell .
+\]
+For a conditional mean, fix the relevant bit before traversal and count only remaining decisions. No assumption of separate contributions by the two retrieved examples is needed. The 209,715,200 assessment and index combinations reduce to 5,308 distinct assisted inputs per model. Calibration adds 921. We checked against direct filtering on 10,200 small cases, 57,600 larger ones and all 4,800 lookups for the six original indices.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{llrrrr}
+\toprule
+&&\multicolumn{2}{c}{With examples}&\multicolumn{2}{c}{Unaided}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Model&Rule&Keep&Drop&Keep&Drop\\
+\midrule
+7B & Read &56.76&21.89&57.24&37.69\\
+1B & Read &46.23&16.32&48.41&28.63\\
+7B & Gate &53.76&22.38&56.98&47.82\\
+1B & Gate &43.50&17.35&48.94&40.76\\
+\bottomrule
+\end{tabular}
+\caption{Exact calls (\pct) for the 36 paired tools. Column groups denote rehearsal. Keep and Drop swap the records retained for a pair at deployment. We average uniformly over the other 17 choices.}
+\label{tab:marginal}
+\end{table}
+
+\paragraph{How prior practice changes value.}
+For each of the 576 requests about a paired skill, compare keeping that skill's examples to keeping its partner's. Subtract the effect after unaided replay from the effect after assisted replay. As before, each change in rehearsal also switches other skills. The reference skill defines a contrast after inference. Under always reading, the effect at 7B is $15.30$ points $[6.73,24.13]$ (Table~\ref{tab:marginal}). All three assignments are positive, and 16 of 18 pairs average positive. On 113 requests requiring nonempty actions absent from teaching, the effect is $14.27$ $[7.86,20.36]$. At 1B it is $10.13$ $[2.81,17.06]$ overall and $7.92$ $[-1.03,15.23]$ on new calls. With the shared gate the overall effects are $22.21$ at 7B and $17.97$ at 1B. Intervals use the same unit as in Table~\ref{tab:planned}. Keeping the records helps under either type of rehearsal. Much of the additional dependence comes from doing worse when those records are missing.
+
+\paragraph{Can the agent choose a better index?}
+With mixed E5 practice and the shared gate, choose the index maximizing success on the 100 archive requests. Use one fixed random permutation to break ties. At 7B the optimum raises archive accuracy from 84.63\pct{} under uniform storage to 91.00\pct{}. On 800 separate requests it raises accuracy from 54.43 to 54.75\pct{}, a difference of $0.32$ points $[-1.45,2.24]$. At 1B this difference is $-0.25$ $[-2.04,1.48]$. At 7B, 512 banks tie for best on the archive. Their later scores range from 54.50 to 57.13\pct{} and average 55.75\pct{}.
+
+In a retrospective check, even the \emph{best} fixed bank on the 800 later requests, searching all 13 training histories and both read rules here, achieves 479 correct at 7B. Unaided training and serving achieves 480. At 1B the corresponding counts are 432 and 404. These are bounds within this finite family on this panel. They cannot distinguish winners a call apart or constrain what happens before training on a skill.
+

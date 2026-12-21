@@ -1,0 +1,13 @@
+# What is available before release four?
+
+21 December · [Plan](896_pre.md) · [Schedule audit](../logs/ed-fields896-7860925.log) · [Gram construction](../src/kernel897.py) · [Forecast](../src/forecast898.py) · [Evaluation](../src/association899.py)
+
+The materializer reconstructs all 84 schedules in [845](845_pre.md) using the released training records and checks the denominator for all 78 AdamW updates. Both earlier and incoming roles have four records per optimizer step and two presentations per record. The 100 retained demonstration records yield 400 teacher-forced prompts with 133,180 input and 6,288 target tokens. The longest sequence is 657 tokens. Of 200 neighbors, 61 have the same reference API as the query. The manifests agree at [1B](../results/program/896/olmo1.json) and [7B](../results/program/896/olmo7.json). No answer file or prediction from 846 is an input to the forecast.
+
+[The first planted case](../logs/ed-planted898-7860975.log) gives prescribed interaction gradients to pairs of records, alternating aligned and opposing. The estimator recovers each sign and checks all 1,850 entries against a second implementation. [An initial rank test](../logs/ed-planted899-7860983.log) passed the weighted midrank and tie checks, then stopped at an invalid path expression. I had passed the command-line argument list to the entry point instead of the single string selecting test mode. It stopped before reading any input table. The [original file](../logs/association899.7860983.py) is archived. The [corrected test](../logs/ed-planted899b-7860997.log) also passes known synthetic matrices through the full reporting code. The primary predictor has correlation one and the comparator minus one, including when API rows are resampled. The off-diagonal and combined forecasts recover their planted values.
+
+## Sealed forecasts
+
+The [1B](../logs/ed-check8971-7860939.log) and [7B](../logs/ed-check8977-7860940.log) checks found no zero vectors in any component. Maximum discrepancies against direct differentiation were $4.86\times 10^{-8}$ and $4.87\times 10^{-8}$ respectively. Both Gram matrices have positive minimum eigenvalues. This checks the implementation of the training-based score. It does not check the forecast itself.
+
+The [1B predictor table](../results/program/898/olmo1/scores.csv) has mean interaction cosine 0.3771 and median 0.4191, with 30 of 37 positive. The [7B table](../results/program/898/olmo7/scores.csv) has mean 0.3270 and median 0.2449, with 31 positive. These are covariates only. [7861134](../logs/ed-forecast8981-7861134.log) and [7861133](../logs/ed-forecast8987-7861133.log) certified both tables while the intervention models were still being trained. No 847 effect estimate has been computed at this point.

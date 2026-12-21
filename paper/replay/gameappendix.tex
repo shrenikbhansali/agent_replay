@@ -1,0 +1,54 @@
+\section{Changing the association in a household game}
+\label{app:games}
+We use the same games and demonstrations as in the command-format study. The two interventions use different training schedules. Here the common first release uses 64 teaching slots over 16 steps. Each subsequent release uses 64 incoming and 64 earlier slots over 32 steps. A slot receives two presentations in the same optimizer step. Every batch of eight thus contains two presentations from each of the four displays, with identical requested actions under all policies.
+
+\paragraph{Reading the sign.}
+For an incoming skill, X uses neither aid on one presentation and both on the other. Y presents them separately. For earlier skills, X uses the separate presentation and Y puts the aids together. In B, each step includes one slot of each sign within each group. Even without the menu, the grammar accepts all valid procedure names, objects and destinations. It does not tell the model which procedure to choose.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{lrrrr}
+\toprule
+Change & Match & Conflict & Mean & B \\
+\midrule
+\tablerows{gamehistory}
+\bottomrule
+\end{tabular}
+\caption{Game success (\pct{}) in full trajectories or after changing only the last update. Mean and B use uniformly distributed displays. Only the first two columns use the actual skill to group observations.}
+\end{table}
+
+\paragraph{Localizing the advantage.}
+For incoming skills, balanced rehearsal improves over the mean of X and Y by 16.51 points $[14.82,18.27]$ without examples. The improvement with examples is 0.08 $[-0.78,0.87]$. On earlier skills the corresponding gains are 21.32 $[19.48,23.35]$ and 0.44 $[-0.16,1.04]$. Both comparisons average equally over the presence and absence of the menu.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcc}
+\toprule
+Measure & Full history & Last update\\
+\midrule
+\tablerows{gameendpoints}
+\bottomrule
+\end{tabular}
+\caption{Matched minus conflicting combinations at 7B, in points with 95\pct{} intervals. Game completion uses the simulator reward. Full command and procedure are agreement with the intended action.}
+\end{table}
+
+\paragraph{Tasks absent from rehearsal.}
+On goal triples absent from teaching up through the current release, the full-history difference is 17.93 points for incoming and 18.91 for earlier games. These are new combinations of a procedure, object and destination in familiar rooms. The first skill of each order contributes to the earlier set as soon as the second arrives. Each order contributes 420 new-skill and 1,260 earlier-skill assessments, including repeated observations of the same games.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{rrrrrr}
+\toprule
+Release & Match & Conflict & Gap & Last & B\\
+\midrule
+\tablerows{gametime}
+\bottomrule
+\end{tabular}
+\caption{7B completion by release, averaged over orders. Gap uses the full histories. Last gives the gap from a single change. B gives success under balanced practice and uniform displays.}
+\end{table}
+
+\paragraph{Variation over time.}
+The full-history differences in the three teaching orders are 22.43, 19.57 and 20.42 points. The five successive release differences tend to become smaller. Several factors change at once. There are more skills to distinguish, the same amount of earlier rehearsal is spread across a growing repertoire, and the identity of the arriving skill changes. The averages alone cannot tell which of these factors drives the pattern.
+
+\paragraph{Replication at 1B.}
+Across the same three curricula the matched combinations gain 21.90 points $[20.28,23.62]$ and the single update gains 19.93 $[18.58,21.36]$. The full-history advantage for the newly arriving procedure is 24.37 points and for the earlier procedures 19.44. On previously unseen goal triples the corresponding differences are 22.48 and 15.59 points. At the last release the mean difference falls to 11.33 points. The two model sizes share their games and controller.

@@ -1,0 +1,59 @@
+\section{What a learner needs can change sign}
+\label{sec:joint}
+
+Consider a lookup with one hit $a$ and a later task that uses two other items $b,c$. Let $K=n$. We impose an additional control. For \emph{every} possible singleton hit, each individual action must be equally likely to be observed at each stopping length under the two programs. This fixes the expectation of any sum of per-action costs, even conditional on length. It does not fix the distribution of a sum of costs.
+
+Write $P,Q$ for the programs. Put $R=\{b,c\}$ and $\delta=\Prb_P(R\subseteq Z)-\Prb_Q(R\subseteq Z)$. The change in the probabilities of seeing neither, only $b$, only $c$, or both must be
+\begin{equation}
+    \delta(1,-1,-1,1).
+    \label{eq:four}
+\end{equation}
+This follows by subtracting the two marginal constraints and normalization. It gives a precise design rule. Suppose that for a fixed world the receiver's value depends only on the part $U=Z\cap R$ that it sees. Write $V_{10}$ for $V(\{b\})$, and similarly for the other states. Then
+\begin{align}
+   \EE_P V-\EE_Q V &=\delta\, I(V),\label{eq:interaction}\\
+   I(V)&=V_{11}-V_{10}-V_{01}+V_{00}.\nonumber
+\end{align}
+A model that scores pages independently cannot tell which of these programs to use. A harness can decide by estimating a single interaction for its \emph{current} receiver. Always collecting the two pieces together can be harmful. For example, suppose it needs both, and can fill a single gap with probability $w$ but cannot fill two. Then $I(V)=1-2w$. Improving the skill past $w=1/2$ reverses the preference. If either page is already in permanent memory, $I(V)=0$ for a receiver that can use that copy identically.
+
+\paragraph{How much room is there?}
+\begin{theorem}[Sharp difference for a pair]
+\label{thm:sharp}
+Fix three distinct items $a,b,c$. Over programs matched on all monotone verifiers and on each individual exposure at each stopping length for every singleton hit, with uniform marginal ranks for all actions, the largest $\delta$ at hit $a$ is
+\begin{equation}
+                 (n-4)_+/(2n).
+\end{equation}
+One pair of programs attains the bound simultaneously at every contributing length. Thus the largest possible advantage for a specified receiver in \cref{eq:interaction} is this number times $|I(V)|$.
+\end{theorem}
+\begin{proof}[Upper bound]
+At each stopping length the four unnormalized probabilities change as in \cref{eq:four}. When there are fewer than two earlier calls or fewer than two remaining, one of the two extreme patterns is impossible. At each other length the four states have total mass $1/n$. The sum of positive changes is twice the absolute change in the last cell. Summing over the $n-4$ possible lengths gives the bound.
+\end{proof}
+Attainment requires that the four-state changes respect \emph{all} other hits and \emph{every} latent prefix. In \cref{app:pair} we construct two six-state samplers and also give the sharp bound with arbitrary common rank probabilities. For $n=8$ they give the distributions below. Both have a uniform distribution for the rank of every action.
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Evidence & Neither & $b$ only & $c$ only & Both\\
+\midrule
+Together & $7/16$ & $1/16$ & $1/16$ & $7/16$\\
+Apart    & $3/16$ & $5/16$ & $5/16$ & $3/16$\\
+Uniform order & $1/3$ & $1/6$ & $1/6$ & $1/3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+We can name $a,b,c$ by a model forecast. The guarantee on the separate exposures survives any forecast error. Attainment for the actual triple requires the correct designation.
+
+\paragraph{Beyond pairs.}
+Let $R$ contain $h$ items. Suppose all proper subsets have the same inclusion probabilities in $Z$ under both procedures. Write $\delta$ again for the change in inclusion probability of the entire set. Inclusion--exclusion gives
+\begin{equation}
+  \EE_P V - \EE_Q V =
+     \delta\sum_{U\subseteq R}(-1)^{h-|U|}V(U).
+  \label{eq:h}
+\end{equation}
+In particular, a receiver able to fill $j<h$ missing pages perfectly values the two programs differently by
+$(-1)^j\binom{h-1}{j}\delta$. This follows by summing the alternating binomial tail for $|U|\ge h-j$. Each extra page it can supply changes the sign. When only one page can be supplied, with probability $w$ independent of which page is absent, the threshold is $1/h$. A learner that reasons from additional distractors need not obey this model. We test such a learner directly.
+
+\begin{theorem}[How many controls are compatible?]
+\label{thm:degree}
+Suppose static programs match all prefix masses. For each first-hit set of size at most $s\ge 1$, match the joint law of clipped length, success and membership in $Z$ for any $r\ge 1$ inspected identities, at every cap. Distinct edge laws satisfying all these requirements exist exactly when $n\ge 2(r+s)+1$.
+\end{theorem}
+\Cref{app:degree} identifies the permitted changes at each depth. Thus with singleton hits the first opportunity to isolate an $h$-way interaction requires $2h+1$ actions for $h\ge2$. An analogous restriction is necessary in applications. Matching each individual observation for \emph{all} first-hit sets would remove every useful edit for a set-based learner.

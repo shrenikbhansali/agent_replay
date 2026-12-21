@@ -1,0 +1,3 @@
+# Shared supervision alone did not offset undertraining
+
+[Plan](178_transfer_pre.md), [rates](../results/cl/alias_smol17/rates_B.csv), CPU 7781072. SmolLM2 1.7B, original 1,152-step initial stage and 576-step update. Initial all-81 0.81% and read 35.48% despite 96.32% ordinary. Blank 1.53 and 31.67, Agreement 2.38 and 31.54, Unrelated 0.00 and 24.84, Vary together 5.21 and 33.53. Ordinary over 96% throughout. No arm improved the three-score fit by eight points. None reached even eight percent exact. Both forecasts miss and the conditional follow-up on A only is inapplicable. [Training longer](177_results.md) yielded a much stronger test of forgetting.

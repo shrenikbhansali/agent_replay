@@ -1,0 +1,39 @@
+\section{Continual learning with generated answers}
+\label{app:reports}
+
+\paragraph{Historical entries.}
+Of 7,168 candidate questions in KairosQA \citep{kairos}, 1,818 have unambiguous distinct answers for the selected years. We restrict to five common relations, remove overlapping names, ambiguous subjects and poorly formatted prompts, and take a fixed sample of 256. There are 64 each for sports team, head coach and position held and 32 each for head of government and chairperson. The answers are labels from a historical source. We do not independently verify their real-world truth. A model may have seen any of them in pretraining.
+
+\paragraph{Initial history.}
+We present questions about the same entities throughout training and evaluation. Each epoch randomly groups four questions of the same relation. Each member receives five examples. Current mode sees a blank, an unrelated and a matched report. Archive mode sees a blank and a matched report. The matched report lists all four subjects and their 2022 values, in shuffled order. A different group supplies the unrelated report. Only the matched current report requires the 2022 value. All other responses are the 2018 value. A batch contains the 20 examples for this group. We train for 16 epochs, 1,024 updates. There is no year in the instruction telling the model which answer to use. As in the directory experiment we use rank-eight adapters. Here we train all answer tokens including the end of sequence over the full vocabulary.
+
+\paragraph{Update.}
+In the second stage each model starts from a common checkpoint for its split. It learns the 2022 value as the default for each subject. Archive questions retain their original meaning. We reuse the 1,024 batches in a new order with the revised answers. The manipulated current and archive examples are those that originally had matched reports. A shuffled report is assigned by a permutation within the epoch and relation. It omits the subject of the question. In the correct-value control we put the old list of answer strings in their original relative positions under these unrelated names. This control uses constructed reports. Unless otherwise indicated the manipulated archive examples receive shuffled reports. The unchanged archive and current questions, response targets and order are common to the three main training conditions. Token histograms agree within mode over the complete history, which does not imply equality within a batch.
+
+\paragraph{Evaluation.}
+We greedily generate up to 48 tokens, with no candidate restriction. We measure agreement with the normalized source name. The new report lists the 2025 value for the subject and three distractors. In a paired control we change just that value to its 2022 answer. We also evaluate current questions with no report and with an irrelevant report, and archive questions both blank and with the new report. The joint measure requires correct current answers in all four situations and the archive answer in the presence of the new report. We include a literal replay of an initial successful training episode as a separate measurement of replay. There is no training supervision on the 2025 answer for the target in the reported comparisons.
+
+\paragraph{Sensitivity.}
+Changing only the wording of the instructions leaves advantages of 84.1 and 34.9 percentage points for matching over shuffling at 1B and 7B on the new report. In the original wording, matching only the archive examples while shuffling the current ones gives 16.4\% and 48.0\% on the new report. Matching both gives 96.7\% and 99.0\%. The archive change has a smaller and less consistent effect. The three splits share the questions. Differences across seeds include grouping, optimization and which reports were displayed.
+
+\subsection{Changing only the time of replay}
+\label{app:replaytime}
+
+Within each of two wordings partition subjects into groups of four sharing a relation. Choose an earlier report for each question containing the subject and no other group member. Each of 128 groups appears once per cycle for eight cycles. Give each subject its own report once and rotate reports within the group without a fixed point seven times. Targets stay correct. We verify exact prompt--answer multisets, vocabulary histograms by mode and minibatch, target order and both real and padded token counts. The ten schedules have 6,656 distinct pairs with identical multiplicities.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{When does the reader follow the next report?} Percent exact names, OLMo~2 1B, 256 questions and three runs. The first eight schedules place matches in one cycle. Even spacing matches every eighth step. Random quotas assign 16 matching steps to each cycle. The minimum is calculated per run before averaging.}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Placement & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & Even & Quota\\
+\midrule
+Final &27.6&37.6&52.0&67.6&72.9&78.3&85.4&90.0&86.6&87.2\\
+Cycle mean &65.7&73.9&80.6&84.3&81.3&76.9&70.7&61.8&91.5&92.7\\
+Minimum &27.6&35.9&52.0&58.1&46.6&43.0&28.8&18.6&82.4&83.5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Moving matches from first to last increases final responsiveness by 62.37 percentage points (individual differences 59.77--64.84) and joint accuracy by 61.46 (58.98--62.89). With alternate wording the two differences are 62.24 and 61.07. Always matching gives 96.4\% on the final test and never matching gives 14.6\%. These last two controls change the example multiset. There is no evidence that exactly equal spacing is important.

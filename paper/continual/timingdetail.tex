@@ -1,0 +1,51 @@
+\section{Frequency and ordering of corrections}
+\label{app:timing}
+
+\paragraph{Varying frequency.}
+Permute the 4,608 live cases bearing unrelated lists in the Unrelated stream once. For the first $n$ of these cases replace one of the four entries by the applicable one, changing the supervised answer. Only this entry and the target can change. This produces nested samples for $n=0,4,16,64,256,1024,2304$. The $n=0$ and Blank scores reuse earlier runs. In a control the applicable entry confirms the ordinary answer. All three split seeds are retained.
+
+\begin{table}[h]
+\centering
+\caption{Response to the number of changes in 12,288 new training examples. Percentages on the new cohort with OLMo 2 1B. Confirmations are substituted in place of the indicated changes. Higher counts need not help every metric.}
+\label{tab:frequency}
+\small\setlength{\tabcolsep}{8pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{CLINC150} & \multicolumn{4}{c}{BANKING77} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Training & D & F & R & J & D & F & R & J\\
+\midrule
+Blank &96.26&79.17&80.14&63.09&95.80&82.26&74.93&62.24\\
+0 &96.13&48.34&94.43&45.87&95.41&37.89&93.39&35.38\\
+4 &96.16&47.20&94.82&44.76&95.80&33.76&93.39&31.45\\
+16 &96.48&53.32&94.14&50.55&96.13&34.83&93.10&32.23\\
+64 &96.39&57.85&93.85&54.30&95.83&45.57&92.15&41.70\\
+256 &95.70&70.35&92.35&64.91&96.09&57.91&92.81&53.94\\
+1,024 &96.16&83.56&90.92&76.53&94.95&81.48&88.31&72.36\\
+2,304 &96.13&90.20&87.47&79.46&94.89&89.88&83.37&75.29\\
+\midrule
+64 confirmations &96.16&49.67&94.11&46.97&95.87&32.75&93.26&30.63\\
+256 confirmations &96.09&51.92&94.30&48.93&95.90&30.99&94.14&29.23\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Expectations that failed.}
+We anticipated a gain of 15 points at 64 changes and near-parity with Blank at 256. Neither happened. Four changes hurt on average. With 64 changes, F on topics that did not receive even one change improves by 6.4 and 3.1 points over the zero condition. This comparison describes the group left out by the assignment. The number of examples seen for an intent affects whether it belongs to that group. The observed response to frequency does not imply a universal threshold.
+
+\paragraph{Varying order.}
+We use the four paired services of \cref{app:controls}, shuffling their identities separately for each split. The remaining new CLINC service is excluded from both training and the reported new-service scores in this experiment. We keep the old cohort intact. Let $s,t\in\{0,\ldots,3\}$ index schedule and phase, and $u\in\{0,\ldots,191\}$ index the step within phase. The active service is $(s+v_t)\bmod 4$ for $v=(0,1,3,2)$. The orders place each service once in each period and each ordered pair of different services in adjacent periods once. The interleaved schedule uses $(t+u)\bmod 4$. There is no optimizer reset between phases.
+
+At each $u$ we draw a pair $(y,z)$ of distinct actions. Each ordered pair occurs 32 times, in random order. Select without replacement a candidate from each service with default $y$. In the corresponding list, fix three distractors and assign one remaining slot the value $z$. Its key can be either applicable or irrelevant. We repeat each candidate with exactly the same pair of possible lists at all four values of $t$. In both blocked and interleaved schedules each candidate appears once with the applicable key, three times with the other. Each service thus receives exactly 192 changed examples among 3,072 new examples. Every minibatch also has two other ordinary requests and one review with an irrelevant list per service. The identity and ordering of these additional requests agree across schedules. On the empty background we remove the inactive lists and irrelevant review lists. Comparisons between backgrounds change prompt lengths and support. The equality of the full multiset is asserted \emph{within} background, and verified before reading results.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.97\linewidth]{cl_calendar.pdf}
+\caption{Paired correction at each phase boundary in the blocked schedules, OLMo 2 1B. Each row groups requests by when their service receives its changes. Outlines denote the end of that phase. Every row contains the same test requests, drawn from different schedules. The last column gives the blocked points of \cref{fig:timing}b,c in reverse order.}
+\label{fig:calendar}
+\end{figure}
+
+\paragraph{Calculating the contrast.}
+For each request use the score in the unique schedule placing its service in phase one, minus the score in the schedule placing it in phase four. Average requests within split and give each split equal weight. Other services' histories change as well. This is an effect of a schedule assignment, including downstream interference. It is not an estimate of time passing with all other experience fixed.
+
+With unrelated lists, the three first-minus-last F contrasts range from $-26.3$ to $-21.7$ on CLINC and $-34.9$ to $-14.7$ on BANKING. Equal service weighting gives means of $-24.5$ and $-27.0$, close to the request-weighted $-24.3$ and $-27.0$. Returning the usual action on a changed input rises by $24.3$ and $28.1$ points. First-minus-last J varies in sign across splits. Interleaving improves J by 7.6--11.6 points on CLINC and 4.7--9.1 points on BANKING. On old requests, J goes from 81.0 to 82.1 and 83.6 to 84.3, respectively. Minimum service correction rises from 63.3 to 84.8 and 58.4 to 76.5. We take the minimum within each run before averaging schedules and seeds. The same service need not be worst for all outcomes. On the empty background interleaving improves mean J by 2.4 and 0.7 points.

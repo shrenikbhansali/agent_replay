@@ -1,0 +1,23 @@
+\begin{abstract}
+A model update can fix as many answers as it breaks. Can we estimate how many it broke on a fresh labeled panel, with only enough credit for one model pass? A sequential auditor can inspect each new answer and check older checkpoints only on mistakes. We show that \textbf{four batches match this auditor on every fixed table} to first order in mean squared error, whereas every three-batch strategy incurs a diverging worst-case ratio. The four-batch sample also supports arbitrary fixed linear queries about the mistakes. For 50,000 cases and two predecessors, integer certificates put the worst root mean squared error ratio below $1.024$ in four batches and above $1.592$ in three. Yet three batches already come within $0.47\%$ of sequential minimax root error under a weaker normalization. In audits of language model updates, a simple three-batch strategy beats our four-batch rule on two tasks with frequent errors. The same strategy incurs $129$ times the sequential root error with a single regression on an otherwise perfect model.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+An update to a language model gained 14 correct answers on 50,000 old-task examples. Behind that small change were \textbf{554 regressions and 568 fixes}. A four-batch audit, run before we measured the entire table, estimated 549 regressions with a 95\% interval of $[533,570]$. It bought 49,418 grades across three checkpoints. This example comes from a DBpedia experiment in \cref{app:earlier} using an earlier version of our method.
+
+Regression counts, also called negative flip counts, measure compatibility across model generations \citep{xie,muscle}. Even exact accuracies for each version can leave this count unknown. We need to know which answers changed. On a fresh evaluation panel old checkpoints can often be rerun, but no prediction log exists. Evaluating all versions on every request can be expensive.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{separation.pdf}
+\caption{\textbf{What does the fourth batch buy?} At 50,000 cases and two predecessors, the shaded gap separates a lower bound for \emph{all} three-batch strategies from an upper bound for one four-batch rule. Ratios compare root mean squared error to sequential sampling on the same table. Moving right relaxes the precision required on tables with very few regressions (\cref{eq:floor}). Points are rational certificates before taking roots. Steps use monotonicity.}\label{fig:gap}
+\end{figure}
+
+A correct current answer rules out a regression against every predecessor. This suggests spending most credits on current answers and checking the history of each mistake. The difficulty is deciding how much to hold back. Running the current model on all 50,000 requests exhausts a one-pass budget. Holding back half risks skipping the only new mistake in a mature system. A sequential auditor can decide after each answer how much more to spend. Model services are usually easier to operate in batches.
+
+Our question is how many opportunities to change the batch of paid requests suffice to preserve the precision of an established sequential strategy. We require one procedure to compete separately on \emph{each} table of grades. An average over benchmarks could hide an expensive failure on a mature model. Even a worst-case guarantee normalized by the number of current mistakes can tolerate large relative losses on queries that concern only a few of them.
+
+We obtain a sharp hierarchy for one through four batches. The lower bounds allow policies that start with older models, mix calls to arbitrary checkpoints and use biased estimates. The four-batch upper bound uses three screens of the current model followed by a single round of predecessor calls. The same weighted sample answers every fixed question that sums values over the mistakes. This includes a count for one language or a signed difference between two types of regression.
+
+The distinction matters at practical sizes. At 50,000 rows one three-batch policy nearly minimizes a natural worst-case loss, yet \emph{every} three-batch policy has a substantial gap somewhere relative to the sequential reference (\cref{fig:gap}). We give a four-batch procedure with finite guarantees and test the designs on model updates. We distinguish the precision of the sampling rule, error in a single paid audit and measured elapsed time.
+

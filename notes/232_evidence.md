@@ -1,0 +1,5 @@
+# 232 | Testing the reversal at 13B and designing the learning loop
+
+16 December 19:40 UTC. The 1B replication of the shuffled reversal is positive (108 test scenes, check complete results in fits_summary_olmo1). The count table already wins on the five-inspection measure. The prespecified 7B experiments are ongoing. We now extend the identical 231 protocol to 13B for the size trend, selected after the 1B replication and the prior 7B pilot. Do not label the 13B sample independently confirmatory. Include each arm, fresh adapters, same seeds and metrics, 6 jobs. No changes to 231 or the evaluation set.
+
+Next tackle the harder question. Is a harness that maximizes current success a good source of data for the agent that follows? Optimize an executable acquisition policy as well as memory and a real LLM weight update. Require deployment on novel target skills, interference controls, a simple table and a lexical policy wherever meaningful, paid-for observations only, strong non-learning alternatives, plus re-execution of all combinations after swaps across stages. Validate the native tasks. No claims about full interactive solves from the five-inspection study.

@@ -1,0 +1,62 @@
+\section{Where the four batches come from}\label{sec:proofmain}
+We give the proof ideas here and the uniform bounds and constructions in \cref{app:quota,app:pointlower,app:pointupper}. There are two tasks. First we reduce a guarantee on every question to two scalar inequalities. Then we identify which histories force the auditor to spend credits too early.
+
+\subsection{One sample, two sources of error}
+Consider a rule that screens the current model in random order and verifies $j$ hits. Suppose its decisions use the observed hit pattern but ignore identities, and it uses an estimate $q$ of $m$ times the average mark of the verified hits. Conditional on the ordered binary grades and the allocation coins, the verified identities are a uniform sample from all $m$ hits. If $m\ge2$, $v$ is the mean mark and $\sigma^2$ its variance with divisor $m$, then
+\begin{align}
+ \mathrm{MSE}(z)&=Q v^2+H_*\sigma^2,\label{eq:decomain}\\
+ Q&=\EE(q-m)^2,\quad
+ H_*=\frac{\EE[q^2(m/j-1)]}{m-1}.\nonumber
+\end{align}
+Take $q=0$ at $j=0$ and use zero for ratios of zeros. For $m=1$ only $Q$ matters. This follows by conditioning on the screen and applying the variance formula for a simple random sample. Constant marks test how well the rule counts current mistakes. Zero-mean marks test how well it samples their composition.
+
+For sum quota, $q=nC/s$, where $C$ is the hit count in the accepted prefix of length $s$, and $j=C$. Using the first \emph{two} positions of its uniformly ordered accepted set yields the exact identity
+\[
+ Q_0=\EE\left[\frac{n-s}{s-1}\,q(1-q/n)\right].
+\]
+Since $n-s=WC+r$ with $0\le r\le W$, this suggests a scale for the reference variance. With $x=m/n$ define
+\begin{equation}\label{eq:Dmain}
+ D(z)=\frac{m^2}N[(1-x)v^2+\sigma^2]
+ =\frac mN\left(\sum_l z_l^2-\frac{T(z)^2}{n}\right).
+\end{equation}
+For binary marks of sum $t$ this is $mt(1-t/n)/N$. The estimate $V_0(z)=(1+O(N^{-1/2}))D(z)$ holds uniformly, even for signed marks, tiny $m$ or $m$ near $n$. A crude bound $r\le W$ alone fails at small $m$. The key observation is that a positive residual requires missing a hit in the last $Wm$ positions, an event of probability at most $m^2/N$.
+
+\subsection{The lower bound in three populations}
+Freeze the random seed and follow the auditor on all zero answers. Let $S_l$ be the number of current rows still unqueried after batch $l$, $S_0=n$. Put $x_1=S_1/n$ and $U=S_{b-1}/W$. To explain the conflict, take zero tolerance and call the worst ratio of the policy $A$.
+
+\paragraph{One current mistake.}
+Put a single hit uniformly on the panel, with all old grades correct. If the auditor never measures the relevant pair of bits, the transcript has a completion with zero regressions for that predecessor. Its estimate must be zero there to have finite ratio. Average over a predecessor drawn with probability $w_i/W$. Of the $S_{b-1}$ positions that could first disclose the hit in the last batch, the policy can pair at most $\min(S_{b-1}-S_b,S_b/W)$ in this weighted count. The rest cost squared error one. Since the reference has variance $1/(N-1)$, we get $\EE U\le(1+o(1))aA$.
+
+\paragraph{Every current answer is wrong.}
+There are at most $S_1/W$ old observations per predecessor on average with the same weights, even counting old calls in batch one. A beta-binomial prior on predecessor success rates yields
+\[
+ \EE\frac1{x_1+o(1)}\le(1+o(1))(A+1/W),
+\]
+with the regularization explicit in \eqref{eq:pointdense}. For two batches $U=Nx_1$. Balancing this inequality with the singleton one by Cauchy--Schwarz gives $A\gtrsim\sqrt{N/a}$ with leading constant one.
+
+\paragraph{A few hidden mistakes.}
+With three batches $S_1$ and $S_2$ can differ. Place $m$ hits uniformly, and let each old model be correct on exactly one uniformly chosen hit. On nonhits every old model is correct. With probability roughly $x_1^m$ all hits first appear in batch two at positions untouched by old probes. The first two batches were committed as on the empty path. If $U<m$, at least a fraction $1-U/m$ of the possible positive marks escape verification on average. Put $d_m=(2Wm+m-1)/n$. For every fixed $m\ge2$ this yields
+\begin{equation}\label{eq:simplehid}
+ A\ge (1-o(1))\frac Nm\,\EE\left[
+ (1-U/m)_+\left(x_1-d_m\right)_+^m\right].
+\end{equation}
+The finite version \eqref{eq:pointhidden} uses a paired alternative with the single positive removed and survives positive tolerance.
+
+Applying these inequalities separately and summing on disjoint seed sets with $m=\max\{2,\ceil U+1\}$ forces $(U+2)\log(1/x_1)\ge\log N-O(\log\log N)$ on almost all seeds of a competitive strategy. Conditional Jensen with $1/\log z$ and the first two inequalities give $aA\log A\ge(1-o(1))\log N$. The iterated logarithm comes from the chance of seeing no evidence at the first decision.
+
+\subsection{How the upper bound avoids this conflict}
+The extra screen lets us choose \emph{how much uncertainty to leave} at the second decision. Use a small pilot, then screen through $n-L$ rows. For a sparse table with a reliable pilot, write $y=m/N$ and leave $\ell=L/n$ of order $y^{3/4}$. Then $y\ll\ell\ll\sqrt y$. The first inequality leaves room in $L$ for about $Wm$ credits of verification. The second implies $N\ell^2=o(m)$. This controls shortage of profiles by the second factorial moment of the number of hits in the last $L$ positions. The reserve includes at least one spare profile on this branch. For dense tables the pilot alone can guide the allocation. The construction handles a pilot with zero hits and arbitrarily growing prices.
+
+To see why even unlimited feedback cannot improve the leading constant, take independent rare hits of probability $p$ and let old models err independently only on hits with probability $q'$, with odds $q'/(1-q')=Wp(1-p)$. This equalizes the decrease in weighted posterior variance per credit for screening a new row and verifying a known hit. A one-row decision tree bound covers starting with old calls as well. Summing it over rows gives $A_{\rm seq}\ge1-o(1)$ (\cref{lem:row}).
+
+
+\subsection{How close is close enough?}
+The answer changes if we can rule out extreme error rates or demand a smaller gap. Fix the prices. For $0<\delta<1/(4W)$, suppose $\delta\le m/n\le1-\delta$. Then even \emph{three} batches reach first-order precision. In fact for fixed $b\ge3$ the optimal worst-case excess MSE ratio above one on this range, for both query classes, is of order
+\[
+ \frac{n^{2^{2-b}}(\log n)^{1/2-2^{2-b}}}{n}.
+\]
+For example it is of order $n^{-1/2}$ with three and $n^{-3/4}(\log n)^{1/4}$ with four.
+
+On \emph{all} tables, to guarantee a ratio at most $1+1/n$ takes $\Theta(\log\log n)$ batches. The same order holds for $1+n^{-d}$ for any fixed $d\ge1$. So first-order equivalence in four batches does not imply exact equivalence.
+
+The proof in \cref{app:precision} uses an information inequality to show that a near match must buy almost all its grades by screening and verifying hits. With a small allowed loss, it must therefore predict where a random cumulative cost approaches $n$. Each additional decision can roughly take a square root of the remaining uncertainty. These rates are related to the critical functions for multistage boundary crossing \citep{bartroff}.

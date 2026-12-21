@@ -1,0 +1,169 @@
+\section{A fixed error scale in counts}\label{app:counts}
+The allowance in \eqref{eq:floor} changes with the number of current errors. Here we ask what happens if the evaluator specifies an absolute precision, measured in cases. The distinction matters even when both criteria tolerate positive error everywhere.
+
+For this section and the next two, fix all prices. Define $B_b(r)$ by replacing the reference variance in \eqref{eq:point} with
+\[
+ \max\{V_0(1-X_i),r^2/N\}.
+\]
+The absolute root error scale is $\delta=r/\sqrt N$. A factor $B$ permits root mean squared error $\sqrt B\max\{\sqrt{V_0},\delta\}$ on each table. This says nothing about the probability of staying within $\delta$ in an individual run. The results concern the regression counts. An arbitrary rescaling of real marks would defeat any absolute relaxation.
+
+Write $\ell=\log N$, $p_0=1/(W+1)$ and define
+\begin{align*}
+ H_W&=\min_{p_0\le u<1}\max_{0\le p\le1}
+ \sqrt p\,\left[p(1/u-1)+(1-p)(W/(1-u)-1)\right],\\
+ C_W&=\max_{p_0\le p\le1}\sqrt p\,(1-p)
+ =\begin{cases}1/(2\sqrt 2)&W=1,\\2/(3\sqrt 3)&W\ge2.\end{cases}
+\end{align*}
+For $y>1,z>0$, let $t_y(z)>0$ solve $I_y(t)=z$, where
+\[
+ I_y(t)=\int_0^t\log\frac{1+yv}{1+v}\,\dd v
+       =(t+1/y)\log(1+yt)-(t+1)\log(1+t).
+\]
+For $\kappa>0$, let $y_\kappa$ be the unique $y>1$ solving
+\begin{equation}\label{eq:kappacount}
+ y-1/W=1+\max_{p_0\le p\le1}(1-p)t_y(\sqrt p/\kappa).
+\end{equation}
+The left side increases and the right side decreases continuously from infinity to one. In particular $y_\kappa>1+1/W$.
+
+\begin{theorem}[Absolute tolerance]\label{thm:count}
+Let $r\to\infty$, $r=o(N)$. Then
+\[
+ B_1(r)\sim H_W N/r,\quad B_2(r)\sim\sqrt{C_W N/r},\quad B_4(r)\sim B_{\rm seq}(r)\sim1.
+\]
+There are three regimes for $B_3(r)$.
+\begin{enumerate}
+\item If $r=o(\ell)$, let $d>r/C_W$ solve $d\log(C_Wd/r)=\ell$. Then $B_3(r)\sim C_Wd/r$.
+\item If $r/\ell\to\kappa\in(0,\infty)$, then $B_3(r)\to y_\kappa-1/W$.
+\item If $r/\ell\to\infty$, then $B_3(r)\to1$. For any fixed $\delta>0$ and $r=\delta\sqrt N$ we have the sharper result
+\begin{equation}\label{eq:fixedcases}
+ B_3(r)-1\sim
+ \sqrt{\frac{2W\log(N/r)}{r}}\,
+ \max_{p_0\le p\le1}(1-p)p^{1/4}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+All lower bounds include randomized and biased estimators and partial profiles. The constant in \eqref{eq:fixedcases} is attained at $p=\max\{p_0,1/5\}$. For $W\le2$ the maximum in \eqref{eq:kappacount} is at $p_0$, since $I_y(t)<tI'_y(t)$ implies a negative derivative in $p$ when $p\ge1/3$. One can also check that $y_\kappa-1/W-1$ is asymptotic to $\sqrt{2W/\kappa}\max_{p\ge p_0}(1-p)p^{1/4}$ as $\kappa\to\infty$ by Taylor expansion. Plugging a growing $\kappa$ directly into the critical formula would give $\log N$ instead of $\log(N/r)$ in \eqref{eq:fixedcases}. The latter requires a separate proof.
+
+\subsection{Preliminaries}
+All asymptotic comparisons in these proofs may be checked along arbitrary subsequences. In leading-order comparisons \cref{lem:quota} lets us use the denominator
+\[
+ D_r(m,p)=N^{-1}\max\{m^2p(1-xp),r^2\},\qquad p=t_i/m,\quad x=m/n
+\]
+at $m>0$, with relative error $O(N^{-1/2})$. This is small enough for \eqref{eq:fixedcases} as well. All our upper bounds give zero on $m=0$. When a rule estimates by $q$ times a verified sample mean, we use $q=0$ if no hit is verified.
+
+The sequential lower bound $1-o(1)$ follows from the integrated inequality \eqref{eq:information} and the paragraph following it. On the fixed interior ball used there, the additional expected allowance is at most $r^2/N=o(n)$ and the expected reference risk has order $n$. The argument applies to every finite decision tree, including individual calls. The four-batch upper bound follows from \cref{thm:point}.
+
+For any batch count, if $S_1$ current rows are left after the first batch and $x_1=S_1/n$, the dense constraint \eqref{eq:pointdense} holds with the current ratio $B$ in place of $A$. Indeed $r^2/N\le d_0 n^2/(4N)$ eventually. In particular for bounded $B$ we can pass to a subsequence with $1/x_1$ converging in distribution to a finite $Y_*$ and
+\begin{equation}\label{eq:densecounts}
+ \bar y=\EE Y_*\le\liminf B+1/W.
+\end{equation}
+Here and below take a subsequence realizing the lower limit first. This follows by taking $\alpha=N^{1/4}$ in \eqref{eq:pointdense} and truncating before passing to the limit.
+
+\subsection{One simultaneous batch}
+For the upper bound observe $\floor{un}$ current grades and complete the old profiles of the first $\floor{vn}$ of them in a random order, $v=(1-u)/W$, $u\ge p_0$. With $C$ hits screened and $j$ verified, use $q=nC/\floor{un}$ if $j>0$. For $m\to\infty$,
+\[
+ Q\le (1/u-1+o(1))m(1-x),\qquad
+ H_*\le(1/v-1+o(1))m .
+\]
+For $Q$, use the usual sampling variance and $\PP(j=0)\le(1-v+O(1/n))^m$, with this event impossible for $x>1-v/2$. For $H_*$, apply hypergeometric concentration to $C/m,j/m$ within $m^{-1/4}$ of $u,v$ and bound the integrand by $O(m^2)$ elsewhere. For bounded $m$ the MSE is bounded. When $m/r\to\infty$ the ratio is $O(N/m)=o(N/r)$ because $(1-x)p+(1-p)=1-xp$. Otherwise $x=o(1)$ and
+\[
+ \frac{m p}{\max\{m^2p,r^2\}}\le\frac{\sqrt p}{r}.
+\]
+The decomposition \eqref{eq:decomain} now gives the upper bound. The minimum exists since the objective diverges as $u\uparrow1$.
+
+For a lower bound pass to limits of expected fractions of current calls $u$ and overlaps $v_i$ of current and predecessor-$i$ calls. Thus $v_i\le u$ and $\sum_i w_i v_i\le1-u$. Take a coordinate of minimum overlap $v$. Assume the policy has ratio $O(N/r)$. Fix $0<p<1$ and draw independent rows with current hit probability $\lambda$, near $\lambda_0=r/(n\sqrt p)$. On a hit each mark is drawn independently with its own probability $p_i$ near $p$. On a nonhit use independent fair marks. Take independent smooth priors in intervals of half widths $\eta\lambda_0$ and $\eta$ respectively, where $\eta\downarrow0$, $\eta\sqrt r\to\infty$. Use a translated and scaled density proportional to $(1-z^2)^2$ on $[-1,1]$. By second and fourth binomial moments the expected denominator is $(1+o(1))r^2/N$ and the expected squared error on the finite target is $O(r)$.
+
+In the fixed direction $(\lambda_0 A,B')$ of $(\lambda,p_i)$ the integrated information in the transcript and prior is
+\[
+ n\lambda_0[u A^2+v(B')^2/(p(1-p))+o(1)] .
+\]
+Indeed masks are independent of the table. The hit score and conditional mark score are orthogonal. Without a current query, any observed set of old answers has probabilities bounded below because the number of models is fixed. Its directional derivatives are $O(\lambda_0)$, so its information is $O(\lambda_0^2)$. Prior information is $O(\eta^{-2})=o(r)$. Integrating the derivative of $\hat t_i-n\lambda p_i$ against the joint density by parts and applying Cauchy--Schwarz gives
+\[
+ \liminf\frac{\EE(\hat t_i-n\lambda p_i)^2}{n\lambda_0}
+ \ge \sup_{A,B'}\frac{(pA+B')^2}{u A^2+v(B')^2/[p(1-p)]}
+ =\frac{p^2}{u}+\frac{p(1-p)}v.
+\]
+Zero overlap or zero current fraction gives infinity.
+
+Here the target $t_i$ itself is random. To transfer the inequality, the full table score in the vector field $h=(\lambda(1-\lambda)p_i,p_i(1-p_i))$ equals $t_i-n\lambda p_i$. The error $\hat t_i-t_i$ for a fixed table does not depend on these parameters. Integration by parts against the prior density $\pi$ gives
+\[
+ \EE[(\hat t_i-t_i)(t_i-n\lambda p_i)]
+ =-\EE[(\hat t_i-t_i)\operatorname{div}(\pi h)/\pi]
+ =O(\sqrt r/\eta)=o(r).
+\]
+Subtract the variance $(p+o(1))n\lambda_0$. The resulting lower bound in units $N/r$ is $\sqrt p[p(1/u-1)+(1-p)(1/v-1)]$. Use $v\le\min\{u,(1-u)/W\}$, maximize by continuity over $p$, and minimize in $u$. Taking $u<p_0$ cannot improve it.
+
+
+\subsection{Pricing the last simultaneous batch}\label{app:countprice}
+Here is a useful general inequality. In an auxiliary law let every current entry be an independent Bernoulli variable of mean $\lambda=\mu/n$. Give every old correctness mark, on every row, an independent Bernoulli law of mean $p\in[p_0,1)$, fixed. Write $\mathcal R$ for the weighted mean squared error with weights $w_i/W$. We may fix all the coins in advance and drop duplicate calls. Under this product law, unqueried bits retain their independent distributions even conditional on the transcript and seed.
+
+Let $D$ be the final number of unqueried current entries and $P$ the number of old calls. Let $U$ count rows untouched before the final batch, $F$ their eventual total cost and $V$ the weighted number of missing marks on hits among the other rows. Use $\lambda=o(1)$. Then
+\begin{align}
+ \EE P&\le\EE D=O(\mathcal R/\lambda),\qquad
+ \EE U=O(\mathcal R/\lambda),\qquad
+ \EE V\le\mathcal R/[p(1-p)],\label{eq:pricebase}\\
+ \EE F&\le \EE U-W\mu+W\EE V+O(\lambda\EE(U+P)),\label{eq:pricecost}\\
+ \mathcal R&\ge
+ \lambda p(1-p)\EE U+\lambda p^2 W\mu+
+ [p(1-p)-W\lambda p^2]\EE V-O(\lambda^2\EE(U+P)).
+ \label{eq:priceabs}
+\end{align}
+Constants can depend on $p,W$. In fact the budget gives $P\le D$. An unqueried current entry contributes posterior variance at least $\lambda p(1-\lambda)$ on a coordinate unless its old mark was observed to be zero. The expected number of observed zeros among all old calls is $(1-p)\EE P$ by nonanticipation. This proves the first bound. Rows untouched until the final batch are counted by $D+P$ unless only the current entry is bought, in which case the mean posterior variance is $\lambda p(1-p)$. Revealing all current entries on previously touched rows after the final batch gives the bound for $V$.
+
+Among previously touched rows the expected number of hits is $\mu-\lambda\EE U$. They cost at least $n-U$ plus the price of old calls on their hits, except that a hit touched solely by old calls may have been charged one credit too much. The expected number of exceptions is at most $\lambda\EE P$ since the first old call on such a row preceded any current call. Subtract from the budget to get \eqref{eq:pricecost}. In particular
+\begin{equation}\label{eq:shortabs}
+ \EE(m-U/W)_+\le\EE V+O(\lambda\EE(U+P)).
+\end{equation}
+Indeed, pathwise, the deficit is at most $V$ plus the number of hits among the $U$ rows and the exceptions just counted.
+
+Finally, on an untouched row with final cost $d'$ the expected weighted posterior variance is at least $\lambda p(1-\lambda p)-\lambda p^2d'$. A current query alone removes $\lambda(1-\lambda)p^2$. Each additional credit of old calls removes $\lambda p(1-p)/W\le\lambda p^2$. Without a current query the gain per old credit is only $\lambda^2p(1-p)/W$. This calculation requires simultaneity. Add $p(1-p)\EE V$ and use \eqref{eq:pricecost} to prove \eqref{eq:priceabs}. In particular the last credits are equally useful to first order on fresh current entries and complete rows at $p=p_0$.
+
+\subsection{Two batches, lower bound}
+Write $d=\sqrt{Nr/C_W}$ and let $d'$ be the expected unspent balance after batch one divided by $W$. Assume ratio $B=O(N/d)$ and take $\mu=r/\sqrt p$ with $p=\max\{1/3,p_0\}$. The expected denominator is $(1+o(1))r^2/N$ by concentration. Thus $\mathcal R=O(rd/N)$, and \eqref{eq:pricebase} gives $\EE P,\EE U=O(d)$. Each touched row costs at least one, so $\EE U\ge Wd'$. Applying \eqref{eq:priceabs} gives
+\[
+ B\ge C_Wd'/r-o(d/r).
+\]
+
+For a second constraint put $m=\floor{\sqrt{nd}}$ uniform hits on the panel. Independently for each predecessor draw a beta probability $\xi_i$ of mean $b=\max\{d^{-1/4},\sqrt{r/m}\}$ and total shape $a'=\sqrt d$. On hits draw independent marks conditional on these probabilities. Nonhit marks are independent and uninformative. Write $R_i$ for the number of its marks bought on hits. The weighted expectation of $R_i$ is at most $d'+o(d)$. In fact the first batch is independent of the table, and its expected old cost is $O(d)$ under either law by the preceding paragraph and fixed prices. Only a fraction $m/n=o(1)$ of those calls find hits in expectation.
+
+Reveal the entire current column after all requests. The conditional posterior of $\xi_i$ is beta with total shape $a'+R_i$ even for adaptive observations, since the selection mask contributes no extra likelihood for fixed responses and seed. Posterior variance of the unobserved total is at least $(m-R_i)^2\EE[\xi_i(1-\xi_i)\mid\text{data}]/(a'+R_i)$. By Cauchy--Schwarz over all randomness and a random coordinate $i$ of law $w_i/W$,
+\[
+ \mathcal R\ge
+ \frac{\big(\EE[(m-R_i)\sqrt{\xi_i(1-\xi_i)}]\big)^2}{a'+\EE R_i}
+ \ge\frac{(1-o(1))m^2 b}{d'+o(d)}.
+\]
+Indeed $a'b\to\infty$, $b\to0$ and $\EE R_i\sqrt{\xi_i}\le\sqrt{m\EE R_i\, b}=o(m\sqrt b)$. The expected denominator is at most $(1+o(1))m^2b/N$ since $r^2=o(m^2b)$. Thus $B\ge(1-o(1))N/(d'+o(d))$. Balancing the two inequalities gives the claimed lower bound.
+
+\subsection{Three batches, lower bounds up to the transition}\label{app:counttransfer}
+We give details of the likelihood comparison since a one-row argument alone misses the transition. Take the law of \cref{app:countprice}. For fixed seed let $k$ be the number of hits among $n-S_1$ current entries bought in the pilot. Under a second law put exactly $M$ hits uniformly and leave the marks independent with the same bias $p$. Relative to the first law conditional on $m=m_0\le M$ the likelihood ratio of the entire pilot transcript is
+\begin{equation}\label{eq:absratio}
+ \prod_{i=m_0}^{M-1}\frac{i+1}{i+1-k}\frac{S_1-i+k}{n-i}.
+\end{equation}
+This is the hypergeometric mass ratio. Conditional on $k$, hit locations within the pilot are uniform and old marks reveal nothing about the count. In particular $U$ and the first two masks are already determined on that transcript.
+
+\paragraph{Below the transition.}
+Take $\mu=r/\sqrt p$ with $p=\max\{1/3,p_0\}$, $d$ as in part 1 and ratio $B=O(d/r)$. Then $\mathcal R=O(rd/N)$ so $\EE P,\EE U=O(d)$. By \eqref{eq:pointdense} with $\alpha=N^{1/4}$, with probability tending to one
+\[
+ x_1\ge \frac{r}{C_W d}\exp(-\sqrt{\log(C_Wd/r)}).
+\]
+We can also require $m_0\le2\mu$ and at most $\ell^3$ old calls through batch two. Choose fixed $0<\eta<1/3$ and $M=\floor{(1-\eta)d}$. Since $d/r\to\infty$, \eqref{eq:absratio} is at least $(x_1-M/n)^M\ge N^{-1+\eta/2}$ eventually.
+
+If $U/W<(1-2\eta)d$ with probability bounded below on these paths, the corresponding seed and transcript event under $M$ has probability $\Omega(N^{-1+\eta/2})$. The lower bound persists on averaging over typical $m_0$, as the second law is fixed. Given such a first transcript, with probability $1-o(1)$ none of the at most $\ell^3$ rows visited through batch two only by old calls is a hit. This follows by uniform placement in $S_1$ remaining locations. Debit one credit on each of the $n-U$ touched rows. On this event every old call on a hit, even a third-batch call on a new row, must still be covered by the residual $U$. Hence the weighted number of missing marks on hits is $\Omega(d)$. Reveal all current grades and use the posterior variance $p(1-p)$ per missing mark. The resulting risk lower bound contradicts $O(B(M^2+r^2)/N)$ under $M$. Therefore $\EE U/W\ge(1-o(1))d$. Substitution into \eqref{eq:priceabs} proves $B\ge(1-o(1))C_Wd/r$.
+
+\paragraph{At the transition.}
+Suppose $B$ is bounded and $r/\ell\to\kappa$. For any fixed $\theta>0$ take $\mu=\theta\ell$. Now $\mathcal R=O(\ell^2/N)$, $\EE U,\EE P=O(\ell)$. Put
+\[
+ g_y(\theta)=\theta[1+t_y(1/\theta)],\qquad g_1(\theta)=+\infty .
+\]
+For $M=\floor{\gamma\ell}$ with $\gamma>\theta$ the log of \eqref{eq:absratio} divided by $\ell$ tends to $-\theta I_{1/x_1}(\gamma/\theta-1)$ uniformly for $1/x_1$ in compact intervals, $|m_0-\mu|,|k-(1-x_1)\mu|\le\ell^{3/4}$. This follows by integrating $\log[zx_1/(z-(1-x_1)\theta)]$ from $\theta$ to $\gamma$. Whenever $\gamma<g_{1/x_1}(\theta)$ with a strict uniform margin on such an interval, the same transfer as above forces $U/(W\ell)\ge\gamma-o(1)$ in probability there. Taking lower step approximations with endpoints at continuity points, then removing truncations, gives
+\[
+ \liminf\EE U/(W\ell)\ge\EE g_{Y_*}(\theta)\ge g_{\bar y}(\theta).
+\]
+For the convexity used here see the derivative calculation in \cref{lem:transfer}. In particular $\bar y>1$. Equations \eqref{eq:priceabs} and \eqref{eq:densecounts} give
+\[
+ \liminf B\ge \max\left\{\bar y-1/W,\ 
+ \frac{\theta p[\theta+(g_{\bar y}(\theta)-\theta)(1-p)]}
+      {\max\{\theta^2p,\kappa^2\}}\right\}.
+\]
+For fixed $p$ the fraction peaks at $\theta=\kappa/\sqrt p$. Below this value its numerator increases because $g'_y=1+t-I_y(t)/I'_y(t)>1$. Above it the ratio decreases. Optimizing in $p$ by continuity, and then in $\bar y$, gives exactly \eqref{eq:kappacount}.
+

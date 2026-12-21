@@ -1,0 +1,36 @@
+\section{What can an earlier checkpoint teach?}
+\label{sec:teacher}
+
+Suppose the only supervision on a new service consists of the actions we already took. We know what to do for an ordinary request. We can also recombine the names in the log with new values to make a hypothetical list. Which action should we teach for this new input? The previous model is competent at acting on lists, but its ordinary prediction is close to chance.
+
+\paragraph{Preserving the response to a record.}
+Fix a live request, its keys and their order. Let $T(w)$ be the earlier model's distribution over $a$ actions when the values are $w=(w_1,\ldots,w_m)$. Write $e_j$ for a unit vector. To see the identification problem, suppose
+\begin{align}
+ T(w)&=b+\textstyle\sum_i q_i e_{w_i},
+ \quad b,q\geq 0,\quad \norm{b}_1+\norm{q}_1=1.
+ \label{eq:teacher}
+\end{align}
+Here $q_i$ is the probability of using record $i$. The remaining mass $b$ is the teacher's fallback, possibly distributed over several wrong answers. These quantities may depend on the request and keys. We assume for now that they do not depend on the \emph{values}. Given the observed action $y$ on an empty list, we want
+\[
+ P_y(w)=\norm{b}_1 e_y+\textstyle\sum_i q_i e_{w_i}.
+\]
+Direct distillation would copy $b$ as well.
+
+\begin{theorem}[Replacing the fallback]\label{thm:anchor}
+For \cref{eq:teacher}, two probability queries suffice to recover $P_y(w)$,
+\begin{equation}
+ H=e_y+T(w)-T(y,\ldots,y)=P_y(w).
+ \label{eq:anchor}
+\end{equation}
+If some $w_i\ne y$, one query cannot guarantee exact recovery. If each query is within $\epsilon$ in total variation of the specified reader, Euclidean projection of $H$ onto the probability simplex supported on $S=\{y,w_1,\ldots,w_m\}$ has error at most $2\epsilon$ in total variation. The constant is sharp even allowing more queries for adversarially bounded errors.
+\end{theorem}
+
+For intuition, set every record to the demonstrated action. Any reliance on the records now also supports $y$. Subtraction cancels the unwanted fallback and leaves precisely the response to the change. Removing the records instead need not preserve this fallback. The argument even allows the allocation of attention among records to depend on the values, provided the total probability of using a record and the fallback vector stay fixed and the reader outputs a displayed value when it reads.
+
+\paragraph{Checking the assumption.}
+For observed $H$, let $d$ be the larger of its total negative mass and its total positive mass outside $S$. The smallest simultaneous change in the two distributions, in maximum total variation, that makes this pair consistent with \cref{eq:teacher} is $d/2$ (\cref{prop:repair}). This is a check on a \emph{pair} of observations. A reader that always chooses the wrong record passes it exactly. The derivations and the optimal query count for identifying all $q_i$ appear in \cref{app:proof}.
+
+\paragraph{Training a single decoder.}
+For each live request with a blank list in the new log, sample four keys together from an earlier list for the same service and give them independent uniform values. Append this example with the projected target to the minibatch. If there is no past list, repeat the ordinary example. Preserve every original example. This adds six examples per 16 new and two replayed ones. Training uses cross-entropy. Deployment uses one ordinary decoder. No target intent or test prompt is used to construct an example. The teacher is read only during training.
+
+We compare ordinary distillation, a contrast with a blank list, filters, cyclic value changes, full recovery of record weights, the unchanged label and an oracle given the true answer on the \emph{same} synthetic lists. We reserve the term oracle for extra supervision, which these other methods cannot access. As \cref{sec:alternatives} shows, estimating a better target per generated example does not guarantee a better model.

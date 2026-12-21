@@ -1,0 +1,10 @@
+\section{Related work}
+
+\paragraph{Continual learning in agents.}
+Questions of what persists between episodes and generalizes across tasks are central in recent agent evaluations \citep{selfcl,skillbench,seagym}. Systems jointly adapt a harness and a model \citep{coharness,coharl,knowh}, evolve a memory policy \citep{memrsi,coevomem}, route between text and weights \citep{toroute} or consolidate an orchestration strategy into parameters \citep{r2orch,agentark}. Our system has a smaller language of executable edits. We use that constraint to trace which decisions can actually be taught by a shared archive.
+
+\paragraph{Using unsuccessful actions.}
+Reflection and practice can turn failures into corrected trajectories \citep{lifeskill,erl,funnel}. A forkable environment can supply additional counterfactual returns \citep{rollreplay}. We rule out a second judgment on that training task. We borrow the likelihood of chosen-action feedback \citep{capslog}. The distinctive comparison changes how a rejection affects solutions discovered on \emph{other} requests, then removes the rejected actions at the recipient. In SQL, prior work already considers binary supervision from users \citep{misp}, continual selection from cached candidates \citep{vigil} and learning amidst multiple programs consistent with denotations \citep{denotations,exeparse}. We exploit equal outcomes to intervene on what is retained under a completely fixed history.
+
+\paragraph{Teaching with a restricted interface.}
+Optimal teaching of regularized learners \citep{teachdims}, dataset distillation \citep{datasetdistillation} and gradient matching for subset selection and replay \citep{gradmatchpub,gmrehearse,gcrcontinual} motivate our approach. The same accepted comparison here simultaneously changes three components with different generalization properties. The compatibility result uses the keyed memory to identify the local changes every other component would have to share. This also suggests a test of whether a teaching message remains valuable when a different procedure interprets it.

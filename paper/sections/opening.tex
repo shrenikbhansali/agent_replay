@@ -1,0 +1,45 @@
+\begin{abstract}
+A randomized comparison records one model's grade on each case. To measure which cases got worse, evaluators can purchase the other grade on a subset, either all at once or after a pilot. We give sharp minimax risks for estimating $k$ metrics on the same fixed benchmark, with squared error assessed on the worst coordinate in expectation. Two rounds attain the fully sequential limit, and for a vanishing review fraction we find the exact worst-case label multiplier for committing to one batch, asymptotic to $(\log k)/\pi$. With prescribed first-grade frequencies, the worst multiplier stays logarithmic for complete pairs but reaches $k$ if even one pair is forbidden. For binary grades a single batch can already be optimal, and a simple rule using the rarest grade reduces pooled regression error from 4.89 to 2.84 percentage points in a two-percent replay of sixteen checkpoint comparisons.
+\end{abstract}
+
+\section{A question left open by a randomized log}
+\label{sec:intro}
+Consider the same 3,270 questions answered by two checkpoints. Accuracy falls from 80.61\% to 80.06\%. The difference is small because 139 questions become correct while 157 become wrong. An evaluator who randomly assigned one checkpoint per question could estimate the net change from the log. Which fraction of questions broke? A log can hide the difference between steady performance and widespread cancellation.
+
+This example comes from a forced-choice comparison on BoolQ. The affected questions depend on how the options are displayed (\cref{sec:experiments}). The statistic is meaningful for a specified evaluation protocol. Directly measuring it requires paired information. The same issue arises when comparing two translations rated by experts, two rubrics applied to a response or successive versions of a model. We study settings in which the missing grade \emph{can} be acquired on the same case. One extra assessment can inform many statistics, including regressions, improvements and failures of an automated judge to predict either one.
+
+Suppose we can afford $B$ extra assessments. Should we send the whole request now, or use some answers to choose the rest? This choice affects both turnaround time and the cost of collecting judgments. Even a batch can use every entry of the randomized log. Even a fully sequential method has to spend its pilot out of $B$. We compare the two over all sampling rules and estimators, including biased ones.
+
+\paragraph{What determines the value of feedback?}
+Different underlying tables can induce identical first-grade frequencies. When a single metric matters, a robust allocation can protect against the worst compatible table. With several metrics, the table most adverse for one can be benign for another. A pilot can discover which table to design for. We show that this distinction accounts for the entire first-order price of batching.
+
+Three results quantify the effect. First, a pilot consuming a vanishing share of the reviews suffices to attain the optimal sequential risk. Second, over unrestricted finite populations the largest leading label multiplier for one batch has an exact formula for each $k$. Third, localizing to a particular set of first-grade frequencies changes the answer. With those frequencies held fixed, a single impossible entry in a joint table can increase the worst-case order from logarithmic to linear. A finite example separates the two procedures at $B=64$ using two pilot assessments.
+
+The practical message is conditional. For binary pairs the sparse-review price is one. At a positive review fraction a price can reappear, even for binary grades. In two applications the measured gains available in the worst case at the observed margins are small, and the pilot procedures we test often hurt. We give a one-batch alternative with a pointwise guarantee and document where it loses.
+
+\section{What the evaluator observes}
+\label{sec:experiment}
+There are $n$ cases of finitely many known types $t$, with $n_t/n=w_{nt}\to w_t>0$. A type could encode a frozen judge's prediction. Case $i$ of type $t$ has an arbitrary fixed state $s_i$ in a finite set $\cS_t$. Its first log $L_i\in\cL_t$ is drawn independently from column $s_i$ of a known stochastic matrix $A_t$. The evaluator knows the score table $f_t(s)\in\RR^k$ and seeks
+\[
+  \tau=\frac1n\sum_{i=1}^n f_{t_i}(s_i).
+\]
+A paid review reveals $s_i$. In the pair problem $s_i=(X_i,Y_i)$ and the log gives one uniformly chosen side and its grade. A review supplies the other side. When 1 codes a mistake, $f(X,Y)=\ind\{X=0,Y=1\}$ measures regressions.
+
+All procedures see the full log and may buy at most $B$ distinct reviews on every path. A \emph{batch} selects all indices before any answers arrive. A \emph{two-round} policy sees the pilot answers before choosing the remaining indices. A \emph{sequential} policy may choose after each answer. For each class $a$, set
+\begin{equation}\label{eq:risk}
+ R_a^2=\inf_{\pi\in a}\sup_{\bm s}\max_{j\le k}
+       \EE_{\bm s}(\widehat\tau_j-\tau_j)^2 .
+\end{equation}
+Here $\pi$ includes the estimator. The expectation covers the log and the procedure's randomization. The maximum is \emph{outside} that expectation. Each metric must have small mean squared error. A simultaneous confidence guarantee, a realized maximum error or a choice of the best model would be a different goal.
+
+Write $\nu_t$ for a candidate state distribution, including the empirical distribution of a fixed type. Its expected log law is $m_t=A_t\nu_t$. Set
+\[
+ \cF_t(m_t)=\{\nu\ge0:A_t\nu=m_t\}.
+\]
+The global risk allows all fixed populations. The local risk $R_a(m)$ restricts their empirical laws $\nu^{\rm emp}$ by
+\begin{equation}\label{eq:local}
+ \max_t\norm{A_t\nu^{\rm emp}_t-m_t}_\infty\le n^{-1/4}.
+\end{equation}
+The center is feasible and may be given to all methods. This describes populations with approximately prescribed first-grade prevalences. The realized log remains random. Exact knowledge of marginal counts or conditioning on a particular realized log would change the experiment.
+
+Unless specified otherwise, $B\to\infty$ and $B/n\to0$. Types, alphabets, channels and $k$ stay fixed in this limit. We compare the resulting constants across problems only afterward.

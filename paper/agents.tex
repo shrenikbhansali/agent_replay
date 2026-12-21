@@ -1,0 +1,58 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage{hyperref}
+\ifdefined\reviewversion
+  \usepackage{icml2027}
+\else
+  \usepackage[preprint]{icml2027}
+\fi
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage[capitalize,noabbrev]{cleveref}
+\graphicspath{{figures/}}
+\newcommand{\tabrows}[1]{\csname @@input\endcsname #1.tex }
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\given}{\,\middle|\,}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\A}{\mathcal A}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\pp}[1]{[#1]_+}
+\DeclareMathOperator{\supp}{supp}
+\icmltitlerunning{What Should an Agent Practice After It Succeeds?}
+\begin{document}
+\twocolumn[
+  \icmltitle{What Should an Agent Practice After It Succeeds?}
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{draft}
+  \end{icmlauthorlist}
+  \icmlaffiliation{draft}{Research in progress}
+  \icmlcorrespondingauthor{Authors}{withheld}
+  \icmlkeywords{continual learning, language model agents, skill transfer, agent memory, structured prediction}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\input{agent/start}
+\input{agent/learner}
+\input{agent/signals}
+\input{agent/refit}
+\input{agent/results}
+\input{agent/related}
+\input{agent/end}
+\bibliography{skill_refs,skill_historical}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{agent/conflicts}
+\input{agent/verification}
+\input{agent/calls}
+\input{agent/protocol}
+\input{agent/extra}
+\end{document}

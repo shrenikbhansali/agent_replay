@@ -1,0 +1,22 @@
+# How much paired supervision does an audit require?
+
+## Opportunity and related work
+
+Parent 13. The first deployment simulation shows opposite role of serialization vs supervision. At 1B CLINC one-action and two-action learners both F >95%, both <1% with reversed column order. What can the one-action log actually verify? The support rank criterion and the additive-function criterion are known (Koch & Imai, 2611.31900v1 Thm 1 and sec 4, also transportation polytopes / partial monitoring). The grade is joint. New candidates are the *cost of a second supervised action* and a design exploiting both randomized assignment and support. A standard two-phase AIPW and pure disagreement sampling must be taken seriously. This work intentionally targets ground-truth label cost. It does not reduce the cost of model executions on both inputs.
+
+## Theory to challenge
+
+At each input and typed policy pair, make the bipartite graph of possible outcome pairs. Let P be the mean of the two within-endpoint conditional expectation projections under a strictly positive reference over edges. For an arbitrary score f on edges, and independent audit probability p, the unique minimum-reference-second-moment, conditionally unbiased score uses z=(pI+(1-p)P)^(-1)f on revealed pairs and the chosen conditional mean of z on unrevealed cases. Even under an incorrect reference it has the right expectation over randomized logging and querying per feasible truth. The small-p divergence is the squared norm of the projection of f onto the cycle space divided by p. For worst-case conditional variance the coefficient is the square of max absolute alternating sum per edge over simple cycles. For a single requested joint prediction it is zero on a bridge and inverse shortest cycle length squared otherwise. These predictions must match enumeration, biased posteriors and Monte Carlo before a paper claim.
+
+## Frozen comparison
+
+CLINC and BANKING, all three seeds (train seeds and policy assignment change, test examples and target matrices fixed across replicas). Use completed predictions from 13 and 15. Primary estimand is the *numerator* of F for the ordinary observed-action reader. Compare at fixed independent p=2% per request to the estimator using a conditional prediction given the logged endpoint and inverse-probability correction on audits (AIPW). Both use 95% learned posterior from the partial-label model plus 5% uniform over catalog intents and are unbiased over random logging and independent queries, conditional on fixed cases, truth, models and tables. Predict >=25% smaller exact design RMSE in both collections, aggregated as root mean variance over fit seeds. A lower RMSE against constant-rate AIPW only establishes the estimation identity. Compare against a conditional-variance allocation and an exact ambiguity-only policy. Absolute F requires the flip fraction, so also evaluate the 95% F threshold score (joint flip numerator minus .95 times the flip indicator). For head-to-head ranking use observed minus paired on F numerator with common positive denominator. A possible strong negative is that simple endpoint-conditioned ambiguity queries suffice.
+
+## Checks
+
+On each row enumerate both endpoint assignments and audit decisions to get exact estimator expectation, exact label cost in expectation and conditional variance at the actual recorded truth. Average over randomized designs, never treat 2^n simulated logs as a sample of organizations. Separately give first-label exact ambiguity counts and the minority budget needed for actual method rankings. Test a misspecified prior (uniform over intents), varying audit rates, one fixed assignment, oracle paired, difference, model disagreement, and an adaptive design that matches the AIPW sampling at each endpoint. Assess a graph-targeted allocation too. Record hindsight variance separately. Simulated ability to query missing gold, all tables and typed source are known, no real annotations. Use short CPU allocations for the experiments with separate verification.
+
+## Follow-on falsifiers
+
+Test sparse migrations and closure of cycles under controlled reassignment at fixed change frequency. Do not infer all future agent audit problems share the known-support property. Compare graph annotation benefits to *recording the latent intent* where possible, and to reapplying a verified resolver in the repeated decision experiments.
+2026-12-15T03:51:19+00:00

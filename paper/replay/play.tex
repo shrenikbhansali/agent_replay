@@ -1,0 +1,27 @@
+\section{Does the pairing change game outcomes?}
+\label{sec:games}
+We project three behavior orders from continual instruction following \citep{clalf} onto six families of ALFWorld text games \citep{alf}. For example, a task can require cleaning an object before putting it away. The model reads a human instruction and starting locations. It chooses a procedure and supplies the object and destination. A common controller executes this command, navigating and interacting for up to 50 actions. Each release installs a new procedure and refreshes memory. The two aids are the current menu and three retrieved demonstrations. The command grammar remains available even when the menu is hidden.
+
+\paragraph{When a skill changes status.}
+We now assign the two pairings by time. Learner X practices the new skill with the aids together and earlier skills with them separate. Learner Y does the reverse. A new skill thus receives the opposite pairing as soon as it becomes an earlier skill. A balanced learner B splits each group evenly between both assignments at every step. All three learners see each aid once per record per step, with the same number of each display in every step.
+
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrr}
+\toprule
+Skill & Practice & Neither & Menu & Ex. & Both\\
+\midrule
+\tablerows{gameviews}
+\bottomrule
+\end{tabular}
+\caption{Game completion (\pct{}) at 7B across three curricula. Ex. denotes examples alone. For new skills, the first two rows are X and Y. For old skills they are Y and X. The model makes one high-level decision per game.}
+\label{tab:games}
+\end{table}
+
+We assess 504 games in 55 familiar rooms under all four displays. We give equal weight to the new and earlier groups, to the five transitions within each curriculum and to the three curricula. We resample rooms jointly across all measurements in 10,000 draws.
+
+\paragraph{The effect follows the current assignment.}
+For a new skill, putting the aids together in practice raises subsequent success with neither aid from 24.52\pct{} to 73.17\pct{} (Table~\ref{tab:games}). For earlier skills the other learner now has the advantage. Averaged over all four displays, 73.01\pct{} of games succeed in a matching combination and 52.20\pct{} in a conflicting combination, a difference of 20.81 points $[19.42,22.25]$. This contrast is positive at every transition, although it shrinks to 9.18 points at the last release. The 1B effect averages 21.90 points $[20.28,23.62]$.
+
+Starting from the same previous B checkpoint and changing only the newest update gives a 17.69 point difference $[16.52,18.91]$. With displays drawn uniformly, balanced practice reaches 72.19\pct{}, compared with 62.60\pct{} for X and Y on average. Most of the advantage comes from games without examples (Appendix~\ref{app:games}).

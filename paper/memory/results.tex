@@ -1,0 +1,81 @@
+\section{Do the old rules survive?}
+\label{sec:survive}
+
+We begin with OLMo~2 1B Instruct \citep{olmo}. We train attention adapters \citep{lora} for 1,152 steps on the original tasks and 576 steps on each continuation. The second stage has twice the batch size because half its examples are rehearsal. \Cref{app:training} details the common optimization and evaluation.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Which behaviors are retained?} Accuracy (\%) for affected requests. \emph{Other} measures rejecting a board for another service. \emph{Rule} is correct entry identification by \cref{eq:read}. The decision limit uses all 81 greedy actions.}
+\label{tab:stages}
+\small
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & Blank & Other & All 81 & Limit & Rule\\
+\midrule
+Initial  &97.4&89.8&75.9&99.4&90.1\\
+\midrule
+Blank &97.3&55.5&54.4&99.2&86.5\\
+Unrelated &97.8&97.8&1.4&38.6&61.6\\
+Agreement &97.6&48.6&61.7&99.3&86.8\\
+Vary together &97.3&42.1&73.1&98.9&87.8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A useful update can erase distinctions in action.}
+In the unrelated condition the model acquires the new defaults and gets better at ignoring a board for another service (\cref{tab:stages}). But it now gives the correct default on \emph{every} live assignment for 85.2\% of affected requests. Its ability to follow all assignments falls from 75.9\% to 1.4\%. The unchanged tasks rule out a general failure to read menus. Their all-assignment accuracy rises from 77.7\% to 92.0\%. All four continuations deny the agent any new evidence about the private rule. Only the unrelated update induces this extreme collapse. The other regimes retain more flexibility at the cost of incorrect overrides.
+
+\paragraph{How much is left?}
+For the 3,072 changing request--history cases, after the unrelated update the ideal decision lookup gets at most 1,187 entries right. The three-query fit gets 1,891. Even allowing a fresh guess on each assignment, the decision limit is 66.2\%, versus 74.4\% for executing the recovered rule. On an individual split the latter difference ranges from $-4.1$ to $14.4$ percentage points. The three split-level entry accuracies of 67.0, 41.3 and 76.4\% exceed their corresponding limits of 33.8, 36.1 and 46.0\%. The size of the gap is sensitive to the split.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{How much user feedback is a score worth?} Percent correct entries on affected requests after the unrelated update, pooled across splits. The first two columns of accuracies are optimal limits for the 81 decisions with zero or one extra bit of truthful feedback. The last column uses three scores without feedback. The unit for $n$ is a request in one split with four histories.}
+\label{tab:user}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Population & $n$ & 0 bits & 1 bit & Scores\\
+\midrule
+All requests &768&38.6&63.1&61.6\\
+Initially acquired &380&38.8&63.2&72.1\\
+Now constant at default &463&25.0&50.0&57.2\\
+Both &231&25.0&50.0&65.6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Acquisition matters.}
+For 380 of 768 request--split pairs, all four models initially handled all 81 live changes correctly. We can restrict attention to acquired behavior without selecting on performance after the update. Three score reads recover 72.1\% of entries in this group (\cref{tab:user}). Even adding a truthful yes/no answer to the decision transcript leaves the comparator below this figure. On the entire population the extra answer can close the gap.
+
+There is an especially informative subset. On 231 of these 380 pairs all four models now give only the new default. Every algorithm restricted to these decisions has the same expected entry accuracy of 25\%. Scores recover 606 of 924 entries, including all four entries on 66 pairs. This aggregate of 65.6\% gives each request equal weight. Giving each split equal weight yields 63.4\%, with a range of 38.7--77.1\%. This selected subset illustrates an identification problem. It does not estimate the frequency of the phenomenon in a new application.
+
+\paragraph{Simple alternatives.}
+Inverting three one-hot decisions recovers 28.3\% on the full population. Inverting the corresponding softmax probabilities gives 50.8\%. The sum of matching action scores gives 61.1\%. Four one-entry-at-a-time probes give 64.0\% and fitting nine assignments gives 67.5\%. These comparisons support the use of variation across assignments. They provide no evidence that the inverse itself is essential. If the earlier model is available, applying the same three probes to it gives 90.1\%. A reliable record of the historical mapping can of course remove all uncertainty about the mapping.
+
+\paragraph{Repetition and failure to acquire.}
+We repeat both stages for the main condition on two further backbones (\cref{tab:models}). OLMo~2 7B recovers 2,232 entries versus the decision limit of 1,309. In the 306 cases with all four histories initially successful and now always choosing the new default, it recovers 922 of 1,224 entries (75.3\%). SmolLM2 1.7B \citep{smol} learns the usual answers but rarely learns the full rule at this training duration. Its three-score estimate falls below the decision limit in each split. No request meets the strict acquisition criterion on this backbone. This condition cannot establish forgetting of the rule.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Same curriculum on three backbones.} Percent correct. For each agent the first two columns give exact success over all 81 assignments before and after the unrelated update. The remaining columns measure the best possible identification from 81 decisions, three score probes and four isolated probes after that update.}
+\label{tab:models}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Before & After & Limit & Three & Four\\
+\midrule
+OLMo 2 1B &75.9&1.4&38.6&61.6&64.0\\
+OLMo 2 7B &85.9&3.4&42.6&72.7&75.7\\
+SmolLM2 1.7B &0.8&0.0&30.1&24.8&25.9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Where the limit breaks.}
+At 1B we tried every row order, a total of 1,944 assignments per request. The decision ceiling rises to 47.5\%. Three score queries still recover 61.6\%, although the advantage reverses on one split. For 155 of the 380 initially acquired cases every history now gives only its default across \emph{all} orders. The three scores recover 360 of the 620 entries (58.1\%) in this group. The initial test used one order. Two questions asking for the entry directly get 31.0 and 37.6\% when constrained to four letters. However, even their greedy answers can sometimes distinguish the model histories, raising the ideal limit. It is important to state which queries an agent can make (\cref{app:profiles}).
+
+At 7B the 1,944-decision limit is 50.5\% against 72.7\% for three score queries. Of 224 requests that were acquired and later defaulted across all orders, these scores recover 670 of 896 entries. Adding direct questions and unrestricted top tokens raises the ideal ceiling to 98.3\% on the full population. Our separation depends on the interface.

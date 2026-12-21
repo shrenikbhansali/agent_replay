@@ -1,0 +1,28 @@
+\begin{abstract}
+Continually learning agents routinely rehearse past successes alongside evolving aids such as tool lists and retrieved demonstrations. Even when every skill sees each aid equally often in matched batches, \emph{which aids co-occur during replay} creates large reliance gaps invisible under full assistance: at 7B, complementary pairings tie at 50.0\pct{} exact-call accuracy with both aids, yet diverge by 26.9 points unaided (54.0\pct{} vs.\ 27.1\pct{}) and reverse with the list alone; in ALFWorld, live task completion shifts by 20.8 points (73.0\pct{} vs.\ 52.2\pct{}).
+
+Single-tool interventions show that coupling is strictly skill-local (76--180$\times$ vs.\ spillover) and forecast pre-training from signed interaction-gradient cosine ($\rho{=}{+}0.55$). Prior-invariant decompositions show request discrimination (99.7--99.9\pct{}) and arguments stay intact: 84--99.7\pct{} of the shift is an \emph{additive display-conditioned skill prior} on semantic skill identity. Using only the agent's balanced replay archive---with zero new data or labels---inference-time \textbf{\textsc{Arch-PMD}} and zero-serving-cost \textbf{\textsc{Arch-Head}} eliminate 92--100\pct{} of STE and live ALFWorld gaps, resist Zipfian/bursty traffic skew where transductive calibration collapses by 20--40 points, and show that much of self-training's gain reflects recovered skill accessibility.
+
+In a preregistered held-out evaluation on two untouched reserves---2,307 disjoint STE requests with natural uneven demand across four models (OLMo~2 1B/7B/13B, Mistral-family Zephyr~7B) and 352 live ALFWorld games in 10 unseen rooms---\textsc{Arch-PMD} removes 85--97\pct{} of all 14 STE gaps ($+2.8$--$4.6$ points over transductive batch matching on natural traffic) and 100\pct{} of the unseen-room ALFWorld gap ($+19.8{\to}{-}0.02$), while \textsc{Arch-Head} removes 100\pct{} of the gap at zero serving cost and preserves unseen novel-call arguments ($+2.8$ points over unmasked archive SFT).
+\end{abstract}
+
+\section{Introduction}
+Continually learning agents rehearse past successes from a replay buffer while their \emph{harness} displays evolving aids such as tool lists and retrieved demonstrations. Even when a designer gives every skill each aid on half of its replay updates, a hidden choice remains: \emph{which aids appear together}?
+
+Consider presenting each archived request twice in the same optimizer step. Under a \emph{together} pairing, one prompt shows both the tool list and examples while its partner shows neither; under an \emph{apart} pairing, one shows only the list and the other only examples. Every record predicts the same target call twice, and every batch holds the identical multiset of displays (Figure~\ref{fig:pairing}). Yet at 7B, evaluating unaided exposes a \textbf{26.9-point} gap between complementary pairings, while full assistance hides the gap completely.
+
+This matters directly for continual agents and self-improvement \citep{jomoha,cove,skillzero}: apparent capability gains can reflect restored \emph{accessibility} to already-learned skills rather than new competence. We diagnose the causal mechanism, derive zero-new-data remedies, and validate every claim on two untouched held-out reserves:
+
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item \textbf{Hidden reliance (\S\ref{sec:both}):} Matched-batch pairing induces 10--11-point STE gaps (26.9 unaided), 4.0--6.5 points from pure list \emph{order}, and 20.8--21.9-point live ALFWorld gaps.
+\item \textbf{Mechanism (\S\ref{sec:mechanism}):} Coupling is strictly skill-local (76--180$\times$ vs.\ spillover) and forecast pre-training ($\rho{=}{+}0.55$). Discrimination (99.7--99.9\pct{}) and arguments remain intact; replay shifts an additive prior on semantic skill identity.
+\item \textbf{Zero-new-data remedies (\S\ref{sec:remedies}):} Using only the 100-record archive, \textsc{Arch-PMD} and argument-masked \textsc{Arch-Head} eliminate 92--100\pct{} of STE/ALFWorld gaps, resist traffic skew, and unify verified self-training.
+\item \textbf{Held-out evaluation \& boundary (\S\ref{sec:confirm}):} Two untouched reserves confirm scale, family, natural-traffic, novel-argument, and unseen-room transfer, while multi-turn play bounds where interactive feedback attenuates the gap.
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/pairing.pdf}
+\caption{Replay aid pairing creates reliance gaps concealed under full assistance. \textbf{Left:} Each archived record receives two presentations per step; moving only the tool list creates \emph{together} vs.\ \emph{apart} pairings with identical batch display counts. \textbf{Right:} On 576 disjoint requests, complementary 7B pairings split by 26.9 points unaided, reverse with the list alone, and tie under full assistance (95\pct{} CIs across 18 tool pairs).}
+\label{fig:pairing}
+\end{figure*}

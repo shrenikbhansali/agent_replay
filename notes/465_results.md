@@ -1,0 +1,11 @@
+# A controlled language and execution test
+
+[Plan](465_pre.md) · [Prior comparisons](465_literature.md) · [Test audit](../logs/ed-check465b-7843311.log) · [Model design](466_pre.md)
+
+The first version used 30 paired logical conditions. The [pilot of 50 families](../results/program/465/pilot.json) revealed that three readings were reused across different pairs. Those 60 readings had 57 distinct execution signatures. I edited six patterns, including a restriction to class-specific counts, equality to an entity-specific threshold and a dated version of a class-binding rule. I checked the changed text in the [revised pilot](../results/program/465/pilot_v2.json) before freezing. No model responses had been generated for this suite.
+
+All $12\times60\times32=23{,}040$ reference queries matched the independent [Python predicates](../src/oracle465.py) as ID multisets on procedurally generated [worlds](../src/world465.py). [SQL templates](../src/sql465.py) and [language](../src/language465.py) were authored separately. Each schema now distinguishes 60 readings. For four evaluation domains, 30 paired patterns form 120 families with 360 requests. They cover quantification, negation, time, aggregation, binding and exceptions. The eight other schemas are for experience. The evaluator has two independent implementations by the same author. No claim of independent human annotation.
+
+The first instance separates 103 of the 120 pairs. For 17 pairs either meaning produces the same answer there. Across all 3,840 family and instance combinations, 641 have this ambiguity. Every pair has a separating witness and 66 have at least one indistinguishable instance. That last figure is a property of this particular simulator and these contrasts. The operational metric of interest is how often the agent actually returns an answer passing the first instance but failing a later one. A failure on a constructed state is evidence against the intended general rule. Passing all 32 is not a proof of equivalence on arbitrary data.
+
+The [public requests](../results/program/465/questions.json) are separate from the evaluator key. The [release job](../logs/ed-release465-7843314.log) repeated construction and checked agreement with the pilot. No item from this suite will count as fresh confirmation after development.

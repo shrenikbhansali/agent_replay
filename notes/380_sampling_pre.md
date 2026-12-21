@@ -1,0 +1,10 @@
+# Are the lost alternatives specific to changing the prompt?
+
+December 17 at 10:42 UTC. [Pilot](368_results.md) · [Matched learning](373_overlap_pre.md) · [Selector protocol](374_select_pre.md). We have seen the 3731 comparison on the same development set. In that 7B repeat, replacing X with an untyped schema prompt G reduced the change in coverage to −0.4 points. This diagnostic is motivated by that sensitivity.
+
+### Design
+
+Freeze the verified 3731 training runs at both sizes with D and M training. On each of the same probe and development prompts D and M, draw two additional outputs from each model with temperature 0.7, full softmax sampling without top-k or top-p truncation, up to the same 160 new tokens. Use the Hugging Face generate interface with a dedicated seed reset for each batch and replicate. Couple seeds across training variants at the same size, input and batch index. Changed logits can and should change these draws. No guarantee of bitwise stability on different hardware. Preserve the actual tokens before fitting evaluators.
+
+Compare three calls using the greedy answer and two fresh samples from that same context, three greedy D M X calls, and three greedy D M G calls. Also consider a direct first call and two samples from the memory context and the inverse. Measure input and output tokens separately. Selection uses precisely the same set of old judgments, fit before grading by the procedure in 374. Compare M training minus D training at 7B and then 1B on mean proposal success, coverage, duplicate successes, selection loss, successful chosen answers and valid distinct answers. Report the difference between the training effects on DMX and repeated-D coverage, and DMX and repeated-M coverage. Evaluate D and M, both under the same prompts for the two training variants. Three-call assignment is the main budget. Context length, autoregressive length and sampling overhead differ and must be reported. No assertion that these particular draws are pass@3 under iid sampling. The repeated-procedure control includes a greedy draw, and one decoding pair gives limited evidence about run-to-run variability. Development only.
+

@@ -1,0 +1,5 @@
+# Is a particular number acting as an address?
+
+Compare identical prompts where an irrelevant field only changes from 20 to 21 to 22. The same age and other fields. Set age <=20 or >=23 so even wrongly using those numbers would give identical decisions and disagree with the correct policy. Test the unrelated archive deadline, opposite endpoint, interim, both inactive version fields and governing field. Assess the ordered triple correct-wrong-correct, and accuracy dip on 21 vs neighbor mean. A constant-21 rule or always-original shortcut cannot have a local dip. Predict at least a 30 point dip on the two inactive fields for 09 fixed_sub, no dip on unrelated archive deadline. Check 17,25 as placebo centers, warm, plain fixed, varied, varied_sub and all models.
+Independently test 07 reordering version sentences (use original sentences) and lexical changes in versions, role, instruction, and alternate. Predict reordering alone loses at least half the correct flips. Measure stable and invariant. Verify reload against stored probabilities. 15 minutes for small checkpoints, 30 for larger ones, existing ceiling.
+2026-12-15T03:14:38+00:00

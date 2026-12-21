@@ -1,0 +1,55 @@
+\section{When practice stops}
+\label{sec:signals}
+
+\begin{theorem}[A price that eliminates local practice]
+\label{thm:saturate}
+Suppose $R$ is finite on a ray $s y$, $s\geq 0$, along which $Dy>0$ in every row. Fix any $\alpha\geq 0$. There is a finite $\lambda_0$, independent of all model outputs, such that $\lambda>\lambda_0$ implies
+\[
+  Dx^\star> (r+2\beta)\one .
+\]
+Every local loss and its derivative vanish. If $\alpha=0$, both the optimizer and the minimized value are independent of the model.
+\end{theorem}
+
+\begin{proof}
+If even one gap is at most $r+2\beta$, its two endpoints give $C\geq 2n/m$. Along the ray, $C$ tends to zero. Fix a point with $C<n/m$. Its other objective terms are bounded above by some $K$ uniformly over all returns. Comparing with any solution with a small gap gives the claim for $\lambda>Km/n$. The local terms then have zero derivative in all variables. When $\alpha=0$, the optimizer therefore minimizes $R+\lambda C$ alone and is unique.
+\end{proof}
+
+The hypothesis holds if the store can assign arbitrary signed corrections to the approved requests. In particular, it holds for a positive definite kernel on distinct keys. The agent can reproduce the verified comparisons without acquiring a transferable skill. A cheaper archive also becomes a poorer teacher under this practice rule. The theorem concerns the selected objective and says nothing about the usefulness of other weight updates on the same archive.
+
+\subsection{What the program cannot settle}
+
+Consider two approvals that require opposite priorities from an identical rule comparison. At least one approval must rely on something other than the program. More generally, let
+\[
+ \mathcal B=\{p\geq 0:A^\top p=0,\ \one^\top p=1\}.
+\]
+A \emph{conflict} is the support of an element of $\mathcal B$. For example, a cycle of incompatible orderings is a conflict for a program assigning each tool a global priority. For every program $w$ and $p\in\mathcal B$,
+\begin{equation}
+  \sum_a p_a\pp{h_a(Aw,t)}
+  \ \geq\sum_a p_a(r-\beta(t_i-t_j))
+  \ > r-2\beta .
+  \label{eq:forced}
+\end{equation}
+Thus when $r\geq 2\beta$ the additional exposure forces some strictly positive derivative in every conflict, even if the local loss vanishes. Shared occurrences have consistent signs, so distinct comparisons cannot cancel in score space. Their gradients with respect to a particular network can still cancel.
+
+\subsection{An exact distinction between checking and learning}
+
+How much neural work do the conflicts force? Let $Q$ be a set of occurrences. Say it \emph{covers} a conflict if some comparison in the conflict has \emph{both} endpoints in $Q$. For $\mathcal P\subseteq\mathcal B$, let $k(\mathcal P)$ be the cheapest set covering all supports in $\mathcal P$, with any fixed positive additive prices.
+
+A certificate at a fixed program is a set of observed scores that determines the portable loss and its entire score gradient for all completions of the unobserved scores. We distinguish its price from the price of just the coordinates with nonzero derivatives. Put $z_a(t)=r-\beta(t_i-t_j)$ and $\mathcal B_t=\{p\in\mathcal B:p^\top z(t)>0\}$.
+
+\begin{theorem}[What it costs to check a success]
+\label{thm:cost}
+Allow any program coefficients $w$. For each fixed realization $t$, minimizing over programs gives
+\begin{align*}
+ \min_w\ \text{certificate cost} &= k(\mathcal B),\\
+ \min_w\ \text{gradient support cost} &= k(\mathcal B_t).
+\end{align*}
+A single program and certificate attain the first minimum simultaneously for all $t$. The two prices agree for $r\geq 2\beta$. For $r<2\beta$ an agent may need \emph{every} score to establish that the gradient is zero.
+\end{theorem}
+
+\begin{proof}[Proof idea]
+On any comparison with at least one unobserved endpoint, the worst possible neural gap is strictly negative. Certifying inactivity therefore requires a strictly positive program gap on every such row. Gordan's alternative gives exactly the first covering condition. By contrast, to have zero gradients outside $Q$ at the realized scores requires only $A_a w\geq z_a(t)$ on the same rows. Farkas' lemma gives the second condition. \Cref{app:conflicts} proves the statements and gives the extension to heterogeneous bounds.
+\end{proof}
+
+These prices are lower limits over the whole language of programs. A regularized agent may pay strictly more. With sufficient local memory, both results apply to the two-exposure loss as well. They reveal a tension in using model calls as a measure of how much the agent has left to learn. At small margins the call price can stay constant even as learning eliminates every violation. At large margins a forced lesson can persist even when the model already chooses the correct action.
+

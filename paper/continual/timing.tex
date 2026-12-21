@@ -1,0 +1,28 @@
+\section{Same examples, different memory}
+\label{sec:timing}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{cl_timing.pdf}
+\caption{\textbf{How many corrections a model sees and when it sees them both matter.}
+(a) We insert increasing numbers of applicable changes in the new log. Each tick marks a tested count.
+(b,c) A different experiment keeps the entire training multiset fixed within each panel.
+Each point compares the same test requests at the same final checkpoint index across four training schedules. Zero means that the request's service received its changes in the final phase, three in the first.
+Dashed lines give the result of interleaving these same changes. Bars show the range over three splits. OLMo 2 1B.}
+\label{fig:timing}
+\end{figure*}
+
+A learner shown only irrelevant updates on a new service has an incentive to ignore them. What if corrections \emph{do} occur in training, and their frequency never drops?
+
+\paragraph{First vary frequency.}
+We start from Unrelated and progressively replace unrelated entries with applicable changes, supervising the changed action. We replay the full earlier log each time. Even with 256 changes among 12,288 new requests, paired correction trails Blank by 8.8 and 24.3 points on CLINC and BANKING. With 1,024 changes both scores are within five points of Blank (\cref{fig:timing}a). Including the right key with a value that confirms the usual action has little benefit (\cref{app:timing}).
+
+\paragraph{Then fix frequency at every update.}
+We construct a second stream with four services. Each minibatch contains four requests from \emph{each} service, one applicable change across the 16 new requests, and 16 earlier examples. There are four phases of 192 steps. In the blocked orders, one service gets all 192 of its changes in the first phase, another in the second, and so on. All services continue to receive requests, including unrelated updates, in every phase.
+
+To do this without changing the training set, we choose one candidate request per service at a given step. All four have the same default and the same candidate replacement. Only one receives an applicable key in its list. The other three see a different key in that position and keep their defaults. We repeat these four candidates in each phase, moving the applicable key from service to service. This fixes the full multiset of input--answer pairs. The order of requests, values on every list, answer histogram in each minibatch and earlier rehearsal agree across schedules. Only the allocation of relevance to requests over time changes. Four balanced orders put each service in each phase once.
+
+\paragraph{The same correction, moved in time.}
+For each test request, compare the final model when the corresponding service received its changes first with the final model when it received them last. Paired correction falls by 24.3 points on CLINC and 27.0 on BANKING (\cref{fig:timing}b). Ordinary accuracy differs by 1.3 and 0.6 points. This is also a loss \emph{within} a run. For the first service, correction declines by 19.0 and 20.6 points between the end of its own phase and the final checkpoint. There is no corresponding loss of ordinary skill on that service. Removing the unrelated records in a second set of matched schedules shrinks the first-versus-last gaps to 4.7 and 3.1 points (\cref{fig:timing}c).
+
+\paragraph{Can we do better than trading places?}
+The latest service is also \emph{worse} at resisting irrelevant updates, by 20.2 and 17.8 points. Putting a particular service last therefore involves a trade-off. Instead, rotate which service gets the correction at each step. Relative to the four blocked orders, this improves correction by 8.0 and 7.5 points and changes resistance by $+1.2$ and $-0.5$. All-five success improves on every split, by 9.2 and 6.8 points on average. For the worst service per schedule, the mean gain in all-five success is 15.5 and 15.6 points. This comparison requires access to the full dataset in advance. It shows how much performance depended on timing using only the examples available. It does not give an online solution.

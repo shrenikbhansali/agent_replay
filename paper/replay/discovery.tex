@@ -1,0 +1,46 @@
+\section{Replay pairing creates hidden reliance}
+\label{sec:both}
+\paragraph{Skill stream and matched updates.}
+We follow the four continual API releases of Simulated Trial and Error \citep[STE,][]{ste}, introducing 12, 13, 12, and 13 tools (24 training and 16 disjoint development requests per tool). Given a request, the agent outputs a tool name and typed JSON arguments, graded offline by exact-call match. The harness toggles two aids: the \textbf{list} of available tool names (omitting it leaves all tools callable) and \textbf{examples}---the two lexically nearest demonstrations from a two-record-per-tool memory without target access. Crossing these aids defines four evaluation displays: \emph{Neither}, \emph{List}, \emph{Examples}, and \emph{Both}.
+
+Each optimizer step takes eight records, presenting each twice with identical target calls. Fixing which presentation gets examples, we move the list: a \emph{together} record sees \emph{Both} and \emph{Neither}, while an \emph{apart} record sees \emph{List} and \emph{Examples}. Every record thus sees identical token multisets across its two prompts, and every batch holds four prompts of each display (Figure~\ref{fig:pairing}). Incoming tools see identical prompts at arrival; after release~1, four slots/step rehearse archived tools. Within each earlier release we pair tools randomly (18 pairs, 576 development requests), assign one member \emph{together} and the other \emph{apart} in learner~$X$, and swap assignments in complementary learner~$Y$ holding inputs, targets, order, and initialization fixed. A balanced reference~$B$ splits both pairings evenly.
+
+\paragraph{What survives in the gradient?}
+Let $a,b\in\{-1,1\}$ denote list and example presence, $\ell_i(a,b)$ the answer loss on record~$i$, $\mu_i{=}\tfrac14\sum_{a,b}\ell_i(a,b)$, and $\gamma_i{=}\tfrac14\sum_{a,b}ab\,\ell_i(a,b)$. Both presentations share sign $s_i{=}ab$, giving combined loss $2\mu_i{+}2s_i\gamma_i$: both main effects cancel \emph{per record}. With $T$ supervised tokens per step, the pre-clipping gradient difference is
+\begin{equation}
+ g(s)-g(s')=\tfrac{2}{T}\textstyle\sum_i(s_i-s_i')\nabla\gamma_i .
+ \label{eq:gradient}
+\end{equation}
+Balanced batch signs cancel any constant interaction; divergence requires record-level variation in $\nabla\gamma_i$.
+
+\paragraph{Measuring display reliance.}
+At release~4 we evaluate every agent across all four displays. Writing $\Delta_j{=}Y_j^+{-}Y_j^-$ for accuracy on tool~$j$ rehearsed \emph{together} minus \emph{apart}, our primary \emph{reliance gap} contrasts matching minus conflicting displays:
+\begin{equation}
+ J=\mathrm{mean}_j\;\tfrac14\textstyle\sum_{a,b} ab\,\Delta_j(a,b).
+ \label{eq:joint}
+\end{equation}
+We average three complementary pairs of OLMo~2 Instruct rank-8 LoRA fits (264 steps) with 10,000 release-stratified pair bootstrap draws (Appendices~\ref{app:protocol}, \ref{app:joint}).
+
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{lrrrr}
+\toprule
+Rehearsal pairing & Neither & List & Examples & Both\\
+\midrule
+\tablerows{joint7}
+\midrule
+\tablerows{joint1}
+\bottomrule
+\end{tabular}
+\caption{STE exact calls (\pct{}) across four displays after four releases (36 earlier tools). Complementary pairings tie with both aids (50.0\pct{} at 7B) yet split by 26.9 points unaided and reverse with the list alone.}
+\label{tab:joint}
+\end{table}
+
+\paragraph{Hidden reliance from list access and order.}
+At 7B, matching displays score 51.26\pct{} vs.\ 41.28\pct{} in conflict---a gap of \textbf{$9.98$ points} $[6.29, 13.47]$ (1B: \textbf{$11.00$} $[7.16, 14.60]$; 15/18 pairs positive at both sizes), driven by tool choice ($+14.58$) rather than syntax ($-0.03$) and persisting on novel calls ($+6.82$/$+7.56$). Table~\ref{tab:joint} shows why assisted metrics miss it: pairings diverge by \textbf{$26.91$ points} $[16.26, 38.08]$ unaided, reverse $-12.85$ with the list alone, and tie under full assistance (50.00\pct{} vs.\ 49.94\pct{}).
+
+Keeping every available tool name in every prompt---listed once alphabetically and once reversed with identical token counts, lengths, and padding---and exchanging only which \emph{order} accompanies examples still induces a \textbf{$3.98$-point} gap $[1.92, 6.05]$ at 7B (1B: \textbf{$6.51$} $[3.91, 9.32]$), while direct order assignment yields 12--15-point gaps across OLMo~7B/13B and Zephyr~7B (Appendices~\ref{sec:control}, \ref{app:other}). Resampling pairings reduces this penalty when training from scratch (51.26\pct{} vs.\ 46.27\pct{}; Appendix~\ref{sec:use}), whereas ordinary replay with stale historical lists creates an even larger cue ($+14.2$--$45.5$ points upon refreshing; Appendix~\ref{sec:ordinary}).
+
+\paragraph{Live embodied completion in ALFWorld.}
+We project three continual curricula \citep{clalf} onto six ALFWorld household families \citep{alf} (504 development games, 55 rooms; 50-step procedural controller; menu plus three demonstrations). Pairing aids by skill status---learner~$X$ rehearses incoming skills \emph{together} and earlier skills \emph{apart}, $Y$ the reverse, $B$ balanced---shifts live completion by \textbf{$20.81$ points} $[19.42, 22.25]$ at 7B (73.01\pct{} vs.\ 52.20\pct{}; unaided incoming 24.52$\to$73.17\pct{}; Appendix Table~\ref{tab:games}, \ref{app:games}) and \textbf{$21.90$ points} $[20.28, 23.62]$ at 1B.

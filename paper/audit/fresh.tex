@@ -1,0 +1,102 @@
+\section{Prospective, four-arm comparison on XNLI}\label{app:fresh}
+We selected a fresh set of model evaluations after fixing all four rules. The plan is dated locally and the selection of tasks was informed by the earlier experiments. The XNLI outcomes had not been measured in this project. The dataset is public and exposure during pretraining is possible.
+
+\paragraph{Panel construction.}
+Take the official XNLI-1.0 test TSV \citep{xnli}. From its 5,010 positions per language select the first 5,000 in a PCG64 permutation with seed $(107117,0)$, shared across Arabic, Greek, English, Spanish, French, Hindi, Russian, Thai, Urdu and Chinese in that order. The 50,000 positions include translations and repeated prompts. We retained six repeated inputs per task and the supplied language-specific keys even at two Russian positions differing from English. We used all ten genre tags. These choices do not define a new leaderboard or an independent sample of speakers.
+
+\paragraph{Tasks and readout.}
+Ask one of the following questions with the answer list indicated.
+\begin{itemize}
+\item \emph{Which language are the premise and hypothesis written in? Choose one letter.} Use letters A through J in the language order above.
+\item \emph{Does the premise entail the hypothesis, leave it undetermined (neutral), or contradict it? Choose one letter.} Use A for entailment, B for neutral, C for contradiction.
+\end{itemize}
+Then supply the two fields preceded by their names. Use the instruction chat framing with the assistant prefix \emph{The correct answer is} and score leading-space answer letters. We verified token concatenation at this boundary. All tasks use both sentences. Shorten the longer field at its right end first until the prompt is at most 256 tokens, preserving the framing and at least one content token from each. This affects 5,351 language and 3,575 inference inputs. We retain each official row, including every shortened one. Use the OLMo~2 1B, 7B and 13B families with $X_1$ supervised, $X_2$ preference-tuned and $Y$ Instruct. No checkpoint training takes place in this study. The model uses a BF16 backbone, SDPA attention and float32 projection to the answer logits. Return the first maximum on ties. Use a constant $64\times256$ input shape with dummy rows. The language and inference tasks here are auxiliary probes of regression estimation.
+
+\paragraph{Randomization and integrity.}
+Index the six tables by size then task, language first. PCG64 seed $(107117,1,\text{table})$ sets a common uniform permutation for the four physical arms. Separate streams $(107117,2,\text{table},\text{arm})$ choose subsequent coins and verified samples. Before each response, save all requested indices for the batch including any mixed calls. An arm cannot access another arm's responses. Request every grade again even for common positions across arms. Use H100 for the language table and H200 for inference per size, so cross-task timing is confounded. The analysis replays the full transcript including rejected quota calls. Keep the first 64 or fewer rows per accessed checkpoint for reversed-order repeat checks. Before any validation worker starts, fix a manifest of all paid estimates, intervals, receipts and as yet missing row--checkpoint pairs. In validation, remeasure up to 128 paid anchors per checkpoint in addition to the reversed-order controls. Record all disagreements. No estimated prediction is substituted for a missing grade.
+
+\paragraph{Prespecified comparisons.}
+Average squared errors over the three model sizes within each task, then take the larger of the two coordinate roots as in \cref{app:empirical}. The forecasts were at least 25\% excess RMSE for the mixed three-batch rule on inference, at most 2.5\% for the effective pilot on both tasks, and a larger absolute mixed-minus-quota difference on inference than on language identification. The four-batch forecast is implied by the finite certificate once established. Testing it checks the implementation on model inputs. The others are empirical predictions. A single realized audit is not a replicate estimate of its risk.
+
+\paragraph{Reusing each sample.}
+The binary menu consists of the two main counts, two predecessor-specific counts per language, and $10\times10\times4$ counts of hits in language, genre and old correctness cells. The latter are disjoint and sum to $m$. These are 422 fixed queries including cells that happen to have zero mass. For the effective pilot use the procedure in \cref{app:ci} with $\delta=0.05/6$ per table and $k'=422$. Include the resulting interval for $m$ and bound $t_1-t_2$ by subtracting opposite endpoints from the two regression intervals. This yields 424 simultaneous statements per table. The union bound allows the dependence between tasks and tables. Separately use $\delta=0.05$ for marginal intervals for each primary count. The menu does not license inference on arbitrary new subsets chosen after inspection.
+
+
+\subsection{Measured counts, audit errors and intervals}
+We evaluated each acquired estimate against the same eventual table (\cref{tab:xtruth}). Entries in \cref{tab:xsingle} give the errors signed as estimate minus truth. Each is one sample. Errors in counts can be converted to percentage points by dividing by 500. The ratios on the right refer to design RMSE, obtained from integration independently of the realized order. 
+\begin{table}[htbp]
+\centering
+\caption{Completed XNLI panels. $m_i$ counts predecessor $i$'s errors, $t_i$ counts regressions, and $u_i$ counts fixes. ID is ten-way language identification. NLI is three-way inference. Each row contains 50,000 requests.}\label{tab:xtruth}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Panel & $m$ & $m_1$ & $m_2$ & $t_1$ & $u_1$ & $t_2$ & $u_2$ & $t_1-t_2$\\
+\midrule
+\auditrows audit/generated/tables.tex
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\centering
+\caption{Physical runs and conditional risks. The number of batches includes verification. Time in seconds for successful arms includes model loading. Trials ran on separate nodes. Direct timing comparisons can reflect machine speed. Errors in counts are rounded to a tenth.}\label{tab:xsingle}
+\begingroup\setlength{\tabcolsep}{3.3pt}\footnotesize
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+& &\multicolumn{4}{c}{Acquisition}&\multicolumn{3}{c}{Realized error}&\multicolumn{3}{c}{RMSE ratio to quota}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}
+Panel & Rule & Credits & Batches & Profiles & Sec. & $t_1$ & $t_2$ & $t_1-t_2$ & $t_1$ & $t_2$ & $t_1-t_2$ \\
+\midrule
+\auditrows audit/generated/acquisitions.tex
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+\begin{table}[htbp]
+\centering
+\caption{Prespecified primary intervals for the effective pilot. The last column protects the whole menu across six panels. All limits were recorded before validation.}\label{tab:xci}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Panel & $i$ & $t_i$ & Estimate & Marginal 95\% & Simultaneous 95\%\\
+\midrule
+\auditrows audit/generated/intervals.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Cost and integrity checks.}
+The 24 acquisition runs together recorded 181,259,680 nonpadding input tokens, 1,138,496 physical row slots and 291,454,976 padded token slots for the 1,133,504 paid grades. Of the 900,000 possible row--checkpoint entries across the six tables, 432,812 were unique paid entries. All 1,231,976 pairwise overlapping grades agreed. The 467,188 remaining entries required 72,844,453 nonpadding tokens and 119,734,272 padded token slots. There was one top tie in validation and none in the paid arms. The additional 4,608 paid-phase controls and 3,456 validation-phase controls, including anchors, had no grade changes. Controls are extra to all cost counts above. One acquisition exceeded its allocation and another severely delayed run was interrupted before a first response. One validation run exceeded its allocation. Each retry measured the original frozen requests on the original device family. The project-wide compute log retains all attempts.
+
+The four rule families differ in how they use these credits. Across the six tables Mixed averaged 50,000 charges, the effective pilot 49,440, quota 49,999.67 and groups 39,477.67. The latter used two groups on all six realized samples. Median interval widths across 12 simultaneous primary statements were 366.5 counts. Across the 120 language-specific statements the median width was 78. The intervals for the six totals had median width 655.5. All 12 marginal intervals for the primary counts covered. The maximum individual RMSE ratio of the effective pilot to quota across the entire menu with nonzero denominator was $1.015$ after rounding. Zero-denominator questions were recovered exactly.
+
+\paragraph{Simulation checks.}
+For each table we used a separate implementation to recover the logged order, estimates and charges. We then permuted the actual grade arrays 4,096 times per table with PCG64 seeds $(107117,4,\text{table},r)$ and randomization $(107117,5,\text{table},r,\text{rule})$. Every order was shared across rules. We compared the empirical mean of squared errors with the integrated law, dividing the difference by the sample standard deviation of squared error divided by the square root of the number of orders. This measures Monte Carlo error conditional on a table. These comparisons are dependent.
+
+The largest absolute discrepancy among the 84 primary comparisons was 3.90 such standard errors, for quota at 7B on language identification against the supervised model. The largest across the whole menu was 4.30 for a French government-text cell with a single positive in the 13B inference table, under Mixed and its coincident deletion-only estimate. In an additional check specified after these discrepancies, we used 65,536 fresh permutations of each of the six tables. The seeds were $(113117,0,\text{table},r)$ and $(113117,1,\text{table},r,\text{rule})$. We checked the two main counts, the total, their regression contrast and the same French cell on every table. The previous discrepancies were 0.91 and 0.19 in absolute value. The largest across 203 entries with nonzero standard error was 2.23. We retained the first checks and the integrated risks throughout.
+
+\subsection{What if the full inputs are restored?}\label{app:length}
+The number of tokens removed depends on the language. This can change the task itself. While acquisition was under way we specified a sensitivity study. After validation we independently acquired both the shortened and full inputs at shape $32\times512$, including 512 unchanged positions per task (PCG64 seed $(110117,\mathrm{task})$). The longest complete prompt had 507 tokens. We restored the entire original fields for all shortened examples on all nine checkpoints. We then replaced the grades at those positions in the six original tables and reintegrated the rules. We did not redo the physical audits with these inputs.
+
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+ &\multicolumn{3}{c}{Language identification}&\multicolumn{3}{c}{Inference}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Language & Inputs & Flips & Net & Inputs & Flips & Net\\
+\midrule
+Arabic & 53 & 4 & $-2$ & 13 & 9 & $+3$\\
+Greek & 1701 & 216 & $+154$ & 1220 & 825 & $-303$\\
+Hindi & 1558 & 1306 & $+924$ & 1104 & 1198 & $-376$\\
+Russian & 6 & 1 & $+1$ & 0 & 0 & 0\\
+Thai & 950 & 782 & $+152$ & 573 & 394 & $-94$\\
+Urdu & 1083 & 25 & $+17$ & 665 & 464 & $-54$\\
+\midrule
+Total & 5351 & 2334 & $+1246$ & 3575 & 2890 & $-824$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Inputs count shortened positions. Flips count changes in correctness across the nine checkpoints and net is full minus shortened error count over those checkpoints. No English, Spanish, French or Chinese input required shortening. Grading the shortened texts at the larger shape changed no grade. The two copies of each unchanged control agreed throughout. Restoring the text changed the chosen letter 11,679 times for language and 3,746 for inference, often between incorrect options. It changed correctness on all nine inference checkpoints as predicted. At 13B the language regression count against the supervised model fell from 89 to 78. Even when aggregate conclusions hold, a count on a shortened input should be interpreted literally.
+
+With full texts, design RMSE in percentage points for Mixed, Pilot and quota was $0.23200,0.11997,0.11883$ on language and $0.27186,0.16167,0.16002$ on inference. Thus the excess for Mixed on inference remained positive and above 25\% as predicted ($69.9\%$). The earlier failed prediction about the ordering of the absolute penalties still fails.
+
+The additional measurements used 179,100 scores, 46,873,287 nonpadding tokens and 91,865,088 padded token slots. Of these scores, 105,534 were on H100 and 73,566 on H200, with two top ties overall. These jobs spent an aggregate 3,489 seconds scoring, 341 seconds loading and 22 seconds on another 1,152 reversed-order checks with no changes. These times exclude queueing and process startup.
+

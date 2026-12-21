@@ -1,0 +1,81 @@
+\section{Protocols and negative controls}
+\label{sec:protocol}
+
+\paragraph{Workflow tasks.}
+We use the multimedia and Hugging Face domains of TaskBench \citep{taskbench} as controlled planning tasks. Retain a typed tree problem with $2\le n\le 8$ distinct tools. Every agent knows $n$, the menu and which links are admissible. A returned directed tree can have more than one source or sink. Execution, arguments and the problem of identifying the number of tools from a natural-language instruction alone remain outside this experiment. Reference tool-set identity determines grouping for evaluation and is unavailable to the planner. We can reuse a primitive tool in a new combination. The term success in this task means exact recovery of the designated graph.
+
+\paragraph{Prior and scales.}
+For each ordered pair of menu positions we form a slot using the request and a question about the proposed tool or directed link. Slots on the diagonal represent individual names. Use the readout logit difference for yes versus no and a lexical priority, each centered and divided by its standard deviation within the diagonal and off-diagonal of a request separately, with a $10^{-5}$ floor on the denominator. Add these with coefficients 0.75 and 0.60. Mask inadmissible links. The trainable readout shifts this prior using the final representation. We scale features using centered variation on public inputs from the first block, then keep these scales fixed. Squared multipliers for the readout, rule clauses, global tool and link priorities, path coefficients and keyed memory are 1, 4, 1, 0.5 and 1. The penalty is half the sum of squared trainable parameters. We use word and word-pair keys. The memory basis is a lower triangular Cholesky factor of the key Gram matrix with $10^{-5}$ diagonal regularization. Only the prefix columns are used for a fit at that prefix. Cross-similarities at deployment contain no diagonal regularization. Unseen requests retrieve scores at the address of each proposed operation or link.
+
+\paragraph{Graph probability and prediction.}
+Enumerate the connected admissible subsets of size $n$. The first normalizer is their sum of exponentiated tool-score sums. For an admissible subset $S$, define $b_{ij}=\exp(s_{ij})$ on legal directed edges, zero otherwise. The weighted undirected graph with weights $b_{ij}+b_{ji}$ has tree sum $Z_T$ equal to the sum over all typed orientations. This follows by expanding each product over a spanning tree, since the two directions are independently available wherever admissible. We evaluate $Z_T$ by a Laplacian principal minor. Let $Z_P$ sum the product of directed weights over admissible directed Hamiltonian paths, and $T,P$ be the unweighted counts corresponding to $Z_T,Z_P$. Whenever $P>0$ set
+\[
+ \gamma=\log(T/P)+0.35+\delta_0+\delta_1(n-4)/2,\qquad
+ Z_{\rm wire}=Z_T+\exp(\gamma)Z_P .
+\]
+Here the $\delta$'s denote the learned increments including their scale. A path is a tree already, so its log score gains $\log(1+\exp(\gamma))$. When $P=0$ only $Z_T$ is used. At inference we choose the best feasible tool set by its tool scores, then compare an optimal tree on those tools and the best directed path with its bonus. This is a sequential decision rule. A maximum joint probability search over both stages could yield a different prediction. A development check enumerated 2,534 trees and checked normalizers, selected plans and derivatives on small cases.
+
+\paragraph{Fitting the model.}
+Use four contiguous blocks equal in size up to rounding. Commit before obtaining the bit. Fit each prefix from a zero parameter increment by limited-memory BFGS for up to 60 iterations. The rejected-plan term makes this a nonconvex problem. A stationary-point identity need not hold at this stopping time. We evaluate realized margins and predictions directly. When a component is omitted we retain the initial priorities and allow all remaining updates throughout the trajectory. Thus each ablation generates its own history. The no-read agent retains the examples for fitting the remaining parameters. We compare a squared loss on the observed bit and the chosen proposal's probability as well.
+
+\begin{table}[h]
+\caption{\textbf{No one component explains all the collection effects.} Columns give development success in percent on the original order. In the four restricted fits the active parameters alone receive binary updates. The last two columns use all parameters.}
+\centering\small
+\begin{tabular}{lrrrrrr}\toprule
+& Only readout & Only program & No readout update & No keyed read & Squared loss & $\bits$\\\midrule
+1B HF & 30.24 & 36.85 & 38.40 & 40.23 & 38.96 & 40.65\\
+7B HF & 35.02 & 41.35 & 42.33 & 45.15 & 46.69 & 45.57\\
+1B MM & 41.57 & 58.89 & 57.51 & 58.89 & 59.35 & 59.12\\
+7B MM & 54.73 & 61.43 & 61.43 & 68.13 & 66.05 & 66.74\\\bottomrule
+\end{tabular}
+\end{table}
+
+The estimated advantage of adding the keyed read has an interval containing zero in every comparison above. A useful archive as a training set can coexist with very little gain from consulting it at deployment. The competitive squared loss cautions against attributing an advantage specifically to the log score.
+
+\paragraph{Additional stream orders.}
+For each order and collector, a positive-only recipient fits the approved tasks supplied to it, even when the collector used rejections. We keep examples in common and thin excess successes in each stratum. The tightest matching also fixes the histogram of required graph sizes within each of the four blocks. These matched comparisons condition on two histories. They change the membership of a message given to a fresh learner. The procedure cannot retroactively change what a collector would have done on an earlier request.
+
+\begin{table}[h]
+\centering\small
+\caption{\textbf{Averaged over eight additional orders.} Mean extra approvals found by $\bits$ during collection, followed by the change in accuracy in points from giving a positive-only recipient the $\bits$ archive in place of the $\hits$ archive. Intervals resample orders and tool sets.}
+\begin{tabular}{lrrrr}\toprule
+& Extra approvals & All approvals & Count matched & Count and length matched\\\midrule
+1B HF & 90.2 & 6.29 [4.15, 8.55] & 5.13 [3.26, 7.08] & 4.91 [3.10, 6.86]\\
+7B HF & 54.0 & 4.85 [3.12, 6.60] & 3.89 [2.35, 5.44] & 3.34 [1.82, 4.92]\\
+1B MM & 27.2 & 1.53 [$-0.06$, 3.14] & 1.07 [$-0.32$, 2.40] & 0.89 [$-0.52$, 2.25]\\
+7B MM & 22.1 & 1.76 [0.37, 3.18] & 1.39 [0.08, 2.75] & 1.01 [$-0.20$, 2.30]\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Neural learners and adaptive practice}
+\label{sec:practice-detail}
+
+We use OLMo 2 Instruct checkpoints and train rank-eight adapters in the query, key, value, output and feedforward projections with AdamW at $3\cdot10^{-5}$. With a score $s$ given by a yes minus no logit difference, the loss on a preferred example $i$ and its comparison $j$ is $\log(1+\exp(0.5+s_j-s_i))$. The message experiment uses all 1,536 entries, 16 comparisons per step and 96 updates. It draws the same permutation of positions for each treatment at a given seed. The three seeds are 3581--3583. We hold the identity and multiplicity of the two main lists fixed under these seeds. In the distinct cross-archive experiment, the paired learners share their initial 24 updates and each receives 72 further updates. Its three paired seeds are 731--733. Both experiments evaluate a fixed decoder without the collector's signed memory.
+
+In an additional study we give every student the 7B $\bits$ archive. Reserve four disjoint panels of 48 successes, opened one at the beginning of each practice round. All schedules have access to the same tasks after each opening. On a newly opened panel, count examples where fixing tool selection alone would lead to success ($a$) and examples where fixing only the links would do so ($b$). Set the tool share of the next 384 comparisons to $(a+2)/(a+b+4)$ clipped to $[1/8,7/8]$ and rounded to the nearest achievable count. For fixed controls use shares of $1/4,1/2,5/6$. Pre-draw a candidate for each role and position by sampling an eligible task uniformly, then a comparison of that role uniformly. A shared random priority on positions makes comparisons of the same role nested when varying its quota.
+
+\begin{table}[h]
+\centering\small
+\caption{\textbf{Perfect-repair sensitivity is a poor practice rule.} Percent of complete workflows solved, number of tool comparisons allocated by the adaptive rule and its difference in points from the equal split. Conditional on seed 3651.}
+\begin{tabular}{lrrrrrr}\toprule
+& $1/4$ & $1/2$ & $5/6$ & Adaptive & Tools & Adaptive minus $1/2$\\\midrule
+1B HF & 28.97 & 31.08 & 33.76 & 32.63 & 978 & 1.55 [$-0.13$, 3.24]\\
+7B HF & 35.16 & 37.83 & 38.82 & 37.83 & 854 & 0.00 [$-1.86$, 1.82]\\
+13B HF & 42.05 & 44.44 & 46.13 & 44.44 & 832 & 0.00 [$-2.03$, 1.97]\\
+1B MM & 39.26 & 41.57 & 38.80 & 40.88 & 735 & $-0.69$ [$-3.92$, 2.57]\\
+7B MM & 57.04 & 57.51 & 52.42 & 54.73 & 745 & $-2.77$ [$-5.14$, $-0.46$]\\
+13B MM & 59.12 & 61.43 & 59.35 & 63.28 & 766 & 1.85 [$-0.45$, 4.11]\\\bottomrule
+\end{tabular}
+\end{table}
+
+The adaptive policy uses an additional 313,909 tokens on HF or 273,369 on MM. These extra probes use no fresh outcomes. The largest fixed tool quota works best on HF, while the equal split works best of the fixed schedules on MM. Within each domain that ordering of the best fixed schedule holds across sizes. Quotas alone do not capture the reversal between the two particular lists in the main study.
+
+\subsection{Database execution and training}
+
+For each Spider training database we form the SHA-256 digest of the string \texttt{348|} followed by its name in UTF-8. Interpret this as an unsigned big-endian integer modulo five. Bin zero is the development split. Retain the first appearance of a given database--question pair. This leaves 5,747 training and 1,244 development tasks. Sort the training examples by the digest of \texttt{348|q|} followed by their original index. Divide into eight blocks equal up to rounding. Training and example retrieval have no access to the development databases. The official validation split plays no role.
+
+Initial prompts include an untyped schema, a typed schema with foreign keys, a typed schema with explicit reminders about joins and projections, and an untyped schema with a fixed example on fictional data. The two additional procedures in the six-call study are a review with a public execution report and an independent generation with another illustration. The ranker observes the question, proposed SQL, validity, output shape and cross-procedure agreement. Its language-model readout also sees schema and program information. It cannot see the reference, whether the scorer will use order, or whether the output is correct. The agent can access the rows through local execution for checking equality. References are used separately for the single commitment and, after fixing choices, for development grading and diagnostics.
+
+A candidate must parse as one \texttt{SELECT} or \texttt{WITH} statement, after optional extraction from one code fence. The evaluator uses a read-only SQLite connection, restricted functions, base-table access, a progress limit, a 25,000-row limit and no attached databases. Invalid outputs, queries without base-table accesses and limit violations fail. The resulting evaluation is instance-specific. Values, column order and row multiplicity matter. Two distinct programs may happen to agree on the current data, especially when the result is empty.
+
+For generative students we supervise just the approved answer tokens and the end token. We use rank eight as in the planning experiments, AdamW with weight decay 0.01, maximum learning rate $10^{-4}$, linear warmup over the first 3\% of steps followed by cosine decay to 10\% of the peak and global gradient clipping at 1. Batches contain 16 examples with gradient accumulation by sequence length and normalization by the full batch's target count. The full-history study has 192 updates. The six-block study has 144. We decode greedily for up to 160 new tokens within a context of 4,096. Empty or truncated outputs remain in the denominator. This is a controlled in-domain adaptation with generalization across databases, without access to reference solution strings in the learning loop.

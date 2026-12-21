@@ -1,0 +1,42 @@
+\begin{abstract}
+When a continually trained assistant stops following a user's preferences, how much feedback will it need when the user returns?
+We study models trained on opposing customer histories followed by identical updates.
+An update that repeatedly reassigns new customers to preferences reduces correct, unprompted tool calls from 99.8\% to 26.6\% on OLMo~2 7B.
+Yet the model can still save its users almost every correction in a controlled service game.
+Given an anonymous list of the original profiles, an agent scores hypothetical calls and revises the assignment of profiles to customers after each visit.
+It incurs 0.097 rejected drafts per 64 requests.
+Without evidence about the links, even the best policy knowing the entire request schedule requires 1.680.
+We derive this optimum, characterize how many assignments permit nearly flawless service, and use that count to measure the information accessible to a given agent.
+Practice on new customers raises direct accuracy to 52.6\% but increases the agent's correction cost on five of six splits.
+With missing or changed profiles, the benefit of revising other customers' assignments can disappear.
+These experiments distinguish three consequences of continued training for language agents. We measure what they say, which prior decisions they can recover, and what their users have to teach them again.
+\end{abstract}
+
+\section{Introduction}
+
+A returning customer asks for a drink. The assistant knows the order but has stopped remembering how much ice to use. Last month it also learned this customer's preferred movie theater and payment method. Would seeing the customer's name in several hypothetical bookings help? Should a correction to the drink order change what the assistant does for the next customer? Would another round of training on an entirely different clientele help?
+
+These questions occur at two time scales. Continual training changes the model that writes a call. During service, the agent can change how it uses that model, which decisions it records and how it handles a rejection. An update to either component can improve one measurement of retention while harming another. In particular, a model may rarely produce an old answer while still assigning different scores to candidate answers for different people. An agent that can use those differences may need very little new supervision.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/visitors.pdf}
+\caption{\textbf{Practice improves what the model says but can make its scores less useful to an agent.}
+The same 7B checkpoints before and after practice on a third group of customers, using familiar tools.
+Thin lines are six splits. Heavy lines are means over splits, each averaging two opposing training histories.
+(A) Correct generated calls on implicit requests increase in every split.
+(B) Using the anonymous profile list, the number of corrections increases on five splits.
+(C) Before practice, the optimal cost with no link information is 1.680. Voting from 320 generated calls, extending this to 1,600 generations with overrides, and scoring 1,920 legal completions yield different costs with the same list.
+The reversal in (B) emerged during analysis.}
+\label{fig:paired}
+\end{figure*}
+
+The central difficulty in measuring this effect is that a good agent can also learn from scratch. It might use common preferences, infer one setting from another, or deduce the last customer's entire profile from earlier visits. Simply reporting a high success rate after adaptation credits the model with all of these sources of information. We therefore compare against an agent that is \emph{optimal} using all of them.
+
+We use paired training histories for the same fictional people. The histories disagree on the correct call in every service. Later training is identical within each pair. We score direct generation on requests requiring the old defaults. We then allow a change to the harness, the software that chooses and revises the model's actions. It may inspect current scores on public hypothetical requests and must learn online from one bit per proposed action. In our strongest condition, both it and an anonymous comparator know exactly which profiles exist, including repeated copies. Neither receives the old links between names and profiles. This deliberately separates remembering the settings from remembering whom they belonged to.
+
+We make three contributions.
+First, we give a controlled example where direct retention and the value of a model to a serving agent move in opposite directions (\cref{fig:paired}).
+Second, we introduce a policy that updates a global assignment using local corrections and extend it to missing and stale records.
+Third, we solve the anonymous decision problem and give a finite counting test for how much an agent's performance can reveal about earlier associations, even after allowing it to learn from every previous interaction.
+The experiments use simulated preferences and exogenous requests. They isolate a question about continual learning in an agent whose executable actions and feedback are specified precisely.

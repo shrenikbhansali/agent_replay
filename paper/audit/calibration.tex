@@ -1,0 +1,187 @@
+\section{Using free predictors without a leverage assumption}\label{app:calibration}
+Suppose that before buying any grades, one can compute a matrix of features $F$ on the entire panel. Its columns might include cheaper predictions, known labels, or group indicators. Which combination would help most can vary with the question. Fitting a linear model separately for each question using just the acquired sample raises two issues. One is prediction error, even when fitting needs no additional grades. The other is spending the credits to train that model without losing the original guarantee on rare errors.
+
+\subsection{An oracle and its price}
+In this section $W$ is fixed. Allow a real value $z_j$ on \emph{every} row. A value can be computed from free information and $Y_j$ on a nonhit, and may additionally require the profile on a hit. As before we require a single acquisition, with the inequality holding for each fixed query. The table and $F$ are arbitrary and deterministic. The target is $\sum_{j=1}^n z_j$. Include a constant in $\operatorname{col}(F)$, take the rank to be $d$, and define
+\begin{align}
+ R_F(z)&=\min_\beta \|z-F\beta\|_2^2, &
+ V_F(z)&=\min_\beta V_0(z-F\beta).\label{eq:oracleF}
+\end{align}
+Here $V_0$ uses sum quota on the whole-row query. An evaluator given a coefficient could add the known total of $F\beta$ to the sum-quota estimate of the residual. The oracle in \eqref{eq:oracleF} chooses the coefficient using the unknown table. It can choose different coefficients for different queries. Its variance is zero for every exactly predictable response.
+
+\begin{theorem}[Rank threshold]\label{thm:calibration}
+Let $G_b(d)$ be the smallest worst-case factor relative to $V_F$ for these queries and feature matrices of rank $d$, with $F$ available when the policy is chosen.
+\begin{enumerate}
+\item If $d=o(n)$, there is a four-batch acquisition with linear, design-unbiased estimates, satisfying simultaneously as inequalities in expectation
+\[
+ \mathrm{MSE}(z)\le(1+o(1))\frac mN R_F(z)
+                 \le(1+o(1))V_F(z)
+\]
+uniformly in $F$, table and fixed query. In particular $G_4(d)\sim G_{\rm seq}(d)\sim1$ and $G_3(d)\ge(1-o(1))\log N/(a\log\log N)$.
+\item If $d/n\to\alpha\in(0,1/(1+W))$, then
+\[
+ \liminf G_{\rm seq}(d)\ \ge\ \frac{1}{1-(1+W)\alpha}.
+\]
+The ratio diverges at $\alpha=1/(1+W)$. For $d-1>n/(1+W)$ even a finite factor is impossible.
+\end{enumerate}
+\end{theorem}
+No bound on leverage scores or on the regression coefficients is needed. The uniformity is over spaces fixed before the acquisition. One cannot use a sample-dependent choice of the space or of a question to conclude the same guarantee. Taking the span of just a constant recovers a result for all-row questions without calibration.
+
+\paragraph{Three components of the variance.}
+For a set of $m$ hits and $l=n-m$ nonhits, denote the two means and variances (with population divisors) by $v_+,v_-$ and $\sigma_+^2,\sigma_-^2$. Suppose $j$ hits and $k$ nonhits are observed, with identities independently uniform in each class conditional on the ordered hit pattern and independent allocation coins. Estimate by
+\[
+ \hat T=q\bar z_++(n-q)\bar z_-
+\]
+using their two sample means. A missing sample is allowed only with zero associated weight. If $q$ is unbiased for $m$, this is unbiased for the total. The mean squared error is
+\begin{equation}\label{eq:threemodes}
+ Q(v_+-v_-)^2+H_+\sigma_+^2+H_-\sigma_-^2,\qquad
+ H_-=\frac{\EE[(n-q)^2(l/k-1)]}{l-1},
+\end{equation}
+with $Q,H_+=H_*$ from \eqref{eq:decomain}, using zero for the unused components at empty or singleton classes. This follows from conditional independence and simple random sampling. If a class is empty, the corresponding estimate has weight zero and $Q=0$. The centered sum of squares has the same decomposition with coefficients $ml/n,m,l$.
+
+\begin{lemma}\label{lem:fullquota}
+For the whole-row reference,
+\[
+ V_0(z)=(1+O(N^{-1/2}))\frac{m}{N}\sum_{j=1}^n(z_j-\bar z)^2,\qquad
+ V_F(z)=(1+O(N^{-1/2}))\frac{m}{N}R_F(z).
+\]
+\end{lemma}
+\begin{proof}
+Sum quota with $C$ accepted hits among $s$ accepted positions uses $k=s-C$ and $n-q=nk/s$. Only $H_-$ at $m>0,l\ge2$ remains by \cref{lem:quota}. Let $r_0=n-s-WC$ be the residual. With the zero convention
+\[
+ P_-=\EE[(n-q)^2/k]-l
+ =\EE[(n-s)(n-q)/s]
+ =\frac{ml-Q_0}{N}+\EE[r_0(n-q)/s].
+\]
+The last term is $O(l/N)$ since $r_0\le W$, $s\gtrsim n$, $\EE(n-q)=l$. For $m\le\sqrt N$ it is also $O(Wm^2/N)$ since a positive residual requires missing a hit among the last $Wm$ positions. Thus $P_-=(1+O(N^{-1/2}))ml/N$. Use $H_-=(lP_--Q_0)/(l-1)$ and $Q_0/(ml/N)=(1+O(N^{-1/2}))m/n$. All constants are uniform. At $m=0$ the reference is a census. Minimize the two-sided comparison over $\beta$, using the intercept for centering.
+\end{proof}
+
+\subsection{A reduction to completing an arbitrary small set}\label{app:offset}
+We use \citet[Theorem 1]{chenprice}. Given $F$ of rank $d$ and $0<\epsilon<1$, their algorithm, without seeing $z$, draws diagonal weights supported on a set $T$ of at most $O(d/\epsilon)$ rows. Weighted least squares on $T$ gives predictions $f_T$ satisfying
+\[
+ \EE\|f_T-\Pi_F z\|_2^2\le\epsilon R_F(z),
+\]
+where $\Pi_F$ is the full orthogonal projection. The design uses only $F$ and random coins, so the same weights suffice for every fixed vector in this statement. One may first replace $F$ by a basis and use the linear least-squares map. With $\epsilon=\sqrt{d/n}$ the support size is $o(n)$. This step uses a result on prediction, while the quantity we need to estimate is a total.
+
+\begin{lemma}[Arbitrary prescribed rows]\label{lem:prescribed}
+Fix a set $T$ of $s_0=o(n)$ rows. There is a four-batch rule of cost at most $n$ that evaluates the entire gated query on $T$ and estimates the total on its complement by a linear design-unbiased rule. Its MSE on any fixed vector $v$ on that complement is at most $(1+o(1))(m/N)\|v\|_2^2$, uniformly over $T$ and all tables. Here $m$ counts hits on the \emph{entire} panel, including those in $T$.
+\end{lemma}
+To see why the offset matters, every prescribed row needs its current grade, but only a prescribed hit needs the rest of its profile. Paying full price on the entire prescribed set could spend far too much when there is a single hit.
+
+Given the lemma, report the exact total on $T$, the known total of $f_T$ on $T^c$, and the estimate of $z-f_T$ on $T^c$, added together. The prediction is computed after acquisition. Conditional on $T$ and its weights, it is fixed, since the table is fixed. The estimates are unbiased even conditionally. By orthogonality
+\[
+ \EE\|z-f_T\|_2^2=R_F(z)+\EE\|\Pi_F z-f_T\|_2^2
+ \le(1+\epsilon)R_F(z).
+\]
+Restricting the residual to $T^c$ can only reduce this squared norm. This and \cref{lem:fullquota} give the upper bound of \cref{thm:calibration}. The lower bounds for the original regression queries remain valid since $V_F\le V_0$ and one may fix any one feature matrix independently of the table.
+
+
+\subsection{Proof of the prescribed-rows lemma}
+Write $n'=n-s_0$, put $p=\floor{n'N^{-1/8}/2}$, and draw a uniform order of $T^c$. The first batch queries $Y$ on $T$ and on a pilot of $p$ other rows in that order. Let $K$ and $H$ count their respective hits and put $A=m-K$. We will make these first $s_0+p$ rows fully usable, checking all their hits in the final verification batch. Conditional on the pilot, $R=n'-p$ unexamined rows have $M=A-H$ hits and $F_-=R-M$ nonhits. Put $D=K+H$, $y=m/N$, and
+\[
+ \hat A=n'H/p,\qquad
+ \hat y_+=\frac Wn\left[K+\frac{n'}p(H+1/2)\right],
+ \qquad \xi=N^{-1/12}/4.
+\]
+The $WH$ and $WK$ charges are real. In the next steps a reserve $h$ includes both.
+
+\paragraph{Screening rule.}
+\begin{enumerate}
+\item If $WH/p>\xi$, set $L=R$ and
+\[
+ h=\ceil{\frac{W(K+\hat A)}{1+W\hat A/n'}} .
+\]
+No intermediate sample is needed.
+\item Otherwise set $L=\ceil{2n\hat y_+^{3/4}}$, clipped to $[2W(D+1),R]$. Screen the next $R-L$ rows and call their hit count $c$. Put $\rho=N(L/n)^2$ and
+\[
+ b_0=1+\floor{\sqrt{\rho(D+c)}/8},\qquad
+ h=\min\{\floor{L/2},\,W(D+c+b_0)\}.
+\]
+\item In both cases put $s=L-h$ and screen another $s$ rows, finding $b$ hits. Take $c=0$ if $L=R$. Put
+\[
+ C=c+b,\quad J=\floor{h/W}-D,\quad
+ j=\min(C,J),\qquad q=c+(L/s)b .
+\]
+In a single final batch buy the $D$ required profiles, a uniform set of $j$ profiles from the $C$ other hits, and the next $h-W(D+j)$ current grades. Use the final current grades only for the nonhit sample. This last purchase is simultaneous with all verification calls.
+\end{enumerate}
+All lengths are valid for sufficiently large $n$. In the first branch $h/R$ is bounded away from one since $K=o(n)$ and $W$ is fixed. Moreover
+\[
+ \frac{K+\hat A}{1+W\hat A/n'}-(K+H)
+ =\hat A\left[\frac{1-WK/n'}{1+W\hat A/n'}-\frac p{n'}\right]\to+\infty
+\]
+uniformly on that branch. The second branch enforces $h\ge W(D+1)$, and $D=o(n)$ uniformly. Hence $s>0$, $L/s=O(1)$ and $J\ge1$. The total cost is exactly $n$, including the final current grades.
+
+\paragraph{Estimator and identities.}
+Add the true total on the $p$ pilot rows to the estimate on the $R$ remaining rows. On these use \eqref{eq:threemodes} with weights $q,R-q$, using the $j$ newly verified hits and all $k$ observed nonhits among those $R$ rows. Indeed $q=0$ if $j=0$, and $R-q=(R-L-c)+(L/s)(s-b)=0$ if $k=0$. Conditional on the pilot and then on the intermediate screen, $b$ has hypergeometric law on $L$ rows with $Z=M-c$ hits and $s$ draws. Thus $\EE q=M$ conditional on the pilot. The allocation ignores the order of identities within each class, so the uniformity in \eqref{eq:threemodes} holds conditionally on the pilot. It is enough to bound the three coefficients, conditionally on typical pilots, by $1+o(1)$ times
+\begin{equation}\label{eq:offsetcoeff}
+ y MF_-/R,\qquad y M,\qquad y F_-
+\end{equation}
+respectively. These give the centered sum of squares on the remaining rows times $y$, bounded in turn by $y\|v\|_2^2$. The posterior distribution of any grade is immaterial here. We work with a fixed table and the random order.
+
+All subsequent expectations through the end of this proof are conditional on the pilot. Call an event negligible if its probability decays faster than any fixed inverse power of $n$. Exceptional pilot events of this size contribute $o(y)\|v\|_2^2$ for $m\ge1$, since both the estimate and target have magnitude at most $n\|v\|_2$. For $m=0$ we finish measuring every current entry and are exact. Uniformly in $T,K$, except on a negligible set of pilots, we have
+\[
+ |H/(pA/n')-1|\le N^{-0.01}\quad(A\ge N^{0.16}),
+ \qquad H\le4N^{0.035}\quad(A<N^{0.16}).
+\]
+This follows by hypergeometric Chernoff bounds, since the mean at the split has order $N^{0.035}$. On the first branch we can strengthen the relative bound to $N^{-1/5}$, since then $WA/n'\ge \xi/2$ except with negligible probability.
+
+\paragraph{Second branch.}
+On typical pilots $A/n'=o(1)$ and $K/n=o(1)$, so $y=o(1)$. With $\lambda_L=L/n$,
+\[
+ \lambda_L=o(1),\qquad y/\lambda_L=o(1),\qquad
+ \rho/m=o(1),\qquad L\to\infty .
+\]
+For $A\ge N^{0.16}$ use $\hat y_+\sim y$. For smaller $A$, $\hat y_+$ is between a constant times $(K+N^{1/8})/N$ and a constant times $(K+N^{0.16})/N$. These bounds give the four conclusions since $K\le m$, $m\ge1$, $K/n\to0$. Neither clipping endpoint affects them. The $L/2$ cap is inactive, $h/L=o(1)$, and for $Z>0$ we have $D+c\le m-1$, so $h\le W(m+o(m))$. Note $F_-/R=1-o(1)$.
+
+By the conditional expansion identity \eqref{eq:pointvariance},
+\[
+ Q=\EE\frac{hZ(L-Z)}{s(L-1)}\le\EE[hZ/s]\le(1+o(1)) y M
+\]
+since $\EE Z=ML/R$. The first term of $P=\EE[q^2/j]-M$ in \eqref{eq:pointvariance} is also at most $\EE[hZ/s]$. For the shortage term, $q/C\le L/s$, so we need to show
+\[
+ \EE[C(C-J)_+/J]=o(y M)
+\]
+when $M\ge2$. We have $J=c+b_0$, $C\le M$ and $\EE[Z(Z-1)]\le O(M^2\lambda_L^2)$. If $M$ is bounded, shortage requires $Z\ge2$ and $\rho=o(m)$ suffices. For $M\to\infty$, the event $Z>M/2$ has probability at most $(4L/R)^{M/2}$. If $M\ge N^{0.16}/2$ this is negligible. Otherwise, even if $K/n$ goes to zero slowly, we have
+\[
+ \frac{M^2(4L/R)^{M/2}}{y M}
+ \ \le\ O(M)(4L/R)^{M/2-2}\frac{\rho}{m}=o(1).
+\]
+On $Z\le M/2$ we have $J\ge M/2$, $D+c\ge m/2$ and
+\[
+ (C-J)_+\le Z(Z-1)/b_0,\qquad b_0\ge\max\{1,\sqrt{\rho m/2}/8\}.
+\]
+Dividing by $y M$ gives a bound $O(\rho M/(m\max\{1,\sqrt{\rho m}\}))=o(1)$. Thus $P\le(1+o(1))yM$. When $M\to\infty$ this proves the $H_+$ bound. For bounded $M\ge2$, the factor $(L-Z)/(L-1)$ differs from one by $o(1)$, so $P\le Q+o(y M)$ and $H_+=(MP-Q)/(M-1)$ gives the result too.
+
+For the nonhit mode, at most $W(D+j)\le Wm$ current positions remain unqueried. Hence $k\ge F_--Wm$ on every path and
+\[
+ H_-\le\frac{R^2 Wm}{(F_--1)(F_--Wm)}\le(1+o(1))yF_-.
+\]
+This is why we spend the residual on fresh current entries.
+
+\paragraph{First branch.}
+Put $t=R-h=s$. We are expanding a simple random sample of $t$ from $R$, except that at most $J$ hit profiles can be verified and there may be additional nonhits. On typical pilots
+\[
+ h/t=(1+o(1))y,\qquad J\gtrsim M,\qquad M\gtrsim n\xi .
+\]
+For the first equality, ignoring rounding, $h/(n'-h)=W(K+\hat A)/(n'-WK)$, and $p=o(n)$, $K=o(n)$. Also
+\[
+ \left|J-\frac{tM}R\right|
+ =\left|h(1/W+M/R)-m\right|+O(1)
+ =O(1+AN^{-1/5})=o(yM).
+\]
+Indeed replacing $M/R$ by $A/n'$ costs $O(AN^{-1/5})$ after multiplication by $h$, and the chosen reserve solves the equation with $A$ replaced by $\hat A$. The simple random sample gives exactly \eqref{eq:offsetcoeff} with $y$ replaced by $Rh/(t(R-1))$. More observed nonhits can only decrease the nonhit coefficient since $q$ is unchanged. The excess from sampling the hits is at most a constant times $\EE(C-J)_+\le O(\sqrt M)+o(yM)=o(yM)$ by \eqref{eq:pointvariance}. This finishes the proof of \cref{lem:prescribed}.
+
+\subsection{Arbitrary linear rank can cost a constant factor}
+Take $k=d-1$ coordinate indicators in $F$ along with the intercept. For the lower bound consider the acquisition under all queries of the form $\ind\{j=l\}Y_j$ and $\ind\{j=l\}Y_j(1-X_{ij})$ for $l\le k$. Each is always in the feature space and therefore must be evaluated exactly. On every table with $Y=1$ on these $k$ rows, all $k(1+W)$ calls there are mandatory. Failing to query a required bit gives an indistinguishable table when that bit changes. The finite collection of tables and queries lets us take a common probability-one set of seeds. This proves impossibility if the cost exceeds $n$.
+
+Let $k/n\to\alpha<1/(1+W)$. On the remaining $n'=n-k$ rows use the fixed interior prior of \cref{app:precision} for the regression totals on those rows, with $u=1+Wp$ and weighted variance $v$ there. At most $\nu n'$ credits remain, $\nu=(n-(1+W)k)/n'$. Fix all the bits on the first $k$ rows. Repeat \eqref{eq:information} with vector field multiplier $u/\nu-1$ in place of $u-1$. Since $\nu$ stays positive, the prior remainder is still $O(1)$. By \eqref{eq:strictrow} the weighted sum of the explained variances is at most $\nu n' v/u$ in expectation at each prior parameter. Hence the weighted mean squared error is at least
+\[
+ \EE\left[(2u/\nu-1)n'v-(u/\nu)^2\nu n'v/u\right]-O(1)
+ =\EE[(u/\nu-1)n'v]-O(1).
+\]
+The optimal residual ignores the first $k$ rows and centers the other rows. By \cref{lem:fullquota} and the concentration of empirical first and second moments, the mean weighted oracle variance is
+\[
+ (1+o(1))\EE\left[\frac{W(k+n'p)}n\,n'v\right].
+\]
+The ratio of these integrands is independent of the prior parameter, since $u/\nu-1=W(k+n'p)/(n-(1+W)k)$. This proves the stated bound. At the threshold, include any smaller fixed fraction of coordinate indicators, extending the space to the desired rank. Extension can only decrease the oracle variance. Take the smaller fraction up to the threshold to obtain divergence.
+

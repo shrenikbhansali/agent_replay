@@ -1,0 +1,11 @@
+# An ALFWorld benchmark the agent can actually play
+
+20 December 2026. [Plan](509_pre.md) · [frame and signatures](../results/program/509/frame.json) · [interface](../src/rooms509.py) · [authors' setup](https://github.com/alfworld/alfworld/blob/aaba6870f86c5be6a08a491f32a50b906227bc3e/configs/eval_config.yaml) · [paper](https://arxiv.org/pdf/2010.03768) · [ReAct](https://arxiv.org/pdf/2210.03629).
+
+The archive contains 3,553 training games. All 3,553 have a corresponding trajectory file and a solvable flag. Only the game grammar, domain and problem are passed to the engine. No saved expert plan is requested. The training population includes 790 ordinary placement, 813 two-object placement, 650 cleaning, 533 cooling, 459 heating and 308 inspection-under-light tasks. The two validation sets have 140 seen games and 134 unseen games. There is also a separate 200-game valid_train directory. Those counts were obtained only from the archive manifest. No validation games were run.
+
+In 48 training fixtures with the six families represented equally, all 576 commands including invalid submissions replayed exactly. A simultaneous batch and one-at-a-time execution agreed on feedback, menus, reward and terminal state. This is the full TextWorld transition, with ALFWorld 0.4.2 and TextWorld 1.8.0. All verification used the fixed Python hash seed of the job environment. We save the fixture IDs separately for exclusion from later comparisons.
+
+The 624 observed menus including reset ranged from 10 to 58 commands, with 353 larger than 26. Any protocol forcing choices among 26 letters would change available behavior. Retain full legal strings in the action-menu study and document the extra information. Include an open text generation condition with invalid answers charged. The [earlier household trial](478_results.md) chose among six prewritten routines. Its result cannot be treated as a standard interactive agent score.
+
+The [reset profile](../results/program/509/profile512.json) shows that reloading PDDL problems and computing transitions dominate many short games. Cache only deterministic simulator setup work. Validate against held-back action traces before using an accelerated setup. Nothing from the private state should inform a model decision. Jobs 7845406 and 7845518.

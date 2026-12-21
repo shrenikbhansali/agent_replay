@@ -1,0 +1,11 @@
+# Holding each training record's exposure to two forms of help fixed
+
+21 December 2026 · [Design](833_pre.md) · [Allocation](../src/couple833.py) · [Fit and independent verification](../src/serve834.py) · [Analysis](../src/score835.py)
+
+Each of 264 optimizer steps has eight records, each appearing twice, for 4,224 presentations per history. Every record has a list exactly once, and the same pair of retrieved demonstrations exactly once. One option puts the two forms of help on the same presentation. The other puts one on each. Per step there are four direct prompts, four with only the list, four with only examples and four with both. Both copies receive the same target.
+
+[Preflight 7857884](../logs/ed-joint833-7857884.log) verified the token multiset equality for each record at 7B and 1B, equal total token length per update, equal teaching and replay counts, common assessment inputs, and the original request multiplicities and label counts. Per release we have 576, 1,248, 1,152 and 1,248 presentations. Logical training totals are 1,148,052 input and 66,834 target tokens. The length of an individual presentation can differ across options and the number of padded positions can change. The training job checks for zero dropout. Earlier, paired skills receive opposite assignments and change together. There are no interventions at introduction.
+
+[Check 7857952](../logs/ed-check836-7857952.log) recovered +1 and −1 under planted complementary success and zero under separate additive effects. Applying the new estimator to 19,200 observations at each scale from 744 gave all 24 earlier comparisons, including interval endpoints after rescaling and reversing the signs. The earlier study changed marginal exposure to examples, so these checks test the code on common outcomes. They do not replicate the new intervention.
+
+[Initial 7B](../results/program/835/olmo7/1/effects.csv) and [initial 1B](../results/program/835/olmo1/1/effects.csv) results on assignment one motivated the [order-only follow-up](841_pre.md). Their match effects are 10.98 and 11.28 points. At both scales the change on the unassisted prompts is 29.51 points. Use the complete three-assignment result for the main estimate.

@@ -1,0 +1,13 @@
+\section{Discussion}
+\label{sec:discussion}
+
+A deployment decision based on retention of earlier services and ordinary validation on a new one could approve every 1B checkpoint in our full replay test. A new-service exception test would change that decision. It can be run \emph{before} the next real change. Supply a plausible rule and its alternative, check both responses, and check that unrelated changes and historical requests are handled correctly.
+
+\paragraph{Limits.}
+All policies have a trusted source and explicit instructions. Some applications should discount a change precisely because the channel has historically been unreliable. We have no evidence that unconditional deference is desirable. These experiments separate two obligations with different uses, costs and error rates. We cannot infer a net deployment benefit without their frequencies and consequences. The service histories are simulated, the splits are reused during development, and target names and records have simpler syntax than many real interactions. We do not observe autonomous tool execution. Nor does the transfer contrast distinguish permanent loss of a representation from a change in its use.
+
+\paragraph{Conclusion.}
+A model can gain knowledge of a service and lose an ability it already had on that service. Continual evaluation can detect this by measuring what the model would do after the next external change, alongside what it knows today.
+
+\section*{Impact statement}
+These are controlled experiments on public benchmark inputs. A wrong response to a correction can affect which service a user receives. Trusting an unrelated record can do the same. The simulated destinations and historical answers have no operational authority. We evaluate both failure modes and discourage applying automatic record precedence to untrusted text.

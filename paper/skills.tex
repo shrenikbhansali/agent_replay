@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage{hyperref}
+\ifdefined\reviewversion
+  \usepackage{icml2027}
+\else
+  \usepackage[preprint]{icml2027}
+\fi
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage[capitalize,noabbrev]{cleveref}
+\graphicspath{{figures/}}
+\newcommand{\tabrows}[1]{\csname @@input\endcsname #1.tex }
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\given}{\,\middle|\,}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\A}{\mathcal A}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ct}{\mathsf C}
+\newcommand{\va}{\mathsf V}
+\newcommand{\gain}{\mathsf G}
+\newcommand{\set}[1]{\{#1\}}
+\DeclareMathOperator{\supp}{supp}
+\icmltitlerunning{What Should a Learning Agent Look Up?}
+\begin{document}
+\twocolumn[
+  \icmltitle{What Should a Learning Agent Look Up?}
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{draft}
+  \end{icmlauthorlist}
+  \icmlaffiliation{draft}{Research in progress}
+  \icmlcorrespondingauthor{Authors}{withheld}
+  \icmlkeywords{continual learning, self-improving agents, tool use, agent memory, active learning}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\input{skill/introduction}
+\input{skill/flow}
+\input{skill/interactions}
+\input{skill/addresses}
+\input{skill/agent}
+\input{skill/experiments}
+\input{skill/related}
+\input{skill/end}
+\bibliography{skill_refs,skill_historical}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{skill/ranking}
+\input{skill/credit}
+\input{skill/proofs}
+\input{skill/protocol}
+\input{skill/additional}
+\input{skill/placement}
+\input{skill/matched}
+\input{skill/replication}
+\input{skill/controls}
+\end{document}

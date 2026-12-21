@@ -1,0 +1,21 @@
+# Identical actions can hide distinct learned conventions
+
+16 December 00:11 UTC. CPU 7778568 verified 12 warm agents. CPU 7778640 reconstructed 24 complete histories and 1,032,192 decisions, including the warm agents and their first matched continuation. CPU 7778337 tested every partition of four, 18,144 assignments of a decoder and the entropy calculations, and 7778340 tested the scoring code on synthetic observations. [Procedure](165_alias_pre.md), [verification](165_alias_audit.md), [bound](166_signatures_pre.md), [decision summaries](../results/cl/alias_olmo1_other/splits_B.csv), [per-history guesses](../results/cl/alias_olmo1_other/agent.csv), [conditional limits](../results/cl/alias_olmo1_other/signatures.csv). OLMo 2 1B, [MASSIVE](https://aclanthology.org/2023.acl-long.235/) English assistant utterances and controlled operator assignments. No user preferences were inferred from real accounts. Tasks and questions overlap across splits. Decisions are constrained to three allowed actions.
+
+Each of four historical agents learns its own mapping of utterances to one of four anonymous service entries. Every history sees exactly the same text in both phases. Only earlier answers about which route to follow differ. They then acquire new ordinary destinations for the same tasks. Every later example, token and target in the same position, including rehearsal on separate tasks, is identical. At evaluation the agent is given the same request and all 81 possible joint changes of the four entries, in one fixed shuffled row order.
+
+The strongest baseline grants an oracle all 81 greedy outputs, the public input, and even an ideal lookup from output patterns to compatible keys. If there are d distinct vectors among the four histories for a request, it can decode at most d/4 on average. This is attainable since indistinguishable histories demand distinct keys. Even an arbitrary corrected answer vector must identify a unique key to get all 81 right. This result does not cover new prompts, earlier versions, richer transcripts, or access to arbitrary parameters.
+
+| B requests | Ordinary | Direct all 81 | Hard oracle | Three hard | Three scores | Rotations | Four separate probes | Nine scores |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Warm |97.4|75.9|99.4|89.0|90.1|86.8|90.4|90.6|
+| Updated |97.8|1.4|38.6|28.3|61.6|46.5|64.0|67.5|
+
+Percent. Rotations read the current action plus two shifted copies per assignment. Four separate probes compare B vs A logits while giving one entry B and all others A. The estimated key can be saved and used on future versions of the same menu. Three probes recover 1,891 of 3,072 keys vs at most 1,187 from the 81 answers. Split results are 67.0, 41.3 and 76.4, with corresponding oracle bounds 33.8, 36.1 and 46.0%. Agents never share logits or choices in deployment. No history label, named intent or earlier teacher is provided. Retaining the warm model is a strong alternative at 90.1%.
+
+* On 463/768 request–split pairs all four histories answered the correct new default on every assignment. A selector using only those decisions cannot exceed 25%. Scores on three assignments recover 1,059/1,852 = 57.2%. Equal split weighting gives 58.1%. On 85 requests all four keys were recovered. A fixed public rule acting on identical vectors cannot get all four right on any one request.
+* Take the stricter subset where **all four originally handled every future mapping correctly**, and all four now return the current default for all 81. There are 95, 64 and 72 such requests by split, 231 total. Score readout recovers 606/924 = 65.6%. Unweighted split mean 63.4%, range 38.7–77.1%. All four conventions are recovered for 66 of the 231 requests. Supplying three extra greedy decisions on blank, review and unrelated does not move the bound in this subset.
+* Requiring all-81 and ordinary success together yields 60.8% vs 1.4% direct. This method remains far from perfect. The strongest claim concerns an interface gap. A frozen model, explicit logging or other prompts may be better.
+
+The information comparison is a finite empirical lower bound using a known randomized source. Its unit is bits under a uniform history given the fixed request. It does not identify the contents of the weights outside this task. Do not treat the individual assignments as independent samples.
+

@@ -1,0 +1,6 @@
+# Full development matrix
+
+CLINC seed 11, after the metadata recovery. 95.1% F with one randomly selected action per customer for ordinary CE on the observed branch vs 96.1% with both actions and response supervision. Static training on those logged answers under equal columns gives 38.3%. An equal-column prompt containing the actual chosen version reaches 95.5%. The first BANKING77 readout also shows 95.5% F from the partial likelihood solver. Main / reversed order CLINC 95.1 / 0.3% vs 96.1 / 0.1% for observed / paired.
+
+Continue exactly 13 on 23 and 47. Add a partial-label baseline that trains on a uniform mixture over compatible intents on all three seeds. Predict both one-answer methods (observed and partial likelihood) within 3 points of paired on S, F and R in each data set averaged over seeds. Expect failure under reversing both named policy columns in the direct models (<20% F), with S at least 90%. Distinguish structured catalog reversal from swapping version columns (structured is exactly invariant to a consistent column relabeling). No multiple-comparison significance claim. Use 15 minute slots in six Slurm dependency chains within cap. Retry failed infrastructure, retaining the failure.
+2026-12-15T03:48:34+00:00

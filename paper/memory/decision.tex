@@ -1,0 +1,45 @@
+\section{Decisions and truthful feedback}
+\label{app:decision}
+
+\paragraph{Three quantities to compare.}
+One can be interested in identifying an entry, acting correctly on every future assignment or acting on a single uniformly selected assignment. In a complete family containing all $3^4$ maps, identifying the entry is equivalent to getting all decisions right. Distinct entries disagree on exactly $2/3$ of the maps. A fixed rule selecting the right entry with probability $p$ therefore has action accuracy $(1+2p)/3$. A device that need not commit to one entry can do better given the same information. \Cref{prop:limit} computes the best possible accuracy of such a device. This distinction matters for a deployment where the next menu is the only one that will ever be shown.
+
+\paragraph{What counts as feedback.}
+A query is addressed to a truthful source of knowledge about the private convention. The source tells the agent whether it chose the correct action for one hypothetical assignment. Any subset $S$ of the still possible entries can be tested. Assign A to $S$, B to the complement, choose A and check the outcome. This feedback is distinct from a query to the language model. It is more powerful than a user's judgment on a randomly presented menu. The source is assumed stable. All feedback queries precede the draw of the menu used to evaluate the final action.
+
+\begin{proposition}[Cost for one class]
+\label{prop:feedback}
+Let $m$ be the size of a single observation class and suppose the true entry is uniform within it. With at most $q$ feedback requests, the maximum probability of correctly identifying the entry and incurring at most $b$ rejections is
+\[
+  \frac1m \min\left\{m,\sum_{j=0}^{\min(q,b)}\binom{q}{j}\right\}.
+\]
+If $2^q\ge m$, sort the $2^q$ binary strings of length $q$ by their number of rejections, with costs $a_1\le\cdots\le a_{2^q}$. The minimum number of expected rejections among policies guaranteed to identify the true entry is $(a_1+\cdots+a_m)/m$.
+\end{proposition}
+\begin{proof}
+Any shorter interaction can be padded with an always accepted test. Each full binary transcript identifies at most one member correctly. The number satisfying the rejection budget gives the upper bound. Conversely, assign different low-cost transcripts to as many candidates as possible, allowing unassigned candidates to share a transcript with others. At each step perform a membership test for the candidates with the next bit equal to success. The assigned candidates can be decoded exactly. For the second statement, distinct transcripts are necessary for all candidates and the lowest-cost $m$ transcripts suffice. A mixture of deterministic policies cannot improve these bounds. This is the elementary decision-tree counting principle also present in constrained group testing \citep{limitedtests}.
+\end{proof}
+
+\paragraph{One future action.}
+Write $U_q(m)$ for the sum of expected successes across $m$ candidates, each counted once, of the optimal action policy with $q$ questions before the menu arrives. Its initial value is $U_0(m)=U(m)$ from \cref{prop:limit} and $U_q(0)=0$. The first question induces two more uniform decision problems, so
+\[
+ U_q(m)=\max_{0\le j\le m} \{U_{q-1}(j)+U_{q-1}(m-j)\}.
+\]
+In particular $U_0(1),\ldots,U_0(4)$ are $1,4/3,17/9,64/27$. When $m=4$, a split into one and three gives $1+17/9=26/9$, higher than $2(4/3)$ from splitting evenly. Two binary questions suffice for perfect identification. The table shows values conditional on a single class. Overall accuracies weight each class by its probability.
+
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\toprule
+ &\multicolumn{2}{c}{Entry accuracy}&\multicolumn{2}{c}{Action accuracy}&\multicolumn{2}{c}{Rejections to certainty}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+$m$ & $q=0$ & $q=1$ & $q=0$ & $q=1$ & $q=2$ & $q=3$\\
+\midrule
+1 & 1 & 1 & 1 & 1 & 0 & 0\\
+2 & $1/2$ & 1 & $2/3$ & 1 & $1/2$ & $1/2$\\
+3 & $1/3$ & $2/3$ & $17/27$ & $7/9$ & $2/3$ & $2/3$\\
+4 & $1/4$ & $1/2$ & $16/27$ & $13/18$ & 1 & $3/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Unassisted score ranking.}
+The deployed rule can instead rank entries by their fitted scores and ask whether the favorite is correct. A rejection rules it out. After one possible question, the true entry is recovered exactly when it was among the top two, breaking ties by the displayed order. This uses no class information. We also test a stricter setting in which every menu arrives from the environment and the agent must act before observing success. The latter is the relevant operational setting for the evolving policy in \cref{sec:agent}.

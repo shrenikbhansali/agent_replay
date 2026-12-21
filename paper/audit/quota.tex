@@ -1,0 +1,63 @@
+\section{The reference experiment on a fixed table}\label{app:quota}
+We give full proofs for both the benchmark comparison and its relaxation. Throughout the pointwise analysis $B=n$, $N=n/W$, $a=1+1/W$, and $k_0=\floor{n/(1+W)}\ge2$. We use count units. Later sections treat the alternative loss $K$ and extra credits. An item with $Y=1$ is called a hit. All randomization below is independent of the table except through the stipulated observations.
+
+\subsection{From arbitrary queries to two errors}\label{app:twomodes}
+Label the $m$ hits in a fixed order, let $z\in\RR^m$ give the value of a query on each hit, and write $v=\sum z_l/m$ and $\sigma^2=\sum_l(z_l-v)^2/m$ for $m>0$. Put $x=m/n$. Consider a rule that forms an estimate $q$ of $m$ depending only on the permuted sequence of $Y$'s and independent coins, and chooses $j$ hits without reference to their identities or profiles. Assume the chosen identities form a uniform $j$-subset of all $m$ hits conditional on the sequence and the coins used to set $q,j$. For example, selecting positions among the observed hits using only that sequence has this property. Set $q=0$ if $j=0$ and define quotients with $j=0$ as zero. Estimate the query total by $q$ times its mean over the selected hits, using zero on the empty sample. Write
+\begin{equation}\label{eq:modes}
+ Q=\EE(q-m)^2,\qquad H_*=\frac{\EE[q^2(m/j-1)]}{m-1},\qquad
+ P=\EE(q^2/j)-m ,
+\end{equation}
+where $H_*=0$ for $m\le1$. By the finite-population variance of a sample mean,
+\begin{equation}\label{eq:spectral}
+ \mathrm{MSE}(z)=Qv^2+H_*\sigma^2,\qquad
+ D(z)=\frac{m^2}{N}\big[(1-x)v^2+\sigma^2\big].
+\end{equation}
+Indeed the conditional mean error is $(q-m)v$ and the conditional variance is $q^2(m-j)\sigma^2/(j(m-1))$ for $m>1$ and $j>0$. If additionally $\EE q=m$, then $H_*=(mP-Q)/(m-1)$ for $m\ge2$. For a binary mark with sum $t$, the MSE in this case is
+\begin{equation}\label{eq:endpoints}
+ P\frac{t(m-t)}{m(m-1)} + Q\frac{t(t-1)}{m(m-1)}
+ \qquad (m\ge2).
+\end{equation}
+It is $Q$ for $m=t=1$, zero at $t=0$. Thus relative variance on all binary marks follows from the two endpoint checks $t=1,m$. Relative MSE on real marks follows from $Q,H_*$. These comparisons also handle $m=n$ by checking exact recovery of constant marks there. If $m=0$, all targets are zero.
+
+\subsection{Sum quota}\label{app:quotaactual}
+In a uniform permutation accept the longest prefix of total price at most $n$ under row prices $1+WY$. Write $s$ for its length, $C$ for its hit count and $r=n-s-WC$ for the residual. Use $j=C$ and $q=nC/s$. If the next price has to be learned, buying its $Y$ costs one, which fits whenever $r>0$. In the case $r=0$ no further call is necessary. Thus the statistical experiment is feasible even if each failed screen is charged. One can screen $\floor{\text{residual}/(1+W)}$ rows together whenever the quotient is positive and postpone verification to the end, reserving all its costs. This implements the identical rule.
+
+For clarity we derive the variance formula for the classical sum-quota sample mean \citep{pathak}. Conditional on the unordered accepted set, its order is uniform. All its internal prefixes fit, and the condition on the next row depends only on the set and that row. Thus the mean of the first indicator and the product of the first two distinct indicators, conditionally averaged within this set, are $C/s$ and $C(C-1)/(s(s-1))$. Unconditionally they equal $m/n$ and $m(m-1)/(n(n-1))$ in expectation. This proves $\EE q=m$. Subtracting the second identity from the second moment gives
+\begin{align}
+ Q_0&=\EE\left[\frac{n-s}{s-1}\,q(1-q/n)\right],&
+ P_0&=\EE\left[\frac{q^2}{N}+\frac{rq}{s}\right].
+ \label{eq:quotamom}
+\end{align}
+We use a subscript zero for this rule. The second identity follows from $(n-s)/s=q/N+r/s$. It applies including $C=0$.
+
+\begin{lemma}[Uniform comparison]\label{lem:quota}
+For $m\ge1$,
+\[
+ P_0\ge m^2/N,\qquad Q_0\ge \frac{m^2(1-x)}{N+2x}.
+\]
+For all sufficiently large $N$, $P_0\le p_m m^2/N$, $Q_0\le b_m m^2(1-x)/N$. With $F=k_0/(k_0-1)$ and $y=m/N$, valid factors are
+\begin{align}
+ b_m&=\frac{F(1+y/(1-y)^3)}{1-F/N},&
+ p_m&=1+\frac{b_m}{N}+\frac{y}{(1-y)^2} &&(m\le\sqrt N),\label{eq:smallcap}\\
+ b_m&=\frac{FN(1+1/m)}{N-1-F},&
+ p_m&=\frac{N(1+1/m+b_m/N)}{N-1} &&(m>\sqrt N).\label{eq:bigcap}
+\end{align}
+In particular for all real queries $\mathrm{MSE}_0(z)=(1+O(N^{-1/2}))D(z)$ uniformly, including exact zeros.
+\end{lemma}
+\begin{proof}
+The first lower bound follows at once. Write $M=\EE[q^2(1-q/n)]$. Since $0\le q\le n$, expanding at $m$ gives
+\[
+ m^2(1-x)-2xQ_0\le M\le m^2(1-x)+(1-2x)Q_0.
+\]
+Indeed the quadratic remainder is $(q-m)^2(1-2x-q/n)$. Now $Q_0\ge M/N$. For both upper bounds use
+\[
+ Q_0\le F\big[M/N+\EE[(r/s)q(1-q/n)]\big].
+\]
+If $y<1$, then $s\ge n-Wm$ since $r>0$ implies a missed hit and $r\le W$. The event $r>0$ requires a hit in the last $Wm$ entries, of probability at most $m^2/N$. Also $q\le m/(1-y)$. Thus $\EE(rq/s)\le m^3/[N^2(1-y)^2]$. Use $1-x\ge1-y$ to obtain \eqref{eq:smallcap}. For larger $m$, $r/s\le(1+q/N)/(N-1)$, and $\EE[q(1-q/n)]\le m(1-x)$. Rearranging gives \eqref{eq:bigcap}. Each factor is $1+O(N^{-1/2})$ on its stated range. For $m\ge2$, $H_{*,0}=(mP_0-Q_0)/(m-1)$ divided by $m^2/N$ is $1+O(N^{-1/2})$ since $x/(m-1)\le 2/n$. Apply \eqref{eq:spectral}.
+\end{proof}
+At $m=1$, the sole hit is accepted with probability $1-1/N$ and $Q_0=1/(N-1)$. At $m=n$ the sample is of fixed size $k_0$, so on binary marks of count $t$ its MSE is $d_0\,t(n-t)/N$, with
+\[
+ d_0=\frac{N(n-k_0)}{k_0(n-1)}.
+\]
+These exact endpoints will be useful for the lower bound.
+

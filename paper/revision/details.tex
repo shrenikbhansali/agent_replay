@@ -1,0 +1,46 @@
+\section{A prediction bound for service including the experiment}
+\label{app:net}
+
+Fix the public record and the realized learning seeds. We compare to the teacher that entered this trial and would have continued to serve, with its state held fixed. Let $D$ count all unresolved experimental requests, of which the first $d\le D$ are ranked for a switch. The teacher serves pending cases outside the ranking. Consider arbitrary penalties $r_k$ fixed on that record. Write $A_k$ as in \cref{eq:net} and $V_k$ for the actual net change in service.
+
+\begin{theorem}[Total service]\label{thm:service}
+Under the equal three-way assignment with exclusive solutions, for any convex nondecreasing function $\phi$,
+\[
+ \E\!\left[\phi\left(\max_{0\le k\le d}(A_k-V_k-r_k)\right)\given\cH\right]
+ \le \E\!\left[\phi\left(R_D+\max_{0\le k\le d}(R_k-r_k)\right)\given\cH\right].
+\]
+Equality is possible simultaneously for all such $\phi$. With no exclusivity assumption the same inequality holds on replacing $W_B$ by the number of student successes for which the teacher is known to fail.
+\end{theorem}
+
+\begin{proof}
+The contribution from each known success is exact under exclusivity. On each unresolved row let $a$ be its error in predicting the trial contribution and $b$ the error for a switch on that row. \Cref{lem:entry} gives the following possibilities, equally likely within each row.
+\begin{center}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+Teacher succeeds & Student succeeds & $(a,b)$\\
+\midrule
+No & Yes & $(1,1),(-1,-1)$\\
+Yes & No & $(1,-1),(-1,1)$\\
+No & No & $(1,1),(0,-1),(-1,0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both errors are bounded by one in magnitude and have mean zero. The two entries can be strongly dependent. The maximum inside $\phi$ is
+\[
+ \sum_{i=1}^D a_i+\max_{0\le k\le d}\left\{\sum_{i=1}^k b_i-r_k\right\}.
+\]
+Fixing every other row, this has form $a+\max(C,B+b)$, allowing $B=-\infty$ for an unranked row. After applying $\phi$, the function is separately convex in $a$ and $b$. Independently round each to an endpoint of $[-1,1]$ preserving its conditional mean. This can only increase the expectation. Both resulting signs are marginally fair. Pairing equal signs maximizes the expectation among those joint laws. Indeed, the increment $\phi(t+1)-\phi(t-1)$ is nondecreasing in $t=\max(C,B+b)$, which is nondecreasing in $b$. This proves the two-by-two rearrangement inequality. Make this replacement on each row, independently across rows. The result is the stated right-hand side. If the student alone succeeds on every unresolved request, the original errors already have the extremal distribution.
+
+When both answers can be correct, the omitted contribution from known student successes can only decrease the prediction error. On the additional unresolved type where both would succeed, only the pending mark is possible. This gives $(a,b)=(-1,0)$. Rounding produces signs with marginal probability of $+1$ at most a half, and each marginal can be increased to fairness by monotonicity before the rearrangement. The argument also works for any fixed family of switch sets with additive penalties, replacing the second term of the walk expression by the corresponding maximum.
+\end{proof}
+
+\paragraph{From expectations to a lower bound.}
+Write $X$ for the maximum prediction error after penalties and $U$ for the walk expression. The theorem with $\phi(t)=(t-x)_+$ gives $\Pr(X>z)\le \E[(U-x)_+]/(z-x)$ for $z>x$. Minimize $x+\E[(U-x)_+]/\alpha$ over $x$ to get $c_\alpha$. A minimizer is any $(1-\alpha)$ quantile of $U$. Using $z=\lfloor c_\alpha\rfloor+1$ and the non-strict event gives $\Pr(X\ge z)\le\alpha$. For integer penalties this proves simultaneous bounds $V_k\ge A_k-r_k-\lfloor c_\alpha\rfloor$. The increasing convex order is sharp. The derived tail bound can have slack.
+
+\paragraph{Computation.}
+For $d=D$ and no penalties let $M_D=\max_{0\le k\le D}R_k$, $Z=2M_D-R_D$ and $p_D(z)=\Pr(R_D=z)$. For $0\le m\le z$ with $z$ and $D$ of the same parity, subtracting reflection identities for reaching levels $m$ and $m+1$ gives
+\[
+ \Pr(Z=z,M_D=m)=p_D(z)-p_D(z+2).
+\]
+For $m=0$ the first event is certain at the level of the walk, and symmetry gives the same endpoint formula. Given $Z=z$, $U=3M_D-Z$ is uniform on $-z,-z+3,\ldots,2z$. The count of entries exceeding $x$ and the sum of their excesses are arithmetic progression formulas. Each tail or expected excess calculation costs $O(D)$ arithmetic operations. Binary search gives the correction in $O(D\log D)$ operations using counts with common denominator $2^D$. The same correction is conservative if $d<D$. With a single fixed $k$ the analogous bound uses $R_D+R_k$ without maximizing.
+

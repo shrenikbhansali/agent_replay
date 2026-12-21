@@ -1,0 +1,59 @@
+\section{What can a shared archive teach?}
+\label{sec:cone}
+
+Fix the $\bits$ history. Imagine trying to reproduce what it taught the agent using only comparisons supported by its approved workflows. If a plan used tool $i$ and excluded $j$, the student can practice giving $i$ a higher score. If a directed link can be exchanged for a different one while preserving a legal tree on the same tools, the student can favor the verified link. The archive offers 9,228 to 12,844 such comparisons per setting. We never assert that a component of an unapproved graph was wrong.
+
+Work in the coordinates of the quadratic penalty in the planner. Hold the two chain coefficients fixed. Concatenate the remaining model, rule and retrieval features of a slot in \cref{eq:score} into $\phi(x,i)$. For comparison $j$ let $d_j$ be the feature of the approved slot minus the alternative and $o_j$ its corresponding prior margin. Put $D=[d_1,\ldots,d_J]$. A teacher with target $z$ chooses nonnegative practice weights $a_j$. Its recipient fits
+\begin{equation}
+  \min_v\ \tfrac12\|v\|^2+
+          \sum_j a_j\ell(o_j+d_j^\top v).
+  \label{eq:student}
+\end{equation}
+The same lesson acts simultaneously on all three parts. This is an analytically tractable learner with fixed features. Later we change the learning rule.
+
+\begin{proposition}[Admissible changes]\label{prop:cone}
+For a differentiable convex loss with strictly negative derivative at every finite margin, the set of possible recipients in \cref{eq:student} is $\cone(D)$. Given a target $z$ in the cone, the least total practice weight is
+\[
+ \min_{Df=z,\ f\ge0}\ \sum_j
+        \frac{f_j}{-\ell'(o_j+d_j^\top z)}.
+\]
+\end{proposition}
+\begin{proof}
+At the unique minimum, $v=Df$ with $f_j=-a_j\ell'(o_j+d_j^\top v)\ge0$. Conversely, for any such representation define $a_j$ by the corresponding summand at $v$. This enforces stationarity, which suffices by convexity. A tangent lower bound and the quadratic term give existence. The correspondence proves the cost formula.
+\end{proof}
+
+Stationarity is standard in machine teaching \citep{teachdims}. What matters here is how one set of practice weights constrains the three kinds of updates. At an approved request $x$, draw a directed arc from the alternative slot to the approved one for each comparison. A flow on these arcs gives a balance $b_x$ of net inflows. Let $W_x,R_x$ have the local weight and program features as rows. Let $J_x$ embed slots into their distinct tool or link addresses. Stack the approved memory keys as the rows of $K$. A lesson flow produces the changes
+\begin{align}
+ w&=\sum_x W_x^\top b_x,\qquad
+ r=\sum_x R_x^\top b_x,\nonumber\\
+ M&=K^\top C,\qquad C_{x,:}=(J_x b_x)^\top .
+ \label{eq:balance}
+\end{align}
+
+\begin{theorem}[Compatibility through memory]\label{thm:matching}
+Suppose $KK^\top$ is invertible. A target $(w,r,M)$ can be taught with a shared curriculum if and only if
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item $M=K^\top C$ for $C=(KK^\top)^{-1}KM$.
+\item Every row of $C$ vanishes off its request's addresses. Its local balance sums to zero and has nonnegative sum on every set of slots with no outgoing comparison arc.
+\item The balances recovered from those rows give precisely $w$ and $r$ in \cref{eq:balance}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+A shared nonnegative flow gives \cref{eq:balance}. Multiplication by $(KK^\top)^{-1}K$ fixes its balances uniquely. Summing inflows proves the inequalities. Conversely, the cut conditions suffice for local nonnegative flows by max-flow min-cut (\cref{sec:proofs}). Use the resulting flows together in \cref{prop:cone}.
+\end{proof}
+
+For example, one comparison might increase a model coordinate and a memory coordinate by identical amounts. Each could separately reach targets 1 and 2, yet no common flow reaches $(1,2)$. More generally, a memory trained on additional keys can have a component orthogonal to the span of all approved keys. Even after projecting that component away, the balances implied by memory may disagree with the model or the planner. \Cref{sec:proofs} shows why accepted graph likelihood gradients have the required comparison representation and gives certificates for joint mismatch.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.89\textwidth]{hand-reach}
+\caption{\textbf{Matching a teacher's state and improving a successor's decisions can diverge.} (a) With independent practice per component we construct a state closer than any attainable by shared practice under \cref{eq:student}, in the fitted regularization coordinates. The points are numerical bounds on squared parameter error. (b) When we actually run the successors on new workflows, independent practice does not consistently win. Bars in (b) are paired 95\% intervals over tool sets.}
+\label{fig:state}
+\end{figure*}
+
+\paragraph{Measuring the constraint.}
+The teacher is the terminal $\bits$ fit, refined with up to 300 optimization iterations. We also refit $\hits$ on the same history as a control. Exclude the two chain coefficients from the targets and deploy all agents with their initial chain preferences. Project the desired change onto the cone using nonnegative least squares. From a feasible residual we construct a polar direction using the memory keys. Its inner product with the target yields a lower bound on the best shared error. Independently choosing a practice distribution for each component gives a feasible upper bound on the best separate error.
+
+The intervals between these bounds are large (\cref{fig:state}). For 7B HF, every shared curriculum incurs at least 107.08 units of squared error, and separate curricula attain 64.36. The full target has squared norm 277.88. For the $\hits$ control the shared error is below $10^{-5}$ in every setting. The gap concerns the chosen metric and learning rule. It need not imply a different action. Indeed in 7B HF, shared practice reaches 44.02\% on development, exceeding separate practice by 1.55 points [0.14, 3.04]. Several directions that are expensive to reproduce have little leverage on which workflow wins.

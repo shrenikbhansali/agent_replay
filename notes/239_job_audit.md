@@ -1,0 +1,6 @@
+# Execution addendum to study 239
+
+One 7B GPU on stream 241 took about 340 seconds per stage (others took about 110). A 46-minute reservation would not fit all nine stages. Each procedure is reset from scratch with the same parameters, fresh optimizer, initial score check and seed. At 20:52 UTC submitted the independent uniform procedure on a second device before knowing any result for that procedure. It completed its three stages at 21:07 UTC. Keep the first two entire procedures (cycle and reverse) from the original, if complete. Stop the initial request before a duplicative third procedure can consume the last 10 minutes. Downstream dependencies are afterany.
+
+The reporting path requires three full stage records for each retained procedure, their original hashes, model, training samples and independently replayed actual responses. It reads the initial job's saved progress archive without creating a completion record. Comparing the immutable source snapshots revealed a change to the unused SQLite capture function between the jobs, made during study 242. Both copies are pinned by hash. The audit verifies the whole remainder of that file is AST-identical, including every function actually called. All other source hashes, data, seeds and settings match. Any verification failure requires an independent rerun.
+

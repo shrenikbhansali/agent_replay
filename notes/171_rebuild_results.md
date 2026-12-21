@@ -1,0 +1,18 @@
+# Executing and updating a policy obtained from the current model
+
+16 December. [Plan](171_rebuild_pre.md), [protocol](171_protocol.md), [checks](171_audit.md). OLMo 2 1B Unrelated. Job 7779860 failed an initialization check because a float32 softmax did not meet a 1e-8 unit-sum tolerance after conversion. We moved the arithmetic of the prior to float64 and preserved the check. CPU 7780445 completed 12 readers, 4,176 serialized programs including controls and 9,216 simulated streams. No real user interaction. [Static](../results/cl/rebuild_olmo1_other/static_mean.csv), [by split](../results/cl/rebuild_olmo1_other/static_split.csv), [exported JSON](../results/cl/rebuild_olmo1_other/manifest.csv), [adaptive](../results/cl/rebuild_olmo1_other/feedback_mean.csv), [trace](../results/cl/rebuild_olmo1_other/trace.csv), [limits](../results/cl/rebuild_olmo1_other/hard_mean.csv).
+
+The agent uses 32 development utterances per public task (8 affected tasks) to fit 2 tables of 4 bindings each. For 3 calls per example this requires 768 prompts per agent, one-time. No correct entries, history labels, test utterances or other agents are used in fitting. A word + character SVM and a hidden-state SVM receive the same task groupings. The latter needs another model call per example for features. We observed 87.11% and 95.74% public task accuracy respectively. Deployment on an applicable menu with the word model uses no LM call. Rejecting an inapplicable menu by asking the current model for its ordinary answer needs one call.
+
+|Evidence|Full assignment success with task|Whole service right|Both services right|With words|With states|Mistakes with updates|
+|---|---:|---:|---:|---:|---:|---:|
+|3 greedy, inverse|50.00|29.17|8.33|45.15|48.40|1.288|
+|81 greedy, agreement|57.29|37.50|16.67|51.99|56.32|0.892|
+|3 logits, inverse|82.29|66.67|58.33|72.46|79.85|0.518|
+|4 isolated scores|85.42|75.00|66.67|74.90|82.62|0.521|
+|81 scores, agreement|88.54|79.17|66.67|78.61|85.81|0.310|
+|Stored binding|100|100|100|87.11|95.74|0|
+
+Rates in percent. Rebuilding by inverting three scores yields 79/96 bindings, 16/24 services and 7/12 entire agents correct. Its split range is 59.4–93.8 for bindings. All prespecified aggregate thresholds passed. Estimating rows independently gives 76.04. Rebuilding with only 1, 2, 4, 8, 16 or 32 examples of each task gives 71.88, 77.08, 79.17, 76.04, 82.29 and 82.29. Unit-normalized scores reach 86.46% and top-two ranks alone 85.42%. Do not claim numeric access is necessary when pooling. The exact oracle upper bound under 3 decisions pooled by public task is 81.25% across tasks. It is 100% by service. A count of 96 bindings shares only 12 trained histories in three clusters. No iid standard errors on the 96 or 3,072. No access claim extends across pooled utterances.
+
+The last column uses a public task name and a success bit after each choice on 128 held-out turns. All policies use the same feasible set update, 32 randomized streams per service. With uniform initial weights, 2.066 mistakes on average (2.023–2.094 across splits), 60.3% first-turn and 7.40 turns to unique identification. The three-score inverse gives 0.518 mistakes (0.133–1.227), 86.5% first-turn and 6.88 turns. A static version of its policy makes 15.14 mistakes. Though relative reductions are large, versus learning from scratch this saves on average 1.55 incorrect actions per service using hundreds of calls. It need not pay off for a small service with easy feedback. The procedure fixes the language model and revises the policy. General code generation and self-generated ground truth are outside the experiment.

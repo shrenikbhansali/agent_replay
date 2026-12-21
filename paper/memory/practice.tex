@@ -1,0 +1,40 @@
+\section{Practice without evidence of the private rule}
+\label{sec:practice}
+
+\paragraph{The problem.}
+After the update with unrelated menus, exact execution on changing services falls from 75.9 to 1.4\% at 1B and from 85.9 to 3.4\% at 7B. Ordinary accuracy exceeds 97\%. If the assistant sees a new utterance and its usual answer, it cannot look up the intended entry for that request. It can still produce a correct training example. Put all four entries of the service on a live menu and send them to the \emph{same} destination. Every possible entry gives the correct response. Choose a destination other than the usual one and the agent must do something other than repeat its default.
+
+\paragraph{What can this teach?}
+Write $H$ for the private history and $U$ for everything common to the four agents, including the recent log. Let $Z$ denote the complete practice stream. We use a generator independent of the agent's parameters, so
+\[
+    P(Z\mid U,H=h)=P(Z\mid U)\quad\text{for all }h.
+\]
+For equally likely histories, the posterior given $U,Z$ remains uniform. On a fixed request the four rules disagree as functions of the menu. Any history-independent learner can execute the entire rule correctly for at most one history in four on average. This also holds after selecting requests by a criterion applied jointly to all four histories and keeping every history. The bound concerns the whole rule, not individual actions, which often agree. A trained agent can do better only through a history-dependent input. The sole such input at repair time is its own updated adapter.
+
+\paragraph{Procedure.}
+Sample 128 recent requests per affected service. For each, construct a blank request, a review, a live menu of another service and the exercise above. The first three use the usual answer. Shuffle and repeat for four cycles, 256 gradient steps. Then use the ordinary one-call agent with no test-time intervention. All measurements use held-out requests. The \emph{strict} subset requires that every history got all 81 assignments right initially and later chose its new default on all 81.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Practice can restore different behaviors from identical data.} Exact success on all 81 assignments (\%). Strict uses 231 requests at 1B and 306 at 7B, each under four histories. Stable evaluates the other services. No row uses historical labels for the affected services during repair.}
+\label{tab:practice}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{\hspace{7pt}}rrr@{}}
+\toprule
+ &\multicolumn{3}{c}{OLMo 2 1B}&\multicolumn{3}{c}{OLMo 2 7B}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Practice &All&Strict&Stable&All&Strict&Stable\\
+\midrule
+None &1.4&0&92.0&3.4&0&94.7\\
+Unrelated &0.1&0&66.7&0.0&0&73.6\\
+Agreement &0&0&55.9&0.03&0&81.5\\
+Nondefault &45.8&58.1&82.6&39.8&45.4&84.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What comes back?}
+On the strict subset, Nondefault restores exact execution well above 25\% at both sizes (\cref{tab:practice}). At 1B one split recovers just 14.1\%, compared with 74.0 and 76.4\% on the others. At 7B the range is 32.2--57.8\%. Keeping the exercise format but confirming the usual destination restores almost nothing. Drawing a common destination uniformly, which sometimes confirms the default, gives 42.4\% overall at 1B. We conclude that the useful intervention here is practicing departures from the default. This does not identify the mechanism within the network.
+
+There are two important costs. The unaffected services lose roughly ten points. A system that knows the affected services could retain the current adapter and route only their live menus to the repaired copy. Also, the intervention can recover less than a procedure that leaves the model frozen and changes the decision rule. We quantify this alternative below. \Cref{app:practice} reports additional models, initial training durations and controls.

@@ -1,0 +1,32 @@
+\section{Additional experiments and checks}
+\label{app:more}
+\subsection{Can a search order help if we only match the first task?}
+
+The rotation of a cycle and its reverse have the same distribution of every unordered prefix. We first study this larger class without requiring individual inspection frequencies at the stopping time to be equal. For the uniform order only the rank of every possible single hit is matched. In this experiment each field appears in exactly one table. We use a 7B scorer and the angular order in \cref{sec:ranking}. The forward order improves open execution over reverse by 4.93 percentage points $[3.43,6.55]$ and over uniform by 2.16 $[1.16,3.15]$. These estimates use a sampled rank for each of the 6,071 tasks and average over 119 databases. The difference is larger under the requirement that each accessed table has been inspected. \Cref{tab:open} shows that relaxing the service guarantee can outperform each of these programs even at a lower average cost.
+
+\begin{table}[ht]
+\centering
+\caption{Average lookups and performance (\%) of the same 7B generator on the larger Spider training workload. Coverage measures whether the reference tables are visible. Open reports execution. Restricted additionally requires the generated query to use only inspected tables. A full listing requires no search, and we charge for every table.}
+\label{tab:open}
+\begin{tabular}{lrrrr}
+\toprule
+Search order & Lookups & Coverage & Open & Restricted\\
+\midrule
+Forward cycle & 3.41 & 61.97 & 32.07 & 27.48\\
+Reverse cycle & 3.41 & 44.19 & 27.14 & 19.92\\
+Uniform & 3.41 & 52.92 & 29.91 & 23.81\\
+\midrule
+Current question first & 1.84 & 32.50 & 23.21 & 14.20\\
+Pending question first & 3.29 & 79.21 & 37.88 & 34.94\\
+Full listing & 5.84 & 99.74 & 40.95 & 40.95\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why separate an agent's skill from its final score?}
+
+We encountered this issue while developing a search agent for the text interface of ALFWorld \citep{alfworld}. A fixed executor translates search decisions into household actions. In 538 training games across 108 scenes, a 7B planner solved 64.81\% of games within 15 actions. Training with shuffled goals reached 92.78\%, and a goal-independent frequency rule reached 94.44\%, with all estimates averaged by scene. The executor uses the goal in every case. Thus this workload rewards learning \emph{where} to search even when the planner need not condition its search on \emph{what} it was asked to find. It motivated our use of fixed service distributions, shuffled labels and simple frequency rules. We treat this as a diagnostic, since the games, executor and inputs differ from an unrestricted agent.
+
+\subsection{Sources of computation}
+
+The equalities in the paper concern acquisition and memory access. A separate ranking pass scores candidate names before either program runs. This costs one score per name and request in the API setting. The agent makes 2,764 training attempts, decodes $4\cdot 192\cdot 4=3,072$ audit responses and takes 96 gradient steps. Each example normally has two invented demonstrations or up to two retrieved ones. To calculate all policies on a development checkpoint we generate $538\cdot 2\cdot 4=4,304$ responses and combine them offline. Only two responses are needed for an actual plan. The initial question and the lookup halt bit are inputs to a simulator. We make no claim of equal wall time, generated token cost or total compute across training strategies.

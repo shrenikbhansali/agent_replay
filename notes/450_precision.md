@@ -1,0 +1,5 @@
+# Precision check for a SQL holdout control
+
+On 7B draw 4322 with the half archive, job 7811457 stopped in fold 0 at the first direct score. The mean log-likelihood of one response differed by 0.03756 nats per token between batched selected-token scoring and a full single-item pass. This exceeded the existing 0.035 check. The adapter had already been saved. No public selector was fitted for this run. No failed assignment or pending answer from 432 has been read.
+
+Keep the check, data, model, score definition, batch membership and seed fixed. Repeat training on the same public history. Use FP32 when scoring this fold, casting the BF16 backbone without changing its values, and return it to its previous precision after scoring. Keep adapters in FP32 throughout. Record a separate receipt with the old and new adapter hashes and the gap for each call. Use the ordinary scorer for the other fold and full model. The affected fold scores only previously accepted programs and supplies features for fitting the validation control. This is a numerical exception to the scoring precision and should be included in reporting. The main arm is untouched.

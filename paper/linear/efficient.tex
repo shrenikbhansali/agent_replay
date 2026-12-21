@@ -1,0 +1,40 @@
+\section{Computing a distribution with polynomial real arithmetic}\label{lin:construct}
+The fixed point in \cref{lin:remove} yields a single determinantal distribution. We now prove the algorithmic claim of \cref{thm:active} by a different construction. It computes a finite list of feasible reconstructions and their sampling probabilities from the features and the loss matrix alone. The polynomial degree is high. Our claim concerns the label budget and real-arithmetic complexity, with no claim of a practical near-linear-time implementation or a floating-point error guarantee.
+
+\subsection{Compressing a response to one covariance}
+Assume $q>0$ and $\phi>0$. For $T\succ0$ of trace one let $K=VT^{-1}V^\top$ and $a_J=\det K_{J,J}$. At any node in a tree which successively decides membership of the $n$ indices in $J$, we can evaluate all three of the following sums over the size-$q$ completions in polynomial time:
+\begin{equation}\label{lin:sums}
+ \sum_J a_J,\qquad
+ \sum_{J:a_J>0} a_J B_J,\qquad
+ \sum_J \tr(L U_J^\top \operatorname{adj}(M_J) U_J).
+\end{equation}
+In the proof of \cref{lem:priorlin} their values at the root were $e_q(T^{-1})$, zero, and $\phi e_{q-1}(T^{-1})$, respectively. The last sum includes charges even on singular sets.
+
+To compute the sums, put $w_i=0$ at excluded positions, $u$ at the positions in the required set $I$, and $1$ elsewhere. For any matrix $D$, the coefficient
+\[
+ [x^q u^{|I|}]\det(I_n+x\diag(w) D)
+\]
+is exactly the sum of the required principal minors of $D$. Use $D=K$ for the first sum. Replace $V$ by $V+tUH^\top$ in $K$ and take the coefficient of $t$ as well to obtain $-2$ times the trace pairing of the second sum with $H$. Use coordinate matrices $H$ to obtain the entries. Finally take the linear coefficient for $D=K+t U L U^\top$ to get the third sum, by the adjugate formula for the derivative of a determinant. There are at most three polynomial variables, degrees at most $2n$ in each. Interpolation from a rectangular grid of distinct abscissae uses polynomially many ordinary determinant evaluations. Singular determinants may be evaluated as zeros by elimination.
+
+Divide the last two sums in \eqref{lin:sums} by the first at every positive-mass node. This gives a conditional mean map in $\RR^{d\times r}$ and a scalar charge. Start at the root with probability one. Split each occupied node using the proportions of the two child masses. Drop children of zero mass. The mean map is unchanged and the mean charge can only decrease. After each layer compress the resulting probabilities to at most $dr+2$ positive weights preserving the averages of these pairs. Explicitly, if the list is longer, append a constant coordinate to each pair, find a linear dependence by elimination and add a multiple of the dependence to the weights until at least one becomes zero, keeping the others nonnegative. Repeat until the size condition holds.
+
+After $n$ layers, every occupied leaf has positive mass and charge $\tr(L B_J T B_J^\top)$. The resulting distribution $\nu$ satisfies $\EE_\nu B=0$ and
+\[
+ G_\nu=\EE_\nu B^\top L B,\qquad
+ \tr(TG_\nu)\le \phi\eta .
+\]
+It has only $dr+2$ terms and $G_\nu$ is explicit. This argument also handles $h=0$. When $\phi=0$ use $I_d$ in constructing the unbiased map. For $q=0$ use $U^\top$.
+
+\subsection{Combining covariance tests}
+Let $0<\epsilon<1$, set $\alpha=\epsilon/4$ and start with $S_1=I_r/r$. At step $i$, use the compressed construction against $(1-\alpha)S_i+\alpha I_r/r$ and write $K_i=G_{\nu_i}/(\phi\eta)$. We have
+\[
+ \tr(S_i K_i)\le (1-\alpha)^{-1},\qquad
+ \|K_i\|_F\le\tr K_i\le r/\alpha.
+\]
+Project $S_i+\gamma K_i$ onto $\mathcal T$ in Frobenius norm to get $S_{i+1}$. This uses spectral decomposition followed by Euclidean projection of the eigenvalues onto the probability simplex, which subtracts a common threshold and clips at zero. For any $S\in\mathcal T$, expanding squared distances and using nonexpansiveness gives
+\[
+ \frac1M\sum_{i=1}^M\tr((S-S_i)K_i)
+ \le\frac1{M\gamma}+\frac{\gamma r^2}{2\alpha^2}.
+\]
+Here the squared diameter of $\mathcal T$ is at most two. Take $M\ge16r^2/(\alpha^2\epsilon^2)$ and $\gamma=\alpha/(r\sqrt M)$, yielding at most $\epsilon/2$. Since $(1-\alpha)^{-1}\le 1+\epsilon/2$, testing with rank-one $S$ proves that the uniform mixture over these $M$ laws has the advertised guarantee. Every component has exact reproduction, exact unbiasedness and the prescribed support. The final list can also be compressed to $dr+r(r+1)/2+1$ components by preserving the mean map and mean risk matrix.
+

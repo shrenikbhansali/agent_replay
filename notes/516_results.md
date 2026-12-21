@@ -1,0 +1,7 @@
+# Reusing navigation strings without changing the environment
+
+20 December. [Plan](516_pre.md) · [profile](../logs/ed-speed516-7845676.log) · [implementation](../src/menu516.py) · [verified transcripts](../results/program/516/render.json). The initial conservative code in job 7845689 fell back to the original renderer on every action and failed the reuse check. [The initial version](../logs/menu516_before_binding.py) rejected commands whenever the receptacle argument was already bound. [One fixture](../logs/ed-probe516-7845691.log) confirmed that this is routine. The replacement requires equality between that argument and the unique location match and includes both in the key.
+
+Job 7845705 reused 30,447 navigation strings, computed 1,368 new entries and fell back to the original renderer 5,836 times. All 48 independent 12-step traces matched [509](509_results.md). Another 24 training games had the same initial views, menus, outcomes and feedback over 1,200 actions with and without the optimization. The median 50-action time on these paired games was 3.815 s with ordinary rendering and 1.269 s with reuse. Both arms used the [same internal translation cache](512_results.md). The no-cache arm was first, so the timing is descriptive. Neither arm requests a plan. All 72 fixtures are excluded from the new policy studies.
+
+For later independent replay use the original renderer on a held-out subset even after a cached replay passes. An audit of outcomes is required if any cache difference appears.

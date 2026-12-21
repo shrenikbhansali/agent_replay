@@ -1,0 +1,41 @@
+\section{What can the public profile list explain?}
+\label{app:visits}
+
+The result for one service leaves out a powerful route to recovery. People who prefer a particular form of payment at the cinema may use it at a hotel too. Once the agent has recognized a customer, it can also use this information when someone else arrives. We give both a reference policy and the model-based system the unordered list of complete seven-field profiles with their exact multiplicities. This is substantially more information than the service schemas. The list contains 20 copies of 19 distinct profiles. It contains no link to a name. We study the value of the remaining links encoded in a model after continual learning.
+
+The anonymous recommendation problem of \citet{anonrec} gives an algorithm a binary preference matrix with an unknown row permutation. Preference elicitation has also been studied as planning under partial observation \citep{pompref}. Here an incorrect proposal costs one mistake and the only feedback is a bit. An exogenous stream of calls dictates which service and overrides must be handled next. The agent cannot ask a different question instead. Our serial design permits an exact comparison over all arrival permutations.
+
+\paragraph{Schedule.}
+One customer completes a visit of 64 calls before the next begins. The same ordered sequence of public requests and overrides is used for every customer in a trial. We interleave the four services in 32 random permutations per split. Each service has eight requests requiring all defaults, four with one explicit setting and four specifying everything. Allocate the profiles to anonymous arrivals uniformly without replacement. The anonymous reference knows the list and the entire request schedule in advance and may condition its actions on all previous outcomes. It has no side information about the new customer's profile. In the model experiment there is a public registry, and a customer has a name with a history in the parameters. For each request schedule we simulate eight arrival permutations shared across methods and paired histories.
+
+\begin{proposition}[Exact anonymous risk]
+\label{prop:visits}
+Let $N$ be the number of copies. At every service with $d$ possible configurations, suppose each visit contains at least $d-1$ fully implicit requests. Let $V(1,S)$ be the optimal \emph{summed} cost of a single visit given the multiset of remaining copies $S$, using the recursion of \cref{app:typed} on whole profiles. For a common schedule the minimum expected number of mistakes per visit under anonymous arrivals equals
+\[
+  \frac{1}{N}\sum_{m=1}^{N}
+  \frac{1}{m\binom{N}{m}}\sum_{\substack{S\subseteq[N]\\ |S|=m}} V(1,S).
+\]
+This result includes policies with memory spanning all services and all earlier visits.
+\end{proposition}
+\begin{proof}
+At any turn, a proposal incompatible with every remaining type yields a certain error and no information. The policy can instead propose a compatible answer and, if desired, ignore the new feedback. There exists an optimum that always proposes an answer supported by a remaining type. On each fully implicit request, an acceptance identifies that service's configuration, and a rejection eliminates at least one of its remaining configurations. Thus each such policy identifies the entire behavioral profile before the next visit. Identical copies are interchangeable. The posterior on later arrivals is then a uniform permutation of the remaining copies, independently of the actions used to identify this profile. Consequently the expected cost of later visits cannot be improved by sacrificing performance in this visit. The recurrence minimizes its cost. With $m$ copies left, each subset of that size occurs with probability $1/\binom Nm$ and the current person is a uniform member. Counting copies separately gives the correct law even with repeated profiles. Averaging over the $N$ visits gives the claim.
+\end{proof}
+
+\paragraph{How strong is the reference?}
+The configuration counts are $9,6,3,6$, so the hypothesis holds. We compute the summed losses over all $2^{20}-1$ nonempty subsets using integer arithmetic and average their rational expectations over the 192 schedules. The mean optimum falls from 5.954 mistakes for four independent services on these same interleavings to 2.468 with the joint profile list and a reset between visits. Keeping the information from other visits reduces the cost to 1.680. Simulation of this optimal policy on 61,440 visits gives 1.681. These are expectations under uniform arrival. A particular arrival order need not incur this many mistakes.
+
+\paragraph{Revising the assignment after a receipt.}
+For a current model let $L_{ij}$ be the sum across services of the average log score of profile $j$ for person $i$ on the four independent probes per service. On a visit by $i$, rank each possible $j$ by the highest total score among assignments of all remaining people to the remaining profile copies with $i$ assigned $j$. Propose the action of the highest-ranked feasible copy, applying the requested overrides. Discard all copies whose action would have yielded a different receipt. After the visit, assign that person the identified profile, consume one such copy and solve again for the remaining people. For comparison, a fixed matching uses the initial ranking throughout and learns within each visit. Individual rankings use $L_{ij}$ directly or subtract its average over the registry for each $j$. These latter methods also remove a resolved copy at the end of each visit.
+
+\begin{proposition}[Invariance and accounting]
+Every conditional assignment ranking above is unchanged when replacing $L_{ij}$ by $L_{ij}+a_i+b_j$ for arbitrary $a,b$. For the true assignment $\pi^*$, let $\Delta$ be the difference between the initial maximum total score and the score of $\pi^*$. On rejection charge the decrease in the maximum total score consistent with all observations so far, retaining resolved bindings in that total. The sum of charges equals $\Delta$. In particular, at most $\Delta/\gamma$ rejections can have charge at least $\gamma>0$.
+\end{proposition}
+\begin{proof}
+Every assignment uses every row and column exactly once. All scores being compared therefore change by the same amount. Acceptance preserves a maximizing assignment. A rejection excludes the current proposal and may lower the maximum, although a tie can give zero charge. The true assignment stays feasible. After all visits, only copies indistinguishable on all services can be interchanged, and their score columns agree. The decreases telescope.
+\end{proof}
+
+This identity does not bound zero-charge mistakes, and the evaluator needs the truth to measure $\Delta$. It can check that the update never spends more than the initial gap. The shifts include arbitrary common biases toward a particular JSON answer on any probe. Such cancellation depends on matching all remaining copies, a strong assumption if preferences can change.
+
+\paragraph{Implementation check.}
+We compute all conditional optima by shortest paths, a standard sensitivity analysis for assignment \citep{assignsense}. Given an optimum $\pi$, assign to edge $i\to k$ the loss $L_{i,\pi(i)}-L_{i,\pi(k)}$. Every cycle has nonnegative total loss by optimality. Forcing person $i$ to take $\pi(k)$ costs the edge loss plus the shortest return path from $k$ to $i$. Indeed any competing assignment decomposes into cycles, and the cycles excluding that edge cannot improve it. We verify this computation by directly solving restricted assignment problems and, on small panels, enumerating permutations. A separate sequential implementation renders full JSON, receives the bit and verifies the profile assignments and the accounting identity independently of the vectorized evaluator.
+

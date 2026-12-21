@@ -1,0 +1,54 @@
+\section{How much can flawless visits reveal?}
+\label{sec:reveal}
+
+Our second criterion counts the visits $K$ with \emph{any} mistake, among $n$ customers. A single rejected payment choice and three attempts at the same drink each contribute one. This is useful for separating evidence about the link at the beginning of a visit from efficient repair inside it.
+
+\begin{theorem}[Flawless visits reduce to guessing]
+\label{thm:cards}
+Fix an exogenous schedule of separating requests for every customer and a policy, including all initial memory and random coins. Write $c$ for the multiplicities of the distinct profiles and $c-j$ for removing one copy of type $j$. Across the $N=n!/\prod_j c_j!$ possible arrangements, at most $T(c,k)$ can have $K\leq k$, where
+\begin{align*}
+ T(c,k) = \max_a\Big[ T(c-a,k)
+   + \sum_{j\ne a} T(c-j,k-1)\Big].
+\end{align*}
+Use $T(\varnothing,k)=1$ for $k\geq0$, and zero if $k<0$. The bound is attainable under the identification condition of \cref{sec:cost}.
+\end{theorem}
+
+\begin{proof}
+Before knowing the current type, follow the policy along its path of all affirmative responses. At most one distinct type $a$ agrees with every proposal. Grant the policy the true type at the end of the visit regardless of its mistakes. The problem now has a single guess and full feedback per visit. Only the branch $a$ can keep the current mistake budget. Splitting by the true type proves the upper bound. To attain it, begin with a maximizing guess. After the first rejection always choose a feasible profile. This identifies the true type by the end, and we can use the optimal continuation for that type.
+\end{proof}
+
+In this sense a sequence of yes/no responses can give the complete feedback of a card-guessing game \citep{cardsinfo}. With our list, the best expected number of affected visits without link information is 15.902. At most 16,816 of the $20!/2$ arrangements permit 18 or more flawless visits for any single fixed policy. A controller using $b$ bits of initial advice can choose among at most $2^b$ policies and so cover at most $2^b$ times as many arrangements. The count already allows the controller to learn online. It is a statement about the space of histories, independent of how many were used in training.
+
+\paragraph{A conditional description of a history.}
+For $0\leq x\leq1$, replace the count in \cref{thm:cards} by the maximum sum of $x^K$ over arrangements. The same proof gives
+\[
+ Z(c,x)=\max_a\left[ Z(c-a,x)+x\sum_{j\ne a}Z(c-j,x)\right]
+\]
+with $Z(\varnothing,x)=1$. Thus $x^K/Z(c,x)$ is a valid subprobability for describing a history given the policy. We use a fixed uniform mixture $q$ over $x=0$ and $x=2^{-j}$ for $j=0,\ldots,10$, taking $0^0=1$. The ideal saving over a uniform index is $\log_2(Nq)$. We average savings across orders. Adding them would repeatedly count the same history.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Conditional savings after Shuffle.} Mean number of customers requiring a correction ($K$) and bits saved on a 60.08-bit uniform index of the arrangement. Negative savings pay for using an unhelpful conditional code.}
+\label{tab:bits}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+&\multicolumn{2}{c}{1B}&\multicolumn{2}{c}{7B}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Policy & $K$ & Bits & $K$ & Bits\\
+\midrule
+Direct generation &20.00&$-3.53$&20.00&$-3.53$\\
+Scrambled scores &15.96&$-2.58$&15.81&$-2.47$\\
+Greedy votes &12.74&1.46&12.33&2.02\\
+Extra overrides &8.96&11.05&8.35&12.91\\
+Fixed matching &6.17&22.92&3.00&39.85\\
+Revised matching &3.50&34.62&1.55&46.95\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reading the result.}
+The mixture can save at most 58.23 bits on this population. At 7B after Shuffle, the savings are 46.95 bits with revised matching and $-2.47$ after randomly permuting the score rows across names (\cref{tab:bits}). This is a way to describe an assignment given the entire fixed decision procedure. It excludes the cost of storing the procedure, weights and profile list. It does not estimate total memory capacity. Even a negative saving does not rule out other ways of reading the model.
+
+When the population is randomized uniformly, the expected saving of any such code lower-bounds the mutual information in the initial memory conditional on the schedule. That statement is about an expectation under the specified source. Our paired histories are coupled and our measurements reuse the same assignments. We report realized code lengths and make no large-sample information claim. \Cref{app:information} treats the information objective for general visit costs, including the total number of rejections.

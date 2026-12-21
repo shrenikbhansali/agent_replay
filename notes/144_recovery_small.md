@@ -1,0 +1,3 @@
+# A second language model family
+
+15 December 22:55 UTC. 7777470 and 7777471, 18 SmolLM2 1.7B histories, 3,030 GPU seconds, three splits each of CLINC and BANKING, prior, Blank and Unrelated. The new-cohort, post-Unrelated three-probe estimate succeeds at 86.9/82.2% key accuracy and 73.9/64.5% where the original changed answer is stale. J5 changes from 49.8/48.5 with the explicit review rule to 66.9/63.5. Paired gains +17.1 [14.4,21.1] / +15.0 [9.2,25.1]. F increases 20.9/17.6 and R falls 3.7/2.6. [Data](../results/cl/recovery_smol17/means.csv). Simpler rotations yield 66.6/64.2. The direction replicates and the point-estimate threshold passes for J vs direct. Simple rotation remains competitive. [Matched swap analysis](../results/cl/exchange_smol17/effects_means.csv).

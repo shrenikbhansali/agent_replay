@@ -1,0 +1,42 @@
+\section{When different actions have the same result}
+\label{sec:sql}
+
+Workflow matching gives a unique target. For an executable agent, two successful demonstrations can look very different. We use Spider \citep{spider} to separate the decisions of which question to solve, which solution to store, and what a later agent can infer from it.
+
+\paragraph{A database agent.}
+From the published training split we form 5,747 stream questions on 112 databases and 1,244 development questions on 28 others. We deduplicate exact database--question pairs. The collector drafts four SQLite programs with different prompts, attempts bounded local execution and submits at most one result for a binary check. We compare ordered rows when the reference contains \texttt{ORDER BY}, and multisets otherwise. The agent never sees the reference or its choice of comparison. Execution observations are available for every draft. Four calls and several local executions can therefore precede one judgment. All results use a local execution criterion and a repeatedly studied development split.
+
+The selector assigns mass to possible ordered answers, multisets and an outside event. Candidates with the same result pool their support. After each of eight blocks we update the readout, program preferences and keyed scores using the probability of the outcome on the submitted action. Among 7B agents the $\bits$ fit reaches 50.72\%, compared to 48.15\% for $\hits$ and 45.26\% for an agreement vote. The best achievable with perfect selection among those four drafts is 55.23\%. Two additional drafts, one conditioning on a previous execution and one independent, raise $\bits$ to 52.89\%. Independent binary scoring is competitive. We next ask whether an agent can learn to solve questions beyond its original proposals.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.97\linewidth]{hand-sql}
+\caption{\textbf{What can the next model generate?} Each group shows the recipient's own original typed prompt, the ceiling from any of its four original prompts, and a fresh single generation after training on 3,016 answers approved for the 7B collector. The 1B student now solves 232 questions on which all four of its original programs failed.}
+\label{fig:sql}
+\end{figure}
+
+\paragraph{Learning to produce the answer.}
+The four-draft 7B $\bits$ collector yields 3,016 verified programs, and $\hits$ yields 2,920. Their archives share 2,867 questions. We train fresh low-rank adapters with a typed schema prompt for 192 steps with batch size 16. At deployment the recipient generates a single program without demonstrations, execution feedback or a selector. The 1B student trained on the full $\bits$ archive improves by 22.99 points and the 7B student by 8.52 (\cref{fig:sql}). The 1B student loses 83 questions solved by at least one original proposal and gains 232 that none solved. The 7B student loses 163 and gains 73. Matching the volumes of the two archives gives $\bits-\hits$ differences of $-0.32$ [$-1.08$, 0.55] and $+0.24$ [$-0.68$, 1.17] points respectively. The benefit of learning from successes is clear. An advantage from the collector's use of rejections is unresolved here.
+
+\paragraph{Holding every judgment fixed.}
+If two programs return exactly the same ordered rows, either could have received the approval under either grading convention. For 2,110 of the 3,016 successes, at least two distinct extracted programs qualify. We can change the representation retained by memory on 70\% of questions while holding fixed the collector's entire history, the successor's prompts, initialization and question order. Identical outcomes on one database do not imply semantic equivalence on another.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Which SQL program enters memory?} Change in execution success in points versus retaining the submitted program. Intervals resample development databases. Easy and hard select by the recipient's initial mean token loss. One training seed.}
+\label{tab:program}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrr}\toprule
+Choice & 1B recipient & 7B recipient\\\midrule
+Shortest & $+0.32\ [-1.53,2.15]$ & $-0.24\ [-1.91,1.60]$\\
+Longest & $-4.98\ [-7.76,-2.75]$ & $-3.70\ [-6.19,-0.87]$\\
+Random & $-2.41\ [-4.31,-0.57]$ & $-0.32\ [-1.81,1.36]$\\
+Easy & $-1.45\ [-3.37,0.36]$ & $0.00\ [-1.76,1.99]$\\
+Hard & $-3.86\ [-6.18,-1.84]$ & $+0.16\ [-1.19,1.59]$\\
+\bottomrule\end{tabular}
+\end{table}
+
+Retaining the longest solution reduces performance for both learners (\cref{tab:program}). The number of training output tokens increases from 87,994 to 105,157. Style, quality and relevance may also change. We infer a dependence on which program was retained, with no causal attribution to length alone.
+
+\paragraph{Testing a changed agent.}
+Stored judgments can also constrain the behavior of a new procedure. An old approval establishes another program's correctness if it returns the same ordered output, and rules out any program producing a different multiset. A different result on an old rejection is generally unresolved. We can compute sharp bounds on the difference between two procedures under this information model. \Cref{sec:tests} describes how to use these bounds and the underlying sets of possible answers to refit a harness after updating its model.

@@ -1,0 +1,40 @@
+\section{What can a change to the agent recover?}
+\label{sec:constraints}
+
+The agent could keep its weights fixed and change how it makes decisions. Consider two ways to use a service description. One adjusts how much the model favors each action. The other requires its actions to implement a single valid rule. Even an ideal correction of the first kind can be weaker than a simple instance of the second.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.99\textwidth]{constraints}
+\caption{\textbf{Choosing a rule can beat any additive correction.} Left, an illustrative model always chooses A. Suppose entry 1 is correct. No fixed offset to A, B or C can make ABC win. ACB scores two points higher and receives the same total offset. Requiring one entry excludes ACB while admitting all four possible rules. Right, cumulative constraints on the same measured scores from damaged OLMo~2 models. The second row is also the exact ceiling for any per-request additive correction. Each subsequent row rules out additional ways of being inconsistent.}
+\label{fig:constraints}
+\end{figure*}
+
+\paragraph{Possible response functions.}
+Fix the request. Index menus by $t$ and actions by $a$. Write $z_{ta}$ for the model's action logits. A candidate string $y$ gives one action per menu. Its score is $s(y)=\sum_t z_{t,y_t}$. Let $\mathcal C$ be a set of strings constructible from public information, containing the correct string $y^*$ under every possible private history. We choose a highest-scoring string in $\mathcal C$. With no restrictions this gives the usual independent decisions. With one choice of entry throughout, there are just four candidates.
+
+\begin{theorem}[When can calibration suffice?]
+\label{thm:oracle}
+Let $n(y)$ count occurrences of each action. Suppose every action occurs in $y^*$. The best achievable minimum margin under arbitrary request-specific offsets $b_a$ is
+\begin{align*}
+ &\max_b\min_{t,\,a\ne y^*_t}
+ (z_{t,y^*_t}+b_{y^*_t}-z_{ta}-b_a)\\
+ &\quad=\min_{\substack{y\ne y^*\\ n(y)=n(y^*)}}
+       \frac{s(y^*)-s(y)}{d_{\rm H}(y^*,y)},
+\end{align*}
+where $d_{\rm H}$ is Hamming distance. Thus the offsets can make every correct answer win strictly if and only if the truth uniquely maximizes score among strings of the same counts.
+\end{theorem}
+
+\noindent
+A competing string with equal counts gets the same total offset, giving one inequality. The converse follows by decomposing a reassignment into cycles and solving difference constraints (\cref{app:oracle}). This uses classical optimization. The application here is that the counts are \emph{public}. Every entry yields each action 27 times over the 81 menus. The unrestricted count comparison is therefore both a label-free decision procedure and an exact test of what an oracle given the truth could accomplish with any fixed offsets.
+
+\paragraph{Measuring the remaining gap.}
+On the damaged 7B model, an offset can restore exact behavior on at most 49.9\% of requests. Allow the oracle to choose new offsets even for each group of three menus related by rotating all the actions. It reaches only 52.9\%. Requiring that the chosen action itself rotate, be displayed, and respect every relabeling increases exact success to 68.0\%. Requiring a common entry gives 77.2\% (\cref{fig:constraints}). Monotonicity of unique wins is automatic for nested sets. The size of each improvement and absolute accuracy above 25\% are empirical. Without initial acquisition, the same restrictions yield only 25.6\% on SmolLM2.
+
+The result also distinguishes kinds of parameter change. On 14.4\% of \emph{all} 7B cases, the original logits admit no successful offsets but practice with a common nondefault answer restores every decision. At 1B this fraction is 22.1\%. A menu-dependent change to the output is necessary on those cases. The result leaves open a common change to hidden representations \citep{palit}.
+
+\paragraph{What about a single decision?}
+Optimizing offsets specifically for expected accuracy on a uniform menu yields 83.0\% at 7B. Using all 81 scores to infer the best entry gives 84.8\%. A cheaper fit using only three menus gives 81.8\%, below this oracle despite beating it on the all-menu criterion. At 1B the corresponding values are 76.9, 79.2 and 74.4\%. \Cref{app:oracle} gives both exact optimization procedures.
+
+\paragraph{How much does the interface matter?}
+Across 24 menu orders there are 1,944 prompts. For 224 requests at 7B, all four histories originally succeeded on the 81 assignments in the primary order, then always chose the same default across \emph{every} order. On each such request any procedure observing only those greedy actions can identify the earlier entry for at most one in four histories. Scores from three prompts identify 670 of the 896 private choices. Fitting one letter to all 1,944 score vectors recovers 808. Other observations, including other requests or direct questions, can break the bound. \Cref{sec:bound,sec:extract,sec:survive} specify these comparisons and the three-query procedure.

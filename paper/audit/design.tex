@@ -1,0 +1,79 @@
+\section{A four-batch audit for 50,000 cases}\label{sec:design}
+Asymptotics alone leave an important question open. At $n=50000$, $W=2$ the expression $\log N/(a\log\log N)$ is only about 2.9. Even the direction of the finite comparison needs a proof. We give the deployable rule at this size and then its certificate.
+
+\paragraph{Batch 1. Screen once, choose a shorter pilot.}
+Permute the rows uniformly. Measure the current grade on the first 16,384. Within this paid block, use the first prefix of length $p\in\{256,1024,4096,16384\}$ having at least 64 hits, or the last prefix if none qualifies. Write $H$ for its hit count and $R=n-p$. On sparse tables the long pilot helps predict how many checks to reserve. On dense tables a short effective pilot leaves many already observed rows in the subsequent estimate of the error rate.
+
+\paragraph{Batch 2. Extend the screen.}
+Take $v=H+7+\floor{2\sqrt H}$. Round $2nv/(p+2v)$ up to the next member of the grid $\{i\,2^l:8\le i\le15,\ l\ge0,\ i,l\text{ integers}\}$, then cap at $\min\{33600,\floor{3R/4}\}$. Call the result $L$. It depends only on the effective pilot. Screen from 16,385 through $n-L$, and let $c$ count all hits through $n-L$.
+
+\paragraph{Batch 3. Spend up to the reserve.}
+Take
+\begin{equation}\label{eq:stoppedreserve}
+ J=\min\left\{\floor{\frac{L-1}2},\
+ 1+\floor{\frac{53nc}{52(n-L)+106c}}\right\}.
+\end{equation}
+This uses the observed hit rate inflated by $53/52$ to predict how many profiles we can afford, plus one. Set $h=2J$, screen $s=L-h$ more rows, and let $C$ be the total number of hits seen.
+
+\paragraph{Batch 4. Verify a sample of hits.}
+Buy full profiles at $j=\min\{C,J\}$ uniform hits among the $C$. All calls are now complete at cost $n-h+2j\le n$. If $j=0$ return zero. Otherwise use $q$ times the average query value on these $j$ rows. This retains only the verified rows and one common weight $q/j$ for subsequent queries.
+
+\subsection{Reusing the last screen without selection bias}
+We need an accurate $q$ estimating $m$. Conditional expansion gives $c+(C-c)L/s$, but $s$ can be tiny. Expanding all observations after the pilot would use a much larger sample, whose length was chosen \emph{using its own grades}. The following correction lets us use it.
+
+Let $b=c-H$, $a'=C-c$. Hold the effective pilot fixed, use \eqref{eq:stoppedreserve} to define $h(c)$ and write $w(c)=R/(R-h(c))$. Set
+\begin{align}
+ q={}&H+(b+a')w(c)\nonumber\\
+ &-b(1-a'/s)\{w(c)-w(c-1)\} .\label{eq:stopq}
+\end{align}
+Omit the second line when $b=0$.
+
+\begin{proposition}\label{prop:stopped}
+The estimate with \eqref{eq:stopq} is design-unbiased for every fixed query. More generally this holds for any pilot stopping time, $L$ determined by the pilot, and reserve depending only on the pilot and $c$, provided $W\le h<L$ and all committed screens fit.
+\end{proposition}
+To see why, condition on the effective pilot. Temporarily remove a particular remaining hit. In the shortened order, let $c^-$ count hits through the second block. Reinsert the hit at a uniform position among $R$ possible slots. It is seen with probability $(R-h(c^-))/R$. An insertion in the second block is always seen. A later one leaves $c^-$ unchanged. Thus each seen hit deserves weight $w(c^-)$.
+
+For a hit seen in batch three $c^-=c$. For one between $p+1$ and $n-L$, removing it moves the first grade in batch three across the boundary. We have already bought that grade because $s\ge1$. Its conditional chance of being a hit given the counts is $a'/s$. Averaging the two possible weights yields \eqref{eq:stopq}. Uniformity of hit identities then gives the query claim (\cref{app:effective,app:deletion}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{certificate.pdf}
+\caption{\textbf{The largest certified loss occurs at a small count.} Upper bounds on the two variance ratios in \eqref{eq:decomain} for the effective pilot. Each trace joins maxima in logarithmic bins of $m\ge2$ for display. The proof checks individual counts. A constant mark measures the current total. A contrast has mean zero on the hits.}\label{fig:peaks}
+\end{figure}
+
+\subsection{The finite separation}
+\begin{theorem}[50,000 rows and total old price two]\label{thm:pointfinite}
+At the budget of one pass, the rule above has
+\[
+ A\le 1.046957,\qquad A^{\rm all}\le1.048046.
+\]
+The optimal three-batch ratios satisfy
+\[
+ 2.534891<A_3\le A_3^{\rm all}\le2.935
+\]
+and $A_3(1)>1.355865$.
+\end{theorem}
+
+Thus the worst ratio of root errors is at least 55\% larger with three batches than for this four-batch rule, even allowing competitors to measure partial profiles and to choose any estimator. The worst tables can differ across policies. The result does not assert that the four-batch rule beats all three-batch rules on a particular table. The upper bound $2.935$ is achieved by a biased three-batch rule within $7.7\%$ of the optimal three-batch root ratio (\cref{app:balanced}).
+
+For the lower bound we combine the three families of constraints with rational weights. The expression is piecewise linear in $U$ with integer knots, convex in $x_1$ at each knot, and bounded below by supporting lines. An independent check proves positivity by polynomial subdivision (\cref{app:floorcertificate}).
+
+For the upper bound we reduce all tables to the $50{,}000$ possible positive values of $m$. On each, compute $Q$ and enclose $H_*$ in \eqref{eq:decomain} using hypergeometric moments. For binary queries it suffices to check $t=1,m$ because their MSE is a quadratic with two nonnegative basis functions. Two integer implementations bound the discarded probability and charge it at worst-case loss (\cref{app:stopped}). \Cref{fig:peaks} shows why checking only typical error rates can miss the most demanding regime.
+
+\subsection{Why the loss changes the recommendation}
+A natural alternative compares to the scale available if we knew an upper bound on the number of current mistakes. Define
+\[
+ K_b=\inf_\pi\sup_{\text{tables}}\max_i
+ \frac{N\EE_\pi(\hat t_i-t_i)^2}{(m\vee1)^2}.
+\]
+Knowing a cap $m\le r$ gives minimax MSE of order $r^2/N$ in two batches (\cref{thm:cap}). But at $t_i=1$ the denominator for $K_b$ allows roughly $m$ times as much squared error as the reference.
+
+At our finite size we prove
+\[
+ 0.98019\le K_{\rm seq}\le K_3\le0.98938,\qquad
+ K_2\ge33.3265 .
+\]
+The three-batch upper bound uses residual credits to screen fresh rows in the last batch while verifying earlier hits. A centered imputation for the new, unverified hits keeps the estimator unbiased (\cref{app:thirdfinite}). It is within $0.47\%$ of optimal worst normalized RMSE. Yet its pointwise ratio is infinite. On a table with one hit and no regressions, it sometimes reports half a regression.
+
+The three-batch success under $K$ is finite. As $N$ grows, $K_3\sim\log N/(4\log\log N)$ while $K_4\sim K_{\rm seq}\sim1$. For this alternative loss, logarithmically many extra profiles suffice for bounded three-batch risk. Even the choice between MSE and a single confidence level matters (\cref{sec:rounds,sec:confidence}).
+

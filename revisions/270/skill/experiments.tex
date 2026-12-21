@@ -1,0 +1,100 @@
+\section{What changes in a language agent?}
+\label{sec:experiments}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.984\textwidth]{skill_effects.pdf}
+\caption{\textbf{The value of collecting related pages together.} Positive means higher task success under the program favoring joint exposure. Left, 860 two-table questions. One more call is available in the last four rows. Right, 538 API requests. Rows change the writer's practice, keeping the acquisition program fixed. Full, half and none refer to documentation during training. Bars give paired 95\% bootstrap intervals over databases or tool pairs, conditional on the fitted models.}
+\label{fig:effects}
+\end{figure*}
+
+We use OLMo 2 Instruct \citep{olmo}. A program can inspect a description, place it in a transient log and later generate an answer. In each study both questions are visible during the first lookup. No answer for either question is supplied to a planner. We also evaluate the weights and stored experience without this lookup. These tests analyze new requests from public training sources and were used to develop the method. We report task outcomes and distinguish them from intermediate measures such as the presence of a table in memory. Protocols and additional controls appear in \cref{app:protocol,app:more}.
+
+\subsection{When another call helps the opposite program}
+\label{sec:sql}
+
+\paragraph{Workload.}
+We pair each natural question in an eligible Spider training database \citep{spider} with a lookup for a randomly chosen column appearing in exactly one table. Initially only the table names are known. The agent requests column lists until it finds the named column. A 7B model then receives the question, table names and inspected column lists in canonical order, and writes a SQL query. We execute the query on the database. In the restricted setting all tables the query reads must also have been inspected. Open execution permits inferred names.
+
+\paragraph{Search intervention.}
+We use an easily coupled version of the construction in \cref{app:degree}. A 7B model scores each table for the first and pending requests. The harness designates a likely later table and a low-scoring alternative as anchors. It queries a random anchor, traverses a cycle of the other tables from a uniform start, then places the second anchor last. The first anchor determines the direction. The other program flips that rule. We call the programs \emph{together} and \emph{apart} according to the intended effect. Both have the same prefix masses and individual exposures, even on a wrong forecast. We integrate all starts for coverage. For generation, we use two coupled runs per program and question. They have exactly the same counts for every table, the same lengths in pairs and the same total number of characters of documentation (\cref{app:sql}). This is feasible in 3,321 questions across 53 databases.
+
+\paragraph{Complementarity.}
+On 860 questions requiring exactly two tables, both distinct from the current hit, the mean fraction of the two tables inspected is 50\% in either arm. Yet both are available 32.44\% of the time under together versus 20.76\% under apart. The difference is 11.68 percentage points (paired interval $[8.70,14.66]$). For the event of inspecting \emph{at least one}, the difference is exactly reversed. On the sampled runs, restricted SQL execution favors together by 3.41 points (\cref{tab:sql}). Open execution differs by only 0.31 points $[-1.86,2.71]$. The distinction matters. A model can guess an unobserved table, and observing every table does not guarantee a correct query.
+
+\begin{table}[t]
+\caption{Restricted execution on 860 two-table questions. All entries are percentages, averaged within each of 52 databases and then across databases. The last column is together minus apart. Each row uses the same 7B SQL writer.}
+\label{tab:sql}
+\centering\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lrrr}
+\toprule
+Extra inspection & Together & Apart & Gap\\
+\midrule
+None & 9.21 & 5.80 & $+3.41$\\
+Random & 13.81 & 12.40 & $+1.41$\\
+1B & 15.51 & 16.76 & $-1.25$\\
+1B after training & 17.41 & 20.01 & $-2.60$\\
+7B & 15.80 & 18.65 & $-2.85$\\
+7B after training & 17.15 & 20.00 & $-2.84$\\
+13B & 17.65 & 20.10 & $-2.45$\\
+BM25 & 17.18 & 19.65 & $-2.47$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Changing the receiver.}
+Replay the same initial evidence. Permit one more call for an uninspected table whenever one remains. A random call preserves the sign. A call selected by a frozen 7B model reverses it. The difference between these two effects is $-4.26$ points $[-6.38,-2.31]$. The additional call costs are identical across rows that use one. The \emph{identity} of that additional table may change, since choosing it is the skill under test. The next experiment also matches the frequency of each memory key.
+
+Can that skill be learned from experience? We log which tables the agent's own successful SQL actually read, then update a relevance scorer on other databases. Its top choice occurs in the reference tables on 89.52\% of questions at 1B, up from 74.68\%. Shuffling training labels still reaches 86.39\% and BM25 scores 87.46\%. With the learned scorer the relative advantage of apart grows by 1.36 points $[0.31,2.48]$ over the same 1B model before training. At 7B there is no corresponding increase. Training can move this contrast, and model size and lexical baselines are important controls.
+
+\paragraph{Practical limits.}
+Across all 3,321 requests, the restricted advantage of together falls to 0.81 points and changes to $-1.29$ after a 7B inspection. Prioritizing the later request outright scores 35.57\% in open execution at 4.76 initial calls, versus 25.48\% at 4.98 under together. This alternative changes the service distribution on individual requests. We would prefer a relaxed policy in this workload if only average cost and open execution mattered.
+
+\subsection{How self-practice changes the use of memory}
+\label{sec:calls}
+
+\paragraph{From one operation to two.}
+We construct a controlled workload from the xLAM portion of APIGen \citep{apigen}. Fifty-five functions are eligible for practice. Fourteen more are absent from training. Each new request needs two distinct functions. The harness scores the eight available names with a 7B model and commits to two before reading any pages. It selects the correct pair on 89.22\% of the 538 development requests. For each selected function a model generates its JSON arguments. We count a plan as correct only if \emph{both} names and \emph{both} objects match, including types and list order. This is a static interface check with no external execution.
+
+\paragraph{Changing the practice task.}
+For each model we first collect approved single calls with documentation. We update on precisely the same 1,536 selected completions in six conditions. One factor is whether a second, unrelated request accompanies half the examples. The other is the proportion with the page present. The target always describes one selected action. Withholding a page looks risky for tool learning. It turns out to determine whether the agent benefits from gathering related pages together (\cref{fig:effects}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.94\textwidth]{skill_doses.pdf}
+\caption{\textbf{What practice teaches.} Whole plans require the same two correct names and both correct argument objects. Paired practice adds a distractor request to half the lessons. Dashed lines use single requests throughout. No native two-call example enters training. All six conditions use the same verified targets in the same order within each model size.}
+\label{fig:doses}
+\end{figure*}
+
+With documentation always visible in single-request practice, the 7B writer goes from 3.16\% to 4.09\% without pages at deployment. Pairing and showing the page half the time reaches 53.35\%. At fixed half visibility, pairing alone adds 14.13 points $[9.14,19.27]$ at 7B and 21.93 $[14.75,29.58]$ at 1B. The gains survive exclusion of any one function. Always hiding the page in paired practice gives the best 7B result without pages (60.41\%), while mixed visibility gives the best result with both pages (76.95\%). The model also generalizes beyond exact repeats. On 207 tasks where neither reference call including its argument values appeared in the training pool, mixed paired practice achieves 51.69\% without pages. On 172 tasks with at least one function excluded from training, it reaches 23.26\%. Remembering the known interfaces contributes substantially.
+
+\paragraph{Effect on the harness.}
+We pair each new request with a lookup for a third function. Predict that function and use the two selected names as the pair in \cref{thm:sharp}. The agent can read exactly those pages seen before stopping. For each committed action we generate both potential outputs, with its page and without, then integrate over all program randomness. An error in the selected pair makes the joint reward zero. Otherwise the interaction is exactly the product of the two differences in call correctness caused by documentation. We verify the identity separately for every task. With full visibility in single-request practice the 7B gap is 11.06 points. With mixed paired practice it falls to 0.51. In both cases an unconstrained program inspecting the two proposed pages first performs as well here as supplying both pages. The ranker finds the first hit extremely reliably. This makes these tasks useful for isolating the effect and relatively easy for unrestricted search.
+
+\subsection{An agent that acquires and tests its own skills}
+\label{sec:live}
+We next run the continual loop. The agent receives 2,764 single requests in four stages, observes one bit of feedback per call, and updates a persistent adapter after each stage from its own approved examples. It reserves a fraction for paired self-tests. Unlike the six-way intervention, these runs collect their own training data and can diverge. No downstream task enters practice, the audit or memory. We compare the final checkpoints on precisely the same held-out requests.
+
+\begin{table}[t]
+\caption{Effect of gathering pages together, in percentage points, after four stages of 1B practice. Every comparison holds the checkpoint fixed. Random and targeted make exactly one memory access. In each column the two search orders have identical page and key marginals and expected input token costs.}
+\label{tab:address}
+\small\centering
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{lrrr}
+\toprule
+Practice & No read & Random & Targeted\\
+\midrule
+Single, visible & $+11.56$ & $+3.48$ & $-5.56$\\
+Single, mixed & $+2.60$ & $+1.49$ & $-1.20$\\
+Paired, mixed & $+0.42$ & $+0.28$ & $-1.07$\\
+Paired, adaptive & $+0.14$ & $+0.09$ & $-1.05$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A three-way intervention.}
+Use \cref{prop:memory} to control which demonstrations the agent retrieves. At the first checkpoint type in \cref{tab:address}, the advantage of together changes from $+3.48$ under a random key to $-5.56$ points under targeted recall. The change is $-9.03$ points $[-10.42,-7.68]$. At the mixed paired checkpoint this change is only $-1.35$ points. The difference in these changes is $7.68$ points $[6.33,9.03]$. The two searches have equal expected input tokens per question, verified numerically. Output lengths can differ. At the first checkpoint a targeted read of a cached signature instead of demonstrations reaches 43.70\% under apart versus 39.56\% with demonstrations. The stored interface is a strong baseline.
+
+\paragraph{Does the agent choose well?}
+Give the agent at most one new page and one retrieval, with no preceding search. Our audit-based assignment after mixed paired practice scores 65.99\% at 1B, versus 58.09\% if the resources go to opposite tools uniformly and 64.87\% if the page goes to the less practiced tool. At 7B these numbers are 75.84\%, 69.14\% and 74.91\%. We find little evidence that the learned assignment beats this last heuristic. Adapting the training mask does not improve the 1B result. Better self-practice has a larger effect than the particular online controller in this study.

@@ -1,0 +1,26 @@
+\begin{abstract}
+An agent working on one request can gather information for the next. What should it collect as its own skills improve? We show how to change the evidence left by a search program while fixing current success at \emph{every} inspection budget, for \emph{every} possible instance. Even fixing how often each tool is used leaves freedom to change which results enter memory together. We derive the largest possible effect for a pair of tools and show why learning to supply a missing piece can reverse the best search order. In a study on 860 two-table questions from the Spider training split, one order improves restricted SQL execution by 3.4 percentage points. A single further inspection guided by a language model changes the effect to $-2.8$ points. In a second study, a language model practices on its own accepted single calls. Changing the practice examples increases success on 538 two-call requests without documentation from 4.1\% to 53.3\% and reduces the value of collecting both pages together from 11.1 to 0.5 points. These development experiments illustrate why the design of an agent's search, memory and weight updates should depend on one another.
+\end{abstract}
+
+\section{Introduction}
+A database agent is looking for a field in an unfamiliar schema. It reads table descriptions until it finds the field. Tomorrow another question will require joining two of these tables. Will the agent have the information it needs?
+
+It seems sensible to favor searches that often leave both descriptions in memory. Now give the next agent a skill it can learn from prior queries. When it has one table, it can usually identify the missing table in one call. When it has neither, one call is insufficient. It would prefer a memory that usually contains exactly one of the two tables. Both agents value more information. The disagreement concerns \emph{which pieces should arrive together}.
+
+This issue arises when a language model learns from work it performs under a changing harness. The harness is the program that decides which tools to call, what to retain, and when to stop. The model can practice skills using the resulting traces. As its weights change, so does the value of a stored example or a fresh observation. Prior work jointly updates a harness and a model, schedules memory and parameter learning, and trains models to take over parts of a harness \citep{coharness,evo2,cove,anneal}. Our question concerns the choice between two ways of doing today's work that are equally good by today's performance measures.
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=.993\textwidth]{skill_story.pdf}
+ \caption{\textbf{The same frequency for each page can support different skills.} A lookup among eight APIs stops at a third item. Two programs have the same distribution of time to success in every world. Each of the two later pages arrives half the time. Only the joint pattern changes. A receiver needs both pages and can sometimes supply one missing page. The preferred program switches at probability $1/2$. The curves are exact for this example.}
+ \label{fig:story}
+\end{figure*}
+
+\paragraph{A control for continual learning.}
+Consider two search programs that are equally likely to solve any current instance by any given number of inspections. In a fixed block of independent read operations, we characterize all such pairs. Their random sets of first $k$ calls must have the same distribution at every fixed $k$. Yet the sets they have \emph{when they stop} can be very different. We show how to compile a program for a particular learner, which edits are possible when replies guide later calls, and how to compare proposed edits from a single logged trajectory.
+
+\paragraph{A controlled change in what the agent learns.}
+We can go further and hold fixed the probability of using each tool even conditional on the length of the completed search. We derive sharp bounds on changing joint exposure, then show that the value of this change is a finite difference of the next learner's performance. This yields a falsifiable prediction about a policy reversal under a change in capability (\cref{fig:story}). We examine both execution after a database lookup and the learning of API calls from an agent's own verified experience. The latter experiment also tests a continual loop that uses self-generated problems to measure the need for assistance after each weight update.
+
+\paragraph{Scope.}
+The search guarantees apply to stable replies and specified inspection costs, conditional on the entering state. The agent must stop at the first verified solution or a fixed cap. Our tests are controlled adaptations of public training data. They distinguish the effect of evidence from the advantages of more work, a stronger model or a more permissive policy. A system allowed to change the current service distribution can do better, and we report those comparisons.

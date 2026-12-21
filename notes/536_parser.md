@@ -1,0 +1,4 @@
+# Preserve multiword BabyAI commands
+
+20 December 2026 at 09:13 UTC. Addendum to [536](536_pre.md) before the first model rollouts. The scripted CPU controls are running. They never parse a generated string. Inspecting the approved grid histories revealed that 157 of the 768 command strings contain "and" inside a single legal operation. In particular, "toggle and go through red closed door 1" is one action in this wrapper. Blindly stopping at "and" prevents models from issuing these commands. Accept the normalized first line in full if it is a displayed grid action, then use the planned clause parser on all other strings. The ordinary legality check still enforces the F filter. Check that the canonical strings in all approved histories can round-trip. Leave the other two parsers and all fitted models unchanged.
+

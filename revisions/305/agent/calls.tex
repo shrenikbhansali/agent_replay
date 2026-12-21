@@ -1,0 +1,54 @@
+\section{Acting and learning under a fixed program}
+\label{app:calls}
+
+Here we spell out the scope of the fixed-state certificates. We use results on nonadaptive queries for set selection \citep{queries}, and distinguish this problem from verification at realized scores \citep{uncertainty}. A single batch is chosen without observing any of its responses. All plans are distinct subsets of a finite set of actions $E$, with a fixed public tie order. Plan scores $s(P)$ sum action scores in the open box $s_e\in(u_e-b_e,u_e+b_e)$. The exact test at the next fit in \cref{thm:stopping} has different input and output requirements.
+
+\subsection{Arbitrary plan families and a ranked list}
+\label{app:list}
+For a family $\F$ with $\lvert\F\rvert\geq K$, let $D$ be its highest-scoring member at $u$. Write $\delta_K(S)$ for the $K$th largest of the values
+\[
+   u(P)-u(S)-\sum_{e\in P\triangle S} b_e,\qquad P\in\F\setminus\{S\},
+\]
+with missing order statistics set to $-\infty$. Propose plans in score order, stopping on the first approval or after $K$ offers. If $T$ is approved, consider the entire vector $\pp{r+s(P)-s(T)}$ for all $P\neq T$. Even an earlier failed proposal can be a rival in this loss. This is the output requirement for the proposition, independent of any particular stochastic training algorithm.
+
+\begin{proposition}
+For $r>0$, the unique smallest single batch guaranteeing the ordered proposals and all the above violations for any possible approvals is
+\[
+    L_K(r)=\bigcup_{S:\delta_K(S)<r} S\triangle D.
+\]
+For $r=0$ this batch suffices for the ordered proposals alone. It is minimal for the winner alone at $K=1$.
+\end{proposition}
+
+\begin{proof}
+Move every score in $S$ to its upper endpoint and all others to their lower endpoints. This is simultaneously most favorable to $S$ against each rival. Distinct plans ensure every rival gap increases strictly on moving back to an interior point. Thus $\delta_K(S)<0$ characterizes plans that can lie in the first $K$, and $\delta_K(S)<r$ for $r>0$ characterizes these plus those that can lie strictly less than $r$ behind the $K$th. Ties at an interior point can be resolved in favor of $S$ by an arbitrarily small such perturbation. Plans outside the latter collection can never have a positive violation against an accepted proposal. All relevant plans agree with $D$ on coordinates outside the batch. Filling in those coordinates with the center therefore shifts relevant plans equally and preserves all required outputs, including tie order.
+
+To see necessity, suppose an omitted coordinate $e$ changes membership between two possible first proposals. There are interior points with strict winners of either membership. With the other scores fixed, the difference between the best plan containing $e$ and the best plan omitting it is
+\[
+ s_e-\tau_e(s_{-e}),\qquad
+ \tau_e(s_{-e})=\max_{P\not\ni e}s(P)-\max_{P\ni e}s(P\setminus\{e\}).
+\]
+The threshold is continuous. On the line segment joining the two strict points there is an interior zero. Perturbing $s_e$ alone to either side changes the winner, which proves necessity at $K=1,r=0$.
+
+Otherwise the winner's membership is fixed. For $r>0$ and $e\in L_K(r)$, some plan of opposite membership can occur within the required range at a strict interior ordering. If this plan enters the list, accept it after all earlier offers fail. Its violation against the first proposal depends on $s_e$. If it lies outside, accept the $K$th offer. Either this offer differs from the first in membership, or its violation against the outside rival depends on $s_e$. A small perturbation preserves the order and changes a positive violation in both cases. Thus no coordinate of $L_K(r)$ can be omitted.
+\end{proof}
+
+\paragraph{Order alone.}
+For a list without lessons, $L_K(0)$ can be conservative. For example, an unchanging order of two disjoint plans needs no calls. For an exact test, at fixed $s_{-e}$ sort the plans omitting $e$ by score into $P_1,P_2,\ldots$ and those containing $e$ by score excluding $e$ into $Q_1,Q_2,\ldots$. A coordinate is indispensable if and only if, for some permissible $s_{-e}$ and existing ranks $i,j$ with $i+j\leq K+1$,
+\[
+  s(P_i)-s(Q_j\setminus\{e\})\in (u_e-b_e,u_e+b_e).
+\]
+Indeed, varying $s_e$ merges two ordered lists with a uniform shift of the second one. At such a crossing at most $i+j-2$ plans are strictly ahead, so the first differing slot is in the prefix. This also holds for simultaneous ties by considering the first tied slot. Conversely the first change in a prefix must cross a pair in opposite lists at such ranks. Varying one coordinate at a time gives sufficiency of all individually indispensable queries. We use the simpler sufficient union for the four name proposals. Finding the exact crossing intervals for an arbitrary plan family can be expensive.
+
+\subsection{Fast computation for exchanges}
+
+For a matroid basis, use feasible one-for-one exchanges against the winning basis as the lesson. At scores $v$, let $g_e(v)$ be the smallest incident exchange gap, with a positive sign for an included element and a negative sign otherwise. An element of fixed membership has infinite absolute gap. Let $\ell=u-b$ and $h=u+b$. Query exactly the elements satisfying
+\[
+  d_e=\max\{-g_e(\ell),g_e(h)\}-2b_e < r.
+\]
+This uses two greedy solutions and their incident exchanges. At $r=0$ it recovers the threshold test for the winner \citep{queries}. At $r>0$ it yields the smallest single batch for the winner and all exchange violations.
+
+To verify this claim, the score difference between the best basis containing $e$ and the best one excluding it is $g_e(v)$. In fact, symmetric exchange between a winning basis and a best basis of opposite membership supplies an incident exchange of exactly the optimal deficit. The threshold $\tau_e$ is nondecreasing in all other scores. For a nonloop that can be excluded, the critical level in greedy optimization is the highest level at which the other elements at or above it span $e$. Raising another score can only increase that level. Thus the extremes of $s_e-\tau_e(s_{-e})$ are $g_e(h)-2b_e$ and $g_e(\ell)+2b_e$. When the two signs are possible, $e$ is necessary to act. Otherwise $d_e$ is the infimum membership deficit. If $d_e<r$ there is an interior strict optimum with a positive violation involving $e$. A small perturbation of $s_e$ changes the lesson. If $d_e\geq r$ every such violation is zero and membership is fixed. All possible winners agree on omitted coordinates, establishing sufficiency. The bounds are open, so equality at an endpoint requires no query. The implementation includes an extra tolerance to err on the side of querying.
+
+\paragraph{Solver scope.}
+Cardinality constraints and the underlying undirected graph of a typed spanning tree are matroid systems. A directed path generally is not. We enumerate feasible paths when small, use the full feasible wiring scores on the long-path fallback, and query the union when a path and tree may both be offered. For the deployment timing experiment we measure one conditional name decision followed by wiring on that predicted set. Teaching there concerns the local exchange losses for matroid decisions or all path rivals otherwise. In the online learner the archived contrasts are name and typed-tree exchanges on the actual approved plan, including when that plan came from a later proposal. We recompute their requirements, charging any missing returns. No global minimum over the sequential search pipeline is implied.
+

@@ -1,0 +1,25 @@
+\section{Rewriting the agent after an update}
+\label{sec:rewrite}
+
+When the weights change, yesterday's calls are stale. The agent must decide how many new ones to obtain before changing its program and records. Testing at the old program can fail. An apparently irrelevant comparison may become active when the program moves to accommodate a new success.
+
+Take the objective in~\eqref{eq:objective}. We now allow each occurrence to have a distinct positive width $b_i(x)$ affine on the feasible domain, in place of $\beta$. External scores are affine in $x$. Include all positive-weight exposures in the list of comparisons. Assume that $R$ and any additional model-independent penalties give a strongly convex problem with an attained optimum for all completions, including endpoints. We seek the reoptimized state, minimized objective and gradient of that value with respect to $t$.
+
+\begin{theorem}[Exact stopping test]
+\label{thm:stopping}
+Given any subset of observed scores, assign every unknown accepted occurrence $-1$ and every unknown alternative $+1$. Refit the entire state for these values. The desired outputs are determined exactly if and only if every comparison with an unknown endpoint has nonpositive hinge argument at this fit.
+\end{theorem}
+
+\begin{proof}
+On a pass, all terms involving unobserved scores have zero loss and derivative at the fitted point under every completion. The same optimality conditions suffice for every convex refit. If a term is positive, moving all unknowns into the interior strictly decreases the objective there, and the new minimum is smaller still or equal to that decreased value. Continuity of the optimum value up to the adverse limit gives two interior completions with different values.
+\end{proof}
+
+\paragraph{Implementation.}
+We can equivalently omit incomplete rows from the fit and check them adversely at its optimum. On a failed check, acquire the missing endpoints of the potential violations in a batch and repeat. Every unsuccessful round reveals a new occurrence. This procedure uses at most one full pass of distinct model calls. The repeated convex fits cost time. Our implementation uses a primal--dual gap to enlarge the queried set when the optimizer is imprecise (\cref{app:verification}).
+
+\paragraph{How many evaluations were necessary?}
+There is also an exact retrospective lower bound. At the actual reoptimized state, mark any endpoint whose individual adverse perturbation activates a row. A remaining pair needs at least one observed endpoint precisely when perturbing both would activate it. Thus the minimum price equals the cost of all marked endpoints plus a minimum weighted vertex cover on a bipartite graph. \Cref{app:verification} gives the reduction. Although the optimum couples thousands of comparisons, the residual cover separates by task. The online acquisition policy does not know the optimum in advance.
+
+\paragraph{Cost of acting.}
+Choosing a plan needs still fewer scores in some cases. We use interval-based set selection \citep{queries} to identify actions that can change the winner. Expanding the set to actions that can change its margin violations produces a single batch sufficient to teach from that decision. \Cref{app:calls} gives the precise distinction, including ranked proposals. It concerns acting with a fixed state. \Cref{thm:stopping} concerns establishing the next one.
+

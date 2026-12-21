@@ -1,0 +1,188 @@
+\section{How many batches for a smaller tolerance?}\label{app:precision}
+Here the prices are \emph{fixed} as $n$ increases. Four batches give the first-order limit of \cref{thm:point}. A requirement on the rate of convergence gives a different answer. Write $A_b[I]$ and $A_b^{\rm all}[I]$ for the same problems restricted to $x=m/n\in I$. We use the functions
+\[
+ f_k(n)=n^{2^{-k}}(\log n)^{1/2-2^{-k}},\qquad k\ge1.
+\]
+These are the critical scales in \citet{bartroff}'s analysis of multistage Brownian sampling with known drift. We give a direct argument for the present discrete problem. We must show that accurate estimation of fixed-table totals forces the policy to approach a random boundary, even if it purchases old calls first, uses partial profiles and reports biased estimates.
+
+\begin{theorem}[Precision and batch complexity]\label{thm:precise}
+Fix $0<\delta<1/(4W)$ and $I=[\delta,1-\delta]$.
+\begin{enumerate}
+\item For every fixed $b\ge3$,
+\[
+ A_b[I]-1\asymp A_b^{\rm all}[I]-1\asymp \frac{f_{b-2}(n)}{n}.
+\]
+Constants may depend on $b,\delta$ and the prices. In particular the first-order separation of three and four batches requires leaving such a density range.
+\item For any fixed $C>0$ a regression guarantee with factor $1+C/n$, even just on $I$, requires at least $\log_2\log n-O(1)$ batches. Conversely, for every fixed $d>0$, a policy using $O(\log\log n)$ batches attains factor $1+n^{-d}$ for all fixed real queries on \emph{all} tables.
+\end{enumerate}
+\end{theorem}
+The second part identifies the order of the batch complexity at any polynomial tolerance $n^{-d}$ with $d\ge1$. It leaves open the cost of matching the reference exactly. Taking safe steps implements the exact rule in $O(\log n)$ batches for fixed $W$.
+
+\subsection{A near match must spend like sum quota}
+We can discard duplicates of individual calls since answers are fixed. We analyze a policy with ratio at most $1+\epsilon$, $0\le\epsilon\le1$, on $I$. Clip each estimated count to $[0,n]$ for this lower bound. Consider an auxiliary model with independent rows conditional on a vector $\theta$ of probabilities on $\{0,1\}^{k+1}$. On a single row define
+\[
+ T_i=Y(1-X_i),\quad \mu_i=\EE_\theta T_i,\quad v_i=\var_\theta T_i,\quad
+ p=\EE_\theta Y,\quad u=1+Wp,\quad
+ \lambda_i=w_i/W,\quad v=\sum_i\lambda_i v_i .
+\]
+All probabilities are positive. We will use a small closed ball in the interior of the simplex with $p$ in the interior of $I$. The auxiliary model is only a distribution over fixed tables.
+
+\paragraph{A strict one-row inequality.}
+A deterministic tree asks for distinct entries of one row with decisions based on previous entries. Call the tree efficient if it is empty, or if it asks for $Y$ first and then buys exactly the full profile on hits and nothing on misses. For expected cost $d'$ and $D_i=\var_\theta(\EE_\theta[T_i\mid\text{leaf}])$, we can choose the ball and a constant $\eta>0$ such that every tree satisfies
+\begin{equation}\label{eq:strictrow}
+ \sum_i\lambda_iD_i \le (v/u)d'-\eta\ind\{\text{tree is inefficient}\}.
+\end{equation}
+Indeed center the ball at $p=1/(4W)$ with all $X_i$ independent fair bits independent of $Y$. Then $u=5/4$ and $v=p(2-p)/4$. The two efficient types achieve equality without penalty for every $\theta$. With $Y$ first, omitting any old call on a hit saves $w_i$ but leaves conditional weighted variance $\lambda_i/4>w_i v/u$. A miss needs no further calls. Starting with an old call, a tree making a second call on either branch has expected cost at least $3/2>u$. A single old call has explained variance $\lambda_i p^2/4<v/u$. Strictness persists by continuity and finiteness of the set of trees.
+
+\paragraph{An integrated information bound.}
+Put a differentiable prior density $\pi$ inside this ball with finite Fisher information, for instance a normalized square of a smooth bump function. Use all but the last coordinate of the simplex, with the omitted probability determined by the others. Fixing the seed and all but one row induces a deterministic tree on that row, including under interleaved probing. Use a fixed order within each batch. Let $D_{ij}$ be $D_i$ for the tree on row $j$. At fixed $\theta$, condition on the seed and transcript $\mathcal T$, and put
+\[
+ M_i=\EE_\theta[t_i\mid\mathcal T],\qquad R_i=\var_\theta(t_i\mid\mathcal T).
+\]
+A transcript imposes a Cartesian product of restrictions on the rows. Conditional on it the rows remain independent, and specifying other rows gives no extra information about a given row. Thus
+\[
+ \EE_\theta R_i=nv_i-\sum_j\EE_\theta D_{ij},
+ \qquad \var_\theta M_i=\sum_j\EE_\theta D_{ij}.
+\]
+
+Use integration by parts as in the van Trees method \citep{gill}. Take the tangent vector field with coordinates indexed by full row outcomes $a$,
+\[
+ h_i(a)=(u-1)\theta_a(T_i(a)-\mu_i),\qquad
+ b_i=\frac{\mathrm{div}(\pi h_i)}{\pi}.
+\]
+The field sums to zero. The divergence is computed in the free coordinates. Write $\EE$ for integration including the prior. We have $\EE b_i^2=O(1)$. For the complete data the directional log likelihood derivative is $(u-1)(t_i-n\mu_i)$. Summing over completions gives transcript score $(u-1)(M_i-n\mu_i)$ and directional derivative $h_i\cdot\nabla M_i=(u-1)R_i$. Consequently, with $Z_i=(u-1)(M_i-n\mu_i)+b_i$,
+\[
+ \EE[(\hat t_i-M_i)Z_i]=\EE[(u-1)R_i].
+\]
+Indeed integrate the derivative of the prior times the transcript likelihood along the field, including its divergence. The estimate is fixed for that transcript and the boundary term vanishes. For each seed the transcript space is finite and the clipped estimator bounded, so averaging this identity over the seed is valid.
+
+The conditional mean of $M_i-n\mu_i$ given $\theta$ is zero. Expanding the nonnegative expectation of $(\hat t_i-M_i-Z_i)^2$, then adding the conditional irreducible error, gives
+\begin{align}
+ \EE(\hat t_i-t_i)^2
+ &\ge \EE\big[(2u-1)R_i-(u-1)^2(M_i-n\mu_i)^2\big]-O(1)\nonumber\\
+ &=\EE\left[(2u-1)n v_i-u^2\sum_j D_{ij}\right]-O(1).
+ \label{eq:information}
+\end{align}
+This step prevents estimation bias from buying an apparent gain in sample size.
+
+\paragraph{Cost of deviating.}
+Let $F$ be the number of inefficient induced trees and $U$ the unused budget. Multiply \eqref{eq:information} by $\lambda_i$ and sum. Using \eqref{eq:strictrow}, iterated expectation of tree cost and $v$ bounded away from zero gives for some $c>0$
+\[
+ \sum_i\lambda_i\EE(\hat t_i-t_i)^2
+ \ \ge\ \EE[(u-1)n v]+c\EE(F+U)-O(1).
+\]
+On the other hand the weighted mean reference risk is $\EE[(u-1)n v]+O(1)$. In fact, for $x\in I$, \cref{eq:bigcap,eq:endpoints} and the lower bounds of \cref{lem:quota} give $V_0=(m/N)t_i(1-t_i/n)+O(1)$ uniformly. Here the two endpoint errors relative to $D$ are $O(1/n)$ and $D=O(n)$. The expectation of the leading term is $nWp\,\mu_i(1-\mu_i)+O(1)$ by expanding the moments of independent rows. The probability of $x\notin I$ is exponentially small uniformly on the ball, and both squared errors there are bounded by $n^2$. Therefore
+\begin{equation}\label{eq:forced}
+ \EE(F+U)=O(1+n\epsilon).
+\end{equation}
+
+\subsection{The residual after irrevocable batches}
+Count just the current calls through batch $b-1$ on rows untouched \emph{before} their batch. Debit $1+WY$ for each such row. Write $B_\ell$ for the residual from $n$ under this bookkeeping through batch $\ell$, starting at $B_0=n$. The procedure may ignore some actual spending and may charge for profiles never bought. On any row with an efficient tree it records exactly the eventual spending. Indeed a first current call in the last batch cannot produce an efficient tree, since the set of old calls on that row is already fixed. Hence
+\begin{equation}\label{eq:residual}
+ |B_{b-1}|\le U+(1+W)F,\qquad \EE|B_{b-1}|=O(1+n\epsilon).
+\end{equation}
+At fixed $\theta$, if the next batch counts $l$ fresh rows, conditionally on the full past and this choice of $l$ the new residual has law
+\[
+ B'=B-l-W\bin(l,p).
+\]
+This is why it was important to discard rows previously probed at even one old checkpoint.
+
+The first count is independent of $p$. The prior can be positive on the interior of the chosen ball, so for two separated subintervals of $p$ of positive probability, the target fractions $1/(1+Wp)$ have disjoint closed ranges. Every first choice misses one range by a fixed amount. Binomial concentration therefore yields $\PP(|B_1|\ge c_1 n)\ge c_2$ for some $c_1,c_2>0$. Negative residuals can only decrease. For positive residuals the following fact applies even if the remaining choices are told $\theta$.
+
+\begin{lemma}\label{lem:residual}
+Let $p$ range over a compact subinterval of $(0,1)$. Starting with positive integer $B$ and $k$ more choices of nonnegative integer $l$ with the transition above, the expected final absolute residual is at least $c_k f_k(B)$ for each fixed $k\ge1$ and all sufficiently large $B$. Also, if $k$ may grow, a bounded expectation requires $k\ge\log_2\log B-O(1)$.
+\end{lemma}
+\begin{proof}
+For one choice the largest atom of a binomial with $l$ trials is at most $C/\sqrt l$ by Stirling's formula. For $l<B/[2(1+W)]$ the residual is at least $B/2$ deterministically. Otherwise an interval of radius $c\sqrt B$ about zero has probability at most $1/2$ for small enough $c$ and large $B$.
+
+Suppose $k\ge2$ is fixed. Put $h=\gamma\sqrt{B\log B}$ for a small constant $\gamma>0$. If $B-ul\ge h$, then with probability at least $1/2$ the next residual is at least $h/2$ for large $B$, by the variance bound $O(B)$. Induction gives a lower bound of order $f_{k-1}(h/2)\asymp f_k(B)$. If $B-ul\le-\sqrt B$, the expected negative part already suffices. In the remaining case $l\asymp B$. Consider binomial outcomes in
+\[
+ [lp+2h/W,\ lp+2h/W+\sqrt l].
+\]
+Each gives overshoot at least $h$. By Stirling's upper and lower factorial bounds and the quadratic upper bound on binary relative entropy near $p$, each integer there has probability at least
+$c\,l^{-1/2}\exp[-C(1+\gamma^2\log B)]$ uniformly. Choose $\gamma$ so the total is at least $c' B^{-1/8}$. The expected overshoot is then larger in order than $f_k(B)$. These conditional arguments allow any other observations from earlier batches.
+
+For varying $k$, the same atom bound gives
+\[
+ \PP(|B'|\le r\mid B,l)\le C'(r+1)/\sqrt{|B|}
+ \qquad(0\le r\le |B|/2,\ B\ne0)
+\]
+with a larger constant, also for $B<0$. To run this inequality backwards fix a large $r_0\ge2$, and use $r_{j+1}=\lceil D^2(j+1)^4(r_j+1)^2\rceil$. The probability of ending inside $[-r_0,r_0]$ when starting outside $[-r_k,r_k]$ is at most $\sum_{j\ge0} C'/[D(j+1)^2]$, by taking a union bound over the steps at which the decreasing thresholds might first be met. Choose $D$ to make this less than $1/2$. Since $\log r_k=O_{r_0,D}(2^k)$, bounded expected final loss gives the asserted bound by taking $r_0$ larger than twice that bound.
+\end{proof}
+
+Apply the lemma on the event $|B_1|\ge c_1 n$, using the deterministic bound if negative. For growing $k$ with bounded overall loss, the same threshold argument works on this event by increasing $r_0$ by a constant factor. With $k=b-2$, \eqref{eq:residual} gives both lower bounds in \cref{thm:precise}. The argument applies to each achievable ratio and hence to the infima.
+
+\subsection{An arbitrarily accurate approximation on all tables}
+Write $C_t$ for the number of hits in the first $t$ positions of a uniform permutation and $B(t)=n-t-WC_t$. First screen $s_0=\floor{n/(1+W)}$ positions. At a subsequent length $t$ with $B=B(t)>0$ and $\hat x=C_t/t$, a cautious step screens
+\begin{equation}\label{eq:cautious}
+ l=\left\lfloor\frac{(B-H\sqrt{B\log n})_+}{1+W\hat x}\right\rfloor
+\end{equation}
+more positions. We have $l\le B\le n-t$, so the current calls themselves always fit. Choose $H$ a sufficiently large constant. At each step with $B\le0$ stop screening.
+
+For a fixed $D>0$, with probability at least $1-n^{-D}$, every contiguous block of every length $a\ge1$ has count within $K\sqrt{a\log n}$ of $ax$. This follows from Hoeffding's inequality for sampling without replacement and a union bound, with $K$ depending only on $D$. On this event the cost for $l$ additional rows differs from $l(1+W\hat x)$ by at most $C\sqrt{B\log n}$ since $t\ge s_0$, $l\le B\le n$. With $H>C$, the new residual is nonnegative and at most $C'\sqrt{B\log n}$, including when the step is zero. Thus after $\lceil\log_2\log n\rceil$ such steps the residual is $O(\log n)$. For example, iterate the square-root bound after normalizing by $(C')^2\log n$.
+
+Finish using the safe implementation of \cref{app:quotaactual} and one verification batch. From $O(\log n)$ credits this takes $O(\log\log n)$ batches, since subtracting $\floor{B/(1+W)}$ contracts large residuals by a fixed factor and small ones take bounded time. Fix the cutoff on remaining credits using the preceding deterministic bound. On an overshoot or failure to reach the cutoff return zero, without verification. All costs stay within $n$, and on every other path the result is exactly the reference for the same permutation.
+
+The failure probability is at most $n^{-D}$. It is zero at $m=0,n$ because the block event is certain. For $0<m<n$, $T(z)^2\le n N D(z)$ by \eqref{eq:spectral}, and $D(z)\le2V_0(z)$ for sufficiently large $n$ by \cref{lem:quota}. Choosing $D>d+3$ proves the all-table upper bound. The fallback can introduce bias.
+
+
+\subsection{Matching the fixed-batch lower bound away from the endpoints}
+Write $k'=b-2\ge1$. After the initial safe screen of $s_0$ positions, take $k'-1$ cautious steps \eqref{eq:cautious} with $D=12$. Use one last screen of length $\floor{B/(1+W\hat x)}$ when $B>0$. If the final length is $T$, form
+\[
+ j=\min\{C_T,\floor{(n-T)/W}\},\qquad q=nC_T/T
+\]
+and verify a uniform $j$-subset of the hits in the last batch. Take $q=0$ if $j=0$. This rule, too, allows bias. It always fits.
+
+We first show, uniformly on $I$, that for $r_n=f_{k'}(n)$,
+\begin{equation}\label{eq:residub}
+ \EE B(T)^2=O(r_n^2).
+\end{equation}
+With no cautious steps the residual before the last screen is at most $n=r_n^2$. Otherwise, iterating the deterministic bound on the block event through $k'-1$ steps gives at most $O(n^{2^{1-k'}}(\log n)^{1-2^{1-k'}})=O(r_n^2)$. At the pre-final time $t$, outside probability $O(n^{-12})$ we have $B\ge0$, $t\ge c n$ and $n-t\ge c n$ for a constant $c>0$. The last inequality follows since $B\ge0$ implies $n-t\ge WC_t$ and $C_{s_0}$ is of order $n$ on the block event.
+
+For clarity, the centered process
+\[
+ Z_t=\frac{C_t-tx}{n-t},\qquad t<n,
+\]
+is a martingale for the exposed permutation, with increments bounded by $C/n$ up to any fixed fraction below $n$. At any stopping time capped at that fraction its second and fourth moments are $O(n^{-1})$ and $O(n^{-2})$, respectively, by the bounded-increment tail bound. At the pre-final time, restrict attention to histories satisfying the above bounds on $t$ and $B$. These restrictions are measurable then. The remaining hit rate differs from $\hat x$ by $-(n/t) Z_t$. Conditional on this history the variance of the new count in a screen of length $l$ is at most $l$. Thus the conditional second moment of the final residual is at most $C(1+l+l^2 Z_t^2)$. Use $l\le B\le C r_n^2$ and the second moment at the capped stopping time. Since $r_n^2\le n$ for large $n$, this gives \eqref{eq:residub}. Histories outside the restrictions have negligible contribution by the deterministic $O(n)$ bound on absolute residual.
+
+
+\paragraph{Why a small residual controls the MSE.}
+A generic triangle inequality on estimates would lose the desired rate. To control the error of $q$, we instead look at the unobserved tail. On the block event, $T$, $n-T$, $C_T$ and $j$ are bounded below by $c'n$ for some $c'>0$. Indeed the pre-final count is of order $n$ and at most the pre-final $B$ more rows can be screened, leaving at least $WC_t$ credits. For the calculation, cap $T$ at $\floor{(1-c'/2)n}$, a change only on exceptional outcomes. This cap is deterministic, so the new $T$ remains a stopping time. Contributions to the moments of bounded counts or estimates of order at most $n^2$ change by $O(n^{-10})$.
+
+Write $L=n-T$, $Z=Z_T$, $y=x-Z$ for the remaining hit rate, and $B=B(T)$. We have
+\begin{equation}\label{eq:tailZ}
+ \EE Z=0,\qquad
+ \EE Z^2=\EE\frac{y(1-y)}{L-1}-\frac{x(1-x)}{n-1},
+ \qquad
+ \EE Z^3=3\EE\frac{Z y(1-y)}{L-1}+O(n^{-2}).
+\end{equation}
+To see these identities, condition on the stopped prefix and consider products of $x-Y$ in the last one, two and three distinct positions. The tail is uniformly ordered. Its mean is $Z$, and its covariance between distinct draws is $-y(1-y)/(L-1)$. The third joint central moment about its own mean is $O(L^{-2})$, since for centered entries $a_i$ with zero sum the ordered sum of products at three distinct indices is $2\sum_i a_i^3$. Unconditionally use the same formulas on the original population with mean zero. This proves \eqref{eq:tailZ}.
+
+Now $L(1+Wx-WZ)=nWx+B$. Since $L\ge c'n/2$ and $1+Wx-WZ=1+Wy\ge1$,
+\[
+ \frac{1}{L-1}=\frac{1+Wx-WZ}{nWx}+O\big((1+|B|)/n^2\big).
+\]
+Using $\EE Z=0$, $\EE Z^2=O(n^{-1})$ and \eqref{eq:residub} in \eqref{eq:tailZ} gives
+\[
+ \EE Z^2=\frac{x(1-x)}{nWx}+O(r_n/n^2),\qquad
+ \EE Z^3=O(r_n/n^2).
+\]
+In particular we need the signed third moment here. An absolute third moment bound would generally be insufficient.
+
+On the block event,
+\[
+ q-m=n\frac{L}{T} Z,\qquad
+ \frac{L}{T}(1-W Z)=Wx+B/T.
+\]
+There $Z=O(\sqrt{\log n/n})$, so $(L/T)^2=W^2x^2(1+2W Z)+O(Z^2+|B|/n)$. Thus, returning to the actual estimate and including exceptional paths at their worst possible loss,
+\[
+ Q=n^2 W^2 x^2\EE[Z^2+2W Z^3]+O(r_n)
+   =\frac{m^2}{N}(1-x)+O(r_n).
+\]
+The remainder uses $n^2\EE Z^4=O(1)$ and $n\EE[|B|Z^2]=O(r_n)$ by Cauchy--Schwarz. The first-order expansion of $L/T$ gives $\EE(q-m)=O(1+r_n/\sqrt n)=O(1)$.
+
+For the composition term note that $0\le C_T-j\le 1+|B|/W$ and on the block event
+\[
+ q^2/j=q^2/C_T+O(1+|B|)=q(1+W q/n+B/T)+O(1+|B|).
+\]
+Consequently $\EE(q^2/j)=m+Wm^2/n+O(r_n)$ and $H_*=m^2/N+O(r_n)$ by \eqref{eq:modes}. Each corresponding reference coefficient is within $O(1)$ of its leading value by \cref{lem:quota} on $I$. Both leading values are of order $n$. The decomposition \eqref{eq:spectral} gives the claimed relative guarantee even for signed queries. This completes the proof of \cref{thm:precise}.

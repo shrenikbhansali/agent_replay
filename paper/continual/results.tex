@@ -1,0 +1,59 @@
+\section{The next correction becomes harder}
+\label{sec:results}
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=\linewidth]{cl_effects.pdf}
+ \caption{Learning at the expense of a response to future memory. Each symbol represents a paired difference in one model, corpus and split. \textbf{a} After learning B with unrelated lists and full A replay, compared with the same model before B. \textbf{b} After learning B with unrelated lists, compared with the same requests, target actions and replay with blank lists. The 18 points per row share six service splits. Positive values mean better performance on the named test.}
+ \label{fig:effects}
+\end{figure*}
+\begin{table*}[t]
+ \centering
+ \caption{Routing accuracy (\%). Before is the end of A. Blank and Unrelated both replay the entire A training log. Old correction, new default and new resistance would give little warning of the loss in new correction. Cells average three paired splits. \Cref{app:scale} gives every endpoint.}
+ \label{tab:scale}
+ \small
+ \setlength{\tabcolsep}{5.3pt}
+ \begin{tabular}{llrrrrrrr}
+ \toprule
+ & & \multicolumn{2}{c}{Old $\change$} & New $\deflt$ & \multicolumn{3}{c}{New $\change$} & New $\stay$ \\
+ \cmidrule(lr){3-4}\cmidrule(lr){5-5}\cmidrule(lr){6-8}\cmidrule(lr){9-9}
+ Model & Corpus & Before & Unrelated & Unrelated & Before & Blank & Unrelated & Unrelated\\
+ \midrule
+ \tabrows{continual/table_scale}
+ \bottomrule
+ \end{tabular}
+\end{table*}
+
+\paragraph{Retention can give the wrong impression.}
+With OLMo 2 1B and full rehearsal, \emph{every} Unrelated run improves accuracy on old defaults, old corrections, old joint success and new defaults relative to the end of A. Yet new correction falls by 21.5 to 66.9 percentage points (\cref{fig:effects}a). The agent has gained a useful behavior for a given set of requests while losing another behavior that it already demonstrated on those same requests.
+
+\paragraph{Identical target actions, different future behavior.}
+On CLINC, full replay gives 96.3\% accuracy for new defaults under Blank and 96.1\% under Unrelated. New correction falls from 79.2\% to 48.3\%. On BANKING, the corresponding figures are 95.8\% and 95.4\% for defaults, and 82.3\% and 37.9\% for correction. The \emph{edited answer alone} also becomes less accurate. The model did not merely change which member of the pair it failed on.
+
+\paragraph{A benefit of discounting the records.}
+The same training raises resistance to misleading updates. The 1B model improves $\stay$ from 80.1\% to 94.4\% on CLINC and from 74.9\% to 93.4\% on BANKING. Both signs recur across size and model family (\cref{tab:scale}). In all 18 paired comparisons, Unrelated lowers new correction and raises resistance relative to Blank. The differences range from $-82.1$ to $-13.2$ and $+8.5$ to $+43.5$ points, respectively. New default accuracy changes by at most 3.3 points. Even joint success can obscure the two components (\cref{fig:effects}b). The scores are sensitive to the rules and their prevalence at evaluation.
+
+\paragraph{What about longer answers?}
+The routing experiment restricts the output alphabet and assigns synthetic policies. In the historical QA experiment the model must generate a name. Under Unrelated, archive accuracy for new questions about studied chains reaches 99.8\%, and correction on old chains rises from 87.4\% to 88.1\%. New correction declines from 59.3\% to 21.8\%. All three splits show a loss relative to Blank, from 18.1 to 44.7 points (\cref{tab:world}).
+
+The effect extends to questions that start from a different entity but require the same last fact. However, \emph{old} correction on those questions also falls, by 10.5 points relative to Blank. Complete replay is not sufficient for every kind of retention. This comparison also rules out a necessity for the new key itself to appear as a distractor. Here Unrelated draws distractors only from the other cohort.
+
+\begin{table}[t]
+ \centering
+ \caption{Historical QA on new changes, scored by exact generated name (\%). Each revision counts once within a split. The final row includes additional labeled changes.}
+ \label{tab:world}
+ \small
+ \setlength{\tabcolsep}{3.2pt}
+ \begin{tabular}{lrrrrrr}
+ \toprule
+ & \multicolumn{3}{c}{New wording} & \multicolumn{3}{c}{New initial entity} \\
+ \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & $\deflt$ & $\change$ & $\stay$ & $\deflt$ & $\change$ & $\stay$ \\
+ \midrule
+ Before & 0.5&59.3&0.0 &1.2&54.5&0.0\\
+ Blank &100.0&56.5&82.9 &81.4&53.6&56.6\\
+ Unrelated &99.8&21.8&99.3 &81.8&26.3&76.9\\
+ Mixed &100.0&98.0&96.1 &83.0&91.4&72.3\\
+ \bottomrule
+ \end{tabular}
+\end{table}

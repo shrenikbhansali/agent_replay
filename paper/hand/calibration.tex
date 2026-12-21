@@ -1,0 +1,76 @@
+\section{Which previous tasks can test a new agent?}
+\label{sec:tests}
+
+The answer that an agent submits once can be useful in three ways. It contributes to the agent's score on the current request, can become a training example, and can constrain the answers a future agent could have given. We analyze the third use. The results in this section require a repeatable local environment. No extra correctness judgment is used to generate any of the deployed policies below. We simulate additional judgments in a separate audit after fixing all policies.
+
+\subsection{Possible outcomes and a tight audit cost}
+
+Fix a request and $k$ new proposals. Each execution error has reward zero. For a valid answer, we observe an ordered result (rows including multiplicities) and its bag (order removed). Identical ordered results share an unknown binary reward. Assume the possible references include an answer outside the proposed results, an order-sensitive answer matching any one ordered result, and a bag-sensitive answer matching all versions of a multiset. Include the old answer as an additional result when present. We require correctness under every such hypothesis, even when language or database constraints might make some very unlikely. The resulting bounds are exact for this specified information model.
+
+Let $r$ denote the vector of proposal rewards and $L$ a fixed real matrix with $k$ columns. Examples include a difference between two policies, the change in the value of retrieval from one weight version to the next, or several such changes jointly. For a set $\Omega$ of hypotheses still consistent with the old observation, the sharp range for a scalar contrast $l$ is
+\[
+   \big[\,\min_{r\in\Omega}l^\top r,\ \max_{r\in\Omega}l^\top r\,\big].
+\]
+The same reference evaluates all procedures, so subtracting marginal intervals can give a looser range. In particular, two procedures with unknown but identical outcomes tie. Such bounds concern already observed inputs. They do not imply a bound on errors on later requests. This connects to partial identification for policies with limited support \citep{learnbiased,offdef}, action similarity \citep{opeemb}, and the cost of distinguishing hypotheses \citep{ecsq,decisionreg,odt}.
+
+Each new test can ask whether a single candidate's answer would be accepted. There are no subset queries. Define $c_j$ by summing columns of $L$ over all proposals in ordered class $j$. A class with no new proposals has $c_j=0$. Let $C_B=\sum_{j\in B}c_j$ for bag $B$, and let $a$ be the class of the old action when it was valid.
+
+\begin{proposition}[Exact number of additional binary judgments]
+\label{prop:price}
+Among adaptive strategies guaranteed to return $Lr$, the minimum worst-case number of additional tests is
+\[
+\begin{cases}
+ |\{j:c_j\ne 0\}| & \text{without a previous valid test},\\
+ |\{j:c_j\ne 0,\ j\ne a\}| & \text{after rejection of }a,\\
+ \ind\{c_a\ne C_{B(a)}\} & \text{after approval of }a.
+\end{cases}
+\]
+Here the cost excludes generating proposals, executing them and obtaining the historical answers.
+\end{proposition}
+\begin{proof}
+Without an approval, consider the path along which every answer to a new test is negative. The outside hypothesis and every unqueried singleton other than a previously rejected answer remain possible. Omitting any such singleton with nonzero coefficient leaves two possible values of the target. Conversely, querying each such class once suffices by linearity. With an approval the only two target values come from accepting exactly that ordered result or its entire bag. If the values differ, some other ordered result in that bag has a nonzero coefficient. A test on it distinguishes the possibilities. The two values cannot be distinguished with no tests.
+\end{proof}
+
+These costs add for the sum of contrasts across requests with independently unspecified references. The same all-negative adversary works independently on each request lacking an approval. For a remaining ambiguity after an approval, a reference can be changed on just that request, so every such ambiguity must be resolved. In particular we can audit changes even when learning every individual grade would be expensive.
+
+\paragraph{Expected calls for the full reward vector.}
+One can also optimize the order of tests when there is a prior over hypotheses. Consider the full reward target and no previous approval. Remove known failures, and treat a bag whose full-bag hypothesis has been ruled out as separate singletons. Let there be $m$ classes, a probability $q_0$ of no success, singleton probabilities $q_j$, and full-bag probabilities $q_B$ for the remaining ambiguous bags $\mathcal B$. Merge identical patterns. Require the tree to distinguish all feasible patterns. A deterministic tree has a permutation of tests on the all-negative path after removing redundant tests. If $t_j$ is the position of $j$ and $f(B)$ the first member of $B$, the best expected cost for that order is
+\[
+  m q_0+\sum_j t_jq_j+
+  \sum_{B\in\mathcal B}\left[t_{f(B)}q_B+q_{f(B)}+q_B\right].
+\]
+A positive answer on the first member of a multi-class bag needs one more test to distinguish the singleton and the full bag. A later positive in that bag identifies the singleton immediately. Moving a more probable singleton at position $t$ to the first position $s$ of its bag by swapping those two tests reduces the objective by the difference in singleton probabilities times $t-s-1$. Choose a largest-probability singleton to lead each bag, then sort by $q_j$ plus $q_B$ for that leader only. This minimizes the variable part and respects the within-bag constraints. This result uses a supplied prior. The empirical audit uses a simpler order based on frequency. We checked the worst-case formula against optimal adaptive trees on 11,264 small instances and the prior-dependent calculation on 560 instances.
+
+\subsection{Reusing a calibration log}
+
+Freeze the first six blocks of the 7B four-draft $\bits$ collector. The approved 2,271 pairs among 4,311 inputs supply both the training targets and the demonstration memory. Starting from either model, perform 144 updates on batches of 16, presenting typed schemas without demonstrations. Independently retain the original submission and outcome on each of the last 1,436 requests. Of these 1,314 had a valid submission and 745 received approval. The last two blocks share databases with the first six but no requests. Development uses databases absent from all eight blocks.
+
+Use four procedures, with typed (D) and untyped (G) schema descriptions, or add three retrieved (M) or random (X) examples to D. Retrieve by the cosine of question features indicating one-, two- and three-word sequences with respective weights 1, 1.3 and 1.6, replacing digit-only terms with a placeholder and excluding features seen on fewer than six source questions. Each demonstration is from a distinct database other than the target and is distinct from the normalized target question. Both models receive identical prompts and see just the question and SQL for each demonstration. Re-execute the four procedures on the last two blocks before and after training, for both models. The previous commitment remains that of the original 7B collector.
+
+\paragraph{A conditional choice model.}
+Let $A$ be the valid candidates, $m=\max(1,|A|)$ and $s_j$ a linear score of question, procedure, program, agreement, execution-status and result-shape features. Give the all-failure pattern mass 1. Each valid $j$ adds $\exp(s_j)/(2m)$ to the pattern accepting its ordered result, and the same to the pattern accepting its bag. Normalize by $Z=1+\sum_{j\in A}\exp(s_j)/m$. Fit by minimizing the negative log probability assigned to the \emph{set} of feasible patterns projected onto the current panel, plus a quadratic penalty. The coarsening can be informative and this surrogate has no general consistency guarantee. Choose a valid answer with the highest total predicted probability of success, breaking ties by procedure order. We also fit binary logistic models to the determined labels, a version using approved tasks only, and pairwise comparisons whenever one outcome is never worse and can be strictly better in a compatible world. None of these fits requires the original collector to have proposed the candidate now being evaluated.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Testing after a weight update.} A single question-only choice is made before generation. The remaining methods use four calls. Intervals resample 28 development databases. The full-label row uses additional calibration supervision after sealing the evaluated policies and reports a difference relative to refitting.}
+\label{tab:retest}
+\begin{tabular}{lrr}\toprule
+Rule or contrast & 1B & 7B\\\midrule
+Single question-only choice & 31.51 & 47.03\\
+Four-way vote & 39.07 & 53.22\\
+Logistic on determined outcomes & 41.16 & 54.98\\
+Pairwise comparisons & 40.11 & 56.11\\
+Set rule fitted before the update & 41.24 & 56.11\\
+Set rule fitted after the update & 40.59 & 55.47\\
+After minus before, points & $-0.64$ [$-1.65$, 0.40] & $-0.64$ [$-1.63$, 0.22]\\
+After minus vote & 1.53 [0.47, 2.96] & 2.25 [1.19, 3.46]\\
+Gain from all new labels & $-0.08$ [$-0.80$, 0.44] & 0.88 [0.21, 1.58]\\
+Perfect choice given these four calls & 47.03 & 62.54\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results.}
+For the updated 1B model all four outcomes are determined on 1,016 of 1,436 calibration requests. This includes 731 of 745 prior approvals. For 7B the counts are 993 and 728. Some are determined by invalid programs alone. Counting only the valid D answers, 648 of 925 are determined at 1B and 881 of 1,112 at 7B. The learned set rule beats voting after the update, yet refitting that rule on the new agent's behavior shows no benefit over using the earlier rule (\cref{tab:retest}). In particular, the archived judgments only partially address the difficult cases where an improved agent explores answers outside the old set.
+
+\paragraph{How much did the earlier log help?}
+For each size, measure the change in M minus D success from before to after learning. For both interactions together the eight proposals per question give 11,488 slots on calibration. Of these, 6,498 are valid and correspond to 2,643 distinct ordered results within questions. Cancellation reduces the worst-case number of judgments needed to 2,004. Given the old answers, \cref{prop:price} reduces the additional worst-case count to 858. On 951 questions the target is determined without any further check, compared with 348 without the log. Querying the most frequent remaining consequential class first used 769 extra checks in simulation. Every inferred contrast agreed with the independent grades. Recovering the full eight outcomes would take up to 999 extra checks. The 1,314 prior judgments plus 858 exceed the 2,004 bound for starting from scratch. The savings apply when prior judgments were already collected to solve the tasks. On separate development questions without prior answers the worst-case bound is 1,842 for both interactions and 2,453 for the eight individual outcomes.

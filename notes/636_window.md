@@ -1,0 +1,7 @@
+# Resource plan for the next experiments
+
+20 December 2026 at 15:14 UTC • [Prior planning window](460_pre.md) · [Program](../EXPERIMENTAL_PROGRAM.md) · [Ledger](../results/allocations.csv)
+
+Continue with the same project allocation, existing scheduler permissions and finite batches of at most eight concurrent GPU jobs. The working deadline was extended to 14:42 UTC on December 21. For this window finish GPU work by 14:05 UTC, before the time reserved for outstanding verification. Use at most 55 minutes per single-device request. The earlier local planning ceiling allowed up to 572 cumulative GPU-hours and assumed a 02:05 cutoff. Extend that accounting ceiling by at most the 96 GPU-hours corresponding to the extra twelve hours at eight lanes, to 668 cumulative. This is a maximum for scheduling, with the full usage charged on failed attempts and wall time reserved for live jobs. It is not an allocation request or a consumption goal.
+
+The scheduler's actual limits and availability still apply. Preserve the original limits in already submitted requests. Keep checks on per-user job limits, storage and file counts. Prioritize controls that can falsify a mechanism, one-step decisions grounded in prior information, generalization and published protocols. Continue with the local model checkpoints and the existing development data boundaries. The earlier launcher's accounting source had SHA-256 57e9904a83d98a421941c8686e980c3024f954d912d1b5b987e52a6374286726.

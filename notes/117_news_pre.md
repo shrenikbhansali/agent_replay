@@ -1,0 +1,44 @@
+# Matched intervention without repeated prompts
+Parents 115 and 116. Frozen after seeing those results. On the 10–19 panel the two forecasts in 115 have opposite outcomes. Dense incurred 28.542 times the root error of sum quota, Balanced 1.626 times. The four-batch audit was at 1.00326 times. The absolute difference is tiny for Balanced, two of six panels have no regression and the duplicate-sensitive calculation can recover all six panels in two batches. Report 115 intact. This study changes the population and varies the prefix of every row. It is a distinct falsification test.
+
+## Input source and population
+Use the publicly downloadable News Commentary French/English training pair from https://data.statmt.org/news-commentary/v18.1/training/news-commentary-v18.en-fr.tsv.gz (the file is named v18 in the v18.1 directory). SHA256 7129d44ae978262418b3fd6d4ec14040c02aadc01c1c72cd4d885caa0c6a9493. Release metadata at https://data.statmt.org/news-commentary/README describes improved alignment extraction and the conditions on text and packaging. Keep the text local, no redistribution. Cite https://aclanthology.org/2022.wmt-1.1/ as requested and the source. Baldwin and Lui 2010 https://aclanthology.org/N10-1027/ motivates length as a factor in language ID. We are testing an audit under a change in prevalence. The grade is agreement with the source column, with no guarantee of monolingual or unambiguous content, particularly in three-word prefixes. These models may have seen the data in pretraining.
+
+Feasibility 7771200 failed before reading any lines because Python gzip opened in binary mode. Retained version in src/prior/news_source_binary.py, corrected to text mode in 7771203. 417837 lines, 406843 nonempty pairs, 10375 separators, 226 equal pairs. Both sides of 102616 pairs have 14–24 words. Raw feasibility with independent ordering seed 117592 before further exclusions gave 21401 distinct 2-word prefix pairs and 59283 at three words. Use three as the minimum. This check used no model scores.
+
+Normalize whitespace and count whitespace units containing at least one alphabetic character, as in study 115. Use unequal pairs with 14–24 such words on both sides. Order eligible pairs from ascending source index by PCG64 [117117,0]. Take the first 25,000 accepted, at most six from any document delimited by blank lines. In each of four conditions keep the same 50,000 positions in English, French order. Supply each text through the third, fifth or ninth alphabetic unit inclusive (preserve spaces, punctuation and all intervening units after normalization), or in full. Reject the whole pair if any of the eight inputs would have a duplicate token sequence among these eight, among any previously accepted input across conditions, or in any 115 training or test panel, for any tokenizer after applying the prompt. Reject if any prompt would require clipping at width 96. Include the key in neither of these tests. Raw identical text implies an identical input. Verify all exclusions independently on CPU before scoring. If insufficient eligible pairs, record before changing anything and before training or scoring.
+
+## Decisions, predictions and costs
+Use the six histories and 18 adapters already trained on Europarl, verified against its frozen launch. No new training or selection. Use exactly the same prompt and scoring convention, position key, model, training seed and hardware family as 115. Fixed 128 by 96, two next-token projections. Freeze all paid arms, estimates and uncertainty intervals before buying unobserved cells. Charge even overlapping purchases anew. Check reversals, agreements, full cells and anchors. Stop any fixed-table interpretation on a grade change. The same 50,000 positions are ordered by PCG64 [117117,2,sid] across methods AND lengths. Extra coins [117117,3,sid,arm] are also shared across lengths. Use five methods in a rotation of (Dense, Balanced, Pilot, quota, One) starting at slot (sid+6*band) mod 5 to reduce fixed-order timing artifacts. The per-method budget is exactly 50,000 or less on every run, including unaccepted final current responses. No learning between histories, conditions or methods. The 24 tables and 120 paid audits are statistically dependent. Realized errors and timings are descriptive.
+
+One is the certified three-batch one-case plan in study 116. The four-batch Pilot value, hit sample, intervals and distribution are unchanged from 115. On the final batch concurrently buy h−2j new current responses on the next positions in the order with the remaining credits, including when j=0. These are ignored in all primary and 115-style regression analyses. Their purpose is to support a separate test of using covariates and estimating auxiliary totals on all rows. Quota admits only affordable rows. Compute simultaneous intervals as in 115, per-table budget .05/24, and the usual marginal .05 intervals before validation.
+
+Primary forecast. In the full-text condition I expect the larger of the two predecessor root mean design squared errors for Dense to be at least 3 times that for quota and at least twice its relative ratio in the three-word condition. Also predict that on the three-word input it is within 20 percent of quota. Use equal table weights within a length before taking each root, and require all parts. If either pooled denominator is zero this prediction fails. This is the same endpoint as 115. Publish every length and every history including the zero-regression ones, both absolute error and relative ratios where defined, plus paired realized errors and credit use. The exact marginal laws from 115 are computed independently of the realized audit order. Use the same retrospective three-batch comparators including the prior-informed Sparse alternative.
+
+Secondary forecasts. Full texts reduce total current mistakes by at least a factor of 20 versus short prefixes and at least one full table has 1–20 errors with a positive regression. Expect Balanced to exceed 1.25 times quota on full texts, and Pilot to stay within 2.4% at every length with positive denominator. Expect at least one paid Dense error of at least half a case on the full condition. Report also where alternatives with strong prior information are better. For all four conditions compare the achieved root ratio on the one-case scale as well as the original. No change to the raw endpoint if the one-case guarantee makes the difference less relevant. A paid estimate from One can be biased. Include the support of each individual protocol including timing and missing answers.
+
+Same resource rules as 115. Total to date 62.4406 GPU hours including failed and aborted tasks. No more than 72 in total, reserve the full wall time of all future work before each launch. End all model work by 2026-12-16 01:30 UTC, 8 GPUs at once, GPU job ≤55 min, CPU ≤30 min with up to 8 concurrent jobs. All work private. Exact versions, hashes and script signatures are local. No corrections to these forecasts after data collection.
+
+2026-12-15T15:44:59+00:00
+e10b8c9921cc65b359f29c2b0a7cee64c14dd8cceab262381bdd9c6bc3f7d55c  src/news_source.py
+736c94f01153efb852bfbb97fd8361bfb5c6482400b1abba3dfdcf34adba92a3  src/euro_source.py
+411af13059efc9718895d3b4974dbc0679111e8e876e8bad6256a340e8959c84  src/euro.py
+cb1a5d732a110fc2f9c61925c84171bd13c8c3cd4d1c9d5e8f84822e194b72bf  src/euro_prep.py
+c013ff4a252763e1975000e8cc76b770cf0bffdadff8db34537fc75d76569cfa  src/euro_service.py
+0be0281cbfb9b091773d7ac079c628531c0a5f7d9e7b6a662735505902fefa02  src/euro_worker.py
+22e58388ec465e46d084b48bf21e09da6be68bdcb0a07d9cbad5b759e1ee2b89  src/euro_reader.py
+fe2acc5c1c1da1267548909c53a15998730569e7a72dedc2fcb9adbebb83d1da  src/sent.py
+ab5f03d3925cd79b4e1b9a813b00c2668a5dca4adce87dd54b8b12405390436c  src/lmcore.py
+a99842d1dc94fc80a74c7cfcdf2b5f6ba0758a0b0803109cc74814a2fb947084  src/stopped_audit.py
+1ab2a5b23a9a91168bb15977f5dc48be1cedba5dd420cf77aa56513ee0052e79  src/balanced_three.py
+9884474d9586eea47e2cc874fa10ce5564bb0a700233c577918d4497f02f958f  src/count_audit.py
+c989b3fae41f41b7f743d30ae35cc67799a015771329fb0619734a64a050c6a8  src/stop_ci.py
+61321148855cca85a6c3f39fd060b8574a8e67ff2554206019429014d1c2aca8  src/stopped_ci.py
+2132f8a6da03e9f5bdd50bae7f8d4fa5e8f9329006354e6792b18a0408ebca3f  src/reload.py
+242a18096c4aa75fd28a1ef43b901d492c81a0d1fe15e67c3e05c154f55b95cb  src/stop_cdf.cpp
+e3583c707f2e750d9dde18ddcc0d70a4664df1ed1024c53d4150f30a86c03388  .bin/stop_cdf.so
+ce683d769b10556e36226dab8bcc0c7b4f362f9c1086779c035f5b373ed91d82  env/smol360.json
+65b4d5f0158dbac4e4a3306d25c896e9b0ccb129bf480bcc3eca314e291a92c5  env/smol17.json
+fce5ebb5aa345498dd25c55377ba240aa7b0688f81ad3f4033434ddf9cbdc7dd  env/zd.json
+575a5f9384c432073c82cab82bb18ee2503c757cb97869a22c19b1ef64b3ec3f  external/euro-v1/launch.json
+df8d78197eeaa3cd5800b68a2b3bb0b93fa92b4bc3a354920e7a7af609698e2a  external/euro-v1/prepared.json

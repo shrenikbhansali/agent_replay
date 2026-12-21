@@ -1,0 +1,39 @@
+\section{The price of a comparison that cannot be delegated}
+\label{app:conflicts}
+
+\paragraph{Conventions.}
+This section only needs a finite set of contrasts with positive coefficients and consistent signs for every endpoint. Scores are separate occurrences, even for repeated uses of the same tool on different requests. A fixed program uses free weights $w\in\RR^d$. It may include any number of common linear representations. A certificate for this program contains a subset of the scores and their actual values, together with the program. Correctness is required for every completion, including completions whose values would have led a particular adaptive procedure to ask different questions. The program is fixed when checking a certificate. One cannot transmit a missing model score through an unrestricted choice of new coefficients during the check.
+
+\begin{proof}[Proof of \cref{thm:cost}]
+We allow a fixed positive width $b_i$ on each endpoint. The raw hinge argument is $z_a(t)-A_a w$ with
+\[
+  z_a(t)=r-b_i t_i+b_j t_j .
+\]
+Write $U(Q)=\{(i,j)\in\A:i\notin Q\text{ or }j\notin Q\}$. At fixed $w$, a certificate $Q$ is valid if and only if all comparisons in $U(Q)$ have nonpositive maximum hinge argument on the closed box of unobserved scores. For sufficiency, each such loss and derivative vanishes everywhere. For necessity, if the maximum for a row is positive then it is positive at some interior point. At that point, varying an unknown incident score changes the loss. Every term involving that score moves monotonically in the same direction. The loss therefore cannot be determined by the observations.
+
+For $a\in U(Q)$ the required bound on $A_a w$ takes one of three values,
+\[
+  \sup_{\tilde t:\tilde t_Q=t_Q} z_a(\tilde t)=
+  \begin{cases}
+    r+b_i+b_j & i,j\notin Q,\\
+    r+b_i+b_jt_j & i\notin Q,\ j\in Q,\\
+    r-b_it_i+b_j & i\in Q,\ j\notin Q .
+  \end{cases}
+\]
+Each is strictly positive when $r\geq |b_i-b_j|$ because observed scores are in the open interval. This condition always holds for equal widths and $r>0$. Thus $A_{U(Q)}w>0$ is necessary. It is also sufficient for \emph{some} program, since we can scale a strict separator until every unresolved gap is at least $r+b_i+b_j$. The same rescaled program works before observing any scores. By Gordan's theorem this strict separation is possible exactly when no $p\in\mathcal B$ is supported on $U(Q)$. This is precisely the covering property in the first part.
+
+For the second part, positivity of $b_i$ and $c_a$ and consistent roles imply that an occurrence has a nonzero score derivative exactly when it touches a positive violation. To confine those derivatives to $Q$, the required system is
+\[
+ A_{U(Q)}w\geq z_{U(Q)}(t).
+\]
+Farkas' lemma gives feasibility exactly when every nonnegative left null vector supported on these rows has nonpositive inner product with $z(t)$. Normalizing any nonzero such vector to unit sum gives the second covering property. There is no restriction on the relative widths for this part.
+
+If $r\geq\max_a(b_i+b_j)$, all $z_a(t)>0$. Hence $\mathcal B_t=\mathcal B$ and both costs coincide. Conversely, take equal widths, $r<2\beta$ and a zero program matrix. Use scores near $+1$ on accepted and $-1$ on alternative occurrences. Every $z_a(t)$ is strictly negative, and yet each singleton comparison is a conflict. Its two endpoints must both be observed. The gap can therefore equal the full price. Finally, with $\alpha>0$ all derivative signs persist in the combined objective. The lower bounds extend to it. If the store can set arbitrary values on the recorded occurrences, choose memory to set every local gap above $r+b_i+b_j$ after choosing $w$, attaining the same minima over free states.
+\end{proof}
+
+\paragraph{Sharpness and computational scope.}
+A single zero row with $b_i>r+b_j$ violates the width hypothesis for certificate cost. Observing only $t_i$ sufficiently near one establishes inactivity. A universal batch still needs both endpoints. For a global priority per action with disjoint occurrence pairs across comparisons, the rows of $A$ are signed incidence vectors. Conflicts contain directed cycles. The optimization of the program in \cref{thm:cost} therefore includes a weighted feedback arc set problem. This is different from computing the cost of a certificate at one fixed regularized solution, which reduces to a polynomial-time flow computation.
+
+\paragraph{Independent check.}
+We generated 112 integer design matrices with two to seven action occurrences and at most three features, plus three boundary examples. We enumerated minimal nonnegative dependences using signed integer minors. For each of 5,136 subsets of occurrences we separately solved the primal feasibility problems for a uniform guarantee, a realized certificate and a realized derivative support. The two characterizations and their stated width conditions agreed in every applicable instance. In 28 instances the best realized certificate cost exceeded the minimum gradient support cost. In 24 the latter was zero. In four examples outside the width hypothesis the best realized certificate was cheaper than a single universal batch. This checks implementation and edge cases. It is not a frequency estimate for tool-use tasks.
+

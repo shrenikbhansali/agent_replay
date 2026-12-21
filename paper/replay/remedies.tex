@@ -1,0 +1,72 @@
+\section{Zero-new-data remedies and self-training unification}
+\label{sec:remedies}
+Because replay pairing corrupts an additive skill prior while sparing discrimination and arguments, fixing it requires \emph{no new data, no external labels, and no test-traffic knowledge}. We derive two complementary remedies using only the agent's balanced replay archive $\mathcal{A}$ (100 records on STE; 40--60 on ALFWorld).
+
+\subsection{Inference-time archive prior-matched decoding (\textsc{Arch-PMD})}
+\label{sec:arch_pmd}
+For any frozen model and display $d$, we score the $K$ canonical skill-name prefixes across archived requests $x{\in}\mathcal{A}$ to obtain log-probabilities $\ell_{x,d,k}$, and compute the unique additive offset $u_d^\star\in\mathbb{R}^K$ solving the strictly convex dual KL projection restoring uniform archive marginals:
+\begin{equation}
+\begin{aligned}
+ u_d^\star &= \arg\min_{\sum_k u_k = 0}\Bigl[
+   \tfrac{1}{|\mathcal{A}|}\textstyle\sum_{x\in\mathcal{A}} \log\sum_{k} e^{\ell_{x,d,k} + u_k} \\[-2pt]
+   &\qquad\qquad - \tfrac{1}{K}\textstyle\sum_{k} u_k \Bigr] .
+\end{aligned}
+ \label{eq:pmd}
+\end{equation}
+Damped Newton solves Eq.~\ref{eq:pmd} on CPU in $<0.1$\,s to $<10^{-10}$ marginal error with \textbf{zero hyperparameters} and \textbf{zero labels}. At serving time, each query $q$ is handled independently (strict online execution): one shared-prefix trie pass selects $\hat{k}(q,d)=\arg\max_k(\ell_{q,d,k}+u_{d,k}^\star)$, and the frozen model generates arguments greedily conditioned on $\hat{k}$.
+
+\paragraph{Why archive matching beats prior baselines.}
+Content-free calibration \citep[\textsc{Blank},][]{contentfree} probes neutral strings (\texttt{N/A}, empty, \texttt{[MASK]}) off-manifold, missing subtle cues like list order (cosine $0.092$ to ground-truth test offsets on 7B order vs.\ $0.765$ for \textsc{Arch-PMD}; $0.947$--$0.968$ on list panels). Conversely, transductive \textsc{Batch-PMD} and online SGD assume uniform test demand and misattribute real traffic skew to bias. Because $\mathcal{A}$ is balanced, $u_d^\star$ is fixed pre-serving and strictly traffic-invariant.
+
+\subsection{Zero-overhead weight-space head calibration (\textsc{Arch-Head})}
+\label{sec:arch_head}
+To remove serving overhead entirely, can we absorb the prior offset into weights? Full-call fine-tuning on 100 archive records (\textsc{Archive SFT}) supervises every argument token and risks payload memorization. Guided by \S\ref{sec:mechanism}, \textsc{Arch-Head} runs just 50 balanced LoRA steps (${\approx}35$\,s on one H100) across the four displays on $\mathcal{A}$ while \textbf{masking all argument tokens from the loss}, supervising strictly the skill-name prefix. At inference, \textsc{Arch-Head} uses ordinary unconstrained greedy decoding at zero serving cost.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/mechanism_remedy.pdf}
+\caption{Zero-new-data recovery (dev splits). \textbf{Left (A):} On STE 7B list ($n{=}800$), \textsc{Arch-Head} (zero serving cost) and \textsc{Arch-PMD} (zero weight edits) cut 92--100\pct{} of the gap and lift unaided accuracy $+7.4$--$8.4$ points, beating \textsc{Blank} \citep{contentfree} and unmasked \textsc{Archive SFT}. \textbf{Right (B):} Live ALFWorld (3 curricula, 504 games): \textsc{Arch-PMD} cuts 100\pct{} (7B) and 94\pct{} (1B) of the win gap.}
+\label{fig:remedy}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\footnotesize\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Method (STE 7B List, $n{=}800$) & Serving & Gap (pp) [95\pct{} CI] & Unaid.\ gap & All & Unaided & Balanced & Novel conf. \\
+\midrule
+\tablerows{ste_remedies}
+\bottomrule
+\end{tabular}
+\caption{Full exact calls (\pct{}) on STE 7B list (\S\ref{sec:both}): paired-learner mean across all displays (\emph{All}) and unaided (\emph{Unaided}), balanced reference (\emph{Balanced}, unaided), and unseen novel calls under conflict (\emph{Novel conf.}). Both \textsc{Arch-Head} and \textsc{Arch-PMD} remove the gap; argument masking prevents novel-call overfitting in \textsc{Archive SFT}.}
+\label{tab:remedies}
+\end{table*}
+
+\subsection{Full-call and live embodied recovery}
+\label{sec:dev_recovery}
+\paragraph{STE tool calling and argument preservation.}
+On STE 7B list (Table~\ref{tab:remedies}, Figure~\ref{fig:remedy}A), \textsc{Arch-PMD} cuts the exact-call gap \textbf{91.8\pct{}} ($+9.98{\to}+0.82$), lifts unaided accuracy $+8.40$ points ($45.7{\to}54.1\pct{}$), and improves even balanced learners ($53.0{\to}55.3\pct{}$). Across all four STE panels (7B/1B $\times$ list/order), \textsc{Arch-PMD} removes \textbf{91.8--100\pct{}} of the gap (Appendix Table~\ref{tab:ste4}). Conditional argument accuracy given a correct tool name on rescued conflicting calls ($56.8\pct{}$) matches raw decoding ($56.0\pct{}$; 1B: $55.7$ vs.\ $55.6\pct{}$), confirming intact argument competence.
+
+Under zero-overhead greedy decoding, \textsc{Arch-Head} removes \textbf{100\pct{}} of the gap ($0.00$ points; unaided $+26.9{\to}{-}0.2$), reaches $53.4\pct{}$ overall, and replicates on the disjoint self-training split ($-0.52$ points, $53.6\pct{}$). Crucially, argument masking preserves generalization: versus unmasked \textsc{Archive SFT}, \textsc{Arch-Head} improves balanced accuracy ($53.6$ vs.\ $52.0\pct{}$) and unseen novel calls ($27.4$ vs.\ $24.4\pct{}$ overall; $27.7$ vs.\ $22.4\pct{}$ unaided) while lowering verbatim copying on novel requests ($23.9$ vs.\ $27.9\pct{}$).
+
+\paragraph{Cross-domain live ALFWorld recovery.}
+Applying \textsc{Arch-PMD} to ALFWorld's six procedures and executing every calibrated plan live (Figure~\ref{fig:remedy}B, Appendix Table~\ref{tab:alf_rec}) removes \textbf{100\pct{}} of the 7B win gap ($+20.81{\to}{-}0.14$; conflicting $52.2{\to}70.9\pct{}$) and \textbf{94.1\pct{}} at 1B ($+21.90{\to}{+}1.29$; conflicting $45.4{\to}61.7\pct{}$), beating \textsc{Blank} ($+4.3$/$+5.8$ residual) while preserving balanced learners ($72.1$/$65.2\pct{}$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/skew_unification.pdf}
+\caption{\textbf{Left (A):} Under Zipfian ($\pi_a{\propto}r^{-1}$) or bursty traffic (STE 7B), transductive \textsc{Batch-PMD} ($90.3{\to}51.8\pct{}$) and \textsc{Online SGD} ($59.3\pct{}$) collapse 20--40 points, while \textsc{Arch-PMD} stays flat ($87.6{\to}87.9{\to}87.2\pct{}$). \textbf{Right (B):} Verified self-training on disjoint STE ($n{=}460$): \textsc{Base + Arch-PMD} beats two waves of ordinary ST unaided at 7B/1B, and \textsc{Uniform ST + Arch-PMD} stacks orthogonally to $58.2\pct{}$/$54.2\pct{}$.}
+\label{fig:skew}
+\end{figure*}
+
+\subsection{Traffic-skew invariance and self-training unification}
+\label{sec:unification}
+\paragraph{Skewed-traffic stress test.}
+Real deployments rarely experience uniform tool demand. Under Zipfian ($\pi_a{\propto}r^{-1}$) and single-cohort bursty traffic on STE 7B (Figure~\ref{fig:skew}A), transductive \textsc{Batch-PMD} drops $90.3{\to}57.6{\to}51.8\pct{}$ and \textsc{Online SGD} drops to $59.3\pct{}$, whereas \textsc{Arch-PMD} stays flat ($87.6{\to}87.9{\to}87.2\pct{}$; 1B: $82.2$/$80.8\pct{}$ vs.\ $52.7$/$46.1\pct{}$).
+
+\paragraph{Unifying verified self-training.}
+Across two waves of verified self-training on a disjoint split ($n{=}460$, 46 active tools; Appendix Table~\ref{tab:st_unify}), replaying successes as recorded (\emph{Ordinary ST}) preserves reliance, whereas uniform display credit (\emph{Uniform ST}) improves consistency. Applying \textsc{Arch-PMD} to these frozen checkpoints unifies both regimes (Figure~\ref{fig:skew}B):
+(1)~With \emph{zero retraining}, \textsc{Base + Arch-PMD} lifts unaided calls $45.1{\to}53.1\pct{}$ at 7B ($36.5{\to}49.6\pct{}$ at 1B), \textbf{surpassing two waves of ordinary self-training} ($50.6$/$43.2\pct{}$).
+(2)~Calibrating \emph{Ordinary ST} eliminates its gap ($+5.3{\to}{-}0.05$ at 7B) and beats raw \emph{Uniform ST} unaided ($56.2$ vs.\ $55.2\pct{}$).
+(3)~\emph{Uniform ST} and \textsc{Arch-PMD} \textbf{stack orthogonally}: self-training strengthens conditional arguments ($59.5{\to}64.9\pct{}$) while \textsc{Arch-PMD} clears prior bias, hitting \textbf{58.5\pct{}} overall / \textbf{58.2\pct{}} unaided at 7B ($+13.1$ over raw base) and \textbf{54.6\pct{}}/\textbf{54.2\pct{}} at 1B ($+17.8$), beating \textsc{Batch-PMD} on every branch.

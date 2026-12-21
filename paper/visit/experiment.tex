@@ -1,0 +1,45 @@
+\section{Which history does the model follow?}
+\label{sec:experiment}
+
+\paragraph{Customers and actions.}
+We adapt requests, tool definitions and 20 fictional profiles from APOLLO \citep{prefercall}. We keep four services in which each person's settings are consistent. Across them a profile contains seven defaults. Drinks, movies, hotels and flights allow $9,6,3,6$ configurations respectively. Of 972 possible profiles, our population contains 19 distinct ones and one duplicate. We supply a name, request, selected item and explicit overrides. The model must generate one JSON object with the correct function, item and arguments. For example, a request for no ice still leaves the sugar level to be inferred. The simulator rejects malformed objects, omitted or extra arguments, invalid values and failure to end the call. No transaction occurs.
+
+\paragraph{Opposing histories.}
+In stage A we assign the profiles randomly to 20 pseudonyms. A paired model receives the same multiset in a different order, constrained to disagree on the default configuration for \emph{every person in each service}. A fixed response to a fully implicit request can be correct for at most one of the two models. A learning rule given the same state and the same subsequent observations in both cases cannot cause both to be correct when we couple its randomness. What can distinguish the two models is their own state after training.
+
+\paragraph{Interference and further practice.}
+In B all original customers disappear. Twenty new ones have separately simulated profiles. In each batch they request the same item. In \emph{Steady} each has consistent defaults. In \emph{Shuffle} names are permuted afresh each step. The ordered targets and input multisets are identical. The two histories from A get exactly the same B stream within each condition.
+
+Starting from Shuffle, C introduces 20 further customers. \emph{Familiar} uses stable preferences and the original tools. \emph{Permuted} shuffles identities. \emph{Fresh} and \emph{Randomized} repeat these conditions using new tools. No A examples or old model outputs enter these updates. The new assignments carry no information about the original links. Stable training also makes the task more predictable. This comparison cannot isolate identity use from task difficulty.
+
+\paragraph{Unit of analysis.}
+We fit OLMo~2 Instruct at 1B and 7B \citep{olmo} with rank-eight LoRA \citep{lora}. Each stage has 640 updates with 20 examples per step and supervision through the end token. The first series used all four attention projections. A configuration mismatch omitted the three feed-forward projections planned for the experiment. It affects all arms equally. We report this series separately. Across six seeds, two histories, seven endpoints and two sizes this is 168 fits. We average the two histories within each seed. The six assignments, splits of utterances, initializations and schedules share a finite population and source text. We inspected one split during development.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Retention and recovery without a harness.} Correct complete calls on implicit requests (\%). Both requires that the paired models each give their own correct, different response. The final four rows start from Shuffle.}
+\label{tab:retention}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+&\multicolumn{2}{c}{1B}&\multicolumn{2}{c}{7B}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Endpoint & Mean & Both& Mean& Both\\
+\midrule
+Initial &99.41&98.83&99.79&99.58\\
+Steady &59.60&37.37&76.05&59.09\\
+Shuffle &23.96&4.56&26.60&5.49\\
+\midrule
+Familiar &44.49&20.00&52.62&26.20\\
+Permuted &21.35&2.99&21.33&3.36\\
+Fresh &13.40&3.15&22.80&3.15\\
+Randomized &16.82&4.64&15.60&0.13\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{How much returns?}
+After Shuffle the 7B model follows every fully specified request but only 26.60\% of those requiring defaults (\cref{tab:retention}). Familiar practice improves direct accuracy on all six splits by 17.03--33.83 percentage points. Permuting the new names removes the benefit. Consider the 2,032 paired requests where both models initially succeeded and later gave the same valid answer after Shuffle. After Familiar, 24.02\% receive two correct, different calls, against 2.61\% after Permuted. We selected these requests on their earlier behavior. The comparison is descriptive and concerns agreement on those requests only.
+
+Transfer to new tools is weaker in this training configuration. The 7B Fresh condition beats Randomized by 7.2 points but trails Shuffle by 3.8. Only 50.57\% of the implicit calls in Fresh pass validation. Direct accuracy can fall because of difficulty rendering a call even when evidence about its settings remains available.

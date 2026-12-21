@@ -1,0 +1,1 @@
+CPU 7779252 rechecked 87 groups of public inputs, all 24 orders per English B request, all identity-order and empty prompts against 165, sorted inverse indices, normalized text disjointness and the four distinct ground truths across histories. Test and development each have 256 requests per split. [Proof hashes](../results/cl/interface_proof.csv).

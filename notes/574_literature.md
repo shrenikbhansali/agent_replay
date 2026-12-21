@@ -1,0 +1,21 @@
+# Which replay protocol should be reproduced?
+
+20 December 2026 · [Benchmark audit](../BENCHMARK_AUDIT.md) · [Direct comparison of the 15-task training releases](574_results.md) · [AgentCL](566_literature.md).
+
+## Agents
+
+[Contextual Experience Replay, ACL 2025](https://aclanthology.org/2025.acl-long.694/), §§3.4–4, deploys historical experience through the prompt on WebArena and VisualWebArena. The authors compare online, offline and hybrid acquisition on WebArena. This is important terminology. A retrieval policy supplied with an archive and a fresh learner can face the same online task order while starting from very different information. Our present earned trajectories use warm weights, a warm store and an initial program. Describe the acquisition source of all three. Include a warm frozen control on every scored request. A genuinely empty memory at first contact is an extra condition.
+
+[TokenWorth, preprint](https://arxiv.org/pdf/2610.26453), §4 and Appendix C, starts the memory bank empty and performs sequential single visits in the DB, OS and KG environments of LifelongAgentBench. It also reports a frozen-model, evolving-memory ALFWorld test. That test combines 300 stratified training games, 140 validation-seen games and 134 validation-unseen games. **The denominator is 574** and memory can change between evaluation games. The metric differs from success on 134 unseen games with all agent state frozen. Their BigCodeBench transfer study reports execution-based pass@1. Their cost accounting includes memory maintenance and auxiliary model calls. For our project, retain the separate original ALFWorld partitions with frozen states and score the chronological first-contact stream separately. Keep pass@1 separate from solving a challenge after repeated feedback.
+
+## Model updates
+
+[SAPT](https://aclanthology.org/2024.acl-long.625/) and [EBS](https://aclanthology.org/2026.findings-emnlp.2462/) support the two 15-task streams, Long Sequence and SuperNI. A 15-task SuperNI run has credible precedent beyond a single replay algorithm. The [release comparison](574_results.md) matters for the last evaluation point. [CAMR](https://arxiv.org/abs/2610.36734), §5.1, supplements factual-update tests on WikiBigEdit and WikiFactDiff with a shorter TRACE stream of C-STANCE, MeetingBank, Py150 and text-only ScienceQA. A reported result on four of eight tasks is a different comparison. Keep the full eight in our replay calibration. Its adaptive allocation of current and historical supervision is a related design even though the deployed solver uses no historical retrieval.
+
+[Task-Aware Self-Replay, preprint](https://arxiv.org/pdf/2612.21572), experimental setup, is relevant when reasoning acquisition is the scientific question. It uses successive math and coding data from OpenMathReasoning and OpenCodeReasoning and a separate general-ability retention set. Its 13 evaluation tasks include IFEval, MMLU, MATH500, AIME24/25, LiveCodeBench, MBPP+ and HumanEval+. This is a defensible precedent for a skill-acquisition design, while our primary claim requires feedback from an interactive environment. If expanding to code, distinguish tests used for generating replay from hidden grading and measure pass@1 separately.
+
+[SPRInG, EMNLP 2026](https://aclanthology.org/2026.emnlp-main.1551/) evaluates selective parameter adaptation and retrieval on the abstract and review tasks from LongLaMP using temporal author histories. This constrains claims about combining two state channels. It is outside the scientific scope of our experiments. The research question here is how updating each component changes the value of prior actions for learning a new agent skill. Intervene on which state is present and examine the ability to act on another goal.
+
+## Implication
+
+Retain the **agent first-attempt score, score under frozen state on new requests and score on repetitions** as separate quantities. Anchor conventional rehearsal in the exact TRACE and SuperNI releases. Record raw task identifiers, ordering, answer map, retention cap, selected item counts, prompts, learning steps, previous state and model scores. State explicitly which systems can continue changing during evaluation. Do not count multiple formats of the same training data as independent suites.

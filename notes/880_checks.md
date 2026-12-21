@@ -1,0 +1,11 @@
+# Independent practice waves and credit checks
+
+21 December 2026 · [Enrollment](878_pre.md) · [Learning rules](879_pre.md) · [Source check](../src/source880.py) · [Binary verifier](../src/judge880.py)
+
+[CPU 7860057](../logs/ed-new878-7860057.log) reconstructed the disjoint training-source split using two orders of filtering. The 46 tools contribute 12, 13, 10 and 11 from the original batches. Two practice sets contain 368 questions each. Evaluation has 460. No answer from that last file is part of practice. The primary population covers 16 complete historical pairs, 32 tools and 320 requests. Two additional assigned tools have no eligible partner here. One other earlier tool had no complementary assignment.
+
+[CPU 7860067](../logs/ed-weights879-7860067.log) enumerated the 54,240 ordered minibatches of lengths one to four over all nonempty four-bit success patterns. The product projection at fixed display totals can change 24,012 of those batches. The remainder cannot be improved under the specified objective. These are counts of patterns and do not predict the fraction of actual batches affected. We also checked both sets of margins, nonnegativity, conservation, agreement with explicit independent sampling and feasible transfers of mass.
+
+An ID guard [stopped 7860089](../logs/ed-source880-7860089.log) before writing any checks. As in [748](748_checks.md), one Unicode tool has different identifiers under JSON with and without ASCII escapes. The [first script](../logs/source880.7860089.py) compared them directly. The corrected implementation checks a one-to-one translation over all 50 public names before requiring 46 eligible tools, 34 assigned tools and at least 16 complete pairs. [7860107](../logs/ed-source880v-7860107.log) accepted both sizes. Each model has 1,472 prompts per practice wave and 1,840 assessment prompts. The order of the public queries is independent of the success bits and the reference text.
+
+[CPU 7860208](../logs/ed-gradient882-7860208.log) tested all six weighting rules on two synthetic batches. Direct negative log likelihood with unequal action lengths and separately accumulated token losses agree to less than 0.00000009 in every tested gradient coordinate. Trials include zero-credit records within a microbatch. This checks normalization in the training code. It does not establish any performance difference.

@@ -1,0 +1,78 @@
+\section{Finite separations and sensitivity to screening}
+\label{app:finite}
+
+\subsection{Two pilot answers for the unrestricted problem}
+\label{app:two}
+
+Use the signed shift construction with two groups of $N$ cases, amplitudes $(1,b),(b,1)$, $b=\sqrt2-1$. Each state determines a coordinate and a sign. Write $u,v$ for the proportions with coordinate one in the first and second groups, respectively. Independently select a uniform pilot in each group. The numbers $X,Y$ of those pilots having coordinate one are independent Bernoulli variables with means $u,v$. For each of $B'=B-2>0$ further draws, choose group one with probability
+\[
+ p(0)=1-1/\sqrt2,\quad p(1)=1/2,\quad p(2)=1/\sqrt2
+ \qquad\text{at argument } X+Y.
+\]
+Choose a uniform index with replacement in that group, including both previously sampled and previously unsampled indices. Divide its signed vector by twice the selected group's probability. Conditional on the pilots, the mean of the resulting $B'$ vectors has expectation exactly $\tau$. The first coordinate's one-draw second moment, averaged over the pilots, is
+\[
+ M_1(u,v)=\tfrac14\{u\,\EE(1/p)+b^2v\,\EE[1/(1-p)]\}.
+\]
+The second is $M_1(1-v,1-u)$. Put $z=\sqrt2$ and $B_2(t)=((1-t)^2,2t(1-t),t^2)\tran$. Expanding the four possible pilot outcomes gives
+\[
+ M_1(u,v)= B_2(u)\tran
+ \begin{pmatrix}
+  0 &(3z-4)/8& 3/2-z\\
+  (2+z)/8&3/8&(10-5z)/8\\
+  1/2&1-3z/8&1/2
+ \end{pmatrix} B_2(v)\le \tfrac12 .
+\]
+Indeed each entry is at most $1/2$ and the basis entries are nonnegative and sum to one. Shrink the mean by $\gamma=\sqrt{B'}/(1+\sqrt{B'})$. The conditional mean before shrinking is independent of the pilot outcomes. Thus the squared risk for coordinate $j$ is at most
+$\gamma^2(1/2-\tau_j^2)/B'+(1-\gamma)^2\tau_j^2=1/[2(1+\sqrt{B'})^2]$.
+
+\paragraph{A lower bound for any single batch.}
+Use two priors indexed by $j=1,2$. In prior $j$ every shift encodes $j$. Independently in each type, draw the probability of a plus sign from $\operatorname{Beta}(a/2,a/2)$ with $a>0$. Draw signs independently given this parameter and use independent uniform starting symbols. The logs are uniform regardless of the signs and $j$. Grant $j$ to the estimator after it commits to its set of queries. Conditional on the logs and the random seed the sample sizes in the two types are fixed and have the same joint distribution in either experiment.
+
+If $l$ signs are revealed in one group, the expected posterior variance of its \emph{finite} sign mean is
+\begin{equation}\label{eq:finite-g}
+ g(l)=\frac{(N-l)^2}{N^2}\frac{a}{(a+1)(a+l)}
+           +\frac{N-l}{N^2}\frac{a}{a+1}
+      =\frac{a(N-l)(N+a)}{N^2(a+1)(a+l)}.
+\end{equation}
+The first term uses the expected posterior variance of the common sign parameter, from the beta posterior with concentration $a+l$. The second follows by conditioning the unobserved signs on that parameter. This is decreasing and convex in $l$. The two group posteriors are independent. Average the two coordinate-specific Bayes risks and use Jensen's inequality and $l_1+l_2\le B$. The lower bound is $(1+b^2)g(B/2)/4$. For integer $l=B/2$ with $0<l<N-1$ put
+\[
+ R=\frac{\sqrt{N-l}}{\sqrt{N-l}+\sqrt{l(N-1)}},
+ \qquad a=\frac{NlR}{N(1-R)-l}.
+\]
+Substitution gives $g(l)=R^2$. Equivalently the posterior mean shrinks the sample mean by the factor $1-R$, yielding the constant-risk estimator for the finite sign problem \citep{hodges,trybula}. At $N=4096$ and $B=64$, the batch root bound exceeds $0.08103$ while the two-round upper bound is below $0.07969$. These are bounds on the two minimax risks. No dominance for a particular population is implied.
+
+\subsection{A single blank pair}
+\label{app:star}
+
+Use the alphabet in \cref{sec:forbid}, with $k\ge2$ and $d=1/(2k-1)$. As an interpolation, allow $(\star,\star)$ but bound its \emph{empirical} mass by $s\in[0,(k-1)d]$. Denote the sparse limits at the stated center with this extra constraint by $C_s,Q_s$. We show
+\begin{equation}\label{eq:star-curve}
+    C_s^2=d(d+s),\qquad Q_s^2=kd^2.
+\end{equation}
+Let $H$ be the fraction where both endpoints are ordinary, and $h_j$ the fraction with both in group $j$. Under the exact margins $H=d+\nu(\star,\star)\le d+s$ by inclusion and exclusion, and $h_j\le d$. Put intensity $h_j/[d(d+s)]$ on both sides of group $j$ and zero on blanks. This costs at most one. With zero log score the second moment for each active coordinate is at most $d(d+s)$. For a batch use $1/(kd)$ on all ordinary logs for second moment at most $kd^2$. Fill unused cost and mix with a small positive constant before taking limits. The upper-bound argument of \cref{app:upper} applies on the compact subset of laws satisfying the cap.
+
+In experiment $j$ for the batch lower bound, put mass $d$ uniformly on the four tag pairs of block $j$. Pair every other group entirely with the blank in each direction, splitting its mass equally over tags. This puts no mass on the blank pair. Use conditional tilt score $u_j=f_j$ for each experiment, and $x_j=1/\sqrt k$. Each row or column log has zero conditional tilt mean, and the summed conditional energy is one on ordinary symbols and zero on blanks. This gives the lower bound $\sqrt k\,d$.
+
+For the common-law lower bound put $h=(d+s)/k$ uniformly within each of the $k$ blocks, use mass $d-h$ for each group paired with a blank in each direction, and mass $s$ on the blank pair. Every margin is correct. Use $u_j=f_j\sqrt{d/h}$ and the same $x$. On an ordinary log the probability of being in its own block is $h/d$, so the conditional energy is one. The objective is $\sqrt{d(d+s)}$. For an exact empirical cap $s>0$, first use $s'<s$ in the prior. The tilts leave the blank mass unchanged and the trimming probability is exponentially small. Then take $s'\uparrow s$. At zero the prior puts no mass there. This proves \eqref{eq:star-curve} and the sharpness assertion of \cref{thm:local}. With no restrictions on the margins, the same signed scores have $C=Q=1$ by concentrating on one block and using a zero approximant.
+
+\subsection{A finite screened class}
+\label{app:addone}
+
+The following finite class uses simple upper bounds in place of the asymptotic neighborhood. Exclude the blank pair. Let $g_j$ be the mean of the fractions belonging to group $j$ on the two endpoints. Assume $\max_j g_j\le g$ and $H\le u$. After observing the logs let $a_j=N_j/n$ be the observed fraction of group $j$. Every active case in block $j$ is logged in that group. Write $v_j=h_j/a_j$ for nonempty groups. Take $b$ independent uniform pilot draws with replacement in each nonempty group. Given the logs, the numbers $X_j$ of active draws are independent binomials with parameters $b,v_j$. Choose subsequent group probabilities $p_j$ proportional to $a_j^2(X_j+1)$, ignoring empty groups. In $B'=B-kb>0$ independent attempts select a group with these probabilities and a uniform case in it, with replacement. Reuse labels for repeats throughout. Return the mean vector weighted on each draw by $a_j/p_j$, then shrunk by $\sqrt{B'}/(1+\sqrt{B'})$. If all groups are empty, return zero.
+
+The unshrunk conditional mean is the target. Conditional on the logs, averaging the one-draw second moment for score $j$ over the pilot gives
+\begin{align*}
+ a_j^2 v_j\EE[1/p_j]
+ &=a_j^2 v_j+v_j\EE[1/(X_j+1)]\sum_{i\ne j}a_i^2(1+b v_i)\\
+ &\le\sum_i a_i^2 v_i +\frac{1}{b+1}\sum_{i\ne j}a_i^2 .
+\end{align*}
+Indeed $v\EE[1/(1+\operatorname{Bin}(b,v))]=(1-(1-v)^{b+1})/(b+1)$. Set empty-group contributions to zero. Taking expectation over the log gives $\EE\sum_i a_i^2v_i=\sum_i g_i h_i\le gu$. Also $\EE a_i^2\le g_i^2+g_i/(2n)$ because only cases with exactly one endpoint in that group contribute assignment variance. The same shrinkage cancellation as above proves
+\begin{equation}\label{eq:addone}
+ R_{\Two}^2\le\frac{gu+(k-1)(g^2+g/(2n))/(b+1)}{(1+\sqrt{B-kb})^2}.
+\end{equation}
+
+Set $g=u=d(1+\epsilon)$ with $\epsilon>0$. Use the $k$ batch priors above, but draw a random plus-sign probability as in \eqref{eq:finite-g} in the active group, choosing uniformly within its prescribed sign. Each prior induces the same distribution of first logs. Under prior $j$, conditional on the log, all $N_j$ cases logged in group $j$ are active. Other groups' answers carry no sign information. If $l_j$ of these $N_j$ cases are reviewed, the parameter term alone yields a conditional Bayes lower bound $(N_j-l_j)^2a/[n^2(a+1)(a+l_j)]$. Average over the logs, selection and uniform $j$. Jensen's inequality for the quadratic perspective applies with $\EE[N_j/n]=d$ and $\sum_j l_j\le B$. Taking $a=\sqrt{B/k}$ gives the first term below. Each $g_j$ and $H$ is the mean of independent $[0,1]$ variables of expectation $d$ given the sign parameter. A multiplicative Chernoff bound and clipping to $[-1,1]$ give
+\begin{equation}\label{eq:screened-lower}
+ R_{\One}^2\ge \frac{(d-B/(kn))_+^2}{(1+\sqrt{B/k})^2}
+           -4(k+1)\exp(-nd\epsilon^2/(2+\epsilon)).
+\end{equation}
+For $n=100000$, $k=8$, $B=400$, $\epsilon=1/10$, $b=20$, these inequalities yield $R_{\One}\ge0.00819800$ and $R_{\Two}\le0.00513456$. One can bound the exponential by the reciprocal of the first 97 terms of the Taylor series for its positive argument and round roots outward. The resulting squared separation exceeds $2.54$. These bounds need not separate the methods at smaller budgets. With $b=\lfloor\sqrt B\rfloor$, $k=o(\sqrt B)$, $B=o(n)$, $\epsilon\to0$ and $n\epsilon^2/[k\log(nk)]\to\infty$, they yield a squared separation of at least $(1-o(1))k$ even along this growing sequence of problems.

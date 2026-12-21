@@ -1,0 +1,23 @@
+\section{Related work and scope}\label{sec:scope}
+
+\paragraph{What is costly?}
+Prior work studies negative flips \citep{xie,muscle}, predicting sample-level regression \citep{signal} and efficient use of labels in model evaluation \citep{kossen,active_model}. In particular \citet{pay} certifies a no-regression decision by labeling disagreements after both outputs are available. Our labels are known and each model answer costs a credit. A free log of past predictions, a known error range or an existing current pass changes what can be achieved.
+
+\paragraph{Sampling and adaptivity.}
+Two-phase sampling \citep{gy} and multi-wave validation \citep{optimall,hahn} motivate separating screening and verification. Fixed-cost sequential sampling has a long history \citep{pathak,kremers}. \citet{gamrot} explicitly batches sum-quota sampling to reduce the need for cost updates. Here we can split the price of each row into separately purchased components. We ask for the minimum feedback needed by \emph{any} allocation to match a sequential estimator on every table. Our estimator builds on conditioning, unequal-probability weighting and order averaging \citep{ht,murthy,cohen}. The boundary grade needed for the deletion weight is already available despite adaptive sizing.
+
+Subset sum estimation and coordinated sampling also compare precision across functionals or inputs \citep{subsets,coordinated}. Here the hit list must itself be discovered under the common budget. Feedback hierarchies arise in property testing \citep{ch}, adaptive allocation \citep{zhao} and survey contact under uncertain response \citep{tao}. In this problem the unknown count controls both the cost of completing the sample and the precision to be preserved.
+
+\paragraph{Limitations.}
+Fixed-table guarantees require reproducible scoring. Generation, changing graders or hardware-dependent outputs can invalidate this premise. Per-call prices exclude input lengths, server concurrency, loading and caching. The exact finite constants are for one panel size and total old price. Our lower bounds concern the worst table, including very rare, deliberately difficult configurations. A user with reliable prior information or a different loss may prefer fewer batches.
+
+\section{Conclusion}
+The sum-quota mean sets a demanding accuracy target for auditing fresh panels. Four batches preserve it uniformly to first order, and three cannot. The same four-batch sample supports fixed subgroup questions and contrasts. In practice the value of the fourth batch depends on the desired guarantee and the cost of feedback.
+
+\section*{Impact Statement}
+Auditing which inputs regress can reveal harms hidden by aggregate improvement. The counts refer only to the chosen labels, checkpoints and panel. A narrow interval cannot rule out problems outside that panel. Storing identified failures and past responses for later queries can expose sensitive information. Retention and access should be limited to what the intended review requires.
+
+
+\section*{AI Disclosure Statement}
+OpenAI Codex contributed substantially to this private research draft. Given prior research materials and an open research question, it formulated the audit problem, proposed and analyzed strategies, developed the proofs and finite certificates, searched and synthesized literature, wrote code, prepared data, ran training and evaluation jobs, interpreted the results, and drafted the manuscript, figures and tables. Checks included exhaustive small instances, distinct exact arithmetic implementations, replay of logged requests and repeated model evaluations. The same assistant conducted these checks. They do not amount to independent human verification. Review of the theory, references, code and empirical interpretations by the authors is pending. The language models measured in the experiments and their scoring procedures are described separately. The assistant did not supply ground-truth labels for the panel studies.
+

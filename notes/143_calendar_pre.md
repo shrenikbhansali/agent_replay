@@ -1,0 +1,7 @@
+# Scale and architecture check on the timing result
+
+2026-12-15 20:03 UTC, after 137. Use exactly the frozen script and data of 137 to repeat that crossed timing test on OLMo 2 7B Instruct and SmolLM2 1.7B Instruct with the existing, matched parents of 128. No selection by results. This is a precommitted robustness check on development data. Same supervised examples and order as for 1B, each within-step answer histogram identical, old replay identical. Four balanced orders plus interleaving. Three seeds on each dataset, calendar with and without unrelated entries.
+
+Expect earliest minus latest ≤−15 F within corpus, near constant ordinary accuracy (≤3 absolute points) and at least 8 points attenuation in the absence of irrelevant records. Expect the earliest group to fall by at least 10 F after its own positive period. Predict interleaving adds ≥5 F and ≥4 J over the four blocked orders and adds ≥10 F to the minimum service, with no more than 5 R or 3 D loss. Preserve individually failed predictions in each model × dataset cell. Report point estimates with paired split ranges. Report old scores and stale decisions as in 137. A smaller gap on the larger model does not imply a law in scale. An absence on both new models would make chronology an appendix result.
+
+120 GPU jobs. Prioritize the 60 7B jobs with H100/H200 ≤25 minutes each, then the 60 1.7B jobs ≤16 minutes each under 122. Identical code src/cl_calendar_train.py for all. Use an independent cross-check of the endpoint computations grouped directly from the service table across all three models.

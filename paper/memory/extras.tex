@@ -1,0 +1,36 @@
+\section{Personalization with new clients}
+\label{app:travel}
+
+\paragraph{Design.}
+We adapt the reference inventories of TravelPlanner \citep{planner} to simulate recommendations with real listings, synthetic availability, invented users and known priorities. We retain 220 cities with both a cost--rating trade-off and an unambiguous winner in each service. In each split the disjoint city sets for training, practice, calibration and evaluation have sizes 72, 48, 16 and 32. No normalized listing name crosses sets. In each cohort of eight clients four prefer price and four prefer rating in each service. We train on 192 examples per customer and service with 96 trade-offs, 48 dominated pairs and 48 constrained choices. Four shuffled passes give 12,288 presentations in 768 batches of 16. The paired histories disagree on 6,144 of these targets.
+
+\paragraph{Later experience.}
+Eight new clients make choices on a new inventory with the same example counts as in the first period. We give the model only these examples, or append an equal number of returning client examples to each batch. These force the cheaper choice, alternate which option is available, show an unambiguous winner or replay original choices. Except for replay each continuation is identical across histories. Both orders are tested on held-out trade-offs. We require exact names up to Unicode and whitespace normalization. The 40-token cap truncated none of the 147,456 responses in the first experiment.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Preferences on unseen cities at 1B.} Percent exact listing names per presentation and across both orders. The final two columns measure old-client preference identification on disjoint calibration pairs. The lower block changes only names in new-client practice.}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& Old clients & Both orders & New clients & Scores & Greedy\\
+\midrule
+Initial &51.5&35.5&49.7&78.1&67.7\\
+New alone &65.4&56.8&88.5&76.0&72.9\\
+Cheaper only &63.9&52.9&85.4&70.8&66.7\\
+Alternating &63.9&54.6&84.0&72.9&72.9\\
+Agreeing &66.7&57.8&87.5&76.0&71.9\\
+Replay &94.9&92.7&97.0&96.9&95.8\\
+\midrule
+Stable renaming &68.1&61.4&--&71.9&--\\
+Within-batch shuffle &50.4&37.1&--&70.8&--\\
+Rotation by pass &48.7&37.1&--&65.6&--\\
+Frequent rotation &50.4&36.0&--&66.7&--\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Identification.}
+For each client and service, take the log probability of the higher rated name minus that of the cheaper name, summing over entire names including the end token. For each display subtract the mean over returning clients. Average over both orders and 16 calibration pairs. A positive value selects rating. The greedy comparison substitutes $+1,-1,0$ for selecting the higher rated, cheaper or invalid option. Under the cheaper-only continuation the greedy transcript oracle per user and service already has a 99.0\% ceiling. One receipt on a trade-off suffices to learn the preference. In 768 simulated requests a program initialized from scores makes 4.67 mistakes on average with receipts versus 149.33 if kept fixed. Given known identifiers and criteria a stored table needs only 16 bits.
+
+\paragraph{Identity.}
+In the follow-up the stable renaming shifts all eight names by three positions in a fixed order. We also permute the names within each minibatch, shift by the pass index, or shift by the pass index plus batch index modulo four. Consistent renaming and rotation by pass preserve histograms within each pass. Frequent rotation preserves total token length. Batch shuffling guarantees identical vocabulary counts for each step. On the trade-offs, the best fixed criterion per person and service explains 100\% of the actions with stable names and 52.2--53.6\% after shuffling. The gain in old-client accuracy over shuffling is 15.01 points (9.52--23.63 across splits) with the original names and 17.77 (13.28--20.46) after consistent renaming. Without price and rating badges, still displaying the numbers, accuracy is 50.1\% initially, 49.8\% with new clients alone and 52.9\% even with historical replay.

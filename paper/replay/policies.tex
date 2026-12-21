@@ -1,0 +1,58 @@
+\section{What should a harness display?}
+\label{sec:choices}
+
+\paragraph{Can we retrieve a useful past interface?}
+For a query, rank retained examples by cosine similarity of binary word vectors. Display the registry as it stood when the nearest example arrived. This \textsc{Past} policy uses neither the example text in the prompt nor a task identifier. As a control, \textsc{Matched} shows the same number of entries, retaining the nearest example's entire release and filling the remaining slots by a fixed hash ordering of other entries. We rerun all compared displays in common inference jobs, so some numerical outcomes differ slightly from the original generations.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+Training and deployment & SGD & STE\\
+\midrule
+Original with current list &49.47&40.63\\
+Original with matched list &56.98&43.38\\
+Original with past list &\textbf{63.34}&43.75\\
+Current with current list &60.54&51.13\\
+Current with past list &60.35&43.38\\
+Hidden throughout &58.13&\textbf{51.88}\\
+\bottomrule
+\end{tabular}
+\caption{Exact calls for 7B with alternative displays at the final checkpoint. Both columns include all tools, including the last release. The same dialogue rule that beats current replay loses on STE.}
+\label{tab:history}
+\end{table}
+
+On SGD, pairing original replay with \textsc{Past} beats \liveview{} with today's list by 2.80 points $[0.54,4.99]$ across the five orders, winning in three. On STE the comparison reverses to $-7.38$ points $[-12.62,-2.37]$ (Table~\ref{tab:history}). The benefit of \textsc{Past} over \textsc{Matched} is 4.74 points larger under original than current training on SGD $[3.42,6.05]$. On STE this interaction is 1.50 points $[-0.50,3.75]$. A saved list can expose useful context in a dialogue, but its contents are also a restriction on what the agent sees. The correct name is present in both displays on only 642 of the 800 STE requests.
+
+\paragraph{A prediction that did not hold clearly.}
+For tools from earlier releases we compare adjacent historical menus. Both the correct tool and the tracked alternatives remain visible. Does original replay increase wrong selections from a release when that release is last in the menu? The 7B STE effect relative to current training is inconclusive at $4.48$ points $[-0.69,10.94]$. Section~\ref{sec:ordinary} uses a stronger, constructed intervention.
+
+\paragraph{Can a score correction recover performance?}
+For each release we subtract the mean shift in log score caused by the list, averaging over its candidate names and the 120 archived STE requests. At 7B, closed-set selection falls from 82.00\pct{} to 57.88\pct{} for current replay and from 66.88\pct{} to 50.13\pct{} for original replay. Removing an additive shift per release fails even on name selection alone.
+
+\paragraph{How strong is training with both views?}
+Return to the paired study of Section~\ref{sec:swap}. The feasible \bothview{} control gives each retained example one presentation of each kind across the two passes. Under the same mixture of displays, matching by true tool after scoring gives a small advantage over \bothview{} on the 576 paired requests, $1.82$ points $[-0.35,4.43]$ at 7B. The large interaction is driven substantially by the cost of a mismatch. It does not translate into a comparable opportunity for a routing algorithm.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Display during training & List & No list & Mean\\
+\midrule
+List only &54.50&0.75&27.63\\
+No list &29.75&\textbf{60.00}&44.88\\
+List only at introduction &40.00&38.63&39.31\\
+List only in replay &49.88&25.88&37.88\\
+One view per record &55.50&56.63&56.06\\
+Random per pairing &\textbf{55.88}&56.88&\textbf{56.38}\\
+Both per record &55.75&56.75&56.25\\
+\bottomrule
+\end{tabular}
+\caption{Final 7B exact calls on all 800 STE requests with the paired study's training budget. Columns give the deployment display and their equal-weight average. Random and per-record choices apply only in replay, with both views during introductions.}
+\label{tab:both}
+\end{table}
+
+On all 800 requests, \bothview{} and random pairing perform similarly (Table~\ref{tab:both}). A learner that always hides the list reaches 60.00\pct{} when deployed the same way, using fewer tokens. A policy designed for changing displays may be wasteful when deployment is fixed.
+

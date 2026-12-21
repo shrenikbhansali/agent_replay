@@ -1,0 +1,26 @@
+\subsection{Keeping every tool visible}
+\label{sec:order}
+Removing an inventory can remove the answer from the prompt. It also shortens the input. Can replay create the same kind of dependence when every request still contains every tool?
+
+We reserve up to 24 additional STE requests per API, disjoint from both the earlier panel and teaching data. Of the 1,169 new requests, 833 concern the same 36 paired APIs. We repeat the original experiment (\emph{access}) and a second one in which both displays contain the full list (\emph{order}). One version is alphabetical and the other reverses it. We verify that each such pair has identical length and token counts. We introduce each incoming request once with each order. As before we reverse the assignment during rehearsal. An additional fit practices each archived example both ways (\bothview{}). We evaluate this fit with each display and average its scores.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{llrrrrl}
+\toprule
+Model & Change & Matched & Conflicting & \bothview{} & $D$ & 95\pct{} interval \\
+\midrule
+\tablerows{replication}
+\bottomrule
+\end{tabular}
+\caption{Exact calls on 833 additional requests for the paired APIs. Matched and conflicting are diagnostic groupings after prediction. The \bothview{} learner uses no such grouping. $D$ is in percentage points from unrounded values. We use three adapter initializations for OLMo 7B and one for each other model. Intervals resample the 18 pairs, keeping the fits fixed.}
+\label{tab:fresh}
+\end{table*}
+
+Table~\ref{tab:fresh} shows a 15.08 point effect of matching order for OLMo 7B. It ranges from 15.07 to 15.08 across three initializations, with larger differences between assignments (Appendix~\ref{app:order}). It is positive for 16 of 18 pairs. Leaving out one tool at a time gives 13.57 to 15.63 points. The difference in correct method alone is 26.32 points $[16.16,37.26]$. Comparisons where all four responses are valid contribute 15.02 points (Appendix~\ref{app:syntax}). On 176 requests with nonempty calls absent from teaching, exact accuracy is 27.64\pct{} versus 16.06\pct{}, averaging over 24 represented tools.
+
+We see an order effect of 14.10 points in OLMo 13B and 12.11 in Zephyr 7B beta \citep{zephyr}, from a different family. This dependence can arise without a change in the information available to copy. Reversing a list can still move the correct name or its neighbors. The order effect is also smaller than the access effect by 13.91 points $[7.36,20.86]$. We cannot attribute the entire access effect to order. The matched score exceeds \bothview{} by only 2.12 points $[0.90,3.47]$ in the order study, even with the advantage of a grouping that requires the correct answer.
+
+\paragraph{Fixing the position of the correct tool.}
+We choose four names from the first release and reorder just these names. Two further names separate them from the remaining tools. All tokens outside this 37-token block keep their absolute positions. The six names are excluded from the matched contrast. On 689 requests for the remaining 30 paired tools, we observe a smaller effect. At 7B, placing the block first gives 2.64 points $[1.16,4.31]$. Placing it last gives 0.44 $[0.00,0.88]$. The effect need not require the correct name to move. Block size, training seed and population also differ from full reversal, so we cannot assign a share of that effect to position (Appendix~\ref{app:other}).

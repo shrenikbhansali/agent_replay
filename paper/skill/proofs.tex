@@ -1,0 +1,161 @@
+\section{Additional results and proofs}
+\label{app:proofs}
+
+\subsection{Which lower-order exposure constraints leave freedom?}
+\label{app:degree}
+\begin{proof}[Proof of \cref{thm:degree}]
+Fix a layer $k$ and write $D(S,a)=f_P(S,a)-f_Q(S,a)$ for the difference in latent edge probabilities at that layer. For $C\subseteq[n]\setminus\{a\}$ put
+\[
+ d_a(C)=\sum_{\substack{|S|=k,\ a\notin S\\ C\subseteq S}}D(S,a).
+\]
+We claim that the extra conditions are equivalent to $d_a(C)=0$ for every $a$ and $|C|\le h$, where $h=r+s-1$. Capped failures have identical laws by the common prefix masses. On a success with first hit in $A$ at length $k+1$, the difference in probability of also observing all of $B$ is
+\[
+ \sum_{a\in A}\ \sum_{\substack{|S|=k,\ S\cap A=\varnothing\\ B\setminus\{a\}\subseteq S}}D(S,a).
+\]
+By inclusion--exclusion on $A\setminus\{a\}$ this expression vanishes if the indicated moments do. Inclusion--exclusion on $B$ gives every other membership pattern. Conversely, testing $A=\{a\}$ gives vanishing moments through degree $r$. Assume inductively that all moments through degree $r+t-2$ vanish and $2\le t\le s$. For each set $L$ of size $r+t$ choose any $t$-subset $A$ of $L$ and let $B=L\setminus A$. Only the top-order terms remain in the first inclusion--exclusion. Thus $\sum_{a\in A}d_a(L\setminus\{a\})=0$ for each such $A$. Any two entries can be exchanged holding $t-1$ others fixed, since $r\ge1$. All entries are equal, hence zero. This proves the claim, including when no further nonvacuous degree remains.
+
+When $k\le h$, taking $C=S$ isolates every row. When $n-1-k\le h$, exclusion of the complement of $S$ inside $[n]\setminus\{a\}$ isolates the same row by inclusion--exclusion. In the remaining range $h<k<n-1-h$, choose three pivots $i,j,\ell$, $h$ disjoint pairs outside the pivots, and a fixed padding set of $k-1-h$ further elements. This uses $k+h+2\le n$ elements. For each of the $2^h$ choices of one member per pair, form $D_0$ from the choice and padding. Add unit signed flow around the three-action edit of \cref{sec:adaptive} with core $D_0$, alternating the sign with the parity of the pair choices. Every row and column is balanced. At a given pivot $a$, the predecessor sets include a choice of one of the two other pivots, with opposite signs. The signed array is therefore a product of $h+1$ binary differences. Any moment through degree $h$ misses at least one difference and cancels. The moment that fixes every choice can be nonzero. Scale the result down and add to a positive flow. This is possible exactly in the specified range, which is nonempty precisely when $n\ge2h+3$.
+\end{proof}
+These signed arrays are related to trades in combinatorial design theory \citep{trades}. The extra condition here couples all columns to a single sampler through conservation at every row and every destination.
+
+\paragraph{A simple construction for high-order tasks.}
+Let $s=1$, choose $r$ disjoint pairs and leave $m=n-2r\ge 3$ actions on a cycle. For each pair in a fixed order, first visit a uniformly random member, independently. Traverse the cycle starting at a uniform position, with direction determined by the parity of the $r$ choices. Finish by visiting the remaining member of each pair. The second program reverses the parity rule. Conditional on all $r$ choices, the latent set distribution is unchanged at every length. For a singleton hit in the paired part, the exposed sets at success have the same law since the cycle is either entirely absent or entirely present. For a hit on the cycle its rank within the cycle is uniform independently of the pair choices. At each such rank any statistic of membership in $r$ items either only concerns pairs, or leaves one of the $r$ bits unobserved. Flipping that bit makes the two cycle orientations indistinguishable for that statistic. Failure at an arbitrary cap is fixed by the common latent law.
+
+Fix a particular cycle hit. A future task accepts any bundle containing one member from each pair and the cycle neighbor preceding the hit under the first parity rule for that choice. At success with rank $2,\ldots,m-1$ on the cycle, the first program always supplies a valid bundle and the second never does. At rank one neither works, at rank $m$ both do. The gap $(m-2)/m$ approaches one for fixed $r$. The function is monotone. This example permits general common ranks and a family of bundles rather than a single fixed pair.
+
+\subsection{A sharp bound for a specified pair}
+\label{app:pair}
+We give a sampler attaining \cref{thm:sharp} and the corresponding extremum without uniform ranks. Put $m=n-4\ge1$. Use six states to aggregate subsets at each depth. The first coordinate records membership of $a$ and the second records the number of members of $\{b,c\}$. Write
+\[
+ A=(0,0),\quad B=(0,1),\quad C=(0,2),\quad D=(1,0),\quad E=(1,1),\quad F=(1,2).
+\]
+An action adds $a$, a member of the pair, or an ordinary item. The last choice holds the state. The count of ordinary items already seen is the depth minus the sum of the coordinates. Any nonnegative transition array with consistent state margins and legal moves lifts to a full edge law by dividing the mass of a transition equally among all its refinements. Indeed the group permuting ordinary items and exchanging the pair acts transitively on each state at each depth. Both incoming and outgoing masses are uniform within the state. Common aggregate margins therefore give identical full prefix masses under this lift.
+
+At each depth let $d$ be the change in mass on $C\to F$. By \cref{eq:four} the differences in the three transitions adding $a$ from $A,B,C$ are $d,-2d,d$. They determine all remaining differences. After removing those three edges the two remaining chains with holds have unique flows given their margins, by successive subtraction. The difference array equals $d$ times the following signed unit moves, with $B\to E$ listed twice.
+\begin{center}
+\begin{tabular}{c*{6}{c}}
+\toprule
+Positive & $A\to D$ & $B\to B$ & $B\to C$ & $C\to F$ & $D\to E$ & $E\to E$\\
+Negative & $A\to B$ & $B\to E$ & $B\to E$ & $C\to C$ & $D\to D$ & $E\to F$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Under the symmetric lift the differences preserve the one-item tests for every possible hit. For $a$ this follows from $(1,-2,1)$. The transitions adding a pair member from $A,B,D,E$ have changes $(-1,1,1,-1)$ in these units. The holds at $B,C,D,E$ have changes $(1,-1,-1,1)$. In each case total mass and both coordinate moments vanish, hence so does the count moment for ordinary items. Within each class the other items are symmetric after fixing the hit. This proves matching conditional on length for each named item. If a layer has negative $d$ one may average the two laws at that layer, retaining all margins and improving the objective. Index the possibly positive layers $k=2,\ldots,n-3$ by $i=1,\ldots,m$ and denote their differences by $d_i$.
+
+\paragraph{Uniform ranks.}
+Use units of $1/(2n)$. Assign masses $(2m,2,2,2,2,0)$ to the six states at depth two, uniformly refining each state and ordering its two items at random. The expected counts of $a$ and of the pair in units of probability mass are four and eight respectively. Each of the first two positions thus has uniform rank probabilities by symmetry. At every active level send the six positive unit moves in $P$ and the six negative unit moves in $Q$. In both programs also send one unit along $A\to B$ and one along $E\to F$. Hold the residual mass in each state. At each step $A$ loses two units, $F$ gains two, and $B,C,D,E$ retain two each. All holds are legal since at the last active depth $A$ is exhausted. Both programs spend two units on $a$ and four on the pair at each step. Finish by uniformly ordering the final two remaining items. Their ranks are uniform since each earlier position was uniform. We have obtained $d_i=1/(2n)$ simultaneously at all active layers, proving attainment.
+
+\paragraph{Allowing arbitrary common ranks.}
+The answer changes if uniform ranks are optional. The maximum is zero when $n<5$. Otherwise set
+\[
+ H_t=m+2-2t-2^{1-t}.
+\]
+We claim the exact maximum is
+\begin{equation}
+   \max_{0\le t\le\lfloor(m-1)/2\rfloor,\ t\in\mathbb Z}
+   \frac{H_t}{2H_t+2(1+2^{-t})}.
+   \label{eq:free}
+\end{equation}
+For example at $n=9$ the optimum is $4/11$, strictly exceeding the constant-layer solution $5/14$.
+
+Let $S=\sum_i d_i$, $D_*=\max_i d_i$ and define
+\[
+   L=\max_i\Big(d_i-\sum_{j<i}d_j\Big),\qquad
+   R=\max_i\Big(d_i-\sum_{j>i}d_j\Big).
+\]
+For an unnormalized nonnegative flow, the least total mass realizing a nonnegative sequence $(d_i)$ is
+\begin{equation}
+   2S+2D_*+L+R.
+   \label{eq:cost}
+\end{equation}
+To see necessity, consider $Q$ and let $h$ be a maximizing position. Let $q_j$ be the mass selecting $a$ at position $j$, including inactive positions where $d_j=0$. Since $Q$ must place at least $2d_j$ on $B\to E$, all $q_j-2d_j$ are nonnegative. At the entrance to $h$ there must be at least $D_*$ mass in $D$ for the required hold. For any $i\le h$ also count the mass in $E$ at the entrance to $i$, at least $d_i$, and the mass previously sent from $E$ to $F$, at least $\sum_{j<i}d_j$. These three groups of paths are disjoint. All have selected $a$ before $h$. In addition, the $B\to E$ selections on steps $i,\ldots,h-1$ do not belong to any of the three groups. Subtracting the compulsory $2d_j$ yields
+\[
+ \sum_{j<h}(q_j-2d_j)\ \ge\ D_*+d_i-\sum_{j<i}d_j.
+\]
+A maximizer for $L$ is at or before $h$, because the later expressions are nonpositive. Reverse all latent orders. Prefix equalities are preserved by taking complements. At a fixed hit and rank the preceding set becomes its complement among non-hit items, so the marginal constraints also survive. The reversed changes at hit $a$ equal the old changes in seeing neither item, namely the same $d_i$ in reverse order. Thus the slack strictly after $h$ is at least $D_*+R$. The total mass is $\sum_j q_j$ since every order selects $a$ exactly once. This proves the lower bound.
+
+For sufficiency, initialize at depth two with masses $(S,S+R,D_*,D_*,L,0)$. Uniformly order the two initial items. On step $i$ use the signed moves above with multiplier $d_i$ in their respective programs and hold all residual mass. Just before step $i$, let $s=\sum_{j<i}d_j$. The masses are then
+\[
+   (S-s,\ S-s+R,\ D_*,\ D_*,\ s+L,\ s).
+\]
+By the definitions of $R$ and $L$, the second entry is at least $2d_i$ and the fifth at least $d_i$. Remaining entries support their required moves. At the last active step all mass in $A$ moves, so no hold exceeds the ordinary inventory. Finish uniformly on the remaining two items. The symmetric lift proves feasibility.
+
+It remains to maximize $S$ divided by \cref{eq:cost}. Average a sequence and its reversal. The sum stays fixed and the convex, reversal-invariant cost cannot increase. Normalize the maximum to one and put $L=R=\ell$. For fixed $\ell$, the largest sum is attained by
+\[
+ d_i=\min\{1,2^{i-1}\ell,2^{m-i}\ell\}.
+\]
+The prefix inequalities imply the second upper bound by induction, and the suffix inequalities imply the third. The displayed sequence meets both sets of inequalities, first with equality until the plateau and then by monotonicity of the cumulative sums. The feasible range is $2^{-\lfloor(m-1)/2\rfloor}\le\ell\le1$. Between consecutive powers of two the objective is fractional linear. It suffices to use the endpoints $\ell=2^{-t}$, where $S=H_t$. This proves \cref{eq:free}.
+
+\subsection{Adaptive edits}
+\label{app:adaptive}
+
+\begin{proof}[Proof of \cref{thm:adaptive}]
+Fix the layer $k$. For each reply alphabet designate one element as default. Expand each edge difference as a sum indexed by $R\subseteq S$, where a term depends on $y_R$ and vanishes when any coordinate is at its default. For a function $g$ its $R$-term is
+\[
+  \sum_{L\subseteq R}(-1)^{|R|-|L|}g(y_L,\mathrm{default}_{S\setminus L}).
+\]
+This expansion is unique by inversion. Compare coefficients at the row and column constraints, treating each nondefault assignment of $R$ separately. After removing $R$, the array has zero row and column sums on the incidence graph joining $\ell$-subsets to $(\ell+1)$-subsets of $m$ elements, where $\ell=k-|R|$ and $m=n-|R|$. There is no freedom if $\ell=0$ or $\ell=m-1$.
+
+We give an elementary argument that the six-cycles generated by the edits span these balanced arrays. Suppose edge weights $w(S,T)$ annihilate every such six-cycle under the usual inner product. On adjacent $\ell$-sets $S,S'$ differing by a swap define a skew weight
+$u(S,S')=w(S,S\cup S')-w(S',S\cup S')$.
+Every triangle in this graph has zero sum. For three subsets of one $(\ell+1)$-set this follows by telescoping. For three sets with a common $(\ell-1)$-subset this is the six-cycle assumption. These exhaust the triangles, as can be seen by fixing any adjacent pair.
+
+Every such $u$ is a difference of vertex potentials. Induct on $m$ with the trivial one-vertex cases as base. Separate sets containing element $m$ from those not containing it. By induction subtract potentials to make all within-part weights zero. Cross edges oriented toward the part containing $m$ have equal weights when they share an endpoint, since the other two endpoints complete a triangle. The cross edges form a connected inclusion graph between $(\ell-1)$- and $\ell$-sets of the first $m-1$ elements. To connect any two $\ell$-sets swap one element at a time through their common $(\ell-1)$-set. A constant shift of one part's potentials thus removes the cross weights. This proves the induction. It follows that the original $w$ is the sum of row and column potentials, since after subtracting a row potential the weights at each column agree. Such weights annihilate all balanced arrays. By finite-dimensional duality the desired span follows.
+
+Reinsert $R$ into the common core of each triangle. The coefficient can depend on the nondefault assignment of $R$, which is visible to each edited row. Summing all the components gives the claimed decomposition. With finite alphabets and a strictly positive reference, either sign of a sufficiently small individual edit is feasible. If a linear objective improves on a linear combination, at least one signed term improves it.
+\end{proof}
+For $q_j$ possible replies at each action, the dimension at a positive reference is the sum over $k$ and $R$ with $|R|\le k$ of
+\[
+ \prod_{j\in R}(q_j-1)\left[(m-\ell){m\choose\ell}-{m\choose\ell}-{m\choose\ell+1}+1\right].
+\]
+The bracket counts edges minus vertices plus one in the connected graph above. Reply-dependent directions require $|R|\ge1$ and $m\ge3$. Order-dependent effects that are invisible at the level of edge laws are outside this statement.
+
+\subsection{Feedback from the terminal edge}
+\label{app:credit}
+\begin{proof}[Proof of \cref{prop:online}]
+Condition on the past and the world, and let $T(z)$ indicate the terminal edges. The sampled edge has law $T(z)F(z)$. Let $\ell(z)$ be expected loss given that edge. Then $\EE\widehat L_e=\sum_z T(z)f_e(z)\ell(z)$ since positive weights cover every candidate. Moreover
+\[
+ \EE\sum_e w_e\widehat L_e^2
+ \le\sum_{z:F(z)>0}T(z)\frac{\sum_e w_ef_e(z)^2}{F(z)}
+ \le\sum_z T(z)\max_e f_e(z)\le M .
+\]
+For the uniform reference $f_0$, a row at step $k$ has mass $(n-k+1)f_0(z)$ and a column has mass $kf_0(z)$. Each $f_e(z)$ is at most their minimum. The second moment is thus also bounded by $\EE_0\min(\tau,n-\tau+1)$, at most $\lfloor(n+1)/2\rfloor$. If there are fewer actions in a block, use its own bound. For completeness, $e^{-x}\le 1-x+x^2/2$ for $x\ge0$ gives
+\[
+ \sum_t\left(\sum_e w_{te}\widehat L_{te}-\widehat L_{te_*}\right)
+ \le \frac{\log M}{\eta}+\frac{\eta}{2}\sum_t\sum_e w_{te}\widehat L_{te}^2
+\]
+by upper and lower bounding the log of total unnormalized weight. Take expectations for each fixed comparator $e_*$. The realized path of models and memory is common to the comparisons.
+\end{proof}
+
+\subsection{General additive values}
+\label{app:joint}
+For \cref{thm:gap} let $g(S)$ be the maximum of $D$ restricted to a permutation of $S$, using the full matrix $W$ even for a proper subset. Set $g(\varnothing)=0$ and
+\[
+ g(S)=\max_{j\in S}\left[g(S\setminus\{j\})+\sum_{i\in S\setminus\{j\}}W_{ij}\right].
+\]
+Every order ends in some $j$, which proves the recursion. Precomputing subset sums gives $O(n2^n)$ operations. The low-rank case in \cref{sec:ranking} avoids the table.
+
+\subsection{A preference reversal even for optimal learners}
+\label{app:optimal}
+Could a sufficiently capable receiver always choose the more informative program and discard whatever it does not need? The following argument separates limitations of the receiver from differences in the observations themselves.
+
+Fix one current world and stopping rule. Write $\mu,\nu$ for the two laws of $Z$. Attach to each action a hidden payload $X_i$ that neither determines the stop nor affects the search order. The learner observes $(Z,X_Z)$, with $Z$ independent of the payload vector. A downstream decision problem specifies a distribution on payloads, a set of decisions and rewards in $[0,1]$ as a function of the full payload and decision. The learner maximizes its posterior expected reward, as in the comparison of experiments \citep{blackwell}. Let $V(\mu)$ be the resulting value before observing the random set. A family $\mathcal U$ of sets is upper if it contains every superset of each of its elements.
+
+\begin{proposition}
+For the stopped experiments described above,
+\[
+ \sup_{\text{decision problems}} \{V(\mu)-V(\nu)\}
+   = \max_{\mathcal U\ \mathrm{upper}} \{\mu(\mathcal U)-\nu(\mathcal U)\}
+   = \min_{(S,T)\sim\Gamma(\mu,\nu)} \Prb(S\not\subseteq T),
+\]
+where $\Gamma$ denotes couplings. If $\mu\ne\nu$ and both sets have the same size distribution, there are two binary prediction problems, with the same independent fair payload bits, for which the strict preferences are opposite.
+\end{proposition}
+\begin{proof}
+The value conditional on a fixed observed set is monotone in that set, since the learner can discard payloads, and the payload prior does not depend on the set. Its expectation is the integral of probabilities of upper level sets over thresholds in $[0,1]$. This proves the first upper bound. For the converse take a nonempty upper family and independent payloads uniform over $q$ symbols. The decision must exhibit any member of the family with the correct payloads at \emph{all} its indices. On a set in the family the value is one. Outside it every decision requires at least one unobserved independent symbol, so its value is at most $1/q$. Let $q$ grow. A constant reward deals with zero difference.
+
+For the coupling equality, connect the source to each left set $S$ with capacity $\mu(S)$, the right sets $T$ to the sink with capacity $\nu(T)$, and every $S\subseteq T$ to one another with capacity two. A minimum cut with left sets $\mathcal D$ on the source side places their upward closure on that same side on the right. Its cost is $1-\mu(\mathcal D)+\nu(\uparrow\mathcal D)$. Replacing $\mathcal D$ by its upward closure cannot raise the cost. A maximum flow thus gives the maximum mass carried by inclusion edges. The residual margins can be coupled arbitrarily. This is the finite order-coupling argument associated with \citet{strassen}.
+
+Finally, at least one containment probability $\Prb(A\subseteq Z)$ must differ, by inversion on subsets. At each fixed size $k$ the sum of these probabilities over all $k$-sets equals $\EE\binom{|Z|}{k}$. Hence differences at that size sum to zero. There are sets of the same size with opposite differences. For each such set $A$, ask for the parity of the bits in $A$. The optimal accuracy is $\tfrac12+\tfrac12\Prb(A\subseteq Z)$. This proves the last statement.
+\end{proof}
+
+For two static programs with different edge probabilities, take a differing edge $(S,a)$ and a verifier whose only hit is $a$, with cap $n$. Observing exactly $S\cup\{a\}$ has probability $f(S,a)$. Thus any change of edge probabilities that preserves all prefix masses admits this reversal for some current instance. A change to path order alone, with the same edge probabilities, need not admit it.

@@ -1,0 +1,61 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage{hyperref}
+\ifdefined\reviewversion
+  \usepackage{icml2027}
+\else
+  \usepackage[preprint]{icml2027}
+\fi
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage[capitalize,noabbrev]{cleveref}
+\graphicspath{{figures/}}
+\newcommand{\tabrows}[1]{\csname @@input\endcsname #1.tex }
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\given}{\,\middle|\,}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\later}{\star}
+\newcommand{\Gain}{G}
+\newcommand{\score}{S}
+\newcommand{\old}{\mathrm{old}}
+\newcommand{\new}{\mathrm{new}}
+\newcommand{\pr}{\Pr}
+\newcommand{\err}{\mathrm{err}}
+\DeclareMathOperator{\supp}{supp}
+\icmltitlerunning{A Trial That Trains Its Own Challenger}
+\begin{document}
+\twocolumn[
+  \icmltitle{A Trial That Trains Its Own Challenger\\Continual Learning with One Attempt per Task}
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{draft}
+  \end{icmlauthorlist}
+  \icmlaffiliation{draft}{Research in progress}
+  \icmlcorrespondingauthor{Authors}{withheld}
+  \icmlkeywords{continual learning, language agents, adaptive inference, policy selection}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\input{revision/start}
+\input{revision/queue}
+\input{revision/rollout}
+\input{revision/service}
+\input{revision/identification}
+\input{revision/experiments}
+\input{revision/related}
+\input{revision/end}
+\bibliography{skill_refs}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{revision/proofs}
+\input{revision/history}
+\input{revision/details}
+\end{document}

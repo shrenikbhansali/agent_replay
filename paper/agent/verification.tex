@@ -1,0 +1,35 @@
+\section{Certifying an entire rewrite}
+\label{app:verification}
+
+\paragraph{Regularity.}
+Let $X$ be a closed convex set. Write
+\[
+  J(x,t)=P(x)+\sum_a L_a(r_a-d_a(x)-b_i(x)t_i+b_j(x)t_j).
+\]
+Here $P$ is proper, lower semicontinuous, strongly convex and independent of $t$. Each $d_a,b_i,b_j$ is affine in $x$, the widths are positive, and every $L_a$ is convex, differentiable, flat and zero on $(-\infty,0]$, and strictly increasing on $(0,\infty)$. The different exposures are simply separate rows. A query returns one $t_i$ shared by all occurrences of that index in these rows. All subproblems, including the reduced problem below, have attained unique minima under these assumptions. There is a common bounded set of optimizers on the closed uncertainty box since $J$ is bounded above at a fixed feasible point, every $L_a$ is nonnegative and $P$ has bounded sublevel sets. The score-dependent term is uniformly continuous on the resulting compact product region. This proves continuity of the value at the endpoints as used in \cref{thm:stopping}. The standard envelope argument yields its interior gradient. In fact, the difference in values at two nearby returns is bounded on opposite sides by changing only the returns at each of the two respective minimizers. Strong convexity and continuity give convergence of those minimizers to the unique solution, so both bounds have the same first derivative.
+
+\paragraph{An equivalent test.}
+Drop all terms containing an unknown score. At the reduced minimum $x^0$, check that every omitted row evaluated at the adverse completion has nonpositive argument. This suffices because adding nonnegative terms vanishing at the minimum cannot move it. Conversely, a pass of the full adverse test leaves all omitted terms with zero derivative at the adverse minimum. Removing them preserves optimality. Strong convexity implies equality to $x^0$. The test therefore also characterizes the optimum of the reduced problem. In particular a partial transcript succeeds if and only if each omitted row is inactive under the adverse completion at the \emph{actual full solution}. This equivalence permits a retrospective computation, even when the online procedure used a different sequence of estimates.
+
+\paragraph{Numerical safety.}
+If $G$ bounds the primal--dual gap of an $s$-strongly convex fit, the optimizer is within distance $\sqrt{2G/s}$ in the corresponding norm. Add the product of that radius and the dual norm of the row's affine coefficient to each adverse argument before declaring it inactive. For example, in the minimum-norm coordinates of the rule and memory fit, the squared dual norm of a local row is
+\[
+ R_0\|A_a\|_2^2+2M K_{\ell\ell},
+\]
+where $R_0,M$ are regularization scales, $\ell$ is the approved request, the endpoints index distinct actions and $K$ is the memory Gram matrix. Dropping the store removes the second summand. We include slack for solver precision. A gap-based inequality in real arithmetic alone cannot guarantee a bitwise match of two floating-point implementations. We compare decisions and overlapping scores explicitly.
+
+\begin{proposition}[Minimum realized verification cost]
+\label{prop:cover}
+At a realized optimum $x^\star$, denote by $h_a$ the pre-hinge argument for $a=(i,j)$. Put $\Delta_i=b_i(x^\star)(1+t_i)$ and $\Delta_j=b_j(x^\star)(1-t_j)$. Mark each endpoint $k\in\{i,j\}$ for which some incident row has $h_a+\Delta_k>0$. On the remaining vertices include an edge for each $a$ with $h_a+\Delta_i+\Delta_j>0$. A cheapest certificate is the marked set together with a minimum weighted vertex cover of this graph.
+\end{proposition}
+\begin{proof}
+Leaving endpoint $k$ unknown adds $\Delta_k>0$ to the adverse argument. Making no other changes already violates the stopping condition on a marked row. If both endpoints are unmarked, a row can fail only when both are unknown, exactly under the stated edge test. An edge with a marked endpoint needs no further condition because that endpoint is observed. These requirements are necessary and sufficient by the realized version of \cref{thm:stopping}. The accepted and alternative vertices form a bipartition. Add source capacities equal to the accepted prices, sink capacities equal to the alternative prices and cross capacities larger than the sum of prices. A minimum cut yields the weighted cover. All exposures of the same occurrence share the vertex.
+\end{proof}
+
+\paragraph{A stale program can be misleading.}
+For a scalar $x$ with penalty $x^2/2$ take two losses
+$\pp{1-x+t}^2/2$ and $\pp{4+x}^2/2$, with $|t|<1$. At $x=3$ the first loss is zero for every permissible response. Removing it and refitting gives $x=-2$. The joint optimum is actually $(t-3)/3$. A previously invisible comparison becomes important when the new program must serve another task.
+
+\paragraph{Checks.}
+For the tiny instances of the verification procedure we compared 36,820 candidate certificates with exhaustive tests, including 216 minimum-cost comparisons and 960 partial reoptimizations. These checks cover finite examples and supplement the proof.
+

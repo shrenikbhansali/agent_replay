@@ -1,0 +1,31 @@
+\subsection{Recovering a familiar tool order}
+\label{sec:repair}
+Can a new harness help a frozen agent whose rehearsal history is unknown? We ask what happens if we retain only the model, list and 100 practice records. For each tool, we take its two records and use both list orders to score the correct name. We average the difference in normalized log probabilities and subtract the median difference across tools. Its sign gives a preferred order. We store this bit with each record.
+
+On a new request we find the closest archived request with E5-base-v2 \citep{e5}. The model gets its preferred list order and no example. Token counts are unchanged. This procedure needs a setup pass to score the practice data, storage for the index and a query encoder at deployment.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{One order per skill} & Both\\
+\cmidrule(lr){2-4}
+Model & Best & Log & Inferred & Random\\
+\midrule
+\tablerows{orders}
+\bottomrule
+\end{tabular}
+\caption{Exact calls on 1,169 requests, averaging 50 tools. Choose the better fixed order per fit in hindsight (Best), or retrieve the order logged or inferred for a similar request. The final column uses separate models trained with both orders and a random order at deployment.}
+\label{tab:repair}
+\end{table}
+
+\paragraph{Does this recover the actual assignment?}
+On OLMo 7B we can predict the assigned order of a tool 65.43\pct{} of the time $[58.80,72.69]$ even if we replace both records with three content-free queries for every tool. With the practice records we reach 85.80\pct{} $[80.56,91.05]$. This test concerns only the 36 assigned tools. The remaining tools have no preferred order by design, although we can still estimate one.
+
+\paragraph{Does recovery help?}
+On all 50 tools, the estimate based on practice requests improves over the stronger fixed order by 3.66 points $[0.87,5.23]$ (Table~\ref{tab:repair}). The gain over the learner trained both ways is unresolved at 0.58 points $[-0.70,1.82]$. Recovering the order via placeholders gives only 1.56 points $[-1.26,3.19]$ over the stronger constant. We evaluated these policies after seeing the order effect, using the existing generation for each selected display. We distinguish these policy estimates from the measured effects of training (Appendix~\ref{app:repair}).
+
+\paragraph{Can the query alone reveal the better order?}
+We score the 50 names in both orders, normalize the probabilities separately and choose the order of lower entropy \citep{wuicl,yangprompt}. We evaluate the freely generated call under the selected order. This rule gives 54.35\pct{} at 7B against 56.43\pct{} for the archive, a difference of 2.07 points $[0.39,3.81]$. The advantage becomes uncertain if the confidence rule can estimate a prior from the entire unlabeled evaluation population (Appendix~\ref{app:confident}).

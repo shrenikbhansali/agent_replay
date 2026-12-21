@@ -1,0 +1,41 @@
+# 293 | Does a neural call change the agent's next program?
+
+December 17, 01:31 UTC. After an agent changes its weights, earlier answers are obsolete. There may be thousands of approved uses of tools to review. The planner can sometimes see that an earlier success needs no new lesson, given its current program. But what if the agent is about to *rewrite* its program and its memory? A test at the previous scores can be wrong after the rewrite. Here is a stopping rule with a necessary and sufficient condition and a certificate for how much a specific refit needed.
+
+### Setting
+
+Each archived task has a fixed verified target with scores on elementary actions. An action occurrence is in exactly one task and is either accepted or rejected, consistently across all comparisons in that task. Every comparison a=(i,j) has an accepted i and a rejected j. Multiple components may share parameters across tasks. Calls t_e in open (−1,1) are per (task, action) occurrence. Programs, memories and scales are learned variables x. Let u_e(x) be a cheap score and b_e(x)>0 the maximum influence of a call. Both are affine on a convex feasible domain. For nonnegative scales the sufficiency still holds, but some necessity arguments would require extra assumptions.
+
+    minimize_x  Φ(x,t) = R(x) + ∑_a L_a(r − d_a(x) − b_i(x)t_i + b_j(x)t_j),
+    d_a(x) = u_i(x)−u_j(x).
+
+Assume a unique attainable optimum for every completion, including endpoints, ensured e.g. by a proper lower semicontinuous strongly convex regularizer on a closed convex domain. R includes any call penalties independent of t. Each L is convex, differentiable, nondecreasing, flat at zero on (−∞,0] and strictly increasing on (0,∞), derivative zero at zero. An example is the squared hinge. The target output is the new program, memory, optimized loss and derivative with respect to the neural return vector. A zero derivative permits omitting that prompt from backpropagation. The bounds can also be constants.
+
+### A stopping test that includes the rewrite
+
+Reveal a subset of the calls. Complete all unknowns adversely, −1 for accepted and +1 for rejected. Solve the **entire optimization** for that completion and denote its optimum by x⁺. Stop exactly when every comparison touching an unknown has nonpositive argument at x⁺. Then x⁺, the optimized value and the neural gradient are identical for **all** completions, and omitted entries have zero gradient. If the condition fails, even the optimized value is undetermined. This is an if and only if test for that output. It is valid after any sequence of prior query choices.
+
+Proof. The completed criterion upper bounds all alternatives at every x, including an optimistic completion reversing every unknown. At a pass, all affected terms and their x-derivatives vanish at x⁺, for every completion. Hence the first-order condition, including constrained or nonsmooth R, holds for every completion. Uniqueness gives the result. At failure, evaluate the optimistic criterion at x⁺. At least one active uncertain term decreases strictly, the others cannot increase. Thus the lower optimum is strictly below the upper. Continuity gives distinct optimized values even for interior completions. One can instead use the envelope theorem locally at the adverse corner and a small perturbation. For the continuity argument it suffices here to take a coercive strongly convex R and continuous affine score functions with nonnegative losses. The test works as well after solving with *any* filled-in values if the adverse violations at that fitted point all vanish. A change at an unobserved coordinate can affect many code coefficients and memories if an unknown term stays active.
+
+This gives a finite online algorithm. Start with no newly revealed returns, solve with unknowns adverse, reveal both unknown ends of every still-active uncertain comparison, then repeat. Every failed round reveals a new occurrence. The total distinct neural work cannot exceed one full pass. Charge repeat CPU fits and latency. Other choices can use one endpoint, predicted returns, or fetch some old support first, then use the same stopping rule. Finite precision requires a certified tolerance. If the strong convexity norm has modulus m and the primal-dual gap is at most G, then x⁺ is within √(2G/m) of the primal point in that norm. Require every adverse argument to be below the negative of this radius times its affine dual norm. A cheap alternative avoids calculating each norm. Solve the reduced problem that drops all uncertain comparisons and uses only known terms. It is sufficient and necessary that every omitted adverse term be inactive at that reduced solution. The same distance test applies there.
+
+### Minimum cost after the fact
+
+Suppose the entire realization is available only to a diagnostic oracle. A certificate is a subset of these returns such that *every* completion agreeing there has the same output. For the realized optimum x*, an equivalent check is that for every comparison involving omitted endpoints the adverse argument at x* is nonpositive. Sufficiency is immediate from the previous argument. Necessity follows from the stopping test and uniqueness. In particular, an accurate forecast that happens to reproduce the same program is insufficient.
+
+For each a write h_a for the realized (unclipped) argument, and write
+
+    Δ_i = b_i(x*)(1+t_i),   Δ_j = b_j(x*)(1−t_j).
+
+The two increments are strictly positive. Include endpoint i whenever h_a+Δ_i>0 and likewise for j. This includes both ends of every active comparison. Among pairs with neither endpoint already required add an edge when h_a+Δ_i+Δ_j>0. All remaining constraints are exactly that at least one end of each such edge be queried. Thus the realized minimum cost is the sum of mandatory costs plus a minimum weighted **bipartite vertex cover**. Source capacities are accepted-query prices, sink capacities are rejected-query prices, cross edges cost more than the sum of all prices. The minimum separates by task even when the fitted code and memory couple all tasks. Every minimum cover produces a valid certificate. A sufficient certificate at a stale program is generally insufficient at the actual new one.
+
+The same test for acting at a known optimum under a matroid is closely related to interval verification, including [Diwan et al.](https://arxiv.org/abs/2512.17116). The additional property here is about the entire re-optimized learner, even when scales and thousands of shared rule and memory parameters are fitted jointly. [Safe screening](https://proceedings.mlr.press/v48/shibagaki16.html) already exploits known bounds on the optimizer to eliminate variables and samples. Distinguish a sufficient screening rule from a necessary-and-sufficient completion test with charged, not-yet-observed neural returns. A full literature comparison is needed. There is no assertion of competitive optimality of the actual query strategy.
+
+### A warning for agent design
+
+A pure quadratic loss on all comparisons keeps most active, and high capacity for arbitrary context-specific edits can make screening poor. Standard log likelihood can require every return. A stored target that was a fallback after failures may make direct learning substantially more expensive than the original service. Conversely, if the same procedure only updates weights while holding the old program fixed, the exact fixed-target test of 291 suffices. These regimes make different predictions for the value of program edits. Measure both exact outputs and end-to-end development performance. A response that was never queried at this stage cannot be used in a calibration estimator, importance heuristic or monitoring statistic without being charged.
+
+### Counterexample to the stale test
+
+One shared scalar x, penalty x²/2, two squared hinges ½[1−x+t]₊² and ½[4+x]₊², t in (−1,1). At the old display x=3 the first hinge is invisible for every t. After dropping it the fitted x is −2. The actual joint optimum is (t−3)/3, which depends on that skipped return. The second hinge can come from an already scored, newly approved task. This is why the cheap-score margin in a frozen deployment is insufficient for screening an evolving agent.
+

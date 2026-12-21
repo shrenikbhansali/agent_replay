@@ -1,0 +1,89 @@
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
+\raggedbottom
+\makeatletter
+\newcommand{\tablerows}[1]{\@@input tables/#1.tex }
+\makeatother
+\newcommand{\pct}{\%}
+\newcommand{\oldview}{\textsc{Original}}
+\newcommand{\liveview}{\textsc{Current}}
+\newcommand{\noview}{\textsc{Hidden}}
+\newcommand{\bothview}{\textsc{Both}}
+\title{What Does Replay Teach an Agent to Rely On?\\Display-Conditioned Skill Priors and Archive Calibration}
+\author{Anonymous authors}
+\begin{document}
+\maketitle
+
+\input{opening}
+\input{discovery}
+\input{mechanism}
+\input{remedies}
+\input{confirmatory}
+
+\section{Related work}
+\label{sec:related}
+\paragraph{Continual agents and co-evolving harnesses.}
+Continual benchmarks study streaming dialogues \citep{madotto,cpt}, tool learning \citep{ste}, and household curricula \citep{clalf}, separating acquisition from transfer \citep{agentcl}. Co-evolution methods adapt models, memories, and harnesses jointly \citep{evoh,jomoha,cove,sapo,care,coevosu,coevowu,rethinkharness} or diagnose collapse under self-training \citep{skillc,selfregress,cmi}. Holding targets and marginal aid rates fixed, we isolate \emph{aid pairing} and remove its bias using only the replay archive.
+
+\paragraph{Interface reliance and tool-head decoupling.}
+Tool selection is sensitive to metadata, position, and spurious cues \citep{metadata,position,spurious,pipe,patool,toolevo}. Scaffold-withdrawal methods strip hints during training \citep{ibrahim,cipr,skillcore,siri,skillzero,ucob,moddrop,cgsi,casper,inversion,linrag,exprag,continualexp,parametricskills,fsm}, while tool-head methods decouple routing from arguments \citep{toolken,toolgen,agentflux,paratool,skillgate}. We unify these threads by proving replay pairing spares arguments and discrimination while biasing only the skill-name prior.
+
+\paragraph{Prior adjustment and LLM calibration.}
+Logit adjustment corrects class-frequency bias \citep{menon2021longtail}, while LLM calibration subtracts content-free \citep{contentfree}, domain-context \citep{fei2023mitigating}, or prototypical priors \citep{han2023prototypical}. We explain why content-free prompts fail on order cues, why transductive batch matching fails under uneven traffic, and how \textsc{Arch-PMD} and \textsc{Arch-Head} resolve both without new data.
+
+\section{Conclusion}
+Replay pairing induces strong display-conditioned skill priors even when every skill sees each aid equally often in matched batches, hiding 20--27-point unaided failures behind flat assisted averages. Because the mechanism is a strictly skill-local additive prior over semantic skill identity leaving discrimination and arguments intact, it can be forecast pre-training and removed using only the agent's archive---via traffic-invariant \textsc{Arch-PMD} at inference or zero-serving-cost \textsc{Arch-Head} in weights. Held-out validation across four models and two untouched reserves confirms that much of apparent self-improvement reflects skill accessibility rather than new capability.
+
+\section*{Limitations}
+Our primary controlled experiments maintain persistent aid pairings per skill (or by arrival status) to isolate causal mechanisms; natural pairing correlations in production harnesses will vary, though our ordinary self-training experiments confirm that selection bias on an agent's own successes preserves multi-point reliance gaps without forced pairing. All evaluated skills received supervision during the continual stream; we make no claims regarding zero-shot generalization to unseen tools. \textsc{Arch-PMD} requires one shared-prefix trie pass over a finite, enumerable skill vocabulary (e.g., declared APIs or routines); where zero serving overhead is required, \textsc{Arch-Head} achieves comparable debiasing under standard greedy decoding after a brief (${\approx}35$\,s) archive update. On STE list panels, a small residual gap ($+1.7$ points) persists even under oracle tool prefixes, indicating minor argument-level coupling beyond the additive skill prior. Finally, while our multi-turn study and ALFWorld evaluations execute actions in live interactive simulators, STE calls are graded offline rather than against live external APIs, and some auxiliary comparisons use single random initializations.
+
+\section*{Ethical considerations}
+All experiments use public research corpora and local simulated environments; STE API calls are graded offline without invoking external services. Because an uncalibrated display prior can cause a syntactically valid call to invoke an unintended tool, deployed agents should pair prior calibration with independent authorization and verification of external actions. We do not release raw user dialogues.
+
+\bibliography{references}
+\appendix
+\section{Reproducibility details}
+\label{app:protocol}
+\paragraph{Teaching and evaluation.}
+The training signal is the demonstration response, with a causal language modeling loss on the target tokens. We update rank-eight adapters with AdamW, weight decay 0.01, peak step size $10^{-4}$ and 3\pct{} warmup followed by cosine decay. Each release resets the optimizer and retains learned parameters. We decode greedily. Exact calls require an end token and one method with a complete argument object. We reject duplicate keys and additional output, preserve types and ignore the order of object keys. A method-only score can count a recognizable method from an otherwise invalid call.
+
+\paragraph{STE filtering.}
+The original training batches contain 6,770 user requests. We exclude 24 that fail the argument checks, 35 members of ambiguous groups and 39 redundant examples, leaving 6,672. We rank eligible requests per tool by a fixed hash. The first 24 enter the teaching source and the next 16 enter development. Ten tools have only one distinct call in this source. The ordinary rehearsal study selects 29, 60 and 89 earlier examples in the last three rounds before two passes. It uses 176 steps. The paired study makes 2,400 incoming and 1,824 earlier presentations. Each fit keeps a final archive of 100 examples. We pair archived examples by within-tool rank before cycling over shuffled copies of the pairs. A final partial cycle is retained. Answers are limited to 160 generated tokens. The held-out confirmatory STE reserve comprises the exact 2,307 remaining requests (zero key or normalized-question overlap with all 4,365 development requests).
+
+\paragraph{Rendering costs.}
+The six 7B assignments of Table~\ref{tab:joint} each use 1,148,052 logical input tokens and 66,834 answer tokens. Padded lengths range from 1,505,623 to 1,509,706. In the separate experiment that changes \emph{only} list availability, each of the six 7B fits uses 976,718 logical input tokens. Padded training lengths range from 1,251,642 to 1,253,822 tokens. When a tool is unpaired, we pair its own two examples and reverse their displays on the second pass. Under the per-record control one archived example of each tool always sees the list and the other never does. Under random replay we resample the orientation per pair and pass. Under \bothview{} every pair reverses between passes.
+
+\paragraph{Dialogue.}
+For the eight services we use batches of eight, two passes and a 96-record priority sample. After the first release, each incoming call receives one replay slot. We sample without replacement within cycles when possible. Over the five orders, the mean per fit is 195.2 steps. Earlier calls receive 700.4 presentations on average. We allow up to 128 generated tokens. At final assessment each service contributes 32 dialogues. We resample within service and share draws across all five orders. All service histories are projections onto the training source. We do not report dialogue state tracking accuracy.
+
+\paragraph{Household.}
+We allow 32 demonstration attempts per family and reserve 84 different games per family for development (55 familiar rooms). We extract the procedure and arguments from successful trajectories. Training uses 704 example slots per pass, including 320 past slots. The ordinary comparison takes 176 updates with batch size eight. We average the three orders equally and resample rooms jointly across orders. The held-out ALFWorld room-transfer reserve comprises all 352 games in 10 completely unseen rooms.
+
+\paragraph{Calibration and prefix decoding.}
+We restrict candidates to canonical tokenizations of declared method names followed by the start of a JSON argument object (or ALFWorld procedure names followed by the field separator), using SentencePiece-safe token specifications for Zephyr~7B. A shared-prefix trie scores each distinct prefix once, verifying candidate probability sums $\le 1.0001$. Calibrated free generations condition the frozen model on the selected skill prefix and pass a 100-sample (STE) or 150-sample (ALFWorld) determinism audit against unconstrained raw decoding ($\ge 95\pct{}$ agreement).
+
+\input{spotlight_appendix}
+\input{reliance}
+\input{transfer}
+\input{jointdetails}
+\input{persistence}
+\input{selection}
+\input{gameappendix}
+\input{components}
+\input{allocation}
+\input{evidence}
+\input{policies}
+\input{learning}
+\input{synchronous}
+\input{services}
+\input{availability}
+\input{bank}
+\input{boundary}
+\end{document}

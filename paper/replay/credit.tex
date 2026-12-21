@@ -1,0 +1,25 @@
+\subsection{An intervention with identical prompts}
+\label{sec:credit}
+
+What if every demonstration stays with the same recipient? We can change how much the learner is rewarded for getting the tool right when it has help. This test preserves \emph{each} input, target and batch, including padding. Starting from the same checkpoints, we modify only the loss weights on earlier skills during mixed practice.
+
+Let $m$ denote the number of tokens in the correct method name and $c$ the length of the remaining answer, including the end token. Set $d=\min(m,c)$. In copy M, on direct presentations we multiply each method-token loss by $1+d/m$ and each remaining loss by $1-d/c$. On retrieved presentations we reverse both signs. Thus every presentation retains total weight $m+c$, and every token has total weight two across its two presentations. The weights lie in $[0,2]$. Copy A uses the opposite assignment. Copies U and V repeat M and A on a fixed random subset of $m$ positions per record. They preserve the entire multiset of coefficients for each presentation.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrl}
+\toprule
+Model & Contrast & Effect & 95\pct{} interval\\
+\midrule
+\tablerows{roles}
+\bottomrule
+\end{tabular}
+\caption{Changing the loss on earlier STE requests. The effect is the difference in retrieval benefit for \emph{correct method}, in points. A places greater weight on the method with help, M without. V and U treat random positions. The final row per model subtracts the random-position effect from the method effect.}
+\label{tab:roles}
+\end{table}
+
+Table~\ref{tab:roles} reports the prespecified outcome of correct method under free generation. At 7B, M and A reach 88.07\pct{} and 70.51\pct{} directly, but 90.28\pct{} and 89.33\pct{} with retrieval. The increase in retrieval benefit for A relative to M is 16.62 points for earlier skills and $-1.18$ for incoming ones. The effect depends on which tokens receive credit.
+
+Two cautions matter. First, changing the loss on the name also changes the loss on the continuation. A method name is a contiguous prefix. The random control cannot distinguish the semantics of that prefix from its position. Second, the effect on complete calls at 7B is only 3.39 points $[-5.08,12.45]$. Uniform mixed practice exceeds both copies on earlier exact calls (Appendix~\ref{app:credit}). The intervention shows how to induce a dependence. It gives little evidence that these extreme weights improve deployment.

@@ -1,0 +1,62 @@
+\section{When reviews cover a fixed fraction}
+\label{sec:proportional}
+
+If $B/n\to\alpha\in(0,1)$, randomness in the log matters even at leading order. A convenient design now uses a score $g_t(s,\ell)$ on reviewed cases and sampling fractions $0<q_{t\ell}<1$. Require, for every state,
+\begin{equation}\label{eq:balance}
+ \sum_\ell A_{t,\ell s}g_t(s,\ell)=f_t(s),\qquad
+ \sum_t w_t m_t\tran q_t<\alpha.
+\end{equation}
+Within each type and log symbol, sample without replacement. Estimate its total using its size times the sample mean of $g$. The equality in \eqref{eq:balance} ensures unbiasedness after averaging over the log. The two sources of error now give the criterion
+\begin{align}
+ J_j(\nu,g,q)=\sum_t w_t\bigg\{&
+     \EE\var(g_{tj}\mid s)\nonumber\\
+     &+\sum_\ell m_{t\ell}
+       \frac{1-q_{t\ell}}{q_{t\ell}}
+                  \var(g_{tj}\mid\ell)\bigg\} . \label{eq:J}
+\end{align}
+Expectations use $s\sim\nu_t$ and $\ell\sim A_t(\cdot\mid s)$. The first term pays for the random initial grade. The second pays for incomplete review.
+
+Define $\tG,\tC,\tQ$ as in \eqref{eq:games} using $J$ and the designs in \eqref{eq:balance}, with the same conventions for global and local values.
+\begin{theorem}\label{thm:positive}
+For $B/n\to\alpha\in(0,1)$, \cref{thm:game} holds with scaling $\sqrt n$ and constants $\tQ,\tC$. The scalar equality persists. For every such $\alpha$, complete binary pairs with two objectives can have $\tQ>\tC$.
+\end{theorem}
+
+The lower bound must account for uncertainty about the empirical target even if the population law were known. \Cref{app:positive} proves the result by adding this uncertainty to an information bound for the posterior mean. The example uses two groups with different stakes on average performance and the difference between versions. At 5\% review a specific example has a ratio of squared risks between $1.1023$ and $1.1027$. At a fixed fraction a risk ratio need not equal a budget ratio.
+
+\subsection{A one-batch rule for binary pairs}
+\label{sec:binary}
+Write the frequencies of $00,01,10,11$ as $a,b,c,d$, set $u=\min(a,d)$, $v=\min(b,c)$ and let
+$\Delta_j=f_j(00)-f_j(01)-f_j(10)+f_j(11)$.
+The least frequent endpoint grade has prevalence $r=u+v$.
+\begin{corollary}\label{cor:rare}
+For a complete binary pair with one type,
+\[
+ G(\nu)=\sqrt{uv}\norm{\Delta}_\infty,\qquad
+ C(m)=Q(m)=\tfrac r2\norm{\Delta}_\infty.
+\]
+A single batch attains the sparse oracle coefficient $G(\nu)$ along every sequence of fixed tables converging to $\nu$.
+\end{corollary}
+
+To see the rule, suppose $X=t$ is rarest. Write $f(X,Y)=f(1-t,Y)+\ind\{X=t\}\eta(Y)$ for the corresponding difference $\eta$. Estimate the first term with the mean on the $Y$ side. Multiply the observed frequency of $t$ on the $X$ side by the mean of $\eta$ on a uniform sample of those rows. Only rows logged as $X=t$ need a review. The two adjacent cell masses in that stratum are precisely $u,v$. They minimize both the sum and the product over all four strata, which explains the pointwise conclusion. To learn the orientation without selection bias, randomly split the cases in half and choose the rarest grade using the other half's log. Split the review budget evenly and combine the estimates by fold size.
+
+At finite fractions this rule can pay too much for estimating a marginal from one side. Our second procedure solves the robust version of \eqref{eq:J} over the line segment of joint tables consistent with the other fold's estimated margins. This takes just four stratum sizes and four pairs of score values per metric. A precomputed library makes the decision a lookup. We round to whole reviews and enforce \eqref{eq:balance} again on the retained strata. \Cref{app:design} gives exact finite-sample unbiasedness for both procedures. The rounded procedure is a practical approximation to the limiting optimum.
+
+\subsection{Why review an impossible regression?}
+\label{sec:elig}
+Set $x=\Pr(X=0)$ and $y=\Pr(Y=1)$. Only logs $X0,Y1$ are consistent with a regression. Let $L=(x+y-1)_+$ and $H=\min(x,y)$.
+\begin{proposition}\label{prop:direct}
+For interior margins, the sharp local sparse coefficient for regression when \emph{every} review must be consistent with a regression, even under sequential sampling, is
+\[
+ \max_{L\le t\le H}\sqrt{t(H-t)} .
+\]
+The unrestricted rarest grade rules out a regression whenever $x+y>1$, precisely when the error rate rose.
+\end{proposition}
+For $x=1-\epsilon$, $y=1/2$ and $0<\epsilon<1/4$, the eligibility restriction multiplies the worst-case review budget by $2/\epsilon-4$. The reason is the identity
+$\Pr(01)=\Pr(Y=1)-\Pr(11)$. The log estimates the first term. Auditing only old errors can estimate the second very precisely.
+
+\paragraph{Another restriction comes at a cost.}
+Our unbiasedness averages over the randomized log. An evaluator handed an archive might instead require that repeating the reviews on that same log would center the estimate at the truth. Put $\xi=\EE[\widehat\tau\mid\bm s,\bm L]$.
+\begin{proposition}\label{prop:conditional}
+For a binary regression audit with both error rates centered at $\epsilon\in(0,1/2]$, requiring $\xi=\tau$ multiplies the local sparse label budget by $(1-\epsilon)/\epsilon$. This holds even for fully sequential review. The same lower bound holds if $\EE(\xi-\tau)^2=o(1/n)$ uniformly.
+\end{proposition}
+For instance the factor is 19 at 5\% error. \Cref{app:frontier} gives the general tradeoff between conditional bias and estimation error. Both factors here compare leading worst-case risks at specified frequencies. They need not describe any particular table.

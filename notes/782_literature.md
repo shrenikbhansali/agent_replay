@@ -1,0 +1,18 @@
+# What a split between action selection and arguments can establish
+
+20 December 2026, 22:39 UTC · [Earlier comparison of context and memory](772_literature.md) · [Fixed-input intervention](773_pre.md) · [Benchmark review](../BENCHMARK_AUDIT.md)
+
+**A method that simply masks tool names and arguments separately would have a close precedent.** The planned contribution must establish how the association between assistance and supervision changes a continually trained policy, which role the harness should serve, and whether that distinction generalizes to executed tasks.
+
+| Prior work | What the paper evaluates | Implication |
+|---|---|---|
+| [AgentFlux, v4](https://arxiv.org/abs/2510.00229v4), indexed earlier as DualTune | Separate losses for tool selection and argument prediction, a selection model and specialized adapters. Includes MCP-Bench filesystem cases and benchmarks local systems. | Use the current paper title. Treat splitting action tokens as established. Our copies use a single adapter, identical examples and updates and a paired redistribution of loss across assistance conditions. |
+| [ParaTool](https://arxiv.org/abs/2605.29561), §4 | Per-tool parameters and soft routing on Stable ToolBench and BFCL-V2. The [code stages](https://github.com/BUPT-GAMMA/ParaTool/blob/55037b27a39bb81a539c9a9202cc50c76dd27800/README.md#L13-L17) and [gating network](https://github.com/BUPT-GAMMA/ParaTool/blob/55037b27a39bb81a539c9a9202cc50c76dd27800/gating_network.py#L96-L134) explicitly implement that division. | Representing tools in weights, reducing tool text and choosing parameter modules are established goals. Control for number of trained parameters, available tools and total inference text. A BFCL adaptation would be useful for generality. |
+| [Parameters vs. Context](https://arxiv.org/abs/2503.15888) | CK-PLUG controls reliance on context during decoding. It tests Natural Questions, ConFiQA, MQuAKE and additional knowledge tasks. The [implementation](https://github.com/byronBBL/CK-PLUG/blob/4af30ead210cbefbd6e74a89d97b7c6774ab9c5f/ck.py#L77-L105) compares base and context prompts. | Weighting two contexts during decoding is a serious baseline if the method uses both. Count both model calls. Separate factual conflicts from the effect of teaching a language agent with accurate examples. |
+| [Disambiguation-Centric Finetuning](https://arxiv.org/abs/2507.03336), v4 | The DIAFORGE setting allows underspecified calls and clarification during a task. | A wrong answer in a one-shot exact-call study is consequential when the agent is forced to commit. Asking for clarification can change the best action. Our current scoring cannot establish success when users may supply additional information. |
+
+We downloaded and inspected the four PDFs and selected source files at the two linked commits. No pretrained checkpoint, external evaluation set or third-party training launcher from this comparison enters the experiments. The result register should state which split, stream construction and action convention a comparison uses. It should keep the terms “exact call” and “game success” distinct.
+
+## A further test
+
+If assigning action-name supervision to retrieved practice only changes the first tokens of the answer, it could reflect their position or a change to the conditioning history of later tokens. Hash-selected positions control the amount of training weight moved. They do not control for generation order. A stronger comparison changes the serialization order, or scores the remaining tokens conditional on the same true prefix. It must avoid using that true prefix as evidence of deployable accuracy.

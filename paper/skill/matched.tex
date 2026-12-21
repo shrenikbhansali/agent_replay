@@ -1,0 +1,51 @@
+\section{When every pair includes a whole search log}
+\label{app:match3}
+
+Can two policies differ even after matching the joint distribution of any two of practice, stopped log and memory key? Here the log contains all the observations from the first search. Matching this variable is more restrictive than matching separate counts for individual tools.
+
+\paragraph{From assignment to actual search.}
+Let $P,Q$ be two search programs as in \cref{thm:sharp}. They are independent of the practice choice $W$ conditional on the two requests and use a shared name plan. Let $R\in\{1,2\}$ be the identity of the one memory key to access. Use $z=(X,Y)$ for the two page indicators and $V(w,z,r)$ for the whole answer score. Define
+\[
+ D_w(z)=V(w,z,1)-V(w,z,2),\qquad
+ G(w,\lambda)=\EE_{P,h_\lambda}[V(w,z,R)]-\EE_{Q,h_\lambda}[V(w,z,R)].
+\]
+All expressions initially condition on a fixed request, earlier experience at each $w$, and potential model responses. Put $A(w)=G(w,1)-G(w,0)$. By \cref{eq:four} and \cref{prop:memory},
+\begin{equation}
+ \label{eq:direct}
+ A(w)=\frac{\delta}{2}\{D_w(1,0)-D_w(0,1)\}
+     =\frac{\delta}{2}J_w.
+\end{equation}
+Indeed the address difference is zero at $00$ and $11$. On $10$ and $01$ it is respectively $-1/2$ and $1/2$, and the page probability changes by $-\delta$ at both. The two differences inside the braces are precisely the entries used for direct assignment with one page in \cref{prop:cube}. Thus this identity does not require conditional independence of the two generated arguments. For a factored writer it also yields the product expression in \cref{app:placement}.
+
+\begin{proposition}[A matched pair of complete policies]
+\label{prop:full}
+Toss a fair coin for $W$ before training. On each request choose $P$ or $Q$ with equal probability. In policy $+$ use $h_1$ when $W=1$ and the search is $P$, or when $W=0$ and the search is $Q$. Use $h_{-1}$ otherwise. In policy $-$ reverse these two addressing rules. For every singleton hit and stopping length, the laws of each pair among $W$, the complete observed search log and $R$ are the same across the two policies. The difference in their success probabilities is $(A(1)-A(0))/2$.
+\end{proposition}
+\begin{proof}
+The choice of $W$ and the search log have the same distribution because only the final addressing decisions change. At a given log and choice of search program, averaging over $W$ makes the key uniform, proving the second match. For the third, condition on $W$ and the length. The two searches are still equally probable. The conditional mean of $Y-X$ is the same under the two, by the exposure control. Applying \cref{prop:memory} gives a uniform key at each $W$. Finally $G(w,1)-G(w,-1)=2A(w)$ by affinity. Sum the four equally likely cells with the specified signs.
+\end{proof}
+
+In this construction all page exposures are functions of the log, including exposure of irrelevant pages. Every deployed agent needs only one writer and its own memory. The matched statements refer to the assignment of the memory key. In the continual experiment $W$ also affects what is in the bank. The pair consisting of \emph{retrieved content} and log can then differ. The fixed-bank intervention of \cref{app:placement} removes that ambiguity. Expected input cost is matched when it can be written as the sum of a term depending on $W$ and log and another depending on $W$ and key. We check this separately for every request.
+
+\paragraph{A sharp solution at fixed search.}
+Consider a common probability law $p$ on observed logs $l$. One can work separately within each stratum defined by the hit and stopping length, both observed before retrieval. Let $W$ and $R$ be fair and require product distributions for all three pairs. Set
+\[
+ F(l)=V(1,l,1)-V(1,l,2)-V(0,l,1)+V(0,l,2).
+\]
+The last display allows values to depend on the entire log. It is enough to retain $(X,Y)$ when scores depend only on these two indicators.
+
+\begin{proposition}[Maximum separation]
+The largest difference between two feasible policies is $\frac12\min_c\EE_p |F(l)-c|$. The optimizing rules can be computed by sorting the values of $F$ and splitting a tie at a weighted median if necessary.
+\end{proposition}
+\begin{proof}
+In a feasible design the probability of the first key given $(W,l)$ must be $(1+(2W-1)t(l))/2$ with $|t|\le1$ and $\EE_p t=0$. These conditions also suffice. Relative to the uniform rule the value changes by $\EE_p[tF]/4$. The feasible region is symmetric. Subtract a constant $c$ from $F$ at no cost, giving the upper bound. At a weighted median, put $t=1$ above it and $t=-1$ below. The mass at the median suffices to make the mean zero by choosing a common $t\in[-1,1]$ there. Taking this rule and its negative attains the bound.
+\end{proof}
+
+If the controller only observes a function of $l$, substitute the corresponding conditional expectation of $F$. If it uses a predictor $\widehat F$, the shortfall in separation is at most $\min_c\EE_p|F-\widehat F-c|$. To see this, write the shortfall as $\EE_p[(t^\star-\hat t)F]/2$. The contribution from $\widehat F$ is nonpositive by optimality of $\hat t$, the contribution from a constant is zero, and $|t^\star-\hat t|\le2$.
+
+\paragraph{Development check.}
+Take the equal mixture of the two searches on 538 requests. Compute the log probabilities conditional on the actual stop identity and length, then sort the four predicted values in each stratum. We compare the documented single and mixed paired practice of \cref{sec:live} at the first training seed. On the same observed log, use the two writers' self-tests to estimate the joint values by the products of their empirical call scores. This calculation requires the two sets of test scores from practice, although deployment still needs only one writer. The separation of the two resulting policies is 6.41 points at 1B and 6.37 at 7B. A fixed ranking using $X-Y$ gives 5.77 points at both sizes. An oracle given all future grades reaches 8.45 and 8.39. The oracle is an upper bound, and the gap between opposite policies is twice the gain over a uniformly selected address. These are exploratory calculations on development data. A policy unconstrained by these marginals can outperform the entire class.
+
+\paragraph{General pair matching.}
+Let $V$ be any real-valued score table with three finite inputs. Let $\mathcal B$ be the linear space of sums of functions of pairs of inputs. If common pairwise margins are left unspecified, the greatest difference in expected scores between two distributions with matching pair laws is $2\min_{b\in\mathcal B}\|V-b\|_\infty$. Indeed, subtracting $b$ leaves the expectation difference unchanged. Conversely, the linear program for distance in the uniform norm has dual $\max\{\langle V,z\rangle:z\perp\mathcal B,\|z\|_1\le1\}$. The positive and negative parts of $2z$ have equal mass at most one, since constants lie in $\mathcal B$. Adding the same remaining probability to both produces two distributions with the required pair laws. This expression concerns arbitrary joints, which need not be realizable by a given sequential agent.
+

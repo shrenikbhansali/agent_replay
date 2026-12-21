@@ -1,0 +1,22 @@
+\begin{abstract}
+After an assistant stops following a preference, can it recover by practicing on its own? We give language models different private rules and identical later experience. They often come to agree on every decision where the rules would produce different behavior. We construct exercises that leave every possible rule equally compatible with the training data. At 7B parameters, practicing departures from a default restores exact execution on all 81 assignments of a service directory from 3.4\% to 39.8\%. Adding rehearsal of other services raises this to 56.9\%. A harness that leaves the model fixed and infers one rule from the 81 score vectors reaches 77.2\%. We prove that even an oracle given the correct answers can restore at most 49.9\% by changing the bias toward each action. The gap narrows for individual decisions. In a second experiment, an assistant choosing real listings for simulated travelers recovers from 51.9\% to 69.5\% by serving entirely new clients. Shuffling just those new identities yields 50.7\%. We study when parameter updates, an inferred policy or a stored record can support a returning user.
+\end{abstract}
+
+\section{Introduction}
+
+An assistant used to know that a traveler prefers a cheaper hotel to a higher-rated one. It keeps learning from other bookings and eventually stops acting on the preference. The traveler is unavailable, and the agent has neither the old logs nor the model that made the bookings. What should it practice? More choices by this traveler would resolve the uncertainty. A new, fictional customer can be made to care about price or rating, but neither choice supplies evidence about the returning traveler.
+
+This is a question about continual learning. The supervision available today can reward an agent that ignores a distinction learned yesterday. Future work can require that distinction again. A model capable of making the old choice may still fail to use it, which makes the effect of a later update difficult to interpret. Prior work has recovered behavior using disjoint training facts \citep{spuriouscl}, by supplying a skill identifier \citep{skillaccess} or training on other data \citep{benign,revival,teachmm}. We ask when an agent can construct practice that provably leaves the old choice unidentified, yet causes different models to recover their own earlier behavior.
+
+We make the missing information explicit. Several agents see the same inputs with different correct actions in their past. From then on they see identical data. For a new request, we know exactly which earlier distinctions an agent would need in order to answer correctly under all changes to its options. We can therefore rule out learning the private rule from the practice log alone.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{memory_example}
+\caption{\textbf{Four histories for one request.} The color at each column is the action chosen for one assignment of the four menu entries. At first each model uses a different entry, indicated at left. After learning new defaults all four choose B for every assignment. A fit to the three score vectors of a single model identifies its earlier entry in each row. This deliberately successful example is the lowest request ID among 42 such cases in the first split. The input comes from MASSIVE \citep{massiveacl}. \Cref{app:worked} gives the observations.}
+\label{fig:first}
+\end{figure*}
+
+We test two ways to use the evidence left in the model. The first changes the model. A service assistant can construct situations where every possible rule requires the same departure from its default. A travel assistant can create fictional clients and control which decisions depend on their identities. The second changes the agent around the model. It searches over possible response functions using the model's scores, writes a small policy and revises it as feedback arrives.
+
+The two approaches share a design problem. Which behavior can we rule out without knowing a private choice? Requiring an assistant to use each action equally often can remove a preference for its default. We show when this is equivalent to the best conceivable additive calibration, and when enforcing a consistent rule goes further. We also test the same constraints as supervision. They can identify the wrong rule with high confidence, and even better initial targets need not lead to better behavior after training.

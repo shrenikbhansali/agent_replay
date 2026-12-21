@@ -1,0 +1,25 @@
+\section{Can the training history preserve responsiveness?}
+\label{sec:evidence}
+
+In the directory experiment, later demonstrations can reward the same action for agents with different intentions. A similar ambiguity arises when a fact becomes familiar. A model once needed a report to give the right answer. After learning the answer as a default it can repeat that response without reading. Does it still matter how that report is replayed?
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{memory_roles}
+\caption{\textbf{The same sequence of answers can teach very different uses of evidence.} Percent exact generated answers after learning new defaults on 256 adapted KairosQA questions. Each training condition uses the same total input token counts, separately by question mode. A later report changes the answer again. A matched report during training preserves responsiveness to that change at both scales. Printing the answer under a different subject has inconsistent effects. Diamonds are three-run means and open circles are runs.}
+\label{fig:reports}
+\end{figure*}
+
+\paragraph{A generated-answer test.}
+We adapt 256 questions from KairosQA \citep{kairos} for which the answers in 2018, 2022 and 2025 differ. In the first period the model learns the 2018 answer. It must give the 2022 answer if a report for that subject is present. In the second period it learns the 2022 answer as its default. Throughout, an archive request should return the 2018 answer. To test responsiveness we ask for the current answer with a new report giving the 2025 value. We score greedy generation of the full name. All ordinary and report questions concern the same subjects through time.
+
+\paragraph{Intervening on replay.}
+Each model receives exactly the same 20,480 training answers in the same sequence in period two. We vary a block of reports next to 4,096 current questions. A matched report gives the 2022 answer for that subject. A shuffled report is about other subjects, so the new default applies. A control displays the same value in the same position under a different subject. Each target remains correct. We verify equal token histograms by mode. These controls separate seeing a report, seeing an answer and seeing a particular relationship between them.
+
+\paragraph{What changes?}
+With matched and shuffled reports OLMo~2 1B gives the correct ordinary answer 98.6\% of the time and passes at least 96.9\% of the original report prompts. Yet it acts on the 2025 report 95.7\% versus 9.9\% of the time (\cref{fig:reports}). The corresponding rates at 7B are 99.2\% and 56.3\%. The effect of placing the right value under the wrong subject, relative to shuffling, changes sign across scales. We cannot explain the result by the frequency of a name alone.
+
+This test concerns how to retain responsiveness while learning. There is no ambiguity about which subject a report names. A literal lookup with the model as a fallback is a strong baseline. We make no claim that responses here require identifying a private convention. \Cref{app:reports} gives the details.
+
+\paragraph{Identical examples over time.}
+We further fix the multiset of complete training examples and the token counts within each minibatch. For each question and wording pair the report correctly once and shuffle it seven times, placing the match in one of eight cycles. At 1B moving the matches from the first to the last cycle increases final responsiveness from 27.6 to 90.0\%, but it falls to 18.6\% just before the last cycle. Spreading the same matches evenly gives 86.6\% at the end and 91.5\% averaged across cycles, versus 61.8\% averaged across cycles for late placement.

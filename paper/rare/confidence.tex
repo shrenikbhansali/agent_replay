@@ -1,0 +1,236 @@
+\section{Choosing the confidence level before or after acquisition}\label{app:confidence}
+
+This section uses $B=n$ and the denominator $m\vee1$ of \eqref{eq:risk}. For a design and estimator put $E_i=|\hat t_i-t_i|/(m\vee1)$. Define
+\[
+ Q_b(\delta)=\inf_{\pi}\inf\{q\ge0:\sup_{\text{tables}}\max_{i\le k}\PP_\pi(E_i>q)\le\delta\},\qquad 0<\delta\le\delta_0=0.05.
+\]
+Both the queries and the estimates can depend on $\delta$. We also consider \emph{reuse}. For a collection $\mathcal D$ of failure probabilities, let $A_b(\mathcal D)$ be the infimum of $R\ge1$ for which a single $b$-round acquisition, with potentially different estimators for each $\gamma\in\mathcal D$, satisfies
+\begin{equation}\label{eq:reuse}
+ \sup_{\text{tables}}\max_i \PP\{E_{i,\gamma}>\sqrt{R}\,Q_{\mathrm{seq}}(\gamma)\}\le\gamma
+ \qquad \text{for every }\gamma\in\mathcal D .
+\end{equation}
+Each guarantee is marginal. The requirement holds at each specified level and does not allow choosing a level in response to the measured values and retaining the same coverage. This is a restriction on acquiring data. It allows a different decoding of the same transcript for every level, unlike a requirement to use a single point estimator across levels \citep{devroye}.
+
+\begin{theorem}[Accuracy at one level]\label{thm:quant}
+Uniformly over $0<\delta\le\delta_0$ as $N\to\infty$,
+\[
+ Q_1(\delta)\asymp1,\qquad
+ Q_2(\delta)\asymp\min\left\{1,\left(\frac{\log(1/\delta)}{N\delta}\right)^{1/3}\right\},\qquad
+ Q_3(\delta)\asymp Q_{\mathrm{seq}}(\delta)\asymp\min\{1,(N\delta)^{-1/2}\}.
+\]
+\end{theorem}
+\begin{theorem}[Cost of reusing measurements]\label{thm:reuse}
+Write $u=N\delta$, $\ell=\log N$ and
+\[
+ H(u)=1+\frac{\ell^2}{u\log^2(2+\ell^2/u)}.
+\]
+Uniformly in the same range, the costs $A_b=A_b(\{\delta_0,\delta\})$ are
+\begin{align*}
+ A_1&\asymp N,&
+ A_2&\asymp\max\big\{ N^{1/3},\min\{u,(N^2/u)^{1/3}\}\big\},\\
+ A_3&\asymp\max\{1,\min\{u,H(u)\}\},&
+ A_4&\asymp 1.
+\end{align*}
+Consequently $\sup_{0<\delta\le\delta_0}A_b(\{\delta_0,\delta\})\asymp A_b((0,\delta_0])\asymp K_b(0)$ for every $b$. For three rounds the pair with $\delta=(\log N)/(N\log\log N)$ already incurs this order of loss.
+\end{theorem}
+
+We prove these results in several steps. Constants in the proofs are numerical, independent of dimension, prices and failure probabilities. For lower bounds, it suffices to lower bound the probability of error on a random fixed table and an independent coordinate $I$ with law $\wt_i=w_i/W$. We will also use independent fair predecessor marks on rows without current errors. All probabilities include any policy randomness.
+
+\subsection{Accuracy on dense tables}\label{app:densequant}
+Let $x$ be a median over seeds of $S_1/n$, the fraction of current grades left after the first round. There are absolute constants $a,c,C>0$ such that for $x\le1/8$ any number of subsequent rounds and any estimator satisfy the following bounds on some distribution with $m=n$, writing $q=\ceil{Nx}+1$:
+\begin{equation}\label{eq:densequant}
+ \PP(E_I>a/\sqrt q)>0.05,\qquad
+ \PP(E_I>z)\ \ge\ c\exp(-Cqz^2)\qquad(0\le z\le a).
+\end{equation}
+To prove this, draw independent $\theta_i\sim\Beta(q,q)$ and, given them, independent Bernoulli marks $1-X_i$ of rates $\theta_i$ at every location. On at least half the seeds, the weighted average number of predecessor probes is at most $Nx$. Thus on each such transcript at least half the coordinate weight has at most $2Nx$ observed marks. For each of these coordinates at least $3n/4$ marks remain. The posterior is beta with shapes between $q$ and $3q$ and the missing count is a binomial mixture with this posterior.
+
+We give the details needed for the probability bounds. For a beta density with both shapes in $[q,3q]$, its maximum is at most $C\sqrt q$. On an interval of fixed small radius about a center $v$ in $[1/6,5/6]$, the density is at least $c\sqrt q\exp(-Cq(z-v)^2)$ at $z$. Indeed for $q\ge2$ take the mode. The second derivative of the log density is negative, bounded above by $-c q$ on $(0,1)$ and below by $-C q$ on $[1/12,11/12]$. Integrate the resulting bounds about the mode to compare its height with $\sqrt q$. For $q=1$ take $v=1/2$ and use the finitely many integer shape pairs. Since each binomial probability of size $s$ integrates over its parameter to $1/(s+1)$, the largest atom of the missing count is at most $C\sqrt q/n$. Choosing $a$ small gives the first bound, since $\sqrt q/n=o(1)$.
+
+For the second bound let $s$ be the number of unobserved marks. Translate the estimate by the known count and divide by $s$. On the side of $v$ away from this translated estimate, take a parameter interval of length $a/\sqrt q$ at distance $2z+a/\sqrt q$ from $v$. For small $a$ it lies within the stated neighborhood. Its posterior mass is at least $c\exp(-Cqz^2)$. Conditionally on a parameter there, the missing proportion stays on that side at distance greater than $nz/s$ from the translated estimate with probability bounded below by a constant. This follows from the one-sided variance inequality with gap at least $a/\sqrt q$ and variance at most $1/(4s)$. Integrating gives \eqref{eq:densequant}. Consequently, for any such $x$ the worst marginal quantile at $\delta$ is at least
+\begin{equation}\label{eq:denselevel}
+ c_1\min\{1,\sqrt{\log(1/\delta)/(1+Nx)}\}.
+\end{equation}
+Use the exponential bound for sufficiently small $\delta$, and the first bound otherwise.
+
+Even without a restriction on $x$, any sequential policy has worst marginal quantile at $\delta_0$ of at least $c/\sqrt N$. For $W\ge2$ use the first argument with $q=\ceil N+1$. At least a third of the weight has at most $3N/2$ probes, leaving at least $n/4$ marks, and the atom bound still applies. For $W=1$ take independent fair current bits and marks. A first probe in a row reveals a fair bit, so with probability tending to one at most $0.51n$ first probes return a zero in the product $Y(1-X)$. If $d$ rows are untouched, at most $d$ rows can get two probes. Thus at least $\max(d,0.49n-d)$ rows retain conditional uncertainty. Their independent contributions have probabilities $1/4$ or $1/2$. At least half have the same probability, and the largest atom of their sum is $O(n^{-1/2})$ by the binomial mass bound. Convolution cannot increase the largest atom. Use $m\vee1\le n$. This proves the assertion.
+
+
+\subsection{Two obstructions on sparse tables}\label{app:sparsequant}
+We give quantitative details because discarding events of small \emph{unconditional} probability can lose the lower bound when $\delta\ll1/N$. For $1\le\mu\le\sqrt N$, draw iid current bits of probability $p=\mu/n$ and independent fair predecessor marks at every position. The unqueried bits retain their product law conditionally on a transcript. Fix a large constant $B$, say $1000$, and let $a_0=1/(10B)$.
+
+\paragraph{Rows left to a final batch.}
+Suppose $s$ designated rows have unobserved current bits. They may be probed for $Y$ only by a final simultaneous batch. We use two situations.
+\begin{enumerate}
+\item In a two-round design they are all $S_1$ rows, given the seed. All old probes on these rows including any made in the first batch count against the budget.
+\item In a three-round design they are the $U$ completely untouched rows after round two. Condition on the history then. Every other row has already cost at least one. The remaining budget is at most $s=U$.
+\end{enumerate}
+In the first situation one can also condition in advance on the current values outside the designated rows. In the second one can reveal these other current values to the analyst. In both cases the $s$ current bits are iid and independent of all information used for the final masks. On these rows, with $d$ current bits never acquired, all old probes cost at most $d$ on every path.
+
+Given that at most $B\mu$ current hits lie outside these rows, the conditional failure probability satisfies
+\begin{equation}\label{eq:untouched}
+ \PP\{E_I>a_0/\mu\}\ \ge\ c_2\min\{1,ps\}.
+\end{equation}
+Here and below a displayed conditional bound includes averaging over the random coordinate. To see this, reveal all observed predecessor marks before revealing any of these $s$ current bits. Count rows of either type for coordinate $I$.
+\begin{itemize}
+\item Type I receives a current probe and no mark for this coordinate.
+\item Type II receives no current probe, and the mark is unknown or observed to be one.
+\end{itemize}
+The expected total of these types is at least
+\[
+ s-\min\{s-\EE d,\EE d/W\}-\EE d/(2W)\ge s/4.
+\]
+Indeed the expected number of paired rows is bounded by both terms inside the minimum. The expected weighted number of observed zero marks is at most $\EE d/(2W)$ by nonanticipation and the price constraint. This reasoning conditions only on the seed and the outside current values in the first situation. In the second it also conditions on the preceding history, before any probes on the untouched rows. The calculation allows old probes outside these rows.
+
+With probability at least $(1/4-1/50)/(1-1/50)>0.23$, there are at least $s/50$ such rows in total. From the more numerous type choose $l$ of them, up to $\floor{1/p}$, with $lp\ge c\min(1,ps)$. For $s=0$ the bound is trivial. Condition on all bits outside this subset, restricting to at most $B\mu$ further current hits within the original $s$ rows, an event of conditional probability at least $1-1/B$ by Markov. The chosen $l$ current bits still have their original law. In type I the probability of exactly one hit is at least $c lp$. Given its location the missing mark is a fair coin, so one of the two possible counts has absolute error at least $1/2$. In type II, zero hits and one hit with mark one have probabilities at least $c$ and $c lp$, respectively. The transcript is identical in both events, and again at least one error is at least $1/2$. In each event $m\le 2B\mu+1$. This proves \eqref{eq:untouched}.
+
+For two rounds a useful constant-probability strengthening holds. If $\PP\{S_1\ge nx\}\ge1/2$ and $x\ge N^{-1/3}$, take $\mu=A/x$ with $A$ a sufficiently large absolute constant. Then
+\begin{equation}\label{eq:singlelevel}
+ \PP\{E_I>a_0/\mu\}>0.05 .
+\end{equation}
+The preceding $0.23$ probability bound applies on the indicated seeds. In type I with at least $s/100$ rows, their number of hits has mean at least $A/100$. With probability tending to one as $A$ grows, arbitrarily many independent fair marks are missing on the observed hits. In type II the posterior contains a sum of at least $s/100$ independent Bernoulli variables of parameters $p/2$ or $p$, at least half with the same parameter. The largest conditional mass tends to zero uniformly in both cases, by the binomial mass bound after observing all current probes. Use that the probability of $m>B\mu$ is at most $1/B$, and $0.23/2>0.05$. This also applies to a one-round acquisition with $s=n$.
+
+\paragraph{Unobserved current bits after arbitrary feedback.}
+For any sequential policy let $D$ be the final number of unobserved current bits and $P$ the number of old probes, so $P\le D$. Conditionally on the transcript, if $D\ge d$ and at most $0.8D$ old probes returned a zero mark, at least $0.2D$ of the unobserved rows in price-weighted average have an unknown or a positive mark. Therefore on a fixed positive fraction of coordinate weight there are at least $0.1D$ such rows. If the number of observed current hits is at most $B\mu$, use the type II argument, including the restriction on outside hidden hits. We have proved
+\begin{equation}\label{eq:deficit}
+ \PP\{E_I>a_0/\mu\}\ \ge\
+ c_3\min\{1,pd\}\left(\PP\{D\ge d\}-1/B-C\exp(-c d)\right).
+\end{equation}
+Indeed the observed marks follow an iid fair sequence until stopped. The probability that they contain more than $0.8D$ zeros for some $D\ge d$ with $P\le D$ is at most $C\exp(-c d)$ by extending that sequence and summing the upper tails over prefix lengths at least $d$. Here the error probabilities for the restrictions are subtracted \emph{inside} the factor multiplied by $\min(1,pd)$.
+
+Let $\mu$ now exceed a sufficiently large constant $M_0$. When $D<W\mu/8$, the audit has taken at least $n-\floor{W\mu/8}$ current probes. In an iid sequence extended beyond stopping these first probes contain at least $\mu/2$ hits with probability $1-O(\exp(-c\mu))$, since $W\mu/n\to0$. Except for this small probability, on such paths at least three quarters of the coordinate weight has an unknown mark on a known hit. Otherwise the old probes on known hits alone would exceed the budget left by the current probes. This fair bit gives probability of absolute error at least $1/2$ of at least $1/2$. Restrict to $m\le B\mu$, losing at most $1/B$ unconditionally. Thus if the event $D<W\mu/8$ has probability at least $1/2$ we get a constant failure probability. If it has smaller probability apply \eqref{eq:deficit} with $d=W\mu/8$. Together,
+\begin{equation}\label{eq:seqquant}
+ \PP\{E_I>a_0/\mu\}\ge c_4\mu^2/N
+ \qquad(M_0\le\mu\le\sqrt N).
+\end{equation}
+The construction also permits very unequal and growing prices.
+
+
+\subsection{Upper bounds by controlling the screen and the marks separately}\label{app:tailup}
+We record bounds also useful for moment losses. Use \cref{app:expand}. For $m>0$, decompose the signed relative error as $U_Y+U_X$ by adding and subtracting the expanded total and dividing by $m$. The first term is from screening, the second from verification. When $h\le L/2$, these are bounded by two in absolute value and, conditionally on the prefix with $t'$ remaining regressions,
+\[
+ \EE[|U_Y|\mid\text{prefix}]\le 2ht'/(Lm),\qquad
+ \EE[U_Y^2\mid\text{prefix}]\le 2ht'/(Lm^2).
+\]
+The first inequality adds the expected absolute size of the expansion correction to the expected missed count. The second is \eqref{eq:screen}. Given the screened identities and marks, $U_X$ vanishes for $C\le J$ and otherwise
+\begin{equation}\label{eq:tailverify}
+ \PP\{|U_X|>z\mid\text{screen}\}\le 2\exp(-J z^2/2).
+\end{equation}
+Indeed $C/m\le1$ and the sample mean is drawn without replacement from values in $[0,2]$.
+
+\paragraph{Two rounds.}
+Take $L=n$, $h=\floor{nx}$ with $x\le1/2$, $Nx\to\infty$. Then $J\ge Nx/2$, $\EE|U_Y|\le2x$. A marginal radius at probability $\delta$ is at most a constant times
+\begin{equation}\label{eq:tworad}
+ x/\delta+\sqrt{\log(1/\delta)/(Nx)}
+\end{equation}
+by Markov and \eqref{eq:tailverify}. For a single level choose $x=(\delta^2\log(1/\delta)/N)^{1/3}$ if $u=N\delta\ge\log(1/\delta)$. Then $Nx=u^{2/3}\log^{1/3}(1/\delta)$ grows uniformly in this range. This yields the claimed cube root. Whenever a constant bound suffices, one may just screen all rows and return $m/2$, or use the bounded two-round estimator with $x=1/2$.
+
+\paragraph{Three rounds.}
+In a first batch screen $n-L$ rows with $L=\floor{nx}$ leaving $x\le1/16$ and $Nx\to\infty$. For an integer $D\ge1$, take
+\begin{equation}\label{eq:tailrule}
+ h=\min\{\floor{L/2},W(D+2c_0)\}.
+\end{equation}
+For the verification error at the cap we may use \eqref{eq:tailverify} with $J\ge Nx/3$ for sufficiently large $N$. Away from the cap, overload needs $m>D$ and $c_0<m/2$. Its probability is at most $(4x)^{m/2}$ by a union bound on subsets of the $m$ hits. Using $h\le W(D+2m)$ and $\EE t'\le m L/n$ gives
+\begin{equation}\label{eq:tailmom}
+ \EE|U_Y|\le 2(D+2m)/N,\qquad
+ \EE U_Y^2\le 2(D+2m)/(Nm).
+\end{equation}
+Take $D=6$, $x=\sqrt\delta/16$ for $u\ge1$. Overload away from the cap has probability at most $\delta/4$. The screen admits a radius $O(1/\sqrt u)$ by its second moment. At the cap the same order works by \eqref{eq:tailverify}, since $Nx/u=1/(16\sqrt\delta)$ dominates a constant times $\log(1/\delta)$. For $u<1$ a bounded answer suffices. This proves the upper bounds of \cref{thm:quant}.
+
+\paragraph{An observable interval at a prespecified level.}
+Although $m$ is unknown, the bounds at one level yield actual confidence intervals with comparable worst relative width. For two or three rounds let $\rho$ be a sufficiently large constant times the stated rate. Apply the same screen estimate $\hat m=c_0+(L/s)a$ to the current count. It satisfies $0\le\hat m\le2m$, and its relative error obeys the same screen bounds. Divide the error allowance so that with probability at least $1-\delta$ both $|\hat m-m|$ and $|\hat t_i-t_i|$ are at most $\rho m$. For $\rho<1/2$ use the interval centered at $\hat t_i$ with radius $2\rho\hat m$. It covers on this event and always has length at most $8\rho m$. For $\rho\ge1/2$, screen all $Y$ and use $[0,m]$. Conversely a marginal interval with a deterministic bound on relative width yields an estimator by taking its midpoint. This argument concerns one prespecified level and interval width on every path. In our experiments we invert finite sampling distributions instead.
+
+\subsection{Finishing the one-level lower bounds}
+For sequential access use \eqref{eq:seqquant} with $\mu=\max(M_0,C\sqrt{N\delta})$, for a large enough $C$ and all sufficiently small $\delta$. This makes the failure probability greater than $\delta$ and gives the desired radius up to constants. For larger $\delta$ use the universal $0.05$ bound of \cref{app:densequant}. The one-round lower bound is \eqref{eq:singlelevel} with $x=1$.
+
+For two rounds let $x$ be the median remaining fraction. At $\delta_0$, use \eqref{eq:singlelevel} if $x\ge N^{-1/3}$ and \eqref{eq:denselevel} otherwise. This gives the $N^{-1/3}$ rate whenever $\delta$ is bounded below. Now take $\delta$ sufficiently small, put $L_\delta=\log(1/\delta)$ and $q_0=\min(1,(L_\delta/u)^{1/3})$. If $x<\delta q_0$, then $Nx<u q_0\le L_\delta/q_0^2$, so \eqref{eq:denselevel} suffices. Otherwise use \eqref{eq:untouched} with $\mu=C/q_0$ for a sufficiently large absolute constant $C$. Here $\mu=O(N^{1/3})$. On at least half the seeds, $ps\ge C\delta$. The outside hit restriction holds with probability at least $1-1/B$ on each seed. This gives more than $\delta$ failure probability at radius $a_0 q_0/C$, first fixing $C$ and then taking $\delta$ sufficiently small. This completes \cref{thm:quant}.
+
+
+\subsection{Acquisition for reuse}
+We turn to \cref{thm:reuse}. By \cref{thm:quant}, achieving cost $O(R)$ amounts to radii $O(\sqrt{R/N})$ at $\delta_0$ and $O(\sqrt{R/u})$ at $\delta$ when $u\ge1$. If $R\ge u$, it suffices to use the bounded design for $\delta_0$ whenever $R$ also covers the single-level cost there. This handles $u<1$. One round follows immediately. Four rounds follow from \cref{prop:guard}, since Markov applied to squared error and the bounded relative error yield both required radii, even simultaneously as a family of bounds for every $\delta$ with a common estimate.
+
+\paragraph{Two rounds.}
+Take $R=\max\{N^{1/3},\min(u,(N^2/u)^{1/3})\}$. In the remaining case $R<u$, take $x=1/(16R)$ in \eqref{eq:tworad}. Since $R^3\ge N$ this gives the required radius at $\delta_0$. Since $R^3\ge N^2/u$ and $\delta\log(1/\delta)$ is bounded, it gives the required radius also at $\delta$. Here $Nx\to\infty$.
+
+Conversely let $R$ be a feasible cost. We already have $R\gtrsim N^{1/3}$ by \cref{thm:quant}. To see the other restriction, it suffices to rule out subsequences with $R=o(u)$ and $R=o((N^2/u)^{1/3})$. They have $\delta\to0$ by the first bound. On such a subsequence \eqref{eq:denselevel} at $\delta_0$ requires median $x\ge c/R$ (also true for $x>1/8$). Take $\mu=a\sqrt{u/R}$ with $a>0$ small enough that the radius at $\delta$ is less than $a_0/\mu$. By \eqref{eq:untouched} on the half of seeds leaving at least $nx$, with the outside restriction as before, $\delta\gtrsim\min\{1,\mu/R\}$. Thus $R^3\gtrsim N^2/u$, a contradiction.
+
+\paragraph{Three rounds, construction.}
+The function $H=H(u)$ satisfies $\sqrt H\log(2H)\gtrsim \ell/\sqrt u$. Put $R=\max(1,\min(u,H))$. If $R<u$ use \eqref{eq:tailrule} with
+\[
+ x=1/(16R),\qquad D=\ceil{4\ell/\log(2R)}.
+\]
+Here $Nx\to\infty$, $D=O(\sqrt{uR})$, and overload away from the cap has probability at most $N^{-2}$. For $\gamma\in\{\delta_0,\delta\}$ use radius $C\sqrt{R/(N\gamma)}$. At the cap \eqref{eq:tailverify} bounds the verification error since $Nx\cdot R/(N\gamma)=1/(16\gamma)$. For $m\ge D$ the second moment in \eqref{eq:tailmom} suffices. For $m<D$ the first moment there is $O(D/N)=O(\sqrt{N\gamma R}/N)$. By Markov the probability of exceeding the indicated radius is at most a small constant times $\gamma$ for $C$ sufficiently large. These estimates use a common estimator.
+
+\subsection{Why the two requirements can conflict in three rounds}
+It remains to prove the lower bound on $A_3$. Suppose along a subsequence that a feasible $R\ge1$ satisfies $R=o(u)$ and $R=o(H(u))$. Necessarily $\ell^2/u\to\infty$, $\delta=u/N\to0$, and
+\begin{equation}\label{eq:scales}
+ \sqrt{uR}\log(2R)=o(\ell).
+\end{equation}
+Indeed $\log(2H)=O(\log(2+\ell^2/u))$. The median argument at $\delta_0$ gives $S_1/n\ge c/R$ on at least half of the seeds. Fix $\mu=a\sqrt{u/R}\to\infty$ with $a>0$ small enough that the high-confidence radius is less than $a_0/\mu$. Use the iid law of \cref{app:sparsequant} with this $\mu$. Write $U$ for rows untouched by any probe through round two, and $P_{12}$ for the number of predecessor probes through round two. We claim that for a sufficiently large constant $C_0$, with $b=C_0 W\sqrt{uR}$,
+\begin{equation}\label{eq:smallreserve}
+ \PP\{U>b\}<0.05,\qquad
+ \PP\{P_{12}>b\}<0.05.
+\end{equation}
+For the first bound apply \eqref{eq:untouched} conditionally on the first two batches. On the event $U>b$ it gives failure probability at least $c_2 pb$ provided that the number of current hits outside the untouched set does not exceed $B\mu$. The probability of failing the proviso is at most $1/B$ unconditionally. For the second bound $D\ge P_{12}$, so use \eqref{eq:deficit}. Both suffice because $pb=C_0 a\delta\to0$ and we can take $C_0$ as large a constant as necessary. In particular the same choices work with an estimator selected specifically for $\delta$.
+
+Now restrict to $S_1/n\ge c/R$, $U,P_{12}\le b$, and $m=m_0\le B\mu$ under the iid law. These restrictions retain probability at least $0.39$. Both $U$ and $P_{12}$ depend only on the seed and the \emph{first} transcript. Compare with a law having exactly $M=\ceil{8b/W}$ uniform current hits and the same iid fair marks, increasing $C_0$ so that $M\ge B\mu$. Given the seed and $k$ first-round hits, the first-transcript likelihood ratio against $m=m_0$ is
+\[
+ \prod_{i=m_0}^{M-1}\frac{i+1}{i+1-k}\frac{S_1-i+k}{n-i}
+ \ \ge\ (c'/R)^M .
+\]
+This is the calculation of \cref{lem:transfer}. It holds here since $M=o(\ell)$, $R\le\ell^2$ and $S_1\ge cn/R$. Mix over the restricted counts $m_0$ as in that proof. Under the new law the seed and first transcript restrictions therefore have probability at least $0.39(c'/R)^M$.
+
+Given such a first transcript, at most $b$ of the $S_1$ remaining positions are touched in the first two batches exclusively by old probes. The probability that any of them carries one of the $M-k$ additional hits is at most $Mb/S_1=o(1)$. On the complement each touched row costs at least one in addition to any predecessor probes on hits. Thus the weighted total of observed predecessor marks on hits, including in the last batch, is at most $U/W\le M/8$. On at least three quarters of coordinate weight at least $M/2$ marks on hits remain unknown. Conditional on the whole transcript and the true current column these marks are still independent fair bits. The all-zero and all-one outcomes of the missing marks differ by at least $M/2$ in the targeted count, and each has probability at least $2^{-M}$. Even at radius $1/8$ the marginal failure probability averaged over coordinates and tables is therefore at least
+\[
+ c''\left(\frac{c'}{2R}\right)^M=\exp(-o(\ell))\gg\delta ,
+\]
+using \eqref{eq:scales}. The required radius tends to zero. This contradiction proves the claimed lower bound.
+
+Finally the two-round cost peaks to within constants at $u=\sqrt N$. The three-round cost peaks to within constants at $u=\ell/\log\ell$. To see the upper estimate directly, for $u$ below this value use $u$, and above it use $H$, observing that $z/\log^2(2+z)$ is increasing for large $z$. For the entire continuum of levels, use the squared-error procedures with the rates in \cref{thm:rounds} and with bounded relative errors. The two-round design with $x=N^{-1/2}$ in \eqref{eq:tworad} has relative second moment $O(N^{-1/2})$ by the screen and verification bounds. The three-round construction \eqref{eq:tailrule} with $R=\ell/\log\ell$ and $D=\ceil{4\ell/\log(2R)}$ as above has second moment $O(R/N)$ by \eqref{eq:tailmom} and \eqref{eq:tailverify}. Use \cref{prop:guard} in four rounds. Markov on squared error at every level, together with the bounded errors at $u<1$, proves the final assertion of \cref{thm:reuse}.
+
+
+\subsection{A five-row separation for specified error tolerances}\label{app:reusefive}
+Here we fix radii and optimize failure probabilities. This is a different finite experiment from \cref{eq:reuse}, which fixes failure probabilities and optimizes radii. With one predecessor put
+\[
+ f_b(q)=\inf_\pi\sup_{\rm tables}\PP_\pi(E_1>q),\qquad
+ \Gamma_b(D)=\inf_{\text{one acquisition}}\ \max_{q\in D}
+ \frac{\sup_{\rm tables}\PP(E_{1,q}>q)}{f_b(q)} .
+\]
+A different randomized estimate may be computed for each $q$. Only the measurements are shared. Even with all the feedback allowed by the budget, optimal designs at different tolerances can conflict.
+\begin{proposition}
+For $n=5$, $W=1$, $D=\{1/4,3/8\}$ and $3\le b\le5$,
+\[
+ 1.170428<\Gamma_b(D)<1.170429 .
+\]
+\end{proposition}
+\begin{proof}
+We give a small integer certificate. Its data are in \texttt{five\_full.json} with verifier \texttt{check\_tail\_witness.py}. The latter uses only standard Python integer and rational arithmetic. For each of three objectives, give a three-batch upper and a fully sequential lower bound. Use respectively the two losses alone and their maximum after multiplying each by the constants $21/5,11$, respectively. In the third objective take the maximum of the two \emph{expected} scaled losses.
+
+For each upper bound the certificate lists action probabilities as integers with denominator $10^{11}$. A random permutation is implicit. Group the five rows by which bits have been queried and their values. An action specifies numbers in each partially measured group to finish and numbers of untouched rows on which to buy each of the three nonempty masks. Use the first available rows of the corresponding groups in permuted order. At a terminal transcript draw the reported value in eighths separately for each tolerance. Check the probability sums and the five-credit limit on every reachable branch. Execute the resulting rule for every one of the $4^5$ labeled tables. Average within each histogram of complete rows before taking the worst case. This averages exactly over permutations, even though the policy takes the first available rows deterministically.
+
+For the lower bound the supplied weights form a prior on tolerance and complete table histogram, split uniformly over labelings. Only the decoder sees the tolerance. At a leaf with five measured bits, for each tolerance find the largest compatible prior weight covered by one real estimate. Sweep the endpoints of the closed intervals $[t-q(m\vee1),t+q(m\vee1)]$, adding starts before removing ends at ties. The compatible weight left uncovered gives the minimum loss for that tolerance. Add the scaled losses over the tolerances. Work backwards, minimizing over any one as yet unmeasured bit the sum of the two child values, retaining \emph{unnormalized} weights. This recursion on labeled transcripts allows every adaptive deterministic tree. Randomization cannot reduce a prior average below this minimum. It suffices to use all five credits since extra observations can be ignored.
+
+The resulting lower and upper bounds are enclosed by the following outward intervals,
+\[
+ [0.23809523807,0.23809523810],\quad
+ [0.09090909090,0.09090909092],\quad
+ [1.17042837397,1.17042837405].
+\]
+For the final comparison replace the two fixed multipliers by the reciprocals of the actual individual risks, using the first two brackets. This gives the claimed bounds, including for any intermediate feedback limit.
+\end{proof}
+
+\paragraph{Scope of the example.}
+We also numerically optimized each radius in $\{1/16,1/6,1/4,3/8,9/20\}$ and absolute error $E_1$, all pairs, the five radii jointly and all six objectives jointly. These are 23 games at each of 48 settings, $4\le n\le8$, $W\in\{1,2\}$ and $b\in\{1,2,3,4,n\}$, counting duplicates once. For the absolute loss use a median among compatible integer totals with weights divided by $m\vee1$. In the other games a right endpoint is sufficient for each terminal estimate. Symmetrize by a uniform permutation and use a linear program over flows of probabilities on partial row histograms, with distinct terminal actions per tolerance. We re-evaluated the recovered policies for numerical upper bounds and used a dynamic program for the corresponding dual priors for lower bounds. In difficult instances the action sets were restricted during optimization and expanded by solving the full prior problem. The final checks use the full action space in the lower bound. Gaps between the numerical brackets on ratios were below $3.5\cdot10^{-9}$. Only the five-row example above has the separate integer proof.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Batches & Pair of radii & At $(n,W)$ & Five radii & One radius and absolute error\\
+\midrule
+1 & 1.0470 & $(8,1)$ & 1.0470 & 1.0425\\
+2 & 1.1729 & $(8,1)$ & 1.1753 & 1.0839\\
+3 & 1.1704 & $(5,1)$ & 1.1704 & 1.0568\\
+4 & 1.1704 & $(5,1)$ & 1.1704 & 1.0576\\
+Sequential & 1.1704 & $(5,1)$ & 1.1704 & 1.0579\\
+\bottomrule
+\end{tabular}
+\end{center}
+The columns give separate grid maxima, with locations for the pair column. Every setting admitted a pair with a numerical lower ratio above $1.0001$. The maximizing pair was $\{1/4,9/20\}$ in two batches and $\{1/4,3/8\}$ in the other rows. These are prices relative to separately optimized acquisitions at the same horizon. They need not decrease as the horizon increases.

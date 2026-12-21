@@ -1,0 +1,18 @@
+\section{Replicating the assignment experiment}
+\label{app:order}
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.7pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Model & Change & Seed & 1 & 2 & 3 & Mean \\
+\midrule
+\tablerows{assignments}
+\bottomrule
+\end{tabular}
+\caption{Paired differences in points by adapter seed and rehearsal assignment. Rows by size use OLMo 2. Zephyr has 7B parameters. The three assignments reuse the same 18 API pairs. Each cell in columns 1--3 requires two complementary fits.}
+\label{tab:seeds}
+\end{table}
+
+The population and complementary assignments were specified before fitting on the new panel. We balance the number of prompts rendered with each display within each optimizer batch. For OLMo 7B access uses 976,718 logical input tokens per fit. Order uses 1,580,750. Counts are equal within each comparison. The two interventions have different costs and do not isolate the part of the effect due to input length. For each intervention we average over examples within API, then equally over APIs, assignments and seeds. An independent implementation reconstructed prompts, parsed saved generations and recovered the aggregate paired effects. The initial implementation of the assessment key used a different serialization for a non-ASCII API. We required a one-to-one mapping and a complete count for all 50 APIs before computing the estimates.

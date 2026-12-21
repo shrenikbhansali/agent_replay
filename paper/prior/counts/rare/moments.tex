@@ -1,0 +1,50 @@
+\section{Changing the moment of loss}\label{app:moments}
+The squared loss is special even among nearby powers. The following result allows the exponent to vary with $N$. As in \cref{app:confidence} use the current count in the denominator and take $B=n$.
+\begin{theorem}[A transition in the loss]\label{thm:power}
+For $1\le p\le P$, $P$ fixed, let
+\[
+ R_{b,p}=N\inf_\pi\sup_{\text{tables}}\max_i\EE_\pi E_i^p,\qquad
+ \lambda=p/2,\qquad u=N^{1-\lambda}.
+\]
+Let $d>u$ solve $d\log(d/u)=\lambda\log N$. Uniformly in this range, with constants allowed to depend on $P$,
+\[
+ R_{1,p}\asymp N,\quad R_{2,p}\asymp N^{1/(1+\lambda)},\quad
+ R_{3,p}\asymp d,\quad R_{4,p}\asymp R_{\mathrm{seq},p}\asymp \max(1,u).
+\]
+\end{theorem}
+Thus for each fixed $p$ the optimal relative $L^p$ errors in two rounds and under full feedback have orders $N^{-1/(p+2)}$ and $\max(N^{-1/p},N^{-1/2})$, respectively. Three rounds attain the full-feedback order for every fixed $p\ne2$. Indeed $d\sim u$ for $p<2$, and $d\to\lambda/(\lambda-1)$ for $p>2$. At $p=2$, $d\sim\log N/\log\log N$. The uniform statement describes the transition even when $p$ approaches two. The constants in \cref{thm:rounds} are sharper at that point.
+
+\begin{proof}
+For the lower bounds let $R$ be the risk of one policy in the displayed units. By \cref{thm:quant}, a constant probability of error of order $N^{-1/2}$ and probability at least $1/N$ of constant error are each unavoidable, possibly on different tables. Hence $R\gtrsim\max(1,u)$. We also get the one-round lower bound. Let $x$ be a median of $S_1/n$. By \eqref{eq:densequant}, or the preceding bound when $x>1/8$,
+\begin{equation}\label{eq:densepower}
+ R\gtrsim N(1+Nx)^{-\lambda}.
+\end{equation}
+
+There is a power analogue of \cref{lem:one}. With $a_i$ the estimates on the empty path, put $G=\{\sum_i\wt_i |a_i|^p\le 2^{-p}\}$. Then
+\begin{equation}\label{eq:onepower}
+ \PP(G^c)\le 2^p R/N,\qquad \EE[(S_{b-1}/W)\ind_G]\le C_P R .
+\end{equation}
+On the $S_b$ never screened rows in the singleton experiment, the fair bit yielding an unchanged transcript costs at least $2^{-p}$ averaged over coordinates on $G$, by the weighted $L^p$ triangle inequality. On an unpaired row first screened in the last wave the mean $p$-th loss is at least $2^{-p}$ by convexity. The weighted number of such rows is at least $(S_{b-1}-S_b-S_b/W)_+$. Since $S_b/2+(S_{b-1}-S_b-S_b/W)_+\ge S_{b-1}/4$, \eqref{eq:onepower} follows. For two rounds, if $R=o(N)$ the median satisfies $Nx\lesssim R$. Combine with \eqref{eq:densepower} and $R\gtrsim1$ to get $R^{1+\lambda}\gtrsim N$. The case with $R$ bounded below by a constant times $N$ needs no argument.
+
+For three rounds suppose along a subsequence $R=o(d)$. Then $d\to\infty$ and $d/u\to\infty$ by the sequential bound. Thus $d=o(\log N)$ by its defining equation. By \eqref{eq:onepower}, on at least a quarter of the seeds we have both $S_1/n\ge x$ and $S_2/W\le C R$ on the empty path, with a suitable fixed $C$. By \eqref{eq:densepower},
+\[
+ Nx\gtrsim(N/R)^{1/\lambda}\gg\log N,\qquad
+ \log(1/x)\le C_P+\lambda^{-1}\log(R/u).
+\]
+Here the constant depends only on the fixed exponent bound $P$. Place $M=\ceil{4CR}$ uniform hits with independent fair marks on them and all other grades zero. As in \cref{app:third}, on these seeds the hits are all hidden in round two, with no early predecessor probes on them, with probability at least $(x/2)^M$. At most $S_2/W\le M/4$ weighted marks can be observed on them. On at least half the coordinate weight the two extreme completions of the missing fair marks force relative error at least $1/4$ on one completion. Conditionally its probability is at least $2^{-M}$. Hence
+\[
+ R\gtrsim N(x/4)^M.
+\]
+But $M\log(4/x)=O(R(1+\log(d/u)))=o(\log N)$ by the equation for $d$. This contradicts $R=o(\log N)$.
+
+For the upper bounds use the bounded estimators of \cref{app:tailup}. The one-round upper is immediate. The four-round procedure of \cref{prop:guard} has uniformly bounded relative error and second moment $O(1/N)$. Raise the second moment to $\lambda$ for $p\le2$, or use boundedness for the excess power if $p\ge2$. This gives the sequential order. For two rounds take $x=N^{-\lambda/(1+\lambda)}$ and use $\EE|U_Y|\le2x$ and boundedness. Integrating \eqref{eq:tailverify} gives $\EE|U_X|^p\lesssim(Nx)^{-\lambda}$ uniformly. Thus $R\lesssim Nx+u x^{-\lambda}=2N^{1/(1+\lambda)}$.
+
+Finally take the three-round design \eqref{eq:tailrule} with
+\[
+ x=(u/d)^{1/\lambda}/16=N^{-1/d}/16,\qquad D=\ceil{4d}.
+\]
+Here $d>1$ is bounded away from one uniformly in the allowed range since $\lambda$ is bounded. To see this, rewrite the equation as $1/d=1-1/\lambda+\log d/(\lambda\log N)$ and consider any subsequence tending to one. Hence $Nx\to\infty$. For $m\le d$ the first inequality in \eqref{eq:tailmom} and boundedness give $N\EE|U_Y|^p=O(d)$. For $m>d$ use the second inequality there as in the four-round case to obtain $O(\max(1,u))$. Overload away from the cap has probability at most $(4x)^{D/2}\le N^{-2}$. At the cap the verification contribution is $O(u x^{-\lambda})=O(d)$. The elementary power inequality for the two errors completes the proof.
+\end{proof}
+
+One cannot generally use the same three-round acquisition to attain the optimal rates for \emph{both} a fixed $p_1<2$ and a fixed $p_2>2$, even allowing separate estimates. The former requires a median $x$ bounded away from zero by \eqref{eq:densepower}. The latter requires $S_2/W=O(1)$ on most seeds by \eqref{eq:onepower}. The same hidden-count argument with fixed $M$ then gives probability bounded below of constant relative loss, a contradiction.
+

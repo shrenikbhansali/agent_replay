@@ -1,0 +1,71 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage{hyperref}
+\ifdefined\reviewversion
+  \usepackage{icml2027}
+\else
+  \usepackage[preprint]{icml2027}
+\fi
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage[capitalize,noabbrev]{cleveref}
+\graphicspath{{figures/}}
+\newcommand{\tabrows}[1]{\csname @@input\endcsname #1.tex }
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\argmax}{arg\,max}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\wold}{\theta_{\mathrm{A}}}
+\newcommand{\wnew}{\theta_{\mathrm{AB}}}
+\newcommand{\stay}{\mathrm{R}}
+\newcommand{\change}{\mathrm{F}}
+\newcommand{\joint}{\mathrm{J}}
+\newcommand{\deflt}{\mathrm{D}}
+\newcommand{\old}{\mathrm{A}}
+\newcommand{\fresh}{\mathrm{B}}
+\newcommand{\signal}{\mathrm{live}}
+\newcommand{\base}{\mathrm{blank}}
+\newcommand{\other}{\mathrm{other}}
+\newcommand{\commentary}[1]{\emph{#1}}
+\icmltitlerunning{Can a Continually Learning Language Model Still Take a Correction?}
+\begin{document}
+\twocolumn[
+  \icmltitle{Can a Continually Learning Language Model Still Take a Correction?}
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{draft}
+  \end{icmlauthorlist}
+  \icmlaffiliation{draft}{Private research draft. Development experiments}
+  \icmlcorrespondingauthor{Authors}{withheld}
+  \icmlkeywords{continual learning, language models, memory, forward transfer, instruction following}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\input{continual/intro}
+\input{continual/design}
+\input{continual/results}
+\input{continual/timing}
+\input{continual/causes}
+\input{continual/method}
+\input{continual/alternatives}
+\input{continual/related}
+\input{continual/discussion}
+\bibliography{references,rare_refs,continual_refs}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{continual/proof}
+\input{continual/details}
+\input{continual/extra}
+\input{continual/timingdetail}
+\input{continual/readproof}
+\input{continual/shiftproof}
+\input{continual/replayproof}
+\end{document}

@@ -1,0 +1,12 @@
+# Several successful routines can produce the same commands
+
+20 December 2026 • [Plan](612_pre.md) · [Intervention code](../src/alternate612.py) · [Receipt](../results/program/613/checked.json) · [Per-game outcomes](../results/program/613/per_game.csv) · [Cross-tabulation](../results/program/613/matrix.csv)
+
+Jobs 7849290 and 7849291 evaluated all six installed routines on the same 563 acquisition games and independently replayed their actions. The object and destination came from a successful demonstration. They were held fixed even when an operation was inappropriate. Aggregation 7849348 checked the complete set of 3,378 attempts.
+
+- The demonstration call wins on 562 assignments. No alternative solves the remaining game, which requires heating. The 562 solvable assignments have 666 winning calls, including 104 alternatives.
+- **Exactly 96 assignments support more than one winning call.** All are single-object placement. In every one, a two-object routine produces the same actions as the one-object routine because the game terminates once the first placement succeeds. This explains 96 of the 104 alternative successes.
+- The other eight calls are distinct paths. Six add cleaning, one cooling and one heating. The eight apply to six of the 96 games. Changing the operation never produces a second success on any of the remaining five intended types with these fixed arguments and search strategy.
+- Choosing uniformly among winning routines gives an expected 512.87 correct assignments overall. Choosing the shortest program or choosing the fewest simulator commands with the specified tie-break recovers the demonstrated operation on all 562 solvable games.
+
+The logged evidence distinguishes **three** possible supervision targets. They are the program the agent requested, the actions it actually executed, and the shortest program consistent with success under counterfactual attempts. Simply labeling the requested program as correct on any success would include 96 extra tails that never ran here. Mining just the executed verbs avoids this form of ambiguity but can still preserve a superfluous state change. This is a controlled upper bound using paid resets, privileged argument bindings and a small fixed library. It supplies no learner feedback. In the next study record both what was proposed and the actions actually completed. Pair this test with [deletions from real agent histories](601_results.md).

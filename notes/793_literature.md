@@ -1,0 +1,17 @@
+# Advice quality, semantic parsing and action identifiers
+
+20 December 2026 · [Earlier internalization study](791_literature.md) · [Observed full-command behavior](780_results.md) · [Numbered command plan](794_pre.md)
+
+## Direct NLP antecedents
+
+[Pasupat et al., EMNLP 2021, Controllable Semantic Parsing via Retrieval Augmentation](https://aclanthology.org/2021.emnlp-main.607/) is especially relevant. CASPER trains a parser to use exemplars, handles new domains and schema changes on MTOP and tests how manipulating exemplars can steer output. Its [example selection code](https://github.com/google-research/language/blob/865fae65f63ef7e6b2989d4ff8b47f61750415a8/language/casper/augment/casper_converters.py#L206-L278) supports sampled, oracle and adversarial exemplars. It also [replaces labels by identifiers](https://github.com/google-research/language/blob/865fae65f63ef7e6b2989d4ff8b47f61750415a8/language/casper/augment/casper_formatters.py#L169-L205). We inspected the retrieval, augmentation, scoring code and published experiment grid. The controllability of a parser by examples, sampling neighbors and teaching a model to copy codes are all prior art.
+
+[Cross-interface consistency training](https://arxiv.org/abs/2610.20576) considers numbered identifiers, order changes and equivalent actions. [Action-Space Shaping](https://arxiv.org/abs/2609.34971) compares several interface representations. Our new intervention holds the underlying actions and **every token of the training input** fixed between two learners. They answer the same prompts with action text or an integer. The archive, learned recommendation policy and its updates remain the same. We test the interaction of rehearsal and subsequent deployment separately from the performance of one output representation.
+
+## Relation to agentic continual learning and RSI
+
+* [Recurrent Harness for Agentic Continual Learning](https://arxiv.org/abs/2610.12668) revises previously written harness state after downstream evidence in a stream, holding weights fixed, on CL-Bench, MemoryBench and MemoryArena. A pure harness that revises experience in light of later use is already a substantial baseline. The overlap is strongest if our method claims to improve its own saved instructions.
+* [Continual Learning Exam](https://arxiv.org/abs/2610.33956) evaluates linked assignments across professional tasks. The [release and evaluation documentation](https://github.com/haoyu-zhao/Continual-Learning-Exam/blob/eef4ae2cf5aee5055241a3ddb674c922a6f43c1b/README.md#L44-L90) distinguishes a public subset from the full suite and direct from feedback-assisted runs. Distinguish receiving a demonstration, correcting an attempt with a grade and generalizing on a new request. We inspected documentation only.
+* [To Memorize or to Retrieve](https://arxiv.org/abs/2604.00715) studies model scale, retrieval during pretraining and compute allocation on QA. It motivates charging training and serving separately. Correctly recalling a fact and completing a sequence of skill-dependent decisions are distinct outcomes.
+
+**Implication.** Pair an intervention in model training with an intervention in the form of the action or advice. Compare both against a strong prior policy that never needs the model. Report separate estimates for an improvement in correct decisions, response economy, and a change in dependence. No effect in the original full-command system is a useful boundary condition.

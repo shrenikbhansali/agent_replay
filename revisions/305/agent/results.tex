@@ -1,0 +1,84 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\paragraph{Which skills?}
+We evaluate tool selection and composition on the multimedia (M) and Hugging Face (H) inventories in TaskBench~\citep{taskbench}. Our split holds out entire unordered sets of tools. For M and H respectively, the learning streams have 1,351 and 1,970 requests, and the development sets have 433 and 711. We supply the number of required tools, all required names and four distractors in random hash order. The primary outcome requires the exact set and every directed link. A wrong or infeasible first set counts as a miss. We separately measure success of the search procedure with up to eight proposals. We use OLMo~2 Instruct at 1B and 7B \citep{olmo}, with rank-eight adapters \citep{lora}. These experiments evaluate graph planning. They do not evaluate arguments or execute any external services.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.94\textwidth]{agent_transfer}
+\caption{\textbf{What transfers to a different tool collection?}
+(A) Rules learned with fixed weights on two TaskBench streams transfer to the complete 33-tool catalogue in m\&m's. Plus signs add components to the frozen model. The last row adds both rules and mapped records. (B) An earlier residual-based curriculum with a \emph{single} source is compared to uniform practice on that same source. Each agent brings its model and rules. Effects change sign. Intervals resample sets of tools for the same 791 requests.}
+\label{fig:transfer}
+\end{figure*}
+
+\subsection{Do the components travel together?}
+\label{sec:transfer}
+
+We first test the motivation for separating program and store, using a different task generator and no further updates. For each model size, learn one program on each source using pass bits with the model fixed. Apply their average vote to the new catalogue. This test uses our initial unbounded-score planner (\cref{app:transfer}), before the intervention in~\eqref{eq:objective}. The comparison diagnoses what transfers and is independent of any advantage of our new practice rule.
+
+We use 791 eligible human-rewritten requests from m\&m's \citep{mnms}, with all 33 operations and the reference cardinality. We froze the arms locally, produced all predictions and reconstructed their computations before grading. At 1B, adding rules increases exact accuracy from 1.77\% to 10.62\% (paired difference $+8.85$, 95\% interval $[5.41,12.53]$ points). At 7B it increases from 10.37\% to 23.64\% ($+13.27$ $[9.47,17.19]$). The changes after adding the old records, mapped by tool descriptors, are both $-0.25$ points. The two scales differ in how much they need the model. Rules alone give 10.75\% at 1B and 7.84\% at 7B. \Cref{fig:transfer} includes a lexical baseline and the secondary transfer test with model updates.
+
+Training weights can also change the sign of transfer across sources. At 7B, selecting pairs using errors left after external corrections, compared with uniform practice, gives $+5.31$ points $[1.38,9.49]$ from H and $-5.44$ $[-9.29,-1.73]$ from M. Learned programs and collected examples also change between these arms. Each conditional interval uses 4,000 paired resamples of the 270 distinct reference sets. These are single runs and the intervals describe test composition, not training uncertainty.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.91\textwidth]{agent_prices}
+\caption{\textbf{The same model and approvals, two different practice objectives.}
+At a high price of $\lambda=.20$ with $\beta=.20$, local replay almost eliminates the model gradient on the archive. Adding a loss with the store unavailable increases the share of scores contributing to that gradient (A), the accuracy of the newly issued agent (B), and the fraction of dense evaluations needed for the first decision (C). Each line holds the weights fixed. An improvement in B here is entirely due to the external rewrite.}
+\label{fig:charge}
+\end{figure*}
+
+\subsection{What changes before the model learns?}
+\label{sec:same}
+Freeze the final adapter, all its scores, and the set of plans it earned over four rounds. Refit only the external state with different exposure patterns. We use initial residual-based learners at 1B and uniform at 7B, so differences between scales are descriptive. We reuse the same archive within each comparison.
+
+\paragraph{A gradient can be almost absent.}
+At $\lambda=.20,\beta=.20,r=.50$, fewer than $0.14\%$ of archived score occurrences have a local absolute derivative above $10^{-8}$ in every run. Evaluating the extra loss with $\alpha=1$ brings this fraction to $27.8$--$54.8\%$ (\cref{fig:charge}). At these settings $r>2\beta$. Even a perfectly ranking model could be asked to rehearse, as predicted by \cref{thm:cost}. A diagnostic counting only zero feature rows and disjoint pairs of opposite feature rows certifies that some calls are unavoidable (\cref{app:details}).
+
+\begin{table*}[t]
+\caption{\textbf{External state can account for a substantial gain.} Exact plan accuracy in percent on development at $\lambda=.05$. All columns retain the same neural scores. Duplicate adds another local loss. Sum fits the components independently. Sequential fits rules, freezes them, then learns a store on the residuals. The last column gives the percent of dense scores needed to act for the two-exposure agent.}
+\label{tab:rewrite}
+\centering\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Agent & Local & Duplicate & Rules & Store & Sum & Sequential & Two exposures & Calls \\
+\midrule
+\tabrows{agent/gen_controls}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{A simpler control is competitive.}
+At $\lambda=.05$, adding a portable exposure improves complete plan prediction by 2.95--7.16 points across these four archives. Duplicating the original exposure yields little change (\cref{tab:rewrite}). Fitting a program first and then a residual store comes within half a point in all four comparisons. This control also needs fewer calls to act. In particular, the increase from 59.1\% to 66.3\% on 7B multimedia alone gives little reason to prefer joint fitting. \Cref{app:details} reports other prices.
+
+\subsection{What changes over time?}
+\label{sec:online}
+
+We next let each agent collect its own approvals. Every round has a budget of 24 updates with 16 pairs per update. Except for the initial block, the agent solving a request is the actual output of the previous round. We analyze weight learning and external deployment separately. These experiments are exploratory. We use the same initial seed in each comparison, so different sequences of approvals arise endogenously.
+
+\input{agent/trajectory}
+
+\subsection{Do the saved calls save time?}
+\label{sec:cost}
+We measure two costs separately. First, after the weights change, how many archive scores suffice for a full refit? In four frozen archives, with a learned bound and price $.05$, the adverse stopping procedure requests $10.5$--$15.3\%$ of eligible scores, including 192 calibration calls. At price $.20$ it requests $1.8$--$2.2\%$. For both prices and both the reduced and adverse solvers, recomputed policies agree with dense refits on all development decisions. This measures acquisition with cached neural returns. Repeated optimization can cost more CPU time than fitting once (\cref{app:timings}).
+
+\begin{table*}[t]
+\caption{\textbf{Deployment on real accelerators.} Fixed-shape inference at the smallest operating point. Times are seconds for the entire development set, including mask computation and selection. Dense scores names then feasible links on the predicted set. Structural omits scores fixed by feasibility. Act returns the decision. Teach also recovers the margin signal. The three right columns count distinct action-score evaluations.}
+\label{tab:time}
+\centering\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+ &\multicolumn{4}{c}{Time in seconds}&\multicolumn{3}{c}{Model evaluations}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+Agent & Dense & Structural & Act & Teach & Dense & Act & Teach\\
+\midrule
+\tabrows{agent/gen_timing}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Second, we time serving a new request with external state fixed. At the smallest operating point, the bounded planner reduces evaluations from 5,896 to 306 for 433 multimedia requests at 1B. Requiring the option of teaching from the plan raises the count to 1,387 (\cref{tab:time}). These savings are relative to dense inference with the \emph{same} bounded policy. At this point removing the model entirely can yield similar accuracy. We also measure wider bounds.
+
+With fixed batch shapes, 299,448 shared scores agree exactly, and all decisions match. With variable shapes, 14,208 of 299,414 shared scores differ, and six of 41,184 paired decisions change. Two occur in the structural control. The mathematical statements assume each call has a fixed response. Changing numerical kernels can violate this premise.
+

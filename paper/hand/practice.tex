@@ -1,0 +1,31 @@
+\section{Who is the practice for?}
+\label{sec:lists}
+
+\paragraph{A concrete message.}
+Real coefficients can encode arbitrary side information. We also study a simple, countable message. Both parties have the approved archive and its ordered dictionary of comparisons. Each entry in a list is just an index into that dictionary. The teacher greedily chooses $K$ indices to minimize the remaining squared error, adding $(144/K)d_j$ at each step. Two coordinate sweeps can replace each choice. The recipient sums the increments, equivalent to \cref{eq:student} with linear negative-margin loss. It receives no logits, rejected actions or targets. We selected the total mass using the continuous fits. An index takes 14 bits in all four dictionaries, in addition to the shared archive. Order and multiplicity still carry information.
+
+With $K=1{,}536$ and the chain preferences of the positive fit given to all agents, 7B HF reaches 45.71\% with shared practice, 46.41\% using a separate list one third as long for each component, and 44.30\% with the positive fit itself. On 1B MM the corresponding rates are 58.89\%, 59.35\% and 59.12\%. Neither separate practice nor the optimized messages consistently dominate. This finite-list test matters because a large target update can make a linear recipient sensitive to sampling noise.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.915\textwidth]{hand-choice}
+\caption{\textbf{The same teaching decision has opposite effects.} Both recipients see the same lists selected from a 7B agent's successes. They update adapters and use a fixed decoder. (a) Change in exact task success in percentage points. Ticks below each point show three training seeds. Intervals condition on the lists and resample tool sets after averaging seeds. (b) Split the change into the contribution of selecting tools and of connecting a given correct set. The change in tool selection accounts for most of the difference between models.}
+\label{fig:choice}
+\end{figure*}
+
+\paragraph{Holding the message fixed across learners.}
+For each domain take the 7B collector's approved archive. Send the same optimized list to a fresh 1B and a fresh 7B model. As a baseline send a list constructed by sampling a request uniformly, then an available comparison uniformly. For a given seed share the permutation of each list across conditions. Each model now trains rank-eight adapters on 96 batches of 16 comparisons. Its fixed solver selects tools by their new scores, then prefers a legal path if one exists. This changes both the recipient and what it can edit.
+
+At 1B the joint list hurts by 9.75 points on HF and 7.39 on MM. At 7B it helps by 3.94 and 4.77. The paired differences of effects are 13.69 [10.37, 16.99] and 12.16 [6.61, 17.62] points. The six corresponding training-seed contrasts all have the same sign. The weakest 7B gain on MM is just 0.46 points. These are draws of initialization and order, all using the same two lists for a given domain. Model scale changes the checkpoint, so the experiment establishes dependence on the recipient without isolating parameter count.
+
+\paragraph{Which decisions changed?}
+Let $N$ indicate that the solver chooses the right set of tools. Let $E$ indicate that it links the correct set properly when given that set. Exact success equals $NE$. For two curricula, write bars for their within-request means. Then
+\[
+ \Delta(NE)=\Delta N\,\overline E + \overline N\,\Delta E.
+\]
+Both models improve their linking contribution on MM (\cref{fig:choice}). For the 1B model, the contribution of choosing tools falls by 14.2 points. The joint list emphasizes connections, spending only 356 of 1,536 slots on tool selection, against 1,275 for request sampling.
+
+To distinguish quota from example selection we exchange the role schedules. We retain each list's within-role comparisons up to thinning or repetition. Even given the joint list's exact role sequence, switching from the baseline examples to the optimized examples changes HF accuracy by $-5.49$ points for 1B and $+5.77$ points for 7B (one seed). Changing the role sequence can itself reverse effects. On MM, reallocating optimized examples to the baseline sequence helps 1B by 4.39 points and hurts 7B by 8.55. The practice an archive makes available and the amount each skill needs are distinct design decisions.
+
+\paragraph{A test the student can run.}
+Before releasing a group of successful tasks for practice, let the student attempt them without updating. It can compute $N,E$ using the stored programs. The event $(1-N)E=1$ identifies a task that a perfect tool selector would rescue. The event $N(1-E)=1$ does the same for linking. We use the relative frequency of these events as a candidate rule for allocating the next block of practice. The rule outperforms every fixed allocation in just one of six point comparisons at 1B, 7B and 13B. A perfect repair and a gradient step can have very different effects. \Cref{sec:practice-detail} specifies the test and controls.

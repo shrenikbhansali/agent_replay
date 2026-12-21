@@ -1,0 +1,130 @@
+\section{A positive fixed number of cases}\label{app:countmod}
+We prove \eqref{eq:fixedcases}. Throughout $r=\delta\sqrt N$ for a fixed $\delta>0$. Put
+\[
+ L_*=\log(N/r),\qquad e_*=\sqrt{L_*/r},\qquad
+ K_W=\sqrt{2W}\max_{p_0\le p\le1}(1-p)p^{1/4}.
+\]
+It takes a stronger likelihood argument to obtain the logarithm in this case. A bound on the total risk would allow a policy to spend a constant amount of error on rare shortages. A near-optimal policy has already spent essentially all its error on ordinary sampling uncertainty.
+
+\subsection{A lower bound on the excess}
+It suffices to consider policies with worst ratio $B\le1+O(e_*)$. Fix $p\in[p_0,1)$ and put $\mu=r/\sqrt p$. Apply the product laws of \cref{app:countprice} with mean hit count $\mu'$ in the range $[\mu,\mu+C\sqrt{\mu L_*}]$ for any fixed $C$. For $\lambda'=\mu'/n$ the weighted expected denominator is at most
+\[
+ \frac{(\mu')^2 p}N + O(r^{-1/2}).
+\]
+Indeed $r^2\le p(\mu')^2$, and $\EE|mt_i-p(\mu')^2|=O(r^{3/2})$ by Cauchy--Schwarz and binomial variances. The reference error in \cref{lem:quota} contributes only $O(N^{-1/2})$. Thus $\mathcal R=O(1)$ and $\EE(U+P)=O(r)$, $\EE V=O(1)$ by \eqref{eq:pricebase}. By \eqref{eq:shortabs}, $\EE U\ge W\mu'-O(1)$. Substitution into \eqref{eq:priceabs} gives
+\[
+ \mathcal R\ge\frac{(\mu')^2p}{N}
+   +[p(1-p)-o(1)]\EE V-O(1/r).
+\]
+Consequently
+\begin{equation}\label{eq:deficitclean}
+ \EE_{\mu'} V=O(e_*).
+\end{equation}
+This holds despite allowing the last batch to use a separate decision for every row.
+
+Return to the base law of mean $\mu$. With the dense subsequential limit of \eqref{eq:densecounts}, we claim
+\begin{equation}\label{eq:extrares}
+ \liminf\frac{\EE_\mu U/W-\mu}{\sqrt{2\mu L_*}}
+ \ \ge\ \EE[(Y_*-1)^{-1/2}]\ \ge\sqrt W .
+\end{equation}
+Take a compact interval of $y=1/x_1\in[1,\infty)$ and a fixed $b>0$ with $(y-1)b^2<1$ uniformly there. Write $a_*=\sqrt{2\mu L_*}$ and take the second product law with mean $\mu'=\mu+b a_*$. Consider typical $m_0,k$ under the first law, within $\sqrt\mu L_*^{1/4}$ of $\mu,(1-x_1)\mu$ respectively. For every integer $M$ within $\sqrt\mu$ of $\mu'$, the log of \eqref{eq:absratio} satisfies
+\[
+ \log\frac{\PP_M(k)}{\PP_{m_0}(k)}
+ =-\frac{(y-1)(M-m_0)^2}{2\mu}+o(L_*)
+ =-(y-1)b^2 L_*+o(L_*).
+\]
+For clarity, the log of each factor at $i=m_0+j$ is
+\[
+ -\frac{(y-1)j}{\mu}+
+ O\left(\frac{L_*^{1/4}}{\sqrt\mu}+\frac{j^2}{\mu^2}+\frac{\mu}{n}\right).
+\]
+This follows by expanding the two logarithms with $x_1$ bounded below. Summing $O(a_*)$ such errors gives $o(L_*)$. The second product law puts probability bounded below on the stated window for $M$ by the binomial central limit theorem.
+
+For any $b'<b$ suppose $U/W<\mu+b'a_*$ with probability bounded below along a subsequence on this seed interval. We can also require at most $\mu L_*^2$ old calls through the first two batches by Markov's inequality. The pilot likelihood comparison, mixed over the first law's typical counts and the second law's window, transfers this transcript event to that window with probability at least $\exp(-(1-\eta)L_*)$ for some $\eta>0$. Conditional on the first transcript and $M$, the remaining hits are uniform. The expected number among rows untouched or touched only by old calls through batch two is $O(\mu^2 L_*^2/n)=o(a_*)$. With conditional probability tending to one, $M-o(a_*)$ hits have therefore been screened by the end of batch two. Every old grade on those hits costs its full price after debiting one credit for every touched row. Their observed weighted number is at most $U/W$. Hence $V\ge (b-b')a_*/2$ with conditional probability tending to one. This contradicts \eqref{eq:deficitclean}, since $a_* \exp(-L_*)\asymp e_*$.
+
+We have proved a local lower bound in probability on the positive part of $(U/W-\mu)/a_*$. As for the critical transition, apply finite step approximations from below on compact sets, then monotone convergence. The negative part has vanishing expectation by \eqref{eq:shortabs} and $\EE|m-\mu|\le\sqrt\mu$. This gives the first inequality of \eqref{eq:extrares}. Jensen and $\bar y\le1+1/W$ give the second. Using \eqref{eq:priceabs} once more under the base law, retaining the excess in $\EE U$, now gives
+\[
+ \liminf\frac{B-1}{e_*}\ge\sqrt{2W}\,(1-p)p^{1/4}.
+\]
+Maximize over $p$.
+
+\subsection{A matching three-batch policy}
+Let $R=\floor{n/(1+W)}$, $u=R/n$, $L=n-R$ and $J_{\max}=\floor{L/W}$. Draw a uniform order, screen $R$ rows and record $c$ hits. Put $a_0=c/u$, $\eta=L_*^{-1/5}$.
+\begin{enumerate}
+\item For $a_0\le r\ell^4$ choose
+\[
+ J=\max\left\{\ceil{\sqrt r},\
+ \ceil{a_0+(1+\eta)\sqrt{2W a_0 L_*}}\right\}.
+\]
+For $a_0>r\ell^4$ use the high-branch reserve
+$\ceil{a_0/(1+a_0/N)+B(\sqrt{a_0\ell}+\ell)}$ from \cref{app:countpolicies}. Impose the cap $J_{\max}$ in both cases.
+\item Screen through $s=n-WJ$, obtaining $C$ hits. In batch three verify $j_0=\min(C,J)$ of them. The remaining credits are $W(J-C)_+$. Set
+\[
+ (\rho,\rho')=
+ \begin{cases}
+ (1,0),&a_0\le r\sqrt{W+1},\\
+ (p_0,p_0),&r\sqrt{W+1}<a_0\le r\ell^4,\\
+ (0,0),&a_0>r\ell^4.
+ \end{cases}
+\]
+In the same batch measure $f=\floor{\rho W(J-C)_+}$ fresh current grades. For $\rho' =p_0$ buy their old profiles too, adding their hits to the verified sample. Let $j$ be the final number verified.
+\item If $j>0$, set $q$ to $n$ times the hit fraction over all $s+f$ measured current grades, and return $q$ times the verified mean. Otherwise return zero.
+\end{enumerate}
+This is the asymptotic rule. The numerical designs at $n=50000$ use other offsets and cutoffs.
+
+\paragraph{Large populations of hits.}
+When $m/(r\ell^4)\to\infty$ the high branch is used outside an $O(n^{-10})$ event. Repeat \eqref{eq:condbridge} with $h_0=Wm/(1+m/N)\le L$. The relative error in the comparison with $m^2(1-x)/N$ is $O(\sqrt{\ell/m}+1/n)=o(e_*)$. The exceptional event costs $o(e_*)$ relative to this quantity at $m<n$, and $Q=0$ at $m=n$. The high-branch concentration argument guarantees $j=C$ unless the reserve is capped or on the exceptional event. At the cap $s-J=O(1)$, so the shortage contributes $O(1)$ to $H_*$ and requires $m\gtrsim n$ on the concentration event. By \eqref{eq:hitbridge}, since $h/s\le(m/N)(1+O(\sqrt{\ell/m}))$ on that event, $|\EE(q-m)|=O((m/N)\sqrt m)$ and $q\ge0$, we get $H_*\le(1+o(e_*))m^2/N$. To apply these comparisons on high-probability sets one can extend the unmodified high-branch formula to all pilot outcomes and charge all exceptional paths at polynomial cost. There is no singularity as $x\to1$ in \eqref{eq:condbridge} since $\EE\lambda_c(1-\lambda_c)\le x(1-x)$.
+
+\paragraph{Small and intermediate populations.}
+If $m\le\sqrt r$, eventually $J\ge m$, $J=O(\sqrt r)$, with no shortage. Writing $D'=m-C$, the absolute estimation error is at most $2D'+O(mJ/n)$, as all $C$ hits are verified and expansion cannot add more than $D'+O(mJ/n)$ to their observed total. Even in the largest possible deterministic suffix of order $\sqrt r$, $\EE(D')^2=O(m\sqrt r/n+(m\sqrt r/n)^2)=o(1)$. Thus the floor suffices.
+
+Consider $\sqrt r\le m\le C_0r\ell^4$ for a fixed $C_0$. Let $\Lambda=m^2/N$, $\Delta=J-m$. Atypical pilots $|a_0-m|>\sqrt m\,\ell$ have negligible probability by hypergeometric concentration, meaning smaller than any fixed inverse power of $n$. On the other pilots $c\gtrsim m$, $|\Delta|\le O(\sqrt m\,\ell)$, $J/m=1+o(1)$ and there is no cap. We will use
+\begin{equation}\label{eq:shortprob}
+ \PP(J<m)\le\exp(-L_*-L_*^{3/4}).
+\end{equation}
+On the high branch the offset $B\sqrt{a_0\ell}$ dominates $a_0^2/N=O(\ell^8)$ and we may take $B$ as large as needed. On the low branch $J<m$ on a typical pilot requires $a_0-m\le-(1+\eta/2)\sqrt{2Wm L_*}$. Compare the hypergeometric moment generating function for $c$ to that of $\bin(m,u)$ by sampling without replacement \citep{hoeffding}. The binomial Chernoff exponent is at least
+\[
+ (1+\eta/2)^2\,\frac{Wu}{1-u}\,L_*-O(L_*^{3/2}/\sqrt m)
+ \ge L_*+\tfrac12 L_*^{4/5}
+\]
+eventually, by Taylor expansion at $u$, proving \eqref{eq:shortprob} including the negligible exceptions. In particular for $S=(C-J)_+$,
+\begin{equation}\label{eq:smallshort}
+ \EE[S+S^2/m]=o(e_*).
+\end{equation}
+Indeed $S\le O(\sqrt m\,\ell)$ on typical pilots and $\sqrt r\,\exp(-L_*)=O(r^{-1/2})$.
+
+We claim the following two upper bounds, uniform on this range:
+\begin{align}
+ Q&\le \Lambda\left[1+\frac{\EE[(1-\rho)\Delta_+]}m\right]+o(e_*)(1+\Lambda),\label{eq:moderateQ}\\
+ H_*&\le \Lambda\left[1+\frac{\EE[(1-\rho')\Delta_+]}m\right]+o(e_*)(1+\Lambda).\label{eq:moderateH}
+\end{align}
+Here are details controlling the dependence between the last allocation and the sample. Conditional on a typical $c$, the suffix of size $h=WJ$ contains $D'=m-C$ hits, hypergeometric with parameters $(L,m-c,h)$. All its fixed positive integer moments of order $j'$ are $O_{j'}(\Lambda+\Lambda^{j'})$, by factorial moments. Temporarily replace $f$ by $f_0=\floor{\rho W\Delta_+}$. We have $0\le f-f_0\le W D'+1$. Write $D_f,D_0$ for the hits left unseen with the two allocations. Given $D'$ the suffix order is uniform and
+\[
+ \EE[D_0-D_f\mid c,D']\le (W D'+1)D'/h.
+\]
+Put $z_f=(h-f)/n$, $z_0=(h-f_0)/n$. On typical pilots the count error is $(m z_f-D_f)/(1-z_f)$. Replacing it in the squared error by $m z_0-D_0$ costs in expectation
+\[
+ O\left(\frac{\Lambda+\Lambda^3}{m}+\frac{m}{n}(1+\Lambda^2)\right)=o(e_*).
+\]
+Indeed $|m z_f-D_f|,|m z_0-D_0|\le O(\Lambda+D')$. Use the preceding conditional expectation for the difference in counts, $m|z_f-z_0|\le m(WD'+1)/n$, and $z_f=O(m/n)$. For the displayed order, $\Lambda/m=m/N$ and $\Lambda=O(\ell^8)$.
+
+Now $D_0$ is hypergeometric with conditional mean $\nu_c=(m-c)(h-f_0)/L$ and variance at most $\nu_c$. The squared difference $(\nu_c-mz_0)^2=O((m/n)^2 m\ell^2)=o(e_*)$. Moreover
+\[
+ \EE \nu_c\le \frac mN\left[m+\EE(1-\rho)\Delta_+\right]+O(m/n+\Lambda/\sqrt m).
+\]
+Here we used $\EE|c-um|\le\sqrt m$ and rounding costs at most one slot. The last term is $o(e_*)(1+\Lambda)$ since $1/\sqrt m=o(e_*)$ when $m\gtrsim r$, and $\Lambda/\sqrt m\le r^{3/2}/N$ for $m\le r$. This proves \eqref{eq:moderateQ}.
+
+For the second component let $A=m-j$. It equals $S+D_f$ if purchasing complete extra rows and $S+D'$ otherwise. Hence the same first-moment calculation with $\rho'$ gives the proposed bound for $\EE A$ by \eqref{eq:smallshort}. Since $j\gtrsim m$ and $q\le m(1+O(m/n))$ on typical pilots, the integrand in $H_*$ is at most
+\[
+ A+O((m/n)A+(A+A^2)/m).
+\]
+Use \eqref{eq:smallshort}, $A\le D'+S$, and the first two moments of $D'$ to obtain \eqref{eq:moderateH}. In all these estimates atypical pilots have negligible contribution.
+
+\paragraph{Maximizing the excess.}
+If $m/r\to0$, both bounds are $o(1)$. If $m/r\to\infty$ in this range, $\EE\Delta_+=O(\sqrt{m\ell})$, so both components are at most $(1+o(e_*))\Lambda$, and $x=o(e_*)$. Otherwise take $m/r\to\theta\in(0,\infty)$ and $t_i/m\to p$. Then
+\[
+ \frac{\Delta_+}{m e_*}\ \longrightarrow\ \sqrt{2W/\theta}
+ \quad\text{in mean absolute deviation}.
+\]
+This follows from the explicit offset, $\EE|a_0-m|=O(\sqrt m)$ and concentration. For $\theta^2p<1$ there is strict slack in the leading bound. Otherwise $p\ge1/\theta^2$, and \eqref{eq:decomain}, \eqref{eq:moderateQ} and \eqref{eq:moderateH} give as coefficient of $e_*$ at most $\sqrt{2W/\theta}$ times $1-p$ on the current-only branch or $1-p_0$ on the complete branch. In the first case $\theta\le1/\sqrt{p_0}$, hence $p\ge p_0$ and $\theta^{-1/2}\le p^{1/4}$. In the second $\theta^{-1/2}\le p_0^{1/4}$. At the switch take the larger bound. Both are at most $K_W$, including the reference approximation by \cref{lem:quota}. This completes the proof of \cref{thm:count}.
+

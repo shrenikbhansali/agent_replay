@@ -1,0 +1,17 @@
+\section{Where does experience generalize?}
+\label{sec:causes}
+
+Why would a model get better at using records on A and worse at using them on B? The model might identify the new services, the requests that carried irrelevant information or the names that recurred as distractors. We use the 1B checkpoint and complete rehearsal to intervene on these cues.
+
+\paragraph{Topics within a service.}
+Randomize two permissions independently, balanced within each service. A topic's \emph{requests} can receive unrelated lists ($X=1$), and its \emph{name} can occur on lists sent to other requests ($K=1$). Run all four complements of the assignment. Each test request therefore has four scores, one in each cell. Other topics' permissions also change. This estimates a contrast between policies in the presence of interference.
+
+Allowing a name to appear as an unrelated record costs 4.9 and 4.0 points of correction on CLINC and BANKING. Allowing its own requests to carry unrelated updates costs 5.6 and 5.4. Even topics receiving neither kind of direct exposure lose 8.8 and 17.8 points compared to wholly blank training. Something generalizes beyond individual topics.
+
+\paragraph{Moving the same records.}
+We next randomize at service level. Pair up four new services. Match training requests across partners on their normal action and mode. Use the lists from one member of each pair. Either attach them to the original requests or move them to their matched partners. We can thus change which service receives the lists while keeping the entire collection of lists, requests, labels, total input tokens, update count and replay fixed. We repeat for both directions. Our first comparison of carrying lists versus carrying none, averaged over both origins of the lists, costs 10.6 and 17.3 points of correction. Ordinary accuracy changes by less than half a point.
+
+The averages hide a difference between the two corpora. On CLINC, carrying records from one's own service costs 26.2 points while carrying records from a partner \emph{improves} correction by 4.9 points. On BANKING, the losses are 17.4 and 17.3 points, almost independent of the origin. CLINC groups semantically related topics, while BANKING groups intents at random within one domain.
+
+\paragraph{Changing only a digit.}
+Hold the new request, all instructions, all records and the correct outputs fixed. At test time replace the service number with its partner's. This deliberately misleading cue leaves the correction gap between services that both supply and receive their lists and those with neither treatment almost unchanged on CLINC ($21.5$ to $20.5$ points). The same intervention on BANKING shrinks that gap from $23.3$ to $3.9$ points. An answer to the same one-record change can depend on a seemingly incidental detail of which requests used to receive unrelated records.

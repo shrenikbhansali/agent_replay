@@ -1,0 +1,41 @@
+\section{What reaches an archive of successes?}
+\label{app:selected}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+& & & & \multicolumn{2}{c}{Familiar (\pct{})} & & \multicolumn{2}{c}{Absolute excess}\\
+\cmidrule(lr){5-6}\cmidrule(lr){8-9}
+Panel & Size & Success & Covered & Kept & Product & Excess (points) & Assigned & Balanced\\
+\midrule
+\tablerows{selected}
+\bottomrule
+\end{tabular}
+\caption{Composition of a hypothetical archive if each aid is offered independently with probability one half, using the four observed outcomes per question. Success is the fraction of attempts retained. Covered is the fraction of question and fit pairs with any success. Kept and Product use retained attempts as their denominator. The last columns average the absolute size of the request-specific difference before pooling, including when a learner has no assigned pairing. All panels use the final release.}
+\label{tab:selected}
+\end{table*}
+
+An agent that learns from its own successful actions can inherit the circumstances of those successes \citep{coevosu}. Independently varying what the agent sees when acting does not guarantee independence in the subset it keeps. We quantify this selection using already observed calls and games. No new model learns from these assessment outcomes.
+
+\paragraph{Which displays are represented?}
+Write $p$ for overall success when both aids are offered independently with equal probability, and $J$ for success with familiar combinations minus success with conflicting ones. Use the same task and model weights for both. Each combination class occurs half the time. Bayes' rule gives
+\begin{equation}
+ \Pr(\text{familiar}\mid\text{success})
+ = \tfrac12 + \frac{J}{4p}.
+\end{equation}
+Thus the enrichment alone follows from our earlier contrast. It supplies no independent evidence about the next learning update. For instance, $p=0.4627$ and $J=0.0998$ give about 55.4\pct{} familiar combinations in the 7B list study.
+
+\paragraph{What can be changed at fixed exposure?}
+For one question and fitted model let $y=(y_D,y_F,y_R,y_L)$ give its four binary outcomes in the order neither, list only, examples only and both. For the order intervention F instead changes list order. Put $n=\sum_v y_v$ and exclude $n=0$ from the retained distribution. Form $w$ by multiplying the two margins of the $2\times2$ table of successes and dividing by $n$. This preserves the successful exposure count of each aid for this question, and $\sum_v w_v=n$. Direct expansion gives
+\begin{align}
+ y-w &= \delta(1,-1,-1,1), \nonumber\\
+ \delta &= (y_D y_L-y_F y_R)/n.
+\end{align}
+The fraction of mass on familiar combinations falls by $2s\delta/n$ when we replace $y$ with $w$, where $s$ is the practice sign. This can be negative. An isolated success cannot be moved at fixed margins. Two successes on one diagonal can be redistributed equally over all four cells.
+
+Table~\ref{tab:selected} weights each question and fit by $n$ for this calculation. On STE we pool the assigned pairs across the three maps. On ALFWorld the sign follows whether the family is incoming or earlier in the final update. We resample tool pairs or rooms, respectively. The product distribution places 49.02\pct{} of the retained mass on familiar displays in the 7B list study, 6.37 points below ordinary filtering. For the balanced learner the mean absolute change is just 2.12 points, against 7.50 for assigned learners. The selection calculation cannot create a learning target for the 40.65\pct{} of question and fit pairs with no successful calls.
+
+\paragraph{Connection to a parameter update.}
+Let $\ell_v$ denote the per-token loss on one accepted action when that same action is practiced under display $v$. Replaying only the successful displays instead of the product weights changes the numerator of the loss by $4\delta\gamma$, with $\gamma=(\ell_D-\ell_F-\ell_R+\ell_L)/4$. The change in gradient at a common state is $4\delta\nabla\gamma$ before division by the step's total accepted mass. A difference in exposure matters only to the extent that the interaction varies with the weights. The sign of a change in future success does not follow from this identity.

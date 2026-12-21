@@ -1,0 +1,81 @@
+\section{When is the value of memory useful?}
+\label{app:availability}
+
+We separate three deployment changes using the STE stream. We vary the retriever, how often records can be read, and which records the agent keeps. At every release each API contributes two stored demonstrations. We measure exact calls under free generation. The stream and endpoints are from a development study. We derived the scheduling analysis after observing the phase means.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.99\textwidth]{figures/availability.pdf}
+\caption{When to read. Each budget permits examples on a fraction of requests. A specialist always practiced with retrieval. A mixed agent practiced each record both ways. Both may read uniformly at random. The solid blue line spends available reads before updates first. The dotted line never reads. These are expectations from paired actions on an equally weighted mix of requests before and after updates, using one weight history per policy.}
+\label{fig:availability}
+\end{figure*}
+
+\paragraph{Upgrading retrieval.}
+Before releases two through four we install each new API's records before updating the weights. We assess 400, 592 and 800 requests, then repeat the same assessments after each update. The two nearest lexical examples include the correct API on 77.09\pct{} of requests. Using the frozen E5-base-v2 encoder \citep{e5} increases this to 93.30\pct{}. The exact action, arguments included, occurs in the top two on only 44.89\pct{} of requests. We weight releases, then APIs within release, equally.
+
+At 7B, training and acting with E5 assistance gives 57.63\pct{} before and 60.17\pct{} after. The corresponding figures for a learner with no help in training or deployment are 31.96\pct{} and 60.47\pct{}. With the phases equally weighted, the E5 specialist beats mixed practice with the same E5 deployment by 2.22 points $[0.23,4.11]$. The difference from a specialist that also sees all names is 1.43 $[-0.18,3.15]$. Upgrading only the training retriever from lexical to E5 for an assisted specialist changes the benefit of E5 retrieval on earlier APIs after practice by $3.80$ points $[-3.48,13.40]$. We cannot resolve that effect. These intervals use 10,000 paired resamples of APIs within introduction cohorts.
+
+\paragraph{A read budget.}
+Let $p$ be the fraction of requests for which the harness can show two demonstrations. Otherwise the model receives only the request and output instructions. Figure~\ref{fig:availability} compares uniform availability with a schedule that prioritizes the pre-update phase. More precisely the two read probabilities are $\min(2p,1)$ before and $\max(2p-1,0)$ after. The symmetric reverse gives late priority. The schedule requires a known phase and balanced traffic. It uses neither the time the correct skill arrived nor an answer to the same question in another phase.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrr}
+\toprule
+& Practice & Early & Random & Late & Full\\
+\midrule
+\tablerows{budget}
+\bottomrule
+\end{tabular}
+\caption{Exact calls (\pct{}). Early, random and late each use half of all reads in expectation. Full uses twice that budget. The specialist and mixed learner both use E5.}
+\label{tab:budget}
+\end{table}
+
+At 7B, early priority with mixed weights gains 5.56 points $[4.35,6.77]$ over spreading the same help evenly (Table~\ref{tab:budget}). The three half-budget schedules have exactly the same expected model input cost of 130.21 tokens per request. Total model tokens average 145.82, 145.74 and 145.66. The archive and retrieval encoder have their own costs. On the 346 assessments requiring new nonempty calls, early priority gives 33.33\pct{} versus 29.65\pct{} under random availability.
+
+If availability is random and independent of the phase, the 7B specialist minus mixed success difference is $-40.98(1-p)+2.22p$ points. The ranking changes near $p=0.949$. At 1B the crossing is near $0.884$. A read budget and missing records have different implications.
+
+\paragraph{Planning for a smaller index.}
+At the last checkpoint reduce the 100 records to 64. For each of our 18 earlier tool pairs keep both demonstrations for one member and neither for the other. Preserve the remaining 14 tools' records. We use three choices of the 18 assignments and their complements. The model can call all 50 tools. The harness uses only the 64 retained entries at deployment. We keep the full 100 for rehearsal and calibration.
+
+We trained agents as in the paired assignment study, changing the presence of demonstrations during replay in place of the list. New skills always have one presentation with and one without lexical examples. One member of each pair continues to get lexical examples on both replay passes. Its partner gets them on neither. Aligned deployment keeps the examples of the supported member. Reversed deployment uses the same index with the opposite rehearsal assignments.
+
+Other methods learn a gain and risk predictor from trajectory pairs \citep{t2cache}. For each bank our simpler gate shows two E5 examples if the top similarity clears a threshold. On the 100 archive requests, omitting a query's own record, we choose the threshold maximizing balanced accuracy of predicting a correct API in the top two. Ties prefer fewer reads. A user request supplies no label to this rule. Among 4,800 request and bank combinations, the gate reads on 2,650, returning the correct API in 2,236 of those. The total number of distinct requests is 800.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.7pt}
+\begin{tabular}{llrrrl}
+\toprule
+& Subset & Aligned & Reversed & Gap & 95\pct{} interval \\
+\midrule
+\tablerows{planned}
+\bottomrule
+\end{tabular}
+\caption{Planning rehearsal for the actual index. Kept and omitted restrict to the 36 paired APIs. Each paired skill appears in each subset for three of the six banks. New calls are nonempty and absent from teaching.}
+\label{tab:planned}
+\end{table}
+
+The benefit comes from practicing without help when a tool's records are omitted (Table~\ref{tab:planned}). At 7B the three alignment effects on all requests are 7.25, 6.00 and 5.69 points. If we never read, all three effects are exactly zero. With the gate, aligned practice beats training and serving with E5 examples throughout by $13.65$ points $[9.85,17.56]$. But mixed lexical practice under that gate reaches 55.44\pct{}, and never training or acting with examples reaches 60.00\pct{}. These two beat the 54.25\pct{} of alignment. We resample paired skills within release and the most recent 13 skills individually, holding the unpaired earlier skill fixed. Repeated requests and plans stay together.
+
+\subsection{If each request arrives only once}
+\label{app:traffic}
+The preceding estimates measure both phases for each request. To study a workload in which a request arrives only once, we randomize its release uniformly among eligible releases starting with the second. We independently choose before or after the update by a fair coin. All decisions from a dialogue arrive together. Workload success weights each request equally, so longer dialogues count more. Each of 256 simulated schedules uses all 800 STE questions, 504 ALFWorld games or 520 service calls once per order. The agent continues along the original training trajectory. We keep the mixed learner and the same prompt pair before and after the update. Each release has a separate budget of $\lfloor N/4\rfloor$ displays with examples for $N$ decisions. This assumes that $N$ is known and both phases can be served as batches.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrr}
+\toprule
+Task & P & E & R & R minus E\\
+\midrule
+\tablerows{requests}
+\bottomrule
+\end{tabular}
+\caption{Whole calls or game completion (\pct{}) with mixed practice at 7B. P allocates displays proportionally to phase sizes. E spends the quota as early as possible. Both use uniform allocation within a phase. R adds a preference for recent matches to E. Differences are in points.}
+\label{tab:requests}
+\end{table}
+
+The recent rule gives priority to requests whose nearest example entered memory at this release. The two primary transfer differences, R minus E for ALFWorld and dialogue, are positive across all three and five curricula respectively (Table~\ref{tab:requests}). The rule searches for examples on 49.9--50.4\pct{} of requests against 24.5--24.9\pct{} for early uniform selection. In ALFWorld, practising without examples and using R when serving reaches 70.34\pct{}, above the mixed learner. A learner trained exclusively with examples can reverse the effect. On dialogue calls, R then gives 14.94\pct{} compared with 15.55\pct{} for E. We drew no independent tasks by simulating additional schedules. Intervals average the contrasts per request first, then use paired resampling of APIs within arrival group, rooms or dialogues within service conditional on these schedules.

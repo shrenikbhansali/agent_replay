@@ -1,0 +1,42 @@
+\section{Evaluating the next correction}
+\label{sec:design}
+
+\paragraph{Two stages.}
+Let $x$ be a request, $b(x)$ its default action or answer, and $w=((k_j,v_j))_{j=1}^m$ a visible list of records. A live request uses the value of the applicable key if present, and $b(x)$ otherwise. A review asks for the original answer. The interface specifies this rule, so there is no question of which version to trust once the relevant key has been identified. There is at most one applicable record. The learner sees the text of the request, its mode, the list and a single target answer during training. At inference it receives no label, record index, success indicator or retry.
+
+The first checkpoint $\wold$ learns cohort A from a mixture of default requests, genuine overrides, unrelated records and reviews. We evaluate \emph{both} cohorts at $\wold$. Then we copy that checkpoint and train each copy on cohort B. For the main comparison each minibatch contains equal numbers of new and replayed examples. We shuffle all of A once and use every example exactly once. Each copy receives the same replay, in the same order, and the same new requests. We reset the optimizer identically.
+\begin{itemize}
+ \item \textbf{Blank.} The B requests have empty lists.
+ \item \textbf{Unrelated.} Half the B requests have lists containing only changes to other items. Every B training answer is identical to its counterpart in Blank.
+ \item \textbf{Mixed.} The model receives genuine B corrections as in A, providing additional supervision.
+\end{itemize}
+The first two arms match steps, requests and target strings. Unrelated costs more input tokens. All three use the same held-out prompts at evaluation.
+
+\paragraph{Five calls per request.}
+Write $d,l,h,o,r$ for binary correctness on the following inputs, always resetting the context. The live default has no records ($d$). A list reports the ordinary value in the governing position ($l$). Replacing just this value with a different one gives a genuine exception ($h$). A list containing only unrelated entries tests fallback ($o$). A review with exactly the same list as the exception tests history ($r$). We use
+\begin{align}
+ \deflt &= \EE[d], & \change &= \EE[l h], \nonumber\\
+ \stay &= \EE[l o r], & \joint &= \EE[d l h o r].
+ \label{eq:scores}
+\end{align}
+The paired score $\change$ can be high even if $\deflt$ is low. Both answers are explicitly available in their respective lists. $\stay$ tests the three cases with nonempty lists in which the original answer must survive. The two scores share $l$. We also report $h$ alone and their conjunction with ordinary use, $\joint$. We never condition the evaluation set on a model's earlier success.
+
+\paragraph{Estimands.}
+For a score $M$, let $M_c(\theta)$ denote evaluation on cohort $c$. With $\wnew^u$ the endpoint after exposure $u$, define
+\begin{align}
+ T_c^u(M)&=M_c(\wnew^u)-M_c(\wold),\nonumber\\
+ \Delta_c(M)&=T_c^\other(M)-T_c^\base(M).
+ \label{eq:estimands}
+\end{align}
+$T_\old$ measures transfer back to earlier services. $T_\fresh(\deflt)$ measures acquisition. A negative $T_\fresh(\change)$ means a real loss on the paired test. A negative $\Delta_\fresh(\change)$ identifies the additional cost of the unrelated history for this training intervention. Either can occur without the other. A policy learned from persistently unhelpful lists could rationally discount them. Our evaluation specifies their authority externally.
+
+\paragraph{Service routing.}
+We group the intents of CLINC150 \citep{clinc} into ten services of 15 intents and BANKING77 \citep{bank} into seven of 11. We randomly allocate five or three services respectively to A and the rest to B. We assign balanced persistent defaults in $\{\mathrm{A},\mathrm{B},\mathrm{C}\}$ within each service. Requests are customer utterances. Each nonempty list contains four distinct intent names and a destination for each. The model must match the utterance to a name and decide whether to use the list. We supply the service identifier and mode. The assignments, chronology and reporting obligations are simulated. Each checkpoint is evaluated on 1,024 held-out requests per cohort and split.
+
+\paragraph{Historical revisions.}
+We construct a separate continual-learning task from the temporal subset of MQuAKE \citep{mquake}. The two reference states are April 2021 and April 2023. A question requires a chain of facts whose last edge changed. We ask for a name with no output menu. Each record gives a subject, a relation and a value. The question generally refers to the subject indirectly. We omit the connecting facts. The B history in Unrelated uses only records from A as distractors. It contains no B change labels.
+
+Of 1,868 source cases, 1,861 change only the final edge. These cases represent just 90 distinct changes. We select 45 supported changes with disjoint final subjects and answers, keeping 517 chains. For each change we use two phrasings of six questions during training, evaluate a third phrasing, and test two to six entirely different leading entities. We average questions within each change, then changes within each split. Most changes concern heads of government or state. These are benchmark answers about historical snapshots. The stream of learning events is constructed. \Cref{app:design} describes filtering and split reuse.
+
+\paragraph{Training.}
+We train rank-eight LoRA factors \citep{lora} at the query, key, value and output projections of all attention layers in OLMo~2 Instruct \citep{olmo} and SmolLM2 Instruct \citep{smol}. Routing uses the three corresponding vocabulary logits and 768 updates per stage with 16 current examples per update. For names we train against the full vocabulary including the end token, with 384 updates of eight current examples per stage, and decode greedily for at most 20 tokens. Replay adds to these counts. We average paired differences over three seeds. Each seed changes the task split, the training order and initialization. These are development studies with shared corpora across seeds. We report their variation without treating thousands of correlated prompts as independent replications.

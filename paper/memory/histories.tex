@@ -1,0 +1,24 @@
+\section{Giving different pasts the same present}
+\label{sec:past}
+
+\paragraph{Task.}
+A service receives an English request $x$ such as the date query in \cref{fig:first}. There are four tasks in the service. Each has a usual handler and a private entry in a directory. The entry is a letter with no task semantics. A menu $w$ specifies a live handler for each of the four letters. For example, an assignment can send the first and third letters to A, the second to B and the fourth to C. Two tasks can have the same destination today while following different changes tomorrow.
+
+The model sees the service, request, mode and displayed assignments. If the board applies and the mode is live, its target is $w_i$, where $i$ is the position of the request's private entry. A blank board, one listing only another service's entries, or review mode calls for the usual destination. The model never receives the task label or correct entry. It learns from examples with the destination as the only supervised answer. The three possible handler tokens define the action interface.
+
+\paragraph{Randomized histories.}
+We use all 16 English intents in MASSIVE that meet our support thresholds \citep{massiveacl}. Each split randomly groups them into four services. Two services form a rehearsal group, and the other two undergo a change in usual destinations. In each changing service we choose a random bijection from the four intents to the four letters. We create four histories by shifting that bijection cyclically. For every changing request, each of the four letters is correct in exactly one history. The usual destinations, item text and every menu, including the order of its rows, are fixed across histories.
+
+\paragraph{Two stages of learning.}
+First we teach the actions for all 16 intents. Of 12 examples per training utterance, six display independently sampled live assignments, three have no menu, two include an unrelated menu and one is for review. The four agents start from the same initialization. Only the earlier live targets on the changing services can depend on the history.
+
+Next we change the usual destination of every task in the two affected services. We train on disjoint new utterances and interleave equal numbers of rehearsal examples from the two unchanged services. Each example from the rehearsal set is repeated once. In the main condition, \emph{unrelated}, half the new examples include a menu from a different service and half are blank. The new usual answer is correct throughout. Every training prompt, answer, minibatch and example order in this stage is identical across histories. A fresh optimizer at the boundary removes any carried state other than the model parameters.
+
+\paragraph{Other continuations.}
+We compare the main condition with three other continuations of each initial model. In \emph{blank} all menus are absent. In \emph{agreement} every displayed entry is relevant and gives the new default. In \emph{vary together} the four entries on each relevant board have one common randomly sampled action. The first two controls preserve even the sequence of training targets. The last requires using the board in live mode but provides no information about the entry. The target is independent of history in all four continuations.
+
+\paragraph{Measurements.}
+We use 32 previously unseen utterances per intent. For each of the 256 changing requests in one split we enumerate all $3^4=81$ menus in one randomly selected order of the entries. We report \emph{ordinary} accuracy on blank requests, the fraction of requests where the model gets \emph{all 81} actions right, and mean accuracy on an individual assignment. The first two measures separate learning the new destinations from preserving the original conditional rule. We also measure review, unrelated menus and the unchanged services. We report three splits, each with four histories. Assignments are repeated measurements, and many utterances recur between splits. Our numerical claims concern these finite populations.
+
+\paragraph{What is private?}
+The term denotes history-specific information held out from the recovery algorithm. The training design randomizes this information. No real user histories are involved. The design gives no reason to expect resistance to attempts to identify the convention from other sources. It is unsuitable for evaluating data deletion.

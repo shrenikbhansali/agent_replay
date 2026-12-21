@@ -1,0 +1,10 @@
+\section{Discussion}
+
+An agent that can solve an old task can still have something to learn from it. By evaluating the task under a different pattern of assistance, we can expose exactly which comparisons the rules cannot settle. The price of checking them and the size of the actual learning signal can differ arbitrarily. In our planning study a better system can contain a weaker standalone model. This makes it important to evaluate the training decision separately from the increasingly capable outer program.
+
+\paragraph{Limits.}
+The conflict result requires linear votes and consistent roles. The acquisition result assumes a fixed bounded response to each independent prompt. An agent inserting its episodic read into the language model context might need a fresh forward pass for the second exposure. Our small editable program library limits the forms of self-improvement studied here. Development experiments have informed design choices. We have no guarantee that a forced gradient improves transfer. A strong sequential baseline explains much of the fixed-history gain. The results support a mechanism and a diagnostic, with the effectiveness of individual training rules depending on the task.
+
+\section*{Impact statement}
+Agents that change their behavior from verified interactions could reduce inference costs while accumulating useful rules. A pass bit from an incomplete verifier can reinforce spurious behavior. Error analysis should include the program and the store, since inspecting a model alone can obscure a change in the system. We use offline tasks, issue no real service requests on behalf of simulated users, and make no claim about reliable autonomous deployment.
+

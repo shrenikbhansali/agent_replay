@@ -1,0 +1,115 @@
+\section{Why fewer rounds lose precision}\label{app:pointlower}
+Here the auditor can be biased and can interleave arbitrary individual probes, including old calls before current ones. The auditor is required only to estimate the $k$ regression counts. All the lower bounds therefore apply to a method designed for a richer set of queries. We give a proof that also allows an absolute error tolerance.
+
+\subsection{Four constraints on every randomized policy}\label{app:constraints}
+Fix a policy with worst ratio $A$ for binary regression queries, using the maximum of reference MSE and $\tau^2(m\vee1)/N$, $0\le\tau\le1$. Simulate its actions, for each seed, on the table of all zeros. Let $S_l$ be the number of current grades still unmeasured after round $l$, including $S_0=n$, and write
+\[
+ x_1=S_1/n,\qquad U=S_{b-1}/W,\qquad Z=S_b/W,\qquad
+ \lambda_i=w_i/W .
+\]
+One may remove repeated requests and pad any policy with empty batches. The fraction $x_1$ is identical on all tables for the same seed. Throughout the proof, choosing a coordinate with law $\lambda$ and averaging over it only weakens the worst-case error requirement.
+
+\paragraph{Many hits.}
+Set $Y=1$ everywhere, choose independent $\theta_i\sim\Beta(\alpha,\alpha)$, and conditional on them assign independent Bernoulli$(\theta_i)$ correctness marks $1-X_i$ to rows. Even including round one, the weighted number of old bits available on a path is at most $S_1/W$. Indeed it is the total cost spent on them divided by $W$. The posterior-variance bound \eqref{eq:manycap} proved in \cref{lem:many} applies with $r=n$ and $c_\alpha=2\alpha+1$. All reference risks with the floor on this population are at most $d_0 n^2/(4N)$ for $n\ge4$. Thus
+\begin{equation}\label{eq:pointdense}
+ A\ \ge\ \EE f_0(x_1),\qquad
+ f_0(x)=\frac1{d_0}\left[
+ \frac{(2\alpha/c_\alpha)^2}{x+c_\alpha/N}-\frac1W\right].
+\end{equation}
+The proof of \eqref{eq:manycap} uses posterior variance of totals and so allows any estimators.
+
+\paragraph{One hit.}
+Give a single uniform row $Y=1$ and put all $X_i=0$. The desired answer is one on each coordinate. Compare the transcript with two alternatives. If that row is never screened, the transcript agrees with the all-zero table. If it is first screened in the final batch and the chosen old grade there is unavailable, the transcript agrees with the alternative setting that grade to one. On both alternatives the desired answer for the chosen coordinate is zero. For the second, the alternative table is chosen using only row and coordinate, independently of the seed. In particular its squared error, averaged over seeds, is at most $A\tau^2/N$.
+
+At a seed, the probability (over row and coordinate) of the first event equals $Z/N$. The second has probability at least $(U-aZ)_+/N$ because the weighted number of pairs achievable on those last rows is at most $S_b/W$. For any estimate $y$ we have
+\[
+ (1-y)^2\ge s-\frac{s}{1-s}\,y^2,\qquad 0<s<1 .
+\]
+On the first event use $s=ar$ with $0<r<1/a$ and retain only mass $Z'/N$ where $Z'=\min\{Z,T/a\}$, $T$ an arbitrary positive truncation. Since the empty-path estimates are independent of which row was missed, their negative contribution after multiplication by $N$ is at most $(ar/(1-ar))(T/a)A\tau^2/N$. On the second event use $s=r$ and bound the negative contribution by $rA\tau^2/(1-r)$, dropping the restriction on the alternative. The one-hit reference has MSE $1/(N-1)$. Since $aZ'+(U-aZ)_+\ge\min(U,T)$,
+\begin{align}
+ A&\ge \gamma\,\EE\min\{U,T\},\label{eq:pointone}\\
+ \gamma&=\frac r{N/(N-1)+\tau^2\left\{r/(1-r)+rT/[(1-ar)N]\right\}}.\nonumber
+\end{align}
+For $\tau=0$ one may take $r=1/a$ by continuity and $T=N$. With $b=1$ this gives $A\ge(N-1)/a$ directly.
+
+\paragraph{An unseen group of hits, $b=3$.}
+For a fixed integer $m\ge2$, choose $m$ uniform hit positions. On each coordinate choose a single uniform one of them to have $X_i=0$ and set $X_i=1$ on the other hits. Put $X_i=0$ on nonhits. Each target is one. For a coordinate drawn with law $\lambda$, compare to the table changing its unique correct mark on a hit to incorrect, holding all other entries fixed.
+
+At a seed, at least $S_1-2S_2$ positions were first screened in round two with no old probes through that round on the empty path. This uses the minimum old price one. If all hits are there, the first two actions agree with the empty path. The second responses reveal hit positions, but all third actions must now be committed. Averaged over the chosen coordinate, they can cover at most $S_2/W$ marks on the hits. The unique correct position is still uniform. The two transcripts therefore coincide on an event of probability at least
+\[
+ \EE\left[(1-U/m)_+
+ \left(x_1-\frac{2Wm+m-1}{n}\right)_+^m\right].
+\]
+Indeed when $U<m$ we may bound $S_2$ by $Wm$ and use the smallest numerator in the without-replacement probability, replacing every denominator by $n$. When $U\ge m$ the bound is zero.
+
+On this event the estimates coincide. The triangle inequality in $L^2$ bounds the square root of the probability by the sum of the two root MSEs. In \eqref{eq:endpoints} the MSE at $t=1$ equals $P_0/m$. Using $p_m\ge1$ from \cref{lem:quota} and $(\sqrt{p_m}+\tau)^2\le p_m(1+\tau)^2$ yields
+\begin{align}
+ A&\ge\EE f_m(x_1,U),\label{eq:pointhidden}\\
+ f_m(x,u)&=\frac{N(m-u)_+}{m^2p_m(1+\tau)^2}
+             \left(x-\frac{2Wm+m-1}{n}\right)_+^m .\nonumber
+\end{align}
+There is no choice of a hard population after observing the random seed.
+
+\paragraph{Unrestricted feedback.}
+For a binary mark $D(z)=mt(1-t/n)/N\le(m\vee1)^2/N$. By \cref{lem:quota} this also bounds the relaxed denominator up to $1+O(N^{-1/2})$. The price bound \cref{lem:row}, with $e=0$ and $\mu=\sqrt N$, shows $A\ge1-o(1)$. The reference itself attains ratio at most one. This argument also gives $\Omega(N)$ for one round using \cref{lem:one}.
+
+
+\subsection{The constants for two and three rounds}\label{app:pointconstants}
+Let $\tau$ be fixed and put
+\begin{equation}\label{eq:cgamma}
+ g=\max_{0\le r\le 1/a}\frac{r}{1+\tau^2 r/(1-r)}
+ =\begin{cases}
+ [a(1+W\tau^2)]^{-1}&\tau<1/W,\\
+ (1+\tau)^{-2}&\tau\ge1/W.
+ \end{cases}
+\end{equation}
+The maximizer is $\min\{1/a,1/(1+\tau)\}$, giving $1/4\le g\le1$. In \eqref{eq:pointone} take $T=N^{3/4}$ and $r$ equal to this maximizer times $1-N^{-1/8}$. Then $\gamma=(1+o(1))g$ uniformly in prices. Take $\alpha=N^{1/4}$ below. For two rounds, assume $A=O(\sqrt N)$ or there is nothing to show along the sequence considered. On $G=\{U\le T\}$, of probability $1-o(1)$, we have $U=Nx_1$. From \eqref{eq:pointdense} and Cauchy--Schwarz,
+\[
+ d_0 A+1/W\ge (2\alpha/c_\alpha)^2
+ \frac{N\PP(G)^2}{A/\gamma+c_\alpha}.
+\]
+As $d_0=1+O(N^{-1})$, first $A\to\infty$, then $A\ge(1-o(1))\sqrt{gN}$.
+
+For three rounds put $\ell=\log N$ and assume $A=O(\ell/\log\ell)$. Keep the seeds with $U\le\ell^4$ and $x_1\ge\ell^{-4}$, losing $O(\ell^{-3})$ probability by \eqref{eq:pointdense} and \eqref{eq:pointone}. Partition them by $m=\max\{2,\ceil{U}+1\}$. For each $m$ in this range, $m-U\ge1$ on its part, $p_m\le2$, and the power in \eqref{eq:pointhidden} is $(1-o(1))x_1^m$ uniformly, since the relative perturbation before taking powers is $O(\ell^8/N)$. Thus $\EE[\ind_{\text{part }m}x_1^m]\le O(Am^2/N)$. Summing \emph{after} applying each fixed inequality, and discarding a further $O(\ell^{-3})$ mass by Markov's inequality, gives $x_1^m\le\ell^{18}/N$. On the remaining event $G$,
+\[
+ (U+2)\log(1/x_1)\ge\ell-18\log\ell,\qquad
+ \Econd{1/x_1}{G}\le(1+o(1))(A+1/W).
+\]
+Convexity of $z\mapsto1/\log z$ for $z>1$ implies
+\[
+ \left(\frac{A}{\gamma\PP(G)}+2\right)
+ \log\Econd{1/x_1}{G}\ge\ell-18\log\ell .
+\]
+Using the assumed bound on $A$ in the logarithm gives $A\ge(1-o(1))g\ell/\log\ell$. The proofs apply with the analytic denominator $D$ in place of the reference by \cref{lem:quota}.
+
+\subsection{A finite proof with rational weights}\label{app:floorcertificate}
+At $n=50000$, $W=2$, take $T=12$ in \eqref{eq:pointone}. Combine \eqref{eq:pointdense}, \eqref{eq:pointone}, and \eqref{eq:pointhidden} for $2\le m\le12$ using nonnegative weights $d_l$ of sum one. The result is
+\[
+ A\ge \inf_{x\in[0,1],\,u\in\{0,\ldots,12\}}
+ F(x,u),\quad
+ F(x,u)=d_0' f_0(x)+d_1\gamma u+\sum_{m=2}^{12}d_m f_m(x,u).
+\]
+Here $d_0'$ denotes the first mixture weight, distinct from the fixed-size correction $d_0$ in \cref{app:quotaactual}. Integer knots suffice as the combination is affine between them and constant past 12. For fixed $u$ it is convex in $x$. For reproducibility, below are two witnesses in the order displayed, scaled by $10^8$ and with trailing zeros suppressed.
+\begin{align*}
+ \tau=0,\ \alpha=64,\ r=2/3:\quad
+ &(36032900,55100080,85862,556427,2393263,4030813,1733857,66798),\\
+ \tau=1,\ \alpha=80,\ r=1535/3072:\quad
+ &(44320519,46957187,19468,86339,352062,986992,1903894,2435827,\\[-2pt]
+ &\hspace{8em}1925890,829123,182699).
+\end{align*}
+A finite linear program on a grid supplied candidate weights only. For each knot, start at the interval $[0,1]$. Bisect 40 times using the derivative in $x$, retaining the upper half when it is negative and the lower otherwise. For the last midpoint $v$, certify a lower bound by
+\[
+ F(v,u)+\min\{-vF_x(v,u),(1-v)F_x(v,u)\}.
+\]
+This remains valid at any midpoint. The verification uses exact rationals throughout. A second implementation multiplies $F$ minus each reported bound by $x+c_\alpha/N$, splits at the power breakpoints, converts to the Bernstein basis and bisects intervals until every coefficient is positive. It uses only the proposed weights and parameters from the first implementation. It required at most 12 bisection levels. The lower bounds from both checks are
+\begin{center}
+\begin{tabular}{lrrrrrrr}
+\toprule
+$\tau$ & 0 & .05 & .10 & .25 & .50 & .75 & 1\\
+\midrule
+Lower bound on $A_3(\tau)$ & 2.534891 & 2.503665 & 2.460544 & 2.275438 & 1.894291 & 1.578665 & 1.355865\\
+\bottomrule
+\end{tabular}
+\end{center}
+By nesting, the rightmost bound holds for every tolerance between zero and one. The supplementary code includes all seven witnesses.
+

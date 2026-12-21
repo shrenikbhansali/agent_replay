@@ -1,0 +1,103 @@
+\section{The price of conditioning on the randomized log}
+\label{app:frontier}
+We give a version of the game that penalizes conditional bias. This proves \cref{prop:conditional} and provides a second information argument for the proportional case. It describes a repeated-sampling property of the estimator, with the supremum over fixed populations and expectation over the full initial experiment as before.
+
+\subsection{A common criterion across review fractions}
+Write $\xi_j=\EE[\widehat\tau_j\mid\bm s,\bm L]$, averaging over every choice made by the review policy, including a randomized pilot. For $\alpha=\lim B/n\in[0,1)$, $B\to\infty$, and $\lambda\ge0$ replace the coordinate loss inside \eqref{eq:risk} by
+\begin{equation}\label{eq:lossplus}
+ B\,\EE(\widehat\tau_j-\tau_j)^2+\lambda n\,\EE(\xi_j-\tau_j)^2 .
+\end{equation}
+For $\lambda=\infty$ require exact conditional unbiasedness and retain just the first term. For example, if $R$ copies of an estimator use fresh independent review randomness on a common log, the MSE of their average multiplied by $RB$ is exactly \eqref{eq:lossplus} with $\lambda=(R-1)B/n$. This identity concerns independent copies. A coordinated policy with budget $RB$ could choose different indices.
+
+Use $\EE$ for the one-case law given by $w_t,\nu_t,A_t$ and include the type in both the state and log variables $s,\ell$. Require $g(s,\ell)$ to satisfy $\EE[g\mid s]=f(s)$ at \emph{every} state, a constraint specified by the channel alone. Use strictly positive intensities $z(\ell)$ with $\EE z<1$ and $\alpha z<1$. For one coordinate define
+\begin{equation}\label{eq:frontier}
+ J_{\alpha,\lambda}=(\alpha+\lambda)\EE(g-f)^2+
+                       \EE[(1/z-\alpha)\var(g\mid\ell)].
+\end{equation}
+At $\lambda=\infty$ use only $g=f$ and omit the first term.
+
+\begin{theorem}\label{thm:frontier}
+The limiting minimax values with loss \eqref{eq:lossplus} are the squared values in \eqref{eq:games} with $V_j$ replaced by \eqref{eq:frontier} and these designs. As before use $Q$ for a batch and $C$ for either of the other rounds classes, locally and globally. For a scalar target the three values coincide. The lower bound at $\lambda=\infty$ applies as well to rules with $\max_j n\EE(\xi_j-\tau_j)^2\to0$ uniformly in the class.
+\end{theorem}
+
+For finite $\lambda$, the criterion is jointly convex in $g,z$ since it can be written as
+\[
+ \EE[\var(g\mid\ell)/z]+\alpha\EE[(\EE[g\mid\ell])^2]-\alpha\EE f^2+\lambda\EE(g-f)^2 .
+\]
+It is concave in $\nu$ by \eqref{eq:frontier}. These properties also hold at infinity under the stated convention. Thus convex minimax gives scalar equality. If $0<\alpha+\lambda<\infty$, one may use the same program as in \cref{app:positive} by setting
+\[
+ q^*=\frac{(\alpha+\lambda)z}{1+\lambda z},\qquad
+ J_{\alpha,\lambda}=(\alpha+\lambda)J(\nu,g,q^*).
+\]
+The constraint on $q^*$ uses the increasing convex function $z=q^*/(\alpha+\lambda-\lambda q^*)$. For zero penalty and positive $\alpha$ the factor $\alpha$ accounts for scaling by $B$ instead of $n$.
+
+When $\alpha=\lambda=0$, the criterion agrees with \eqref{eq:V} after optimizing scores. At fixed $\nu,z$, given $g$, take $h_\ell=\EE[g\mid\ell]$. Cauchy--Schwarz conditional on $s$ gives
+\[
+ \frac{(f_s-(A\tran h)_s)^2}{(A\tran z)_s}\le
+      \EE[(g-h_\ell)^2/z_\ell\mid s].
+\]
+Conversely, take $g(s,\ell)=h_\ell+z_\ell(f_s-(A\tran h)_s)/(A\tran z)_s$. This is balanced and gives the reverse bound after centering within logs. Convex minimax over the fiber transfers the equality to robust designs. The sparse theorem consequently covers this case. In what follows $\alpha+\lambda>0$.
+
+\subsection{An information bound that retains conditional bias}
+Work locally at $m$ and fix any compatible $\nu$. Use the joint law $P$ of the smoothed prior, states, logs and policy in \cref{app:positive-lower} even if $\alpha=0$. Write $P_*$ for this joint law conditioned on the empirical population lying in \eqref{eq:local}. Its complement probability $\epsilon_n$ is exponentially small in $\sqrt n$. The event depends on the states alone, so the conditional mean $\xi$ is unchanged. This step lets us work directly with the maximal loss over the class, since clipping an estimator could affect its conditional bias. Use $\EE_P,\EE_*$ for these expectations, retaining $\EE$ for the limiting one-case law.
+
+Take a subsequence on which the worst scaled loss is bounded and tends to its lower limit. For each positive-mass log pass to a further subsequence with
+\[
+ z_\ell=\lim_n\frac{\EE_P[\#\text{ reviews in }(t,\ell)]}{B w_t m_{t\ell}}.
+\]
+Then $\EE z\le1$ and $\alpha z\le1$. For a batch, $P$ gives the same distribution of the entire log for all laws in the fiber, so these rates are common to them all. For a sequential policy the rates may depend on $\nu$ but are shared over coordinates. Rates need only be fixed along the subsequence. Subsequent extractions to obtain scores may depend on the coordinate and $\nu$.
+
+\paragraph{Recovering a balanced score.}
+Fix one coordinate and suppress it. We have $n\EE_*(\xi-\tau)^2=O(1)$ by the penalty or, if $\alpha>0$, by Jensen. For any test function $h(s,\ell)$ write $S_h$ for its sum over cases after subtracting the mean of each summand conditional on the type and the parameter $\theta$ under $P$. By Cauchy--Schwarz and the independent second moments under $P$, a further subsequence gives
+\begin{equation}\label{eq:projection}
+ \EE_*[(\xi-\tau)S_h]\longrightarrow\EE[d h],
+ \qquad \EE d^2\le\liminf n\EE_*(\xi-\tau)^2 .
+\end{equation}
+Indeed, extract limits on a basis of the finite test-function space. Each limit is bounded by the square root of the right-hand side times $\sqrt{\EE h^2}$ since $\EE_*S_h^2\le\EE_P S_h^2/(1-\epsilon_n)$. This defines a continuous linear functional on the support, represented there by $d$. It vanishes on functions of type. The same assertion holds for bounded tests depending on $\theta$ and converging in one-case mean square under $P$ to a fixed test. The centered sums of their differences have second moment $o(n)$.
+
+For a type $t$ and a test $u(s)$ of $\nu_t$-mean zero, use the additive prior direction $\nu_t(s)u(s)$ on the simplex as in \cref{app:positive-lower}. The joint score excluding the prior term now uses the \emph{complete} states, so its summand on this type is $\nu_t(s)u(s)/p_t(s)$, with mean zero under $p_t$. These bounded tests converge on support to $u$. Integration by parts in the full density against $(\xi-\tau)$ times the indicator of the local class equates its inner product with this score to minus its inner product with the prior score. For fixed states and logs the estimator's mean and the indicator do not depend on the parameter. The prior term is $O(n^{1/3}n^{-1/2})=o(1)$. It follows that $\EE[d\mid s]=0$. Thus $g=f+d$ is balanced, extending $d$ by zero off support. Exact conditional unbiasedness, or $n\EE_*(\xi-\tau)^2=o(1)$, forces $d=0$.
+
+\paragraph{What the reviews can reveal.}
+Set $\eta=n^{-1}\sum_i\EE_P[f_i\mid L_i,\theta]$ and $\delta=\tau-\eta$. Take tests $a(s,\ell)$ and $b(\ell)$ centered given the log and given the type, respectively, under the limiting law. Set $a=0$ on zero-mass logs. Let $U,V$ be their sums after centering each term under $P$ at the current $\theta$ given the log and the type, respectively. Define $W=\EE_*[U\mid\theta,\text{transcript}]$, including all policy randomness in the transcript. Under $P$ its counterpart $W_0$ is the sum of the centered $a$ terms on the reviewed cases. The residuals of unreviewed states have conditional mean zero. By the orthogonality of the successive revealed increments,
+\[
+ \EE_P W_0^2/B\to\EE[z a^2],\qquad \EE_P V^2/n\to\EE[b^2],
+ \qquad \EE_P W_0 V=0 .
+\]
+Here conditional moments at positive-mass logs converge uniformly in the prior, and the rate limits above are untruncated. Even when $B/n\to0$, reviews on vanishing-mass logs make no contribution by our choice of $a$.
+
+These relations transfer to $P_*$ with $W$ in place of $W_0$, taking the cross term divided by $\sqrt{Bn}$. Indeed all sums have magnitude $O(n)$, and the two conditional expectations differ by at most $O(n)$ times the conditional probability of the excluded event under $P$ given $\theta$ and the transcript. This gives $\EE_*(W-W_0)^2=O(n^2\epsilon_n)$. The defining conditional expectation identities and \eqref{eq:projection} now yield
+\begin{align*}
+ \EE_*[(\widehat\tau-\eta)W]
+   &=\EE_*[(\xi-\tau+\delta)U]\longrightarrow\EE[g a],\\
+ \EE_*[(\widehat\tau-\eta)V]
+   &\longrightarrow\EE[d b].
+\end{align*}
+For example $\EE_*[\delta U]$ converges to $\EE[f a]$ by conditional independence under $P$ and the negligible excluded event. Centering given the log gives a test of the form allowed in \eqref{eq:projection} since it also has mean zero within type given $\theta$.
+
+Apply the inequality from completing a square with $W+\sqrt{B/n}\,V$. This gives
+\begin{align*}
+ \liminf B\EE_*(\widehat\tau-\eta)^2
+ &\ge 2\EE[g a]+2\sqrt\alpha\,\EE[d b]-\EE[z a^2]-\EE[b^2].
+\end{align*}
+Optimizing over the tests yields $\EE[\var(g\mid\ell)/z]+\alpha\EE[(\EE[d\mid\ell])^2]$, infinite if the numerator is positive at a zero rate of positive mass. To obtain the squared error about the empirical mean, subtract
+\[
+ B\EE_*\delta^2\to\alpha\EE\var(f\mid\ell),\qquad
+ 2B\EE_*[(\xi-\tau)\delta]\to2\alpha\EE[d(f-\EE[f\mid\ell])].
+\]
+The latter limit uses \eqref{eq:projection} once more. Expanding the terms gives
+$\alpha\EE d^2+\EE[(1/z-\alpha)\var(g\mid\ell)]$.
+Adding the penalty by \eqref{eq:projection} proves the desired bound.
+
+\paragraph{Ordering the optimizations.}
+The lower bound gives a score chosen after the law, for each coordinate. For batch designs at fixed interior rates, exchange the score and the law by convex minimax over each fiber. Closed rates can first be mixed by a small fraction $p>0$ with the constant $z=1/2$, mixing each score with $g=f$ in the same proportions. By joint convexity, the loss increases by at most $p$ times a uniform constant. The mixed rates are interior with strict slack, so let $p\downarrow0$. The argument for sequential policies uses the common rates over coordinates at each law. Taking the supremum over centers yields the global lower bounds as well.
+
+\subsection{Upper bound and the binary price}
+Use \cref{app:positive-upper} with $q_n=z B/n$ for any fixed strictly feasible design. The conditional mean of this stratified estimator given all states and logs is the full mean of $g$. Its contribution to $n$ times the squared conditional bias averaged over logs is exactly the empirical version of $\EE(g-f)^2$. Rounding a stratum of size $M$ up from $a=Mz B/n$ changes its variance scaled by $B$ by at most a constant times $(B/n^2)M^2/a^2=O(1/B)$ when $M>0$. The change in the variance denominator contributes $O(1/n)$. The overflow fallback, sampling $B$ cases uniformly and estimating the same mean of $g$, has variance $O(1/B)$ conditionally, and its probability tends to zero by slack. Thus \eqref{eq:frontier} is attained in the limit.
+
+For finite menus selected from a pilot independent of the first logs given the population, use Jensen over pilot indices to upper bound the squared conditional bias by the average of the squared biases at the chosen fixed designs. For a batch design selected using a reserved set of first logs, apply Jensen over the reserve choice, then independence from the complement logs. As before the reweighted complement target differs from the full one by $o(1/n)$ in mean square. At exact conditional unbiasedness use $g=f$, select rates on the whole first log and use all rows. All allocations and fallbacks then have the required conditional expectation. The same finite-cover arguments as in \cref{app:upper,app:positive-upper} finish the proof.
+
+For \cref{prop:conditional} write $x,y,t$ as in \cref{app:eligible}. At $g=f$ only the two eligible logs have conditional variance. Minimizing the sparse objective in the rates by Cauchy--Schwarz yields the root value
+\[
+ \tfrac12\{\sqrt{t(x-t)}+\sqrt{t(y-t)}\}.
+\]
+The maximizing $t$ is $xy/(x+y)$ projected onto $[L,H]$, by differentiation and concavity. For $x=1-\epsilon$, $y=\epsilon$ the maximum is $\sqrt{\epsilon(1-\epsilon)}/2$. Dividing its square by $(\epsilon/2)^2$ proves the proposition.

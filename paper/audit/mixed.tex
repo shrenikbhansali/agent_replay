@@ -1,0 +1,55 @@
+\section{Three batches nearly minimize the weaker loss at 50,000}\label{app:thirdfinite}
+Here we study the loss $K$ in \eqref{eq:risk}, which uses the same error scale for all regression counts at a fixed $m$. We take $W=2$ and $B=n=50000$. This construction uses a correction for each regression count which does not apply to the general query menu.
+
+\begin{theorem}[Finite comparison under $K$]\label{thm:threefinite}
+The three-batch policy below is design-unbiased and has $K\le0.989380$. Thus its worst normalized root MSE is at most $1.00468$ times the sequential optimum, whereas every two-batch policy has worst normalized root MSE at least $5.80$ times that of this policy. Its ratio under the original table-by-table criterion is infinite.
+\end{theorem}
+
+\subsection{Policy and estimator}
+Take $L=11250$, $R=n-L$. In a uniform row order, screen the first $R$ rows, observing $k'$ hits. Before observing any data set $J(0)=3$ with probability $1/20$ and $4$ otherwise. Use the same coin for every evaluation of this function on the trajectory. For $k'\ge1$ set
+\[
+ J(k')=\min\left\{5624,1+\floor{\frac{n k'}{R+2k'}+
+           \pos{\frac52+\frac32\sqrt{k'}-\frac{2k'}{25}}}\right\}.
+\]
+Take $J=J(k')$, $h=2J$, $s=L-h\ge2$. In batch two screen $s$ more rows. Let $a'$ be their hit count, $C=k'+a'$, $j=\min\{C,J\}$. In batch three verify the profiles of $j$ uniform observed hits and on the \emph{same} batch request current grades for the next $G=\ind_{\{k'\le900\}}(h-2j)$ rows, observing $Z$ hits. Total cost $n-h+2j+G\le n$. Write $V$ for a predecessor's fraction correct on the verified hits and $V=0$ for $j=0$.
+
+Use $w(k')=n/(n-2J(k'))$ and set
+\begin{align}
+ q&=Cw(k')-k'(1-a'/s)\{w(k')-w(k'-1)\},\nonumber\\
+ f(r)&=\ind_{\{k'\le900,\ 0\le r\le J-2\}}\min\{1,1/2+r/20\}(h-2r),\nonumber\\
+ D_f&=\{(1-a'/s)f(C)+(a'/s)f(C-1)\}Z/G-(a'/s)f(C-1),\label{eq:miximpute}\\
+ \hat t&=q V+D_f .\nonumber
+\end{align}
+Omit the difference in $q$ when $k'=0$. Set $D_f=0$ at $G=0$, when both coefficients vanish. The base estimate $q V$ is the deletion estimator of \cref{app:deletion} with no pilot. At $m=1,t=0$, a hit in the last $h=2J(0)$ positions gives $C=0$, $G=h$, $Z=1$ and $\hat t=1/2$. Thus even though the rule is unbiased it incurs positive MSE at zero reference risk.
+
+\paragraph{Why the correction is unbiased.}
+Given the first two screens, replace $Z/G$ in expectation by the fraction of hits in the entire $h$-tail whenever its coefficient is nonzero. If a uniform position is designated in the $s$-block with hit indicator $I$, the coefficient is the average of $f(C-I)$ over designations. Similarly the last term in \eqref{eq:miximpute} averages $I f(C-I)$. Conditional on the first screen and the other $s-1$ rows, $f(C-I)$ is fixed and the tail positions and designated position are exchangeable. Hence $\EE D_f=0$. The verified fraction has conditional mean $t/m$ whenever $j>0$, and $q=0$ otherwise. This proves unbiasedness, including at the empty table. In experiments the secondary queries use $q V$ alone, with $V$ replaced by the corresponding sample mean.
+
+\subsection{Proof of the risk certificate}\label{app:thirdcheck}
+We give the finite reduction and the two exact arithmetic checks. Given $m\ge1$ use $k'\sim\mathrm{HG}(n,m,R)$. At $k'\le900$ condition on the coin and on $z\sim\mathrm{HG}(L,m-k',h)$, the number of hits in the last $h$ positions. Then $C=m-z$. Given $G>0$, $Z\sim\mathrm{HG}(h,z,G)$, independently of verified identities. Let $\mu,\nu$ denote the conditional mean and second moment of $D_f$. The formula is affine in $Z$, with mean and variance of $Z$ given by $Gz/h$ and $G(h-G)z(h-z)/(h^2(h-1))$. With $v=t/m$, the conditional squared error averaged over both sources of randomness is
+\begin{equation}\label{eq:mixquadratic}
+ \nu +2v(q-m)\mu+v^2(q-m)^2+
+ v(1-v)\frac{q^2(m-j)}{j(m-1)},
+\end{equation}
+omitting the last term for $j=0$ or $m=1$. This follows by conditioning first on the ordered current grades, using \eqref{eq:spectral}. It remains valid with $\mu=\nu=0$ if there is no imputation.
+
+For $k'>900$, avoid summing over $z$. Take $\mu=\nu=0$, integrate $(q-m)^2$ exactly by the two moments of $z$ since $q$ is affine in $z$, and bound the final coefficient by $m/(m-1)$ times the conditional expectation of
+\[
+ P_{\rm path}=q^2/j-2q+m=(q-C)^2/C+m-C+q^2(1/J-1/C)_+ .
+\]
+This is legitimate since $m P_{\rm path}-(q-m)^2=q^2(m/j-1)$. The schedules satisfy $C\le q\le w(k')C$ by monotonicity, checked also by direct integer comparisons for each input count. One code bounds the expectation of the first two terms by $(w-2)\EE q+m$, the other by $(w-1)^2\EE C+m-\EE C$. The third is at most $w^2\EE[C(C-J)_+]/J$. Use the hinge bounds of \cref{app:pilotP}, or the decomposition
+\[
+ \EE[C(C-J)_+]=J\EE[(C-J)_+]+\EE[(C-J)_+^2]
+ \le JD_++\var(C)+(\EE C-J)_+^2 .
+\]
+The last inequality follows by expanding about $\EE C$ if $\EE C\ge J$ and comparing to $(C-\EE C)^2$ otherwise.
+
+\paragraph{Rounding and verification.}
+Both implementations weight these quadratics by lower probabilities. The first uses the mode recurrence as in \cref{app:pilotround} with starting weight $2^{70}$, an upper-normalizer correction $(D+1)^2$ for population size $D$, probability units $2^{-57}$ and risk units $2^{-35}$. It rounds the three coefficients up in the basis $(1-v)^2,2v(1-v),v^2$. The other uses the factorial bounds, in units of $2^{-64}$ and $2^{-34}$ respectively, with the power basis $1,v,v^2$ for small $k'$ and the two separate nonnegative weights $v^2,v(1-v)$ for larger $k'$. Each basis consists of nonnegative functions on $[0,1]$. The last conversion from summed coefficients rounds up in a nonnegative basis too. Charge all omitted probability at $16N$ per unit. In fact $q\le2m$, and $|D_f|\le 2m$ because $0\le Z\le m$, $f(C)\le G$, $f(C-1)\le G+2$, $G\ge2$ on the active branch, and $(a'/s)f(C-1)\le m$ by $h\le s$ there. Thus $-2m\le\hat t\le4m$, and the unnormalized squared error is at most $16m^2$.
+
+Maximize the resulting upper quadratic over integers $0\le t\le m$ by comparing the two endpoints and the integers bracketing an interior maximum. Over $1\le m\le50000$ both codes find their maximum at $m=t=176$, with respective upper bounds
+\[
+ 16997412503/17179869184,\qquad 2124676395/2147483648 .
+\]
+At $m=0$ the error is zero. This proves the upper bound. For the ratios use \cref{lem:row,app:twofinite,app:certificate}. The code includes the full schedule, an independent implementation by isolating radicals before integer comparisons, and the two tables of certificates. The schedule was selected on synthetic counts. Intermediate searches included symmetric imputation, a correction proportional to the observed fraction and schedules that incurred a large penalty at $m=8$. No performance on the later validation tables entered the finite certificate.
+

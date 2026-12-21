@@ -1,0 +1,140 @@
+\section{Matching the reference at each feedback limit}\label{app:pointupper}
+The constructions in this section prove rates as $N\to\infty$ for arbitrary positive integer prices. The finite rule used in the experiments is different. Throughout, a random row order is drawn once. We bound the MSE by the claimed factor times $D$ in \eqref{eq:spectral}, using \cref{lem:quota} to compare to the reference. With a positive floor we take the maximum of $D$ and $\tau^2(m\vee1)/N$. The procedures at $\tau=0$ work simultaneously for every fixed real-valued query in the sense of second moments. The procedures for positive $\tau$ target the regression coordinates. The cases $m=0$ and constant queries at $m=n$ have exact recovery whenever the denominator vanishes.
+
+\subsection{One round}
+Buy the first $s=k_0$ complete rows, including old calls on nonhits. Set $r=s/n$, let $C$ count the hits, verify all of them and use the generally biased estimate
+\[
+ q=C+(n-s)\frac{C(C-1)}{s(s-1)} .
+\]
+The second term improves the estimate near a panel of all hits without creating a large weight on a singleton. We show a uniform bound $(1-r+o(1))N$ on the ratio. Here $1-r=1/a+O(1/n)$.
+
+Let $x=m/n$. The bias is $-(1-r)m(n-m)/(n-1)$. The variance of $C$ is $m(1-x)r(1-r)n/(n-1)$. The fraction in the second term is the mean of products over distinct sampled pairs, each of expectation $p_2=m(m-1)/(n(n-1))$. Disjoint pairs have nonpositive covariance since the conditional chance of another pair of successes decreases. At most $4/s$ of pairs overlap a given pair, with covariance at most $p_2(1-p_2)$. Since $p_2\le x^2$ and $1-p_2\le 2(1-x)$, the second term has variance $O(m^2(1-x)/s)$. The triangle inequality for standard deviations gives
+\[
+ Q\le m^2(1-x)\{(1-r)^2+r(1-r)/m+o(1)\}
+ \le (1-r+o(1))m^2(1-x).
+\]
+For $m\ge2$ use the same triangle inequality for the weighted norm defining $\sqrt{H_*}$ in \eqref{eq:modes}. The $C$ term contributes $m r(1-r)n/(n-1)$ to the squared norm. For the other term, use $C(C-1)^2\le s C(C-1)$ and $\EE C(C-1)=s(s-1)p_2$ to bound the squared norm by $O(m^2/s)$. This proves the one-round upper bound, which also suffices for the order statement at positive $\tau$.
+
+\subsection{An expansion after the last screen}\label{app:pointbase}
+Suppose the first $n-L$ current grades have been measured with $c_0$ hits. The remainder of the permutation is conditionally uniform. Reserve $h$ credits with $W\le h<L$, screen the next $s=L-h$ rows, and observe $b$ more hits. Let
+\[
+ C=c_0+b,\qquad J=\floor{h/W},\qquad j=\min\{C,J\},\qquad
+ q=c_0+bL/s .
+\]
+Buy $j$ uniform profiles among the $C$ hits in the last round, and use the verified mean times $q$. Thus all queried profiles have the same weight. For analyses that use $K$ later we also study a different weighting by block. Write $Z=m-c_0$. The hypergeometric distribution of $b$ conditional on the prefix gives
+\begin{equation}\label{eq:pointvariance}
+ \EE[q\mid\text{prefix}]=m,\quad
+ Q=\EE\left[\frac{h}{s}\frac{Z(L-Z)}{L-1}\right],
+ \quad
+ P=\EE\left[\frac{q}{C}(q-C)+q^2(1/J-1/C)_+\right].
+\end{equation}
+Use zero for both terms in $P$ when $C=0$. The first term is nonnegative, with conditional expectation at most $hZ/s$ because $q/C\le L/s$ and $\EE[q-C\mid\text{prefix}]=hZ/L$.
+
+\subsection{Two or three rounds}\label{app:pointshort}
+Use $g$ in \eqref{eq:cgamma}. For two rounds take $d=\sqrt{N/g}$, $L=n$ and $h=W\ceil d$. For three let $d>1/g$ solve $d\log(gd)=\log N$. Put
+\[
+ M=\ceil{d^{3/10}},\quad \epsilon=d^{-1/5},\quad \eta=(\log d)^{-1/2},
+ \qquad L=\ceil{n\,e^{-\eta}/(gd)} .
+\]
+First screen $n-L$ rows, then set $h=\min\{\floor{(1-\epsilon)L},W(\ceil d+Mc_0)\}$. In both cases run \cref{app:pointbase} with a correction in the final batch. The target ratio is $(1+o(1))gd$, giving the two claimed equivalents since $d\sim\log N/\log\log N$ with three rounds.
+
+\paragraph{Spending the residual when little is known.}
+Let
+\[
+ (u,p)=
+ \begin{cases}
+ \left(W(W+1)\tau^2/(1+W\tau^2),\,1/(W+1)\right),&\tau<1/W,\\
+ \left(1,\,\tau/(1+\tau)\right),&\tau\ge1/W .
+ \end{cases}
+\]
+Then $0\le u\le1$, $p\le1/2$, and
+\begin{equation}\label{eq:saddle}
+ u p^2=g\tau^2,\qquad (1-u)/a+u(1-p)^2=g .
+\end{equation}
+Select a uniform position in the $s$-block with hit indicator $I$. For integers $v$ define
+\[
+ R(v)=\ind_{\{0\le v\le3\}}(h-W(v+1))_+,\qquad
+ F(v)=\floor{(1-u)R(v)/(W+1)},\qquad E(v)=\floor{uR(v)} .
+\]
+Use $F=F(C-I)$, $E=E(C-I)$, $F'=F(C-1)$ and $E'=E(C-1)$. Along with the $j$ profiles, buy $F$ fresh complete rows and then $E$ fresh current grades in the tail of length $h$. If $C>J$ all lengths vanish. Otherwise $(W+1)F+E\le h-WC$. Thus these are feasible last-batch actions.
+
+For one query write $T=Yz$ on each row with the convention $T=0$ on nonhits. Add to the base estimator
+\begin{equation}\label{eq:pointsentinel}
+ \sum_{l=1}^{F} T_l+
+ p\sum_{l=F+1}^{F+E}Y_l
+ -F'\frac{V}{s}-p E'\frac{b}{s}
+\end{equation}
+where these sums are indexed within the tail and $V$ is the sum of $T$ in the $s$-block. Whenever its coefficient can be nonzero $V$ is fully observed. For $\tau=0$ both $E,E'$ are zero, so this estimator is linear for all real queries. To check unbiasedness condition on the prefix, the selected position, and the other $s-1$ rows. The two lengths are fixed because $C-I$ is fixed. Every tail row and the selected position are exchangeable. Replace the two sums in expectation by their lengths times the corresponding value on the selected position. Now average over its choice given the full $s$-block. Only hits contribute, in which case the lengths equal $F',E'$. This gives exactly the two centers. The base estimator is unbiased by \eqref{eq:pointvariance} and exchangeability of the hit identities. The indicator in $R$ is part of the function evaluated at both arguments. Applying a cutoff to an already centered correction based on $C$ alone would need a separate justification.
+
+
+\paragraph{Bounded $m$.}
+Suppose $m$ is fixed and positive. Eventually $j=C$, uniformly $h=(1+o(1))Wd$ and $(h/s)^2=o(d/N)$. All adjustments from $q-C$ and the two centers are bounded in absolute value by a constant depending on $m$ times $h/s$, times $\|z\|_2$ for the real case. They are negligible in root MSE at the claimed scale. Two or more hits in the random tail have probability $O_m((d/N)^2)$ by enlarging it to the largest deterministic tail possible and using a second factorial moment. This event too is negligible.
+
+For clarity, on the event of exactly one hit in the tail and $m\le4$, $C=m-1$ and the small-count rule necessarily applies. The fractions of the tail where that hit is unmeasured, measured only for $Y$, or completely measured are respectively $(1-u)/a+o(1)$, $u+o(1)$ and $(1-u)/(W+1)+o(1)$, uniformly in $I$ and the prefix. Given all positions up to the tail and the identity of its sole hit, the hit position is uniform there. The probability for any given hit to be the sole one there is at most $(1+o(1))d/N$. For binary marks a positive hit therefore contributes at most $(g+o(1))d/N$ to MSE, and a zero contributes at most $(g\tau^2+o(1))d/N$, by \eqref{eq:saddle}. For $t\ge1$ their sum is at most $(g+o(1))mt\,d/N$, and at $t=0$ at most $(g\tau^2+o(1))m d/N$. At $\tau=0$ the error for $t=0$ is identically zero. The real-valued bound at $\tau=0$ is $(g+o(1))d\|z\|_2^2/N$.
+
+For fixed $m\ge5$, a sole missed hit gives at most its squared value for the real case. For the binary case, if $m>5$ there is no correction on this event, so only the $t$ positive hits matter. At $m=5$ we have $C=4$ and correction requires $I=1$, of conditional probability at most $4/s$ given all grades, including the tail. Its extra contribution is negligible. Thus for fixed $m\ge5$ the leading bound is $(1+o(1))d\|z\|_2^2/N$ with $\|z\|_2^2=t$ for binary marks, plus $o(d/N)$ for positive $\tau$. This suffices since $gm\ge1$ and $D(z)\ge (1-m/n)m\|z\|_2^2/N$.
+
+\paragraph{Growing $m$.}
+The correction is possible only at $C\le4$. When $m\to\infty$, this requires $m-4$ or more hits in the largest possible suffix. If this suffix has relative length $l$, the probability is at most $2^m l^{m-4}$. For two rounds $l=O(N^{-1/2})$. For three and $m\le d^2$ it is $O((d+Md^2)/N)$, and otherwise it is $O(1/d)$. In every case this beats any fixed powers of $m$ and $N$ since $d^2\log d\gg\log N$ for three rounds. For $m>n/2$ the event is impossible eventually. Else the ratio of the squared error of the correction to the benchmark is at most polynomial in $N,m$ on the event, by $s\ge\epsilon L$ (or $s\ge n/2$ for two rounds), $D(z)\ge m\|z\|_2^2/(2N)$ and the positive floor when needed. This proves negligibility in root MSE, so we analyze only the base rule.
+
+For fixed $L$, $\EE Z=mL/n$ and $\EE[Z(L-Z)/(L-1)]=(mL/n)(n-m)/(n-1)$. Let $h_+$ bound $h$ and $\beta\le s/L$ uniformly for the given $m$. By \eqref{eq:pointvariance}, in units $m^2(1-x)/N$ for $Q$ and $m^2/N$ for the first term of $P$, both contributions are at most
+\[
+ \frac{n}{n-1}\frac{h_+}{Wm\beta}=o(d).
+\]
+Indeed for two rounds $h_+/W=\ceil d$ and $\beta\ge1/2$. For three use $h_+/W=\ceil d+Mm$ and $\beta=1/2$ at $m\le d^2$, $\beta=\epsilon$ above. The claim about $Q$ holds with both sides zero before division for $m=n$. Also $\EE q^2/m^2=1+o(1)$.
+
+In two rounds $N/J=(1+o(1))gd$. In three this is an upper bound on $N/J$ at the cap $h=\floor{(1-\epsilon)L}$. Hence the second term in $P$ on these paths is at most $(1+o(1))gd$ in the same units. For three rounds away from the cap, $C>J$ requires $m>d$ and $Z\ge(1-1/M)m$. By the union bound with $z_0=\ceil{(1-1/M)m}$,
+\[
+ \PP\{Z\ge z_0\}\le {m\choose z_0}(L/n)^{z_0}
+ \le \left[e^{-\eta/2}/(gd)\right]^m.
+\]
+The binomial logarithm is at most $m(1+\log M)/M$, and $(\log d+\log M)/M=o(\eta)$. Since $N=(gd)^d$, even the bound $N/\epsilon^2$ on the scaled loss term makes this contribution $o(1)$. Now $H_*\le mP/(m-1)$ for $m\ge2$, completing the proof along all sequences.
+
+
+\subsection{Four rounds}\label{app:pointfour}
+Use the expansion of \cref{app:pointbase} with the following policy. Put $p=\floor{nN^{-1/8}/2}$, $f=p/n$ and $\xi=N^{-1/12}/4$. Screen $p$ rows, observe $H$ hits, and set $\hat y=WH/p$. For sufficiently large $N$ use
+\begin{itemize}
+\item If $\hat y>\xi$, take $L=n-p$, $c_0=H$, $u=1/(1+\min\{\hat y,N^{1/100}\})$ and $h=n-\floor{un}$. Proceed directly to the $s$-block and final verification.
+\item Otherwise let $L=\ceil{2n[W(H+1/2)/p]^{3/4}}$ truncated to $[2W,n-p]$. Screen through $n-L$ rows, with $c_0$ hits so far. Put $\ell=L/n$, $\rho=N\ell^2$, $b_0=1+\floor{\sqrt{\rho c_0}/8}$, and $h=\min\{\floor{L/2},W(c_0+b_0)\}$. Proceed to the $s$-block and verification.
+\end{itemize}
+In particular $s>0$, $J\ge1$ and $L/s=O(N^{1/100})$. We treat $m\ge1$. We call a probability negligible if it is smaller than every fixed inverse power of $N$. The following are legitimate uses of this convention even when $W$ grows arbitrarily fast. For $P$ and $H_*$, the crude bound $q\le m L/s$ suffices to charge negligible probabilities on the $m^2/N$ scale. For $Q$, apply \eqref{eq:pointvariance} \emph{before} discarding exceptional pilots, retaining $L-Z\le n-m$. Since $n/L\le N$ and $h/s=O(N^{1/100})$, the conditional variance divided by $m^2(1-x)/N$ is at most polynomial in $N$, with exact zero when $m=n$.
+
+\paragraph{Sparse branch.}
+Write $y=m/N$. With negligible exceptional probability we may assume the pilot bounds established directly in \cref{app:sparpilot}: for $m\ge N^{0.16}$, $|H/(fm)-1|\le N^{-0.01}$, otherwise $H\le4N^{0.035}$. They imply on this branch
+\[
+ y=o(1),\quad \ell=o(1),\quad y/\ell=o(1),\quad \rho/m=o(1),\qquad L\to\infty .
+\]
+In particular $\ell\sim2y^{3/4}$ in the first range, and in the other it lies between a constant times $N^{-21/32}$ and $O(N^{-0.63})$. The cap at $L/2$ does not bind. We have $h/L=o(1)$, and $h\le W(m+o(m))$ whenever $Z=m-c_0>0$ since $c_0\le m-1$. Conditional on the pilot,
+\[
+ \EE[Z\mid H]=(m-H)L/(n-p),\qquad
+ \EE[Z(Z-1)\mid H]\le O(m^2\ell^2).
+\]
+Thus $Q$ and the first term of $P$ in \eqref{eq:pointvariance} are bounded by $(1+o(1))m^2/N$ in conditional expectation. Here $1-x=1-o(1)$.
+
+The second term in $P$ is at most a constant times $C(C-J)_+/J$. For bounded $m$ it requires $Z\ge2$, costing $O_m(\ell^2)=o(m^2/N)$. For $m\to\infty$, the event $Z>m/2$ has negligible probability since it is bounded by $(4L/(n-p))^{m/2}$, with either $m\ge N^{0.16}$ or $L/n$ polynomially small. Otherwise $J\ge c_0\ge m/2$ and
+\[
+ (C-J)_+\le Z(Z-1)/b_0,\qquad
+ b_0\ge\max\{1,\sqrt{\rho m/2}/8\}.
+\]
+The scaled contribution is $O(\rho/\max\{1,\sqrt{\rho m}\})=o(1)$. This handles $H_*$ when $m\to\infty$. For bounded $m\ge2$ we also need the subtraction of $Q$ in \eqref{eq:modes}. The first term of $P$ is at most $\EE[hZ/s]$, while the corresponding variance in $Q$ includes a factor $(L-Z)/(L-1)=1-o(1)$ uniformly. Thus $P\le Q+o(m^2/N)$ at bounded $m$, which gives the claim there as well.
+
+\paragraph{Dense branch.}
+On typical pilots $m\ge N\xi/2$. Multiplicative hypergeometric concentration gives $|\hat y/y-1|\le N^{-1/5}$ except with negligible probability. Conditional on such a pilot, bound $Z\le m$, $L-Z\le n-m$ to see that the conditional variance in $Q$ is at most
+\[
+ \frac{m^2(1-x)}{N}\frac{h}{sy}\frac{n}{L-1}
+ \ \le\ (1+o(1))\frac{m^2(1-x)}{N}.
+\]
+Indeed $s/n=u-f+O(1/n)$, $f/u=o(1)$, $1-u\gtrsim\xi$ and $(1-u)/u\le\hat y$.
+
+It remains to bound the contrast directly. Conditional on the pilot, $b$ is within $m N^{-1/5}$ of $sZ/L$ with negligible exceptional probability by the additive bound for a without-replacement sample of the $Z$ hit positions. The formula for $q$ gives $q/m=1+O(N^{-0.19})$. Moreover
+\[
+ C/m=u+O(N^{-1/5}),\quad
+ N/J=(1-u)^{-1}+O(1/(N\xi^2)),\quad
+ N/C=1/(uy)+o(1).
+\]
+The first estimate follows from $H/m=f+O(fN^{-1/5})$ and rounding. The last uses $N^{-1/5}/(yu^2)=o(1)$. Hence
+\[
+ N(1/j-1/m)=\max\{1/(1-u),1/(uy)\}-1/y+o(1)\le1+o(1).
+\]
+In fact $1/(1-u)=1+1/\min\{\hat y,N^{1/100}\}$ and $(1/u-1)/y\le\hat y/y$, so the additive errors remain small also near $y=\xi/2$. Substitute in the definition of $H_*$, using $m/(m-1)=1+o(1)$. The bounds on both branches apply conditionally on typical pilots, and all discarded mass has already been charged. This proves the four-round upper bound. It also proves the result with a positive floor, by using the same policy.
+

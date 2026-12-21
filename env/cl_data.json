@@ -1,0 +1,234 @@
+{
+  "changes": {
+    "repo": "wepolyu/temporal-knowledge-conflict",
+    "rev": "876a8a446b94ea0243cc72c1529e1c51d7cd53b4",
+    "files": [
+      {
+        "rfilename": ".gitattributes",
+        "blobId": "d22c345c03e40550bdd14bad17761e7bd434281a",
+        "size": 2552
+      },
+      {
+        "rfilename": "README.md",
+        "blobId": "59bfd22b65873eead907f2b82d8ffb4b93e1e618",
+        "size": 1663
+      },
+      {
+        "rfilename": "facts.jsonl",
+        "blobId": "d8a97bad94f0255553825f06d63f5290a15f7957",
+        "size": 66927864,
+        "lfs": {
+          "sha256": "efd033c39847c9a36a40b0bcebc366eff8346bdfee6e99a1caf8d623524947c0",
+          "size": 66927864,
+          "pointerSize": 133
+        }
+      },
+      {
+        "rfilename": "subjects.csv",
+        "blobId": "f09f4285b0878e4376dff556bc7d72c0f4176e40",
+        "size": 49554
+      }
+    ],
+    "card": {
+      "license": "cc0-1.0",
+      "configs": [
+        {
+          "config_name": "facts",
+          "data_files": "facts.jsonl"
+        }
+      ]
+    }
+  },
+  "wiki": {
+    "repo": "saxenan3/temporalwiki-drift-cl",
+    "rev": "5d055a99697c40b31c9826851c4223b70ad46577",
+    "files": [
+      {
+        "rfilename": ".gitattributes",
+        "blobId": "bed0738c7eeb449bca98b5d2f33c89a1ee56349a",
+        "size": 2504
+      },
+      {
+        "rfilename": "README.md",
+        "blobId": "c1ff0340c4f600f4950042eee26c110a63e8d210",
+        "size": 1691
+      },
+      {
+        "rfilename": "data/stable-00000-of-00001.parquet",
+        "blobId": "89c2e9482224be0a27af7c0d726a8f50e0b7a537",
+        "size": 162285,
+        "lfs": {
+          "sha256": "ddc9ebd5ec340133f020653a3e33a1f4a9fa491f80a30a28ea7f5515fd7408f9",
+          "size": 162285,
+          "pointerSize": 131
+        }
+      },
+      {
+        "rfilename": "data/test-00000-of-00001.parquet",
+        "blobId": "b9acb3aa1b4d722bc0d6176b8de5c2dae2583aa7",
+        "size": 3160543,
+        "lfs": {
+          "sha256": "9aa13937a552dec64b2773d9e431cf310a8ee4e9938e86bebd2c4867b6b67410",
+          "size": 3160543,
+          "pointerSize": 132
+        }
+      },
+      {
+        "rfilename": "data/train-00000-of-00001.parquet",
+        "blobId": "2419acbd85882b2538d95ab57043f95860648997",
+        "size": 32408684,
+        "lfs": {
+          "sha256": "d7861f00b480a4bc2b8c8bf14ef3448a69418a497d3c2f35560a28149201dcff",
+          "size": 32408684,
+          "pointerSize": 133
+        }
+      }
+    ],
+    "card": {
+      "license": "cc-by-sa-4.0",
+      "task_categories": [
+        "question-answering"
+      ],
+      "language": [
+        "en"
+      ],
+      "tags": [
+        "continual-learning",
+        "temporal",
+        "wikipedia",
+        "knowledge-update"
+      ],
+      "size_categories": [
+        "1K<n<10K"
+      ],
+      "configs": [
+        {
+          "config_name": "default",
+          "data_files": [
+            {
+              "split": "train",
+              "path": "data/train-*"
+            },
+            {
+              "split": "test",
+              "path": "data/test-*"
+            },
+            {
+              "split": "stable",
+              "path": "data/stable-*"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "apigen": {
+    "repo": "argilla/apigen-function-calling",
+    "rev": "170a8a7e0832101f2495a00c9ad9ba1821d3a9b0",
+    "files": [
+      {
+        "rfilename": ".gitattributes",
+        "blobId": "55cab133643a2a73e083373d2106533678d0edd5",
+        "size": 2419
+      },
+      {
+        "rfilename": "README.md",
+        "blobId": "a30665a95f3d7c81503409f55bcef6a8b0cd4a5b",
+        "size": 4733
+      },
+      {
+        "rfilename": "data/train-00000-of-00001.parquet",
+        "blobId": "4073391430fc5e4cea70cb6b822d47826be6608c",
+        "size": 60235594,
+        "lfs": {
+          "sha256": "e7a318d5369c67372770e5c6fbb9a3908c001bc2913e4781aedecb3ac9a076a5",
+          "size": 60235594,
+          "pointerSize": 133
+        }
+      },
+      {
+        "rfilename": "prepare_for_sft.py",
+        "blobId": "d6a791516dbee13cddbc213cd80fb2e6e08beb33",
+        "size": 1925
+      }
+    ],
+    "card": {
+      "dataset_info": {
+        "features": [
+          {
+            "name": "answers",
+            "dtype": "string"
+          },
+          {
+            "name": "query",
+            "dtype": "string"
+          },
+          {
+            "name": "id",
+            "dtype": "int64"
+          },
+          {
+            "name": "tools",
+            "dtype": "string"
+          },
+          {
+            "name": "func_name",
+            "dtype": "string"
+          },
+          {
+            "name": "func_desc",
+            "dtype": "string"
+          },
+          {
+            "name": "hash_id",
+            "dtype": "string"
+          },
+          {
+            "name": "model_name",
+            "dtype": "string"
+          },
+          {
+            "name": "origin",
+            "dtype": "string"
+          }
+        ],
+        "splits": [
+          {
+            "name": "train",
+            "num_bytes": 165059162,
+            "num_examples": 109402
+          }
+        ],
+        "download_size": 60235594,
+        "dataset_size": 165059162
+      },
+      "configs": [
+        {
+          "config_name": "default",
+          "data_files": [
+            {
+              "split": "train",
+              "path": "data/train-*"
+            }
+          ]
+        }
+      ],
+      "license": "cc-by-4.0",
+      "task_categories": [
+        "text-generation"
+      ],
+      "language": [
+        "en"
+      ],
+      "tags": [
+        "synthetic",
+        "function-calling",
+        "code",
+        "distilabel"
+      ],
+      "size_categories": [
+        "100K<n<1M"
+      ]
+    }
+  }
+}

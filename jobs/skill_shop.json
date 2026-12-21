@@ -1,0 +1,23 @@
+{
+  "f307": "(seed,size=1)=>{let p=eval(load(\"p305\"));return ['m','h'].flatMap(a=>['portable','live'].flatMap(d=>p(size,a,'portable uniform','normal','full',d[0]+seed,seed,' --alpha 1',d)))}",
+  "gw": "async (wave,start=0,stop=8,chunk=2,cap=35)=>{let a=(await tools.exec_command({cmd:\"cat research/logs/cl_skills\"+wave+\"_ids.txt\",login:false})).output.trim().split(/\\s+/);for(let i=start;i<stop;i+=chunk)await eval(load(\"g305\"))('w'+wave+'g'+i,a.slice(i,Math.min(i+chunk,stop)),cap)}",
+  "base306": [
+    "base306_specific_first",
+    "base306_specific_lex",
+    "base306_keywords_first",
+    "base306_keywords_lex",
+    "base306_objects_first",
+    "base306_objects_lex",
+    "base306_short_first",
+    "base306_short_lex",
+    "base306_literal"
+  ],
+  "f310": "(m,policy,deploy=\"portable\",n=1200,tag=\"d\",seed=310,extra=\"\",pools=\"AB\")=>pools.split(\"\").map(k=>['f'+m+k+policy.slice(0,3)+deploy[0]+tag,m==1?'h100':'h200',m==1?(n<=1200?17:33):m==7?(n<=1200?34:55):52,'shop_train.py '+m+' '+k+' '+n+' '+policy+' '+deploy+' '+tag+' --seed '+seed+' '+extra])",
+  "vg310": "async(tag,ids,dep=true,limit=37)=>{let c=eval(load(\"cpu\"));await c('fv'+tag,'src/shop_validate.py '+ids.join(' '),limit,dep?ids.join(':'):'','tokenize');let j=(await tools.exec_command({cmd:\"tail -1 research/logs/cl_fv\"+tag+\"_eval_ids.txt\",login:false})).output.trim();if(!j.match(/^\\d+$/))throw Error(j);await c('fg'+tag,'src/shop_grade.py '+ids.join(' '),55,j,'shop')}",
+  "f314": "(m,a,policy='signed direct',cost='normal',t='a',seed=299,extra='')=>policy.split(' ').map(k=>['j'+m+a+k+cost[0]+t,m==1?'h100':'h200',m==1?29:55,'credit_loop.py '+m+' '+a+' '+k+' '+cost+' '+t+' --seed '+seed+(extra?' '+extra:'')])",
+  "g314": "async(tag,wave,start,stop,cap=38)=>{\nlet rows=(await tools.exec_command({cmd:\"cat research/logs/cl_skills\"+wave+\"_commands.txt\",login:false})).output.trim().split('\\n').slice(start,stop)\nlet out=rows.map(x=>{let [m,a,p,c,t,,s]=x.split('src/credit_loop.py ')[1].split(/\\s+/);return [m,a,p,c,t,s||299].join(',')})\ntext([tag,out]);await eval(load(\"cpu\"))(tag,\"src/credit_loop.py check \"+out.join(\" \"),cap,rows.map(x=>x.split(\" \")[0]).join(':'),\"tokenize\")\n}",
+  "f315": "(m,a,p='signed direct',cost='normal',t='a',seed=299,refresh=8,extra='')=>eval(load(\"f314\"))(m,a,p,cost,t,seed,'--every '+refresh+' '+extra).map(([n,g,l,v])=>['r'+refresh+n.slice(1),g,m==1?43:55,v.replace('credit_loop.py','revisit.py')])",
+  "g315": "async(tag,wave,start,stop,cap=45)=>{\nlet rows=(await tools.exec_command({cmd:\"cat research/logs/cl_skills\"+wave+\"_commands.txt\",login:false})).output.trim().split('\\n').slice(start,stop)\nlet out=rows.map(x=>{let [m,a,p,c,t,,s,,r]=x.split('src/revisit.py ')[1].split(/\\s+/);return [m,a,p,c,t,s||299,r||8].join(',')})\ntext([tag,out]);await eval(load(\"cpu\"))(tag,\"src/revisit.py check \"+out.join(\" \"),cap,rows.map(x=>x.split(\" \")[0]).join(':'),\"tokenize\")\n}",
+  "f316": "(m,a,arms='arrival fresh zero visible',policy='uniform',n=4,tag='d',seed=299,cost='normal',deploy='portable',extra='')=>arms.split(' ').map(k=>['w'+m+a+k+policy.slice(0,2)+n+tag,m==1?'h100':'h200',m==1?(n==4?21:40):n==4?38:54,'writes.py '+m+' '+a+' '+k+' '+policy+' '+deploy+' '+cost+' '+n+' '+tag+' --seed '+seed+' '+extra])",
+  "g316": "async(tag,wave,start,stop,cap=42)=>{\nlet rows=(await tools.exec_command({cmd:\"cat research/logs/cl_skills\"+wave+\"_commands.txt\",login:false})).output.trim().split('\\n').slice(start,stop)\nlet out=rows.map(x=>{let [m,a,w,p,d,c,n,t,,s]=x.split('src/writes.py ')[1].split(/\\s+/);return [m,a,w,p,d,c,n,t,s||299].join(',')})\ntext([tag,out]);await eval(load(\"cpu\"))(tag,\"src/writes.py check \"+out.join(\" \"),cap,rows.map(x=>x.split(\" \")[0]).join(':'),\"tokenize\")\n}"
+}

@@ -1,0 +1,18 @@
+# When one memory serves both learning and acting
+
+21 December 2026 · [Review of training-time support](806_literature.md) · [Changing the retriever](807_pre.md) · [Paired assignment](727_pre.md)
+
+An agent often stores the successful calls it will use for two purposes. It replays them to update parameters and retrieves them to act on a new request. The presence of a shared archive is established work.
+
+* [MbPA++, Episodic Memory in Lifelong Language Learning](https://arxiv.org/abs/1906.01076), combines sparse rehearsal with local adaptation at evaluation using neighbors in an episodic memory. [Efficient Meta Lifelong-Learning with Limited Memory](https://aclanthology.org/2020.emnlp-main.39/) studies training with small memories and adapting locally at test time. A fair comparison must report both read and training costs. Here a read adds demonstrations to a prompt. It makes no inference-time gradient update.
+* [Meta-Learning with Sparse Experience Replay for Lifelong Language Learning](https://arxiv.org/abs/2009.04891) studies continual classification and relation extraction. The [model code](https://github.com/Nithin-Holla/MetaLifelongLanguage/blob/b4d2738d55d32989f0570715a6050adbfd9cef43/models/cls_oml.py#L114-L168) calculates replay frequency and updates a persistent archive while learning. We retrieved the replay and meta-learning implementations for inspection.
+* [UniMem](https://arxiv.org/abs/2607.26017) explicitly routes between episodic and parametric memory and consolidates recurring patterns. It evaluates up to 100 Super-Natural Instructions tasks and a mixed six-task SuperGLUE stream. This is particularly close to the objective of freeing episodic storage. A claim about a migration from an external bank to parameters would overlap substantially.
+* [Memory Anchors](https://arxiv.org/abs/2608.26545) studies the importance of buffer contents in lifelong robot learning. [R2D2](https://arxiv.org/abs/2501.12485) uses saved states in web search and decision making. Past utility for gradient updates, category coverage and action neighborhoods are relevant comparators. The exact operation performed with a stored record differs across these papers.
+
+All six papers were downloaded. The code inspection excludes datasets and external model execution.
+
+## A discriminating test
+
+Choose **which demonstrations will be available for acting** before committing a rehearsal strategy. The agent keeps access to the same released training examples until it finishes learning. Deploy it with a strict budget for demonstrations. The retrieval bank can contain examples of only a subset of operations, but the environment still accepts every valid call. Every query must use the same retrieval mechanism, without a label for which skill it needs. Test the *same* two weight histories with complementary choices of actual persistent demonstration bank. If we can target dependence, preparing in advance for the bank the agent will use should help more than preparing for its complement. Compare to ordinary mixed rehearsal, fitting entirely against the final bank and the best specialist. Report whether gains on the unsupported skills preserve the value of examples for the supported ones.
+
+There are three important ways this prediction can fail. The query may have similar neighbors in both banks. The agent may retrieve misleading examples when its own are unavailable. Finally, a learner good at both modes can make prior planning unnecessary. The exercise is valuable because the main paired-display result requires knowing the correct tool after generation. A bank chosen in advance can support an executable policy.

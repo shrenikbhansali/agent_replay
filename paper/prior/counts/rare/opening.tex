@@ -1,0 +1,45 @@
+\begin{abstract}
+A model update can fix as many answers as it breaks. How many rounds of model calls does it take to estimate the number broken? We study a fresh panel of $n$ labeled cases on which every grade costs money. The budget buys one pass of the current model. A complete set of predecessor grades costs $W$ per case. For $N=n/W\to\infty$, we prove a sharp hierarchy for estimating regressions without knowing how often the current model errs. In units of the squared current error count divided by $N$, the minimax mean squared error grows as $\Theta(N)$ in one round, $\sqrt N/4$ in two, and $\log N/(4\log\log N)$ in three. Four rounds achieve the leading constant one, matching fully sequential access. Logarithmically many extra predecessor profiles change the three-round conclusion. For 50,000 cases and two predecessors, an integer certificate places an explicit four-round estimator within 1.1\% of optimal worst-case root mean squared error. Every two-round procedure incurs at least $5.77$ times the worst-case root mean squared error of this design. Experiments with trained language models separate the statistical value of feedback from its elapsed cost.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+On 50,000 old-task requests, an update to a language model gained 14 correct answers. The small gain hid \textbf{554 regressions and 568 fixes}. Before measuring the complete table, a four-round audit had estimated 549 regressions and given a 95\% interval of $[533,570]$. It purchased 49,418 individual grades across three checkpoints. This example comes from a held-out DBpedia panel in \cref{sec:experiments}.
+
+The number of previously correct answers a model breaks is a familiar compatibility metric, often called the negative flip count \citep{xie,muscle}. Even exact aggregate accuracies cannot tell us this count. We need to know which rows changed. During a benchmark refresh, historical checkpoints may be available for replay but no predictions exist on the new inputs. Running all versions on every input quickly becomes expensive.
+
+Consider a budget equal to a single pass of the current model. A correct current answer rules out a regression against \emph{every} predecessor. Screening for mistakes first sounds ideal, yet a full pass would exhaust the budget before checking even one. Holding back a fixed fraction has the opposite problem. If there is a single new mistake, a substantial chance of skipping it can swamp the desired accuracy. A sequential strategy can keep reserving a little money each time a mistake arrives. How much of that adaptivity is essential?
+
+We study the cost of \emph{rounds}. In each round the auditor commits a batch of arbitrary row--checkpoint pairs. The next batch can use the answers. The auditor can mix current and predecessor calls, begin with any checkpoint and report biased estimates. The budget must hold on every run. To compare a single design across model updates of very different difficulty, we measure error relative to the scale available if the auditor knew an upper bound on the number of current mistakes. We derive that scale in \cref{thm:cap}.
+
+Three findings shape the answer.
+\begin{itemize}
+\item \textbf{Four rounds suffice.} The first three round limits incur distinct diverging penalties. A design that only asks for predecessor grades at the very end attains the unrestricted sequential constant. The proof uses a family of rare alternatives that remain undetected long enough to force a costly decision.
+\item \textbf{The transition depends on the budget.} A logarithmic number of extra predecessor profiles suffices for bounded risk in three rounds. Two rounds require a linear number. We characterize how the losses approach these thresholds.
+\item \textbf{The estimator matters even at fixed queries.} We remove a hit from a random ordering to compute its inclusion probability. The resulting correction uses a boundary grade that has already been purchased. We certify the resulting procedure on every binary table at a practical size, then examine accuracy, coverage and measured time separately.
+\end{itemize}
+
+\section{A regression audit with no initial log}\label{sec:game}
+On a fixed panel of $n$ labeled rows, $Y_j\in\{0,1\}$ is an error indicator for the current checkpoint and $X_{ij}$ is the corresponding error of predecessor $i\in\{1,\ldots,k\}$. Set
+\[
+ m=\sum_{j=1}^n Y_j,\qquad
+ t_i=\sum_{j=1}^n Y_j(1-X_{ij}).
+\]
+We target the counts $t_i$. Dividing by $n$ gives the corresponding rates. A current call costs one and an old call costs a positive integer $w_i$. Define $W=\sum_i w_i$, $N=n/W$. A \emph{profile} is the set of all old grades on one row. It costs $W$. The budget is $B=n+We$ for an integer $e\ge0$, usually zero. We do not require the auditor to buy full profiles.
+
+The table is arbitrary and unknown. The $b$-round strategy $\pi$ chooses each batch given all previous answers and private randomness. All choices in a batch precede every response to it. Total cost cannot exceed $B$. A sequential strategy may get feedback after every call. Define
+\begin{equation}\label{eq:risk}
+ K_b(e)=\inf_{\pi}\sup_{\text{tables}}\max_{i\le k}
+ \frac{N\,\EE_\pi[(\hat t_i-t_i)^2]}{(m\vee1)^2}.
+\end{equation}
+Use $\kseq$ for unrestricted feedback. We suppress the dependence on $n$ and the prices. Expectations are over the design alone. This is a maximum of marginal MSEs. It does not control the expected largest realized error across checkpoints. We handle simultaneous confidence intervals separately.
+
+\paragraph{Calibration.}
+Why should a table with fewer current errors demand a smaller \emph{absolute} error? A known upper bound permits a very different allocation. Write $V_b(r)$ for the minimax count MSE over tables with $m\le r$ when the bound $r$ is given.
+\begin{theorem}[Known cap, $B=n$]\label{thm:cap}
+As $N\to\infty$, uniformly for integer $1\le r\le n$,
+\[
+ \Vseq(r)\asymp V_2(r)\asymp r^2/N.
+\]
+Both ratios to $r^2/N$ tend to one for $1\ll r\ll N$ and to $1/4$ for $r/N\to\infty$.
+\end{theorem}
+For instance, screen $n-Wr$ rows uniformly and verify every hit if $r\le N/2$. The simple expansion of the observed count has variance at most $r^2/(N-r)$. The lower bound includes cases where even one missed error matters (\cref{app:cap}). For any fixed policy, the supremum of its risk over these cap classes divided by $r^2/N$ is exactly its criterion in \eqref{eq:risk}. This avoids dividing by the unknown regression count, which may be zero even at large $m$.

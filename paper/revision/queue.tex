@@ -1,0 +1,64 @@
+\section{Learning from a partially completed queue}
+\label{sec:queue}
+
+\paragraph{Teacher and student.}
+Fix a finite queue. Each task $t$ has public input $x_t$ and a binary success criterion. A solver may run a whole interactive episode. Fix the environment and all random tapes, indexed by task and solver. Requests need not be similar or independent draws. A solver serving the same request later must have the same outcome. One task can affect another through announced learning updates. Interference through hidden assignments or a shared changing environment is excluded (\cref{sec:limits}).
+
+\paragraph{One verdict.}
+Give each request an independent, equally likely mark $A,B$, or $\later$. A private evaluator sends the $A$ requests to a teacher. It releases every successful trajectory, including its identity. The learner constructs the student $B$ on this release. The evaluator sends the $B$ requests to the student and releases the successes again. The $\later$ requests stay pending. The public record $\cH$ may include all $x_t$. It conceals which remaining requests have failed, which solver failed, and even the exact number attempted. In particular the model author must be separate from the process that observes submitted requests. It is also possible to generate proposals on every input and collect a verdict on just the assigned solution.
+
+\paragraph{Learn where to deploy.}
+Let $\cI$ denote the tasks without announced successes. Given $\cH$, the learner proposes a rule for choosing between the teacher and student. It can train again on every available success. The two solvers must have committed to their behavior before their respective trials. A third solver requires an assignment opportunity of its own. For interactive episodes the rule must choose before launching the episode. Freeze this rule and its comparator before opening the private marks $J_t$ on $\cI$.
+
+\begin{lemma}[A solver can learn during its trial]\label{lem:entry}
+Suppose there are $m$ stages and one pending mark, all equally likely. Each stage solver can be any function of earlier released successes and public inputs. Given the full record $h$ and the independent learning seeds, let $y_{ti}$ be the potential outcome for solver $i$ as trained along $h$. On $\cI$ the marks are independent, with
+\[
+ J_t\sim \mathrm{Unif}\big(\{\later\}\cup\{i:y_{ti}=0\}\big).
+\]
+\end{lemma}
+\begin{proof}
+Every success in $h$ fixes its own mark. An unreleased request cannot have been assigned to a winning solver. Conversely, suppose an assignment meets these restrictions. The first stage produces exactly its recorded successes. By induction each subsequent solver learns from the same record, produces the same successes and releases the same trajectories. Thus every such assignment reproduces $h$. The restrictions factor by request and the initial marks are independent.
+\end{proof}
+
+\paragraph{Which improvement?}
+For clarity start with a deterministic proposal and reference, and consider the $D$ requests in $\cI$ where they disagree. They can exchange roles from row to row. Write $\delta_t=y_{t,\new}-y_{t,\old}$. The target is the net number of additional pending successes
+\begin{equation}\label{eq:G}
+ G=\sum_{t=1}^D\ind\{J_t=\later\}\delta_t .
+\end{equation}
+The quantity $G$ is random because the pending set is random. We seek a bound that covers its \emph{realized} value with high probability over the assignments, conditional on the training release. This differs from coverage conditional on the set left to serve or on choosing to switch.
+
+The evaluator opens $J$ after fitting. Compute
+\begin{equation}\label{eq:vote}
+ S=\sum_{t=1}^D
+ \big(\ind\{J_t=\old\}-\ind\{J_t=\new\}\big).
+\end{equation}
+An attempted solver in this sum necessarily failed. The sign for rejecting the old solver is positive regardless of whether the proposed solver would have succeeded.
+
+\begin{table}[t]
+\centering\small
+\caption{Possible errors on one unresolved disagreement. Each displayed value is equally likely within a row. The column of possible assignments is private until the ordering is fixed.}
+\label{tab:errors}
+\begin{tabular}{@{}cccl@{}}
+\toprule
+Old wins & New wins & Remaining marks & $S_t-G_t$\\
+\midrule
+No & No & old, new, $\later$ & $+1,-1,0$\\
+No & Yes & old, $\later$ & $+1,-1$\\
+Yes & No & new, $\later$ & $-1,+1$\\
+Yes & Yes & $\later$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[Symmetric prediction errors]\label{lem:signs}
+Conditional on $\cH$ and the learning seeds, the prediction errors in \cref{eq:vote} relative to \cref{eq:G} are independent. Each is zero or an independent fair sign, with a sign independent of whether the error is zero. In particular $\E[S-G\mid\cH]=0$.
+\end{lemma}
+\begin{proof}
+Apply \cref{lem:entry} at $m=2$. Subtracting the pending gain from the vote in each case gives \cref{tab:errors}.
+\end{proof}
+
+The same calculation allows $m$ solvers and $m+1$ equal assignment probabilities including the star. Any other rejected solver contributes zero in a specified comparison. A proposed challenger can itself be selected among several solvers by a rule learned from the successful archive. The comparison must be fixed before the other marks are revealed.
+
+\paragraph{Illustration.}
+Consider nine unresolved requests where the rule would change. Suppose six old solvers failed, no proposed solver failed and three requests are pending. Then $S=6$ while $G$ cannot exceed three. Conditional unbiasedness does not preclude such an observation. A one-sided 95\% lower bound is one success (\cref{app:single}). For a particular queue a bound can be more useful than the point prediction.
+

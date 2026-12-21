@@ -1,0 +1,40 @@
+\section{Mechanistic diagnosis: local additive skill priors}
+\label{sec:mechanism}
+Why does matched-batch replay pairing cause 20--27-point unaided failures while leaving assisted averages flat? We test whether coupling is (i)~strictly skill-local and predictable pre-training, (ii)~an additive skill prior leaving request discrimination intact, and (iii)~attached to semantic skill identity rather than output position.
+
+\subsection{Strict skill locality and pre-training forecast}
+\label{sec:locality}
+From a shared stage-2 checkpoint, we run 74 single-tool stage-3 interventions (78 AdamW steps each): for each of the 37 earlier tools, we flip \emph{only} that tool's replay pairing while holding all 49 others fixed (two sham controls confirm 0.00 changed outputs across 5,504 evaluations). Table~\ref{tab:causal899} shows strict skill locality: flipping one tool shifts its own exact-call accuracy by $+7.35$ points at 7B ($+22.64$ unaided) and $+7.64$ at 1B ($+17.06$ unaided), whereas spillover onto other earlier tools and arrivals stays ${\le}0.10$ points (76--180$\times$ smaller). Method-name shifts ($+10.09$/$+14.06$) dominate, and the targeted tool is the largest mover across all 50 tools in 44\pct{} of interventions.
+
+\begin{table*}[t]
+\centering
+\footnotesize\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& \multicolumn{4}{c}{Single-tool causal exact-call shift (pp)} & \multicolumn{4}{c}{Pre-training Spearman $\rho$ forecast ($n{=}37$)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Model & Own tool [95\pct{} CI] & Unaided & Off-diag & Arrival & $\cos_{\mathrm{int}}$ [95\pct{} CI] & Unsign. & Grad.\ norm & Retr.\ hits \\
+\midrule
+\tablerows{causal899}
+\bottomrule
+\end{tabular}
+\caption{Single-tool causal locality and pre-training forecast on STE ($n{=}37$ tools, 95\pct{} tool bootstrap CIs). Flipping one tool shifts only that tool (76--180$\times$ vs.\ spillover). Pre-training signed $\cos_{\mathrm{int}}$ beats unsigned alignment and gradient norm; retrieval hit frequency attains comparable rank.}
+\label{tab:causal899}
+\end{table*}
+
+Under Eq.~\ref{eq:gradient} and AdamW's coordinate normalization, update direction governs post-training drift more than gradient norm. Evaluated \emph{before} stage-3 training, the signed interaction-gradient cosine $\cos_{\mathrm{int}}$ ranks per-tool coupling with Spearman $\rho{=}{+}0.554$ (7B) and $+0.435$ (1B), decisively beating unsigned alignment, gradient norm, and prompt length (all paired CIs strictly positive), while gradient similarity shows zero correlation with off-diagonal spillover ($|\rho|{\le}0.046$). Candidly, retrieval hit frequency attains comparable rank ($\rho{=}{+}0.661$/$+0.581$; difference CIs span zero), reflecting retrieval-side exposure alongside the parameter-level alignment signature (Appendix~\ref{app:mechanism}).
+
+\subsection{Additive skill priors versus intact discrimination}
+\label{sec:prior_vs_disc}
+Strict locality suggests replay pairing leaves request-to-skill matching intact and adds a prompt-independent display bias $b_d(k)$ to skill log-probabilities $\ell(x,d,k)$. To isolate discrimination from additive offsets, we form the double difference for request pair $(x,y)$ and skill pair $(a,b)$ under display~$d$:
+\begin{equation}
+ D_{ab}(x,y;d) = (\ell_{xda}{-}\ell_{xdb}) - (\ell_{yda}{-}\ell_{ydb}),
+ \label{eq:ddiff}
+\end{equation}
+which cancels \emph{every} additive skill offset $b_d(k)$ and prompt constant $c(x,d)$. Across all four STE panels (7B/1B $\times$ list/order), pairwise request discrimination against the 13 unassigned arrival controls remains \textbf{99.65--99.87\pct{}} under both familiar and conflicting displays, with assignment-loss differences $<0.002$ nats (Appendix~\ref{app:mechanism}).
+
+Decomposing log-score differences between complementary fits confirms that additive prompt-plus-skill offsets explain \textbf{87.1--88.5\pct{}} of STE list interaction variance (55.1--58.8\pct{} order-only) and \textbf{83.6--99.7\pct{}} across ALFWorld transitions. Adding a single offset vector $u_d\in\mathbb{R}^K$ matching predicted class marginals removes \textbf{94\pct{}} of the constrained STE list tool-selection gap (7B: $+13.14{\to}+0.81$, raising conflicting tool accuracy $75.4{\to}90.8\pct{}$) and \textbf{85--89\pct{}} on order-only. Subtracting per-class mean log-probabilities instead hurts accuracy ($83.4{\to}77.7\pct{}$) because log-means are skewed by extreme non-targets (down to $-78$ nats), whereas probability-space projection weights mass near the decision boundary.
+
+\subsection{The prior acts on semantic skill identity}
+\label{sec:format_brief}
+To rule out a position-zero token artifact, we train every ALFWorld record in two compiled command formats within the same batch---procedure-first (F) and procedure-last (L)---exchanging loss weight between procedure and argument tokens across direct and assisted prompts (\S\ref{app:within}). Varying supervision \emph{only} in the other format shifts reliance in the held-fixed evaluation format by \textbf{$+12.66$ points} $[+11.31, +14.03]$ at 7B ($+12.26$ L$\to$F; $+13.06$ F$\to$L; $+11.03$ at 1B; Appendix Table~\ref{tab:forms}, \ref{sec:transfer}), acting purely on procedure identity ($+17.30$) with zero shift on objects ($+0.04$) or destinations ($-0.12$). Replay pairing thus shifts a display-conditioned prior on \emph{semantic skill identity}.

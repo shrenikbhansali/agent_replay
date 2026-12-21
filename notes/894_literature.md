@@ -1,0 +1,27 @@
+# How comparable are published SuperNI replay studies?
+
+21 December 2026 · [Our transfer test](891_pre.md) · [Published selectors](501_results.md) · [Two different label ontologies](574_results.md) · [Survey](../BENCHMARK_AUDIT.md)
+
+We have two questions for the 15-task study. Does it resemble the streams that continual instruction learners use? And could a result plausibly be credited to a novel intervention? The answers depend on the unit of rehearsal and what the model sees.
+
+## Streams
+
+| Source | Dataset and endpoint | Implication |
+|---|---|---|
+| [Wang et al., SEE, Findings of ACL 2025](https://aclanthology.org/2025.findings-acl.387/), §4 | Five and ten SuperNI tasks in the line of SSR. The first five span QA, question generation, sentiment, summarization and translation. Average ROUGE-L and backward transfer. | Avoid mixing these means with a 15-task sequence. |
+| [Wang et al., InsCL, NAACL 2024](https://aclanthology.org/2024.naacl-long.37/), §4 | 765 English SuperNI tasks grouped into 16 categories. Random replay samples from earlier tasks, competing with prototype selection and instruction-sensitive replay. | A category can include many definitions. A 16-step score does not give a 16-task per-definition estimate. |
+| [Jiang et al., ICLR 2025](https://arxiv.org/pdf/2502.11019) | Six SuperNI sequences separating generation, classification and mixtures. They study function vectors and evaluate generalization as well as previous tasks. | Show per-task scores and retain the published classification metric for the three designated tasks. Repeated orders are measurements on the same tasks. |
+| [Li et al., MIITA](https://arxiv.org/pdf/2607.22556), §4 and Appendix C | A 15-task SuperNI track together with Banking77, document sentiment and PAXQA. They retrieve update directions using semantic and uncertainty signals at inference. They summarize final scores across tasks and report budget-matched comparisons. | This supplies precedent for the **length and diversity** of the instruction stream and the memory question. Its stored directions differ from textual demonstrations. We cannot infer exact record identity from the paper. |
+
+The exact choice in [891](891_pre.md) is determined by the [FOREVER code and training files](https://github.com/WoodScene/FOREVER/blob/bbeb549a21e59d9490f20a2b02099ee766a67f48/utils/dataset_order.py). This lets us use two documented orders, account for 16 distinct records per earlier task, preserve published label strings, and test field movement on the same examples. We do not use the official evaluation sets or reproduce their published table.
+
+## Closest interventions
+
+* [Guo et al., Sample Design Engineering](https://arxiv.org/pdf/2404.13033), §4, compare placing the instruction before or after input during training. They favor instruction-first across the tasks studied. This is a direct precedent for the **field-order manipulation itself**. No novelty claim should rest on discovering that the two orders differ.
+* [Gu et al., Robustness of Learning from Task Instructions](https://arxiv.org/pdf/2212.03813) consider imperfect instructions. Their [data collator](https://github.com/jiashenggu/Tk-Instruct/blob/1bac1f22c2f5f6cd15ab0f4c96e3c7705e66d9e1/src/ni_collator.py#L34-L54) can draw randomly from five templates when the Tk-Instruct flag is used. These include definition only, positive examples alone, both and richer alternatives. The [assembly](https://github.com/jiashenggu/Tk-Instruct/blob/1bac1f22c2f5f6cd15ab0f4c96e3c7705e66d9e1/src/ni_collator.py#L126-L139) puts any posited definition before included examples and the task input. This checks the implementation of a capability. It does not show that every published checkpoint used that flag.
+* [Xue et al., PACIT](https://arxiv.org/pdf/2310.00901) use positive and negative demonstrations during instruction tuning and train the model to reason about their correctness. They shuffle examples. [Chen et al., PEARL, ICLR 2025](https://arxiv.org/pdf/2502.14628) train against a model that chooses challenging permutations of examples. Prompt augmentation, order robustness and learning from problems plus examples are all well-established.
+* [Weber et al., Mind the Instructions](https://arxiv.org/pdf/2310.13486) consider interactions among prompt components and consistency. [Fu et al.](https://arxiv.org/pdf/2609.03213) compare rules and examples as in-context evidence. Both help distinguish information available during inference from how its elements were jointly assigned while adapting the weights.
+
+Our narrower question is about changing which of two orders accompanies a retrieved example **when the number of exposures to every order and every example is fixed within every training record and the number of each joint display is fixed in every optimizer step**. Later evaluation crosses both factors. A task could systematically prefer definition first for unrelated reasons. Reversing the rehearsal assignment within that same task and scoring every display cancels that fixed preference. The comparison still includes effects of changes in how *other* tasks are rehearsed. [The single-API intervention](845_pre.md) addresses that question separately in the tool setting.
+
+Local reproducibility materials include [the ten papers](../external/cl-papers/) and [the pinned collator](../external/cl-code/jiashenggu--Tk-Instruct/src/ni_collator.py) for static inspection. No external release was executed for this review.

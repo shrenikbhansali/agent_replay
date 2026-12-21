@@ -1,0 +1,74 @@
+\section{Complete replay results by model}
+\label{app:scale}
+
+\begin{table}[h]
+ \centering
+ \caption{Means in percent on the three fixed service splits. Before refers to the end of A. New $h$ is accuracy on the edited response alone. $\change$ requires both members of the pair.}
+ \small
+ \begin{tabular}{lllrrrrrrr}
+ \toprule
+ & & &\multicolumn{2}{c}{Old}&\multicolumn{5}{c}{New}\\
+ \cmidrule(lr){4-5}\cmidrule(lr){6-10}
+ Model&Corpus&History&$\change$&$\joint$&$\deflt$&$h$&$\change$&$\stay$&$\joint$\\
+ \midrule
+ \tabrows{continual/table_full}
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+\paragraph{Adapting continual-learning baselines.}
+For a smaller replay budget we interleave two earlier examples with every 16 new ones. We compare ordinary tuning with a frozen earlier rank-eight adapter plus a trainable parallel rank-eight adapter. The orthogonality variant adds 0.5 times the sum of absolute entries of $A_{\rm old}A_{\rm new}^{\mathsf T}$ over projections, following the \citet{olora} implementation. The moving-average comparison uses a slow adapter with previous weight 0.25. We add the mean squared discrepancy of hidden states on real tokens of replayed examples across layers. A second version keeps the positive part of teacher minus student in this discrepancy and gives equal weight to the means of the earlier and current cross-entropies. We include the weighting alone. These are adaptations of \citet{ilora} to the same replay draws and fixed output vocabulary. We use the same optimizer and budget as the reference and do not tune on other streams.
+
+\begin{table}[h]
+ \centering
+ \caption{OLMo 2 1B on Unrelated. CLINC / BANKING, percent. Half gives the two replayed examples half the total cross-entropy weight.}
+ \small
+ \begin{tabular}{lrrrrr}
+ \toprule
+ Training & Old $\joint$ & New $\deflt$ & New $\change$ & New $\stay$ & New $\joint$\\
+ \midrule
+ Parallel, no replay & 0.3 / 0.6 & 96.4 / 96.2 & 0.6 / 1.4 & 95.0 / 94.3 & 0.1 / 0.5\\
+ Orthogonal, no replay &2.2 / 0.9&96.3 / 94.8&2.0 / 2.6&93.9 / 91.3&0.8 / 0.9\\
+ \midrule
+ Ordinary, 1:8 &56.1 / 55.3&97.0 / 96.1&37.1 / 28.2&92.3 / 94.1&32.3 / 26.4\\
+ Orthogonal, 1:8 &48.7 / 42.6&95.6 / 93.3&41.7 / 35.4&90.1 / 86.4&35.4 / 27.8\\
+ Moving average, 1:8 &55.7 / 55.7&96.5 / 96.1&40.9 / 28.2&91.5 / 94.0&35.4 / 26.1\\
+ One-sided, half, 1:8 &60.1 / 65.9&95.4 / 95.3&43.1 / 30.7&90.0 / 91.4&37.3 / 27.4\\
+ Half alone, 1:8 &61.3 / 69.0&95.2 / 95.4&46.6 / 35.6&90.2 / 91.5&40.9 / 32.4\\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+\section{Controls on which requests and names receive records}
+\label{app:controls}
+
+\paragraph{Within a service.}
+For each topic, $X$ determines which requests can carry unrelated lists and $K$ determines which names may appear on those lists. We report the two main effects averaged over the other assignment. Because a service contains several treated and untreated topics the effect can include interactions with its neighbors. Weighting each topic equally gives losses in $\change$ of 5.7 and 5.3 points for $X$ and 5.1 and 4.3 for $K$, on CLINC and BANKING respectively. Replacing all test distractors with earlier-service records leaves losses of 4.2 and 4.4 for $X$, 4.3 and 4.4 for $K$. Both main effects change ordinary accuracy by at most 1.2 points.
+
+\paragraph{Across services.}
+Within each service pair, match eligible list-bearing requests on default action and role without replacement, down to the smaller available count. For a given origin attach the matched set of lists to either the original or the opposite service. Two directions and two destinations yield four training trajectories. Each example is evaluated when its service both supplies and receives the lists, only supplies, only receives, and does neither. This balances assignments to services while retaining interference between services. A fifth CLINC service receives no lists in these comparisons. We verified equality of list multisets and total unpadded input tokens for each change of destination. The comparisons do not require identical padding, same positions of the nonempty lists, or identical token counts across different origins.
+
+\paragraph{Does the topic partition explain the service cue?}
+We reassigned the 60 CLINC topics across the four new services within default action, preserving counts and action distributions. We then repeated the matched intervention. With original test distractors, receiving lists now costs 4.2 points of correction, and with distractors from the new group it costs 3.8 points. The service-number swap attenuates both losses by only 0.2 points. The original contrast between BANKING and CLINC therefore cannot be attributed to random grouping of the new services alone. The intervention changes both the histories of individual topics and the co-occurrence of names.
+
+\section{Learning with a previous reader}
+\label{app:rehearsal}
+\paragraph{Target construction.}
+The random-list methods draw the four names from an earlier list for the same service in the log. Six of each sixteen observed requests have a blank live record. For each, if no prior list is available, repeat the observed example. Of 13,824 additions per corpus across splits, 13,805 on CLINC and 13,803 on BANKING have an available donor. Ground truth for those lists is computed only for the privileged control and the audit. There is no student gradient through a previous model.
+
+\paragraph{Choosing a key.}
+The alternative in \cref{sec:alternatives} extracts the set of distinct names from all current training lists per service. It has within-stage lookahead. Normalize repeated requests by case folding and collapsing whitespace within a service. For a blank request collect all logged blank actions. Discard a candidate if some appearance on a live list with the same request assigns a different action from the logged response. Fall back to all candidates if this would remove every key. Score remaining candidates by panel probabilities, with a seeded random ordering to break ties. To impose a shared default, sum the votes for each key separately by logged action over \emph{other distinct requests} in that service with a unique blank label. Remove excluded votes. Prefer candidates for which the current blank action is a maximizer with positive support. In the absence of any agreement ignore this last filter. No gold topic is needed. The raw panel and exclusion-only variants omit both restrictions or just the shared-default restriction.
+
+Searching the whole catalog costs an average of 47,256 prior reads per split on CLINC and 32,043 on BANKING, with 3.87 and 2.87 million unpadded tokens respectively. Calls are batched and the resulting hypothesis can be reused. Generating a student response at test requires one ordinary pass. A cheaper heuristic ranks by Dice overlap of distinct character 2--4 grams and achieves 62.0\% and 63.4\% new joint success. Random keys give 27.4\% and 33.7\%. Replacing customer text with the proposed key in the added examples gives 35.5\% and 27.7\%. The overall gap from Blank, in points over the three paired splits, ranges from $+2.0$ to $+17.8$ on CLINC and $-16.0$ to $+19.8$ on BANKING for the proposed key.
+
+\paragraph{Policy checks.}
+A hard target from the proposed key is correct on 85.4\% and 91.5\% of lists, yet it is wrong about two thirds of the time when the true key is absent. Replacing the fallback on these selected lists reduces the conditional error to 34.4\% and 28.2\%. It also improves resistance, though its test joint scores are slightly lower. Neither the labeling oracle nor our analytic reconstruction optimizes the composition of training requests.
+
+\paragraph{Multiple reads at inference.}
+A different system keeps the earlier adapter. Query it three times, shifting all values cyclically, recover the centered response of \cref{app:proof} and supply the unlisted answer from the latest model as fallback. With the 1:8 Unrelated checkpoint this costs three prior calls and a current one for a list and obtains 66.6\% and 68.4\% new joint success. A nine-call code designed to identify each slot gives 66.8\% and 68.0\%. We find no advantage commensurate with that extra cost.
+
+\section{Changing the reader architecture}
+\label{app:pointer}
+We can design a decoder that predicts which of four entries to use or whether to fall back. Like a copy mechanism \citep{pointer,copynet}, the output then depends directly on the visible values. We hide the values in the learned prefix that scores the entries. A later position produces a default distribution. In routing, the mixture of these distributions and the displayed values is trained on the final action. The correct entry is unavailable. During subsequent learning we freeze the initial adapter and compare two versions of a new adapter, active everywhere or active only after selecting the entry. Both have equal parameter counts. In the latter, masked updates leave every prefix prediction unchanged on the evaluation set. With 1:8 replay, new $\change$ rises from 23.2\% to 70.8\% on CLINC and 30.3\% to 78.0\% on BANKING. New $\joint$ reaches 59.5\% and 64.7\%, comparable to the inexpensive Blank condition. Without rehearsal this intervention still protects the prefix, but old $\joint$ is only 31.1\% and 28.7\%. The default can be forgotten separately.
+
+With full names, a training answer matching an entry supplies a much stronger signal about its identity. On MQuAKE-T, when learning at all positions, the resulting reader scores 58.8\% new $\change$ and 55.6\% new $\joint$ on reworded questions. Protecting the prefix gives 63.1\% and 54.2\%. On questions with different initial entities these two systems score 57.1\% and 44.3\%, versus 63.2\% and 50.1\%. Thus the large improvement over the direct reader on this task can largely come from changing how names are copied. Attributing it all to preventing updates would overstate the intervention.

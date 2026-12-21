@@ -1,0 +1,29 @@
+\subsection{What if both views occur at the same step?}
+\label{app:within}
+In the original design the two presentations occur at different optimization steps. Their learning rates and loss denominators may differ. We now take the same 128 slots in first-pass order and group four slots into a minibatch of eight presentations. Both views of each slot contribute to the same gradient. All five copies see the same tokens in the same positions, with dropout off. We keep the 15 starting checkpoints of each model and apply the same coefficient exchange to the incoming skills only.
+
+For one slot let $\ell_{v,j}$ be the mean token loss of segment $j$ given the correct prefix in view $v$. Let $g_j=\ell_{D,j}-\ell_{R,j}$. With $T$ supervised tokens in this step and $d=\min(m,c)$ as in Section~\ref{sec:credit}, the contribution of the slot to the change from the uniform objective to A is
+\begin{equation}
+\label{eq:exchange}
+  -\frac{d}{T}\left(g_{\mathrm{name}}-g_{\mathrm{rest}}\right).
+\end{equation}
+The method tokens lose total mass $d$ on D and gain it on R. The rest receive the converse change. M reverses the sign of the expression. This identity applies at fixed parameters before clipping and AdamW. It does not predict the sign of the effect on generated commands.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{llrrrl}
+\toprule
+& Comparison & D & R & R$-$D & 95\pct{} interval\\
+\midrule
+\tablerows{synchronous}
+\bottomrule
+\end{tabular}
+\caption{Change in game completion, in points, with both views in the same update. The first two comparisons for each model concern incoming skills. The interval describes the difference of differences.}
+\label{tab:synchronous}
+\end{table}
+
+At 7B, changing from M to A loses 332 direct wins and adds 16 assisted wins across 1,260 incoming assessments. The net change in assistance benefit is positive in all three curricula (16.67, 29.76, 36.43 points). Relative to the arbitrary-position control, the difference is $29.05$ points $[25.82,32.19]$. Among the 581 assessments of unseen triples the unadjusted change is 25.56 points. The assisted policy in A still trails uniform weighting by four wins. The earlier and incoming groups have effects of opposite signs (Table~\ref{tab:synchronous}).
+
+The same-step design uses 1,823,457 input and 35,078 target tokens per treatment summed over all 15 updates, and 1,993,857 positions including padding. Pairing changes the number of distinct records in a step. Comparing the sizes of the effects across designs cannot isolate an effect of scheduling alone.

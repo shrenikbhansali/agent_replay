@@ -1,0 +1,60 @@
+\section{Identifying changes in a teacher's behavior}
+\label{app:proof}
+
+All claims in this section concern access to probability vectors for one fixed request and its list of keys. We may vary the displayed values. The learner knows a correct default $y$. Nothing requires the earlier model to put its fallback mass on $y$. Total variation for probability vectors is half the $\ell_1$ distance. We use this same distance on signed vectors of a common total mass. The following lemma is useful because subtracting two estimated distributions can give a negative coordinate.
+
+\begin{lemma}[Projection on an allowed set]\label{lem:project}
+Let $\Delta_S$ be the simplex on a nonempty subset $S$ of the coordinates. Denote Euclidean projection onto it by $\Pi_S$. On the affine space of vectors summing to one,
+\begin{align*}
+ \norm{\Pi_S(u)-\Pi_S(v)}_1 &\le \norm{u-v}_1,\\
+ \tfrac12\norm{u-\Pi_S(u)}_1&=\inf_{p\in\Delta_S}\tfrac12\norm{u-p}_1
+ =\max\bigg\{\sum_j(-u_j)_+,\ \sum_{j\notin S}(u_j)_+\bigg\}.
+\end{align*}
+\end{lemma}
+\begin{proof}
+Projection has coordinates $(u_j-\tau)_+$ on $S$ and zero elsewhere, with the unique threshold $\tau$ making the sum one. This follows by imposing a multiplier for the sum and truncating at zero. On a segment where the active set $I$ is fixed, its derivative in direction $h$ has coordinates $h_i-\sum_{j\in I}h_j/|I|$ on $I$ and vanishes elsewhere. Since $\sum_j h_j=0$,
+\[
+ \sum_{i\in I}\bigg|h_i-\frac{\sum_{j\in I}h_j}{|I|}\bigg|
+ \le \sum_{i\in I}|h_i|+\bigg|\sum_{j\notin I}h_j\bigg|\le \norm{h}_1 .
+\]
+The projection is continuous and piecewise affine. Splitting the segment at changes of active set yields the first assertion.
+
+On a fixed-sum hyperplane half the $\ell_1$ distance equals both the total mass raised and the total mass lowered. Raising negative coordinates and removing positive disallowed coordinates are necessary. If $\tau\ge0$, only negative coordinates have to increase. If $\tau<0$, only positive disallowed coordinates decrease. Thus at least one of the two lower bounds is attained in either case.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:anchor}]
+In the unanimous query, the responsive part contributes $(1-\norm{b}_1)e_y$. Subtracting this distribution and adding $e_y$ gives the first assertion. The same cancellation holds if the responsive part redistributes a constant total mass among the currently displayed values. For the lower bound, choose a position $i$ with $w_i\ne y$. If the only query is $v$, a teacher that always emits $v_i$ and one that always copies position $i$ return the same distribution. Replacing their fallbacks gives respectively $e_y$ and $e_{w_i}$. This also precludes an exact randomized algorithm with probability one, since a finite alphabet gives a query with positive probability.
+
+For the upper bound, the triangle inequality gives $\frac12\norm{H-P_y(w)}_1\le2\epsilon$ using the two noisy readings. The target belongs to $\Delta_S$. Apply \cref{lem:project}. For sharpness set $a=2$, $m=1$, $y=1$, $w_1=2$ and $0\le\epsilon\le1/4$. Use two models with $q_1=1/2\pm2\epsilon$ and $b=(1-q_1)(1,1)/2$. Both are within $\epsilon$ of a common transcript on \emph{every} assignment, namely probability $1/4$ for the second symbol at value 1 and $3/4$ at value 2. Their desired probabilities of symbol 2 differ by $4\epsilon$. Any one estimate therefore incurs worst-case error at least $2\epsilon$. These errors are bounded deterministic discrepancies. Independent sampling noise would be a different problem.
+\end{proof}
+
+\begin{proposition}[Smallest joint repair of two readings]\label{prop:repair}
+Let $U,V$ be the two observed distributions on $w$ and $(y,\ldots,y)$, and $H=e_y+U-V$. Write $d=\frac12\norm{H-\Pi_S(H)}_1$. Then
+\[
+ \min_{T\text{ satisfying }\eqref{eq:teacher}}
+ \max\{\TV(U,T(w)),\TV(V,T(y,\ldots,y))\}=\frac d2.
+\]
+\end{proposition}
+\begin{proof}
+Every valid pair produces a vector in $\Delta_S$. The lower bound follows by \cref{lem:project} and the triangle inequality. Write $\delta=U-V$, let $M=\sum_j(\delta_j)_+$, and let $J$ be the set of values in $w$ other than $y$. Set
+\[
+ s=\min\bigg\{(-\delta_y)_+,\sum_{j\in J}(\delta_j)_+\bigg\}.
+\]
+Choose $r$ supported on $J$ with $0\le r_j\le(\delta_j)_+$ and $\sum_jr_j=s$. Keep the transfer $\delta'=r-se_y$. It has the same sign as $\delta$ wherever nonzero and no larger absolute coordinates. The discarded part has half-norm $M-s$. This is $d$ since the total negative mass in $H$ is $M-(-\delta_y)_+$, and the positive mass outside $S$ is $M-\sum_{j\in J}(\delta_j)_+-(\delta_y)_+$. If $\delta_y>0$, the first bound is already $M$.
+
+Set $U'=U-(\delta-\delta')/2$ and $V'=V+(\delta-\delta')/2$. Each coordinate stays between its two original values and each vector sums to one. Both distances to the corresponding original distribution are $d/2$. Assign $r_j$ to any one slot displaying $j$ for each $j\in J$ and put $b=V'-s e_y$. This vector is nonnegative because $V'_y-U'_y=s$. Then $U'=b+r$ and $V'=b+se_y$ are realized by the same reader. This construction includes $s=0$ and the case of identical queried lists.
+\end{proof}
+
+\paragraph{Interpretation.}
+This diagnostic cannot establish semantic correctness. On the generated routing examples, the mean minimum simultaneous changes per pair are 0.0088 (CLINC) and 0.0102 (BANKING). Among examples with minimum change below $10^{-8}$, the projected target's most likely action is correct on 75.3\% and 78.4\% respectively. These are below the overall 81.8\% and 85.1\%. Numbers here pool the 13,805 and 13,803 generated lists with an available donor across the three runs. Each pair may have a different witness. None of these statements imply that the same $q$ fits many different assignments. As a numerical check we solved 988 independent linear programs over $b,q$ and absolute residuals, including 192 on real teacher pairs. They agreed with the formula to $10^{-12}$.
+
+\begin{proposition}[Recovering a reader]\label{prop:reader}
+For $a\ge2$ and $m\ge1$, exact recovery of all of $b,q$ in \cref{eq:teacher} requires and suffices to have $1+\lceil m/(a-1)\rceil$ probability queries in the worst case.
+\end{proposition}
+\begin{proof}
+Start with all values set to one reference symbol. Partition positions into groups of size at most $a-1$. For each group, use a single query that gives each of its entries a distinct non-reference symbol and leaves the others fixed. The difference from the first reading in the corresponding coordinate is the entry's mass. Subtract the recovered contributions to obtain $b$.
+Conversely, consider a reader with strictly positive coordinates in $(b,q)$ and fix the transcript of a deterministic adaptive strategy on it. The parameter space has dimension $m+a-1$ relative to its affine hull. Each query contributes at most $a-1$ linear constraints beyond normalization. With fewer than the stated number of queries there is a nonzero tangent perturbation preserving every response. A sufficiently small perturbation stays positive. By induction the strategy picks the same subsequent queries and cannot distinguish the two readers.
+\end{proof}
+
+\paragraph{Implementation.}
+For the full recovery comparison we randomly permute symbols and positions per request, invert as in \cref{prop:reader}, and project the resulting $q$ onto the nonnegative region with total at most one. We place the residual mass on $y$. For cyclic changes we add the same offset to all values modulo three, undo that offset on the response and average over the three offsets. The fallback then contributes a uniform vector under \cref{eq:teacher}. Subtracting the least coordinate and assigning all residual mass to $y$ is exact if some symbol has zero responsive mass. Otherwise it removes an unidentified uniform component of responsive mass as well.

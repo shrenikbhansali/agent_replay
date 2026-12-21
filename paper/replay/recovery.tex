@@ -1,0 +1,25 @@
+\subsection{Selecting a display before decoding}
+\label{app:repair}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Model & Choice & Random & Other & Opposite & Best & Lookup & Both & Lookup minus Best\\
+\midrule
+\tablerows{restore}
+\bottomrule
+\end{tabular}
+\caption{Selecting the order of the same 50 names or choosing whether to show the list at all. Random averages both choices on a specialized fit. Other borrows the bits from the next assignment. Opposite reverses the lookup decision. Best uses outcomes to choose one display for an entire fit. Both uses a separate model trained with both displays and deployed with a random choice. Final column gives the paired difference in points with a 95\pct{} interval over sampled tools.}
+\label{tab:restore}
+\end{table*}
+
+We give the E5 query and passage encoders only request text, resolve ties using a fixed record identifier and retrieve one of 100 records. We store one bit for each record, using the positive display as the default for 14 tools without an assignment. We commit all choices to disk before joining the decisions to scores. Table~\ref{tab:restore} also summarizes the list-access intervention, where the bit specifies whether the agent sees the current list. Tool exposure, context length and copying opportunities can then differ at inference.
+
+\paragraph{What the index supplies.}
+On the 36 paired tools the lookup recovers the practiced order in 93.58\pct{} of cases. Across all 50 tools it retrieves the correct API on 85.50\pct{} of requests. Copying the complete retrieved answer solves 37.97\pct{}. Replacing just the generated name with the retrieved name and leaving the parsed payload unchanged gives 51.74\pct{} on OLMo 7B, below the ordinary lookup by 4.06 points $[1.50,7.20]$. This postprocessing control cannot change which arguments the agent generates. Using lexical similarity for the order decision gives 54.66\pct{}, 1.89 points $[-0.58,3.07]$ above Best.
+
+\paragraph{Population and inference.}
+We average by API and then equally across the 18 OLMo 7B fits or six fits for each other model. Within each of 10,000 draws we resample pairs within release, keep the one unpaired earlier tool, resample the 13 final tools and reselect Best for each fit. On OLMo 7B the difference from Both is $-0.06$ points $[-1.60,1.38]$, insufficient to establish equivalence. Intervals describe variation over the enrolled tools for these trained agents. We score the response already available for the selected display. We did not time a new serving system or account for changes to numerical precision from rebatching.

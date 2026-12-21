@@ -1,0 +1,22 @@
+\begin{abstract}
+Given all feature vectors, how many responses suffice to estimate the full least-squares fit without bias? For any real design of rank $d$ with $n>d$ rows and any budget $d\le s\le n$, we give a randomized linear estimator whose expected squared prediction error above optimum is at most
+\[
+ \frac{d(n-s)}{(s-d+1)(n-d)}
+\]
+times the optimal squared error, for every response vector. The leading constant is sharp whenever $s-d$ diverges, including with a vanishing fraction of extra labels. For each fixed design, adaptive queries and nonlinear estimation cannot improve the minimax factor, both with and without an unbiasedness constraint. The proof samples the omitted rows from a determinantal process whose geometry is chosen to control the worst residual direction. A polynomial real-arithmetic construction achieves any relative slack. We characterize finite equality above rank, give a version for function approximation, and test the bounds by independent primal and dual programs.
+\end{abstract}
+
+\section{Introduction}
+Suppose a research group has an $n$-row feature matrix and enough money to label only $s$ rows. It wants to report the least-squares fit that all $n$ labels would produce. Unbiasedness matters when several investigators will combine their fits. A guarantee for every fixed label vector matters when the linear model may be wrong in systematic ways. At $s=d$, volume sampling gives both properties with expected loss at most $d+1$ times optimum \citep{reversevolume}. What is the value of the next $d$ labels?
+
+We show that $2d-1$ labels already suffice to halve the problem in the following precise sense. The expected loss due to missing labels is no larger than the entire irreducible residual loss. If $2d-1>n$, simply read all labels. More generally, when the panel is large compared with the label budget, $d+h$ labels suffice for excess loss $d/(h+1)$ times optimum. For instance, a rank-100 problem needs at most 1,099 labels to guarantee 10\% excess. A finite-population correction improves these bounds as $s$ approaches $n$. The factors are sharp to first order across all dimension sequences with $h\to\infty$, even if the statistician may inspect each answer before choosing the next question.
+
+\paragraph{What is already possible?}
+\citet[Section 3.4]{reversevolume} ask whether a form of volume sampling with $O(d)$ labels can give a constant approximation in expectation. The ordinary unweighted rule has serious worst cases \citep{leveragedvolume}. The unbiased minimax formulation of \citet[Definition 8 and Proposition 9]{derezinskiminimax} gives an upper bound of order $\phi/s$ once $s$ is at least a constant times $d\log n$, where $\phi=\tr((X^\top X)^{-1})$ for coefficient loss.
+
+The order $O(d/\epsilon)$ for prediction alone is known \citep[Theorem 1]{chenprice}. There is even a short route from that theorem to the same order with unbiasedness. For orthonormal columns, fit a preliminary coefficient vector $b$ to constant expected relative error with $O(d)$ labels. Independently draw $k$ rows with probabilities $p_i=\|u_i\|^2/d$, where $u_i^\top$ is row $i$. Add to $b$ the average of
+$u_i(y_i-u_i^\top b)/p_i$ on the new draws. Conditional on $b$, this is unbiased for the full fit and its mean squared error is at most $d\|y-Ub\|^2/k$. One may draw all indices up front. This argument leaves open the constant, the regime just above rank, and the behavior near a census.
+
+Our conclusions address these questions together. The estimator has a prescribed number of rows, uses a single fixed-size determinantal law for the exact existence result, and allows a general quadratic loss. A second result characterizes the best possible error \emph{for each individual matrix}. It explains why in this problem, unlike in general active learning, optimizing over nonadaptive linear estimators suffices. Its proof uses the information revealed by \emph{all} possible adaptive transcripts. Finally, an all-subsets lower bound and two dimension reductions show why the resulting universal guarantee has the right leading constant.
+
+

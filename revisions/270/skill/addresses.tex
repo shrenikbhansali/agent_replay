@@ -1,0 +1,34 @@
+\section{Changing memory access with the learner}
+\label{sec:addresses}
+
+The search intervention also lets us test whether the agent should change its memory policy as it gains experience. We first construct a memory control with the same resource guarantee as the search control.
+
+\paragraph{Two kinds of assistance.}
+After a lookup, an agent writes two API calls. Let $X,Y$ record whether the search revealed the manual page of each. Exactly one memory key can be read. The key is a function name and the reply contains examples of prior successful uses, possibly empty. Retrieval for a given key is independent of the manual. The harness supplies that reply to the appropriate call writer. Let $h(x,y)$ be the probability of reading the first key. We want to preserve the access frequency of \emph{each} key, including conditional on stopping length, as we change which pages are seen together.
+
+\begin{proposition}[Balanced addressing]
+\label{prop:memory}
+An addressing rule preserves each key's read probability under every change of the page law with equal individual marginals exactly when $h$ is affine. If the rule is symmetric under exchanging the tools, it must have the form
+\begin{equation}
+ h_\lambda(x,y) = \tfrac12[1+\lambda(y-x)],
+ \qquad -1\le\lambda\le1.
+\end{equation}
+\end{proposition}
+\begin{proof}
+By \cref{eq:four}, invariance is equivalent to a zero coefficient on $xy$ in the multilinear expansion. Exchanging tools imposes $h(y,x)=1-h(x,y)$. This fixes the constant and makes the two slopes opposites. Requiring a probability gives the stated range.
+\end{proof}
+This is implementable from the actual log. At $\lambda=1$, use memory for the operation missing its manual and break ties uniformly. At zero, choose a random key. At $-1$, reinforce the operation with a manual. For each fixed rule, the two searches match the rates of \emph{every} page and \emph{every} key. A read can still coincide with the presence of a manual at a different rate.
+
+Write $n_i,d_i,r_i,s_i$ for success on call $i$ with neither aid, the document, the memory reply, or both. Condition on all randomness of the individual calls. For $\lambda=1$ the interaction in \cref{eq:interaction} is
+\begin{align}
+ I_1 ={}& (r_1 n_2 + n_1 r_2 + s_1 d_2 + d_1 s_2)/2 \nonumber\\
+         &-d_1r_2-r_1d_2.
+\end{align}
+Without using memory it is $(d_1-n_1)(d_2-n_2)$. For a random address it is
+$[(s_1-r_1)(d_2-n_2)+(d_1-n_1)(s_2-r_2)]/2$.
+These expressions follow by multiplying the two calls' success indicators in each of the four cases. Averaging over a common distribution of potential replies gives the result for randomized writers. For example, suppose both calls require assistance, a manual suffices, and a memory example succeeds with probability $w$ when used alone. The interaction is $1-w$ with a random address and $1-2w$ with targeted retrieval. For $w>1/2$ memory addressing alone can reverse the best search. A model that always solves both calls unaided and with either form of help is indifferent.
+
+\paragraph{A continual agent.}
+We implement a loop using only the agent's own accepted calls. Its harness retains some of the successes as practice problems and reserves others for self-testing. It pairs two verified requests and trains the model to produce the arguments of a single named function in this longer context. There is no intermediate action or output passed between calls. Hiding the manual in a fraction of the lessons forces the model to predict the signature. Showing it trains the model to use new interfaces.
+
+After an update, the harness estimates success in the four contexts above by recombining reserved requests. It can then compile a plan for two predicted operations by enumerating feasible allocations of documentation and examples. It maximizes the product of estimated success rates. This is an independence approximation for choosing a plan. The evaluator always checks joint success. We compare the resulting schedules to fixed rules and test whether the audit should also set the probability of showing each manual in subsequent lessons.

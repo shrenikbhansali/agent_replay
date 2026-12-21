@@ -1,0 +1,11 @@
+\section{Related work}
+
+\paragraph{Continual learning in agents.}
+Self-improving agents can choose memories, update their weights, and revise the harness around them. COVE addresses adaptive internalization \citep{cove}. TMEM makes online low-rank updates alongside explicit memory \citep{tmem}. Co-Harness and Evo$^2$ address weight--harness co-evolution \citep{coharness,evo2}. Continual harness learning, experience reuse and the evaluation of self-evolving agents motivate testing all components over a stream \citep{clh,reuseagent,selfcl,cleexam}. RSIFlow and JIT-Agent let agents adapt the improvement process or the workflow \citep{rsiflow,jit}. We model a smaller space of changes. Here the feedback from an evolving program into the weight update can be computed exactly at a fit. The reversal we measure is related to interference among scaffold components \citep{cci}.
+
+\paragraph{Training with assistance.}
+Modality dropout \citep{moddrop} and training with imperfect retrieval \citep{raft} already vary the help available during learning. Our second exposure is one instance of this idea. We study the exact effect of withholding that help on the cost of discovering a lesson and on the behavior of the entire next agent. Our bound depends on the contrasts the program cannot separate.
+
+\paragraph{Querying and optimization.}
+Nonadaptive set selection with uncertain weights \citep{queries} and verification of uncertain matroid bases \citep{uncertainty} give the starting point for the acting problem. Safe screening can eliminate samples and features without changing the solution of convex learning problems \citep{sss2016,screenRSVM}. Our stopping test operates on unknown, individually charged model responses that enter the optimization itself. It asks to recover the new external state, optimum value and score derivatives for all completions. The tools in the proofs include classical separation theorems and weighted bipartite cover.
+

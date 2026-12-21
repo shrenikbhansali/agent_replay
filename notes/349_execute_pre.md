@@ -1,0 +1,17 @@
+# Execution and one-bit feedback for the database agent
+
+December 17, 07:57 UTC. [Candidate protocol](348_candidates_pre.md). We have seen early timings and substantial token-cap exhaustion in generation. We have not read any completion or scored a query. Fix extraction and agreement here. After exact duplicate removal there are 5,747 stream questions on 112 databases and 1,244 on 28 other databases for development.
+
+### Action construction
+
+For a response consisting of a single SQL block, strip an optional surrounding SQLite or SQL Markdown fence. If the model gives a prose explanation around one complete fenced SQL block, keep just that block. Reject multiple blocks. Otherwise require the text to start with SELECT or WITH after stripping whitespace. If the generation was cut off, a complete fenced block or a statement terminated by a semicolon may still be used. Reject the rest. Evaluate one statement with Python SQLite on the published local database, immutable, read-only and query-only, restricted to the existing 242 allow-list, no external connections, bounded operations and rows. Score an unsupported response, constant answer, error or invalid reference as failure. No hand cleanup. Duplicate SQL need only execute once per request. Save environment status, number of rows and columns, and equality relationships. Keep the outcome comparison separate. No reference answers, results, SQL, table labels or hidden task classes in model features.
+
+### Comparison
+
+Use the supplied reference program on the corresponding database as the oracle. Compare ordered rows if ORDER BY appears in the reference, a multiset of rows otherwise. Preserve column order and duplicates. Compare SQL integer and real by their exact numeric value. No table names or reference SQL are exposed. This is the local Spider 242 execution convention with a deterministic denial of clock-dependent functions for the new studies. The database is public benchmark data. Omit literal row values from reports. Keep response fingerprints private to execution and verification. Account for cached executions and deployed calls separately. There is no recommendation to execute generated code against a real service.
+
+### Compatible failures
+
+Answers that agree as ordered rows necessarily have the same reward. Equal multisets can differ on an order-sensitive request. For a model of credit, the hidden answer may be any ordered result, any unordered multiset or an answer outside the support. The event that a given candidate succeeds contains two possibilities, its ordered result under ordered grading and its multiset under unordered grading. It is legitimate to sum their probabilities when the hypotheses are disjoint. Multiple candidates can succeed. Query order or correct program identity must never be supplied to the acting agent. Equality alone determines which collections of outcomes are possible.
+
+Generate the source and holdout drafts and local tool observations before using any approval for training. The verifier has a private reference fingerprint per request. Only a single agent-selected outcome is revealed before each learning step. Independently audit action choices and all received bits. Later report the ceiling over all generated candidates on development as a diagnostic. Do not expose it during collection. The number of candidate executions per commitment is reported independently of the one training answer. No official Spider validation or new LifelongAgentBench agency grades.

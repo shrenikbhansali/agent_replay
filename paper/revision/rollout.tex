@@ -1,0 +1,47 @@
+\section{Choosing how far to deploy an update}
+\label{sec:rank}
+
+Adopting a learned procedure everywhere can be a poor choice. The agent might want to switch only on tasks where its weights and memory agree. The number of such tasks to accept is itself a useful parameter of the harness. Picking it to maximize the apparent gain and applying a single test afterward can overstate the evidence.
+
+\paragraph{A ranking from every success.}
+Before opening $J$, rank the unresolved requests from strongest to weakest preference for the change. Each request has a reference and challenger, possibly learned using all successes. Fix tie breaking as well. Every prefix $1{:}k$ defines a deployment rule. Denote its vote and pending gain by $S_k,G_k$. Let $R_k=\sum_{i=1}^k\varepsilon_i$ with independent uniform $\varepsilon_i\in\{-1,1\}$.
+
+\begin{theorem}[Sharp simultaneous approval]\label{thm:prefix}
+Let $b_1,\ldots,b_D$ be a positive nondecreasing integer boundary chosen using the training release. Conditional on that release and the learner's coins,
+\begin{align*}
+ &\pr\{\exists k:\ S_k\ge b_k,\ G_k\le0\}\\
+ &\quad\le\pr\{\exists k:\ S_k-G_k\ge b_k\}\\
+ &\quad\le\pr\{\exists k\le D:\ R_k\ge b_k\}.
+\end{align*}
+For every such boundary, a single configuration of binary outcomes attaining both inequalities exists in the unrestricted set of worlds. Two solvers suffice.
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:signs}, we can first sample the locations of the nonzero errors and then fill them in order from a fair walk. At rank $k$ the cumulative error is $R_{n_k}$, where $n_k\le k$ counts the nonzero errors so far. A crossing implies $n_k>0$ and $R_{n_k}\ge b_k\ge b_{n_k}$.
+
+For sharpness consider all possible \emph{first} crossing times of the fair walk. At any such time $t$ the walk reaches $b_t$ exactly, since it steps by one and the boundary never decreases. One can draw a deterministic unit-step path from the origin through $(t,b_t)$ for every possible first crossing time. Indeed $b_t$ has the parity of $t$ and is at most $t$. For consecutive possible times $u<v$, a path that crosses first at $v$ was below $b_u$ at $u$, so $b_v-b_u\le v-u$.
+
+Choose the increments of this deterministic path as the gains $\delta_i$, extending arbitrarily by unit steps. Exactly one solver wins per request. The error walk now moves at every step. Each gain contributes either to $S_k$ or to $G_k$. Thus at the first error crossing $t$, both $S_t-G_t$ and $S_t+G_t$ equal $b_t$. We have $S_t=b_t$ and $G_t=0$, a false approval. If crossing is impossible the assertion is trivial.
+\end{proof}
+
+\paragraph{The deployment rule.}
+Choose a nondecreasing integer penalty $a(k)$ starting at zero, using the release. Compute the smallest positive integer $c$ satisfying
+\begin{equation}\label{eq:critical}
+ \pr\{\max_{0\le k\le D}(R_k-a(k))\ge c\}\le\alpha .
+\end{equation}
+Open the private assignments and maximize $S_k-a(k)$, preferring the smallest tied prefix. If this maximum is below $c$, keep the reference. Otherwise switch that prefix. With probability at least $1-\alpha$ every prefix simultaneously has
+\begin{equation}\label{eq:lower}
+ G_k\ \ge\ S_k-a(k)-c+1.
+\end{equation}
+This is a guarantee for the queue. It also allows an operator to consider execution costs and choose any other prefix with a positive bound. It gives no assurance conditional on a rare positive decision.
+
+\paragraph{Computation.}
+Let $M_i$ be the pathwise maximum of a walk starting just before step $i$ and paying the remaining increments of the penalty. Include stopping immediately. Its distribution satisfies the backward recursion
+\[
+ M_i\ \overset{d}{=}\ \max(0,M_{i+1}+\varepsilon_i-a(i)+a(i-1))
+\]
+with $M_{D+1}=0$. The future maximum is independent of $\varepsilon_i$. Shifting integer counts twice and pooling nonpositive values gives the exact distribution with $O(D^2)$ additions and $O(D)$ counts. For $a=0$ reflection gives $\pr(R_D\ge c)+\pr(R_D>c)$ directly. For 2,800 ranked tasks and $\alpha=.05$ that constant threshold is 104 net votes. With $a(k)=\lfloor k/16\rfloor$, the threshold at rank 420 falls to 51. The latter design requires more evidence later in the ranking.
+
+\paragraph{Different thresholds for different skills.}
+A learned procedure may group tasks before opening $J$, then set a separate threshold for each group. For instance, two program likelihoods with and without memory can favor the same proposal or disagree. For disjoint groups $g$ with their own rankings and penalties, replace the maximum in \cref{eq:critical} by a sum of independent group maxima. Convolution gives the cutoff. Maximize observed penalized votes separately in each group and apply one correction for the total. \Cref{app:groups} proves simultaneous coverage over the product of possible cutoffs and gives a bound on regret relative to the best cutoffs in hindsight.
+

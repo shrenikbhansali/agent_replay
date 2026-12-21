@@ -1,0 +1,25 @@
+\section{The experiment as a finite information comparison}
+\label{app:definition}
+
+A split fixes the utterances and their ordering, grouping into services, ordinary answers at both dates, public entry names, base model, training design, and assignment samples. Let $H$ be a uniformly chosen index of one of the four realized agents, independent of a uniformly chosen request. For every affected request the correct entry $I$ is a bijective function of $H$ conditional on that request and the family of histories. We give the comparator everything about the family except the realized index. This can include the code, all training inputs, all later targets, and even a lookup from every possible observation to the set of compatible keys. Without a history-dependent observation the probability of correct identification is exactly $1/4$. With an observation it equals the sum of posterior maxima weighted by observation probabilities. This is the usual Bayes vulnerability under a guessing reward \citep{gain}. The only randomness needed here is the choice of a member of the family. No independence assumptions about trials of training are required.
+
+For the realized greedy interface $G$, every class contains distinct correct entries. The conditional distribution is uniform within the class, so the remaining entropy in bits is
+\[
+     H(I\mid Q,G)=\EE_{Q}\sum_c \frac{m_c}{4}\log_2 m_c .
+\]
+Here $Q$ includes the previously specified public information. Write $Z$ for a particular set of numeric probes and $e$ for the error rate of a rule based on these probes. Fano's inequality \citep{covery} gives
+\[
+    \operatorname{MI}(I;Z\mid Q,G) \ge H(I\mid Q,G)-h_2(e)-e\log_2 3 ,
+\]
+with $h_2$ the binary entropy and $\operatorname{MI}$ conditional mutual information. For a refinement, on instances with $m_c=m$ give a diagnostic decoder the $m$ permitted entries in its class and restrict score maximization to those entries. With its error $e_m$ the lower bound becomes
+\[
+    \sum_{m=2}^4 \Pr\{|c|=m\}
+              \left[\log_2 m-h_2(e_m)-e_m\log_2(m-1)\right]_+ .
+\]
+The conditional entropy before using $Z$ is $\log_2 m$, and the same argument applies to the restricted alphabet separately in each stratum given $Q,G$. Terms for empty strata vanish. In the main 1B comparison 1.580 bits remain after the hard transcript and the latter procedure certifies at least 0.336 further bits in the scores on average, computing the bound per split. This decoder is a diagnostic only. Our deployed selector never receives the list of compatible histories. The result quantifies discrimination among realized agents. An arbitrary unique identifier of a model could also carry history information without telling us how to act on another request.
+
+\paragraph{Conditioning and generalization.}
+Whenever we report a subset such as initially acquired requests, we retain \emph{all four} histories. Selecting individual histories based on their errors would change the conditional prior. Selecting all histories together preserves the finite comparison, but selection on post-update constancy is still outcome-dependent. We also report the unconditional population and selection on acquisition alone. The experiment uses deliberately paired histories within a split. It estimates neither the distribution of histories encountered in deployment nor the average effect across a population of independent checkpoints.
+
+\paragraph{Sources of variation.}
+Identical prompts and targets at the second date mean identical supervised inputs. They need not yield identical gradients, since the parameters differ. Accelerator variants and nondeterminism can add variation. They cannot be ruled out as a source of some distinctions available to the ideal lookup. We compare a fixed algorithm using no cross-model observations to this potentially very strong lookup. In particular, the bound can increase if meaningless numerical variation breaks a greedy tie. It is never a claim that two hidden states are identical.

@@ -1,0 +1,62 @@
+\section{Finite equality and strictness}\label{lin:equality}
+This section proves the finite equality claims of \cref{thm:activelower} for $h,q\ge1$. The endpoint $s=d$ was handled in \cref{lin:lower}. We work over the reals with $L=I_d$. All upper bounds use the unbiased class and all sufficient conditions for equality apply even in the unrestricted class.
+
+\subsection{Passing to equality in the shifted dual}
+For $T\succ0$ of trace one let $D_J=V_J^\top M_J^{-1} V_J$ for the positive-mass sets in \eqref{lin:mass}. The minimizer for the shifted objective in \eqref{lin:dualval} at this $J$ is
+\[
+ B_J+ Z(I_r-D_J T^{-1}).
+\]
+Indeed $D_J T^{-1}V_J^\top=V_J^\top$. Moreover
+$(B_J-ZD_JT^{-1})T$ is a multiple on the left of $V_J$ and hence orthogonal in Frobenius inner product to every feasible perturbation. The decrease from using the original $B_J$ in that objective is
+\[
+ \tr\big(Z(T-D_J)Z^\top\big),
+\]
+since $D_J T^{-1} D_J=D_J$. The average of the original objectives over the determinantal law is $\tr(\EE B_J T B_J^\top)$ by \eqref{lin:unbias}. Consequently, for every $T,Z$, the minimum in \eqref{lin:dualval} is at most
+\begin{equation}\label{lin:penalty}
+ d\,\frac{e_{h+1}(T)}{e_h(T)}-\tr\big(Z(T-\EE D_J)Z^\top\big).
+\end{equation}
+The penalty is nonnegative since $D_J\preceq T$.
+
+The matrix $\EE D_J$ depends only on $T$ and is continuous for positive definite $T$. Indeed for any symmetric $R$,
+\[
+ \tr(R\,\EE D_J)=\left.\frac{\dd}{\dd t}\log e_q(T^{-1}+tR)\right|_{t=0}.
+\]
+To see this, sum principal minors of $V(T^{-1}+tR)V^\top$. Singular restrictions have determinant identically zero, and ordinary determinant differentiation gives the formula on the others. At $T=I_r/r$, invariance under rotations and $\tr(D_J)=q/r$ give $\EE D_J=qI_r/r^2$. Thus $T-\EE D_J$ tends to $h I_r/r^2$ as $T\to I_r/r$.
+
+Suppose now that the supremum over matrices equals $d\eta$, possibly without attainment. Take a sequence of frames and dual witnesses with objectives tending to $d\eta$. By compactness pass to a subsequence of orthogonal matrices $[U,V]$ converging to another such matrix. By \eqref{lin:slack} and \eqref{lin:penalty}, $T\to I_r/r$ and then $Z\to0$. On every subset with full row rank in the limiting $V_J$ the minimum of the shifted objective conditional on $J$ is continuous at the limit, by the formula above. Hence at the limiting frame
+\begin{equation}\label{lin:subsetlower}
+ \frac1r\tr\big((V_J V_J^\top)^{-1}-I_q\big)\ge d\eta
+\end{equation}
+on every such set. This argument also applies if a single fixed frame attains equality.
+
+At $T=I_r/r$, average \eqref{lin:subsetlower} under \eqref{lin:mass}. By \cref{lem:priorlin} equality must hold on every positive-mass set. No order-$q$ row restriction can have rank $q-1$. Otherwise, its adjugate in the proof of that lemma would be a positive multiple of $xx^\top$ for a unit vector $x$ with $V_J^\top x=0$, and $\|U_J^\top x\|=1$. Dropping this term would strictly reduce the trace. A dependent set of at most $q$ rows contains a minimally dependent set. Starting with such a set and extending by independent rows until the size is $q$ would give rank $q-1$, since all rows together have rank $r\ge q$. Thus every order-$q$ row restriction has full row rank.
+
+\subsection{Equal minors}
+Write $P=VV^\top$ and $\Delta_I=\det P_{I,I}$, $\Delta_\emptyset=1$. First,
+\begin{equation}\label{lin:extension}
+ \sum_{i\notin I}\Delta_{I\cup\{i\}}=(r-|I|)\Delta_I .
+\end{equation}
+For independent rows the determinant ratio is the squared norm of the component of row $i$ orthogonal to the span of the rows in $I$. These squared norms sum to $r-|I|$ because $V^\top V=I_r$. For dependent rows both sides vanish.
+
+Equality in \eqref{lin:subsetlower} implies, for all $|J|=q$,
+\begin{equation}\label{lin:rec}
+ \sum_{j\in J}\Delta_{J\setminus\{j\}}=a_q\Delta_J,\qquad
+ a_k=\frac{k(n-k+1)}{r-k+1}.
+\end{equation}
+This follows from the diagonal cofactor formula for the trace of the inverse. Suppose \eqref{lin:rec} holds at size $k\ge2$ and take $I$ of size $k-1$. Sum the equations over all $J=I\cup\{i\}$. The left hand side is
+\[
+ (n-k+1)\Delta_I+
+ \sum_{j\in I}\left((r-k+2)\Delta_{I\setminus\{j\}}-\Delta_I\right),
+\]
+using \eqref{lin:extension}. The right hand side is $a_k(r-k+1)\Delta_I$. Rearranging gives \eqref{lin:rec} at size $k-1$. Descending to size one, then applying the equations upwards, yields
+\[
+ \Delta_I=\frac{\binom r k}{\binom n k}
+ \qquad(0\le k=|I|\le q).
+\]
+Conversely, equality of the order-$q$ minors alone implies equality of all smaller minors via \eqref{lin:extension}, with these values since the minors at each size sum to $\binom r k$. Thus \eqref{lin:subsetlower} holds with equality everywhere. Use \cref{lem:activelower} to conclude the same minimax value even with bias and feedback.
+
+\subsection{Real frames}
+For $q=1$ equal row lengths suffice. For $d=1$ take $U$ proportional to the all-ones vector, so the order-$q$ minors are all $1-q/n$. When $q\ge2$, flat diagonal and equal two-row determinants imply $P_{ii}=r/n$ and $|P_{ij}|=c$ for $i\ne j$, with $c^2=rd/[n^2(n-1)]>0$ by $P^2=P$. Equivalently the rows of $U$ have equal norms and equal absolute pairwise inner products, and $U^\top U=I_d$. These are precisely equal-norm equiangular tight frames after rescaling. This condition suffices for $q=2$.
+
+If $q\ge3$, the expansion of a three-row determinant shows all products $P_{ij}P_{jk}P_{ki}$ on distinct triples have the same sign $\sigma$. Conjugate $P$ by a diagonal sign matrix chosen to make every off-diagonal entry in the first row equal to $\sigma c$. The triangle signs imply that all off-diagonals now equal $\sigma c$. Such a nontrivial projection has one eigenspace of dimension $n-1$ and one of dimension one. It must have rank one or codimension one. Since $r>q$, only $d=1$ remains. This proves the classification.
+

@@ -1,0 +1,27 @@
+\section{Details of paired practice}
+\label{app:joint}
+\paragraph{Scheduling.}
+At introduction, pair records of the same tool, with its two archived records paired together. Randomly assign opposite signs to the two members. Rehearsal draws archived records from the two tools of an earlier pair, matched by rank within tool. Complementary fits share the sign for every incoming record and reverse it for every paired earlier tool. The unpaired tool uses a pair of its own records. The alternating control assigns opposite signs to the two records in each pair and reverses them each time the pair recurs, starting afresh each release. We randomize the positions of the two presentations within an update independently of the assignment. Neither presentation feeds the other. The archive and renderer available at the current release determine the examples anew.
+
+All seven fits per size use 576, 1,248, 1,152 and 1,248 presentations in successive releases. These are 1,148,052 logical input and 66,834 supervised tokens per fit. The padded totals range from 1,505,623 to 1,509,706. In the order-only experiment we assign $a=1$ to ascending and $a=-1$ to descending. Every fit has 1,752,084 input tokens and 1,923,986 padded positions. We verify the token multisets separately for each record across both presentations in the first study and for each individual presentation in the second one. Attention and adapter dropout are zero. Each contrast uses the same evaluation prompts across histories.
+
+\paragraph{Link to a single update.}
+The decomposition in Equation~\ref{eq:gradient} is purely algebraic. If the interaction term cancels at each common iterate, two deterministic learners with the same initial state follow the same path in exact arithmetic. If it does not, a local analysis can describe the first change. Define $\Gamma_j$ as the mean interaction coefficient of the teacher-forced evaluation loss on skill $j$. Evaluate the \emph{negative} of this coefficient after an SGD step of size $\eta$. If only record $i$ changes from apart to together at the same initial state, the first-order change in this smooth utility is
+\begin{equation}
+ \frac{4\eta}{T}\langle\nabla \Gamma_j,\nabla\gamma_i\rangle
+ + O(\eta^2).
+\end{equation}
+Subtract the two Taylor expansions at the common state and apply Equation~\ref{eq:gradient}, assuming bounded second derivatives in the neighborhood of both steps. This term is nonnegative if the same record and loss appear on both sides. For different requests it can have either sign. The calculation uses a differentiable counterpart of the evaluation contrast. It does not differentiate exact success.
+
+\paragraph{What an alternating assignment controls.}
+Let $h_r$ be a vector, such as a weighted interaction gradient, at use $r$ of one record. If $s_{r+1}=-s_r$, then
+\begin{equation}
+ \left\|\sum_{r=1}^{2k}s_r h_r\right\|
+ \leq \sum_{v=1}^{k}\|h_{2v-1}-h_{2v}\|.
+\end{equation}
+This follows by grouping consecutive pairs. One extra use adds at most the norm of the last vector. Slowly changing gradients can cancel, but a systematic change between consecutive uses can defeat this rule. This bound concerns one observed path. It does not order the final performance of two policies.
+
+\paragraph{Two command formats.}
+Section~\ref{sec:transfer} uses a shared constrained decoder. Each call has exactly three fields separated by newlines. We verify the lexical identity of the procedure tokens and the permutation of complete target tokens, including an end token. For the same request and demonstration assignment the instruction and examples change order while preserving input token counts. Each command is converted to the executor's canonical form. A grammatical call can choose an unsuitable object, procedure or destination. Each transition uses 64 incoming and 64 earlier records, four presentations apiece, in 32 steps. Four independent training branches start from the same previous uniform adapter with fresh optimizer state. We verify that signs exchange the intended coefficients in each form before fitting.
+
+The two formats use the same command vocabulary. When the procedure comes last its teacher-forced prefix includes the correct arguments. This is a substantive change to the conditional prediction task. Our comparison varies the other format while keeping this prediction task fixed. It does not identify which shared parameters transmit the effect.

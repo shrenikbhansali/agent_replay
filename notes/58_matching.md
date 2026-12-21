@@ -1,0 +1,33 @@
+# The complete local supremum strictly exceeds the exact global price
+
+After 48. This is a candidate theorem with an elementary obstruction from bipartite matching. Compare the matching literature, especially Guruganesh and Lee, FSTTCS 2017, https://doi.org/10.4230/LIPIcs.FSTTCS.2017.32, on correlation gaps. It studies independent edge draws with fixed item marginals. Our graph is a construction for two experiments with the same endpoint margins. The advantage is for *realized type known*, weighted over a fixed finite list of types. No random graph assumption about log laws.
+
+## Smallest example found so far
+
+Three objectives, one complete pair. On each side three groups and one internal binary tag per group, m uniform. Pairs within group are scored zero. For a pair of different groups, put +1 if tags agree and −1 otherwise in the sole coordinate j omitted by those groups. The common support for direction x is (1/3) max of 2 max x_j and Σ x_j. Indeed common witness norms form a subcoupling by 48. Ignoring the tags gives a fractional assignment on a 3 by 3 matrix. Its optimum is a permutation. The identity gives zero, each transposition scores a single coordinate twice and either three-cycle scores every coordinate once. Each permutation can be implemented with independent uniform tags and a signed witness balanced at both endpoints. Thus C(m)=2/3. Each j separately can use its transposition and the nonzero entries saturate 2/3. Uniform sampling gives Q(m)²≤2/3. Conditional on any logged group two such transpositions contribute a signed score. Use Y_j=ν_j f_j/√2 and x_j=1/√3. Every log energy sums to one, the witness objective is √(2/3), proving equality. The squared price is exactly 3/2.
+
+For k=3 write E_i=S p_i with S gamma(3,1) independent of p uniform Dirichlet. In β3 the quantity √Σ1/p_i equals √(p1 p2+p1 p3+p2 p3) divided by √(p1 p2 p3). Absorbing that latter density gives 4π times a Dirichlet(1/2,1/2,1/2) expectation for which the sum of three products has expectation 1/5. Jensen and E S^(-1/2)=Γ(5/2)/Γ(3) prove β3²≤3π²/20<3/2. Thus the global sharp theorem cannot hold at all fixed complete margins even for three metrics.
+
+## A leading-constant separation
+
+For each k build types by size s∈[k] weighted c_k s^(−3/2) with c_k normalizing, then uniformly among the following *finite* set of graphs at size s. A vertex of either side is (S,r) where S is an s-subset of [k], r modulo k. Uniform margins. For each color j independently take a uniform random bijection of the subsets containing j to themselves. Match each left vertex (S,r) with j∈S to (π_j(S),r+j mod k). This defines a simple colored s-regular bipartite graph, with each color a partial matching. At each vertex also draw an independent uniform internal bit. On an edge of color j score the tag sign times e_j, elsewhere score zero. Every pair is legal.
+
+Use direction x_j=1/√k. For law j put all possible mass s/k on that partial matching, pair up the remaining vertices arbitrarily and draw independent internal tags. Let Y_j equal ν_j times the signed j-score divided by √s. Exactly s colors at each endpoint have nonzero scores with unit total energy. Zero conditional means hold even given an internal bit. This yields Q(m)≥Σ_s c_k s^(−3/2) √(s/k)=c_k H_k/√k. Equality also follows from intensities constant within type proportional to √(s/k), since no coordinate can have nonzero mass above s/k there.
+
+For any common witness, its vector norms form a subcoupling. For a fixed set of h colors, the sum of their captured masses (count each edge once and assign the full norm to its color) is bounded by the maximum fraction of a matching in their subgraph. Even without integrality the following mass bounds hold at unit vertex capacities after undoing normalization and collapsing the tags. Let D be the number of these h colors at a uniform vertex, Hypergeom(k,h,s), mean λ=hs/k. At most P(D≥1) of the left side can be used. Further, every left vertex with D=1 has only a single available edge. If several such forces arrive at the same right vertex, the surplus above one cannot be matched. For a fixed right vertex of degree d the number of arrivals from degree-one vertices is exactly Bin(d,q) across our graph types, where q=binom(k−h,s−1)/binom(k−1,s−1) (zero when impossible). This uses independence of the different color permutations. No independence between vertices is needed. Thus across types of size s, the total mass captured on these h colors is at most
+
+    U_{s,h} = P(D≥1) − E[D q − 1 + (1−q)^D].
+
+The excess subtracted is nonnegative. By symmetry this bound holds for any h colors across the list, even though the witness may vary with the type.
+
+Let c_i in decreasing order be the total weighted mass captured per color by an arbitrary common witness. Then F(h)=Σ_{i≤h} c_i≤c_k Σ_s s^(−3/2) U_{s,h}. Whenever h and k/h both diverge,
+
+    F(h) ≤ c_k √(h/k) [ I + o(1) ],
+    I = ∫₀^∞ [ 1−e^(−t)−(t e^(−t)−1+exp(−t e^(−t))) ] t^(−3/2) dt  < 2√π.
+
+For a proof, let v=h/k and write v Σ_s (sv)^(-3/2) U_{s,h}. On every compact subinterval of (0,∞), uniformly along sv→t, both h,s grow, h/k,s/k→0 and D tends to Poisson(t) by its factorial moments, while q=P(D=1)/E D→e^(−t). Thus the summands converge locally uniformly as Riemann integrands. Tails are uniformly negligible since 0≤U≤min(1,sv). The positive excess decreases the integral strictly from ∫(1−exp(−t))t^(−3/2)=2√π. All h,k obey a bound F(h)≤A c_k √(h/k) for constant A by the same tail bounds.
+
+For any nonnegative unit direction x, sort in decreasing order and put x_{k+1}=0. Rearrangement and summation by parts bound the objective by Σ_h(x_h−x_{h+1}) F(h). For any ε>0 there is a fixed M such that the constant I+ε works at M≤h≤k/M by the sequential assertion. For h<M and h>k/M use the crude constant A, at an additive cost O_M(c_k/√k) because Σ_{h<M}(x_h−x_{h+1})√h ≤√M and Σ_{h>k/M}(x_h−x_{h+1})√h≤√k x_{⌊k/M⌋+1}≤√M. Finally Σ_h(x_h−x_{h+1})√h = Σ_h x_h(√h−√(h−1)) ≤ (√log k)/2+o(√log k).
+
+Consequently the liminf supremal squared local price divided by log k is at least 4/I² > 1/π, with complete pairs, also one type by embedding all the types as blocks on a single complete table and giving cross-block cells zero score. The matching upper on the common support still holds using a subcoupling inside each block; the batch witnesses live inside blocks. No hidden support restriction is used. The examples are finite but the alphabet is very large. As before the risk limit is taken before growing k. A further constant may be possible with other Hall obstructions or matching relaxations. Do not claim the exact fixed-margins constant.
+2026-12-15T07:13:30+00:00

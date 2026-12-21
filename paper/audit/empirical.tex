@@ -1,0 +1,44 @@
+\section{Computing the empirical comparisons}\label{app:empirical}
+All tables used for the main comparisons have $n=50000$ and three unit-price checkpoints. They are fixed finite populations. Acquisition and validation are separate operations. We call an estimate \emph{paid} if it used just the responses to a physical sequence of queries made for that rule. A design risk is the expectation of squared error over new randomizations on the completed table. A timing repeat on a known panel measures an actual run but does not constitute another prospective audit. A local dated commitment records the order of operations, without implying external registration or independent replication.
+
+\subsection{Baselines and common accounting}
+Each selected endpoint costs one, including a probe that fails to admit another complete row to the quota. Repeated access to the same grade across arms is charged separately to both arms. The benchmark can buy $\floor{D/3}$ new screens safely at a time with $D$ residual credits after reserving verification. With $D=1,2$ our implementation asks for one screen, discards the row if its full cost would not fit, and then stops in that case. All profiles are collected together. The number of waves we measure for this implementation is an upper bound on the decisions needed to implement the benchmark.
+
+\paragraph{Equal groups.}
+\citet{gamrot} proposed updating spending after equal groups in sum-quota sampling and including the group that crosses a threshold. We implement a strict-budget variant. Put $k'=\floor{n/6}+1=8334$ and $D_0=n-3k'=24998$. Take groups of $k'$ rows until accumulated price strictly exceeds $D_0$, then verify the admitted hits. At most three groups are necessary since $3k'>D_0$, the last group costs at most $3k'$, and the credit limit cannot be exceeded. This permits at most four batches. To avoid a fitted inclusion probability we use the conditional expectation of the unbiased first-group mean given the unordered final sample. Conditional on $d\ge2$ groups with $C$ hits, the hit count $B'$ in the first $d-1$ groups has law
+\[
+ \mathrm{HG}(d k',C,(d-1)k')\ \text{restricted to}\ (d-1)k'+2B'\le D_0 .
+\]
+This is the only restriction on the earlier order by positivity of all prices. The estimate is $n\EE[B']/((d-1)k')$ times the observed hit-mark fraction, since all hit identities are exchangeable. With one group the factor is $nC/k'$. This strengthens the simple first-group estimate by conditioning. Both the threshold and estimator are our choices. The experiment does not evaluate every possible group size or every batched survey design.
+
+\paragraph{Other comparators.}
+Uniform complete sampling uses the first 16,666 rows with all three endpoints. We also simulate the fixed-pilot deletion rule in \cref{sec:insert}. The mixed three-batch schedule uses \eqref{eq:miximpute} for its two prespecified regression estimates and the same sample without imputation for subsequent queries. Subtracting the two primary estimates cancels their common imputation. The four-batch rule uses \eqref{eq:stopq} throughout.
+
+\subsection{Conditional risk calculations}
+The Monte Carlo unit is a permutation of a fixed table, with any independent coins required by the rule. Our main numbers integrate the design law numerically, rather than estimating MSE from one acquisition. We use floating-point hypergeometric summation with negligible tails dropped and retained probabilities normalized, checking the sum is within $10^{-9}$ of one. This is separate from the integer proofs.
+
+For quota we sum over accepted lengths and counts, requiring either an exact fit or an unaffordable next hit. For $s<n$, $C$ accepted hits and $r=n-s-2C$, the mass is the hypergeometric prefix mass at $C$ times one if $r=0$, times $(m-C)/(n-s)$ if $1\le r\le2$, and zero otherwise. With $s=n$ only the all-zero table fits. For equal groups we multiply the terminal prefix mass at each $d,C$ exceeding the threshold by the probability of the stated restriction on $B'$. For four batches we use the band decomposition of \cref{app:pilotmass} and the full distribution of $a'$ to integrate the shortage term. For three batches we use \eqref{eq:mixquadratic} at all counts. We check the quota results against a separate implementation, compare the stopped-pilot moments to the integer enclosures and bound the three-batch quadratic at its maximizing integers.
+
+For a group $\mathcal I$ of panels and design $d$ our primary summary in percentage points is
+\[
+ R_d(\mathcal I)=\frac{100}{n}\max_{i=1,2}
+ \sqrt{|\mathcal I|^{-1}\sum_{u\in\mathcal I}\EE_d(\hat t_{ui}-t_{ui})^2}.
+\]
+The maximum is taken \emph{after} pooling each coordinate's squared errors. For a real contrast we use its signed sum and sum of squares in \eqref{eq:decomain}. For example the difference $t_1-t_2$ has squared-mark sum equal to the number of hits where exactly one predecessor was correct. These summaries make no independence assumptions about training histories. They quantify risk on this collection only.
+
+
+\paragraph{Design results by task.}
+\Cref{tab:fullpilot} includes the previous fixed pilot, expected costs and verification counts. For the contrast, the mixed rule uses its deletion-only weights. Its common imputation cancels. The comparison is thus also the variance of the difference of its two primary estimates. Rounding can conceal small but systematic differences.
+\begin{table}[htbp]
+\centering
+\caption{Conditional design RMSE in percentage points. The column headed $R/R_0$ uses the larger of the first two columns of errors relative to the corresponding value for quota. The next ratio compares errors for $t_1-t_2$. The final two columns are expected charges and expected numbers of fully verified hits, rounded to whole calls or rows.}\label{tab:fullpilot}
+\begingroup\setlength{\tabcolsep}{4pt}\footnotesize
+\begin{tabular}{llrrrrrrr}
+\toprule
+Task & Method & $t_1$ & $t_2$ & $R/R_0$ & $t_1-t_2$ & Ratio & Credits & Verified\\
+\midrule
+\auditrows audit/generated/expanded.tex
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}

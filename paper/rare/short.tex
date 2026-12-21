@@ -1,0 +1,95 @@
+\section{Sharp upper bounds with two and three rounds}\label{app:short}
+
+We give the full constructions for $e=o(N)$. The same proof covers $e=0$. A two-round design which simply leaves the last rows entirely unqueried can pay squared loss one for each singleton hidden there. We instead use remaining budget for current grades in the last round and impute half per unverified hit. Correcting the resulting bias without spending another round requires accounting for the dependence of the remaining budget on the grades.
+
+\subsection{A mixed final batch with an exchangeability correction}\label{app:mixed}
+Use the notation and initial expansion in \cref{app:expand}. Decide whether to apply the following correction using only the prefix of $n-L$ grades. Select one of the subsequent $s$ screened positions uniformly and independently. Write $I$ for its hit indicator and let
+\[
+ G(u)=\min\{h,\pos{h+W(e-c_0-u-1)}\},\qquad
+ F(u)=\min\{h,\pos{e-c_0-u-1}\}.
+\]
+Write $G=G(a-I)$, $F=F(a-I)$, $G'=G(a-1)$, $F'=F(a-1)$ within this subsection. In the \emph{same} last wave as the verification of $j$ hits, query the current model at the next $G$ rows and buy complete predecessor profiles on the first $F$ of these. Denote the last $h$ rows by indices $1,\ldots,h$ locally. For each coordinate add the correction
+\begin{equation}\label{eq:control}
+ \sum_{r=1}^{F}T_r+\frac12\sum_{r=F+1}^G Y_r
+      -F'\frac{\hat V}{s}-\frac{G'-F'}2\frac{a}{s},
+\end{equation}
+where $\hat V$ is $C/j$ times the number of verified regressions in the $s$-block, zero if $j=0$. Use zero for both centers when $a=0$.
+
+If $C>J$, all four lengths vanish. Otherwise all $C$ observed hits are verified and $\hat V$ is the exact number of regressions in the $s$-block. If $G<h$ then $F=0$ and $G\le h+W(e-C)$. If $G=h$ then $F\le e-C$. Thus $G+WF+Wj\le h+We$ in all cases. The extra requests are fixed before any last-round answer is seen. They can be executed with all current calls preceding all predecessor calls.
+
+For conditional unbiasedness of \eqref{eq:control}, fix the prefix and all but the designated position among the next $s$ rows. Then $a-I$ is fixed. Each tail position and the designated position have the same conditional distribution. Replace every $T_r$ or $Y_r$ in the first two terms in expectation by its value at the designated position. Average over the choice of that position given the $s$ rows. A nonzero replacement requires $I=1$, giving $F(a-1)$ and $G(a-1)$. The resulting terms are precisely the two centers. Even on overload the identity holds since the coefficients vanish. In particular one must decide whether to apply the correction \emph{before} the $s$-block. Using it selectively based on $a$ would require a new argument.
+
+\subsection{Two rounds}\label{app:twoup}
+Take $d(d+A)=N$, $A=(1+1/W)e$, $L=n$, $c_0=0$, $h=\ceil{e+Wd}$ and always apply \eqref{eq:control}. Then $d\to\infty$, $h=o(n)$ and $J=d+A+O(1)=N/d+O(1)$. The zero-hit table is exact. Write $Z_u$ for the number of hits in the last $u$ positions of the full permutation. For deterministic $u$,
+\begin{equation}\label{eq:zu}
+ \EE Z_u^2\le mu/n+(mu/n)^2.
+\end{equation}
+
+If $m$ stays bounded then $C\le J$ eventually. All rows lacking a matched current and predecessor grade that could matter for $T$ are confined to the final
+$U=\min(h,h-e+m+1)\le Wd+m+2$
+positions. Completely unqueried current grades are in the last $D=\min(n,W(m+1))$. The same bound $U$ covers $h-F'$ and $G'-F'$. The error is bounded in absolute value by
+\begin{equation}\label{eq:bounded}
+ \tfrac12(Z_U+Z_D)+2Um/s.
+\end{equation}
+Indeed the expansion and centers have residual coefficients $(h-F')/s$ on the late regressions and $-(G'-F')/(2s)$ on the late hits, and missing marks cost at most half each plus a further half for a missing current grade. Apply \eqref{eq:zu} and the triangle inequality in $L^2$. In scaled squared units the first term from $Z_U/2$ costs at most $d/(4m)+O_m(1)$, using $d^2\le N$. All other terms separately cost $O_m(1)$. The total is at most $d/(4m)+o(d)$.
+
+If $m\to\infty$, split out the centered verification noise. It is present only on overload, where \eqref{eq:control} is identically zero. Its conditional variance is at most $(n/s)^2m^2/(4J)$ by \eqref{eq:verify}. The remaining error can be written exactly with the latent regression count $V$ on the first $s$ rows as
+\begin{equation}\label{eq:latent}
+ -\sum_{r=F+1}^h T_r+(h-F')V/s+
+ \tfrac12\left(\sum_{r=F+1}^G Y_r-(G'-F')C/s\right),
+\end{equation}
+using local tail indices. Center all sums and averages at their population means. The discrepancies $|F-F'|\le1$ and $|G-G'|\le W$ leave an absolute deterministic bound $O(Wm/n)$ on the mean terms. The centered suffix sums are differences of partial sums over at most $U$ final positions. For either binary variable $Y,T$, the expected square of the maximum absolute centered reverse sum up to $U$ is $O(Um/n)$. Indeed for centered partial sums $D_i$ the process $D_i/(n-i)$ is a martingale in reverse sampling order. Doob's $L^2$ inequality and $\EE D_U^2\le Um/n$ give the assertion since $U\le h=o(n)$. The centered prefix averages times $U$ have second moment $O(U^2m/n^2)$. Thus the scaled second moment of \eqref{eq:latent} is
+\[
+ O\left(U/(Wm)+1/N\right)=O(d/m+1)=o(d).
+\]
+The verification noise has zero covariance with \eqref{eq:latent} by conditioning on the permutation and the designated position. Its scaled contribution is at most $(1+o(1))d/4$. This proves the two-round upper uniformly by subsequences.
+
+\subsection{Three rounds below the logarithmic threshold}\label{app:threeup}
+Suppose $e=o(\log N)$, $d>1$ solves $(d+A)\log d=\log N$. Put
+\[
+ d_0=\ceil d,\quad M=\ceil{d^{3/10}},\quad
+ \epsilon=d^{-1/5},\quad \eta=(\log d)^{-1/2},\quad
+ x=\exp(-\eta)/d,\quad L=\ceil{nx}.
+\]
+Screen the first $n-L$ positions. Given $c_0$ hits, take
+\[
+ h=\min\{\floor{(1-\epsilon)L},\ e+W(d_0+M c_0)\}.
+\]
+Use the expansion of \cref{app:expand}, with \eqref{eq:control} activated if and only if $c_0<d_0+\ceil A+1$. This uses three rounds. The weights are bounded by $1/\epsilon$ and the absolute error by $O(m/\epsilon)$ on all outcomes. As throughout, $m=0$ has zero risk.
+
+\paragraph{Overload away from the cap.}
+If $h=e+W(d_0+M c_0)$ and $C>J$, then $m\ge e+\floor{e/W}+d_0+M c_0+1>d+A$ and $Z_L=m-c_0\ge(1-1/M)m$. For $z=\ceil{(1-1/M)m}$ the union bound for sampling without replacement gives
+\[
+ \PP\{Z_L\ge z\}\le\combi mz(L/n)^z\le \left[\frac{\exp(-\eta/2)}d\right]^m .
+\]
+For the last inequality use $\log\combi mz\le m(1+\log M)/M$ and $(\log d+\log M)/M=o(\eta)$. Since $N=d^{d+A}$, this event contributes $o(1)$ in scaled MSE even at the stated worst absolute error.
+
+\paragraph{Small counts.}
+Take $1\le m\le(d+A+2)^2$. Here $h$ is at most $W$ times a polylogarithm in $N$, so the cap cannot bind and $s\ge L/2$. On the corrected branch, outside the overload above, the proof of \eqref{eq:bounded} applies with a deterministic bound
+$U=W(d_0+M m)+m+1$
+on the tail lengths $h-F,h-F'$ and with $D=\min(n,W(m+1))$. In bounding these terms we can take unconditional moments of the dominating sums. Thus the $Z_U/2$ term costs at most
+\[
+ \frac{U}{4Wm}+\frac{U^2}{4Wn}\le\frac{d}{4m}+O(M)+o(1)
+\]
+and $Z_D/2$ costs $O(1)$. The scaled squared centering term $4NU^2/s^2$ is $o(1)$ since $U/W$ and $n/L$ are polylogarithmic. This gives $d/4+o(d)$ by the triangle inequality.
+
+On the uncorrected branch $m\ge d_0+\ceil A+1$. By \eqref{eq:screen}, $h\le e+W(d_0+M m)$ and $\EE Z_L=mL/n$, the scaled screen variance on this branch is $O(M)$. Its verification contribution is negligible by the overload bound. We can add these estimates since branch choice depends only on the first screen.
+
+\paragraph{Larger counts.}
+For $m>(d+A+2)^2$ the corrected branch requires $Z_L\ge m/2$, with probability at most $(4L/n)^{m/2}$, negligible even after multiplication by $N/\epsilon^2$. The screen variance on the uncorrected branch now costs $O(M/\epsilon)=o(d)$ using $s\ge\epsilon L$. For overload at the cap, $J\ge(1-o(1))Nx$. The variance with denominator $C$ of the weighted marks is at most their mean squared distance from $1/2$, hence at most $1/4+a/(C\epsilon^2)$. Multiplying by $(C/m)^2$ and taking expectations gives at most $1/4+O(x/\epsilon^2)=1/4+o(1)$ since $a\le Z_L$. Thus \eqref{eq:verify} gives a scaled contribution at most $(1+o(1))d/4$. This proves the sharp three-round upper in this regime.
+
+\subsection{Three rounds at and above the threshold}\label{app:threshold}
+If $e\ge c\log N$ for fixed $c>0$, take $x=\exp(-6/c)/4$, $L=\ceil{nx}$, $h=\min(2Wc_0,\floor{L/2})$. We may take $h=0$ since $e\ge1$ eventually. Use the uncorrected expansion. Away from the cap, overload requires $m>e$ and $Z_L\ge m/2$, costing $O(N)(4L/n)^{e/2}=o(1)$ in scaled error. At the cap $J\ge Nx/3$ for large $N$ and all weights are at most two, giving $O_c(1)$ by \eqref{eq:verify}. The scaled screen term is $O(1)$ as $h\le2Wm$ and $\EE Z_L=mL/n$.
+
+For $e/\log N\to\infty$, $e=o(N)$, we show that three rounds even achieve the leading sequential constant. Let $f=\delta=(\log N/e)^{1/4}$, $p=\floor{fn}$, $g=p/n$ and $L=n-p$. Then $g\delta^2 e/\log N\to\infty$. In round one screen $p$ current rows. With $H$ hits, take $h=0$ if $H/g\le e/2$ and otherwise put
+\[
+ u=(1+\min\{1,(1+3\delta)H/(gN)\})^{-1},\qquad
+ h=n-\floor{un}.
+\]
+Use the uncorrected expansion. For $m<e/4$ the rule is exact outside a superpolynomially unlikely event, by a multiplicative hypergeometric bound at the upper envelope. Otherwise we may impose $|H/g-m|\le\delta m/4$ at the same cost. In the $h=0$ case, $m<e$ and recovery is exact. In the other case $u\ge1/2$ and, conditionally on the pilot, $|C-um|\le\delta um$ outside a superpolynomially unlikely event. This uses a hypergeometric deviation bound with additive tolerance a fixed small multiple of $\delta m$ and the conditional shift from $um$ of at most $|H-gm|+1$. Impose the corresponding bound on the regression count in the new screen about its conditional mean. The weights are bounded on all paths.
+
+As in \cref{app:dense}, write $x=m/n$, $y=m/N$ and $v=t/m$. The scaled screen variance is
+\[
+ \frac{1-u}{uy}v(1-xv)+o(1)
+\]
+since $(1-u)/(uy)\le1+O(\delta)$, $H=O(gm)$ and $1/(ny)\to0$. When $(1+3\delta)H/(gN)<1$ we have $J\ge (1+2\delta)um$ and hence no overload on the typical event. Otherwise $u=1/2$ and $y\ge1-O(\delta)$. The verification term is at most $(2-2/y)_+v(1-v)+o(1)$ by the same first and second moment calculation as in \cref{app:dense}, with $N/J\le2+o(1)$. The total is at most $1+o(1)$, since for $y\ge1$ the two leading terms sum to a convex combination of $v(1-xv)$ and $2v(1-v)$. No union bound over all prices, coordinates or possible sample sizes is needed. The sequential lower bound \eqref{eq:seq} completes the proof.

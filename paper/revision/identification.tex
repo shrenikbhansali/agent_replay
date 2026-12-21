@@ -1,0 +1,34 @@
+\section{What information can the learner see?}
+\label{sec:identification}
+
+Why conceal the size of the remaining queue? Why choose trial assignments independently? We characterize the information that permits conditional unbiasedness, a weaker requirement than the simultaneous guarantees of \cref{thm:prefix}. The characterization applies to biased and correlated assignments and to policies learned after the release.
+
+\paragraph{General releases.}
+Fix a possible release $h$. It must include all successes with the corresponding solver. It can include additional messages. Keep the successful records fixed and consider a reference world in which every solver fails on each remaining row. Let $w(j)$ be the probability in that world of the unresolved marks $J=j$ conditional on $h$. Let $j^{t\gets\later}$ denote the same vector after replacing its $t$th entry by a star. In particular $w$ need not factor across rows.
+
+We impose a response model. Apart from initial public data, information about the world enters through the observed outcomes, with auxiliary data having the same law on paths with identical responses. A simulator can implement this by retaining only binary grades on failures and freezing successful traces. For a necessity claim we require the admissible worlds to include every combination of no winner and each single winner on the remaining rows. Sufficiency allows arbitrary subsets of winners. These assumptions need not hold if the learner can read a hidden label out of a failure trace.
+
+\paragraph{Values and differences.}
+For a learned comparison let $c_{ti}$ be the probability of routing task $t$ to solver $i$ under the proposed policy minus that probability under the reference. For absolute performance use the proposed probability alone. Write $C_t=\sum_i c_{ti}$. Thus $C_t=0$ for a difference and $C_t=1$ for a value. Define
+\[
+ G(J,y)=\sum_{t:J_t=\later}\sum_i c_{ti}y_{ti}.
+\]
+A predictor must have mean error zero given $h$ in every admissible world in which this release can arise.
+
+\begin{theorem}[Support of a valid release]\label{thm:support}
+Every learned value has a conditionally unbiased predictor if and only if the following property holds. Whenever $w(j)>0$ and $j_t=\later$, replacing $j_t$ by any single attempted solver while keeping the other marks fixed gives another vector of positive reference probability. The same condition characterizes universal prediction of differences when every row has at least two alternatives.
+
+On the support of $w$, the unique unbiased function of $J$ is
+\begin{equation}\label{eq:odds}
+ \widehat G=
+ \sum_{t:J_t=\later}C_t-
+ \sum_{t:J_t\ne\later}
+ c_{t,J_t}\frac{w(J^{t\gets\later})}{w(J)} .
+\end{equation}
+\end{theorem}
+
+\Cref{app:support} proves the result. The odds in \cref{eq:odds} become $p_{t\later}/p_{ti}$ when the marks are independent with those probabilities and the release reveals successes only. In this case one can favor the established procedure, at a variance cost for rare alternatives. With equal probabilities the expression for a difference becomes \cref{eq:vote}. Releasing the exact number of failures precludes the single replacements in the theorem whenever some work is pending. A fixed size for the remainder has the same problem. This is a limitation of \emph{universal conditional unbiasedness}. Useful comparisons under other criteria can survive.
+
+\paragraph{Why the target matters.}
+Now consider an agent that already attempted every task. It reveals the entire success and failure mask and uses every success. Can it assess a new choice on the \emph{old failures}? With a singleton winner or no winner in each public menu, universal conditional unbiasedness for differences requires the rejected indices to be jointly independent and uniform in the reference world given $h$ (\cref{app:history}). Uniform marginals alone fail. For two binary trials, revealing whether their rejected choices agree keeps both marginally fair. In a world with one known unique winner on the second trial, its failed choice is forced. Agreement then gives away the first choice. On a partially completed queue the extra mark $\later$ changes the equations. Just ensuring support for the replacements in \cref{thm:support} suffices, even for absolute values.
+

@@ -1,0 +1,19 @@
+# ScienceWorld versions, task sets and outcome conventions
+
+20 December 2026. [Plan](528_pre.md) · [Build and fixture comparison](523_results.md) · [Exclusions](502_results.md) · [Client](../src/sessions528.py) · [Replay receipt](../results/program/528/verified.json).
+
+**Why a separate track matters.** Even for the same simulator, task sets, horizons, action matching, retries and terminal scoring vary. The citations below refer to the experiments and appendices in the source papers.
+
+| Study | What was evaluated | Consequence |
+|---|---|---|
+| [Original ScienceWorld](https://arxiv.org/pdf/2203.07540), §4 | 30 task types and a 50/25/25 train, development and test division of variations, with some unseen entities deliberately held out. | Use the environment's variation membership. Keep all held-out variations out of curriculum tuning. |
+| [SwiftSage](https://arxiv.org/pdf/2305.17390), Appendix A | Up to the first ten test variations per task, 270 total. It uses the last nonnegative score after irrecoverable outcomes. | This convention can credit an agent for progress it subsequently lost. Give the alternative and failure count explicitly. |
+| [CLIN](https://arxiv.org/pdf/2310.10134), §4 and Appendix, [agents](https://github.com/allenai/clin/blob/d96c02887f9ee705c1228389cf605f749b86d26d/scienceworld/clin_agent.py#L227-L264) | 18 tasks in nine classes and 164 task–environment combinations. Same-instance adaptation over trials is separated from changed environments and tasks. The implementation includes action matching. | Benchmark first visits separately and identify any admissible-action correction. Repeated trials and advancement on fresh tasks answer different questions. |
+| [AgentCL](https://arxiv.org/pdf/2606.02461) via [AgentBoard](https://arxiv.org/pdf/2401.13178) | Two orderings of 90 games. The local source audit covers 16 task types. | Both orders share game identities. Only 88/90 are native training variations. Exclude every one of the 90 identities from this development track. The AgentBoard progress metric is separate from native game points. |
+| [Are Self-Evolving Agents Continual Learners?](https://arxiv.org/pdf/2610.25858), experiments | Consecutive 50-task training blocks with separate evaluation sets. The ScienceWorld evaluation has 90 tasks. | A compatible scale for a later comparison. Sharing a count does not ensure identical variations or scoring. |
+| [Auto-Dreamer](https://arxiv.org/pdf/2605.20616), Table 5 and Appendix C | A 660-game pool sampled from seven task types in a hosted test split, maximum 100 steps. | Training or consolidating on this population would compromise the official split. Keep it separate from any clean held-out benchmark. |
+
+**What runs here.** The source build [at e8216d6](https://github.com/allenai/ScienceWorld/tree/e8216d6044e8e39be9fcb185e3b2dfb602584b52) matched all 16 sequential fixtures across process orderings in [523](523_results.md). The packaged 1.2.3 build matched 11. Across two rounds of concurrent execution of the 16 fixtures, 32/32 resets and all 128 commands on the source build now match the sequential actors. Menu order also agrees. A menu can be enormous, with a maximum of 1,379 options in these fixtures. We avoid injecting a privileged subset of those actions into a free-text baseline.
+
+The first concurrent check, job 7846286, assumed zero initial points and stopped. Four of the 16 fixtures already start with points. Corrected job 7846301 preserved them and validated state matching. The 1,286 allowed training pairs divide into 16 fixtures, 87 acquisition games, 87 next-game probes and 1,096 additional development games. Both the acquisition and probe panels span all 16 task types. The [open reader study](529_results.md) uses the first panel only. A native task completion score, the score at the last nonnegative step, and progress over reset can rank behavior differently.
+

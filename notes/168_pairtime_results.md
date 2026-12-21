@@ -1,0 +1,13 @@
+# Moving only the time of the match
+
+[Plan](168_pairtime_pre.md), [input audit](168_pairtime_audit.md), [full rates](../results/cl/pairtime_olmo1/rates_means.csv), [contrasts](../results/cl/pairtime_olmo1/effects_means.csv), [trajectory](../results/cl/pairtime_olmo1/history.csv), [time averages](../results/cl/pairtime_olmo1/anytime_effects_means.csv). CPU 7779983 verified 36 histories on OLMo 2 1B, 202,752 generations and one truncated answer retained. We adapt facts from [KairosQA](https://proceedings.mlr.press/v306/fabre26a.html). For each group of four questions we have eight appearances of the same four reports. Pair correctly on one appearance, permute without fixed points on seven. The ten timing arms have the exact same examples with the same multiplicity, the exact same sequence of 20,480 answers and identical per-minibatch token histograms. The two extra controls change examples, preserving answer order and token inventories.
+
+|Matched cycle|1|2|3|4|5|6|7|8|Evenly spaced|Random quota|All match|None|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|Final response to new report|27.6|37.6|52.0|67.6|72.9|78.3|85.4|90.0|86.6|87.2|96.4|14.6|
+|Average over cycles|65.7|73.9|80.6|84.3|81.3|76.9|70.7|61.8|91.5|92.7|97.3|52.4|
+|Worst cycle averaged over seeds|27.6|35.9|52.0|58.1|46.6|43.0|28.8|18.6|82.4|83.5|95.8|14.2|
+
+Last minus first is +62.37 points on the new answer [59.77, 64.84] and +61.46 [58.98, 62.89] jointly on ordinary, both matching reports, a distractor and archive with a new report. With held-out instructions +62.24 [58.20, 67.19] and +61.07 [57.03, 65.62]. Current, archive and exact replay are 99.22, 99.35 and 98.31 at first and 99.35, 99.61 and 100.00 at last. The final mean increased at each later placement. No guarantee of monotonicity for every item or split.
+
+All matches in cycle eight reach 90.0 at the end but accuracy falls to 18.6 just before that cycle. Even spacing beats the last-cycle strategy by +29.67 points [19.34, 39.70] on the mean and +63.80 [61.72, 67.58] on worst-cycle accuracy. At the final test even spacing is 3.39 points worse [−6.25, 0.39]. The random quota of 16 matches per cycle is also effective. All timing forecasts hold on average. No argument for perfectly regular intervals over random dispersion. No online teacher feedback. An exact subject lookup with the updated model as fallback is a strong alternative because the subject is public. The training-history intervention here tests responsiveness. It does not establish retention of a private convention. [7B comparison](180_timing_scale_pre.md) planned.

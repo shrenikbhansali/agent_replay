@@ -1,0 +1,45 @@
+\section{How different can the teachers be?}
+\label{sec:ranking}
+
+There is a simple answer for a task with one successful action. Suppose $i$ completes the task and observing $j$ will help a later task. Use $M_{ij}$ for their joint probability. More generally $M_{ij}$ can equal the probability that $i$ is the hit times a signed additive value for $j$ given $i$. Take $K=n$. With ranks $r_i$ the value of an order is
+\begin{equation}
+ R(\pi)=\sum_{i,j}M_{ij}\ind\{r_j\le r_i\}.
+\end{equation}
+We now choose both programs, allowing the common prefix law to vary. This yields a sharp upper bound for any given reference.
+
+Let $P=I-\one\one^\top/n$ and $W=P(M^\top-M)P$. Define $D(\pi)=\sum_{r<s} W_{\pi_r,\pi_s}$.
+
+\begin{theorem}[Largest difference between matched teachers]
+\label{thm:gap}
+The greatest possible difference in expected value between programs matching service on every monotone verifier is
+\begin{equation}
+ \max_\pi D(\pi).
+ \label{eq:gap}
+\end{equation}
+Even matching just the mean rank of each action between programs gives the same maximum. Let $\pi^\star$ attain \cref{eq:gap}. Start at a uniformly random position on the cycle $\pi^\star$ and traverse it forwards or backwards. These two programs attain the maximum. The forward program is optimal among all policies giving each action uniform rank.
+\end{theorem}
+\begin{proof}
+Write $A=M^\top-M$. Up to a constant $R$ is half the sum of $A$ over ordered pairs in $\pi$. Replacing $A$ by $W$ subtracts a potential difference $b_i-b_j$, where $b=A\one/n$. Summed over ordered pairs, the difference is $\sum_i b_i(n+1-2r_i)$, which cancels in expectation. Thus the gap is half the difference in expected $D$. Reversal negates $D$, proving the upper bound. Because $W$ has zero row sums, moving the first action to the end leaves $D$ unchanged. Uniform rotations therefore preserve both extremes. At every length the unordered arcs in the two traversals agree as multisets. Apply \cref{thm:match}. Under uniform individual ranks, the expected potential term vanishes for every program, proving the last assertion.
+\end{proof}
+
+\paragraph{An efficient compiler.}
+Let the model predict current hit probabilities $p$ and the bank predict the utility $q$ of observing each reply, with $M=pq^\top$. Then $W_{ij}$ is the determinant of
+$v_i=(q_i-\bar q,p_i-\bar p)$ and $v_j$. The vectors sum to zero and $D$ is twice the signed area of the polygon having them as edges. The classical polygon rearrangement result \citep{bader,closesort} orders the nonzero vectors by increasing polar angle. Thus two model score vectors determine the optimal pair in $O(n\log n)$ time. Tied directions can be ordered arbitrarily. When $q$ is a probability vector the forward value is $(1+p^\top q+\max_\pi D(\pi))/2$. For arbitrary $M$ we give an exact exponential algorithm in \cref{app:joint}.
+
+The theorem concerns a particular recipient. A bank that can answer only from a stored hit and a solver that can eliminate failed candidates have different utilities.
+
+\begin{proposition}[Value of a stronger successor]
+\label{prop:capacity}
+Fix a current location $i$ and a future location $j$. Each program gives all actions uniform rank. The recipient uses a stored hit if available and otherwise makes up to $b$ additional distinct inspections, continuing to success or exhaustion. The gap in success probabilities is at most
+\begin{equation}
+ (n-b-2)_+/n.
+ \label{eq:capacity}
+\end{equation}
+It is sharp for $i\ne j$ and a fixed fallback priority placing $j$ last.
+\end{proposition}
+\begin{proof}
+At length one both logs contain only $i$. At length $k\ge n-b$ both recipients succeed. Only lengths $2$ through $n-b-1$ can contribute. Put $j$ immediately before $i$ in a cycle and reverse it for the second program. In that range the first always sees $j$. The second always misses and has at least $b$ other candidates to try first.
+\end{proof}
+
+At three locations the maximum gap falls from $1/3$ to zero with one additional guess. A program that collects more positive examples may convey no more information to a learner that can use exclusions. We test this prediction with actual parameter updates.
+

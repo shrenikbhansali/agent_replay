@@ -1,0 +1,10 @@
+# Local model plan · December 15, 2026 UTC
+
+ICE allocation confirmed for this project by the user, who prefers speed. The archive controller stays serial. All new independent branches will have separate output folders. Never use remote inference or spend funds. No unapproved or remote-code models. Only pinned local weights. Stop all model work by 2026-12-16 01:30 UTC or 72 cumulative GPU-hours (including setup and unsuccessful jobs), whichever comes first. At most 4 GPUs at once subject to scheduler policy and availability. Prefer shorter jobs and release each accelerator on completion. The cap is a ceiling, not a target. Record Slurm time and separate actual work from allocation. All runs exploratory, all reports private.
+
+## A1/A2 prediction, before the real preflight
+
+Parent autoresearch/optional/model.py, new branch from checkpoint, no inherited adapter. Smallest SmolLM2 360M Instruct, Q/K rank 8. A1 must pass token-boundary, model, gradient, checksum and SQLite controls. Then unmodified default A2, common seed 11, depth 0/4/16, 8 forks, 4 warm-up steps, 1 pair per step, one cell at a time. These tiny defaults verify the pipeline. Predict no credible correctability conclusion at this scale (less than 90% unchanged at 16 or unequal stable performance by >3 percentage points). Check identical inputs and starting predictions, both edit directions and stable and corrected outcomes. 300-second model preflight, 1200-second pilot sweep, independent 30-minute job cap including imports.
+
+To advance any claim, require at least 90% accuracy on no-change decisions, report exact-match and corrected-sensitive outcomes separately and include a perfect interpreter control. Compare fixed and variable prior to distinguish generic forgetting. A credible direction would show a >=10 point loss in edited-sensitive accuracy after identical evaluation, stable and unchanged-invariant performance within 3 points. Paired and plain mixed training use the same rows with different objective. If a naive procedure wins, do not claim system-level gains. Do not draw an inference from joint alone.
+2026-12-15T02:23:07Z

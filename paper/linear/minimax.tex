@@ -1,0 +1,78 @@
+\section{A finite bound for minimax experimental design}\label{lin:main}
+
+Let $U\in\mathbb R^{n\times d}$ have orthonormal columns, $1\le d<n$, and write $P=UU^\top$, $r=n-d$. The design is known. The response $y\in\mathbb R^n$ is fixed but unknown. We may read $s$ entries of $y$, where $d\le s\le n$. The target is the full coefficient vector $U^\top y$. For a positive semidefinite loss matrix $L\in\mathbb R^{d\times d}$ write $\|v\|_L^2=v^\top L v$ and $\phi=\operatorname{tr} L$. Define
+\begin{equation}\label{lin:factor}
+ \eta_{n,d,s}=\frac{n-s}{(s-d+1)(n-d)}.
+\end{equation}
+All bounds are for each fixed $y$. In particular a zero right hand side requires exact recovery.
+
+\begin{theorem}[Unbiased active regression]\label{thm:active}
+There is a distribution, depending only on $U,L,s$, on matrices $A\in\mathbb R^{d\times n}$ with at most $s$ nonzero columns such that
+\begin{equation}\label{lin:bound}
+ AU=I_d\ \text{almost surely},\qquad
+ \EE A=U^\top,\qquad
+ \EE\|Ay-U^\top y\|_L^2\le\phi\,\eta_{n,d,s}\|(I-P)y\|^2
+\end{equation}
+for every $y$. For $0<\epsilon<1$ one can attain the same conclusion with the last bound multiplied by $1+\epsilon$ using polynomially many real-arithmetic operations and spectral decompositions in $n,1/\epsilon$. All row indices are selected before observing any response.
+\end{theorem}
+
+For $L=I$, the prediction $\hat f=UAy$ thus has
+\[
+ \EE\|\hat f-y\|^2\le
+ \left(1+\frac{d(n-s)}{(s-d+1)(n-d)}\right)
+ \min_{f\in\operatorname{col}(U)}\|f-y\|^2 .
+\]
+For general full rank $X=UR$ with invertible $R$, take $L=R^{-\top}R^{-1}$. Then $R^{-1}Ay$ estimates $X^\dagger y$ with ordinary squared loss and $\phi=\operatorname{tr}((X^\top X)^{-1})$. More generally one can target a prescribed linear transformation of the coefficients by changing the loss. The design can depend on this transformation.
+
+\paragraph{Random responses.}
+The bound implies $R_s^*(X)\le \phi\,\eta_{n,d,s}$ in the minimax criterion of \citet[Definition 8]{derezinskiminimax}. Indeed take any response vector $Y$ with finite second moment, independent of design randomness. The full coefficient $X^\dagger Y$ is the conditional expectation of our estimate given $Y$. Consequently the excess MSE around $X^\dagger\EE Y$ over that of $X^\dagger Y$ equals the expected squared distance to $X^\dagger Y$. Apply \eqref{lin:bound} conditionally and use $\EE\|(I-P)Y\|^2\le\EE\|Y-P\EE Y\|^2$. Conversely the deterministic responses are included. No distributional assumption on the noise is used.
+
+\section{A design for any given residual covariance}\label{lin:prior}
+Fix $C\succeq0$ of trace one, supported on $\operatorname{col}(U)^\perp$ and positive definite there. Write $\lambda$ for its $r$ positive eigenvalues. Set $D=C+P$, which is positive definite. Use $h=s-d$ and let $e_j$ be the $j$th elementary symmetric polynomial, with $e_0=1$ and out-of-range values zero. For a symmetric matrix we apply $e_j$ to the spectrum. It is also the sum of the principal minors of order $j$, by expanding $\det(I+tD)$. For a size-$s$ subset $S$, let $R_S$ select its coordinates, $D_S=R_S D R_S^\top$, and $U_S=R_S U$. Define
+\begin{align}
+ M_S&=U_S^\top D_S^{-1}U_S,\qquad
+ a_S=\det(D_S)\det(M_S),\label{lin:mass}\\
+ A_S&=M_S^{-1}U_S^\top D_S^{-1}R_S \qquad (a_S>0).
+\end{align}
+Rank-deficient $U_S$ have zero mass and never need an estimator. With positive mass the map interpolates every linear model in the sense $A_S U=I_d$. We use generalized least squares in these coordinates.
+
+\begin{lemma}\label{lem:priorlin}
+Under probabilities proportional to $a_S$,
+\[
+ \textstyle\sum_S a_S=e_h(\lambda),\qquad
+ \EE A_S=U^\top,\qquad
+ \EE[A_S C A_S^\top]\preceq\frac{e_{h+1}(\lambda)}{e_h(\lambda)}I_d
+ \preceq\eta_{n,d,s} I_d .
+\]
+\end{lemma}
+\begin{proof}
+Take the coefficient of $t^d$ in
+\begin{equation}\label{lin:poly}
+ \sum_{|S|=s}\det(D_S+tU_SU_S^\top)
+ =e_s(D+tUU^\top).
+\end{equation}
+On the left each term is $\det(D_S)\det(I+tM_S)$. On the right the eigenvalues consist of $\lambda$ and $d$ copies of $1+t$. This proves normalization.
+
+For the mean, replace $U$ everywhere in \eqref{lin:poly} by $U+zH$, \emph{keeping $D$ fixed}. Suppose $U^\top H=0$. The right hand side is even in $z$, by reflection in $\operatorname{col}(U)$, which fixes $D$. The derivative at zero of the leading coefficient on the left is
+\[
+ 2\sum_{a_S>0} a_S\operatorname{tr}(A_S H).
+\]
+Indeed positive determinants differentiate by the inverse formula, and the other Gram determinants are differentiable, nonnegative and zero at this point. Thus the mean map vanishes on $\operatorname{col}(U)^\perp$. Its product with $U$ is the identity, proving unbiasedness.
+
+For the second moment, $A_S C A_S^\top=M_S^{-1}-I_d$ on the positive-mass sets. Fix a unit vector $v\in\mathbb R^d$ and let $B$ have orthonormal columns spanning $v^\perp$. In the orthogonal basis $[v,B]$ the first diagonal cofactor of $M_S$ is $\det(B^\top M_S B)$, with empty determinant one. Hence
+\begin{align*}
+ \sum_{a_S>0}a_S v^\top M_S^{-1}v
+ &\le \sum_{|S|=s}\det(D_S)\det(B^\top M_S B)\\
+ &= [t^{d-1}] e_s(D+tUBB^\top U^\top)
+   = e_{h+1}(\lambda)+e_h(\lambda).
+\end{align*}
+The inequality keeps nonnegative cofactors even on zero-mass sets. In the last spectrum, one of the $d$ unit eigenvalues is left at one. Subtract $e_h(\lambda)$ and divide by the same number. Finally Newton's inequalities give that
+\[
+ \frac{e_{h+1}(\lambda)/\binom r{h+1}}{e_h(\lambda)/\binom r h}
+ \le \frac{e_1(\lambda)}r=\frac1r
+ \qquad (h<r).
+\]
+This gives the desired factor. For $h=r$ the next polynomial is zero.
+\end{proof}
+
+The distribution in \cref{lem:priorlin} depends on a covariance used to test it. In general, knowing the design matrix alone does not supply this covariance. We next remove it from the inputs required of a user.

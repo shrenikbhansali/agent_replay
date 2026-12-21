@@ -1,0 +1,71 @@
+\subsection{Estimating a display preference}
+\label{app:pref}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Recover assignment} & \multicolumn{3}{c}{Exact call} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Model & Choice & Blank & Archive & Blank & Archive & Best & Archive minus Best\\
+\midrule
+\tablerows{readout}
+\bottomrule
+\end{tabular}
+\caption{Do the weights indicate how a tool was displayed? Left, predict the assignment on 36 earlier tools with complementary histories. Right, use that estimate in a lookup policy on requests to all 50 tools. Blank scores three placeholders for each name. Archive scores two practice requests per tool. Best selects a fixed display for each fit in hindsight. Intervals condition on the trained agents.}
+\label{tab:pref}
+\end{table*}
+
+For a tool $t$, request $x$ and display $d$, let $p_d(t\mid x)$ be the probability of the canonical name and a valid argument-object start, normalized across the 50 names. We score a shared prefix tree of candidate names. With queries $Q_t$ define
+\[
+u_t = |Q_t|^{-1}\sum_{x\in Q_t}\log
+   \frac{p_+(t\mid x)}{p_-(t\mid x)}.
+\]
+Select the positive display when $u_t$ is at least the median over tools. In the order intervention, positive means alphabetical. In the access intervention it means showing the list. Our first test of historical prediction uses three content-free requests \citep{contentfree}, the empty string, \texttt{N/A} and \texttt{[MASK]}. For this common set of queries the normalization terms cancel in the centered score. A second prespecified method uses the two archived requests with the given target API as $Q_t$. The score is never used to constrain the agent's free response.
+
+\paragraph{What the scores indicate.}
+Table~\ref{tab:pref} separates recovering an assignment from solving a request. On the order intervention at OLMo 7B the area under the receiver operating characteristic curve is 0.674 with placeholders and 0.947 with the saved records. Placeholder accuracy for tools from the first three releases is 74.07, 63.43 and 58.80\pct{}, respectively. Both identities and the amount of rehearsal vary across releases. The archive policy improves over Best by 3.00 points $[0.30,4.94]$ on 176 requests requiring a new nonempty call. A placeholder policy still uses archived text in its nearest-neighbor search.
+
+\paragraph{Why can the estimate beat the log?}
+For OLMo 7B on the order task the difference is 0.63 points $[0.16,1.20]$. A retrospective decomposition gives 0.27 points when we substitute estimates only where no log exists and 0.36 points from overriding known orders. On the 36 paired tools, histories where the estimate agrees with the log contribute 16.40 points to the 15.08 point order response. Disagreements contribute $-1.32$ points. The latter subset sometimes benefits from the other order. This diagnostic uses reference tool identity to measure a change. The lookup never receives that identity. The difference between estimation and logging is small and inconsistent across backbones.
+
+\subsection{Selecting an order from the current request}
+\label{app:confident}
+The archive policy scores the practice requests once per checkpoint. A different strategy chooses the order for each request using the probabilities the model attaches to the possible responses \citep{wuicl,yangprompt}. For display $d$ we score each complete declared name followed by the start of a JSON object. Let $p_d$ denote its probability vector normalized over the 50 names. The primary alternative chooses the order of lower entropy. We also use the largest normalized probability, largest gap between the first two entries and largest unnormalized probability. All rules select a prompt. The call is generated freely.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrr}
+\toprule
+Order choice & Specialized & Balanced\\
+\midrule
+\tablerows{chooseorder}
+\bottomrule
+\end{tabular}
+\caption{Exact calls (\pct{}) for OLMo 7B on 1,169 requests. Specialized agents rehearsed assigned orders. Balanced agents rehearsed both. Corrections divide by a per-order estimate of the name distribution, normalize again and minimize entropy. The population correction has access to future unlabeled requests.}
+\label{tab:confidence}
+\end{table}
+
+The archive and plain entropy choose different displays on 36.47\pct{} of requests under the tool weighting. The archive's advantage is 3.17 points $[0.88,5.57]$ on the 833 requests for the paired tools. For 176 requests with new nonempty payloads it is 1.15 points $[-1.20,3.75]$. Across all requests it selects the correct tool 88.24\pct{} of the time against 85.13\pct{} for entropy. Syntax is valid more than 99.7\pct{} of the time in both.
+
+For the three corrected entropy rules in Table~\ref{tab:confidence}, estimate the marginal using three placeholders, all 100 archived practice requests or the full 1,169 unlabeled requests. The archive's exact-call advantage over the latter is 0.96 points $[-0.24,2.19]$. These comparisons give no evidence that an archive index is necessary if the model can be retrained using both orders.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Archive & Entropy & Population & Balanced & Archive $-$ Entropy\\
+\midrule
+\tablerows{acrossorder}
+\bottomrule
+\end{tabular}
+\caption{Selecting a tool order across models. Population uses the unlabeled request set for correction. Balanced applies plain entropy to agents that practiced both orders. All comparisons use the same free calls within a fit. Intervals resample tools in pairs where assigned and individually elsewhere.}
+\label{tab:acrossconf}
+\end{table*}
+
+The advantage over entropy is clearest for OLMo 1B and 7B (Table~\ref{tab:acrossconf}). The lower limit at 13B is numerically zero. For each model the interval comparing the archive to balanced training followed by entropy contains zero.
+
+\paragraph{Cost of the choice.}
+For each adapter, scoring two orders on 1,169 requests takes 2,338 prompts and 668,668 additional tree positions to compute all 116,900 name probabilities. The search over the prompts shares common prefixes within each prompt. The archive incurs a different cost, namely the initial scoring, embedding index and per-query search. We do not estimate latency from the offline comparison.

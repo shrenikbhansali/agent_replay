@@ -1,0 +1,48 @@
+\section{Who learns from the rejection?}
+\label{sec:stream}
+
+A stream presents requests $x_t$. A collector may compute locally, proposes one answer $a_t$ and receives $y_t\in\{0,1\}$. It sees no target, explanation or intermediate rewards. If the agent cannot produce a valid action it fails without a judgment. Updating may affect any later request. Each collector $c$ generates a history $H_c$ of inputs, submitted actions and bits. Its archive $A_c$ retains the pairs $(x_t,a_t)$ with $y_t=1$. A recipient trains from an agreed message and is then frozen for evaluation on separate tasks. Both parties can see public, unlabeled training inputs. The archive may itself reveal which tasks succeeded, and its composition can communicate facts about the rest. We impose a restriction on direct supervision. We make no information secrecy claim.
+
+\paragraph{A complete, inspectable agent.}
+We adapt two domains of TaskBench \citep{taskbench}. A request specifies a composition of $n$ tools. We supply $n$, a shuffled menu with the required tools and four distractors, and admissible typed links. Success requires exactly the reference tool set and directed edges. This measures planning. It assumes the menu and tool count are given, and does not involve argument generation or live APIs. The split holds out \emph{sets of tools}. We use 1,970 stream and 711 development requests in HF, and 1,351 and 433 in MM. The development units form 470 and 391 tool sets, respectively.
+
+The agent scores each menu slot $i$, denoting a tool or a directed link. Suppressing scales, its score is
+\begin{equation}
+ s_i=s_i^0+h_i^\top w+f_i^\top r+
+                    k_x^\top M e_i .
+ \label{eq:score}
+\end{equation}
+The initial score combines a frozen language model with lexical evidence. The first learned term updates two output rows of OLMo 2 Instruct \citep{olmo} using the final hidden state $h_i$. The second changes an executable planner's preferences over named actions and rules. These include lexical matches, relative mention positions and local type constraints. The last looks up a signed correction for operation $e_i$ using similarity to past requests. Memory can change choices for a related task without presenting a demonstration as text. A separate pair of rule coefficients changes the preference for a chain.
+
+The program assigns feasible tool subsets probability proportional to the exponential of their summed scores. Given the subset, it scores every typed orientation of a spanning tree by the sum of its link scores, with a bonus for a directed path. A determinant for tree mass and a sum over paths give the exact normalizer \citep{neuralmst,treeexpectation}. Deployment selects the most probable subset and its best wiring, in that order. Details and numerical checks appear in \cref{sec:protocol}.
+
+\paragraph{Changing the feedback.}
+Write $p$ for the probability of the submitted workflow. After each of four blocks the collector refits on its entire prefix. An approval contributes $\log p$ under both updates. A rejection contributes zero for $\hits$ and $\log(1-(1-\epsilon)p)$ for $\bits$, with $\epsilon=10^{-4}$. Thus a rejected plan scales the gradient of $\log p$ by $-(1-\epsilon)p/(1-(1-\epsilon)p)$. The agent observes no evidence specifying which step failed. This is a stabilized use of a known chosen-action score \citep{capslog}. A squared probability loss is competitive (\cref{sec:protocol}). The interventions below are our object of study.
+
+\begin{table}[t]
+\caption{\textbf{Crossing collection and fitting.} Exact success in percent on development after one original order. Column $ij$ collects with $i$ and refits with $j$. The interaction $I$ is in points.}
+\label{tab:cross}
+\centering\small
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{lrrrrr}\toprule
+& $\hits\hits$ & $\hits\bits$ & $\bits\hits$ & $\bits\bits$ & $I$\\\midrule
+1B HF & 31.36 & 40.08 & 37.97 & 40.65 & $-6.05$\\
+7B HF & 38.40 & 45.15 & 44.30 & 45.57 & $-5.49$\\
+1B MM & 57.04 & 59.58 & 59.12 & 59.12 & $-2.54$\\
+7B MM & 62.12 & 67.90 & 63.97 & 66.74 & $-3.00$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Crossing the histories.}
+Let $V_{ij}$ denote accuracy of recipient $j$ fitted on $H_i$. One path from $\hits\hits$ to $\bits\bits$ first changes collection. The other changes the final fit first. Their difference in credit assigned to collection is
+\[
+ I=(V_{\bits\bits}-V_{\hits\bits})-
+       (V_{\bits\hits}-V_{\hits\hits}).
+\]
+In \cref{tab:cross}, the benefit of using rejections in a final 7B HF fit falls from 6.75 points to 1.27 points once the collector itself uses them. Either stage can account for much of the change. Overlapping errors and saturation can produce interactions as well. A negative $I$ alone does not establish transfer through demonstrations.
+
+\paragraph{Exchanging demonstrations.}
+We instantiate a fresh learner that receives approved workflows exclusively. In each block keep all shared successes. Uniformly subsample the successes unique to each collector to match the smaller count, and train a new positive model on each resulting archive. On HF the original-order advantage for $\bits$ is 5.10 points for 1B and 4.40 for 7B, averaging 24 paired draws. Changing model size also works. With the 1B collector and a 7B recipient the gain is 3.74 points [1.98, 5.54], and the reverse gives 2.65 [0.88, 4.49]. The matched benefit weakens on MM. The HF gain remains positive in all 16 same-size comparisons across eight more orders after matching both count and $n$ (\cref{fig:archive}).
+
+\paragraph{Changing the learner.}
+A different result emerges when a fresh recipient trains low-rank adapters in attention and feedforward layers \citep{lora} and deploys with a fixed decoder. Across four size pairings and three seeds per pairing, the HF gain from the full success banks is 1.04 points [0.41, 1.68]. Matching volume reduces this to 0.29 [$-0.32$, 0.91]. Tool selection still improves by 1.23 [0.59, 1.90]. These comparisons change the features, update and decoder together. They motivate a test in which the archived tasks are identical.

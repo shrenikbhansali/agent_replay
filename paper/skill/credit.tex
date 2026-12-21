@@ -1,0 +1,20 @@
+\section{Learning from a single stopped episode}
+\label{app:online}
+\paragraph{Credit from one observed episode.}
+Suppose the agent proposes $M$ revisions, each allowed to use current parameters, memory and a common nominal search policy. Let $f_e$ be a revision's edge law. Sample one revision with probabilities $w_e$. Observe a bounded downstream loss $L\in[0,1]$ depending on the stopped log and possibly the final action. Write $z=(S,a,y_S)$ for the terminal edge and $F=\sum_e w_e f_e$. All revisions can be scored using
+\begin{equation}
+ \widehat L_e=L\,\frac{f_e(z)}{F(z)}.
+ \label{eq:ope}
+\end{equation}
+For a fixed world, an edge is terminal exactly if $d_y(S)=0$ and either $d_y(S+a)=1$ or $|S|+1=K$. This condition is common to all policies. It cancels in the likelihood ratio. With positive weights \cref{eq:ope} is conditionally unbiased, even when the observed \emph{order} has probability zero under a candidate. The update and loss must be common given the stopped evidence. A policy that observes different information about the future would not qualify.
+
+\begin{proposition}[Cost of choosing among revisions]
+\label{prop:online}
+Suppose all revisions match a uniformly random order and every block has at most $n$ actions. Initialize $w$ uniformly and update $w_e\propto w_e\exp(-\eta\widehat L_e)$. The expected excess loss in $T$ episodes against any fixed revision index evaluated at the states actually reached is at most
+\begin{equation}
+ \frac{\log M}{\eta}+
+ \frac{\eta T}{2}\min\{M,\lfloor(n+1)/2\rfloor\}.
+\end{equation}
+\end{proposition}
+This uses the usual experts-with-bandit-feedback argument \citep{exp4p,med}. The step specific to this problem bounds the probability of any terminal edge using its two prefix margins. It also gives a tighter bound for agents that usually succeed early (\cref{app:credit}). We make no comparison to the states a different history of parameter updates would have reached.
+

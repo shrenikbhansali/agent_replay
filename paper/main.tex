@@ -1,0 +1,88 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage{hyperref}
+% The distributed draft is private. It has not been submitted to a venue.
+\ifdefined\reviewversion
+  \usepackage{icml2027}
+\else
+  \usepackage[preprint]{icml2027}
+\fi
+\usepackage{amsmath,amssymb,mathtools,amsthm,bm}
+\usepackage[capitalize,noabbrev]{cleveref}
+\graphicspath{{figures/}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\tran}{^\mathsf{T}}
+\newcommand{\law}{\mathcal P}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\One}{\mathsf{one}}
+\newcommand{\Two}{\mathsf{two}}
+\newcommand{\Seq}{\mathsf{seq}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\tQ}{Q_{\alpha}}
+\newcommand{\tC}{C_{\alpha}}
+\newcommand{\tG}{G_{\alpha}}
+\newcommand{\tV}{V}
+\DeclareMathOperator{\var}{Var}
+\DeclareMathOperator{\cov}{Cov}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\argmin}{arg\,min}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\bin}{Bin}
+\DeclareMathOperator{\Beta}{Beta}
+\icmltitlerunning{What Is a Second Round Worth in Model Evaluation?}
+\begin{document}
+\twocolumn[
+  \icmltitle{What Is a Second Round Worth in Model Evaluation?}
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{draft}
+  \end{icmlauthorlist}
+  \icmlaffiliation{draft}{Private research draft for discussion}
+  \icmlcorrespondingauthor{Authors}{withheld}
+  \icmlkeywords{model evaluation, minimax risk, adaptive sampling, incomplete data}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\input{sections/opening}
+\input{sections/game}
+\input{sections/prices}
+\input{sections/positive}
+\input{sections/evidence}
+\input{sections/closing}
+\input{sections/endmatter}
+\bibliography{references}
+\bibliographystyle{icml2027}
+\clearpage
+\appendix
+\onecolumn
+\input{sections/proof-game}
+\input{sections/proof-prices}
+\input{sections/proof-finite}
+\input{sections/proof-positive}
+\input{sections/proof-design}
+\input{sections/frontier}
+\input{sections/additional}
+\end{document}

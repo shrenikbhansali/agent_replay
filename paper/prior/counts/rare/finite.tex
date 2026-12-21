@@ -1,0 +1,58 @@
+\section{Finite guarantees and a counterexample}\label{app:finite}
+
+\subsection{A pencil-and-paper bound for all \texorpdfstring{$N\ge2$}{N at least two}}\label{app:guard}
+The asymptotic construction need not have good small-budget behavior. Here is a separate useful check on scale.
+\begin{proposition}\label{prop:guard}
+For all integer prices and $N\ge2$, $K_4(0)\le16$ by a design-unbiased procedure.
+\end{proposition}
+\begin{proof}
+First consider $2\le N<16$. Use $J=1$ for $N<4$, $J=2$ otherwise. Screen $s=n-WJ$ current rows uniformly and verify a uniform sample of $j=\min(C,J)$ hits. Report $C n/s$ times the verified regression fraction, with zero on $C=0$. Write $v=t/m$ for $m>0$. The scaled screen variance by \eqref{eq:screen} is at most $JNv/((N-J)m)$. On overload the observed hits are a uniform subset of all hits conditionally on $C$. Hence the expected sample variance of their binary marks (denominator $C-1$) is $m v(1-v)/(m-1)$. Apply \eqref{eq:verify} with common block weight $n/s$, $C(C-J)_+\le C(C-1)$, and $\EE[C(C-1)]=s(s-1)m(m-1)/(n(n-1))$. The scaled verification variance for $m\ge2$ is at most $(N/J)v(1-v)$. The sum is bounded by $2v+8v(1-v)\le25/8$ there. At $m=1$ only the screen term remains, bounded by four.
+
+For $N\ge16$, screen a pilot of $p=\floor{n/2}$ rows and call its hit count $H$. Let $R=n-p$ and set
+\[
+ J_{\max}=\floor{N/6},\quad J_{\min}=\floor{\sqrt N/2},\quad
+ J_*=\min(J_{\max},\max(J_{\min},4(H+1))),\qquad L=3WJ_* .
+\]
+Here $2\le J_{\min}\le J_{\max}$ and $L\le R$. Screen through position $n-L$ and let $c_0$ be the total hits so far. Take $h=W\min(J_*,c_0+1)$. Use the expanded estimator of \cref{app:expand} with $s=L-h$ and $J=h/W$. This gives $L/s\le3/2$.
+
+Write $Z=m-c_0$. As $hZ\le WmZ$ and $\EE[Z/L\mid H]=(m-H)/R$, \eqref{eq:screen} gives scaled screen variance at most $3/2$ after averaging over $H$. The range of the weighted marks gives $\sigma_C^2\le9/16$. The scaled verification variance is at most $(9/16)\EE G$ where
+\[
+ G=N(C/m)^2\frac{C-J}{J(C-1)}
+\]
+on $C>J$ and zero otherwise. Bound its expectation on four disjoint cases.
+\begin{enumerate}
+\item $J=J_*=J_{\max}$. Then $G\le N/J_{\max}<6(1+1/J_{\max})\le9$, improved to $36/5$ when $J_{\max}\ge5$.
+\item $J=J_*<J_{\max}$. Overload implies $m>J\ge4(H+1)$, hence $m\ge5$, $J_{\max}\ge5$ and $H\le m/4-1$. Since $N/J<4(J+1)^2/J\le25J/4$,
+\[
+ G\le\frac{25J(m-J)}{4(m-1)}\le\frac{125m}{64}.
+\]
+The last inequality uses $J(m-J)\le m^2/4$ and $m/(m-1)\le5/4$.
+The mean of $H$ is at least $m/2-1/2$ and the Hoeffding bound for the pilot membership of the $m$ hits gives probability at most $\exp(-m/8-1/2)$. The contribution is at most $125\cdot8/(64\exp(3/2))<3.49$.
+\item $J=c_0+1<J_*\le4(H+1)$. For $m\ge2$, on overload $C^2/(C-1)\le m^2/(m-1)$ and $C-J\le (Z-1)_+\le Z(m-1)/m$. Thus $G\le NZ/[m(H+1)]$. Using $\EE[Z\mid H]=3WJ_*(m-H)/R$ and dropping the restriction on $c_0$, the contribution is at most $12n\,\EE[m-H]/(Rm)=12$.
+\item $J=c_0+1<J_*$ and $J_*>4(H+1)$. Here $J_*=J_{\min}$. Bound $(Z-1)_+\le Z(Z-1)/2$ in the preceding calculation. Given $H$, $\EE[Z(Z-1)\mid H]\le(m-H)(m-H-1)(3WJ_{\min}/R)^2$ on this value of $J_*$. Also
+\[
+ \EE\left[\frac{(m-H)(m-H-1)}{H+1}\right]\le\frac{mR(R-1)}{n(p+1)}.
+\]
+To see this, condition on two ordered hits lying beyond the pilot. The remaining $m-2$ hits occupy uniform positions among $n-2$, with $p$ pilot slots. Let $H'$ count those in the pilot. Use $\combi pz/(z+1)=\combi{p+1}{z+1}/(p+1)$ and Vandermonde's identity to get $\EE[1/(H'+1)]\le(n-1)/((m-1)(p+1))$. Multiply by the probability of the conditioning event and $m(m-1)$. Since $p+1\ge n/2$, the contribution is bounded by $(9J_{\min}^2/N)m/(m-1)\le (9/4)m/(m-1)$.
+\end{enumerate}
+At $m=1$ verification has no noise. For $2\le m\le4$ or $J_{\max}<5$ the second case is impossible and $\EE G\le9+12+4.5$. Otherwise $\EE G\le7.2+3.49+12+2.8125$. In either case $3/2+(9/16)\EE G<16$. The empty table is exact throughout.
+\end{proof}
+
+\subsection{Deletion weights for the finite rule}\label{app:deletion}
+We prove the estimator in \cref{sec:insert} is unbiased more generally. Take a fixed pilot of $p$ current grades, $H$ hits and $R=n-p$ remaining rows. Let $L=L(H)$, screen a further $r=R-L$ rows containing $b$ hits and set $c=H+b$. Choose $h=h(H,c)$ such that $W\le h<L$ for every possible history, and screen the next $s=L-h$ rows with $a$ hits. Decisions use only these counts. Abbreviate $w(c)=R/(R-h(H,c))$ with the pilot fixed. With $C=c+a$ and $j=\min(C,\floor{h/W})$ let
+\[
+ q=H+(b+a)w(c)-b(1-a/s)\{w(c)-w(c-1)\}.
+\]
+Take the last term as zero when $b=0$.
+
+First condition on the pilot identities and their current grades. For each remaining true hit remove it from the random ordering and fix the relative order of all $R-1$ other rows. Its insertion position is uniform on $1,\ldots,R$. Let $c^-$ be $H$ plus the number of hits in the first $r$ of the shortened order. The removed hit is seen exactly when reinserted by position $R-h(H,c^-)$. Indeed insertion among the first $r$ is always seen because $s\ge1$. Later insertions leave the first $r$ unchanged. Thus its observed indicator times $w(c^-)$ has conditional expectation one. For a seen hit after position $r$ we have $c^-=c$. For one within those first $r$ positions we have $c^-=c-1+Y_{r+1}$ in indices following the pilot. This boundary grade is always available. Average $Y_{r+1}$ given $H,b,a$ by symmetry of the $s$ slots to obtain $a/s$. Summing these weights with the observed pilot hits gives $q$, with $\EE q=m$.
+
+Next condition on the entire ordered binary $Y$ sequence \emph{without} conditioning on the identities of the hits. All $m$ hit identities are now uniformly assigned to the hit slots, independently of the choice of $j$ slots. Their $j$ verified marks form a simple random sample among all $m$ marks. Hence $q$ times their average is unbiased for $t$. For $C=0$ use zero, since $q=0$. The variance of the conditional sample mean is $(1/j-1/m)t(m-t)/(m(m-1))$ for $m\ge2$, $j>0$. Adding the variance of $qt/m$ and using $\EE q=m$ proves
+\begin{equation}\label{eq:quadratic}
+ \EE(\hat t-t)^2=\frac{t(m-t)}{m(m-1)}P+\frac{t(t-1)}{m(m-1)}Q,\quad
+ P=\EE[q^2/j]-m,\qquad Q=\EE[(q-m)^2].
+\end{equation}
+Treat $0/0$ as zero. For $m=1$ the risk is $tQ$. All claims are marginal, regardless of dependence of different marks at a hit.
+
+\paragraph{A failure mode for abrupt reserves.}
+Unbiasedness does not order the variances of two estimators. Take $p=0$, $R=n$ a multiple of four, $r=L=n/2$, $W=1$ and $m=t=n/2$. Set $h=1$ for $b<r/2$ and $h=L/2$ otherwise. At $b=r/2$, which has probability $\Theta(n^{-1/2})$ by Stirling's formula, $s=n/4$ and $\EE[a\mid b]=n/8$. The conditional mean of $q-m$ is $-n(1/3-1/(n-1))/8$, hence its MSE is $\Omega(n^{3/2})$. The symmetrized expansion $c+aL/s$ has $O(n)$ MSE by \eqref{eq:screen}. This is why the reserve schedule must be checked jointly with the estimator.

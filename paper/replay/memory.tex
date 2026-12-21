@@ -1,0 +1,35 @@
+\section{When a good example changes what the agent learns}
+\label{sec:examples}
+
+A list tells an agent which tools it can use. A retrieved example may tell it which tool to choose and how to use it. A practical concern is that teaching with helpful examples might improve a policy while also making the examples necessary. Comparing two final models can confound this effect with differences accumulated during earlier updates. We therefore branch from the same checkpoint.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/withdrawal.pdf}
+\caption{What retrieval at deployment can conceal. We copy the same 7B checkpoint before each update. The copies differ only in the assignment of demonstrations to earlier requests during that update. All copies receive the same incoming practice. We then ask about earlier tools under two deployment conditions. Scores are exact calls, rounded to percentages. A branch is never the starting point for the next comparison.}
+\label{fig:withdrawal}
+\end{figure*}
+
+\paragraph{Common starting state.}
+At each of the three STE transitions, we give a learner the two archived demonstrations per tool, including the newly arrived tools. It has been trained with one direct presentation and one with retrieval per example. We keep this history as a common starting point at each transition. We use the original 800 development questions. Across releases these supply 1,184 decisions on earlier and 608 on incoming skills. No list is shown.
+
+\paragraph{Same examples, different recipients.}
+In one copy, each training request receives its two nearest demonstrations. We exclude normalized copies of the request. In the other copy we preserve the demonstrations of incoming requests but reassign intact two-example blocks among the eight earlier items in each optimizer batch. We maximize the number of changed blocks subject to the same exclusion. Every earlier assignment changes. The two copies see identical demonstrations, requests and target calls in each batch. The prompt lengths sum to 618,506 tokens over the three updates in either condition. Padding changes by 1.3\pct{}.
+
+For each copy, estimate retrieval benefit as exact-call accuracy with the nearest two examples minus accuracy without examples. Average requests within tool, tools within release and releases equally. We resample tools within introduction cohorts, retaining their answers across all comparisons. At deployment the two copies always get identical inputs for the same question and retrieval condition.
+
+\paragraph{A large disparity appears when memory is absent.}
+On earlier tools the 7B model rehearsed with nearest demonstrations reaches 26.86\pct{} unaided. Reassigning the examples raises this to 54.19\pct{}. With access to retrieval the scores are 51.16\pct{} and 51.75\pct{} (Figure~\ref{fig:withdrawal}). The estimated increase in retrieval benefit from training with nearest examples is 26.75 points $[16.05,38.66]$. The corresponding contrast is 15.90 $[8.22,23.96]$ at 1B. With retrieval on, the 7B gap of $-0.59$ has interval $[-4.50,3.37]$. We have limited precision to establish equivalence.
+
+\paragraph{Is this a global loss of ability?}
+The intervention changes only earlier rehearsal. On incoming skills at 7B it changes retrieval benefit by 3.19 points $[-1.84,9.23]$. The difference between earlier and incoming effects is 23.55 points $[10.66,36.88]$. This localization also appears at 1B, with a difference of 10.96 $[2.53,19.66]$. Among 230 earlier decisions requiring a nonempty call absent from teaching, unaided accuracy at 7B is 8.60\pct{} versus 30.05\pct{}, with corresponding retrieved scores of 24.28\pct{} and 26.78\pct{}. Some questions recur across releases.
+
+\paragraph{What does reassignment change?}
+Among 1,824 earlier practice slots, retrieval provides the correct method in 1,216 slots under the original assignment and 43 after reassignment. It supplies the entire answer in 576 versus 14. Topic, plausible alternatives and opportunities to copy can all change. The comparison establishes an effect of aligning retrieval during rehearsal. It cannot identify which feature of an example the model uses.
+
+\paragraph{A simpler competitor.}
+We also repeat the common learner's own update, practicing once with retrieval and once without. On earlier skills the 7B learner reaches 52.35\pct{} unaided and 54.06\pct{} with retrieval. This uses 470,707 input tokens. Reassignment identifies a cause of dependence, but the mixed learner is already competitive at lower cost.
+
+\paragraph{Can we move this dependence to new skills?}
+We repeat the reassignment on incoming records alone. Direct accuracy on those skills rises from 31.72\pct{} to 65.92\pct{} at 7B and from 18.15\pct{} to 57.35\pct{} at 1B. Consider the 169 incoming 7B assessments where only retrieval succeeded before practice. After practice with nearest examples, 43 succeed both ways. After reassignment, 158 do. Mixed practice also reaches 158 (Appendix~\ref{app:practice}). The effect of aligning examples follows the group that receives them.
+

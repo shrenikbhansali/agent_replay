@@ -1,0 +1,146 @@
+\section{Information bounds for arbitrary auditors}\label{app:lower}
+
+Here $n$ is the population size, $W=\sum_i w_i$ the cost of one complete set of predecessor grades, $N=n/W$, and $B=n+We$ the budget. All logarithms are natural. We use $K$ for the worst normalized risk of a particular auditor. The priors in the proofs are distributions over \emph{fixed} tables. They imply worst-case lower bounds even though an auditor need never posit a distribution. An auditor may depend on row and checkpoint identities, randomize its actions and estimates, and use its entire history. Repeated calls can be answered from the transcript. It therefore suffices to consider distinct probes of each bit.
+
+Put $\wt_i=w_i/W$. At any table where all coordinates use the same denominator, the largest mean squared error (MSE) is at least the $\wt$-weighted average of the marginal MSEs. Every lower-bound table in this section has $X_i=0$ wherever $Y=0$. Thus the denominator is $m\vee 1$ even if predecessor error counts enter it. This observation lets $k$ and all the prices vary with $n$.
+
+\subsection{A price for each query}\label{app:row}
+\begin{lemma}[Sequential lower bound]\label{lem:row}
+Take $p\in(0,1)$, $\mu=np>e$ and set
+\[
+ q=\frac{Wp(1-p)}{1+Wp(1-p)},\qquad
+ \beta=p(1-p)(1-q)^2.
+\]
+If $Wp\le 1-pq$, then
+\begin{equation}\label{eq:seq}
+ \kseq(e)\ \ge\
+ \frac{(1-p)(1-q)^2\mu(\mu-e)}
+ {\mu^2+\mu(1-p)+(1-p)^n}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Draw independent rows. On each row take $Y\sim\mathrm{Bernoulli}(p)$. If $Y=0$, set every $X_i=0$. Otherwise draw the $X_i$ independently as $\mathrm{Bernoulli}(q)$. Write $T_i=Y(1-X_i)$. A one-row deterministic decision tree of expected cost $d$ leaves expected weighted posterior variance of the $T_i$ at least
+\begin{equation}\label{eq:energ}
+ \beta(1+Wp-d).
+\end{equation}
+This follows by inspecting the first call.
+\begin{itemize}
+\item With no call the variance is $p(1-q)(1-p+p q)=\beta+p q(1-q)=\beta(1+Wp)$.
+\item Revealing $Y$ first removes $\beta$. On a hit ($Y=1$), each subsequent $X_i$ removes $\lambda_i q(1-q)=w_i\beta$ regardless of earlier responses. On a miss it removes zero.
+\item If the first call is $X_j$ and the tree continues on $X_j=0$, then $d\ge 1+(1-pq)\ge 1+Wp$, which suffices. Otherwise the leaf $X_j=0$ alone contributes at least $\beta/(1-pq)$. Indeed for each $i$ the joint probabilities of reaching this leaf with $T_i=1$ and with $T_i=0$ are respectively at least $p(1-q)^2$ and $1-p$. Multiply these probabilities and divide by the probability of the leaf. This suffices since $d\ge1$ and $Wp\le1$.
+\end{itemize}
+In particular the last case covers queries of predecessors before the current model. The lower bound $w_i\ge1$ matters here.
+
+Condition on the auditor's random seed. Each transcript event is a product of restrictions on the rows, since the responses already listed in the transcript determine the next actions. Hence posterior rows are independent. Fixing all rows except one induces a deterministic tree for that row, even under arbitrary interleaving. Given the transcript, the extra conditioning on the other rows does not change the row posterior. Apply \eqref{eq:energ} and sum expected posterior variances. The mean over tables and seeds of the weighted count MSE is at least
+\[
+ \beta[n(1+Wp)-B]=\beta W(\mu-e).
+\]
+It is at most $K\EE[(m\vee1)^2]/N$. Substitution proves the claim.
+\end{proof}
+
+In particular, when $e=o(N)$, $\mu=\sqrt{N(e+1)}$ has $\mu\to\infty$, $Wp=\mu/N\to0$ and $e/\mu\to0$. Thus $\kseq(e)\ge1-o(1)$. For the finite comparison use $\mu=100$, $p=1/500$, $W=2$, $e=0$ and replace $(1-p)^n$ by one in the denominator. The resulting rational lower bound is $97460937500000/99429743693313$.
+
+\subsection{Two conflicting demands on the first round}\label{app:conflict}
+For each seed run the strategy on the all-zero table. Denote by $S_j$ the number of current bits that remain unqueried at the end of round $j$ on this path, padding with empty rounds as needed, $S_0=n$. Since round one cannot depend on any observations, $S_1$ is unchanged on any table.
+
+\begin{lemma}[Many hits]\label{lem:many}
+For any $\alpha>0$ and $c=2\alpha+1$,
+\begin{equation}\label{eq:many}
+ \EE\frac{N}{c+S_1/W+e}\ \le\
+ \left(\frac{c}{\alpha}\right)^2\left(K+\frac{1}{4W}\right).
+\end{equation}
+The expectation is over seeds. More generally, if a known set of $r$ rows has $Y=1$, all other grades are zero and the weighted average number of predecessor queries on the set is at most $Q$ for each transcript, then the worst count MSE is at least
+\begin{equation}\label{eq:manycap}
+ r^2\left(\frac{(\alpha/c)^2}{c+Q}-\frac{1}{4r}\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Condition on a seed. For each coordinate draw independently $\theta_i\sim\mathrm{Beta}(\alpha,\alpha)$ and, on the $r$ hits, independent Bernoulli marks $1-X_i$ of parameter $\theta_i$ given the parameters. Leave all other bits deterministic. For $q_i$ distinct marks queried on the hits, let $u_i$ be the posterior mean of $\theta_i$ and $h_i=u_i(1-u_i)$. The likelihood contains only the queried bits, since the actions are determined by them and the seed. The beta-binomial conditional variance of $t_i$ equals
+\[
+ (r+2\alpha)(r-q_i)\frac{h_i}{c+q_i}.
+\]
+Average over a random coordinate with law $\wt$ and the responses. By total variance $\EE h_i\ge\EE[\theta_i(1-\theta_i)]=\alpha/(2c)$. Since $\sqrt{h_i}\ge2h_i$, Cauchy--Schwarz gives $\EE[h_i/(c+q_i)]\ge(\alpha/c)^2/(c+Q)$. Use $(r-q_i)/(c+q_i)=(r+c)/(c+q_i)-1$ and $h_i\le1/4$. If the right hand side of \eqref{eq:manycap} is positive, replacing both $r+c$ and the outer $r+2\alpha$ by $r$ now gives \eqref{eq:manycap}. Otherwise the bound is trivial. Apply this argument with $r=n$ and $Q=S_1/W+e$ on each seed and integrate. This proves \eqref{eq:many}.
+\end{proof}
+
+\begin{lemma}[One hit]\label{lem:one}
+Let $a_i$ be the count estimate on the all-zero table. For $0<\eta<1$, write $G=\{\sum_i\wt_i a_i^2\le\eta^2\}$. For a $b$-round auditor set
+$U=\pos{S_{b-1}/W-e/W}$. Then
+\begin{equation}\label{eq:one}
+ \PP(G^c)\le\frac{K}{N\eta^2},
+ \qquad
+ \EE[U\ind_G]\le\frac{4K}{(1-\eta)^2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The first inequality follows from the empty table. Place one hit uniformly. Use a random coordinate $i$ with probabilities $\wt_i$, set its $X_i$ at that hit to a fair bit, and leave all other predecessor entries zero. Evaluate error on that coordinate. If the hit is on one of the $S_b$ unqueried locations and the fair bit is zero, the transcript remains empty. The weighted MSE on these locations contributes at least $S_b(1-\eta)^2/(2n)$ per good seed by the triangle inequality. Among the $S_{b-1}-S_b$ locations first screened in the last round, the weighted number with the chosen predecessor still unqueried is at least
+\[
+ \pos{S_{b-1}-S_b-(S_b+We)/W}.
+\]
+All actions coincide with the empty path on such an unpaired location for either fair bit. The MSE per unpaired location is at least $1/4$. The sum of the two lower bounds, after multiplying by $4n/(1-\eta)^2$, is at least
+$2S_b+\pos{S_{b-1}-e-(1+1/W)S_b}\ge\pos{S_{b-1}-e}$.
+Averaging and using $N/n=1/W$ proves \eqref{eq:one}. Only the empty and the one-hit tables were used.
+\end{proof}
+
+For one round and $e=o(N)$, taking $\eta=1/2$ in \eqref{eq:one} gives $K=\Omega(N)$. Querying all current bits and reporting $m/2$ has $K\le N/4$. We record below the effect of requiring unbiasedness on this particular comparison.
+
+For two rounds write $A=(1+1/W)e$. Let $d$ solve $d(d+A)=N$. We can assume $K=O(d)$ along any subsequence of interest. Take $\eta=N^{-1/8}$, $\alpha=N^{1/4}$ throughout the asymptotic arguments. Then $G$ has probability $1-o(1)$, $S_1/W+e\le U+A$, and Cauchy--Schwarz on $G$ gives
+\[
+ \frac{\PP(G)^2N}{\EE[U\ind_G]+A+c}
+ \le\left(\frac c\alpha\right)^2\left(K+\frac1{4W}\right).
+\]
+Since $A+c=o(N)$ we have $K\to\infty$. Using \eqref{eq:one}, $d+A\ge\sqrt N$ and $c=o(\sqrt N)$ yields $4K\ge(1-o(1))d$. For example, $4K\le(1-\delta)d$ along a subsequence for any fixed $\delta>0$ contradicts the display after multiplication by its denominator.
+
+\subsection{A finite lower bound for two rounds without extra budget}\label{app:twofinite}
+There is a sharper finite argument. Let $x=S_1/n$ and choose a mixing probability $\gamma\in(0,1)$. Mix the empty table (probability $\gamma$) with the one-hit experiment of \cref{lem:one}. Score a random coordinate drawn as in that lemma. For a fixed seed define $a$ as the weighted average of the empty-path coordinates clipped individually to $[0,1]$. The weighted squared loss on the mixture is bounded below by
+\[
+ \gamma a^2+(1-\gamma)
+ \left[\frac z2(1-a)^2+\frac14\pos{x-2z}\right],
+ \qquad z=S_2/n,
+\]
+by Jensen's inequality and $1+1/W\le2$. Its minimum over $z$ is attained at $z=x/2$. Minimize next over $a$. Use \cref{lem:many} separately on the dense prior. Consequently
+\[
+ \frac{K}{N}\ge\max\{\EE f(x),\EE g(x)\},\qquad
+ f(x)=\frac{\gamma(1-\gamma)x}{4\gamma+(1-\gamma)x},
+ \qquad g(x)=\frac{(\alpha/c)^2}{c+Nx}-\frac1{4n}.
+\]
+The function $g\circ f^{-1}$ is convex on $[0,f(1)]$ if $4N\gamma\ge c(1-\gamma)$. Indeed, up to scale and translation it equals $(\gamma-u)/(c\gamma+(4N\gamma/(1-\gamma)-c)u)$ at $u=f(x)$. Jensen and the opposing monotonicities give, for every $x_0\in[0,1]$,
+\begin{equation}\label{eq:finitetwo}
+ K_2(0)\ge N\min\{f(x_0),g(x_0)\}.
+\end{equation}
+The parameter witness is supplied in \cref{app:certificate}. This minimization includes mixtures over first-round sizes and arbitrarily biased final estimates.
+
+\subsection{The third round and a hidden intermediate count}\label{app:third}
+Suppose $e=o(\log N)$. Put $\ell=\log N$ and let $d>1$ solve $(d+A)\log d=\ell$. Then $d\to\infty$ and $d=O(\ell/\log\ell)$. Again it suffices to take $K=O(d)$. Let $x=S_1/n$ and $U=\pos{S_2/W-e/W}$. Restrict to seeds in $G$ with $U\le\ell^4$ and $x\ge\ell^{-4}$. Equations \eqref{eq:many} and \eqref{eq:one} discard at most $O(\ell^{-3})$ probability, since $e+c=o(N/\ell^4)$.
+
+For the moment, fix an integer $m\in[1,2\ell^4]$. Consider the subset of retained seeds on which
+\[
+ m=\ceil{S_2/W+e}+1\le U+A+2.
+\]
+The subsets exhaust the retained seeds for large $N$. Use a prior with exactly $m$ uniform hits and independent fair predecessor bits on the hits, all other bits zero. On the empty path at least $S_1-S_2-(S_2+We)$ locations are first screened in round two and have no predecessor probes in the first two rounds. The probability all $m$ hits are there is at least $(1-o(1))x^m$ uniformly over these seeds. Indeed the subtraction from $S_1$, including the finite sampling correction of $m$, is $O(W\ell^4)$, a relative $O(\ell^8/N)$ even before raising to the power $m$.
+
+On this event the first two \emph{actions} are as on the empty path. The second responses disclose the hits. Even giving their identities for free, the weighted average number of predecessor marks available on these hits is at most $S_2/W+e\le m-1$. The unobserved fair marks have weighted posterior count variance at least $1/4$ after the final round. Thus, denoting the seed subset by $D_m$,
+\[
+ \EE[\ind_{D_m} x^m]\le (4+o(1))K m^2/N.
+\]
+The prior for each inequality has fixed $m$, independent of the seed. Only now sum these inequalities over $m$ and apply Markov's inequality. Outside an additional set of probability $O(\ell^{-3})$, $x^m\le\ell^{18}/N$ for the corresponding seed subset.
+
+Call the remaining event $D$. On it,
+$(U+A+2)\log(1/x)\ge\ell-18\log\ell$. Also
+$\Econd{1/x}{D}\le(4+o(1))(K+1/(4W))$
+by \eqref{eq:many} and the lower bound on $x$. The function $z\mapsto1/\log z$ is convex on $z>1$. Conditional Jensen therefore yields
+\[
+ \left(\Econd{U}{D}+A+2\right)\log\Econd{1/x}{D}
+ \ \ge\ \ell-18\log\ell .
+\]
+Since $\Econd{U}{D}\le4K+o(1)$ by \eqref{eq:one}, $A=o(\ell)$ forces $K\to\infty$. Moreover $4K+A=\Omega(\ell/\log\ell)$, so the additive constant two costs $O((\log\ell)^2/\ell)=o(1)$ after rearranging, as does the logarithmic subtraction. We get
+$\log(4K)\ge\ell/(4K+A)-o(1)$.
+The derivative of $\log v-\ell/(v+A)$ with respect to $\log v$ is at least one. Comparing with its root gives $4K\ge(1-o(1))d$, including regimes where $d$ grows arbitrarily slowly.
+
+\subsection{The role of bias with one round}\label{app:unbiased}
+For $e=o(N)$ the unrestricted one-round bound is $\Theta(N)$, whereas the design-unbiased one is $\Theta(n)$. In fact if $W\to\infty$ their leading terms are respectively $N/4$ and $n/4$. Some row and coordinate have predecessor inclusion probability $\pi\le(1+e/N)/W$ by the budget. Compare the two one-hit tables at that row differing only in this predecessor bit, on the same random seed. For arbitrary estimates the average MSE is at least $(1-\pi)/4$. For unbiased estimates their coupled difference has mean one and vanishes off the inclusion event. Its variance is at least $1/\pi-1$, hence at least one of the two estimates has variance at least $(1/\pi-1)/4$. When $W$ is bounded, use the unrestricted order lower bound.
+
+For a matching unbiased upper screen $u=\floor{n/\max\{2,\sqrt W\}}$ current rows uniformly. Buy predecessor profiles on a nested uniform subsample of $v=\min(u,\floor{(n-u)/W})$ of them, committing all calls before seeing the responses. Estimate by $n$ times the sum of the mean of $Y/2$ on the larger sample and the mean of $Y(1/2-X_i)$ on the smaller. With $S^2$ the finite-population variance with denominator $n-1$, conditioning on the larger sample gives count variance
+\[
+ n^2(1/u-1/n)S_{T_i}^2+n^2(1/v-1/u)S_{Y(1/2-X_i)}^2 .
+\]
+Use $S_{T_i}^2\le m/(n-1)$ and $S_{Y(1/2-X_i)}^2\le m/(4(n-1))$. The two claims follow from $n/u=O(1+\sqrt W)$ and $n/v\sim W$ for growing $W$. Starting with two rounds the sharp asymptotic bounds in the main hierarchy need no bias.

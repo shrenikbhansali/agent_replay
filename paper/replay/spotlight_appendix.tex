@@ -1,0 +1,121 @@
+\section{Mechanistic, remedy, multi-turn, and held-out details}
+\label{app:spotlight}
+\subsection{Single-tool locality and prior vs.\ discrimination}
+\label{app:mechanism}
+\paragraph{Single-tool causal matrix and pre-training forecast.}
+From the shared stage-2 OLMo~2 checkpoint (7B and 1B), we perform 74 single-tool stage-3 interventions (37 earlier tools $\times$ 2 pairings, 78 AdamW steps each, holding all 49 other tools fixed) plus two sham controls ($N_0, N_1$, which match identically on all 5,504 evaluations). Swapping one tool shifts only its own exact-call accuracy ($+7.35$ points at 7B, $+7.64$ at 1B; unaided $+22.64$ and $+17.06$; method name $+10.09$ and $+14.06$), while off-diagonal spillover onto the 36 other earlier tools ($-0.04$ and $-0.10$) and 13 new arrivals ($-0.05$ and $-0.01$) is negligible (Table~\ref{tab:causal899}). At the shared stage-2 initialization prior to training, the signed interaction-gradient cosine $\cos_{\mathrm{int}}$ significantly ranks post-training own-tool coupling (Spearman $\rho{=}{+}0.554$ $[+0.28, +0.75]$ at 7B; $+0.435$ $[+0.10, +0.70]$ at 1B), beating unsigned interaction alignment ($+0.176$ and $+0.001$; paired difference CIs strictly positive), raw gradient norm ($+0.064$ and $-0.102$), and prompt length ($-0.094$ and $-0.123$). Simple retrieval hit frequency attains $\rho{=}{+}0.661$ (7B) and $+0.581$ (1B; paired differences vs.\ $\cos_{\mathrm{int}}$ span zero), indicating that parameter-level interaction alignment and retrieval-side exposure co-vary closely. Off-diagonal gradient similarity has zero correlation with off-diagonal spillover ($|\rho|{\le}0.046$ across all 1,813 pairs).
+
+\paragraph{Prior-versus-discrimination decomposition.}
+Across all four STE development panels (7B/1B $\times$ list/order), double-difference pairwise request discrimination $D_{ab}(x,y;d)$ against the 13 unassigned arrivals is 99.866/99.863\pct{} (7B list, familiar/conflicting), 99.767/99.744\pct{} (1B list), 99.808/99.784\pct{} (7B order), and 99.670/99.650\pct{} (1B order), with binary assignment-loss contrasts within $0.0015$ nats of zero. Decomposing log-score differences between complementary fits ($X$ minus $Y$) shows additive prompt-plus-skill offsets explain 87.1\pct{} (7B list) and 88.5\pct{} (1B list) of interaction variance (55.1\pct{} and 58.8\pct{} on order-only). Probability-space balanced-marginal projection eliminates 94\pct{} of the constrained 50-way tool gap on list panels (7B: $+13.14{\to}+0.81$ points; 1B: $+17.49{\to}+1.09$) and 85--89\pct{} on order-only (7B: $+7.13{\to}+1.06$; 1B: $+10.49{\to}+1.19$).
+
+\subsection{Extended remedy, self-training, and embodied tables}
+\label{app:remedies}
+Tables~\ref{tab:ste4}, \ref{tab:st_unify}, and \ref{tab:alf_rec} report full development-split breakdowns across all four STE panels, two-wave verified self-training unification on the disjoint self-training evaluation split ($n{=}460$, 46 active tools) at both 7B and 1B, and three-curriculum live ALFWorld embodied recovery at 7B and 1B. On the disjoint self-training split at 7B, weight-space \textsc{Arch-Head} (50 steps, argument-masked) independently replicates its main development gain: raw gap $+9.51{\to}-0.52$ points $[-1.17, +0.18]$, overall accuracy $50.76{\to}53.61\pct{}$, unaided accuracy $45.11{\to}52.39\pct{}$, balanced reference $53.70\pct{}$, and unseen novel conflicting calls $43.11\pct{}$ versus $40.44\pct{}$ for unmasked \textsc{Archive SFT}.
+
+\begin{table*}[t]
+\centering
+\footnotesize\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+STE panel ($n{=}800$) & Raw & Blank & \textbf{Arch-PMD} & Batch & Oracle & Unaided: Raw$\to$\textbf{Arch-PMD} \\
+\midrule
+\tablerows{ste4panels}
+\bottomrule
+\end{tabular}
+\caption{Full exact-call reliance gap (pp) and unaided accuracy (\pct{}) across all four STE development panels ($n{=}800$). \textsc{Arch-PMD} removes 91.8--100\pct{} of the gap at both scales and under both list availability and list order.}
+\label{tab:ste4}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrrrr}
+\toprule
+Skill & Practice & Neither & Menu & Ex. & Both\\
+\midrule
+\tablerows{gameviews}
+\bottomrule
+\end{tabular}
+\caption{Live ALFWorld game completion (\pct{}) at 7B averaged over three curricula (504 development games, 55 familiar rooms). Pairing follows current skill status, shifting live task success by 20.81 points.}
+\label{tab:games}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Gap (pp)} & \multicolumn{2}{c}{All displays (\pct{})} & \multicolumn{2}{c}{Unaided (\pct{})} & Batch \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Size & Self-training regime & Raw & \textbf{Arch-PMD} & Raw & \textbf{Arch-PMD} & Raw & \textbf{Arch-PMD} & All \\
+\midrule
+\tablerows{selftrain_unify}
+\bottomrule
+\end{tabular}
+\caption{Verified self-training unification on the disjoint STE split ($n{=}460$, 46 active tools). At both 7B and 1B, zero-retraining \textsc{Base + Arch-PMD} surpasses two waves of ordinary self-training on unaided calls, and \textsc{Uniform ST + Arch-PMD} stacks orthogonally to achieve the highest accuracy while beating transductive \textsc{Batch-PMD} on every branch.}
+\label{tab:st_unify}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Size & Method (ALFWorld dev, 3 curricula) & Fam.\ win & Conf.\ win & Win gap & Fixed win & Balanced & Rout.\ gap \\
+\midrule
+\tablerows{alf_recovery}
+\bottomrule
+\end{tabular}
+\caption{Live ALFWorld simulator recovery across all three curricula (504 development games $\times$ 5 transitions, 100\pct{} independent simulator verification). \textsc{Arch-PMD} eliminates 100\pct{} (7B) and 94.1\pct{} (1B) of the live win-rate gap while preserving balanced-learner completion.}
+\label{tab:alf_rec}
+\end{table*}
+
+\subsection{Closed-loop multi-turn boundary evaluation}
+\label{app:multiturn}
+Table~\ref{tab:multiturn889} reports the three-curriculum pooled results (840 tasks across 228 environment clusters; 95\pct{} cluster-stratified bootstrap CIs) for closed-loop multi-turn interaction across ALFWorld, WebShop, and BabyAI at both 7B and 1B.
+
+\begin{table*}[t]
+\centering
+\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Size & Environment (3-curriculum pooled, $n{=}840$) & Fam.\ win & Conf.\ win & Win gap (pp) [95\pct{} CI] & Steps gap \\
+\midrule
+\tablerows{multiturn889}
+\bottomrule
+\end{tabular}
+\caption{Closed-loop multi-turn evaluation across three live environments. Replay pairing induces a consistent, modest, domain-specific win-rate gap at both 7B ($+1.16$ points) and 1B ($+1.29$), concentrated in ALFWorld ($+2.85$/$+3.13$) and WebShop ($+0.67$/$+0.61$) with a clean null in BabyAI ($-0.05$/$+0.12$).}
+\label{tab:multiturn889}
+\end{table*}
+
+\subsection{Complete held-out confirmatory tables}
+\label{app:confirm919}
+Tables~\ref{tab:confirm919_quad} and \ref{tab:confirm919_alf} report the full four-display 7B held-out evaluation on the 2,307 untouched STE reserve (48 active tools, 616 unseen novel nonempty calls) and the three-curriculum live simulator evaluation on the 352 untouched ALFWorld unseen-room games (10 completely unseen rooms).
+
+\begin{table*}[t]
+\centering
+\footnotesize\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+System / Method (Held-out STE, 4 displays) & Gap (pp) [95\pct{} CI] & All & Unaided & Balanced & Natural & Novel \\
+\midrule
+\tablerows{confirm919_quad}
+\bottomrule
+\end{tabular}
+\caption{Preregistered held-out four-display 7B evaluation on the 2,307 untouched STE reserve (16 complete tool pairs, 48 active tools, 616 unseen novel calls). Confirms four-display calibration, self-training unification, natural-traffic robustness, and argument-masked weight calibration simultaneously.}
+\label{tab:confirm919_quad}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\footnotesize\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Method (Held-out ALFWorld, 352 games, 10 rooms) & Fam.\ win & Conf.\ win & Win gap & Fixed win & Balanced & Rout.\ gap \\
+\midrule
+\tablerows{confirm919_alf}
+\bottomrule
+\end{tabular}
+\caption{Preregistered held-out live ALFWorld simulator transfer across three curricula on 352 untouched games in 10 unseen rooms (10,249 live verified trajectories).}
+\label{tab:confirm919_alf}
+\end{table*}

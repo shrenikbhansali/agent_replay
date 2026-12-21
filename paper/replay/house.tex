@@ -1,0 +1,32 @@
+\section{When can an agent stop consulting memory?}
+\label{sec:house}
+
+A new skill can become available before the next weight update. Return to the household simulator. At each of 15 transitions, we install the new procedure and refresh the archive and navigation memory. We compare the adapter before and after the update while holding \emph{all three} fixed at their new values. A direct query D shows the current procedures. A retrieved query R adds three demonstrations. The policy practices each record directly on its first pass and with demonstrations on its second.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Before} & \multicolumn{2}{c}{After} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Procedures & D & R & D & R \\
+\midrule
+\tablerows{house}
+\bottomrule
+\end{tabular}
+\caption{Game completion (\pct{}) at 7B with the same newly installed procedures. Rows marked new restrict to triples of procedure, object and destination absent from teaching. All rows use the same controller and navigation memory.}
+\label{tab:house}
+\end{table}
+
+For incoming skills, retrieval benefit falls by 22.54 points $[19.17,25.98]$ after practice (Table~\ref{tab:house}). Assisted performance improves. Direct performance improves more. The drop for earlier skills is 5.08 points $[3.48,6.81]$. The difference of 17.46 points $[13.40,21.56]$ is positive in each curriculum. The same pattern appears for triples absent from teaching.
+
+The aggregate hides important exceptions. Of 324 incoming assessments that initially require examples, 281 succeed both ways afterward. Among the 122 with new triples, 93 do so. Conversely, of 414 that initially succeed both ways, 55 fail both ways afterward. A small average difference does not imply that an example has become dispensable on a given request.
+
+\paragraph{Changing the supervision.}
+Can we alter this transition while keeping the two passes intact? At each boundary we copy the same pre-update adapter. We apply the loss exchange of Section~\ref{sec:credit} only to incoming skills. Here the prefix names the procedure and the continuation supplies the arguments.
+
+When we emphasize the procedure with examples (A) instead of without (M), game success with examples rises from 67.78\pct{} to 69.84\pct{}. Direct success falls from 66.11\pct{} to 47.70\pct{}. The resulting change in retrieval benefit is $20.48$ points $[16.96,24.29]$. It is positive in all three curricula. Reassigning the same weights among arbitrary positions gives $-0.95$ points. On earlier skills A versus M gives $-0.53$.
+
+Both presentations can occur at the same optimizer step. This eliminates differences in timing, learning rate and loss denominator within each pair. The shift persists at $27.62$ points $[24.66,30.59]$. Of this, 26.35 points come from weaker unaided play. Appendices~\ref{app:name} and \ref{app:availability} examine the controls and deployment implications.

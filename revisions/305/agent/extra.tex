@@ -1,0 +1,69 @@
+\section{Further results}
+\label{app:details}
+
+\paragraph{Transfer checks.}
+On human rewrites, equal weighting of the 270 sets gives gains over the frozen model of $+7.94$ and $+13.33$ points at 1B and 7B. Removing all questions involving one particular tool, then repeating for each tool, gives minimum gains of $+6.47$ and $+11.34$. Crediting eligible alternate links gives 2.78\% to 11.38\% at 1B and 11.00\% to 24.02\% at 7B. The fixed-three alternative guesses three operations even on pairs and thus cannot receive credit for the 157 shorter requests. The shortlist is a deliberately easier diagnostic that includes the correct names by construction.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Complete plan accuracy on the external catalogue in percent. Mixed is an equal combination of standardized lexical and model scores. Joint adds the transferred programs to the model. All adds the mapped store as well. The contrast and interval compare Joint to Model in points.}
+\begin{tabular}{llrrrrrrrrl}
+\toprule
+Size & Menu & Request & Model & Lexical & Mixed & Rules & Joint & All & Change & 95\% interval \\
+\midrule
+\tabrows{agent/gen_transfer}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Controls on unchanged histories.}
+In the ordered control, solve the rule problem without a store. Then hold those coefficients fixed and solve the remaining memory problem with the charge on the combined gaps. The independent alternative fits both components from the same raw archive with the other one absent before summing their votes. Every method is allowed to evaluate the same set of model scores. At fixed weights, a second exposure with both external branches absent adds a constant to the external fitting objective. It can still change which comparisons the model would practice. At the main price we also vary memory regularization, attenuate its vote, and add a second exposure with the opposite component held out. All operating points were studied on development.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{The fixed-history comparison as the price changes. First seven numeric result columns are exact plan accuracy in percent. The last three are the percentage of dense queries required for acting by the local, sequential and two-exposure policies.}
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+Agent & $\lambda$ & Local & Copy & Rules & Store & Sum & Seq. & Two & Local & Seq. & Two \\
+\midrule
+\tabrows{agent/gen_grid}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Identifying conflicts in real archives.}
+If $A_a=0$, then the two occurrences in row $a$ must both be queried for the portable exposure. We detect such rows, then look for exact opposite pairs $A_a=-A_b$ on endpoints disjoint from the marked ones and from previously used pairs. Each pair forces a further two queries. This is a lower bound because longer dependences may exist. For example, in the frozen 7B multimedia archive 21 zero rows in name comparisons alone require 37 distinct calls. We do not equate floating-point solutions of an approximate null-space program with proofs of exact cancellation.
+
+\subsection{Acquisition and timing}
+\label{app:timings}
+For the sparse refit and small and medium serving experiments we replace the fixed bound by a positive affine function of local rule features, with a floor of $.04$ and a convex penalty on its coefficients. Small uses $\lambda=.20$ priced at teaching margin $.5$. Medium uses $.01$ priced at zero margin. Wide uses a fixed $.25$ bound with $\lambda=.05$ priced at $.5$. These experiments use a single exposure and the same saved approval archives as the main rewrite controls. They test computation at specific operating points, separately from the effect of learning a new policy.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Recomputing the external learner after a model update. $N$ counts eligible occurrences, Cal is the calibration subset. Min is the optimal realized certificate under that calibration, Req includes its required calibration calls. Adv and Red count all scores requested by the adverse and reduced algorithms. Last three columns are CPU fitting times in seconds. Cached neural calls have no measured GPU time here.}
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+Agent & $\lambda$ & $N$ & Cal & Min & Req & Adv & Red & Exact (\%) & Dense & Adv & Red \\
+\midrule
+\tabrows{agent/gen_fresh}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Device measurements.}
+All methods start with external scores and a frozen adapter. Model loading, compilation of the external scores, fitting, and acquisition of the original training traces are outside the timing window. The clock includes preparing masks, tokenization, model evaluation and decoding after the external scores are available. Timing covers the complete development set in batches, on one H100 for 1B and one H200 for 7B. At 1B report the median of three measurements over two jobs, and at 7B a single measurement of each configuration. The fixed schedule pads batches to invariant shapes. The fast one sorts by length and allows smaller batches. Only fixed-shape measurements reproduced every shared score. Different systems can have a different number of feasible links after predicting their first set.
+
+\begin{table}[ht]
+\centering\scriptsize\setlength{\tabcolsep}{3.3pt}
+\caption{Deployment details. Exact and Ext are percentages for dense deployment and for disabling the model. Times are in seconds. Within each group D denotes dense, S structural, A acting, and T teaching. Changes total the decisions differing from the respective dense pass. Diff counts shared scores with any nonzero discrepancy across nondense arms and repeats.}
+\begin{tabular}{lllrrrrrrrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{Accuracy} & \multicolumn{4}{c}{Time} & \multicolumn{4}{c}{Queries} & \multicolumn{2}{c}{Numerics}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}\cmidrule(lr){14-15}
+Agent & Shape & Point & Exact & Ext & D & S & A & T & D & S & A & T & Changes & Diff \\
+\midrule
+\tabrows{agent/gen_device}
+\bottomrule
+\end{tabular}
+\end{table}
+

@@ -1,0 +1,201 @@
+\section{The sharp transition for three rounds}\label{app:critical}
+The two regimes on either side of $e\asymp\log N$ do not give the leading constant in the transition. Here we calculate it. The denominator is the current error count as in \eqref{eq:risk}. In this section alone the lower bound uses predecessor errors outside the set of current errors.
+
+\begin{theorem}[Critical allowance]\label{thm:critical}
+Suppose $\ell=\log N\to\infty$, $e/\ell\to c\in(0,\infty)$ and $1/W\to\beta$. Put $A_*=1+\beta$ and $r=1/(A_* c)$. For $y>\exp(r)$ define
+\begin{equation}\label{eq:dual}
+ J_y(r)=\left(1-\frac1y\right)\log\frac{y-1}{y-\exp(r)}-\frac{r}{y}.
+\end{equation}
+Then
+\begin{equation}\label{eq:critical}
+ \lim K_3(e)=\min_{y>\exp(r)}
+ \max\left\{1,\ \frac{y-\beta}{4},\ \frac{A_*+J_y(r)/r}{4}\right\}.
+\end{equation}
+The same limit holds with exact design unbiasedness required. The limit equals one if and only if $c\ge c_*(\beta)$, the unique positive value at which $A_*+J_{4+\beta}(r)/r=4$. For instance $c_*(1/2)\simeq0.44444816$.
+\end{theorem}
+
+The reciprocal $y$ is the ratio of population size to the number of current grades still unexamined after the first batch. The middle term penalizes looking at too much of the population up front. The last term penalizes looking at too little. An analysis restricted to empty first batches misses the latter term at this scale.
+
+\subsection{The cost of reserving for larger tables}
+For $y\ge1$ and $t\ge0$ define
+\[
+ I_y(t)=\int_0^t \log\frac{1+yu}{1+u}\,\dd u
+       =(t+1/y)\log(1+yt)-(t+1)\log(1+t).
+\]
+For $y>1$, let $g_y(\theta)=\theta(1+t)$ where $\theta I_y(t)=1$, for $\theta>0$. It is continuous with $g_y(0)=1/\log y$. Put $g_1(\theta)=+\infty$. This function will describe the largest count, in units of $\ell$, for which the auditor still needs to reserve money on a typical first transcript at mean $\theta\ell$.
+
+Take a subsequence of three-round policies with worst risks tending to a finite $K$. Let $x=S_1/n$ and $Y_*=1/x$ (possibly infinite), functions only of the seed. Apply \eqref{eq:many} with $\alpha=N^{1/4}$. The quantity $1/(x+(2\alpha+1+e)/N)$ has expectation at most $4K+\beta+o(1)$. Thus $Y_*$ is tight asymptotically. Along a further subsequence it converges in distribution to a finite $Y_\infty$ with $\bar y=\EE Y_\infty\le4K+\beta$ by truncation. All arguments below apply on this subsequence, simultaneously as inequalities for every fixed $\theta>0$.
+
+Draw independent $Y$ bits with $p=\mu/n$, $\mu=\theta\ell$. Draw independent fair predecessor marks $1-X_i$ on \emph{every} row independently of $Y$. Write $\mathcal R$ for the mean weighted count MSE under this law. Since $\EE[(m\vee1)^2]\sim\mu^2$, we have
+$\mathcal R\le(K+o(1))\mu^2/N=o(1)$.
+Conditionally on any transcript, all unrevealed bits retain their independent laws. The sum of expected coordinatewise posterior variances weighted by $\wt_i$ lower bounds $\mathcal R$, also if the auditor learns the complete current column after committing all queries. Hence the expected total weighted number of missing predecessor marks on hits is at most $4\mathcal R=o(1)$.
+
+Let $D$ count all unqueried current bits and let $P$ be the total number of predecessor calls. Each row with $Y$ unqueried contributes at least $p(1-p)/2$ to posterior variance on a coordinate unless its mark was observed to be zero. The expected number of zero marks among all $P$ calls is $\EE P/2$ by nonanticipation. Since the cost of a call is at least one, $P\le D+We$. Thus
+\[
+ \mathcal R\ \ge\ \frac{p(1-p)}2\left(\EE D-\frac12\EE P\right),\qquad
+ \EE D+\EE P=O(W\ell).
+\]
+Let $U$ count the rows with \emph{no} bit queried in either of the first two rounds. After conditioning on the first two transcripts, the last actions are fixed, and the bits on these rows are still independent. Those receiving only $Y$ in the last batch contribute $p/4$ in expectation each. The others are counted by $D+P$. Hence $\EE U=O(W\ell)$.
+
+\begin{lemma}[Transfer from larger counts]\label{lem:transfer}
+Under this law
+\begin{equation}\label{eq:transfer}
+ \liminf\frac{\EE U}{W\ell}\ \ge\
+ \EE\pos{g_{Y_\infty}(\theta)-c}\ \ge\ g_{\bar y}(\theta)-c.
+\end{equation}
+In particular $Y_\infty>1$ almost surely.
+\end{lemma}
+\begin{proof}
+Fix $\gamma>\theta$ and a compact interval of $y$ in $[1,\infty)$ on which $\theta I_y(\gamma/\theta-1)<1$ with strict uniform margin. Consider a second law with exactly $M=\floor{\gamma\ell}$ uniform hits and the same independent fair predecessor marks. For a fixed seed in the interval, let $k$ count the hits among the first $n-S_1$ current calls. Under the first law we may restrict to $m=m_0$ with $|m_0-\mu|\le\ell^{3/4}$ and $|k-(1-x)\mu|\le\ell^{3/4}$, at probability cost $o(1)$. For each such $m_0,k$, the likelihood ratio of the entire first transcript under the second law to that under $m=m_0$ is
+\[
+ \frac{\PP_M(k)}{\PP_{m_0}(k)}
+  =\prod_{i=m_0}^{M-1}
+    \frac{i+1}{i+1-k}\frac{S_1-i+k}{n-i}.
+\]
+Indeed conditional on $k$ the hit positions in the first screen are uniform, and the predecessor probes are independent. Taking logarithms and dividing by $\ell$, the ratio on the logarithmic scale is
+\[
+ \int_\theta^\gamma\log\frac{z x}{z-(1-x)\theta}\,\dd z+o(1)
+ =-\theta I_{1/x}(\gamma/\theta-1)+o(1).
+\]
+The Riemann sum is uniform since $x$ is bounded away from zero, even when the first screen is empty. Thus the ratio is at least $N^{-1+\delta}$ for some $\delta>0$. This bound applies after mixing over the typical $m_0$ and integrating over seeds, since the second law does not depend on $m_0$.
+
+Suppose on this interval that $U/(W\ell)<\gamma-c-\epsilon$ with probability bounded below for some fixed $\epsilon>0$ along a subsequence. Both $U$ and the first two rounds' masks are determined by the seed and the first transcript. We may also restrict the number of predecessor probes through the second round to $W\ell^3$ by the preceding expectation bound. Under the second law this event, with the stated restriction on $k$, has probability at least a positive constant times $N^{-1+\delta}$. Given this first transcript, the $M-k$ remaining hits occupy uniform positions among $S_1$. With conditional probability $1-O(\ell^4/N)$, no row touched in the first two rounds solely via predecessor calls is a hit.
+
+Consequently the total cost on the $n-U$ touched rows is at least $n-U$ \emph{plus} the cost of every predecessor call on a hit among them, on this event. All such calls on untouched rows must also be paid for. Hence the weighted number of observed marks on hits is at most $U/W+e\le M-\Omega(\ell)$. Given the transcript and all current bits, the missing marks remain independent fair bits. The resulting mean weighted MSE under the second law is $\Omega(\ell N^{-1+\delta})$, contradicting the bound $O(M^2/N)$. The event excluding hits on rows touched only via predecessors is measurable with this extra information.
+
+We have obtained the lower bound $\gamma-c$ in probability locally for any $\theta<\gamma<g_y(\theta)$. On each compact interval approximate the truncated positive part of $g_y(\theta)-c$ from below by a finite partition into intervals with endpoints at continuity points of the limiting distribution, using a strict margin on each interval. This is possible also near $y=1$ since $g_y(\theta)\to\infty$ there. Take expectations and then remove both truncations. This gives the first inequality, excluding mass at one.
+
+For the second inequality $g_y(\theta)$ is convex in $y$. Write $I=I_y(t)$ and use partial derivatives in the two variables. At $I=1/\theta$, $t'=-\partial_y I/\partial_t I<0$. We have
+\[
+ \partial_{yy}I<0,\qquad
+ \partial_{yt}I=\frac{t}{1+yt},\qquad
+ \partial_{tt}I=\frac{y-1}{(1+yt)(1+t)}.
+\]
+By monotonicity in the integration variable, $\partial_y I\le t\partial_{yt}I$ and $\partial_t I\ge t\partial_{tt} I$, giving $|t'|\partial_{tt} I\le\partial_{yt}I$. Differentiating again yields $t''>0$. Apply Jensen's inequality.
+\end{proof}
+
+\paragraph{Pricing the last batch.}
+Let $D_U$ be the cost of all calls on untouched rows. Among these, the expected number of hits is $p\EE U=o(1)$. Among touched rows the expected number of hits first queried via an old call strictly before any current call is at most $p\EE P=o(1)$, since $Y$ was independent at that decision. All other touched rows cost at least one in addition to the price of any observed predecessor marks on hits. Recalling the $o(1)$ expected weighted deficit in these marks gives
+\[
+ \EE D_U\le \EE U+W(e-\mu)+o(W\ell).
+\]
+For an untouched row receiving calls of total price $d$ in the last batch, the expected weighted posterior variance is at least
+\[
+ \frac{p(1-p)}{4}\left(1+\frac1W-\frac dW\right).
+\]
+With the current grade purchased the variance is $p(1-(d-1)/W)/4$. Without it the variance is at least $p(1-p)/2$ after averaging over the old responses. This step uses that all these calls are simultaneous. Thus
+\[
+ K\ge \frac14\liminf\left\{\frac{\EE U}{W\mu}+\frac{1-e/\mu}{W}\right\}
+ \ge\frac14\left\{\frac{g_{\bar y}(\theta)}{\theta}+\beta-\frac{A_*c}{\theta}\right\}.
+\]
+For each $t>0$, take $\theta=1/I_{\bar y}(t)$. This gives $4K\ge A_*+t-I_{\bar y}(t)/r$. The supremum of $rt-I_y(t)$ over $t\ge0$ is $J_y(r)$ in \eqref{eq:dual} when $r<\log y$, attained at $t=(\exp(r)-1)/(y-\exp(r))$. For $r\ge\log y$ it is infinite, including at equality since $t\log y-I_y(t)$ diverges logarithmically. Thus $\bar y>\exp(r)$. Together with $4K\ge\bar y-\beta$ and the sequential lower bound, this proves the lower half of \eqref{eq:critical}.
+
+\subsection{A three-round procedure at the transition}\label{app:critdesign}
+Fix any $y\ge2$ with $\log y>r$. It suffices to consider such $y$, since increasing $y$ lowers $J_y(r)$ and the middle term in \eqref{eq:critical} is less than one up through $y=2$. Put $L=\floor{n/y}$, $y'=n/L$, $f=1-L/n$ and $\delta=\ell^{-1/4}$. Use a uniform permutation. In round one screen $n-L$ positions, obtaining $k$ hits. Here $k$ is a count local to this proof. Choose the number $h=h(k)$ to leave for the last round as follows.
+\begin{enumerate}
+\item For $k\le\ell^4$, put $\xi=k/(f\ell)$ and $g=(1+\delta)g_{y'}(\xi/(1+\delta))$. Equivalently $\xi I_{y'}(g/\xi-1)=1+\delta$ when $\xi>0$, and $g=(1+\delta)/\log y'$ otherwise. Set $h=W\pos{\ceil{g\ell}-e}$.
+\item For $k>\ell^4$, take $u=\max\{f,(1+(1+\delta)k/(fN))^{-1}\}$ and $h=\min\{L-1,n-\floor{un}\}$.
+\end{enumerate}
+Since $I_y$ grows asymptotically linearly at infinity, $g=O(1+\xi)$ uniformly here. Thus on the first branch $h=O(W\ell^4)<L$. Also $h(0)\le e-1$ eventually, since $1/\log y<A_*c$. If $\beta=0$ the reserve is zero there. These assertions and the following construction only concern sufficiently large $N$.
+
+In round two screen $s=L-h$ more positions, obtaining $a$ hits. Set $C=k+a$, $J=e+\floor{h/W}$ and $j=\min(C,J)$. In round three buy a uniform sample of $j$ full profiles on these $C$ hits. With $w(k)=n/(n-h(k))$, estimate $m$ initially by
+\[
+ q_0=Cw(k)-k(1-a/s)\{w(k)-w(k-1)\},
+\]
+with the difference omitted at $k=0$. On the first branch only, also apply the mixed last batch of \cref{app:mixed} with $c_0=k$. Write $Z_G,Z_F$ for the number of hits in the first $G,F$ of the $h$ rows, respectively. Use
+\[
+ q=q_0+Z_G-G'a/s,\qquad j_*=j+Z_F.
+\]
+On the second branch put $q=q_0$ and $j_*=j$. Estimate each $t_i$ by $q$ times the regression fraction on the $j_*$ fully verified hits. When $j_*=0$ return zero.
+
+The cost bound follows from \cref{app:mixed}. The deletion argument of \cref{app:deletion} with an empty pilot gives $\EE q_0=m$ (it only needs $s>0$, allowing $h=0$). The added terms are centered by the same designated-position argument as \eqref{eq:control}, applied to $Y$. If $j_*=0$, then $C=0$, $F=G=h$ and $q=0$. Conditional on the binary sequence of current grades and the position sampling coins, the selected hits are uniform among all $m$ hit identities. Thus the procedure is exactly unbiased. The estimates and absolute errors are bounded by $O(m)$ on every path, since $w(k)\le1/f$, and $G'/s=O(\ell^4/N)$ on the first branch. This also gives zero error for $m=0$.
+
+
+\subsection{Risk near the critical count}
+Fix a coordinate, write $v=t_i/m$ for $m>0$, and take arbitrary sequences of tables, passing to subsequences with limits for the displayed ratios. All errors in this analysis are scaled as in \eqref{eq:risk}. On the first branch we can discard $m>J$ at cost $o(1)$. Indeed this forces $m>g\ell$ and the probability of each such $k$ by the hypergeometric lower-tail inequality is at most
+\[
+ \exp\{-m\,\mathrm{kl}(k/m,f)\}
+ \le \exp\{-(1+\delta)\ell\}.
+\]
+Here $\mathrm{kl}$ is binary relative entropy. For $k>0$ the exponent in absolute value is $\xi\ell I_{y'}(m/(\xi\ell)-1)$, and at zero it is $m\log y'$. Sum over at most $1+\ell^4$ values, use $N\exp(-(1+\delta)\ell)=\exp(-\ell^{3/4})$ and the absolute error bound. When $m>4\ell^4$ the whole first branch has superpolynomially small probability in $N$ by concentration.
+
+Suppose first $m\le4\ell^4$. On the first branch $j=C$ except for the discarded event. On the second branch we necessarily have $m>\ell^4$. Except on a superpolynomially unlikely event, $k=(1+O(\delta^2))fm$ in this case, so $h/(Wm)=1+\delta+O(\delta^2)$ and $J\ge m$. In both branches $h,h(k-1)=O(W\ell^4)$ when defined. Hence
+\[
+ q=C+Z_G+O(m\ell^4/N),
+\]
+taking all extra lengths as zero on the second branch. The remainder has vanishing scaled $L^2$ norm. For $m=o(\ell)$, $\log y>r$ gives $h\le e-m-1$ uniformly in $k\le m$, so $F=G=h$ and every hit is verified. This gives $o(1)$.
+
+For $m=\Omega(\ell)$, condition on $k$. Among $L$ remaining positions $m-k$ are uniform hits. The probability of at least two in the last $h$ positions is $O((m\ell^4/N)^2)$ by a factorial moment. Even with the crude absolute error bound its contribution vanishes. If there is exactly one, its position is uniform in those $h$ positions, $C=m-1$, and on the first branch the numbers of completely unobserved and current-only positions among them are respectively
+\[
+ D_0+O(W),\qquad U_0+O(W),\qquad
+ D_0=W\pos{m-e},\qquad
+ U_0=\pos{h-D_0-\pos{e-m}}.
+\]
+This follows by substituting $k+a=m-1$ in $G,F$ with $I\in\{0,1\}$, using $J\ge m$. On the second branch take $D_0=h$, $U_0=0$. The two probabilities are therefore $(m-k)/L$ times the respective lengths, up to $O((m\ell^4/N)^2)$ for the chance of additional hits. A completely unobserved hit has expected squared cost $v$ since the other $m-1$ hits are all verified. A current-only hit has cost $(m/(m-1))^2 v(1-v)$, by expanding those $m-1$ marks to $m$. These calculations use the estimate with the vanishing remainder omitted. They bound its scaled norm, justifying removal of the remainder by the triangle inequality.
+
+When $m/\ell\to\theta\in(0,\infty)$, $k/(fm)\to1$ in probability and $h/(Wm)\to\pos{g_y(\theta)-c}/\theta$. Both this ratio before the limit and $(m-k)n/(mL)$ are bounded. In the risk the $O(W)$ errors cost $O(1/m)$. Thus, writing $t=g_y(\theta)/\theta-1$ and using $1/\theta=I_y(t)$, the resulting contribution is
+\begin{equation}\label{eq:critloss}
+ sv+d v(1-v)+o(1),\quad
+ s=\pos{1-c I_y(t)},\qquad
+ d=\pos{t-A_*\pos{c I_y(t)-1}}.
+\end{equation}
+For $m/\ell\to\infty$ with $m\le4\ell^4$, $g/\xi\to1$ in probability whenever the first branch has nonvanishing probability. In either branch $D_0/(Wm)\to1$ and $U_0/(Wm)\to0$ in probability. This gives at most $1+o(1)$, including sequences mixing the two branches.
+
+\subsection{Larger counts}
+Suppose now $m>4\ell^4$. Write $z=m/N$, $x=m/n$, $\hat u=(n-h)/n$ and $u_0=\max\{f,(1+z)^{-1}\}$. Except for a superpolynomially small probability, $k=(1+O(\delta^2))fm$ and $k-1>\ell^4$. Then
+\[
+ \hat u=u_0+o(1-u_0),\qquad
+ |h(k)-h(k-1)|=O(W),\qquad
+ q=C/\hat u+O(m/N).
+\]
+These follow from the clipped reciprocal formula and $1/n=o(1-u_0)$. Replacing $q$ by $C/\hat u$ has vanishing scaled $L^2$ cost, including on exceptional paths by the absolute bounds. The replaced risk splits into $v^2$ times the scaled count MSE and the variance of sampling $j$ marks from all $m$ hits.
+
+Conditionally on $k$, hypergeometric moments give
+\[
+ \EE[C/\hat u-m\mid k]=(k-fm)\frac{1-\hat u}{\hat u(1-f)},\qquad
+ \var(C/\hat u\mid k)=\frac{(L-h)h}{(L-1)\hat u^2}
+                  \frac{m-k}{L}\left(1-\frac{m-k}{L}\right).
+\]
+Hence the scaled count MSE equals
+\begin{equation}\label{eq:critcount}
+ \frac{1/u_0-1}{z}(1-x)+o(1).
+\end{equation}
+In detail, use $\var(k)=mf(1-f)(1-x)n/(n-1)$ in the first term. We may replace $\hat u$ there by $u_0$ with uniform relative error $o(1)$ in the coefficient, since $(1-u_0)/z$ is bounded. Omitted second moments of $(k-fm)/\sqrt m$ vanish by the fourth moment bound $O(1)$ from a hypergeometric tail inequality. For the second term replace $h/n$ with relative and $(L-h)/n,(m-k)/m$ with absolute errors $o(1)$. The leading factors, after extracting $(1-x)/(z u_0^2)$, sum to
+$[f(1-u_0)^2+(u_0-f)(1-u_0)]/(1-f)=u_0(1-u_0)$.
+
+The verification contribution is $v(1-v)m/(m-1)$ times
+\begin{equation}\label{eq:critmark}
+ N\EE\left[\left(\frac{C}{\hat u m}\right)^2(1/j-1/m)\right],
+\end{equation}
+taken as zero when $j=0$. If $z\to0$, $J\ge (1+\delta/2)\hat u m$ on the typical first screen, from the inflation in the formula for $u$. Conditionally on this screen, $C\le (1+\delta/2)\hat u m$ except with superpolynomially small probability, by the conditional mean formula and hypergeometric concentration at tolerance $\delta m/4$. Thus $j=C$ on the retained paths. We only need $J\ge C$ here. Use $C\le m$, $\hat u\to1$, and $\EE[m-C\mid k]=h(m-k)/L$ to bound \eqref{eq:critmark} by $(1+o(1))(1-u_0)/z\le1+o(1)$.
+
+For $z$ bounded away from zero, $C/m=u_0+o_P(1)$ by \eqref{eq:critcount}, and $J/N=1-u_0+o_P(1)$. On typical paths $j=\Omega(N)$ since $C\ge k$. Thus \eqref{eq:critmark} is $\max\{1,y-1/z\}+o(1)$, also for $z\to\infty$. Combining with \eqref{eq:critcount}, if $1/z\ge y-1$ the leading risk is at most $v^2(1-x)+v(1-v)\le1$. In the complementary range it is
+\[
+ v^2\frac{1/z-\beta}{y-1}+v(1-v)(y-1/z)+o(1).
+\]
+The leading expression is affine in $1/z$ on $[\beta,y-1]$ in the limit. Its endpoint values are at most $(y-\beta)/4$ and one, respectively.
+
+
+\subsection{Maximizing the critical loss}
+It remains to bound \eqref{eq:critloss}. Replacing $v<1/2$ by $1/2$ can only increase the loss. For $v\in[1/2,1]$ the leading expression is the maximum of zero and
+\[
+ v(1-c I_y(t))+v(1-v)t,\qquad
+ v(1-v)\big(A_*+t-A_*c I_y(t)\big).
+\]
+Indeed the difference has the sign of $1-c I_y(t)$ since $A_*(1-v)\le1$. The supremum of the second term is $(A_*+J_y(r)/r)/4$. For the first, set $u=1-v\in[0,1/2]$. Maximizing over $t$ gives
+$H(u)=(1-u)(1+cJ_y(u/c))$.
+Here $u/c\le r<\log y$.
+
+The derivative $J'_y(z)=(\exp(z)-1)/(y-\exp(z))$ is increasing and strictly convex with $J'_y(0)=0$. Therefore $cJ_y(u/c)\le uJ'_y(u/c)/2$. If $H(u)\ge1$ and $u>0$, then $J'_y(u/c)\ge2/(1-u)$, so
+\[
+ H'(u)=(1-u)J'_y(u/c)-1-cJ_y(u/c)
+       \ \ge\ (1-3u/2)J'_y(u/c)-1\ \ge\ 0.
+\]
+Only the endpoints can maximize $H$ above one. Define $M(u)=\int_0^1 J'_y(zu/c)\,\dd z$, increasing and convex with $M(0)=0$. Then $H(0)=1$ and $H(1/2)=(2+M(1/2))/4$. If $M(1/2)>2$, convexity gives
+\[
+ A_*+M(1/A_*)-2-M(1/2)\ \ge\ A_*-2+(2/A_*-1)M(1/2)\ \ge\ (A_*-2)^2/A_* .
+\]
+Since $M(1/A_*)=J_y(r)/r$, the first term is bounded by the maximum of one and the supremum of the second. This proves the upper half of \eqref{eq:critical}.
+
+Finally $J_y(r)$ is strictly decreasing in $y>\exp(r)$, diverging at the left endpoint and tending to zero at infinity, as follows from its derivative in $r$ and $J_y(0)=0$. Thus the two nonconstant terms of \eqref{eq:critical} cross once, and a minimum is attained. Achieving one requires $y\le4+\beta$ and is feasible exactly when $y=4+\beta$ works. The ratio $J_y(r)/r$ increases continuously from zero to infinity as $r$ increases from zero to $\log y$. This gives the stated threshold. The constants are asymptotic and do not specify a finite number of additional grades at which three rounds suffice.
+

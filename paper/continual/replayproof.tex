@@ -1,0 +1,67 @@
+\section{The information in a replayed answer}
+\label{app:replayproof}
+
+Fix $k\ge 2$ distinct keys in a list and one live request per key. After relabeling, the true key of request $i$ is $i$. Suppose the displayed values $v_1,\ldots,v_k$ have become the ordinary answers. Exact replay presents $v$ and asks for $v_i$. Allow a permutation $a$ of those same values, drawn from a distribution $P$. Each request is labeled with $a_i$, so the multiset of whole target strings stays fixed on every draw.
+
+On request $i$, suppose the reader samples a source $j\in\{0,1,\ldots,k\}$ with probabilities $q_{ij}$. The $q_{ij}$ may depend on the question and ordered keys, and are independent of the displayed values. The fallback source returns the learned default $f_{i0}(a)=v_i$. Each other source returns $f_{ij}(a)=a_j$. Define the \emph{separation}
+\begin{equation}
+  g_{ij}(P)=\Pr_{a\sim P}\{ f_{ij}(a)\ne a_i\},\qquad
+  \gamma(P)=\min_{i,j\ne i} g_{ij}(P).
+  \label{eq:sep}
+\end{equation}
+This maximin problem is related to model discrimination by experimental design \citep{discrimdesign}. The distances are expected Hamming disagreements between two columns of a sequence of assignments, plus comparisons to the particular fallback for each column. In frequency permutation arrays \citep{frequencyarray}, a distance is typically imposed between the words themselves. Here each assignment must preserve value counts across columns, and we measure disagreements across assignments.
+
+\begin{theorem}[Sharp replay guarantee]\label{thm:sharp-replay}
+Suppose the probability of an incorrect answer under $P$ is at most $\epsilon$ on each request. Allow arbitrary future values in an alphabet of size at least two. The largest possible error on any request under any future assignment, over all such readers, is $\min\{1,\epsilon/\gamma(P)\}$ for $\gamma(P)>0$, and one for $\gamma(P)=0$, even at zero training error.
+\end{theorem}
+\begin{proof}
+Training risk on $i$ is $\sum_{j\ne i}q_{ij}g_{ij}(P)\ge\gamma(P)(1-q_{ii})$. The correct key always returns the right answer, so $1-q_{ii}$ bounds future risk. Take a minimizing pair $(i,j)$ in \cref{eq:sep}. On request $i$ choose $j$ with probability equal to the claimed bound and otherwise choose $i$. On other requests always choose the right source. Choose a future assignment on which $j$ and $i$ disagree, possible also for the fallback. This reader satisfies the training constraint and attains the bound.
+\end{proof}
+
+\paragraph{Scope.}
+With distinct names literal replay has $\gamma=0$ however often it is repeated. Any derangement has $\gamma=1$. The theorem concerns the mass assigned to incorrect answers by a restricted stochastic reader, for live requests with a matching entry. It gives no guarantee on irrelevant lists, reviews or unseen keys. To relate it to an ordinary decoder, suppose that for each request the decoder is within mean total variation $\delta_{\rm tr}$ of a single such reader on the replay assignments and within $\delta_{\rm te}$ of the same reader on the future assignment. If the decoder has training error at most $\epsilon$ per request, its corresponding future error is at most $\min\{1,(\epsilon+\delta_{\rm tr})/\gamma+\delta_{\rm te}\}$ for $\gamma>0$, by the event definition of total variation twice. For expected full-string log loss $L$ on a deterministic target, expected incorrect mass is at most $1-\exp(-L)$ by Jensen's inequality. This conversion does not apply directly to a length-normalized loss. Replay cannot guarantee small $\delta_{\rm te}$. An unrestricted reader could memorize the replayed assignments and answer arbitrarily elsewhere. The allowed sources matter too. If the initial archive answer is available as a separate constant, using only rollback examples can never distinguish that source from following a report.
+
+\paragraph{Repeated values.}
+A derangement of positions may leave the assignments unchanged. With $(A,A,B,B)$, swapping the first two and last two positions together changes no value. Index distinct initial values by $a,b$ with multiplicities $n_a$. Let $H_{ab}$ be the number of positions from initial class $a$ receiving value $b$.
+
+\begin{proposition}[Reduction to contingency tables]\label{prop:table}
+The largest possible $\gamma(P)$ equals the largest $z$ over distributions on nonnegative integer tables $H$ with row and column sums $(n_a)_a$, subject to the following constraints for all indicated classes.
+\begin{align*}
+ z &\le 1-\EE[H_{aa}]/n_a,\\
+ z &\le 1-\EE\left[\sum_b H_{ab}(H_{ab}-1)\right]/[n_a(n_a-1)] \quad(n_a>1),\\
+ z &\le 1-\EE\left[\sum_b H_{ab}H_{cb}\right]/(n_a n_c) \quad(a\ne c).
+\end{align*}
+\end{proposition}
+\begin{proof}
+Uniformly permute the positions within each initial class, simultaneously relabeling requests and keys. This averages separation probabilities over equivalent comparisons and cannot lower their minimum. Conditional on $H$, the resulting distribution assigns a uniform ordering to each row's multiset independently across rows. A fallback agrees on $H_{aa}$ of $n_a$ positions. Within a class the collision probability for two positions follows from sampling without replacement. In different classes the draws are independent conditional on $H$. Taking complements gives the three sets of inequalities. Conversely each table is feasible by its margins, and this sampling procedure realizes the stated probabilities.
+\end{proof}
+
+\begin{proposition}[One repeated value]\label{prop:onevalue}
+Suppose $m\ge2$ positions have the same value and the remaining $r$ values are pairwise distinct and different from it. The optimum is zero for $r=0$ and $1/m$ for $r=1$. For $r\ge2$ let $h$ linearly interpolate $t(t-1)$ on consecutive nonnegative integers. The optimum is
+\[
+  \max_{0\le u\le\min(m,r)}
+      \min\left\{\frac{u}{m},\ 1-\frac{h(u)}{r(r-1)}\right\}.
+\]
+\end{proposition}
+\begin{proof}
+Let $T$ count the copies of the repeated value placed in the $r$ originally singleton positions and set $u=\EE T$. Among the $m$ initial copies, average separation from the fallback is $u/m$. Among the other positions only two copies of the repeated value can collide. Their average pairwise collision probability is $\EE[T(T-1)]/[r(r-1)]$, at least $h(u)/[r(r-1)]$ by convexity. This proves the upper bound.
+
+For the reverse inequality randomize $T$ between the integers bracketing $u$ to obtain that mean. Place the $m-T$ retained copies and $T$ moved copies uniformly in the two sets of positions. Fill the remaining positions with the $r$ singleton labels so none stays in its original position. For $r\ge2$ each label forbids at most one available position and two labels forbid different positions if both have one. Any set of two or more labels can jointly access all $r$ positions, so a perfect matching exists. Every pair involving an originally repeated position has collision probability at most the probability that this position still holds the repeated value, $1-u/m$. For two originally singleton positions the bound is attained by uniformity and the two-point randomization. Every other fallback is always separated. For $r=1$ move the singleton uniformly to one of the $m$ repeated positions. This achieves the upper bound $1/m$. For $r=0$ there is just one assignment.
+\end{proof}
+
+\paragraph{Finite checks.}
+For four slots the following values can be certified without a numerical solver. Each word specifies the assigned values in order, with equal probabilities unless otherwise shown. The position column uses a uniform draw from the nine derangements of the four positions.
+\begin{center}
+\begin{tabular}{lccl}
+\toprule
+Initial & Position & Optimal & One optimal design\\
+\midrule
+$AAAA$ & $0$ & $0$ & $AAAA$\\
+$AAAB$ & $1/3$ & $1/3$ & $AABA,ABAA,BAAA$\\
+$AABB$ & $4/9$ & $2/3$ & $BBAA$ with $1/3$, and $ABAB,ABBA,BAAB,BABA$ with $1/6$ each\\
+$AABC$ & $5/9$ & $2/3$ & $ACBA,BAAC,BCAA$\\
+$ABCD$ & $1$ & $1$ & $BADC$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $AABB$ at most four of the six pairs differ on any draw. The displayed mixture separates each pair with probability $2/3$ and satisfies the fallback constraints. The other repeated cases follow from \cref{prop:onevalue}. Exact rational certificates include a distribution on comparisons giving the matching upper bound. We also checked 102 multiplicity patterns numerically, including every partition through seven positions. Of these, 50 had unrestricted assignment programs (42,350 columns in total). The table program, the full program and the formula differed by less than $10^{-14}$ wherever compared. The four-name historical experiment uses only distinct names, so no numerical optimization is needed there.

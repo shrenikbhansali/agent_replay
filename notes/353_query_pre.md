@@ -1,0 +1,25 @@
+# Learning which program answers the question from one commitment
+
+December 17, 08:15 UTC. [Protocol](349_execute_pre.md), [ranker](350_reader_pre.md), [expanded actions](352_review_pre.md). No comparisons to task outcomes have been computed. The public set of four initial actions is frozen and additional ungraded calls are running.
+
+### Different programs may agree
+
+Let O(a) denote a proposal's ordered result and U(a) its multiset of rows, with column order fixed. Use only equality indicators among valid proposals. Invalid actions cannot be submitted. If none execute, record a failed request, no informative reward and no update. The distribution models the outcome, rather than a stochastic action policy. Put a softmax over the indices of the admissible proposals and a possible answer outside the set, denoted by 0. Let g be a learned probability that order matters given the question. Then predict the success probability of action a as
+
+    p_a = g sum_{i: O(i)=O(a)} pi_i + (1-g) sum_{i: U(i)=U(a)} pi_i.
+
+This is an explicit model. A latent index draws a proposed reference answer and an independent draw determines the ordering convention. The outside case fails every commitment. An answer absent as an ordered result can still be represented by an observed bag on an unordered task. The shared gate across hypotheses is an assumption. Its value may be weakly identified because ordered and unordered equivalence classes usually coincide. The actual gold order flag is private. Marginal probabilities for proposals need not sum to one.
+
+Choose a maximum probability answer, breaking ties among equivalent candidates by first proposal. A single call observes whether the chosen result is correct. Update on the log score of that bit with a 10⁻⁴ floor on a failure, or fit only the approved outcomes by dropping that term. Use eight near-equal blocks in order on [348](348_candidates_pre.md). Refit to each prefix. All components start at their public priors at each fit, excluding optimizer memory as another channel. Compare to Brier, a learner treating only ordered answers as equivalent, and one that ignores agreement during training. The latter scores each action independently by sigmoid and uses only the probability for the submitted procedure. No success label for any unchosen action. No task id or reference program enters the features.
+
+### Three coupled components
+
+- The two yes/no output rows of the original language model used to judge the candidate. Take a centered feature map from the last state before its output projection and a fixed prior of half the standardized initial logit difference. Normalize by the root mean squared norm of the centered state over the valid proposals in the first block. The constant threshold induced by centering is carried along with the row update.
+- A program scoring the proposed query. Compile Boolean and numerical features for question phrases, SQL operations, their agreements, agreement among results, result sizes, database errors and choice of procedure. A small component predicts order sensitivity. Initialize it to favor order sensitivity on questions with order or rank language. Learn all rule coefficients and the gate. A procedure bias, a common bias and agreement counts are available. All rules are in a fixed language.
+- A request memory of signed credits indexed by drafting procedure and retrieved by cosine similarity on binary word and adjacent word pair features of the question. All credits are learned jointly. Neither training nor inference retrieves reference SQL or observed result values.
+
+Use centered features for the output row. Scale program clauses by their RMS norm. Start with prior variances 4 for the centered row, 4 for the normalized clauses and 1 for the memory at unit self-similarity. Give shared and procedure biases unit variance. Use equal base mass for the outside hypothesis and the aggregate of all valid proposals before evidence, by deducting log of valid count from their logits. Compare pure votes and a frozen readout as baselines. Fit the MAP parameters in double precision with a maximum of 100 L-BFGS iterations. Validate the gradients on fabricated examples and independently reconstruct all executed choices and their outcomes.
+
+### Report
+
+Evaluate on the disjoint development databases under the same action availability, with both four and six proposals, report pipeline cost and an oracle among available actions. Report all, multiple-answer tasks alone, and the incremental change from two extra actions, identifying tool repair separately. Log training success before updates. Bootstrap by database for development comparisons. Model size, databases, duplicate prompts, action count and availability of ungraded tool executions must remain clear. All experiments use the same development corpus for exploration. LifelongAgentBench is untouched. The practical question is whether these interventions change the training data enough to improve an independent generative learner.

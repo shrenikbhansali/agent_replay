@@ -1,0 +1,26 @@
+\section{What can the decisions reveal?}
+\label{sec:bound}
+
+For a given split and request, draw a history uniformly from the four trained models. Let $Q$ contain the public input, the order of the entries and all common later training data. Write $I$ for the correct entry and $G$ for the 81 greedy answers. Given $Q$, $I$ is uniform. A model cannot gain an advantage from knowing only which intents, words or destinations are common. The crucial comparison is stronger. We let an oracle know the entire relationship between the historical conventions and the answers. At decision time it observes $Q,G$ but does not know which compatible history was drawn.
+
+\begin{proposition}[Decision limits]
+\label{prop:limit}
+For a fixed $Q$, partition the histories into classes $c$ with identical transcripts $G$, and write $m_c=|c|$. Let $d$ be the number of classes. The best possible expected fraction of correct entry identifications is $d/4$. This is also the best probability of getting the entire set of live assignments right. On a single fresh uniform assignment the best achievable accuracy is
+\[
+ \frac14\sum_c U(m_c),\qquad
+ U(m)=\EE_{N\sim\mathrm{Mult}(m,\mathbf1/3)}
+           \left[\max_a N_a\right].
+\]
+\end{proposition}
+
+\begin{proof}
+Inside a class the true history is uniform and the correct entries are distinct. Each full response vector can agree everywhere with at most one of the resulting projections. Selecting a representative attains the bound. For a single assignment, the oracle can act by majority among the entries still possible. Independent uniform menu values give the stated multinomial counts. Randomizing cannot improve either decision.
+\end{proof}
+
+This is a finite Bayes decision calculation \citep{gain}. Since the transcript is exhaustive, an agent that chooses its next menu after seeing earlier replies is also covered. The proposition imposes no restriction on the computation done with those replies. It does restrict what the agent can observe. In particular it places no limit on methods pooling different requests, accessing parameters or changing the wording.
+
+\paragraph{Feedback as an alternative.}
+Suppose the oracle can ask $q$ yes/no questions about the rule before deployment. A proposed action on a hypothetical menu tests membership in any subset of candidate keys. Therefore the best probability of identifying the rule rises to $\tfrac14\sum_c\min(m_c,2^q)$. When four histories agree on every action, this gives 25\%, 50\% and 100\% for zero, one and two questions. If only one future action matters, even zero questions suffice to reach $16/27$ and one question attains $13/18$. \Cref{app:decision} derives these limits and the cost in wrong proposals. Two truthful bits can remove the need for recovery in this small service.
+
+\paragraph{How we use this comparison.}
+We will measure a specific algorithm that receives the scores of \emph{one} model on three assignments. Its accuracy can exceed the optimum for the complete sequence of decisions. Such a gap certifies usable information about the randomized history in this richer observation. Comparisons use other models only to compute the oracle limit after evaluation.

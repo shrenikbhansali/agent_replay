@@ -1,0 +1,64 @@
+\section{Certificate at 50,000 rows}\label{app:certificate}
+
+This calculation uses no model evaluations. We spell out the short rational witnesses, the complete integer maximization and the treatment of discarded probability. It is a computer-assisted upper bound on all finite populations of this size. The design search itself need not be rigorous for the selected rule to have a valid bound.
+
+\subsection{Witnesses and fixed rule}
+Use $n=50{,}000$, $W=2$, $N=25{,}000$, $e=0$. These prices cover one predecessor of price two or two predecessors of price one each. For \eqref{eq:finitetwo} take $\alpha=6$, $\gamma=1/28$, $x_0=1/171$. The convexity condition is satisfied and the lower bound is $1226599313/36805496$. For the sequential witness see \cref{app:row}.
+
+For the upper bound use $p=3125$, $R=n-p$, and the following exact lookup table, equivalently rounding the desired length in \cref{sec:insert} up to a grid.
+\begin{center}
+\begin{tabular}{crrrrrrrrr}
+\toprule
+First $H$&0&1&9&25&59&132&299&754&2964\\
+Last $H$&0&8&24&58&131&298&753&2963&3125\\
+$L$&256&512&1024&2048&4096&8192&16384&32768&35000\\
+\bottomrule
+\end{tabular}
+\end{center}
+Write $c=H+b$ for the number of hits among the first $n-L$ positions. Use
+\[
+ J=\min\left(\floor{(L-1)/2},1+\floor{nc/(n-L+2c)}\right),\qquad
+ h=2J,\qquad s=L-h .
+\]
+Thus $s\ge1$ always, $w=R/(R-h)\le4$ and $h$ is nondecreasing in $c$ for fixed $L$. Use the estimator of \cref{app:deletion}. Then $C\le q\le wC$ since the coefficient of $b$ is a convex combination of $w(c-1)$ and $w(c)$.
+
+\subsection{Reducing the finite sum}
+For any fixed $m$ and proposed $L$, let $c$ have the hypergeometric law of the count in the first $n-L$ positions. Given $c$, the pilot count $H$ has the hypergeometric law of the count in $p$ draws from $n-L$ positions with $c$ successes. Keep its mass only on the specified band for $L$. This partitions the full permutation law. Independently of $H$ given $c$ in that band, the count $a$ in $s$ draws from the last $L$ positions has
+\[
+ z=m-c,\qquad \bar a=sz/L,\qquad V_a=shz(L-z)/(L^2(L-1)).
+\]
+Define $w^-=w(c-1)$, with $w^-=w$ if $b$ is always zero. On this cell
+\[
+ q=c+(w^--1)b+a\{w+(w-w^-)b/s\}.
+\]
+Conditional on $b$, the mean $\bar q$ results by replacing $a$ with $\bar a$. The conditional expectation of $(q-m)^2$ is $(\bar q-m)^2+V_a(w+(w-w^-)b/s)^2$. Integrating therefore needs just the mass and the first two unnormalized moments of $b$ on the band.
+
+For $P$ use the integrand $q^2/j-q$, which is nonnegative and has the right expectation. Pointwise
+\begin{equation}\label{eq:hinge}
+ q^2/j-q\ \le\ (w-1)q+\frac{w^2}J C(C-J)_+ .
+\end{equation}
+Indeed split $q^2/j$ into $q^2/C$ and the excess due to subsampling and use $q\le wC$. Write $u=c+\bar a$ and $\Delta=u-J$. On $m\le J$ the last term vanishes. Otherwise set
+\[
+ D=\begin{cases}
+ \Delta,&c\ge J,\\
+ \min\{m-J,\ (\Delta+\sqrt{\Delta^2+V_a})/2\},&c<J.
+ \end{cases}
+\]
+Then $\EE[(C-J)_+\mid c,L]\le D$ by $2x_+=x+|x|$ and Cauchy--Schwarz. The conditional expectation of $C(C-J)_+$ is bounded by $\min(mD,uD+V_a)$. The second bound follows since the covariance of $C$ with a one-Lipschitz function of $C$ is at most its variance, as seen by taking an independent copy. These computations avoid a further loop over all possible values of $a$.
+
+\subsection{Directed integer rounding and maximization}
+The primary checker uses standard-library Python integers. It represents probability in units of $2^{-64}$ and normalized risk in units of $2^{-36}$. For completeness the steps below suffice to repeat the proof with arbitrary-precision rationals.
+\begin{enumerate}
+\item Enclose each factorial through $n!$ by a lower and an upper mantissa times a common power of two. Multiply both endpoints by the next integer and right shift both by the number of bits by which the new upper endpoint exceeds 176 bits, rounding the lower down and the upper up. Add the shift to the exponent. The enclosure follows by induction. Use the lower endpoints in numerators and upper in denominators for each hypergeometric mass, and round down.
+\item For each $(L,c)$, sum the retained pilot masses in the band and those masses times $b,b^2$. Keep the normalized distribution of these retained masses for the moment calculation. Multiply the retained total mass by the lower mass for $c$ and round this product down. The resulting joint law is a submeasure of the exact one, since this operation shrinks the mass of every retained atom by the same factor within a cell.
+\item Compute the conditional $Q$ and upper $P$ above, normalized by $N/m^2$. In evaluating the square root one may round $L^2 V_a$ and then the square root of $(L\Delta)^2+\ceil{L^2 V_a}$ up to integers, dividing by $L$ afterward. Round each conditional result up to the risk grid. Accumulate the products with the retained cell masses and round each total up. Any set of cells may be skipped. The implementation uses a window of 36 plus twelve times the floored standard deviation around the floored mean for each of the two hypergeometric sums.
+\item Call the resulting upper values $\bar P,\bar Q$. For $m\ge2$ maximize the right side of \eqref{eq:quadratic} with $\bar P,\bar Q$ in place of $P,Q$. Check $t=0,m$ and, if $\bar P>\bar Q$, the two integers bracketing $(m\bar P-\bar Q)/(2(\bar P-\bar Q))$ clipped to $[0,m]$. Round the maximum up. For $m=1$ use $\bar Q$.
+\item Charge \emph{all} missing mass, including roundoff, at $16N$ per unit mass, rounded up. This suffices since $q\le4m$, so both $q^2/j-q$ and $(q-m)^2$ are at most $16m^2$ and the nonnegative coefficients in \eqref{eq:quadratic} sum to $t/m\le1$.
+\end{enumerate}
+Enumerating $m=1,\ldots,50{,}000$ gives a largest upper bound of $34361204447/34359738368$ at $m=t=1$. The empty table costs zero loss. A second implementation using integer ratio recurrences from a hypergeometric mode, with a $2^{-53}$ probability grid, $2^{-28}$ risk grid and GMP arithmetic, gives $67111837/67108864$. Both are upper bounds, with different outward rounding. The maximum difference of the two per-$m$ bounds was less than $1.64\cdot10^{-6}$. Their common formulas still require the mathematical arguments above.
+
+\paragraph{Reproduction.}
+From a clean source tree, run \texttt{python3 src/insert\_certificate.py 91 prepare}, then replace \texttt{prepare} by \texttt{block 1 50000} and finally by \texttt{join}. The block stage can be split into disjoint inclusive ranges. The only other module needed is \texttt{panel\_independent.py}. For the second check compile \texttt{src/insert\_second.cpp} as C++17 with assertions enabled and link \texttt{gmpxx} and \texttt{gmp}. Run with arguments \texttt{91} and a new CSV filename. The stand-alone acquisition code is \texttt{src/four\_round.py}.
+
+\paragraph{Design selection.}
+We examined 200 combinations of five pilot sizes, four offsets, two grids and five margins on a 396-value synthetic grid of error counts, using floating-point approximations to the upper bound. The final rule uses a pilot of $n/16$, offset eight, powers of two with one final length, and zero margin. We chose it among nearby minima for its simplicity and the behavior of the coefficient near small $t$. The subsequent certificate covers \emph{all} counts. Empirical tasks already seen during this process are development comparisons even though the optimization objective used no task-specific rates.

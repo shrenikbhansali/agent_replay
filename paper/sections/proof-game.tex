@@ -1,0 +1,93 @@
+\section{Proof of the sparse-review characterization}
+\label{app:game}
+
+All constants in a limit are for one problem with fixed finite alphabets and types. The empirical state distribution in each type can be arbitrary, and can change with $n$. The log array is independent given those states. In the lower bounds a prior randomizes the states only to lower-bound the worst-case risk. We may project an estimate onto the interval of possible values in each coordinate. This can only decrease its squared error and makes all losses bounded.
+
+\subsection{The design dual and how to compute a batch}
+\label{app:design-dual}
+
+Fix $x\ge0$ with $\norm{x}_2=1$ and laws $\nu_{tj}$ with $A_t\nu_{tj}=m_t$. Use $Y_{tj}$ for a column of the type's witness. The support function in \cref{lem:dual} satisfies
+\begin{equation}\label{eq:weakduality}
+ \left[\sum_t w_t K_t(x;\nu_{t1},\ldots,\nu_{tk})\right]^2
+   =\inf_{z>0,\,c(z,m)=1,\,h}
+       \sum_{t,j,s} w_t x_j^2\nu_{tj}(s)
+       \frac{\big[f_{tj}(s)-(A_t\tran h_{tj})_s\big]^2}{(A_t\tran z_t)_s}.
+\end{equation}
+For the upper bound on the left, subtract any $A_t\tran h_{tj}$ from $f_{tj}$ in the witness objective. Apply Cauchy--Schwarz with factors $\sqrt{\nu_{tj}(s)/\rho_t(s)}$ and their reciprocals on the support. The second squared norm is bounded by $\sum_t w_t z_t\tran m_t=1$ by the energy constraints.
+
+For equality, discard entries forced to zero by zero mass and discard vacuous inequalities on logs with $m_{t\ell}=0$. For $x_j=0$ set that entire witness column to zero. On the remaining subspace the point $Y=0$ is relatively strictly feasible for the energy inequalities. Lagrange duality therefore has no gap. Put multipliers $w_t z_{t\ell}$ on the energy constraints and $w_t x_j h_{tj}$ on the equality constraints. The supremum over a single entry reduces to $\sup_y(ay-by^2)=a^2/(4b)$ with the closed perspective at $b=0$. Thus the dual objective is $c(z,m)$ plus a quarter of the expression on the right of \eqref{eq:weakduality}, before normalizing $z$. Adding $\delta\mathbf 1$ to $z$ increases the cost by $\delta$ and cannot increase the second term. Positive $z$ therefore suffice for the infimum. Minimizing over a common scale yields \eqref{eq:weakduality}, also if the value is zero.
+
+For the common-law game, fix one $\nu_t$ per type. The expression under the infimum is linear in $\lambda_j=x_j^2$ and convex continuous in the design on its convex domain. This follows from the quadratic perspective. Exchange the maximum over the compact probability simplex and the infimum by \citet{sion}. Maximizing in $\lambda$ selects the largest coordinate. This proves the formula for $G(\nu)$, and maximizing over the common laws in the fiber gives $C(m)$.
+
+For a batch, the variables $P_{tj}=\lambda_j\nu_{tj}$ form a convex compact domain given by $P_{tj}\ge0$, $A_tP_{tj}=\lambda_jm_t$ and $\lambda$ in the same simplex. Conversely any such $P$ arises from compatible laws, choosing any law for a zero column. Exchange this domain with the design domain as before. A maximum over $P$ selects the largest coordinate with the worst compatible laws for that coordinate. This proves \cref{lem:dual}. For a conic formulation take $Z_{tj}=x_jY_{tj}$ and maximize $\sum_{t,j} w_t f_{tj}\tran Z_{tj}$ subject to those constraints and
+\[
+  A_t Z_t=0,\qquad E_{tj}(s)P_{tj}(s)\ge Z_{tj}(s)^2,\qquad E_{tj}\ge0,\qquad
+  A_t\sum_j E_{tj}\le m_t .
+\]
+All witness maxima exist. Summing the energy constraints bounds the total perspective and hence the witnesses. The constraints are closed, including on the boundary.
+
+An equivalent minimization for $Q(m)^2$ gives the actual sampling procedure. Use $c=1$ and minimize $R$ over $h,z$ and free log potentials $a_{tj}$ with, for all types and coordinates,
+\[
+   \sum_t w_t m_t\tran a_{tj}\le R,\qquad
+   A_t\tran a_{tj}\ge0,\qquad
+   (f_{tj}-A_t\tran h_{tj})^2\le (A_t\tran a_{tj})\odot(A_t\tran z_t).
+\]
+This is linear programming duality for the supremum over each state-law fiber, followed by the same rotated cones. Insist on $z\ge\delta\mathbf 1$ and send $\delta$ down to zero to approach the infimum.
+
+\subsection{Information in adaptive and batch experiments}
+\label{app:lower}
+
+Take any fixed feasible witness in the common-law game. When $\nu_t(s)>0$, let $u_{tj}(s)=Y_{tj}(s)/\nu_t(s)$. Set it to zero elsewhere. Under this law $\EE[u_t\mid\ell]=0$ and $\EE[\norm{u_t}_2^2\mid\ell]\le1$ at all occurring logs. For $\theta\in[-a,a]^k$, $a=B^{-1/4}$, draw the states independently according to
+\[
+  p_t(s\mid\theta)=\nu_t(s)\{1+u_t(s)\tran\theta\}.
+\]
+These are probability distributions for all sufficiently large $B$. The witness is fixed and bounded on its support. All first log laws stay identically $m_t$. Use independent priors on each coordinate with density $a^{-1}\cos^2(\pi\theta_j/(2a))$. This integrates to one, vanishes at the endpoints and has information $\pi^2/a^2$.
+
+Include the policy's random seed and every first log in a transcript $T$. Conditional on the parameter, transcript so far and index of a new review, that row has the distribution conditional only on its own first log. Indeed the selection function depends on the observed part and the seed, so the conditional distribution of all unrevealed states factors. The likelihood score increment at state $s$ is $u_t(s)/(1+u_t(s)\tran\theta)$. It is conditionally centered, and its conditional second moment in Euclidean norm is at most
+\[
+  \EE_{\nu_t}\left[\frac{\norm{u_t(s)}_2^2}{1+u_t(s)\tran\theta}\,\middle|\,\ell\right]\le1+o(1).
+\]
+A stopped policy can be padded by zero increments. There is no new information in a repeated review. The increments are orthogonal martingale differences, and their sum has mean zero given $\theta$. For the joint score $S$ of the prior and transcript this yields
+\begin{equation}\label{eq:information}
+     \EE\norm{S}_2^2\le(1+o(1))B+k\pi^2\sqrt B=(1+o(1))B.
+\end{equation}
+
+Let $\mu_j(\theta)=\EE[\tau_j\mid\theta]$. Prior integration by parts, as in the van Trees inequality \citep{gill}, gives
+\[
+ \EE[(\widehat\tau_j-\mu_j)S_j]
+ =\EE[\partial_j\mu_j]=\sum_t w_{nt}\sum_s Y_{tj}(s)f_{tj}(s).
+\]
+One may condition on the random seed throughout. There are only finitely many data transcripts for a fixed seed, with differentiable probabilities on a fixed support. The boundary terms vanish. Summing these identities with multipliers $x_j$ and applying Cauchy--Schwarz bounds the squared sum by
+$\big(\sum_j x_j^2\EE[(\widehat\tau_j-\mu_j)^2]\big)\EE\norm{S}_2^2$.
+
+For the batch bound take a possibly different law $\nu_{tj}$ per coordinate and use $k$ \emph{separate} scalar experiments. In experiment $j$ use $p_{tj}(s\mid\theta)=\nu_{tj}(s)(1+\theta u_{tj}(s))$ with $u_{tj}=Y_{tj}/\nu_{tj}$, and the same scalar prior. For the given policy, the logs, seed and chosen set have exactly the same joint law across experiments. Given these, every distinct selected index costs at most
+\[
+ (1+o(1))\sum_j \EE_{\nu_{tj}}[u_{tj}^2\mid\ell]\le1+o(1)
+\]
+in information summed over experiments. The first inequality is uniform for the fixed witness and uses the scalar calculation above. Thus \eqref{eq:information} holds with $\sum_j\EE_j S_j^2$ on the left. Integration by parts is the same, and Cauchy--Schwarz holds in the direct sum of the $k$ probability spaces. This is the only step where the batch restriction is needed.
+
+In either case the empirical target differs from its parameter mean by $O(n^{-1/2})$ in $L^2$, uniformly in the prior. Also, conditional on the parameter, $\EE[A_t\nu_t^{\rm emp}]=m_t$. By bounded independent concentration the chance of violating \eqref{eq:local} is at most $c_1\exp(-c_2\sqrt n)$, where $c_1,c_2>0$ are fixed. Since estimates are clipped, on replacing $\mu_j$ by $\tau_j$ the weighted root mean squared error is at most the worst marginal root error of that policy on the local class plus $o(B^{-1/2})$. Here one uses $\sum_j x_j^2=1$ even in the separate experiments. Taking the lower limit, then maximizing the witnesses, proves the two lower bounds. They also bound the global risks at every $m$. If one restricts the laws themselves to a neighborhood of a fixed $\nu$ with radius $B^{-1/8}$, the common-law proof gives the local oracle lower bound $G(\nu)$.
+
+\subsection{Uniform upper bounds and exact unbiasedness}
+\label{app:upper}
+
+First use a fixed positive design $d=(z,h)$ without normalizing the intensities. Conditional on the logs, the mean error of \eqref{eq:est} is an average of terms
+\[
+ h_i(L_i)-(A_{t_i}\tran h_{t_i})_{s_i,:}
+  +\left(\frac{z_{t_iL_i}}{\rho_{t_i}(s_i)}-1\right)r_{t_i}(s_i).
+\]
+For arbitrary fixed states the terms are independent, centered and bounded. Their average has mean squared norm $O(n^{-1})$. The conditional variance for metric $j$ times $B$ is bounded by
+\[
+ \widehat c\,\frac1n\sum_i z_{t_iL_i}
+                    \frac{r_{t_i j}(s_i)^2}{\rho_{t_i}(s_i)^2}.
+\]
+Both factors are bounded empirical averages of independent quantities. Their product in expectation differs uniformly by $o(1)$ from
+$F_j(\nu,d)=c(z,A\nu)V_j(\nu,z,h)$ at the empirical laws $\nu$, replacing $w_{nt}$ by $w_t$. This remains true for any fixed finite list, with a uniform remainder. All $F_j$ are continuous in $\nu$ for fixed positive designs. Uniformity does not require a positive lower bound on the true state masses.
+
+For a known center choose one design within $\eta$ of $Q(m)^2$ on the whole fiber. It gives $F_j\le Q(m)^2+2\eta$ throughout some neighborhood of that fiber, by compactness. For a global batch cover the compact set of feasible log laws by finitely many such neighborhoods, using the common bound $Q^2+2\eta$. One can take neighborhoods in log space since any sequence of state-law tuples whose images converge to $m$ has limit points in its fiber.
+
+To choose among these designs without bias, reserve $\lfloor\sqrt{n_t}\rfloor$ uniform cases per type independently of the logs for planning. Their empirical log frequencies approach $A_t\nu_t^{\rm emp}$ in probability uniformly over populations, by sampling without replacement and conditional independence. Project the frequencies to a nearest feasible tuple. A finite open cover of a compact metric space has a positive Lebesgue number, so one can choose a member containing a ball of fixed radius around that projection, relative to the feasible set. With probability $1-o(1)$ the chosen bound applies to the complement, whose empirical laws differ by $O(n^{-1/2})$. Apply \eqref{eq:est} only to the complement. If type $t$ there has weight $w'_t$, multiply its $h_t,r_t$ contributions by $w_{nt}/w'_t$, keeping the sampling intensities and averaging over the complement. These multipliers tend uniformly to one. Conditional on the reserved indices and their logs the estimate has expectation equal to the reweighted complement target. The latter is exactly unbiased for $\tau$ and differs from it by $O(n^{-1/2})$ deterministically. The exceptional planning event costs $o(1)$ in scaled risk since even a wrong design from the list has bounded scaled risk. This gives the batch upper bound.
+
+For two rounds take $\lfloor\sqrt B\rfloor$ uniform pilot cases per type independently of the first logs, for large enough $B$. Observe their states and plan using those states alone. Cover either the entire state-law product or the fiber of the local center by neighborhoods on which fixed designs achieve at most $C^2+2\eta$ or $C(m)^2+2\eta$ in all $F_j$. The latter neighborhoods cover a neighborhood of the fiber too. Sampling without replacement gives the same uniform consistency for pilot state frequencies. Use the remaining $B'=B-O(\sqrt B)$ draws on the entire population, reusing pilot answers on overlaps. Given the pilot, the log law is unchanged for the fixed states. Unbiasedness is exact and $B/B'\to1$. Send $\eta$ to zero, or use a diagonal sequence of finite lists. This proves \cref{thm:game}.
+
+The same policy can aim at $G(\nu)^2+2\eta$ uniformly in the empirical laws. Indeed $G^2$ is upper semicontinuous by the infimum of the continuous fixed-design bounds. For lower semicontinuity, retain a common-law witness at $\nu$ as laws approach it. Positive masses persist and the witness vanishes wherever the original law is zero. At formerly absent logs the energy remains zero. A single rescaling by $1-o(1)$ restores all positive-log inequalities. This yields continuity and hence the required finite cover.

@@ -1,0 +1,54 @@
+\section{When should an agent revise the past?}
+\label{sec:stress}
+
+\subsection{An incomplete list and changing preferences}
+
+Requiring all profile copies to be present creates a shortcut. Any score offset common to an answer disappears from a full matching. A user who changes their mind also invalidates that model. Their old record can now explain a different person's choices better than their own.
+
+We remove a random subset of the old copies. Before visits begin, independently change each field with probability $\rho$, drawing uniformly from its other values. The agent knows neither $\rho$ nor which fields changed. For each absent record supply an empty entry allowing all old configurations. Allow the current person to differ from their historical profile. With $V_{is}$ the configurations still consistent with the receipts for person $i$ and service $s$, the new edge score is
+\[
+ W_{ij}=\sum_s \max_{b\in B_{js},\,c\in V_{is}}
+ \{\ell_{is}(b)-2\,d_{\mathrm H}(b,c)\}.
+\]
+Here $B_{js}$ holds record $j$'s historical setting or the full grid for an empty entry. We center log scores by configuration and divide by their shared root mean square to obtain $\ell$. Hamming distance counts changed fields. We fixed the penalty before the test.
+
+Maximize the total over assignments and render the inferred current settings. Recompute the row after feedback. Keep earlier customers in the optimization, even after their current settings are known. The new state can explain a rejection by changing a field or by moving the entire record. These have different consequences for the next person.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.96\textwidth]{visitors_changes}
+\caption{\textbf{Reassignment can harm other users when preferences change.} Mean decrease in corrections relative to a policy that revises each assignment locally. Points show six split means with a small horizontal offset for visibility. At high change rates, some evidence against an old preference is wrongly treated as evidence against the original association.}
+\label{fig:drift}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Corrections after Shuffle at 7B.} Local revises a person's record without using other people's receipts. Joint also revises the remaining assignments. The optimistic anonymous reference receives every old copy and extra revelations (\cref{app:edits}).}
+\label{tab:drift}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rrrrrr}
+\toprule
+Copies&$\rho$&Fixed&Local&Joint&Reference\\
+\midrule
+20&0&0.743&0.210&0.102&1.680\\
+15&0&1.711&1.103&0.991&1.680\\
+20&.05&1.308&0.898&0.768&1.459\\
+15&.05&2.204&1.806&1.652&1.459\\
+20&.20&3.015&2.969&2.868&3.047\\
+15&.20&3.676&3.703&3.592&3.047\\
+20&.50&6.503&6.713&6.854&6.313\\
+15&.50&6.699&6.849&6.934&6.313\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our primary stress test retains 15 copies and uses $\rho=.05$. At 7B the cost is 1.652 against 3.230 without a list, 2.204 if the initial record is fixed and 1.806 if reassignment is local (\cref{tab:drift}). The gains hold on all six splits. The method misses a stronger prediction. Its cost exceeds the optimistic lower bound of 1.459 on the best anonymous cost. This leaves its advantage over that comparator unresolved. With all 20 copies at the same change rate it costs 0.768. Even a policy given the true original links needs 0.588 mistakes on average to learn the changes. At $\rho=.50$ global revision is worse than fixing the links on both models (\cref{fig:drift}).
+
+\subsection{Can the agent learn the scoring rule itself?}
+
+The end of a complete visit offers more feedback than one might expect. Once the responses identify the type, the agent can exactly simulate the costs of alternative decision rules on that same sequence. This permits retrospective credit assignment without ever asking for a correct answer. The reduction requires that requests be exogenous and the profile be identified. A shorter or reactive interaction need not support it.
+
+Without an inventory we give the agent eight ways to rank configurations. They include centering, field effects, frequency and a linear map fitted to completed visits. For each service draw a rule with weight proportional to the exponential of its negative cumulative cost. We can measure the exact expected cost of the random choices because all rules recover the same type after service. The learner sees only its own receipts.
+
+We predicted improvement over fixed centering. Instead this adaptation costs 3.180 mistakes against 2.810 at 7B and 3.646 against 3.334 at 1B, losing on every split at both sizes. The 7B cost drops from 3.441 on the first ten visits to 2.919 on the last ten. Even retrospectively choosing the best single rule would average 2.673. An agent can have enough feedback to evaluate every rule yet too little time to recover the cost of learning which one to trust.

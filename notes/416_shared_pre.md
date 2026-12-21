@@ -1,0 +1,26 @@
+# What would it cost to measure the interaction while collecting experience?
+
+December 17 at 13:06 UTC. [Interaction motivating the test](390_results.md) · [Proposed measurement theorem](415_design.md). This is a retrospective evaluation on the public proposals from 390 and, once complete, 413. We have seen the 1B and 7B accuracies. We have not read any 13B responses for this test. These are conditional risks for fresh collection **given** the already produced actions. They are separate from the uncertainty in the target questions and from a prospective deployment.
+
+## Freeze the choices
+
+For each model and optimization draw, a request has four agents. Index them by a = direct training and DMX calls, b = demonstration training and DMX calls, c = direct training and MCE calls, d = demonstration training and MCE calls. Each uses the answer from its separately calibrated selector on that request. This costs ten proposal calls, since within each weight choice the two procedures share the greedy M call. Compute the distinct ordered executable answers and which have the same bag of rows. Invalid outputs receive known zero. The incumbent is a, with fallback to the first valid selection in b, c, d order. A task with no executable selection returns no answer, known zeros and no writes.
+
+Primary statistic is the change in update effect $(b-a)-(d-c)$. Also optimize three normalized contrasts simultaneously, using the vector $((b-a+d-c)/2,(c-a+d-b)/2,(b-a-d+c)/2)$. These orthogonal contrasts span all pairwise differences, with the last measuring half the primary statistic. Measure mean squared Euclidean error over the entire vector, and separately the precision of the interaction when jointly estimated. Include conditionally exact queries where all coefficients cancel. For these use the incumbent whenever no other action is needed for the records.
+
+## Single feedback and learning law
+
+Measure three settings. First no recording obligations. Second, preserve the following pair of training and memory records. Third, preserve the same two records and also guarantee at least 75% chance of choosing the incumbent on every task with any executable selection. Expected submission is the cost measure. Count the probabilities of actually choosing a nonincumbent and of losing a correct answer. Also report gains and net change.
+
+For recording only, use the first selected ordering in a,b,c,d order in each bag. Hence at most one eligible class can succeed, including when the answer is graded as a multiset. Scoring continues to use every ordered result. On a covered eligible task the ideal agent has one uniform random number. It writes the successful class for weight training below 1/16. For a successful alternative to the incumbent, it additionally writes a demonstration below 1/12 using that same number. All remaining writes are empty. Probabilities assume that feedback for the winner was available to the ideal agent. For the actual tester choose a single submission using the design, then on a valid success use the same cutoffs divided by the probability assigned to this class. Check exact agreement in distribution in every feasible outcome, including null and ambiguous outcomes. These thresholds fit the most restrictive four-class service condition, even when all four are distinct. Writes refer to the chosen executable representative. We measure their law here, without claiming an improvement in a future student.
+
+## Designs and measurements
+
+Use an independently certified upper and lower bound for each minimax design. Compare the following alternatives with the same floors, clipping via proportional allocation among the free coordinates.
+
+- Uniform over valid ordered results. Also select uniformly among executable agents, giving duplicate classes their multiplicity.
+- Targeted allocation proportional to the Euclidean norm of the contrast column, a multiple-comparison generalization of absolute policy differences. Fill any slack in favor of the incumbent when all remaining coefficients vanish.
+- Incumbent protection beyond the floor by giving it three quarters of free mass and giving the remainder to the targeted allocation.
+- Joint optimum over action probabilities and offsets. In ties we only prescribe a choice for zero-signal requests.
+
+For every fixed design, compare plain inverse probability estimates, centering every bit at 1/2, and optimal offsets from the finite-state calculation. Evaluate the exact expected estimate, actual conditional variance and largest variance under any admissible assignment, summed over independent requests. Report root sum of conditional variances divided by number of requests in percentage points. Verify the oracle distribution before looking up the observed state. Repeat for every seed separately. Average risk over seeds before taking square roots. This is the precision of one deployment averaged over draws. It is not the precision of an average over three simultaneous deployments. Release the ranking of the conventional and optimal strategies even if the simple allocation wins on realized risk. Timing, compute and probes are shared with the earlier work and must be charged for a prospective audit.

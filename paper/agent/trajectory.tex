@@ -1,0 +1,24 @@
+\paragraph{The agent and the model reverse order.}
+In the first paired 1B runs, the agent with the extra exposure scores 63.05\% compared with 57.97\% for uniform practice on M, and 48.38\% compared with 43.46\% on H. The corresponding differences in points, resampling complete sets, are $+5.08$ $[2.25,8.08]$ and $+4.92$ $[2.03,7.71]$. Evaluated on their own with the same solver, the language models order the other way. Their differences are $-8.08$ $[-12.62,-3.61]$ and $-7.17$ $[-10.56,-3.72]$. The 7B multimedia contrasts are $+6.93$ $[4.04,9.98]$ for the agent and $-4.85$ $[-8.54,-1.16]$ for the model.
+
+\paragraph{Replacing one component at a time.}
+We can identify where the performance is expressed by crossing the learned components. We replace the model with its calibration, the rule weights and the store with its keys, in all six orders. Each step uses the same new requests. We average the changes at each replacement over the orders. The three averages sum to the observed gap. This is a Shapley decomposition of \emph{deployment}, conditional on each history. It says nothing about what the same model would have learned with a different teacher.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Where the gain is expressed.} Contribution to the difference from uniform practice in percentage points. Last column replaces only the model after both external components have been transferred. Individual entries are rounded.}
+\label{tab:allocation}
+\setlength{\tabcolsep}{4pt}
+\small\begin{tabular}{lrrrrr}
+\toprule
+ & Total & Model & Rules & Store & Last\\
+\midrule
+1B / M & 5.08 & 0.73 & 4.20 & 0.15 & 0.46 \\
+1B / H & 4.92 & $-0.12$ & 4.52 & 0.52 & 0.42 \\
+7B / M & 6.93 & 1.04 & 4.50 & 1.39 & 1.15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In both 1B runs the uniform model, given the new rules and store, comes within half a point of the complete two-exposure agent. Most of the observed advantage is expressed in the program (\cref{tab:allocation}). To test the other direction, we use the extra exposure to select the weight updates and then issue a program and store learned with the local loss alone. Accuracy drops to 58.43\% on M and 42.62\% on H. These controls suggest that changing the teacher is insufficient to explain the full improvement.
+

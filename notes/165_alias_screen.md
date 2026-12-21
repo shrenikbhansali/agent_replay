@@ -1,0 +1,6 @@
+# Can a later agent recover a convention that existed only in its own past?
+
+15 December 23:14 UTC. A concern in studies 144 and 155 is that lexical matching or pretraining could explain all apparent knowledge of which field should control execution. The Boolean tool environments in 163 leave no headroom for meaningful accuracy improvements. Build a sharper test. Use [MASSIVE](https://www.amazon.science/code-and-datasets/massive) v1.1, an existing pinned corpus, across a distinct set of tasks. The original corpus was seen in earlier, unrelated classification experiments in this project. No prior test performance in the new task. This is a development study. No earlier acquisition feedback, predictions or code used by the new subjects.
+
+Before fitting, count unique en-US train, dev and test utterances per intent. Remove all non-alphanumeric characters for duplicate detection and prefer training then dev then test. Hold out ambiguous duplicates in the sense of exact duplicates across labels where known. Check availability of aligned Spanish forms. Expect at least sixteen intents with 100 training and 20 evaluation cases. Need at least 12 usable intents for three blocks of four independently personalizable slots. If fewer, report the constraint and design for a smaller scope. One CPU job under 8 min, no GPU.
+

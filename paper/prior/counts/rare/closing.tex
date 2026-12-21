@@ -1,0 +1,16 @@
+\section{Related work and scope}\label{sec:scope}
+
+\paragraph{Which information is costly?}
+Negative flips and compatibility across model generations are established concerns \citep{xie,muscle}. Predicting which requests to send back to an old model \citep{signal} is a different objective from estimating the number broken. Active testing and model selection target efficient use of labels \citep{kossen,active_model}. In particular \citet{pay} obtains guarantees for a no-regression decision by labeling disagreements after both outputs are available. Our panel already has labels and buying \emph{each model response} is the scarce resource. A free old prediction log or a cached pass of the current model would change the problem.
+
+\paragraph{Adaptive sampling.}
+Double sampling, covariate-based two-phase allocation \citep{gy} and multi-wave designs \citep{optimall,hahn} motivate screening and verification. Fixed-cost sequential sampling predates modern model evaluation \citep{pathak,kremers}. Conditional weighting and averaging over compatible sample orders build on classical unequal-probability estimation \citep{ht,murthy} and rank conditioning \citep{cohen}. Our finite observation is that a single boundary value makes the leave-one-out inclusion weight computable under this adaptive reserve. We analyze the reserve and estimator together.
+
+\paragraph{Adaptivity limits.}
+Sharp trade-offs between rounds and efficiency arise in property testing \citep{ch} and experimental allocation \citep{zhao}. \citet{tao} analyzes feedback under a hard contact budget with uncertain channel response. In our setting one endpoint can rule out a regression, and learning which additional endpoints matter consumes the same budget as measuring them. An unknown finite count controls both the allocation needed and the desired precision. \citet{devroye} distinguish mean estimators designed for one confidence level from those that must work across levels. We ask whether the same \emph{measurements} can support different levels, even with a separate estimator for each.
+
+\paragraph{Limitations.}
+The fixed-table guarantee requires a reproducible grading rule. Changes under generation, decoding order, model updates during an audit or noisy graders can violate that assumption. The theorem counts separately purchased bits. Actual prices may include checkpoint loads, token lengths, queue delays and reuse. The four-round rule controls a worst-case criterion over a wide family. With a reliable prior range of error rates, much simpler rules can work well. The number of tasks and training histories limits conclusions about other updates. We give no population guarantee about future requests.
+
+\section{Conclusion}
+Inspection of a case and the decision to revisit it compete for the same credits. At the budget of one pass, the first three opportunities for feedback are enough to match the leading worst-case accuracy available with unlimited feedback. This gives a concrete way to audit a new panel with one visit to each checkpoint, and a reason to ask what a feedback round actually costs before choosing a design.

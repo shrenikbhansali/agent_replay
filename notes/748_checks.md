@@ -1,0 +1,9 @@
+# Why scoring was restarted
+
+20 December 2026, 21:40 UTC · [Prior plan](745_pre.md) · [Enrollment](../src/extend745.py) · [Checked scoring code](../src/held748.py)
+
+The initial 7B job [7854361](../logs/ed-held74871AO-7854361.log) stopped its first check of per-API counts before processing any fitted responses. The enrollment script used the serialization function in [catalogue699](../src/catalogue699.py), which escapes non-ASCII characters for hashing. The training and scoring scripts use [trace499](../src/trace499.py), which serializes the same text directly in UTF-8. One API serving 24 requests has a non-ASCII name. The 1,169 keys were all distinct, the 50 natural API names were unchanged, and the two sets of counts matched exactly under the correct serialization. The scorer now constructs both identifiers from the same name, requires a bijection and checks the counts of all 50 against the frozen manifest. The [initial version](archive/held748_initial.py.txt) remains available.
+
+The first [retry](../logs/ed-retry74871AO-7854882.log) also stopped before computing a table. The code tried to read a signed assignment for the balanced control B. That learner gives both displays to every record and has no assignment. [Version with the count repair](archive/held748_countfix.py.txt). The corrected version passes an empty mapping for B and checks the invariant for every query. The earlier 749 test validated the arithmetic with already graded cases and did not exercise this mapping.
+
+Both 1B and 7B analyses ran with the same final scorer, SHA-256 e413b695f6de5c7643fd494c9c7679f5a522d6d962787394d3887113688844b0. Neither correction changed the enrollment, prompts, policies, initialization, intervention, parser, contrast or uncertainty procedure. All adapters and generated responses preceded the completed analysis for their group. [7B completed](../logs/ed-align74871AO-7854898.log) · [1B completed](../logs/ed-held74811AO-7854382.log).

@@ -1,0 +1,77 @@
+\section{Prediction on the pending requests}
+
+\subsection{One learned change}\label{app:single}
+With a single deterministic comparison fixed after the successes, let $D$ count the unresolved disagreements. Under the uniform trial design of \cref{sec:queue}, for an integer $s>0$ define
+\begin{equation}
+ B(D,s)=\max\{\pr(R_D\ge s),\pr(R_{D-1}\ge s)\},
+\end{equation}
+using zero for a negative horizon. Set $B(D,s)=1$ for $s\le0$. Each ordinary fair-walk tail is a binomial tail at $\lceil(n+s)/2\rceil$ with $n$ trials. We claim
+\begin{equation}
+ \pr(S\ge s,\ G\le0\mid\cH)
+ \ \le\ \pr(S-G\ge s\mid\cH)\ \le\ B(D,s).
+\end{equation}
+
+\begin{proof}
+By \cref{lem:signs}, conditional on the mask of active steps the error has the law of $R_n$ for some $n\le D$. At fixed parity, adding two steps changes the upper tail at its first attainable value $v\ge s$ by
+$\{\pr(R_n=v-2)-\pr(R_n=v)\}/4$.
+This is nonnegative by symmetry and unimodality. Thus only the two longest walks need be considered. The parity of $s$ is at least as favorable as the other parity. Adding a step from the opposite parity can gain mass at $s-1$ without losing any successes. Moving from the same parity to the opposite one only loses mass at $s$. For $0<s\le D$, let $n$ be the largest available length with the same parity as $s$. Make $D-n$ requests solvable by both agents. On the remaining $n$ use exactly one correct solver with $(n+s)/2$ gains and $(n-s)/2$ losses. Each of these changes contributes to either the vote or the pending gain. Thus $S+G=s$ identically, and $\{S\ge s,G\le0\}$ equals $\{S-G\ge s\}$. The bound is attained. No crossing is possible if $s>D$.
+\end{proof}
+
+Writing $s_\alpha=\min\{s>0:B(D,s)\le\alpha\}$ gives a one-sided lower prediction bound $S-s_\alpha+1$. Use both directions at $\alpha/2$ for a two-sided interval. Bounds can be clipped to the feasible range of changes on the actual pending disagreements. This affects no coverage event adversely. If the procedures are potentially stochastic, the statement applies to potential outcomes fixed before the trial, including any fixed sampling seeds. A rerun on the same inputs with new execution randomness can have a different outcome.
+
+\subsection{Simultaneous decisions for groups and finite lists}\label{app:groups}
+For each group $g$ let $D_g$ be its unresolved size and fix its internal order and penalty before looking at the hidden assignments. Use independent fair walks $R_{g,k}$. With $\preceq$ denoting stochastic domination,
+\begin{equation}
+ \max_{(k_g)}\sum_g [S_{g,k_g}-G_{g,k_g}-a_g(k_g)]
+ \preceq
+ \sum_g\max_{0\le k\le D_g} [R_{g,k}-a_g(k)] .
+\end{equation}
+Indeed the maximum separates. Apply the coupling proof of \cref{thm:prefix} independently to the groups. At index $k$, the realized error visits the same fair walk at a time no larger than $k$, so it pays a penalty at least as large as the one at that earlier time. With singleton outcomes for every row in a two-solver trial there are no skipped steps. The domination becomes equality for the maximum error. The global bound controls the sum of gains. It allows gains and losses to offset across groups.
+
+For regret, suppose the agent selects the unpenalized maximizing prefix $\hat k$. For every $k$,
+\[
+ G_k-G_{\hat k}\le (S_{\hat k}-G_{\hat k})-(S_k-G_k).
+\]
+The right hand side is bounded by the range of the error walk. The range cannot exceed the range of the complete walk in the coupling, and the result adds for independent groups. This compares with an oracle restricted to the same learned ranking.
+
+\paragraph{A finite list without nesting.}
+Under two alternatives, let $v_t\in[-1,1]^m$ collect the differences in probability of choosing $B$ for a list of $m$ comparisons. Conditional on the release, the vector of prediction errors has the law $\sum_t b_t\varepsilon_t v_t$ for a zero-one mask $b$ independent of fair signs $\varepsilon$. Given the mask and thresholds $u_j$,
+\begin{equation}
+ \pr\left(\exists j:\sum_t b_t\varepsilon_t v_{tj}\ge u_j\right)
+ \le 2\pr\left(\exists j:\sum_t \varepsilon_t v_{tj}\ge u_j\right).
+\end{equation}
+Add the unused signs back independently. At the first crossing coordinate their contribution is nonnegative with probability at least one half. This proves the bound. It permits prespecified per-coordinate scales and simultaneous comparison in both directions by including the negatives. To simulate the bound, use independent full walks and compare the observed maximum to the simulated maxima with ties counted against the proposal. Include the observed statistic in the rank. Conditional on the simulations the rejection event is an upper crossing, so the same argument applies. Averaging and using the exchangeable rank for a full walk justifies doubling the Monte Carlo value. A single prespecified comparison needs no such correction.
+
+\subsection{Proof of \cref{thm:support}}\label{app:support}
+The public release and the learner's independent coins are fixed. Let $\cI$ denote the requests without a released success and let $m_t$ be the number of available agents. Under the reference law with no winners on $\cI$, each private transcript retains its original probability in any world where all the responses along it agree. For $j$ on these rows write
+\[
+ A_y(j)=\prod_{t:j_t\ne\later}(1-y_{t,j_t}).
+\]
+Given the release in world $y$ the private distribution is the reference law restricted to $A_y=1$ and renormalized. In particular additional private randomness has the same conditional law given $j$ in every compatible world. This argument also allows adaptive assignment from past observed responses, provided that all counterfactual paths are specified and that identical observations carry identical auxiliary likelihoods.
+
+For a function of $J$ put $g(j)=w(j)\widehat G(j)$, zero outside the support. The required unnormalized equations are
+\begin{equation}\label{eq:moments}
+ \sum_j A_y(j)g(j)=\sum_j A_y(j)w(j)G(j,y).
+\end{equation}
+They hold automatically for worlds where the conditioning event has zero probability. Restrict $y_t$ in each coordinate to no winner and all singleton winners. The local matrix has $m_t+1$ rows and columns. Its first row is all ones and subtracting each singleton row from it gives the corresponding attempted-agent indicator. These span the pending indicator as well. The product matrix is invertible. Thus at most one signed array on all cells solves these equations.
+
+For each $t$ take the contribution to the signed array to be $C_t w(j)$ for $j_t=\later$ and $-c_{t,j_t}w(j^{t\gets\later})$ otherwise. Holding other marks fixed, the sum of these contributions weighted by the local avoidance indicator is
+\[
+ w(j^{t\gets\later})\left(C_t-\sum_i(1-y_{ti})c_{ti}\right)
+ =w(j^{t\gets\later})\sum_i c_{ti}y_{ti}.
+\]
+This is the desired contribution on the right of \cref{eq:moments}. The calculation holds for any subset of winners at each task. The unique signed solution must vanish off the support. The support property guarantees this term by term. Conversely if a supported pending mark cannot be replaced by a specified agent, test a policy change concentrated on that request with a nonzero coefficient for that agent. The signed solution is nonzero in the unsupported cell. For absolute values use differences of two universally available value estimators to obtain the same contradiction. This last step assumes at least two choices. With one choice one can take its value directly, using nonnegative coefficients on every attempted row, so no cancellation can protect an unsupported cell.
+
+Division by $w$ on the support proves the formula. Averaging over any auxiliary private randomness given $J$ is common across compatible worlds. It leaves the target fixed and weakly reduces the second moment matrix of the prediction errors. This gives a simultaneous minimum conditional error covariance among all unbiased predictors in the stated model.
+
+\paragraph{Average and further learning.}
+For the average gain on pending requests, let $K=|\{t:J_t=\later\}|$ and define an empty average to be zero. Apply the previous argument with the contribution divided by the size of the pending set \emph{at the cell with that task pending}. The estimator becomes
+\[
+ \frac{\sum_{t:J_t=\later}C_t}{\max(K,1)}
+ -\frac{1}{K+1}\sum_{t:J_t\ne\later}
+ c_{t,J_t}\frac{w(J^{t\gets\later})}{w(J)} .
+\]
+The extra one has a practical consequence. Dividing the total predictor by the realized pending count need not give conditional unbiasedness. A valid interval for the total may, however, be divided by the realized count on nonempty queues with the same simultaneous coverage event.
+
+One may also extend the moment equation to coefficients that depend on the complete log, retaining conditioning only on the initial release. Use $C_t(J)$ on pending rows and recompute $c_{t,J_t}(J^{t\gets\later})$ after treating that one attempt as pending in the learning algorithm. This requires the learner to be specified at all relevant replacement logs. The independent sign argument need no longer hold for this refitting variant.
+

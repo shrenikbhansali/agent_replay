@@ -1,0 +1,75 @@
+\clearpage
+\section{Additional curricula, simple policies and resource use}
+\label{app:controls}
+All entries below come from the same test as \cref{app:confirmation}. We report all five specified curricula at both model sizes. Each combination averages four training runs. A paired lesson can include the text of another request with probability one half. The target is still one call. Shown, mixed and hidden give the target page with probabilities one, one half and zero. Adaptive uses the last audit to choose this probability per tool. Every curriculum collects its next examples with the page visible.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4.7pt}
+\caption{Success during learning and after the stream. Each of four blocks has 691 singleton attempts, graded before updating. Stored counts the approved examples available for practice and retrieval at the end, excluding audit items. The final two columns give two-call success with neither page and with both pages, without retrieval. Success rates are percentages.}
+\label{tab:learning}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Size & Practice & Block 1 & Block 2 & Block 3 & Block 4 & All & Stored & Neither & Both\\
+\midrule
+\tabrows{skill/controls_online}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Learning has a service cost.}
+Practice with a distractor and a random mask reduces online accuracy relative to a single documented lesson by 3.1 points at 1B and 1.0 point at 7B. The later advantage without pages increases in two steps. Hiding some pages helps, then introducing the distractor helps again. Always hiding the page leads to the strongest final scores without pages and the lowest online scores. Compared with a random mask on paired lessons, hiding every page costs 22.56 points $[17.99,27.35]$ at 1B and 5.18 points $[2.75,8.30]$ at 7B when both pages are available at test. The 7B first-block differences predate any gradient update and reflect small differences in generation across runs.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4.0pt}
+\caption{Allocating assistance directly, without a stopping rule. Page uses the self-test to allocate only a page. Coin splits the page and read uniformly across two assignments. Empty and Rare send the page to the operation with no examples and with fewer examples, respectively, using the first in ties. Separate optimizes the two decisions independently. Early freezes the choice rule after block one. Joint uses the final self-test. Reads gives one memory read per operation and no page, a distinct resource budget. All scores are percentages.}
+\label{tab:directchoices}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Size & Practice & Page & Coin & Empty & Rare & Separate & Early & Joint & Reads\\
+\midrule
+\tabrows{skill/controls_choices}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{An inexpensive decision rule.}
+After paired, mixed practice the paired difference of Joint and Empty is $+0.42$ points $[-0.33,1.23]$ at 1B and $-0.15$ points $[-0.70,0.34]$ at 7B. Empty needs no audit. Joint can also decline each resource and may give both to the same operation. Its advantage over separate allocation is greatest when the writer always practices with the page. Adaptive masks change Joint success by $-0.34$ points $[-1.41,0.67]$ at 1B and $+0.02$ points $[-1.22,1.09]$ at 7B relative to paired random masking. The results give little reason to recommend the more elaborate controller for this workload.
+
+\clearpage
+\subsection{When is a stored example worth retrieving?}
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{3.9pt}
+\caption{Stopped lookup. The first five numeric columns give differences in percentage points. $G_0,G_R,G_F$ compare gathering pages together and apart under no read, a random address and a targeted address. $A=G_F-G_R$ and $N=G_F-G_0$. The last three are success rates in percent. F-apart uses a targeted read for examples. C-apart and C-together use the same addresses to read a cached page.}
+\label{tab:stoppedall}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Size & Practice & $G_0$ & $G_R$ & $G_F$ & $A$ & $N$ & F-apart & C-apart & C-together\\
+\midrule
+\tabrows{skill/controls_probes}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{An alternative contrast.}
+Holding the search pair fixed, we can also compare the targeted read with no read. Moving from single, documented to paired, mixed practice changes this contrast by 10.71 points $[8.95,12.60]$ at 1B and 13.70 points $[11.93,15.58]$ at 7B. This comparison changes the number of memory accesses. The primary address comparison keeps it fixed. When every page is hidden during practice, all three search gaps shrink to at most 0.11 points in absolute value.
+
+\paragraph{What the store contains.}
+We can save every page shown during collection, including on failed requests. A targeted read then supplies the page if it was seen in the stream. A repeated page has no effect. This policy has a different storage and token cost from reading examples, and a page may exist with no successful example. Comparing the two under apart lookup, the cache gives an extra 6.46 points after documented single practice at 1B. It gives 2.30 points after paired, mixed practice at 1B and 0.16 points under the latter at 7B. The case for examples depends on how cheaply the agent can keep the original manual.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{5pt}
+\caption{Mean service costs under direct allocation. Page is the number of new pages used. Hit counts reads that return examples. In and Out are writer input and generated tokens for both calls combined, excluding ranking, training and the audits. A policy may spend less than the common cap.}
+\label{tab:cost_choices}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+& & \multicolumn{4}{c}{Rare}&\multicolumn{4}{c}{Joint}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Size & Practice & Page & Hit & In & Out & Page & Hit & In & Out\\
+\midrule
+\tabrows{skill/controls_use}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The controller's audits require four contexts for 192 targets after each of four stages, or 3,072 additional writer generations per trajectory. The empty-bank and frequency rules can run without these checks. The table counts only the final service cost of each allocation. All secondary intervals use the same paired resampling rule as the primary result, with no multiplicity correction.

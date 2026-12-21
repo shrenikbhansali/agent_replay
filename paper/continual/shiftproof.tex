@@ -1,0 +1,142 @@
+\section{When can a fixed shift restore an entire procedure?}
+\label{app:shift}
+
+Consider one request, a fixed list of $m$ distinct keys in order, and $K\ge 2$ possible actions. Each assignment $w\in[K]^m$ places one action on each key. The scores $z(w)\in\RR^K$ can be logits or log probabilities. Adding a different scalar to all $K$ scores on each individual input leaves every result here unchanged. Assume one key applies. This section conditions on its existence. How to reject a list is a separate empirical question.
+
+\paragraph{Definition.}
+For key $i$, define the largest uniform margin attainable by an assignment-independent shift,
+\begin{equation}
+  \mu_i(z)=\max_{d\in\RR^K}\min_{\substack{w\in[K]^m\\a\neq w_i}}
+   \big[z_{w_i}(w)+d_{w_i}-z_a(w)-d_a\big].
+  \label{eq:offset}
+\end{equation}
+The same $d$ must work on \emph{every} assignment to all keys, including the distractors. It can differ across requests, key lists, or checkpoints. We say a key is recoverable by a shift if $\mu_i(z)>0$. A zero margin permits ties. We exclude ties from this criterion. A positive margin can coexist with a constant prediction. For example, $z(w)=10e_1+e_{w_i}$ always picks action 1, and $d=-10e_1$ reveals the key's value with unit margin in every case. A model returning the same vector for every input cannot meet the criterion. A model that tracks the wrong key perfectly also fails it for the desired key.
+
+\paragraph{An oracle test.}
+For distinct actions $a,b$ set
+\[
+   L_{ab}=\min_{w:w_i=a}\{z_a(w)-z_b(w)\}.
+\]
+Use the complete directed graph with actions as vertices and $L_{ab}$ as arc lengths. The maximum in \cref{eq:offset} equals the minimum over directed cycles of their mean arc length. Indeed, margin $t$ requires $d_b-d_a\le L_{ab}-t$. Summing around a cycle gives the necessary bound. At the smallest mean, the graph with lengths $L_{ab}-t$ has no negative cycle. Shortest distances from an added source with zero-length arcs to all vertices satisfy every inequality. This proves attainability and yields a witness $d$. These are classical difference constraints and the minimum cycle mean \citep{karpcycle}. Related cycle inequalities arise in models of discrete choice with fixed effects \citep{cyclicchoice}. Selecting a shift this way for the \emph{true} key is an oracle calculation. Its purpose is to determine what can be recovered, independent of how an estimator chooses a shift.
+
+For three actions there are three two-cycles and two three-cycles to check. Favorable two-cycles do not suffice. Suppose the targets on three examples are $1,2,3$ in order and the rows of the score matrix are $(0,1,-2)$, $(-2,0,1)$, $(1,-2,0)$. All three two-cycles have mean $1/2$ but one three-cycle has mean $-1$. Also, subtracting the mean need not find an existing solution. For scores $(1,0,0),(0,1,0),(9,0,10)$ the unshifted margin is one, yet centering each column loses the first decision.
+
+\paragraph{Relation to additive scores.}
+For an arbitrary score map, first center each output across actions. Let $u_a=e_a-\mathbf1/K$. The least-squares fit under uniform, independent assignments has the form
+\begin{align}
+   z(w) &= b+\sum_{j=1}^m s_j u_{w_j}+r(w),&
+   b&=\EE z(w),&
+   s_j&=\tfrac{K}{K-1}\EE\langle z(w),u_{w_j}\rangle .
+   \label{eq:projection}
+\end{align}
+Each column function $u_{w_j}$ has zero mean and squared norm $(K-1)/K$. Distinct column functions are orthogonal in expectation. The equations follow by projection. Hence the mean squared norm of the centered scores splits exactly into $\norm b_2^2$, the sum of $(K-1)s_j^2/K$ and the residual energy $\EE\norm{r(w)}_2^2$. This is a decomposition of observable scores. It places no restrictions on how the network computes them.
+
+Let $\operatorname{rng}(x)=\max_a x_a-\min_a x_a$, $e=\max_w\operatorname{rng}(r(w))$ and $H_i=s_i-\sum_{j\ne i}|s_j|$. With zero residual the worst margin for key $i$ after adding $d$ is
+\begin{equation}
+   H_i-\operatorname{rng}(b+d).
+   \label{eq:worst}
+\end{equation}
+To see this, fix the target $a$ and its rival $c$. Each distractor contributes at least $-|s_j|$ to the difference and can independently attain this value by displaying $a$ or $c$. Choose the target with smallest adjusted intercept and rival with largest. For an inapplicable list with fixed target $a$, the analogous formula is $(b+d)_a-\max_{c\ne a}(b+d)_c-\sum_j|s_j|$. Every difference of residual scores has magnitude at most $e$. As a result, $|\mu_i-H_i|\le e$ and choosing $d=-b$ loses at most $2e$ in uniform margin relative to the oracle. To measure this residual bound we used the full grid. A small error on a few probes by itself does not certify an unseen assignment.
+
+\subsection{Identifying the key without knowing the shift}
+\label{app:balancedcode}
+
+Take a $q$ by $m$ table $W$ with entries in $[K]$. Query its rows, observing $Z_{ta}=z_a(W_{t:})+E_{ta}$ with $\norm E_{\rm F}\le\epsilon$. The error term accounts for measurement error or for deviations from a strictly feasible score map on these queries. There is no assumption of an additive score model in this subsection. The recovery problem is to identify $i$ when $\mu_i\ge\gamma>0$.
+
+\begin{lemma}[Balanced columns]\label{lem:balanced}
+Suppose every column of $W$ contains the same histogram of actions. Let $h_{ij}$ be Hamming distance between columns. For $S_j=\sum_t Z_{t,W_{tj}}$, we have
+\[
+   S_i-S_j\ \ge\ h_{ij}\gamma-\sqrt{2h_{ij}}\,\epsilon .
+\]
+In particular the true key uniquely maximizes the sum if $\epsilon<\gamma\sqrt{\min_{j\ne i}h_{ij}/2}$.
+\end{lemma}
+\begin{proof}
+On each disagreement the shifted score of $i$ exceeds that of $j$ by at least $\gamma$. The shift contributes the same sum to both columns. The difference of the two selection matrices has squared Frobenius norm $2h_{ij}$. Apply Cauchy--Schwarz.
+\end{proof}
+
+With all assignments as rows, every pair of distinct keys differs somewhere. Thus at most one key admits positive margin, even though each candidate is allowed its own shift. One can find that candidate, if it exists, without solving a cycle problem. The sum alone cannot tell us that the candidate applies. For example, increasing the scores of a single distracting key on an irrelevant list can produce a perfect projection onto that key.
+
+\paragraph{What this contrast uses.}
+For two labels swapped between two inputs, the difference of sums reduces to the common-offset cancellation in the supervised paired loss of \citet{pacttyped}. Related strategies for multiple choice include option permutations and label calibration \citep{pride,decisionorder,answerperm}. Batch calibration subtracts class averages across unlabeled queries \citep{bcal}. Our table holds the customer and key order fixed and allows several keys to have the same displayed action on a single input. We use repeated measurements to distinguish candidate keys after learning. We next give the exact cost of doing so under the common-shift condition.
+
+\subsection{Sharp radius for a fixed query table}
+\label{app:flow}
+
+For columns $i,j$, ignore rows on which their actions agree. Each remaining row creates a directed arc $x\to y$, where $x=W_{ti}$ and $y=W_{tj}$. Keep duplicate arcs as separate observations. Let $B$ have one row $e_x^\top-e_y^\top$ per arc. A nonnegative vector $f$ with $B^\top f=0$ is a circulation, meaning its incoming and outgoing weights sum to the same number at each action. Write
+\begin{equation}
+ \rho_{ij}=\max_{f\ge0,\ B^\top f=0,\ \norm f_2\le1}\mathbf1^\top f
+      =\min_{p\in\RR^K}\norm{(\mathbf1-Bp)_+}_2 .
+ \label{eq:flow}
+\end{equation}
+Both values are zero for no arcs. For the equality, every feasible $f$ satisfies $\mathbf1^\top f=f^\top(\mathbf1-Bp)\le\norm{(\mathbf1-Bp)_+}_2$. A minimizer on the right exists by projecting $\mathbf1$ onto the closed polyhedral cone $\{Bp-u:u\ge0\}$. At such a $p$, let $r=(\mathbf1-Bp)_+$. Differentiating the squared objective gives $B^\top r=0$, and $r^\top\mathbf1=r^\top(\mathbf1-Bp)=\norm r_2^2$. If $r\ne0$, $r/\norm r_2$ attains the maximum. The value is positive exactly when the directed graph contains a cycle. To see this, send equal weight along a cycle or, conversely, follow positive flow until a vertex repeats.
+
+\begin{theorem}[Fixed queries under an unknown shift]\label{thm:fixedoffset}
+For a fixed table and $\gamma>0$, exact identification is guaranteed for all score maps with $\mu_i\ge\gamma$ and all errors of norm at most $\epsilon$ if and only if
+\[
+             \epsilon < \frac{\gamma}{\sqrt{2}}\min_{i<j}\rho_{ij}.
+\]
+For balanced columns $\rho_{ij}^2=h_{ij}$. For every table $\rho_{ij}^2\le h_{ij}$.
+\end{theorem}
+\begin{proof}
+For each pair take a maximizing circulation. Compare the two columns by summing their observed score differences with these arc weights. The unknown shift cancels because $B^\top f=0$. When $i$ is correct the contrast is at least $\gamma\rho_{ij}-\sqrt{2}\epsilon$, and when $j$ is correct it is at most its negative. Hence the true key strictly wins against every rival at the stated radius. Cauchy--Schwarz gives the Hamming upper bound, with equality when the all-ones vector is a circulation.
+
+For necessity, take a minimizing pair and the optimizer $p$ and residual $r$ above. Form two score maps with respective shifts $+\gamma p$ and $-\gamma p$. On a row $x\to y$, let a common observed score be zero on $x,y$ and $-\gamma(2+\operatorname{rng}(p))$ elsewhere. The two unobserved score vectors are this observation plus and minus
+\[
+                 \tfrac12\gamma r_t(e_x-e_y).
+\]
+The difference between the desired action and its rival after each model's shift is $\gamma(r_t+p_x-p_y)\ge\gamma$. All other actions are lower by at least the required amount. On rows of agreement, use the same observation and same scores in both worlds, with just their common action at zero. Duplicate assignments have identical constructions. Extend each score map to unqueried assignments by setting the shifted scores to $\gamma$ on the corresponding desired action and zero elsewhere. Thus each entire map satisfies its uniform margin promise. The distance of either queried score array from the common observation is $\gamma\norm r_2/\sqrt{2}$. No procedure can distinguish both worlds at or above that radius.
+\end{proof}
+
+\paragraph{Adaptive queries at small budgets.}
+Even a deterministic adaptive procedure needs at least three calls for more than two keys. Give it zero scores on the first query. For each candidate key, the two queries define a transition $x\to y$. Two transitions can be ordered consistently unless they are nontrivial reversals of each other. With three or more keys some two candidates are compatible. Give scores on the second query that increase by at least $2\gamma$ along both nontrivial transitions, possible by a topological ordering. For each hypothesis separately choose an offset that puts its first label $\gamma$ ahead of its second at the first query and suppresses all other actions on both. A loop requires only that its single label win both times. If the second input repeats the first, return zeros again. As in \cref{thm:fixedoffset}, unqueried scores can be completed freely. These two hypotheses are indistinguishable even with zero error.
+
+For four keys and three actions the table in \cref{thm:slot} has balanced columns with minimum distance two. Thus three queries give radius $\gamma$. No deterministic adaptive strategy can improve it. In the first query two keys must share a label $a$. Let the possible score maps be $\gamma(e_{w_i}-e_a)$ and $\gamma(e_{w_j}-e_a)$ for these two keys, each with shift $\gamma e_a$. Return their midpoint on every query. The first observed and both first true scores are zero. On each later call either model needs squared error at most $\gamma^2/2$. This construction applies along the entire adaptive transcript.
+
+\paragraph{Recovering just the requested action.}
+Let $w^\star$ be the requested assignment, with $r$ distinct displayed actions. Only the value $w^\star_i$ is needed. For $r=1$ it is known. For $r=2$, use $w^\star$ and swap its two displayed actions. The two possible columns have distance two. For $r=3$, take three cyclic permutations of the displayed labels. The three distinct columns have distance three. In each case the sum estimator identifies the requested action for $\epsilon<\gamma\sqrt{r/2}$. This radius is sharp even with adaptive calls, by returning midpoints between the score maps $\gamma e_{w_i}$ and $\gamma e_{w_j}$ for two keys with different desired actions at the target. Each call costs at most $\gamma^2/2$ squared error. One call does not identify two differently labeled candidates with an unrestricted shift, and the two-call impossibility above applies to representatives of the three distinct actions. Recovering the additive \emph{response} in \cref{thm:action} is a different target under a stronger model.
+
+\subsection{Optimal fixed budgets for four keys and three actions}
+
+\begin{proposition}
+For $q$ nonadaptive queries with four keys and three actions, the largest possible value of $\min_{i<j}\rho_{ij}^2$ is
+\[
+   \begin{cases}
+        0 & q\le 2,\\
+        9/2 & q=6,\\
+        \lfloor 5q/6\rfloor & \text{otherwise}.
+   \end{cases}
+\]
+The count includes repetitions.
+\end{proposition}
+\begin{proof}
+At least two of four entries agree in every row. Among six column pairs, the average Hamming distance is at most $5q/6$. Take the floor since the smallest distance is an integer and use \cref{thm:fixedoffset}. The case $q\le2$ was proved above. The following balanced tables attain the Hamming bound. Each four-digit word is a row, using labels $0,1,2$.
+\begin{center}
+\small
+\begin{tabular}{rl}
+\toprule $q$ & Queries in order, with repetitions allowed when stacking tables\\
+\midrule
+3 & \texttt{0011 1202 2120}\\
+4 & \texttt{0012 0120 1200 2001}\\
+5 & \texttt{0011 0102 1020 1201 2110}\\
+11 & \texttt{0012 0112 0120 0221 1010 1012 1021 1200 2100 2101 2201}\\
+12 & \texttt{0112 0120 0201 0212 1002 1022 1120 1201 2010 2011 2120 2201}\\
+18 & \texttt{0012 0112 0120 0201 0212 0221 1012 1020 1021}\\
+   & \texttt{1102 1200 1220 2011 2012 2100 2101 2120 2201}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Stack the indicated blocks for $7=3+4$, $8=4+4$, $9=4+5$, $10=5+5$, $13=4+4+5$, and $14=4+5+5$. Stacking preserves equal histograms and adds distances. For the remaining lengths add a block of 12 whose six distances are all ten. This covers every residue class.
+
+For $q=6$, any improvement on four requires every distance to be at least five. Thus each row has exactly one agreeing pair and each pair agrees in exactly one row. Order the six rows by this pair (lexicographically) and rename actions globally so the first row is \texttt{0012}. On every later row choose one of $3!$ orders for the shared label and the two singleton labels. This leaves $6^5=7{,}776$ possibilities. The finite enumeration below gives the exact distribution of their minimum squared circulations.
+\begin{center}
+\begin{tabular}{r|rrrrrrr}
+\toprule
+Value & $0$ & $2$ & $8/3$ & $3$ & $27/7$ & $4$ & $9/2$\\
+Count & 4392 & 1748 & 1016 & 128 & 144 & 252 & 96\\
+\bottomrule
+\end{tabular}
+\end{center}
+For reproducibility, for each of the six column pairs discard agreeing rows and sort the five arcs. For each distinct arc multiset solve the right side of \cref{eq:flow}, rationalize the minimizing potential, and form $r$. We checked $r=(\mathbf1-Bp)_+$ and $B^\top r=0$ in rational arithmetic before using $\sum_t r_t$ as the exact squared value. These equalities certify both directions of the bound, independently of numerical solver optimality. An attaining table is \texttt{0012 0102 0120 2001 1020 1200}. In lexicographic order its six values are $5,9/2,9/2,9/2,9/2,5$. Its column histograms differ.
+\end{proof}
+
+The nine-call orthogonal array we use for regression has distance six. The optimum for offset recovery at that budget is seven. These criteria value different properties. We used the original design throughout the neural experiments. We have no evidence that the code with the best worst-case radius achieves the best performance on measured logits.

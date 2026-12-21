@@ -1,0 +1,148 @@
+\section{The global constant and the effect of a structural zero}
+\label{app:prices}
+Throughout, directions $x$ are nonnegative with $\norm{x}_2=1$ unless stated otherwise. When a support function is used at another nonnegative vector, extend it by positive homogeneity.
+
+\subsection{From a hidden law to a distance}
+
+For fixed $x$ and type, the supremum in \eqref{eq:K} over all \emph{common} laws and their induced $m$ is exactly
+\[
+   \max\left\{\sum_{s,j} x_j f_j(s)Y_{sj}\,:\ AY=0,\ \sum_s\norm{Y_{s,:}}_2\le1\right\}.
+\]
+Indeed, summing the energy inequalities over logs gives $\sum_s\norm{Y_{s,:}}_2^2/\nu_s\le1$. Apply Cauchy--Schwarz. Conversely, dominate $\norm{Y_{s,:}}_2$ entrywise by a probability vector $\nu$. Then $\norm{Y_{s,:}}_2^2/\nu_s\le \nu_s$ and \eqref{eq:K} holds at $m=A\nu$. The displayed maximum equals $d_t(x)$ by distance duality for the maximum row Euclidean norm. To see this directly, subtract any $A\tran H$ in the objective and use the dual norm $\sum_s\norm{Y_{s,:}}_2$. For attainment, separate the additive subspace from the open ball of radius $d_t(x)$ around $fD_x$. A separating functional has to vanish on that subspace. Normalize its dual norm to one. Zero distance is immediate.
+
+Taking the maxima over types' laws separately proves $C=\max_x\sum_t w_t d_t(x)$. To bound $Q$, choose scalar best approximants for each coordinate and intensities $z_t>0$ constant on the logs of each type. Then
+\[
+ Q^2\le\inf_{\sum_t w_t z_t=1}\max_j\sum_t w_t a_{tj}^2/z_t
+     =\max_x\left(\sum_t w_t\norm{x\odot a_t}_2\right)^2=D^2 .
+\]
+The equality follows by mixing coordinates with probabilities $x_j^2$, using convex minimax, then minimizing over $z$ by Cauchy--Schwarz. Zero norms are handled by an interior limit.
+
+If the score columns modulo the range of $A_t\tran$ span dimension at most one in each type, write $f_{tj}=c_{tj}f_{t0}+A_t\tran b_{tj}$. In particular this holds if the nullity of $A_t$ is at most one. At fixed $x$ exchange the infimum in \eqref{eq:weakduality} with the maximum over the hidden laws, either common or separate, by convex minimax. Equivalently, at fixed positive $z$, first minimize over the log scores after the law is given, then maximize over the laws. This order is valid by the same interchange with $h$ alone. For a stated law the minimized term for each $j$ is $c_{tj}^2$ times that for $f_{t0}$. The maximizing law can therefore be shared by all coordinates. The subsequent infimum over $z$ and maximum over $x$ give $C(m)=Q(m)$.
+
+\subsection{Unrestricted price and sharpness}
+
+For $E_j$ independent unit exponentials, $a_j\ge0$ and $v>0$,
+\[
+ \PP\!\left\{\max_j a_j/\sqrt{E_j}\le v\right\}
+     =\exp\big(-\norm{a}_2^2/v^2\big).
+\]
+Since $\EE[E_j^{-1/2}]=\sqrt\pi$, the calculation in \cref{sec:price} follows. The expectation of the random norm there is finite by comparison with the one-norm. As a function of $\lambda_j=x_j^2$ it is concave and invariant to permutations. Averaging all permutations maximizes it at the uniform vector. This proves $Q\le \beta_k C$.
+
+For sharpness, use the shift scores in the main text, with amplitudes $a_{tj}\ge0$. A shift means a pair $(i,i+d\bmod 2k)$ with $i$ uniform. For fixed $t,j$ mix the two shifts for $j$ with equal probabilities, calling the law $\nu_{tj}$. Each endpoint is uniform for either sign. Taking $Y_{tj}=\nu_{tj}$ times the shift sign in that column and all other columns zero is feasible for the common game, with value $x_j a_{tj}$. Zero approximant gives the matching radius upper bound after maximizing $j$. For a batch take $Y_{tj}$ equal to this same signed mass times a nonnegative scalar $v_{tj}$ per column, $\sum_j v_{tj}^2=1$. The conditional energies sum to one at every log and the objective can be $\norm{x\odot a_t}_2$ by choosing the maximizing $v_t$. At the uniform log law this gives $Q\ge D$. Thus
+\[
+ C=\max_x\sum_t w_t\max_j x_ja_{tj},\qquad Q=D.
+\]
+Temporarily average these functions over amplitudes $1/\sqrt{E_j}$. The first expectation is $\sqrt\pi$ for \emph{every} unit direction. The second is maximized at the uniform squared direction and equals $\sqrt\pi\beta_k$. Truncating each amplitude at $L$ and rounding down to multiples of $1/L$ changes either support function uniformly by at most the expected Euclidean error. This tends to zero by integrability. Use one type per atom with its probability as limiting weight, ignoring zero weights. Dividing scores by $2L$ and adding $1/2$ puts them in $[0,1]$ and preserves the ratio, since constants are observable. Each problem is finite before its risk limit is taken.
+
+\paragraph{Evaluation of the factor.}
+We have $\beta_1=1$. For $k=2$, $S=E_1+E_2$ and $U=E_1/S$ are independent with densities $s e^{-s}$ and $1$ on their respective domains. Hence
+\[
+ \beta_2=\frac{1}{\sqrt{2\pi}}\Gamma(3/2)
+                  \int_0^1\frac{\dd u}{\sqrt{u(1-u)}}=\frac{\pi}{2\sqrt2}.
+\]
+For general $k$ put $X=1/E_1$, $X'=X\wedge k$. Integrating $1-e^{-1/t}$ gives $\EE X'=\log k+O(1)$ and $\EE(X')^2\le1+2k$. The average of $k$ independent copies of $X'$ has variance $O(1)$, so its expected square root differs from $\sqrt{\EE X'}$ by $O(1/\sqrt{\log k})$, using $|\sqrt y-\sqrt b|\le |y-b|/\sqrt b$ for $b>0$. Removing the truncation increases the expected root by at most
+$\sqrt k\,\EE[\sqrt X\ind\{X>k\}]\le2$ by direct integration against $e^{-s}\dd s$ on $[0,1/k]$. This proves the asymptotic. For numerical integration, write $b(y)=\int_0^\infty\exp(-s-y^2/(4s))\,\dd s=y K_1(y)$, where $K_1$ is the modified Bessel function. Integrating the identity $\sqrt h=(2\sqrt\pi)^{-1}\int_0^\infty(1-e^{-th})t^{-3/2}\dd t$ gives
+\[
+ \beta_k=\frac{2}{\pi\sqrt k}\int_0^\infty\frac{1-b(y)^k}{y^2}\dd y.
+\]
+
+\subsection{A binary-valued family}
+
+The leading large-$k$ constant can also be approached with scores taking only the values zero and one, on an incomplete graph. Pick a nonempty subset $S$ of coordinates as a type by drawing its size $s$ with probability $c s^{-3/2}$, then uniformly among such subsets. Here $c^{-1}=\sum_{s=1}^k s^{-3/2}$. Endpoints are $(x,b)$, $x\in\{0,1\}^k$, $b\in\{0,1\}$. Allow a pair to $(x\oplus e_l,b')$ for every $l,b'$. For $j\in S$ the score is $x_j$ if $l\ne j$ and $\ind\{b=b'\}$ otherwise. For $j\notin S$ give zero. After subtracting the mean of the two endpoint bits in every active coordinate, the residual is $\pm e_l/2$ if $l\in S$ and zero otherwise. Under a uniform first endpoint and either fixed choice of $l$ and sign, both endpoints are uniform. The shift argument therefore applies with $a_{tj}=\ind\{j\in S\}/2$.
+
+Let $H_k=\sum_{s=1}^k1/s$. By symmetry, $2D=cH_k/\sqrt k$. For the common-law value use a decreasingly sorted nonnegative unit direction $z$. The expectation of $\max_{j\in S}z_j$ is $b\tran z$ where
+\[
+ b_j=\frac{c}{k}\sum_{s=1}^{k-j+1}s^{-1/2}
+      \frac{\binom{k-j}{s-1}}{\binom{k-1}{s-1}} .
+\]
+Indeed $b_j$ is the probability that $j$ is the first active coordinate. These coefficients decrease, giving $2C=\norm b_2$. Bound $b_1\le2c/\sqrt k$. For $j\ge2$ the ratio of binomials is at most $((k-j)/(k-1))^{s-1}$. The bound $s^{-1/2}\le\Gamma(s-1/2)/\Gamma(s)$ follows from Jensen's inequality for the inverse square root of a gamma variable of mean $s$ and unit rate. The binomial series gives $b_j\le(c/k)\sqrt{\pi(k-1)/(j-1)}$. Consequently $Q/C\ge H_k/\sqrt{4+\pi H_{k-1}}$, which has the claimed leading order and constant. The alphabet in this construction is exponential.
+
+\subsection{Fixed frequencies on complete pairs}
+\label{app:complete}
+
+Fix one type, with rows and columns of masses $r,c$. Delete any zero-mass indices. Positive probabilities of observing either side cancel from the log-energy and equality constraints, provided they are constant within the type. Each witness column is a signed matrix with zero row and column sums. Call a nonnegative table a subcoupling if its row and column sums are bounded by $r,c$ respectively. Denote by $K(z)$ the common-law support at nonnegative direction $z$, maximized also over its law.
+
+\paragraph{Completion.}
+For a common-law witness, the norms $\norm{Y_{il,:}}_2$ form a subcoupling by Cauchy--Schwarz on each row and column. Conversely, if these norms are a subcoupling and all signed row and column sums vanish, add to the norms the outer product of the row and column deficits divided by their common total, or zero for zero deficit. The resulting law $\nu$ has the required margins, and $\norm{Y_{il,:}}_2^2/\nu_{il}\le\norm{Y_{il,:}}_2$. This proves common feasibility.
+
+\paragraph{A scalar transportation bound.}
+Let $g$ denote the vector scores double-centered under the product law $r\otimes c$, that is, subtract the row and column means and add back the grand mean. Define
+\[
+ W(z)=\max_{P\text{ with margins }r,c}\ \sum_{i,l} P_{il}\norm{z\odot g_{il}}_2.
+\]
+Completion shows this also dominates the objective of any subcoupling. We claim $W(z)\le4K(z)$. Choose a maximizing $P$ and let $T_{il}=P_{il}(z\odot g_{il})/\norm{z\odot g_{il}}_2$, taking zero at zero norm. Transposing the centering operation gives
+\[
+ T'_{il}=T_{il}-r_i\sum_a T_{al}-c_l\sum_b T_{ib}+r_ic_l\sum_{a,b}T_{ab}.
+\]
+This has zero signed row and column sums. Row and column sums of the Euclidean norms are at most $4r_i,4c_l$ by the triangle inequality. Thus $T'/4$ is common feasible, and the pairing of $T'$ with $z\odot f$ equals $W(z)$.
+
+\paragraph{Random selection and rescaling.}
+Take any batch witness $\nu_j,Y_j$ and the common direction $x$ of its objective. At a cell and coordinate write $y=|Y_{il,j}|$, $v=\nu_j(i,l)$, $e=y^2/v$. Put $\gamma=2/3$. For $y>0$ define
+\[
+ p=\min(1,\gamma^2 y^2/v^2),\qquad
+ a=y/\sqrt p=\max(v/\gamma,y).
+\]
+For $y=0$ set $a=p=0$. Then $a\sqrt p=y$, $ap\le\gamma e$ and $a\le v/\gamma+\gamma e/4$ since $\max(1,t)\le1+t^2/4$ for $t\ge0$. For any one $j$ the array $a$ therefore has row and column loads at most $1/\gamma+\gamma/4$ times their margins. Summed over $j$, the array $ap$ has loads at most $\gamma$ times the margins.
+
+Take independent $U_j$ uniform on $(0,1)$, shared over all cells and all types. Set $z_j=x_j/\sqrt{U_j}$. Propose mass $a$ at a cell for coordinate $j$ when $U_j\le p$. Write $R_i,D_l$ for total proposed mass in the row and column divided by their respective capacities. At each cell divide each proposal by $\max(1,R_i,D_l)$. The sum of the accepted amounts over $j$ is a subcoupling. Conditional on $U_j$, the expected denominator is at most
+\[
+   1/\gamma+\gamma/4+2\gamma=3 .
+\]
+Indeed the first two terms already bound one and both loads due to $j$ alone. Each of the other two loads has mean at most $\gamma$ by independence across coordinates. Jensen's inequality bounds the conditional expected reciprocal below by $1/3$. Each accepted unit has value at least $z_j|g_{il,j}|$. Using $\int_0^p u^{-1/2}\dd u=2\sqrt p$ gives
+\[
+ \EE W(z)\ge\tfrac23 \sum_{i,l,j} x_j|g_{il,j}Y_{il,j}|
+       \ge \tfrac23 \sum_{i,l,j} x_j f_{il,j}Y_{il,j}.
+\]
+The last step uses the signed zero sums. Sum over types with weights $w_t$. By homogeneity and the shared direction $z$, the left side is bounded by $4C(m)\EE\norm z_2$. For $U_j\ge1/k$ Jensen's inequality bounds the expected norm of the retained subvector by $\sqrt{\log k}$. For the other entries the expected one-norm is $2\sum_j x_j/\sqrt k\le2$. This proves the upper bound. The separate universal $\sqrt k$ bound is obtained by retaining one column at a time as in the main text.
+
+\paragraph{Lower bound with one type.}
+Use any of the finite shift-amplitude distributions above, now embedding type $t$ in both endpoint alphabets as a tag. Assign marginal $w_t/(2k)$ to each of its $2k$ symbols. Use the shift scores on equal tags and zero on different tags, allowing every pair. For a common witness and a direction $x$, the sum of norms on rows with tag $t$ is at most $w_t$. Its contribution cannot exceed $w_t\max_j x_j a_{tj}$, attained by the corresponding balanced signed shifts within the tag. In the batch witness for $j$, place mass $w_t$ on the two shifts for $j$ within tag $t$. Set its signed column equal to those masses times the sign and the coefficients $v_{tj}$ above. Conditional energies sum to one and give objective $\sum_t w_t\norm{x\odot a_t}_2$. Thus the ratio is at least $D/C$ of the original distribution, approaching $\beta_k$.
+
+\subsection{A strictly larger local price on complete tables}
+\label{app:matching}
+For the three-group example, split each group equally over its two tags. On unequal groups the sign is $+1$ for equal tags and $-1$ otherwise. The common witness norms form a subcoupling. Summing over tag pairs reduces the bound to an assignment on three groups. By the doubly stochastic matrix theorem its maximum for direction $x$ is
+$\tfrac13\max(2\max_j x_j,\sum_j x_j)$, corresponding to a transposition or a three-cycle. In fact use that permutation and independent uniform tags conditional on the group pair. Multiplying the probability table by its signed score in each coordinate gives the requisite balanced witness, attaining this bound. Maximizing over $x$ gives $2/3$. In the batch problem, a uniform design with $h=0$ costs at most $2/3$ in squared units for each coordinate. For the matching witness take $\nu_j$ on the transposition fixing $j$, again with independent tags. Put $Y_{sj}=\nu_j(s) f_j(s)/\sqrt2$. Two coordinates contribute at each log symbol, each using half the energy. The uniform direction therefore achieves $\sqrt{2/3}$.
+
+To check the strict comparison without numerical integration, write $E_i=S p_i$ for $i=1,2,3$ with $S$ unit-rate gamma of shape three and $p$ independent uniform Dirichlet. We have $\sum 1/p_i=(p_1p_2+p_1p_3+p_2p_3)/(p_1p_2p_3)$. Absorbing the reciprocal square root of the denominator into the density gives $4\pi$ times the Dirichlet law of parameters $(1/2,1/2,1/2)$, under which the numerator has expectation $1/5$. Since $\EE S^{-1/2}=\Gamma(5/2)/\Gamma(3)$, Jensen gives $\beta_3^2\le3\pi^2/20<3/2$.
+
+\begin{proposition}\label{prop:strict}
+Write $P_k$ for the supremum of $Q(m)^2/C(m)^2$ over complete pairs of one type and all centers with positive $C(m)$. Then
+\[
+ \liminf_{k\to\infty} P_k/\log k\ \ge\ 4/I^2>1/\pi,\qquad
+ I=\int_0^\infty\!\!
+ \left[1-e^{-t}-(t e^{-t}-1+\exp(-t e^{-t}))\right]\frac{\dd t}{t^{3/2}} .
+\]
+\end{proposition}
+
+\begin{proof}
+We give the construction with several types, which can be embedded as blocks as above. The type records a size $s\in[k]$ of weight $c_k s^{-3/2}$, where $c_k$ normalizes the weights, and a graph drawn uniformly from a finite list conditional on $s$. The graph only determines the scores, and \emph{all pairs} are legal. On either side a vertex is an $s$-subset $S$ of $[k]$ together with a residue $r$ modulo $k$. Each endpoint is a uniform vertex with an additional uniform bit. For each color $j$ take independently a uniform permutation $\pi_j$ of all the subsets containing $j$. For $j\in S$ connect the left vertex $(S,r)$ by an edge of color $j$ to $(\pi_j(S),r+j\bmod k)$. The residues ensure that distinct colors give distinct edges from each vertex. Color $j$ is a partial matching covering exactly those vertices with $j$ in their subset, on either side. On an edge of color $j$, score the sign of bit agreement times $e_j$. All other scores are zero.
+
+For coordinate $j$ couple by using its matching on all covered vertices and any bijection on the others. Use independent uniform bits and set $Y_j=\nu_j f_j/\sqrt{s}$. At each log, $s$ colors each contribute $1/s$ conditional energy, and the sign is balanced. The uniform unit direction yields $\sqrt{s/k}$ in this type. Hence $Q(m)\ge c_k H_k/\sqrt k$, with $H_k$ the harmonic number. Conversely a constant intensity within each type proportional to $\sqrt{s/k}$ and $h=0$ attain this bound since each coordinate can be nonzero on at most $s/k$ mass.
+
+For a common witness, collapse the two bits at each vertex, summing the norms of the witness rows on each edge. These loads form a subcoupling, upper bounding the objective when weighted by $x_j$ on edges of color $j$. We bound the fraction of mass captured by any $h$ colors. Within a size, temporarily scale to unit vertex capacities. Degrees in these colors, over uniform vertices, have the law $D\sim\operatorname{Hypergeom}(k,h,s)$, the number of marked members of a uniform $s$-set among $h$ marked elements. At most a fraction $\PP(D\ge1)$ of left vertices can contribute. There is a further loss. Each degree-one left vertex can send mass to only one right vertex. When several have the same neighbor, at most one unit in total can be sent by these vertices.
+
+For a particular right vertex of degree $d$, the number of such degree-one neighbors is binomial with parameters $d$ and
+$q=\binom{k-h}{s-1}/\binom{k-1}{s-1}$ across the list of graph types. Indeed the $d$ inverse permutations act independently and uniformly conditional on the corresponding color being present. We need no independence between right vertices. Subtracting the expected surplus above one, the fraction of mass on the $h$ colors averaged over these types is at most
+\[
+ U_{s,h}=\PP(D\ge1)-\EE[Dq-1+(1-q)^D].
+\]
+The subtraction is nonnegative. This bound applies to any fixed subset of $h$ colors even when the witnesses vary by graph.
+
+Order the total masses of the $k$ colors across types, weighted by type frequency, decreasingly. Their first $h$ sum to at most $F(h)=c_k\sum_s s^{-3/2} U_{s,h}$. Whenever both $h$ and $k/h$ diverge,
+\[
+ F(h)=c_k\sqrt{h/k}\,[I+o(1)].
+\]
+To see this, write $v=h/k$ and consider the sum $v\sum_s(sv)^{-3/2}U_{s,h}$. Along $sv\to t\in(0,\infty)$, the factorial moments of $D$ of every fixed order $l$ converge to $t^l$, since they are $(h)_l(s)_l/(k)_l$ in falling factorial notation. Hence $D$ converges in law to a Poisson variable of mean $t$. Also $q=\PP(D=1)/\EE D\to e^{-t}$. This gives the integrand of $I$ locally uniformly by compactness. The tails of the Riemann sums are uniformly negligible by $0\le U_{s,h}\le\min(1,sv)$. This bound also gives $F(h)\le A c_k\sqrt{h/k}$ for an absolute constant $A$. The subtracted term in the integral is strictly positive for $t>0$, so $I<\int_0^\infty (1-e^{-t})t^{-3/2}\dd t=2\sqrt\pi$.
+
+Sort a nonnegative unit direction $x$ decreasingly and set $x_{k+1}=0$. By rearrangement and summation by parts the common objective is at most $\sum_h(x_h-x_{h+1})F(h)$. For any $\epsilon>0$ choose fixed $M$ such that $I+\epsilon$ replaces $A$ when $M\le h\le k/M$ by the sequential convergence just proved. The two discarded ends contribute $O_M(c_k/\sqrt k)$ by the crude bound, since the corresponding sums with $\sqrt h$ in place of $F(h)$ are at most $\sqrt M$ and $\sqrt k\, x_{\lfloor k/M\rfloor+1}\le\sqrt M$. Finally,
+\[
+ \sum_{h=1}^k(x_h-x_{h+1})\sqrt h=\sum_{h=1}^k x_h(\sqrt h-\sqrt{h-1})
+     \le\left(\sum_{h=1}^k(\sqrt h-\sqrt{h-1})^2\right)^{1/2}
+     =(\tfrac12+o(1))\sqrt{\log k}.
+\]
+Comparison with the batch witness and letting $\epsilon$ decrease to zero prove the proposition. Embedding the types as blocks preserves the subcoupling bound within each block. The alphabet is very large but finite at every $k$.
+\end{proof}
+
+For numerical evaluation, expand $z-1+\exp(-z)$ at $z=t e^{-t}$. Integration gives the alternating series
+$2\sqrt\pi-I=\sum_{j\ge2}(-1)^j\Gamma(j-1/2)/(j!\,j^{j-1/2})$.
+The terms decrease since $0\le z\le1/e$ pointwise. Terms through orders 9 and 10 enclose $4/I^2$ in $(0.34572,0.34574)$. \texttt{src/matching.py} also integrates directly and enumerates all relevant permutations for $k\le4$.

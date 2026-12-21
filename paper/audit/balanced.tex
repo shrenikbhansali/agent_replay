@@ -1,0 +1,99 @@
+\section{A three-batch upper bound for the pointwise problem}\label{app:balanced}
+The lower bound for three batches is a statement about all strategies. How close can a specific three-batch strategy get? In this section we construct a biased rule, Balanced, for $n=50000$ and $W=2$. The design and the two calculations of its bounds use possible hit counts only. This analysis and the experiment with Dense were prompted by the XNLI results. We apply both new rules to all panels retrospectively.
+
+\begin{theorem}\label{thm:balanced}
+At $n=50000$ and total old price two, $A_3\le A_3^{\rm all}\le2.935$.
+\end{theorem}
+In combination with \cref{thm:pointfinite}, this puts the worst-case RMSE of the construction within $7.7\%$ of the three-batch optimum. The policies optimizing the two problems need not be the same.
+
+\paragraph{Procedure.}
+Pick a row of the following table independently of the data.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Probability & $L$ & $J(0)$ & $a'$\\
+\midrule
+$0.30$ & 11200 & 3 & 35\\
+$0.24$ & 14800 & 4 & 45\\
+$0.34$ & 17800 & 5 & 40\\
+$0.12$ & 18200 & 5 & 50\\
+\bottomrule
+\end{tabular}
+\end{center}
+Screen $R=n-L$ rows of a uniform permutation, with $c$ hits. When $c>0$, set
+\[
+ J(c)=\min\left\{\frac{L}{2},\left\lfloor\frac{\floor{10nc/(R+2c)}+\floor{15\sqrt{c}}+a'}{10}\right\rfloor\right\}.
+\]
+Put $J=J(c)$ and $h=2J$. Extend the screen through $s=n-h$ in the second batch. Let $C$ be the hit count there. In the last batch verify $\min(C,J)$ uniform observed hits. If $c\le32$ use the same batch to buy all three grades on the next $f=\floor{(h-2C)_+/3}$ fresh rows (with one price-two predecessor buy both grades). This fits because $s+2\min(C,J)+3f\le n$. With $j$ verified hits in total including these fresh ones,
+\[
+ q=\begin{cases}
+ j,&c\le32,\\
+ nC/s,&c>32.
+ \end{cases}
+\]
+Use $q$ times the average of the verified query values as usual. At small counts, reporting the observed sum controls the risk of overexpansion on a short sample. At large counts the rule estimates the total, using a reserve larger than the direct plug-in until the cap binds. We selected a randomized first length with a small linear program balancing the small-count conditional risks against the all-hit endpoint. To reduce the size of the specification we searched a grid of reserve schedules, removed mixture components and rounded probabilities. The certificate below applies to the rounded procedure. No claim of optimality of the search is necessary.
+
+\subsection{Proof of \texorpdfstring{\cref{thm:balanced}}{the three-batch guarantee}}
+We can lower bound $H_{*,0}$ by $m^2/N$. Indeed, by \eqref{eq:quotamom}, $P_0=\EE[(n-s)q/s]$ for the reference, and the integrand for $Q_0$ equals that for $P_0$ times $(s-C)/(s-1)\le1$ when $C>0$, with both zero otherwise. Hence $H_{*,0}\ge P_0$. To bound $Q/Q_0$ use the lower bound of \cref{lem:quota}. Write $Q,H_*$ as in \eqref{eq:modes}. Conditional on the hit pattern and allocation, the identities of the final $j$ verified hits are uniform, including on paths with fresh calls. It suffices to treat these two coefficients.
+
+\paragraph{Small counts.}
+Condition on $c\sim\mathrm{HG}(n,m,R)$. The remaining $h$ positions contain $z\sim\mathrm{HG}(L,m-c,h)$ hits, so $C=m-z$. If $c\le32$ and $C>J$, the number missed is $d=m-J$. If $C\le J$, then $d$ is the number of hits among $h-f$ unchecked positions out of $h$ with $z$ hits. Thus
+\[
+ \EE[d\mid c,z]=\frac{z(h-f)}h,\qquad
+ \EE[d(d-1)\mid c,z]=\frac{z(z-1)(h-f)(h-f-1)}{h(h-1)}.
+\]
+The integrands for $Q,H_*$ are $d^2$ and $(m-d)d/(m-1)$ for $m\ge2$. Only $d^2$ is needed if $m=1$.
+
+\paragraph{Larger counts.}
+At $c>32$ write $\mu=\EE[C\mid c]=m-(m-c)h/L$ and $V=\var(C\mid c)=(m-c)(L-m+c)h(L-h)/(L^2(L-1))$. Now the conditional contributions to the two coefficients are
+\begin{align*}
+ Q_c&=(n\mu/s-m)^2+(n/s)^2V,\\
+ H_c&=\frac{(n/s)^2}{m-1}\left[\mu(m-\mu)-V+\frac{m}{J}\EE[C(C-J)_+\mid c]\right].
+\end{align*}
+The second identity follows by writing $1/j=1/C+(1/J-1/C)_+$ with $j=\min(C,J)$. At the cap $C=c$ exactly. The conditional surplus expectation vanishes for $m\le J$. Otherwise the first calculation bounds it by
+\[
+ \min\left\{\mu(m-J),\quad V+\frac{\mu}{2}\left(\mu-J+\sqrt{(\mu-J)^2+V}\right)\right\}.
+\]
+This uses $\cov(C,(C-J)_+)\le V$ by the independent-copy formula and the 1-Lipschitz property. The other calculation uses
+\[
+ \frac{\EE C^2-J\mu+\sqrt{\EE C^2\,\EE(C-J)^2}}{2}
+\]
+conditionally, by Cauchy--Schwarz. It substitutes the exact surplus for $c\ge J$.
+
+\paragraph{Integer enclosures.}
+The C++ check uses the mode recurrence of \cref{app:pilotround} with starting weight $2^{70}$, upper allowance $(a+1)^2$ at population size $a$, probability grid $2^{-57}$ and risk grid $2^{-35}$. Compute the radical in the first bound after multiplying by $L$, rounding $L^2V$ up to the next integer and the root up to an integer. For small counts apply the probability calculation again to $z$. The Python check uses the factorial enclosures of \cref{app:certificate} in units $2^{-64}$ for the outer count probabilities and exact combinations for $z$. It calculates the moments of $C$ using the first two factorial moments of $C-c$, rounds the radical on the second bound upward in units of $1/(L(L-1))$ and uses risk grid $2^{-36}$.
+
+In both cases scale both coefficients by $N/m^2$, round up conditional bounds on the risk grid, weight by lower bounds on probabilities, add $4N$ per unit of omitted mass and round up again. This charge suffices since $0\le q\le2m$ and $(m/j-1)/(m-1)\le1$ when defined. Combine the four components with their exact probabilities. For the total coefficient multiply by $(1+2x/N)/(1-x)$ when $m<n$. At $m=n$, $q=n$ identically. The empty table gives all zeros.
+
+\paragraph{Results of the two bounds.}
+The largest omitted masses of the outer law were $305188/2^{57}$ and $521/2^{64}$. Both calculations maximize the upper bound on $Q/Q_0$ at $m=6$, with bounds
+\[
+ \frac{787455883382388907899}{268403243745280000000}\quad\text{and}\quad
+ \frac{157491171719102733989}{53680648749056000000}.
+\]
+Both maximize the upper bound on $H_*/H_{*,0}$ at $m=n$, with respective bounds
+\[
+ \frac{5042088786781}{1717986918400}\quad\text{and}\quad
+ \frac{1008417684593}{343597383680}.
+\]
+All four fractions are smaller than $587/200$. This proves \cref{thm:balanced}. These locations refer to the maxima of bounds. Neither calculation requires that the looseness of a bound be the same for every count.
+
+\subsection{What the uniform three-batch guarantee costs on the measured tables}
+We evaluated the exact conditional moments numerically on all 60 tables. We sum over both hypergeometric counts without a surplus bound. Each table contributes the same weight to the average MSE for a predecessor, and we take the larger root. We use the actual quota risk as denominator.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Group & Panels & Dense & Balanced & Quota\\
+\midrule
+XNLI language & 3 & 0.11874 & 0.19917 & 0.11870\\
+XNLI inference & 3 & 0.16005 & 0.23265 & 0.15988\\
+Reviews & 14 & 0.00910 & 0.00850 & 0.00834\\
+Topic & 16 & 0.12234 & 0.16436 & 0.12226\\
+MASSIVE language & 12 & 0.13845 & 0.12557 & 0.13840\\
+MASSIVE scenario & 12 & 0.05979 & 0.07172 & 0.05945\\
+\bottomrule
+\end{tabular}
+\end{center}
+Entries give percentage points. Balanced uses between 49,858 and 50,000 credits in expectation on average within these groups. Unlike Dense, its first batch always covers at least 63.6\% of the panel. On the six XNLI tables this leaves little room to raise the number verified when many are needed. Balanced improves on Dense for reviews and MASSIVE language. Both are biased procedures. Neither uses the actual input texts or observed counts in its construction.
+

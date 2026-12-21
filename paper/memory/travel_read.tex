@@ -1,0 +1,38 @@
+\section{What should a travel assistant practice?}
+\label{app:travelread}
+
+\paragraph{What is predictive?}
+In a control on the third cohort we introduce a coordinator as well as a traveler. Each has one of eight names. The set of names in either role is fixed within each batch across conditions. Four streams differ in which identities consistently predict the choices, leaving the exact ordered answers unchanged. The original test remains the same. At 7B, serving travelers in the new cohort restores 71.9\% when only the traveler's identity is informative. Giving only the coordinator that information yields 52.7\%. Making both informative gives 71.9\%, and making neither informative gives 50.2\%. However, on held-out cases in the new cohort the first two conditions achieve 82.3\% and 57.3\%. The control fails to equalize learning. The result cannot establish a causal effect specific to the traveler role.
+
+\paragraph{An agent that has the registry.}
+Here we grant the agent public identifiers of the original eight customers. Suppose it also knows that half of them care more about price and the others about rating in each service. This is true in both histories. The agent has access to its own damaged model and neither the original log nor any answers about these eight people. Generate 64 new trade-offs for each service and show both orders. All come from the same set of 52 new cities as in the third-cohort experiment. We use 256 steps alternating services. A batch shows the same two available listings to all eight customers. The agent evaluates the log probability of both names through EOS, a total of 16 full continuations per step. At deployment the model must generate one name without vocabulary constraints. The treatment, observation budget and even the customers differ from those in \cref{tab:travel}.
+
+\paragraph{Which choices should the agent fit?}
+Let $d_{it}$ denote the log probability of the higher rated name minus that of the cheaper for person $i$ on display $t$. A candidate set $C$ of four rating-preferring people has log score $\sum_{i\in C}d_{it}$ up to a constant. \emph{Count} applies the loss in \cref{sec:joint} with all $\binom84=70$ candidate sets on each display. \emph{Free} accepts any of the $2^8$ assignments. \emph{Exchange} draws a uniformly random set of four people anew on each display and uses its choices as hard targets. \emph{Fixed} first makes an extra pass through the same 4,096 candidate names in the damaged model, without updating. It chooses the four largest values of $\sum_t d_{it}$ in each service, then trains throughout with this fixed assignment. This maximizes the total score over feasible persistent preferences. It is invariant to an arbitrary additive bias in favor of a listing shared by all customers on a display. The same invariance holds for the conditional targets of Count.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Restoring personal priorities at the expense of availability.} Direct name accuracy in percent. Strict uses 497 paired displays at 1B and 1,171 at 7B. Both orders and Both histories are conjunctions, each over two predictions. Bare omits the rank badges. Sole has one listing available. Dominant has one listing better on both criteria.}
+\label{tab:order}
+\small
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Model&Practice&Per order&Both orders&Both histories&Strict&Bare&Sole&Dominant\\
+\midrule
+1B&Damaged&50.36&37.14&13.28&50.00&50.13&98.96&98.44\\
+1B&Free&49.74&0.13&32.68&28.97&49.74&62.96&58.01\\
+1B&Exchange&49.90&39.29&10.22&53.72&50.20&94.79&85.22\\
+1B&Count&49.90&38.02&12.76&55.03&49.87&94.66&85.94\\
+1B&Fixed&58.38&44.14&27.70&65.49&50.46&98.37&95.18\\
+\midrule
+7B&Damaged&51.86&36.46&13.96&50.00&51.89&98.83&100.00\\
+7B&Free&50.08&10.22&10.22&51.32&50.07&98.96&85.42\\
+7B&Exchange&50.57&35.25&16.99&52.73&50.13&94.73&75.59\\
+7B&Count&50.33&34.83&13.80&53.76&50.20&98.44&86.78\\
+7B&Fixed&80.65&80.40&69.86&90.01&62.76&87.83&97.92\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Inferring and executing a table.}
+Against our prediction, Count improves neither model on the primary trade-offs. Fixed improves on the damaged model by $8.02$ points at 1B (range $0.24$--$12.79$) and $28.79$ at 7B ($19.78$--$36.77$). The inferred table itself gets 74 of 96 personal priorities correct at 1B and 78 at 7B. At 1B the trained model follows the inferred table only 62.0\% of the time. At 7B this rises to 99.3\%, even on examples where the inference is wrong (99.6\% adherence on 1,152 displays). Thus an agent given an accurate simulator could instead deploy the table, attaining 77.1\% and 81.3\% directly and enforcing availability by construction. The 7B result is an improvement over the initial model by 8.77 points, yet the agent becomes less reliable at choosing the sole available option. A mistaken guess can become a reliable mistake.

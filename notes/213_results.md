@@ -1,0 +1,7 @@
+# Short remembered notes and native questions
+
+16 December. [Audit](213_native_pre.md) CPU 7789428, [numbers](../results/cl/personal_screen/native.json). The deterministic screen leaves 580 distinct simulated users. Notes are unusually brief at 5 to 9 words with a median of six. None appears verbatim in the designated response and no test question is contained in its note. There are 11 to 61 words per question and 26 to 127 per answer. The chosen answers are longer than distractors by 6.5 words on average. Selecting the longest gets **70.30%** with no other information in this subset. Further examples removed here are those from disallowed topics (726), by length (682), by text filters (137), by near-duplicate choices (26) and by repeated contents or persona IDs (718).
+
+The overlap of note and response words selects the designated answer 77.33% of the time, compared with 59.61% for the excerpt, 9.87% for the query alone and 15.29% for the note from the preceding person in a shuffled order. A high score on these questions would be weak evidence for useful personalized behavior without a matched measurement of how performance changes as the note or training history changes. The useful question is how much the remembered material improves the *same choice on the same request*. Evaluate empty and mismatched records separately.
+
+Data license and scope follow [211](211_personas_pre.md). These figures pertain to an explicitly filtered subset of the training split and are unsuitable for comparing to a reported PersonaMem leaderboard.

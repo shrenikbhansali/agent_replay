@@ -1,0 +1,1 @@
+20 December at 08:33 UTC. Include OLMo 1B and OLMo 13B as scale checks on the same protocols using unmodified open526. No open generation results are available at this point. Keep the two specified 7B readers as the main comparison.

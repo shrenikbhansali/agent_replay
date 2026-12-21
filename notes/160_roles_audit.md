@@ -1,0 +1,5 @@
+# Which words change?
+
+15 December 22:08 UTC. CPU 7777238 read all 48 histories, including reconstruction of the six endpoints from 150. All 20,480 labels per log agree with the original literal in example order. Parsed subjects in V and U miss all four subjects of the original sheet, and V retained every answer in its original slot. Matching sheets occur on exactly 4,096 rows of each selected mode, and 512 in each of the quota conditions.
+
+The OLMo 1B tokenizer sees the *identical token histogram over full prompts*, separately for each mode, among M, U and V, checked with no special tokens as in Packed. For current the totals are 1,266,286, 1,265,716 and 1,265,431. Archive has 759,796, 759,416 and 759,226 respectively. D subtracts 253,184 from whichever mode it replaces. The quotas do not have this exact token control. No claim about equal padding or wall time. [Digests](../results/cl/roles_check.csv) 4699560d3d16cdd79ca221897fc80798f54e7ce3f48fb35821ef6c6fa4f7fe59. [Builder](../src/cl_roles.py) 0ca5f93dccb4be81988a1c3eaadaee4002baccf6bbbbe413ef327ce7148ae475. [Audit](../src/cl_roles_check.py) 31fc3559b048fc506d39fa99e0708427178299b4184ca598d14aee301493aef6.

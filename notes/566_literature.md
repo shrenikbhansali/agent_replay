@@ -1,0 +1,17 @@
+# AgentCL requires three different comparisons
+
+20 December 2026 · [AgentCL](https://arxiv.org/pdf/2606.02461), §§3.1–3.3, Appendix B and Table 19 · [Public data](https://huggingface.co/datasets/osunlp/AgentCL) · [Reconstructed memberships](502_results.md) · [Horizon check](563_results.md).
+
+## What to measure
+
+Let B be a task's score when the agent has no access to earlier experience, F its score on first encounter in the mutable stream, and S its score when the same stream is replayed against the final frozen agent. The primary paper uses plasticity gain F − B and stability gain S − F. The second quantity includes both learning from the target itself and all later changes. It is an estimate of persistent reuse, not a test of solving a different request. In addition to these two passes, Table 19 evaluates the frozen state on 36 BabyAI tasks outside both input streams. Keep a distinct restricted release for each arm.
+
+For our initialized learner, include a fixed warm baseline that executes the same initial weights, memory and procedure even after many requests. Also include the initial adapter alone if comparing with a memoryless baseline. Distinguish this choice in every figure. If G performs well on the second pass but poorly on different tasks, describe it as a gain on repeated requests. The 528 longitudinal development probes only approximate the different-task role. They do not replace either pass on the original stream.
+
+## Interface audit
+
+The reference paper specifies 50 steps for AgentBoard and k = 2 for memory methods. In the [AgentBoard rollout code](https://github.com/hkust-nlp/AgentBoard/blob/bb7255e2daf1989069a186dad9e53f70680961db/agentboard/tasks/babyai.py#L111-L168), the agent submits an action per loop, receives visible state and is evaluated with progress and validity indicators. The [action handler](https://github.com/hkust-nlp/AgentBoard/blob/bb7255e2daf1989069a186dad9e53f70680961db/agentboard/environment/babyai_env.py#L709-L738) provides a command to request an action list and maps a valid high-level command to an ordered list of primitive actions. [Progress tracking](https://github.com/hkust-nlp/AgentBoard/blob/bb7255e2daf1989069a186dad9e53f70680961db/agentboard/environment/babyai_env.py#L132-L166) can modify the success indicator. Carrying over only the horizon is inadequate for matching the original task.
+
+Our current development setting supplies an action list, excludes a subset of repeated decisions, caps the number of menu entries and uses raw simulator reward and termination. Structured retrieval considers up to five distinct demonstrations. It functions as a policy that can act in place of the model. Verbal memory supplies up to two previous traces. Published progress cannot be inferred from our current saved returns. To reproduce the interface, record progress, official success and grounding separately, pass the exact released mission, charge requests for action lists, freeze every state channel on the second pass and reset the world at every request. Count native simulator returns in a separate diagnostics column when available. The previous 96-position reset check did not evaluate any learned system.
+
+The paper and the public AgentBoard implementation establish important conventions. This check does not assume that every detail of the authors' evaluation wrapper is available. Preserve the 112 BabyAI and 90 ScienceWorld exclusions. Report the two ScienceWorld orderings as paired orders of one population.

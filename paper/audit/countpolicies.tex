@@ -1,0 +1,115 @@
+\section{Policies up to the transition}\label{app:countpolicies}
+We prove the matching upper bounds of \cref{thm:count}. All requests below use a single uniform order. A final complete row costs $W+1$ credits. Verification always uses simple random sampling from the hits when they outnumber available profiles. All last-batch requests are fixed before receiving any answers from that batch.
+
+\subsection{Two batches and the low-tolerance three-batch regime}
+In two batches take $d=\sqrt{Nr/C_W}$. In three use the root $d$ in part 1 of the theorem. Thus $r\ll d\ll N$ in either case. Round $d$ up in the allocation and put
+\[
+ K=\ceil{\sqrt{rd}},\qquad u=\min(W/2,1),\qquad
+ \beta=(1-u)W/(W+1).
+\]
+The two-batch rule reserves $WJ$ with $J=\ceil d$ and screens the first $n-WJ$ current grades.
+For three, put $\eta=1/\sqrt{\log(d/r)}$, $L=\floor{n e^{-\eta}r/(C_W d)}$ and $B'=\ceil{\sqrt{d/r}}$. Screen $n-L$ rows, observing $c$ hits. Set
+\[
+ J=\begin{cases}\ceil d,&c\le K,\\
+ \min\{\floor{L/W},\ceil d+B'c\},&c>K.\end{cases}
+\]
+Extend the screen to $n-WJ$. These lengths are valid eventually, since here $d=O(\ell)$ and $L/W\gg d$.
+
+Let $C$ be the total hits screened so far. If $C>K$, verify $j=\min(C,J)$ hits, using $q=nC/(n-WJ)$ times their sample mean as the estimate. If $C\le K$ we have $J=\ceil d$. Verify all $C$ hits. Put $B=W(J-K)$. At the same time take $\floor{uB}$ fresh current entries and $\floor{(1-u)B/(W+1)}$ fresh complete rows. Use all verified hits, including those among complete rows. Set $q$ to $n$ times the proportion of hits among all measured current entries (zero if no hit was verified). This fits even at $C=K$.
+
+\paragraph{Few hits.}
+For $m\le K$ we can ignore the pilot. The two sample sizes for current and completely evaluable hit locations are deterministic, omitting $(\beta+o(1))Wd$ and $(\beta+u+o(1))Wd$ positions respectively. Fixed subsets of a uniform order suffice, without any independence of the two subsets. For $m\to\infty$ the variance formula and \eqref{eq:decomain} give
+\[
+ Q\le(\beta+o(1))m d/N,\qquad H_*\le(\beta+u+o(1))m d/N.
+\]
+Indeed for $D'=m-j$ and omitted fraction $\rho\sim(\beta+u)d/N$,
+$\EE D'=m\rho$, $\EE[D'(D'-1)]\le m^2\rho^2$ and
+$\PP(D'>m/2)\le(4\rho)^{m/2}$. As $q\le(1+o(1))m$, use $m/j\le1+2D'/m$ on $D'\le m/2$ in the expression $q^2D'/[j(m-1)]$. The zero-verification event has probability at most $\rho^m$. For bounded positive $m$ the MSE is $O_m(d/N)$, which costs only $O_m(d/r^2)$ relative to the floor. In the growing case $x=o(1)$ and $p=t_i/m$. Maximizing over $m/r$ and $p$ gives an upper bound in units $d/r$ of
+\[
+ \max_{0\le p\le1}\sqrt p\, [\beta+u(1-p)]+o(1)=C_W+o(1).
+\]
+In particular the allocation with $W=1$ splits its fresh budget equally between complete rows and current calls.
+
+\paragraph{More hits.}
+For $m>K$ the contribution on $C\le K$ is bounded by the risk of the same fixed allocation applied on every path, without a budget constraint off this event. Its bounds are $Q=O(m(1-x)d/N)$ and $H_*=O(md/N)$. The zero-verification term in $Q$ is absent unless $x\le\rho$. This costs $O(d/m)=o(d/r)$ relative to $D_r$.
+
+For $C>K$, put $h=WJ$. In two batches $h=W\ceil d$ and in three $h\le h_{\max}=\min\{L,W(\ceil d+B'm)\}$. Write $h_{\max}=W\ceil d$ in the two-batch case. Then $h_{\max}=o(n)$. For $Z_i$ hits in the last $i$ positions, $(Z_i-im/n)/(n-i)$ is a martingale in reverse sampling order. By Doob's squared maximal inequality,
+\[
+ \EE\sup_{i\le h_{\max}}\left(\frac{n(m-Z_i)}{n-i}-m\right)^2
+ \le O\big(m(1-x)h_{\max}/n\big).
+\]
+This bounds the contribution to $Q$ without assuming that $h$ is a stopping time in reverse order. With $j=C$, the contribution to $H_*$ is at most a constant times $\EE Z_{h_{\max}}=m h_{\max}/n$. These contributions cost $O(d/m+B')=o(d/r)$, taking $B'=0$ in two batches.
+
+It remains to price verification shortage. Its contribution to $H_*$ is at most $(1+o(1))m^2\EE[\ind\{C>J\}/J]$. After multiplication by $p(1-p)$, the ratio is at most $(1+o(1))N\EE[\ind\{C>J\}/J]$. This is at most $(1+o(1))C_W d/r$ for two batches and on the capped paths $J=\floor{L/W}$ in three. On the other three-batch paths a shortage requires $m>d$ and $c\le(1+o(1))m\sqrt{r/d}$. With $v=2\sqrt{r/d}$ a union bound over subsets of the $m$ hits gives
+\[
+ \PP\{c\le vm\}\le
+ \exp\{m v\log(e/v)\}(L/n)^{m(1-v)}
+ \le\exp\{-m(\log(C_Wd/r)+\eta/2)\}=o(1/N).
+\]
+Here $v\log(d/r)=o(\eta)$, and $d\eta\to\infty$. This proves both upper bounds.
+
+\subsection{At the transition}
+Fix $y>1$, write $L=\floor{n/y}$ and $u=(n-L)/n$. Observe the first $un$ current grades, finding $c$ hits. Put $a_0=c/u$. We describe an integer upper count $J$ used as a profile reserve, capped by $J_{\max}=\floor{L/W}$.
+
+\begin{enumerate}
+\item If $c\le\ell^2$, let $J$ be the largest $j_0$ for which the probability of at most $c$ pilot hits under $j_0$ total hits is at least $1/(N\ell^8)$. Impose the cap. Otherwise use
+\[
+ J=\min\left\{J_{\max},
+  \ceil{\frac{a_0}{1+a_0/N}+B(\sqrt{a_0\ell}+\ell)}\right\},
+\]
+with sufficiently large fixed $B$ depending only on the prices and $y$.
+\item Extend to $s=n-WJ$, observing $C$ total hits. If $c>\ell^2$, verify $j=\min(C,J)$ and take $q=nC/s$. If $c\le\ell^2$ and $C>J$, we may return zero. Otherwise verify all $C$ hits. With the remaining $W(J-C)$ credits, simultaneously measure as many fresh complete rows as fit when $a_0>r\sqrt{W+1}$, and fresh current entries only when $a_0\le r\sqrt{W+1}$. Set $q$ equal to the total hits observed, zero if none were verified. Include all newly verified hits in the sample mean.
+\end{enumerate}
+
+\paragraph{Pilot estimates.}
+On the low branch the cap is inactive for large $N$, since $J\le a_0+O(\sqrt{(a_0+1)\ell}+\ell)$ by the hypergeometric lower-tail Chernoff bound. Indeed the mean at that upper count exceeds $c$ by a sufficiently large multiple of $\sqrt{c\ell}+\ell$. By superuniformity of the discrete lower-tail probability,
+\[
+ \PP_m\{c\le\ell^2,\ J<m\}\le1/(N\ell^8).
+\]
+If $m/\ell\to\theta\in(0,\infty)$, then $c/\ell\to (1-1/y)\theta$ in probability and $J/\ell\to g_y(\theta)$. To see this, a pilot mass at count $c$ under $M=\floor{\gamma\ell}$ hits differs from the binomial mass at $c$ with parameters $M,u$ by factor $1+O(\ell^2/n)$ uniformly on its support. For $\gamma>\theta$, the largest summand below or at $c$ is the one at $c$ with probability tending to one. Its logarithm divided by $\ell$ converges to $-\theta I_y(\gamma/\theta-1)$ by the product in \eqref{eq:absratio}, or Stirling's formula. The other terms change this by at most $\log(M+1)/\ell$. Monotonicity gives the asserted inversion.
+
+For use on the high branch, except on an $O(n^{-10})$ event the hit counts in every prefix of length $b$ differ from $mb/n$ by at most $B_0(\sqrt{m\ell}+\ell)$, with an absolute constant $B_0$, by hypergeometric concentration and a union bound. Use $B$ large enough that on this event and the high branch, $C\le J$ whenever $J<J_{\max}$. Indeed there $m\ge\ell^2$, $a_0=m+O(\sqrt{m\ell})$, $a\mapsto a/(1+a/N)$ is 1-Lipschitz, and
+\[
+ J-ms/n=(1+m/N)\{J-m/(1+m/N)\}.
+\]
+This same event yields $J\ge m$ off the cap on the high branch if $m=O(\ell^2)$.
+
+\paragraph{Logarithmic counts.}
+For $m=O(\ell)$ only the low branch occurs. Conditional on the pilot count, the missed count $D'=m-C$ has mean $(m-c)WJ/L$ and second factorial moment $O(\ell^4/n^2)$. At $J<m$ charge at most $m^2$ on the exceptional event. Two or more missed hits also contribute $o(\ell^2/N)$. If $m=o(\ell)$, one missed hit costs at most a constant in squared error, so the ratio tends to zero. Otherwise suppose $m/\ell\to\theta>0$, $p=t_i/m$ converges, and focus on one missed hit. The missing mark is a uniform Bernoulli draw of mean $p$ on averaging over the identities.
+\begin{itemize}
+\item In the complete-row branch the squared error in expectation is $p$ if still missing, zero if found. The probability of still missing it given $D'=1$ is $1-\floor{W(J-m+1)/(1+W)}/(WJ)$.
+\item With current-only extras, the corresponding probabilities are $(m-1)/J$ and $1-(m-1)/J$. The latter outcome reveals a hit without the mark. Its expected squared error is $(m/(m-1))^2p(1-p)$ by expanding the mean of the other $m-1$ marks.
+\end{itemize}
+With $g=g_y(\theta)$, the limiting MSE in units $\ell^2/N$ is thus bounded by the applicable expression
+\[
+ \theta p\,[\theta+(g-\theta)u_*],\qquad
+ u_*=\begin{cases}1-p_0&\theta>\kappa/\sqrt{p_0},\\
+                   1-p&\theta<\kappa/\sqrt{p_0}.
+     \end{cases}
+\]
+At equality take the larger bound. The denominator in these units tends to $\max(\theta^2p,\kappa^2)$. On the complete branch the ratio is largest at the threshold or below it as a bound, since $g/\theta$ decreases. More explicitly it is at most $1+(1-p_0)t_y(\sqrt{p_0}/\kappa)$. On the current-only branch $p\ge p_0$ is covered by the lower-bound optimization. For $p<p_0$ the floor applies and the numerator increases in $p$ up to $p_0\le 1/2$. Thus neither branch exceeds the right side of \eqref{eq:kappacount} evaluated at $y$.
+
+\paragraph{Intermediate counts.}
+If $\ell\ll m=O(\ell^2)$, the same calculation gives $J/m\to1$ in probability with $J=O(m)$, using either the tail inversion or the high-branch formula. On the low branch we used the bound for $J<m$. On the high branch the exceptional probability is $O(n^{-10})$. On other paths the cumulative screen misses at most one hit except on an event of probability $O(m^4/n^2)$. With all $C$ verified, the estimate using $q=C$ has MSE components at most $\EE D'+O(m^2\PP(D'\ge2))$ because the loss on one miss is at most one in each component. For the low branch the extra contribution from finding the hit without its mark has coefficient at most $(m/(m-1))^2$ in $H_*$ and zero in $Q$. Expansion in the high branch adds a factor $1+O(m/n)$ to $q$ and contributes $o(m^2/N)$ in both modes, by Cauchy--Schwarz for $Q$. Since $\EE D'\sim m^2/N$, the ratio is at most $1+o(1)$. Here the estimate of $\EE D'$ follows by averaging $(m-c)WJ/L$ and using bounded convergence. All discarded events give $o(m^2/N)$ even when charged $O(m^2)$.
+
+\paragraph{Larger counts.}
+Suppose $m/\ell^2\to\infty$, so only the high branch matters outside the $O(n^{-10})$ event. Set $h_0=\min\{L,Wm/(1+m/N)\}$, $s_0=n-h_0$. Then $s_0\gtrsim n$, $h_0\asymp m$ and $|s-s_0|=O(\sqrt{m\ell})$. To control the count component condition only on $c$. Put $\lambda_c=(m-c)/L$ and $h=n-s$. The conditional squared error of $nC/s$ is exactly
+\begin{equation}\label{eq:condbridge}
+ \left(\frac{h}{s}\frac{c-um}{1-u}\right)^2+
+ \frac{n^2}{s^2}\frac{(L-h)h}{L-1}\lambda_c(1-\lambda_c).
+\end{equation}
+Comparing these two terms to their values at $h_0$ costs $O(\sqrt{\ell/m})$ relatively on the first and at most $O(\sqrt{\ell/m})h_0\lambda_c(1-\lambda_c)$ additively on the second. Use the pilot part of the concentration event for this comparison. With fixed $h_0$ the unconditional expression is $m(1-x)(h_0/s_0)n/(n-1)$, also by algebra for fractional $h_0$, and $\EE\lambda_c(1-\lambda_c)\le x(1-x)$. Thus $Q\le(1+o(1))m^2(1-x)/N$. At $m=n$ expansion is exact.
+
+On every typical path $q/m=1+o(1)$ and
+\[
+ m/j-1=\max\{m/C-1,m/J-1\}.
+\]
+The first term is $h_0/s_0+O(\sqrt{\ell/m})$, which on its own is an inadequate bound when $m/n$ is tiny. Before a cap binds, $j=C$ on the typical event. Use the identity
+\begin{equation}\label{eq:hitbridge}
+ \frac{q^2(m/C-1)}{m-1}=
+ \frac{m q(h/s)-m(q-m)-(q-m)^2}{m-1}.
+\end{equation}
+The mean of $q-m$ is $O((m/N)\sqrt m)$ by the conditional bias in \eqref{eq:condbridge}, and $\EE q(h/s)\le(1+o(1))m^2/N$. This suffices if $m/n\to0$, since the cap is then inactive outside the exceptional set. Otherwise pass to a positive limiting hit fraction. The first term of the maximum now gives ratio at most one in the hit dispersion mode. A shortage can occur only at $J=J_{\max}$, where the second term gives ratio at most $N/J_{\max}-N/m+o(1)\le y-1/W+o(1)$. Exceptional probabilities cost a negligible amount even at $m=n-1$. This proves the critical upper bound on setting $y=y_\kappa$.
+
+When $r/\ell\to\infty$, monotonicity gives an upper bound $y_\kappa-1/W$ for every fixed $\kappa$, in the limit superior. Send $\kappa$ to infinity. The sequential lower bound proves the claim.
+

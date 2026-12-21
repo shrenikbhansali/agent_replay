@@ -1,0 +1,14 @@
+# 289 | The generalizable part of the planner
+
+Dec 17, 02:11 UTC. The [locked evaluation](289_mms_arms.md) completed. [Replay and grade](../logs/ed-mclosed-7798219.log) verified forecasts in all 12 filesets before scoring. [Summary](../results/skills/mms/trial289_summary.csv) includes 4,732 separate estimates from 126,560 paired decisions. The primary outcome is exact canonical tool set and exact directed links, not execution. Use 791 eligible m&m's questions from 270 distinct unordered sets. The user request is the authors' human rewrite. Use all 33 tools with number of operations supplied. A rule here is a signed vote from a fixed library. Two TaskBench streams independently select rules using their own pass bits, keeping weights frozen. Apply their mean vote to the new tools without fine-tuning. The frozen model output is also used at deployment.
+
+| Scale | Neural | Lexical | Neural + lexical | Rules | Neural + rules | Difference vs neural, pp | Added episodes, pp |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1B | 1.77 | 1.39 | 3.67 | 10.75 | 10.62 | 8.85 [5.41,12.53] | −0.25 [−0.63,0.00] |
+| 7B | 10.37 | 1.39 | 8.60 | 7.84 | 23.64 | 13.27 [9.47,17.19] | −0.25 [−0.77,0.25] |
+
+Intervals use 4,000 paired bootstrap samples of tool sets, seed 289, micro-averaged over questions within each sample. A macro average across sets yields +7.94 and +13.33. Removing all sets with each particular tool gives a minimum effect of +6.47 and +11.34 points. The fixed-three control gives improvements of +5.69 and +8.85 (1B 0.51 to 6.19, 7B 4.80 to 13.65). It always misses the 157 pairs. On the original templated requests, +9.10 and +6.32. Same questions, descriptive controls, no multiple testing claims. Raw absolute accuracy remains low.
+
+The earlier 286 treatment with neural practice by residuals and a single source program beats uniform by +3.54 [1.33,5.80] and +5.31 [1.38,9.49] points for 1B and 7B when trained on Hugging Face. Corresponding effects from multimedia are +1.14 [−1.31,3.54] and −5.44 [−9.29,−1.73]. Against a frozen model with the same single source and its own round-four code, 7B changes by +5.44 and −5.18. Each treatment has its own history, including different collected examples, rule fits and adapter. No claim of uniform weight benefit. All are one training seed, with uncertainty conditional on the learned artifacts. No claims about new two-exposure training here. This test now counts as seen for future methods.
+
+This supports structured transfer from learned rules. Low effect of our mapped external memory does not preclude stronger retrieval. Audience-facing claims should describe the solver, data overlap checks, the cardinality hint, benchmark filters, and the loss of alternate graphs under the primary metric. Keep statements about novelty separate from this behavioral evidence.

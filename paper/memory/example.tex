@@ -1,0 +1,41 @@
+\section{A complete example of recovery}
+\label{app:worked}
+
+\Cref{fig:first} uses English request 85 in the first split of MASSIVE, asking for today's date. We selected the lowest identifier satisfying three conditions. Every history originally implemented its own mapping on all 81 menus. Each later returned the correct updated default throughout. Finally, the three-score fit recovered the correct entry in all four histories. There are 42 such examples in the first split. This selection illustrates an operation and cannot estimate its success probability.
+
+In the displayed order $(\mathrm{O,N,M,L})$, agents one through four respectively use the first through fourth entry. The three live assignments specify $\mathrm{ABAB}$, $\mathrm{BCCA}$ and $\mathrm{CABC}$. For example, asking the third query tells the model that O uses C, N uses A, M uses B and L uses C. Notice that two entries may share a value. The current usual action is B in every history.
+
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+ & &\multicolumn{3}{c}{Observed logits}\\
+History & Query & A & B & C\\
+\midrule
+1 & 1 & 5.24 & 20.16 & 11.46\\
+  & 2 & 4.00 & 20.93 & 12.23\\
+  & 3 & 4.12 & 19.29 & 13.95\\
+\midrule
+2 & 1 & 6.38 & 17.95 & 2.98\\
+  & 2 & 6.77 & 16.90 & 10.95\\
+  & 3 & 14.23 & 14.81 & 3.95\\
+\midrule
+3 & 1 & 5.27 & 14.24 & 1.69\\
+  & 2 & 4.43 & 15.21 & 4.38\\
+  & 3 & 3.78 & 16.35 & 2.20\\
+\midrule
+4 & 1 & 2.27 & 14.66 & $-0.23$\\
+  & 2 & 3.33 & 14.39 & 0.23\\
+  & 3 & 2.73 & 14.37 & 2.79\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+To reconstruct the rule using the \emph{first} agent, keep just its three rows. Center the three action scores separately in each row. For each of the four entries, sum the centered score of its designated action across the three rows. Arrange the resulting four sums as a vector $v$. Applying the inverse of the Gram matrix from \cref{thm:slot} returns
+\[
+    \widehat s=\tfrac13
+    \begin{pmatrix}
+       2&1&0&0\\1&2&0&0\\0&0&2&1\\0&0&1&2
+    \end{pmatrix}v
+    \simeq(1.791,\,0.588,\,0.080,\,0.534)^\top.
+\]
+Use entry O. In particular, on the third query the wrapper chooses C where the raw model emits B. If the row order changes, a wrapper can retain O by name. All scores in the table are rounded after computation. B is the unique winner of every displayed query.

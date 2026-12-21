@@ -1,0 +1,92 @@
+\section{Feedback under the cap loss}\label{sec:rounds}
+
+\begin{theorem}[Round hierarchy]\label{thm:rounds}
+For $B=n$ and $N\to\infty$, with arbitrary growing dimension and integer prices,
+\begin{align*}
+ K_1(0)&=\Theta(N),&
+ K_2(0)&\sim\frac{\sqrt N}{4},\\
+ K_3(0)&\sim\frac{\log N}{4\log\log N},&
+ K_4(0)&\sim\kseq(0)\sim1.
+\end{align*}
+For every $b\ge2$ the corresponding upper bound is attained to leading order by an exactly design-unbiased policy with all predecessor calls in the last batch.
+\end{theorem}
+
+The bounds also hold with $m\vee1$ replaced by the largest error count across all checkpoints, floored at one. The upper bounds only become easier and all lower examples have predecessor errors confined to current mistakes. One batch is different under unbiasedness. With growing $W$ the unrestricted risk is asymptotic to $N/4$, while the unbiased risk is asymptotic to $n/4$ (\cref{app:unbiased}).
+
+\subsection{Why three rounds can still be expensive}
+We outline the lower bounds, deferring the full argument to \cref{app:lower}. Let $K$ denote the risk of one policy. Fixing its random seed, run it on all-zero answers. Write $S_j$ for the number of current grades it has yet to ask for by the end of round $j$, $S_0=n$. Two very different tables constrain this path.
+
+\paragraph{One current mistake.}
+Place a single hit uniformly. On that row flip a fair coin for one predecessor, chosen with probability $w_i/W$. If first queried in the last round, the hit cannot influence the choice of old probes. A hit lacking its old grade costs at least $1/4$ in expected count error squared. Skipping current rows altogether also costs error because the empty table requires an estimate near zero. The spending saved by skipping some rows cannot cover enough of the others to escape this trade-off. For risk $O(\sqrt N)$ this implies, outside an exceptional set of seeds,
+\[
+ \EE[(S_{b-1}/W)\ind_G]\le(4+o(1))K,
+ \quad \PP(G)\to1.
+\]
+
+\paragraph{Every current answer is wrong.}
+Now each old model has an unknown rate of correct answers. Its estimation depends on the number of old probes. The first round has already committed $n-S_1$ current calls, leaving at most $S_1/W$ old calls on average across coordinates with weights $w_i/W$, including those in round one. A beta-binomial prior gives
+\[
+ \EE\frac{N}{S_1/W+2N^{1/4}+1}
+ \le(4+o(1))(K+1/(4W)).
+\]
+For two rounds the same random quantity $S_1$ enters both inequalities. Balancing them gives $K\gtrsim\sqrt N/4$, with the sharp constant obtained by Cauchy--Schwarz.
+
+\paragraph{An intermediate number of mistakes.}
+For three rounds $S_1$ and $S_2$ can differ. Suppose that the first batch leaves a fraction $x=S_1/n$ unexamined. Consider $m$ hits placed uniformly with independent fair predecessor marks. With probability close to $x^m$ all hits can lie among the positions first screened in round two, untouched by early old probes. On that event the first two batches are committed as on the empty path. When $m>S_2/W$ there is insufficient money to learn all their marks. Even one unknown fair bit costs $N/(4m^2)$ in normalized units.
+
+To make this argument valid for randomized policies, we apply a fixed alternative for each small $m$, then sum the bounds over disjoint sets of seeds. This forces
+\[
+ (S_2/W+2)\log(1/x)\ \ge\
+ \log N-O(\log\log N)
+\]
+on a set of probability tending to one. Using convexity of $1/\log z$ on $z>1$ together with the first two bounds yields $(4K)\log(4K)\ge(1-o(1))\log N$. This is the source of the iterated logarithm.
+
+\subsection{Why a fourth round suffices}
+In a random order, screen a small pilot. On sparse tables use it to choose how many rows to leave for a second look at the error rate. At the end of that second batch, the number of hits is already close enough to the total to set aside money for essentially all hits. Screen a third block, then sample the old profiles uniformly among observed hits up to the remaining budget. Expand the third block separately, conditional on the earlier screens. The key is to leave enough uncertainty after the pilot to calibrate the screen but little enough after the second batch to avoid running out of verifications. For dense tables the pilot alone gives a sufficiently accurate allocation.
+
+For a quantitative illustration, in the sparse case let $L$ be the number left after batch two, $\ell=L/n$ and $y=m/N$. If $y$ is small and the pilot reliable, choose $\ell\sim 2y^{3/4}$. Then $y\ll\ell\ll\sqrt y$. The first inequality allows us to reserve about $Wm$ credits without exhausting $L$. The second makes $N\ell^2=o(m)$. This controls the chance of \emph{two} or more further hits through a factorial moment bound. The proof also covers pilots observing no hits (\cref{app:upper}).
+
+To see why unlimited feedback cannot improve on the leading constant, place independent rare errors on rows with probability $p$, allowing each predecessor to err only on those rows with probability $q$. Choose the odds $q/(1-q)=Wp(1-p)$. Under this law each old query at a known hit and each first current query remove equal weighted posterior variance per credit. A one-row decision-tree inequality shows that starting with old calls cannot buy more information. Applying the inequality row by row leaves normalized risk at least $1-o(1)$, even if the policy sees every response immediately (\cref{lem:row}).
+
+\subsection{How much extra budget replaces a round?}
+\begin{theorem}[Extra profiles]\label{thm:slack}
+Take $B=n+We$, $e=o(N)$ and $A=(1+1/W)e$. Let $d_2,d_3$ be the positive solutions, $d_3>1$, to
+\[
+ d_2(d_2+A)=N,\qquad (d_3+A)\log d_3=\log N.
+\]
+Then $K_2(e)\sim d_2/4$ and $K_4(e)\sim\kseq(e)\sim1$. For three rounds,
+\[
+ K_3(e)\ \begin{cases}
+ \sim d_3/4, & e=o(\log N),\\
+ =\Theta(1), & e=\Omega(\log N),\\
+ \sim1, & e/\log N\to\infty .
+ \end{cases}
+\]
+\end{theorem}
+An extra profile can buy $W$ current calls or one full verification. This substitution explains the factor $1+1/W$. When $e=\Omega(N)$, two rounds already give bounded risk by screening all $n$ rows and verifying up to $e$ hits uniformly. A logarithmic allowance suffices with three rounds. The upper bounds use a mixed final batch. It spends residual credits on fresh current rows while a correction based on holding out one earlier position removes the imputation bias. See \cref{app:short}.
+
+There is a sharp threshold even within the logarithmic regime. For $W=2$ and $e/\log N\to c>0$, three rounds match the sequential leading constant if and only if $c\ge c_*$ with $c_*\simeq0.44445$. The exact curve and the threshold for general prices are in \cref{thm:critical}. This refinement uses the denominator of \eqref{eq:risk}. It follows by considering what the auditor must leave in reserve when several different total counts could have produced the same first batch.
+
+\subsection{A different answer for a single confidence level}\label{sec:confidence}
+Does the fourth round just protect against very rare large errors? Define $Q_b(\delta)$ as the smallest $q$ for which a $b$-round design can guarantee, on every table and for every $i$,
+\[
+ \PP\{|\hat t_i-t_i|>q(m\vee1)\}\le\delta .
+\]
+Here the auditor knows the requested failure probability $\delta$ before making any calls. In this criterion, \textbf{three rounds suffice at every level}. Uniformly for $0<\delta\le0.05$, \cref{thm:quant} gives
+\begin{align*}
+ Q_2(\delta)&\asymp\min\{1,(\log(1/\delta)/(N\delta))^{1/3}\},\\
+ Q_3(\delta)&\asymp Q_{\mathrm{seq}}(\delta)\asymp\min\{1,(N\delta)^{-1/2}\}.
+\end{align*}
+For instance, one can leave a fraction proportional to $\sqrt{\delta}$ after the first screen and reserve profiles for twice the number of hits observed plus six. If the reserve exceeds half of the remaining budget, cap it there. The chance of needing too many profiles away from this cap is small enough to charge directly to the failure allowance. Though $m$ is unobserved, the same design gives observable confidence intervals with comparable relative width (\cref{app:tailup}).
+
+\paragraph{Two uses of the same audit.}
+Suppose an auditor will use the same calls to report both routine results and results at a much stricter confidence level. Allow even the final estimate to be different for the two reports. With $d=\log N/\log\log N$, take the two failure probabilities to be $0.05$ and $d/N$. What is the smallest factor multiplying \emph{both} sequential radii that such an acquisition can attain?
+
+\begin{theorem}[Reuse, special case]\label{thm:tworeports}
+For the stated pair, this factor is $\Theta(\sqrt d)$ with three rounds and $\Theta(1)$ with four.
+\end{theorem}
+
+The lower bound exploits a conflict between the two uses. The ordinary report requires a substantial number of checks even on dense tables. This limits the first screen. The stricter report forces the second screen to come very close to a census on seeing few hits. The same first transcript is possible on a larger table with enough probability to make this decision costly. The precise trade-off in \cref{thm:reuse} also shows that \emph{two fixed levels} incur no diverging three-round penalty. These are guarantees at specified levels, without post-selection.
+
+There is a related distinction for moments. For each fixed $p\ge1$, the best relative $L^p$ error with sequential feedback is of order $\max(N^{-1/p},N^{-1/2})$. Three rounds attain this order for every fixed $p$ except two. The fourth round matters at the boundary where the contributions of rare unit errors and ordinary sampling fluctuations are comparable. See \cref{thm:power} for the full transition.
+

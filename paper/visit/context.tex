@@ -1,0 +1,21 @@
+\section{Related work and limitations}
+
+\paragraph{Recovering behavior after training.}
+Spurious forgetting and the recovery of earlier skills through later fine-tuning are well documented \citep{spuriouscl,benign,revival,skillaccess}. Probing studies distinguish output errors from information retained in representations \citep{probeforget,threeface,accesscl}. Our contrast among opposing histories makes the missing information explicit. We study the cost of acting on what survives when the user can also provide feedback. This cost can fall without a return to the original training distribution.
+
+\paragraph{Self-evolving agents.}
+Training, skill editing, memory and harness changes all support continual adaptation \citep{harness,agents,evforget,mccl}. Updating a harness and benefiting from that update are distinct capabilities \citep{benefith}. Some systems edit reflections or distill experience into parameters \citep{reharness,livharness,tmem}. Serving experience itself has become a benchmark for learning \citep{servebench}. Our agent selects and revises programs within a specified family. It does not write new software or discover the representation of a profile. This restriction lets us derive a comparator that includes all learning possible from anonymous service.
+
+\paragraph{Personalization and inference.}
+Existing agents adapt to explicit and implicit user feedback \citep{pahf,implicitupd,personavtwo} and transfer evidence across users \citep{onpers}. APOLLO and related work measure whether personal information translates into the right tool call \citep{prefercall,usertool}. We adapt examples to an artificial history with prescribed changes to the binding between customers and decisions. Hypothetical scoring, batch calibration \citep{bcal} and assignment sensitivity \citep{assignsense} are established ideas. The distinctive comparison is against the best action sequence achievable from the same unlinked records, public requests and responses.
+
+\paragraph{What the result excludes.}
+The link problem is far easier when all names are known and every record will be used exactly once. The score method requires access to legal-completion likelihoods. The larger gain relies on a particularly strong inventory assumption and exact feedback. The finite schemas, small population, single model family, role of conflicting supervision and repeated exposure to 20 clients all limit generality. A model might retain a shortcut specific to these names and templates. The generative and program results use different capabilities and budgets. We have no claim about the prevalence of the effect in deployed assistants.
+
+\section{Conclusion}
+
+An assistant that stops giving a correct answer can still substantially reduce the effort needed to restore it. A useful evaluation of a continual learner should account for what its serving policy can recover, what its users would have taught it anyway and which past choices they now want changed.
+
+\section*{Impact statement}
+
+The experiments use fictional identities, simulated settings and inert drafts. Linking records after identifiers have been removed can be harmful. An apparently forgotten association can remain actionable. This cautions against treating poor recall as evidence of erasure \citep{afterdelete}. Reconstructing an association would require appropriate authorization and validation in a real system. We would prefer a consented, accurate record when available. Silent reassignment or inferred defaults are inappropriate for irreversible or sensitive actions.

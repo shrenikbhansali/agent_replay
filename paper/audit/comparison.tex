@@ -1,0 +1,18 @@
+\section{An alternative objective based on the total error count}\label{app:alternative}
+Keep the panel of \cref{sec:game}. We now allow an additional integer $e\ge0$ complete profiles of credit, for total budget $B=n+We$. Define
+\begin{equation}\label{eq:risk}
+ K_b(e)=\inf_{\pi}\sup_{\text{tables}}\max_{i\le k}
+ \frac{N\,\EE_\pi[(\hat t_i-t_i)^2]}{(m\vee1)^2}.
+\end{equation}
+Write $\kseq(e)$ for unrestricted feedback, and $K_b=K_b(0)$. We use the terms round and batch interchangeably. This is again a maximum of marginal MSEs. It gives each table of $m$ hits the same precision target regardless of the regression count of interest. The following result calibrates that choice.
+
+\paragraph{Calibration.}
+Why should a table with fewer current errors demand a smaller \emph{absolute} error? A known upper bound permits a very different allocation. Write $V_b(r)$ for the minimax count MSE over tables with $m\le r$ when the bound $r$ is given.
+\begin{theorem}[Known cap, $B=n$]\label{thm:cap}
+As $N\to\infty$, uniformly for integer $1\le r\le n$,
+\[
+ \Vseq(r)\asymp V_2(r)\asymp r^2/N.
+\]
+Both ratios to $r^2/N$ tend to one for $1\ll r\ll N$ and to $1/4$ for $r/N\to\infty$.
+\end{theorem}
+For instance, screen $n-Wr$ rows uniformly and verify every hit if $r\le N/2$. The simple expansion of the observed count has variance at most $r^2/(N-r)$. The lower bound includes cases where even one missed error matters (\cref{app:cap}). For any fixed policy, the supremum of its risk over these cap classes divided by $r^2/N$ is exactly its criterion in \eqref{eq:risk}. This avoids dividing by the unknown regression count, which may be zero even at large $m$.

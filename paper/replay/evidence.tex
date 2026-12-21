@@ -1,0 +1,127 @@
+\section{Orders that leave the target in place}
+\label{app:other}
+
+The four mobile names are the first two pairs of the original assignment in the first release. The third pair forms a fixed separator. For the start layout we show the four, then the separators and then the remaining names. For the end layout we show the remaining names, then the separators, then the four. Within each layout we change only the order of the four. All names outside the block keep the same absolute token positions within a comparison. We alternate both displays for the six excluded and one unpaired tools. For the remaining 15 earlier pairs we use the three original assignments and their complements, one initialization (47745) and a balanced fit. Every fit has 1,580,750 logical input tokens and 1,680,380 padded positions.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{llrrrrl}
+\toprule
+Model & Block & Matched & Conflicting & \bothview{} & $D$ & 95\pct{} interval\\
+\midrule
+\tablerows{other}
+\bottomrule
+\end{tabular}
+\caption{Moving four other tools, with all 30 assessed names fixed in place. The contrast uses the same 689 requests under both layouts. Only the first four or only the last four names change position in each comparison.}
+\label{tab:other}
+\end{table*}
+
+Table~\ref{tab:other} shows the complete contrasts. We resample 3, 6 and 6 pairs within the first three releases. At 7B the primary start effect is positive in 11 of 15 pairs. Its three assignment means are 4.03, 1.88 and 2.01 points. The difference between the two layouts is 2.20 points $[0.67,3.94]$. The difference at 1B is 2.36 $[0.35,4.56]$. Among 143 questions for 20 methods with nonempty unseen answers, the start and end gaps are 0.80 and 2.47 points at 7B. We have little evidence that the advantage of the start layout extends to that subset.
+
+\section{Practice from common checkpoints}
+\label{app:practice}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Model & Copy & Incoming & Earlier & All available & Input tokens & Padded positions\\
+\midrule
+\tablerows{practice}
+\bottomrule
+\end{tabular}
+\caption{After one STE update from the same pre-update adapter. Each pair is direct / retrieved exact-call accuracy (\pct{}). We average over three independent branches from one history. The last two columns sum training costs over those three interventions. All copies have the same 58,038 target tokens.}
+\label{tab:practice}
+\end{table*}
+
+Each of the three starting states is obtained by mixed practice through the preceding release. Every update has eight incoming and eight earlier slots per batch. Each slot is presented twice. The optimizer restarts for 78, 72 and 78 steps, respectively. Table~\ref{tab:practice} compares ten choices for this one update.
+
+\paragraph{Conditions.}
+D uses direct practice throughout. R uses nearest examples throughout. J reassigns R's examples within the earlier slots of each batch, K within the incoming slots, P within each group separately. Q supplies examples only for incoming practice and E only for earlier practice. RD gives examples on the first pass and DR on the second. B interleaves them, reversing the view for each record on its second presentation. The input counts for RD, DR and B match. Padding differs because short and long prompts co-occur in B.
+
+\paragraph{Reassignment.}
+For each recipient, exclude any block containing its request ID or normalized question. A maximum-weight perfect matching awards ten units for changing the ordered pair of demonstration IDs and one for changing slots. The identity is always feasible. We resolve ties by a fixed hash order. We never use correctness of a model's response to construct the assignment.
+
+\paragraph{A complementary intervention.}
+Keeping earlier practice fixed and reassigning examples during acquisition reduces the contribution of retrieval to incoming exact calls by 32.04 points $[23.05,41.43]$ at 7B. The corresponding change for earlier skills is 1.29 points $[-1.81,4.65]$. Of the 1,824 incoming practice slots, the examples contain the correct tool in 1,338 originally and 124 after reassignment. They contain the complete answer in 606 versus 49. The analogous effect on incoming accuracy at 1B is 38.80 points $[28.55,49.25]$.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrr}
+\toprule
+Model & Calls & Initial & R & K & B\\
+\midrule
+\tablerows{bothways}
+\bottomrule
+\end{tabular}
+\caption{Incoming requests solved only with retrieval before the update. The final three columns count these requests solved both ways afterward. New restricts to nonempty unseen calls.}
+\label{tab:bothways}
+\end{table}
+
+Table~\ref{tab:bothways} follows individual requests that originally required examples. Most become solvable both ways under K or B. Under R, 117 of the 169 incoming 7B cases still require examples after practice. These counts are conditional on the pre-update answers. The selection is the same for all copies. The full sample includes 116 new nonempty calls. On that subset direct 7B accuracy is 14.90\pct{} for R, 36.55\pct{} for K and 33.32\pct{} for B.
+
+\paragraph{Timing.}
+The lower of direct and assisted accuracies across all skills is highest under P at both sizes. The difference from B is just 0.54 points at 7B and 0.93 points at 1B. Putting the examples first instead of second (RD versus DR) changes direct accuracy by 1.41 points $[-1.54,4.35]$ at 7B and by $-9.69$ points $[-14.65,-5.52]$ at 1B. We lack a general rule favoring one order.
+
+\section{Token weighting and numerical checks}
+\label{app:credit}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{llrrrr}
+\toprule
+& &\multicolumn{2}{c}{Method}&\multicolumn{2}{c}{Exact call}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Model & Copy & D & R & D & R\\
+\midrule
+\tablerows{credit}
+\bottomrule
+\end{tabular}
+\caption{Changing the loss weights with fixed inputs on 1,184 earlier assessments. D is direct and R supplies examples. B uses uniform loss. All columns are percentages.}
+\label{tab:credit}
+\end{table}
+
+Table~\ref{tab:credit} compares the levels underlying Table~\ref{tab:roles}. We require that the separately tokenized method is exactly the prefix of the training target. The end token is part of the continuation. We assign the random control positions by sorting token indices by a hash of the record key and index. Each record retains these positions on all repetitions. We divide each weighted sum by the original count of target tokens for the step. The count, step size, gradients and optimizer state can differ across presentations of a record.
+
+Clipping the gradient norm at one affects 184, 178, 180, 180 and 177 of the 228 steps at 7B under M, A, U, V and B. At 1B this happens on 226 steps per altered copy and 224 for B. The B repeat recovers the original adapter hashes at every release for both models. With changed inference batching, the final 1,600 predictions differ in 27 strings and six exact-call decisions at 7B, and in 47 strings and seven decisions at 1B.
+
+\section{Installing a procedure before practice}
+\label{app:deployment}
+
+The 504 development games recur across the three orders. In each order we include releases two through six, with 168, 252, 336, 420 and 504 games respectively. This yields 1,260 incoming and 3,780 earlier assessments. We average games within release, releases within order, then orders equally. Intervals resample 55 rooms, preserving all repeated appearances of a game and each state of the policy. Incoming and earlier assessments involve different tasks. The before--after comparison includes the entire update with both replay and new examples.
+
+The agent maintains at most 96 calls and a separate navigation memory of at most 96 demonstrations. A new release changes both memories and adds a callable procedure before either weight state is evaluated. We use a public generation grammar for complete procedure calls. The simulator can credit a noncanonical solution and reject a correct call if navigation fails. We execute each distinct proposal in its corresponding environment and check the resulting interaction in a fresh run.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.7pt}
+\begin{tabular}{lrrrr}
+\toprule
+&\multicolumn{2}{c}{Success (\pct{})}&\multicolumn{2}{c}{Tokens}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Policy & Before & After & Before & After\\
+\midrule
+\tablerows{rules}
+\bottomrule
+\end{tabular}
+\caption{All available household games at 7B. The first two policies use the same display for training and deployment. The age rule retrieves only for an estimated new procedure. Checks include the amortized cost of attempting the archived requests. Copying uses no language model.}
+\label{tab:rules}
+\end{table}
+
+The checking policy changes its choice on 47.87\pct{} of games. The fraction served with examples falls from 55.27\pct{} to 26.63\pct{}. Keeping the original choice after practice reaches 73.49\pct{}, close to rerunning the checks (Table~\ref{tab:rules}). Checks alone add about 282 input and output tokens per assessment at the observed volume. These estimates exclude training, ranking and simulator costs. The retrieved specialist solves 56.75\pct{} within 15 commands before practice and 60.02\pct{} afterward. The checking policy solves 54.31\pct{} and 58.71\pct{} within 15.
+
+The incoming minus earlier change in retrieval benefit is 22.94, 14.22 and 15.22 points across the three orders. The subset with new goal triples contains 581 incoming and 1,801 earlier assessments of 237 games. Comparing the post-update outputs with earlier runs on overlapping prompts, 87 of 15,120 generated calls differ, changing 38 game outcomes. We treat very small differences with caution.
+
+\paragraph{Using the archive to decide.}
+We ask the learner to solve each archived instruction with and without retrieval, excluding itself and normalized duplicates from the retrieved set. For a new request, the closest stored instruction suggests a procedure. We retrieve if it helped on balance on archived instructions for that procedure. Ties favor retrieval only if the suggested procedure has arrived since the last update. No evaluation outcome enters this choice.
+
+Across all available games before practice, this rule improves by 4.61 points $[3.34,6.13]$ over always applying the tie rule. But a specialist trained and served with examples wins by 2.89 points $[1.50,4.35]$ and uses fewer tokens. After practice the direct specialist is competitive at lower cost. Appendix~\ref{app:deployment} reports costs and the alternative policies. On dialogue and STE even the direction of the advantage of retrieving a historical tool list changes across tasks (Appendix~\ref{sec:choices}).
+

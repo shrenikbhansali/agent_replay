@@ -1,0 +1,1 @@
+CPU 7780622 passed the entire [168](168_pairtime_audit.md) audit with the 7B tokenizer. Identical 6,656 unique pairs per split and same input, output and padded token counts. Existing frozen JSON validated by equality of all values including row fingerprints. Reuse 168 code and verified parents.

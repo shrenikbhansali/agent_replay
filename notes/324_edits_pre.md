@@ -1,0 +1,19 @@
+# Can two agent components both matter while their joint effect is free to measure?
+
+05:40 UTC, 17 December. Exploratory. Prior access to the 312 development results and the 321 1B demonstration. The first 7B and longer run evaluations are in the queue. This study uses already graded outcomes and no reserved data. The aim is to measure a structural property of agent choices and an optimistic reward budget, with all model, library and interaction costs separate.
+
+## Design
+
+For a request, cross the earlier and later model scores, program votes and episodic contributions in a 2 by 2 by 2 experiment. Compare terminal outcomes on all eight. In TaskBench use the exact 312 reconstruction of 307 policies, focusing on UP repeated at seeds 307,317,327 in both sources and both sizes. The reference labels already graded in 312 let us check every hybrid. The two versions use the same observed approvals in the last archive and different model scores. Calibration changes are part of the model. In WebShop use the terminal choice on the same four open products, with fixed lexical option selections after inspection. Contrast the full and unassisted policies, then cross the 192-step and longer learners from the same pool, estimating on the opposite pool as in 321. Also contrast sizes at the same practice budget. The latter two are independent learner comparisons, not a claim that the longer run or larger model is a successor to the other. The first WebShop comparison uses learned votes versus zero and the unchanged lexical prior versus the model. Show the exact definition in the results. No new simulator reward is observed by a learner.
+
+## Endpoints
+
+Does the program or memory change the *effect* of a model update on a fresh decision? How often can we answer this about actual utility without paying for a terminal verification? Report the following for every agent.
+
+- All eight distinct policies, the number of distinct terminal configurations and the number of configurations with nonzero coefficients in at least one interaction. Count outcome equality by the unit actually checked by the verifier. Prior movement costs and model calls can still differ. Keep the baseline which caches every distinct complete answer.
+- The smaller four-arm contrast comparing the model change and the joint change of both external edits. Check the paired model contrast with neither or all edits. Include the realized success and changes among computed interactions. Aim to distinguish the probability that information is required from the probability that answers actually change the reward.
+- For all eight hybrids, the mixed contrast of order three and the order two contrasts with either value of the remaining factor. Use unconstrained possible rewards on each action to calculate support and the real measurement dimension. Also evaluate binary pass feedback that accepts at most one plan, where an early success determines all outcomes. Report worst-case and realized counts separately. Original archived evaluation costs are unchanged.
+- Structural checks, without any reward. For four equiprobable combinations of external updates crossed with two model versions, estimate the probability that resampling the model alone changes the terminal action, likewise the external side. Resample each side twice independently and test whether the mixed difference of action indicators is nonzero. The conjecture is that this last probability is at least the product of the first two, conditionally on this request. Test on other small maps, with a proof in progress. Do not multiply marginal probabilities averaged over different requests.
+
+No claims of new agent success by this analysis. Development budgets describe hypothetical exact measurement on the scored action tables. Account for feedback used earlier, distinguish the task-level and policy-level budgets, and compare to the trivial strategy of caching duplicate answers.
+

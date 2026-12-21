@@ -1,0 +1,57 @@
+\section{The two design problems}
+\label{sec:game}
+It is useful to start with an implementable estimator. Choose positive intensities $z_{t\ell}$ for the first symbols and a vector $h_t(\ell)$ to score a log. Define
+\[
+ \rho_t=A_t\tran z_t,\qquad r_t=f_t-A_t\tran h_t .
+\]
+Draw $B$ indices independently with probabilities proportional to $z_{t_iL_i}$. Reuse answers for duplicates. Let $\widehat c=n^{-1}\sum_i z_{t_iL_i}$. For brevity an index on a function denotes its type, with its own state or log supplied as appropriate. Use
+\begin{equation}\label{eq:est}
+ \widehat\tau=\frac1n\sum_i h_i(L_i)+
+ \frac{\widehat c}{B}\sum_{b=1}^B
+       \frac{r_{I_b}(s_{I_b})}{\rho_{I_b}(s_{I_b})}.
+\end{equation}
+The denominator averages intensity over every log the reviewed state could have generated. This permits directing nearly all reviews toward one symbol even when a state could have produced several. Averaging first over draws and then over the log gives $\EE\widehat\tau=\tau$ for fixed $z,h$.
+
+Normalize the expected cost $c(z,m)=\sum_t w_t m_t\tran z_t=1$. Write $\cD(m)$ for these designs with arbitrary $h$. The leading second-moment bound for coordinate $j$ is
+\begin{equation}\label{eq:V}
+ V_j(\nu,z,h)=\sum_t w_t\sum_s
+      \nu_t(s)\frac{r_{tj}(s)^2}{\rho_t(s)} .
+\end{equation}
+The variance of the conditional mean is $O(1/n)$ for each fixed design. Under our scaling it disappears.
+
+\paragraph{A single hidden table or several?}
+Let $\cF(m)=\prod_t\cF_t(m_t)$ and abbreviate the design by $d$. Define
+\begin{align}
+ G(\nu)^2&=\inf_{d\in\cD(A\nu)}\max_j V_j(\nu,d),\nonumber\\
+ C(m)^2&=\sup_{\nu\in\cF(m)}G(\nu)^2,\label{eq:games}\\
+ Q(m)^2&=\inf_{d\in\cD(m)}\max_j\sup_{\nu\in\cF(m)}
+                        V_j(\nu,d).\nonumber
+\end{align}
+Here $G$ is the value of a design problem evaluated at the truth. Giving the estimator the true empirical table would trivialize estimation. A pilot can instead learn enough about the table to choose the design. Set $C=\sup_m C(m)$ and $Q=\sup_m Q(m)$, separately over feasible log laws.
+
+\begin{theorem}[Sharp risks]\label{thm:game}
+In the sparse regime, at each $m$,
+\[
+ \sqrt B\,(R_{\One},R_{\Two},R_{\Seq})(m)
+     \longrightarrow (Q(m),C(m),C(m)).
+\]
+The unrestricted limits are $(Q,C,C)$. Two rounds suffice with $o(B)$ pilot reviews. For a single score, $Q(m)=C(m)$.
+\end{theorem}
+
+The bounds hold against arbitrary estimators. In particular, improving the estimator after the batch has been collected cannot in general undo the cost of committing to the batch. The scalar equality follows from convexity of the quadratic perspective in \eqref{eq:V}, linearity in $\nu$ and minimax interchange \citep{sion}.
+
+\paragraph{An information certificate.}
+We outline why second moments give exact constants. Fix $x\ge0$ with $\norm{x}_2=1$. Suppress the type and allow one $\nu_j\in\cF_t(m_t)$ per metric. Write $K_t(x;\nu_1,\ldots,\nu_k)$ for the maximum of
+\begin{equation}\label{eq:K}
+ \sum_{s,j}x_j f_j(s)Y_{sj},\qquad
+ AY=0,\quad A\Big(\sum_j Y_j^2/\nu_j\Big)\le m_t .
+\end{equation}
+The divisions are entrywise, with $0/0=0$ and nonzero over zero infinite. The first constraint makes a perturbation invisible to every initial log. The second limits the sum of the conditional squared perturbation scores to one for each log.
+
+\begin{lemma}\label{lem:dual}
+Maximize $\sum_t w_t K_t$ over $x$ and compatible state laws. Requiring the same law for every coordinate within a type gives $C(m)$. Allowing different laws gives $Q(m)$.
+\end{lemma}
+
+For a batch, consider $k$ experiments. In experiment $j$, cases are independent with type probabilities $\nu_j+\theta Y_j$ on the states. The log law stays fixed. The selected set therefore has the same distribution in all experiments. At $\theta=0$, one review supplies a total of at most one unit of Fisher information \emph{summed across experiments}. A shrinking prior and integration by parts give the squared objective in \eqref{eq:K}, after summing types, as a lower bound on $B R_{\One}^2$. For sequential policies use one experiment with a common law and $k$ tilt parameters. Trace information obeys the same budget even when the next index depends on previous answers.
+
+Conversely the multipliers of the two constraints in \eqref{eq:K} give $h$ and $z$ in \eqref{eq:V}. The batch problem is a single second-order cone program under $P_j=x_j^2\nu_j$ and $Z_j=x_jY_j$. For the upper bounds use \eqref{eq:est} with a robust design estimated from a small part of the log, or with a design fitted on uniformly sampled pilot states. \Cref{app:game} proves the duality, the transfer to fixed populations and exact design unbiasedness.

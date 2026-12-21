@@ -1,0 +1,61 @@
+\section{Which presentations receive help?}
+\label{sec:both}
+\paragraph{Skill stream.}
+We follow the four training batches of Simulated Trial and Error (STE, \citealp{ste}). They introduce 12, 13, 12 and 13 APIs. We take 24 training requests per tool and evaluate on 16 disjoint requests per tool from the same training source. An agent generates a tool name and a typed JSON object. The complete call must be correct. We omit the original record's single-tool list, which gives away the answer. Apart from the instructions and request, the harness controls two inputs.
+\begin{itemize}
+\item The \textbf{list} contains the names of all tools introduced so far. Hiding it leaves the same tools callable.
+\item The \textbf{examples} are the two closest requests by lexical similarity and their answers, from a memory with two demonstrations per available tool. We exclude copies of the request.
+\end{itemize}
+We retrieve without access to the target. We evaluate calls offline. No external service receives them.
+
+\paragraph{Matched updates.}
+An optimizer step contains eight distinct records. Each contributes two prompts and two copies of the same correct response. We hold fixed which prompt has examples. For a record assigned \emph{together}, this prompt also has the list. For one assigned \emph{apart}, the other prompt has the list. Each record sees the same multiset of tokens across its two prompts. Each batch contains four prompts of each kind (Figure~\ref{fig:pairing}). Individual lengths and padding can change.
+
+All models see identical presentations when a skill first arrives. After the first release, four of the eight records per step rehearse past skills from the archive. Within each earlier release, we randomly pair tools. One member of each pair rehearses together and the other apart. We reverse every assignment in a second fit. We hold fixed all other inputs, targets, the order of records, optimizer settings and initial parameters. An unpaired earlier tool follows the same balanced schedule in both fits. The final release never enters replay. This leaves 18 pairs of earlier tools and 576 assessment requests.
+
+\subsection{What is left in the gradient?}
+Let $a,b\in\{-1,1\}$ indicate whether the list and examples are present, respectively. Write $\ell_i(a,b)$ for the sum of answer token losses on record $i$ at a common parameter value. Define
+\begin{align}
+  \mu_i &= \tfrac14\textstyle\sum_{a,b}\ell_i(a,b), \nonumber\\
+  \gamma_i &= \tfrac14\textstyle\sum_{a,b} ab\,\ell_i(a,b).
+\end{align}
+Both presentations share a sign $s_i=ab$, positive for together and negative for apart. Their combined loss is $2\mu_i+2s_i\gamma_i$. This identity cancels both main effects \emph{for each record}, however strongly either aid alone affects loss. With $T$ supervised tokens per step, the difference in gradients before clipping is
+\begin{equation}
+ g(s)-g(s')=\frac{2}{T}\sum_i(s_i-s_i')\nabla\gamma_i .
+ \label{eq:gradient}
+\end{equation}
+Since the sign counts agree, even an interaction common to all records cancels. A difference in exact arithmetic requires variation in interaction gradients between records. Once parameters diverge they need no longer have the same gradients on unchanged examples. Equation~\ref{eq:gradient} does not predict the direction of a long run of AdamW updates. We therefore measure the actual generated calls.
+
+\subsection{Testing the learned dependence}
+At the last release we give every agent all four displays for each request. Let $Y_j^+(a,b)$ be mean accuracy on tool $j$ from the fit where it rehearsed together, and $Y_j^-(a,b)$ the corresponding mean when apart. Write $\Delta_j=Y_j^+-Y_j^-$. Our primary contrast is
+\begin{equation}
+ J=\mathop{\mathrm{mean}}_j \ \tfrac14\sum_{a,b} ab\,\Delta_j(a,b).
+ \label{eq:joint}
+\end{equation}
+This is accuracy when a display matches one used in replay minus accuracy when it conflicts, pooling the two assignments equally. We use the reference tool only after generation to assign a match. The contrast compares the same tools on the same requests. Other tools change assignment at the same time. It therefore includes effects across tools.
+
+We run three complementary pairs of assignments and average their contrasts. Each fit updates rank-eight adapters \citep{lora} on OLMo~2 Instruct \citep{olmo} for 264 steps. The three assignments share one initialization and one stream per size. We resample six tool pairs within each earlier release 10,000 times, keeping all requests, assignments and deployments of a pair together. Intervals are conditional on the trained agents. We describe data processing, implementation and additional controls in Appendices~\ref{app:protocol} and~\ref{app:joint}.
+
+\begin{table}[t]
+\centering
+\small\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{lrrrr}
+\toprule
+Rehearsal & Neither & List & Examples & Both\\
+\midrule
+\tablerows{joint7}
+\midrule
+\tablerows{joint1}
+\bottomrule
+\end{tabular}
+\caption{Exact calls (\pct{}) after four releases. Columns show help at evaluation. Together and apart pool the same 36 earlier tools across complementary assignments. Alternating is one deployable training policy, with each record changing assignment on repeated use within a release.}
+\label{tab:joint}
+\end{table}
+
+\paragraph{The behavior hidden by assistance.}
+At 7B, matching gives 51.26\pct{} versus 41.28\pct{} in conflict. The difference is 9.98 points $[6.29,13.47]$. The three assignments give 10.98, 8.42 and 10.55. At 1B the mean difference is 11.00 $[7.16,14.60]$. At both sizes 15 of the 18 tool pairs have a positive average. The 7B effect on choosing the correct tool is 14.58 points, compared with $-0.03$ on producing well-formed output. The agent can answer in the right format and select the wrong operation.
+
+Table~\ref{tab:joint} explains the interaction. At 7B the difference for unaided calls is 26.91 points $[16.26,38.08]$. With just a list, practicing apart has a 12.85 point advantage. Both differences nearly disappear once we supply the examples. Equal mean success with both aids does not imply that the agents answer the same questions correctly or that their expected accuracies are equivalent.
+
+\paragraph{New calls.}
+A stored example may supply the whole answer. Of 576 requests, only 113 have nonempty calls absent from teaching. Giving each represented tool equal weight on this subset, we obtain $J=6.82$ points at 7B and $7.56$ at 1B. These are different arguments or combinations for known tools. We make no claim about tools never encountered in training.

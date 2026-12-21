@@ -1,0 +1,50 @@
+\section{Auditing a panel without a prediction log}\label{sec:game}
+Consider $n$ labeled rows and a fixed table of grades, initially unknown to the auditor. Write $Y_j\in\{0,1\}$ for an error of the current model and $X_{ij}\in\{0,1\}$ for an error of predecessor $i\in\{1,\ldots,k\}$ on row $j$. A \emph{hit} is a row with $Y_j=1$. Define
+\[
+ m=\sum_jY_j,\qquad t_i=\sum_j Y_j(1-X_{ij}).
+\]
+Thus $t_i$ counts regressions against model $i$. Divide totals by $n$ for rates. We require no model of the data, the sequence of updates or the pattern of errors.
+
+Each current call costs one. A call to predecessor $i$ costs an integer $w_i\ge1$. Set
+\[
+ W=\sum_i w_i,\qquad N=n/W,\qquad a=1+1/W.
+\]
+Buying the full old \emph{profile} at a hit costs $W$. A strategy can also buy individual old grades on any rows. Its cost must be at most $n$ on \emph{every} run. In each of $b$ batches the strategy commits all requests before observing any answers to those requests. It may use the complete earlier transcript and private randomness. A sequential policy may get feedback after each grade. We count feedback decisions independently of how a service packs a batch into hardware calls.
+
+\paragraph{Reference.}
+In a uniform random permutation, accept the longest prefix of affordable rows, each priced at $1+WY_j$. Verify all hits in it. Return $n$ times the sample mean of the regression indicator. This is the classical sum-quota mean \citep{pathak,kremers}. An unaffordable final row may require buying its current grade to discover this fact. We charge that call. It fits whenever any credits remain, and the rejected row is discarded.
+
+Why use this reference? It adapts to the unknown error rate, is unbiased and dominates uniform complete rows in MSE on \emph{every} table. Indeed, at least $s_0=\floor{n/(1+W)}$ rows fit. Given the unordered accepted set its order is uniform, so the sample mean is the conditional expectation of the mean of the first $s_0$ rows. This also explains why the method can keep the verification calls until the end. Its number of screening decisions can still grow with panel size.
+
+\paragraph{Two uses of one sample.}
+First consider the $k$ regression counts. More generally, fix a real value $z_l$ for each of the $m$ hits, which can be evaluated from that row and its profile. For example, $z_l$ might be a subgroup indicator times a correctness mark, or the difference of two correctness marks. Write $T(z)=\sum_l z_l$. The reference uses the same sample mean, with zeros on nonhits. Let $V_0(z)$ be its variance on that table.
+
+Let $A_b$ be the smallest worst-case inflation factor for regression queries. More precisely, take the infimum over $b$-batch policies of the constants $A$ satisfying
+\begin{equation}\label{eq:point}
+ \EE_\pi[(\hat t_i-t_i)^2]\le A\,V_0(1-X_i)
+\end{equation}
+for every table and $i$, restricting the mark to hits. The expectation is over the audit. Write $A_b^{\rm all}$ when one acquisition must support the same inequality for every fixed real query $z$. Here the acquisition is independent of the particular query and estimates are computed from the retained sample. For a linear rule this means the second-moment matrix of query errors is bounded by $A$ times that of the reference in positive semidefinite order on any fixed finite list. It does not bound the largest realized error, nor error on a subgroup selected using the sample. We treat simultaneous intervals separately.
+
+When $V_0=0$, \eqref{eq:point} asks for exact recovery. We also study $A_b(\tau)$ with the right-hand variance replaced by
+\begin{equation}\label{eq:floor}
+ \max\{V_0(1-X_i),\ \tau^2(m\vee1)/N\},\quad 0\le\tau\le1 .
+\end{equation}
+At $\tau=1$ even a table with no regressions allows error on the natural scale of a single regression. All denominators are positive when $\tau>0$.
+
+\begin{theorem}[Sharp batch hierarchy]\label{thm:point}
+As $N\to\infty$, allowing the number of predecessors and their prices to vary, both $A_b$ and $A_b^{\rm all}$ satisfy
+\begin{align*}
+ A_1&\sim N/a,& A_2&\sim\sqrt{N/a},\\
+ A_3&\sim \frac{\log N}{a\log\log N},&
+ A_4&\sim A_{\rm seq}\sim1.
+\end{align*}
+For fixed $\tau\in[0,1]$, let $g$ equal $1/[a(1+W\tau^2)]$ if $\tau<1/W$ and $(1+\tau)^{-2}$ otherwise. Then
+\begin{align*}
+ A_2(\tau)&\sim\sqrt{gN},&
+ A_3(\tau)&\sim g\,\frac{\log N}{\log\log N}.
+\end{align*}
+At this tolerance one batch costs $\Theta(N)$ and four still achieve $1+o(1)$. For $b\ge2$ the stated upper bounds use design-unbiased estimates.
+\end{theorem}
+
+In particular, allowing positive error everywhere preserves the separation. All constants describe the cost of competing with a \emph{specified} sequential rule. The benchmark is not claimed to be the best strategy on each table. A policy tailored to one known answer could simply report it.
+

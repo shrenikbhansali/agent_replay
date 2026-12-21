@@ -1,0 +1,79 @@
+\section{Checking the four-round rule for 50,000 cases}\label{app:stopped}
+In this section $n=50000$ and $W=2$. This proof applies equally to two old calls priced at one each or one old call priced at two. No assumption on error rates, dependence between rows, or overlap of predecessor successes is needed. We detail how the finite upper bound can be checked with integer arithmetic.
+
+\subsection{The effective pilot is a stopping time}\label{app:effective}
+Only the effective prefix through $p$ is used when setting $L$, even though 16,384 current grades are already available in memory. Given the identities and outcomes in the first $p$ places and the fact of stopping there, the remaining $R=n-p$ places are uniformly permuted. Indeed the fact of stopping is determined by those $p$ places alone. The cost of committing the larger first batch is legitimate because $n-L\ge16{,}400$ on every path. Thus the deletion proof in \cref{app:deletion} applies conditional on this prefix. To recover the query estimate one then conditions on the permuted \emph{binary sequence} and drops the conditioning on hit identities, as in \cref{app:twomodes}. This distinction permits the same verified mean for every query, including ones involving the pilot.
+
+Fix the effective prefix. Put $r=R-L$, $b=c-H$, $a'=C-c$, $w=R/(R-h(c))$ and $w^-=R/(R-h(c-1))$, taking $w^-=w$ if $c=0$. The deletion estimate is
+\begin{equation}\label{eq:affineq}
+ q=c+(w^--1)b+a'\{w+(w-w^-)b/s\},\qquad s=L-h(c).
+\end{equation}
+The reserve is nondecreasing in $c$, with $1\le w^-\le w\le4$. Thus $C\le q\le wC$ since the effective weight of a hit in the $r$-block is between $w^-$ and $w$. At $m=n$ this gives $q=n$ directly from \eqref{eq:affineq} with $a'=s$, $b=r$. If $m=0$, $q=j=0$.
+
+\subsection{Conditioning in a different order}\label{app:pilotmass}
+Write $\mathrm{HG}(D,l,k)$ for the law of the number of successes on $k$ draws without replacement from $D$ objects with $l$ successes. Fix $m$. For each proposed $p,L,c,H$ multiply
+\begin{enumerate}
+\item the mass at $c$ of $\mathrm{HG}(n,m,n-L)$,
+\item the mass at $H$ of $\mathrm{HG}(n-L,c,p)$, restricted to $H$ giving the stated $L$ under the rule,
+\item the probability of selecting the proposed $p$ given $H$. This is zero for $p<16384$ and $H<64$. In other cases it is one when $p=256$, and $\PP(\mathrm{HG}(p,H,p/4)<64)$ otherwise, by monotonicity of prefix counts.
+\end{enumerate}
+These cells partition the experiment, since we apply the restriction to a \emph{proposed} length before summing over lengths. The pilot selection depends only on the first $p$ positions. Thus given a cell, $a'\sim\mathrm{HG}(L,z,s)$, $z=m-c$, independently of the arrangement in the first $n-L$ places. Its first two moments give
+\[
+ \bar a=sz/L,\qquad V_a=shz(L-z)/(L^2(L-1)).
+\]
+Within a $(p,L,c)$ band and conditional on $b$, replace $a'$ in \eqref{eq:affineq} by $\bar a$ to get $\bar q$. The conditional value for $Q$ is
+\[
+ (\bar q-m)^2+V_a\{w+(w-w^-)b/s\}^2.
+\]
+Thus after calculating the retained probability and the first two moments of $b$ in the band, the computation of $Q$ needs no further sum over $a'$ or $H$.
+
+\subsection{The cost of too few profiles}\label{app:pilotP}
+Use the nonnegative representation
+\begin{align}
+ P&=\EE\{(q-C)^2/C +m-C +q^2(1/J-1/C)_+\}\label{eq:stablep}\\
+ &\le\EE\{(w-1)(q-C)+m-C+(w^2/J)C(C-J)_+\}.\nonumber
+\end{align}
+This uses $\EE q=m$ with the zero convention from \cref{app:twomodes}. The conditional expectations of the first two terms in the bound need only $\bar q$ and $c+\bar a$. For the last write $u=c+\bar a$, $\Delta=u-J$. When $J\ge m$ it vanishes. Otherwise bound $\EE[(C-J)_+]$ in the band by $D_+$ equal to $\Delta$ for $c\ge J$ and $\min\{m-J,(\Delta+\sqrt{\Delta^2+V_a})/2\}$ for $c<J$. This follows by $2x_+=x+|x|$ and Cauchy--Schwarz. Since the covariance of $C$ with a one-Lipschitz function of $C$ is at most its variance by comparison with an independent copy,
+\[
+ \EE[C(C-J)_+]\le\min\{mD_+,uD_++V_a\}.
+\]
+Two further bounds are useful. When $J>c$, let $d=J-c+1$. Then $(C-J)_+\le{a'\choose d}$, whose expectation is $\binom{s}{d}\binom{z}{d}/\binom{L}{d}$ when $d\le\min(s,z)$, zero otherwise. Alternatively, sum over $\mathrm{HG}(L,z,s)$ directly and charge every unit of its missing probability at $m(m-J)$. The first implementation uses the factorial bound when $1\le J-c\le35$, the second uses direct summation for $m\le1100$ when $J>c$ and the previous bound is positive. Both take the smaller valid bound.
+
+
+\subsection{Integer enclosures}\label{app:pilotround}
+Both implementations calculate bounds on $NQ/m^2$ and $NP/m^2$, skipping zero masses and optionally pruning any band or cell. The rules for omitted mass apply to \emph{all} such shortcuts.
+
+\paragraph{First calculation.}
+Compute lower bounds on individual hypergeometric masses in units $2^{-64}$ using the factorial enclosures in \cref{app:certificate}. In each band multiply the pilot mass by its selection probability, rounded down, and keep the unnormalized zeroth, first and second moments of $b$. Here one may skip $H>1024$. Multiply the retained band mass by a lower bound on the mass at $c$ and round down. Within the band use the conditional distribution proportional to the retained masses. This gives a submeasure because rounding the joint band mass down rescales all retained atoms by the same factor at most one. Conditional on each retained atom, use the exact distribution of $a'$ for the two moments above. Round each conditional $Q$ and upper $P$ after normalization \emph{up} to the $2^{-34}$ grid, then form the weighted sum and round it up again. For the radical in $D_+$ round $L^2 V_a$ up and round $\sqrt{(L\Delta)^2+\ceil{L^2V_a}}$ up before dividing by $L$.
+
+\paragraph{Second calculation.}
+Reconstruct all grid lengths, selection probabilities and bands independently in C++ and GMP. Compute hypergeometric masses at a mode and recurse in both directions with adjacent probability ratios. Start the relative weight at $2^{66}$. With parameters $(D,l,k)$, a mode is $\floor{(l+1)(k+1)/(D+2)}$ and the forward ratio from $i$ is
+\[
+ (k-i)(l-i)/[(i+1)(D-k-l+i+1)].
+\]
+Every ratio used moving outwards is at most one, so downward integer divisions lose at most one further unit of relative weight per step, including beyond the first zero. If the support has width $w_0$ (largest index minus smallest), add $w_0(w_0+1)$ to the sum of retained weights to upper bound the normalizer. Divide each retained weight by this enlarged normalizer on a $2^{-60}$ grid rounding down. Proceed with the same submeasure construction, using independent formulas for the conditional variance and a $2^{-31}$ risk grid. Probability products use unsigned 128-bit intermediates, e.g.\ the largest weight times the probability scale is $2^{126}$. The weighted sum of scaled conditional risks uses at most $55+60$ bits. Larger polynomial intermediates for conditional variances use arbitrary-precision integers.
+
+\paragraph{Final checks.}
+Let $p^+,q^+$ be the resulting normalized upper bounds after the following charge. Multiply one minus the total retained mass by $16N$, round up to the risk grid and add this to both bounds. Indeed the integrands for $Q$ and \eqref{eq:stablep} before the inequality are nonnegative and at most $16m^2$, since the latter is $q^2/j-2q+m$, $j\le C\le q\le4m$, with $q=0$ when $j=0$. The largest omitted probabilities in the two calculations are below $2.71\cdot10^{-16}$ and $5.16\cdot10^{-14}$. For a lower bound $q^-$ use the retained upper $Q$ before the charge minus two grid steps, clipped at zero. This is valid because both $Q$ roundings cost at most one step and the total mass is at most one. The second code also sums downward-rounded conditional values. The two resulting $Q$ intervals overlap for every $m$.
+
+For $m\ge2$ compare $P$ with $P_0$ using $p^+$ directly. For $1\le m<n$ compare $Q$ to $Q_0$ using $q^+(1+2x/N)/(1-x)$, $x=m/n$. Finally, from \cref{lem:quota}, for $m\ge2$,
+\[
+ \frac{H_*}{H_{*,0}}\le \frac{mp^+-q^-}{m-b_m(1-x)}
+\]
+with the denominator positive at every count. Exact endpoint checks cover the remaining cases. The table lists upper bounds rounded \emph{up}, and the maximizing $m$ for each column. It gives no lower bound on the risk attained by the design.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Arithmetic & $P/P_0$ & $Q/Q_0$ & $H_*/H_{*,0}$ & worst $K$\\
+\midrule
+Factorial & 1.048065 & 1.031485 & 1.049180 & 1.018350\\
+Mode recursion & 1.046957 & 1.031485 & 1.048046 & 1.018350\\
+Maximizing $m$ & 46 & 673 & 46 & 363\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example the second upper bound on $P/P_0$ is $2248321651/2147483648$ and that on $H_*/H_{*,0}$ is $40977103896579018055392088525431/39098575550394504946572112953344$. To evaluate $K$ maximize the quadratic \eqref{eq:endpoints} over integer $t$ as in \cref{app:certificate}. The enumeration runs from $m=1$ through $50{,}000$, covering every fixed table by permutation symmetry.
+
+\paragraph{Design choices and scope.}
+We used approximate bounds on selected synthetic hit counts during design. We tried different earliest looks, stopping thresholds, upper margins and grid spacings, first with doubling and later with fourfold growth. An early search rejected a decreasing reserve, then a consistency check caught an incorrect support bound for the previous pilot length when using fourfold growth. We corrected this before selection. We favored a simple fixed inflation in the reserve over more complicated margins, then froze the rule before the all-count certificates and the prospective experiments with this rule. The search provides no optimality assertion. Both checks use the same mathematical reductions, so neither can detect a shared error in the argument.
+

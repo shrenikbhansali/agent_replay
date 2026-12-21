@@ -1,0 +1,27 @@
+\section{The guarantee}\label{lin:main}
+Let $U\in\RR^{n\times d}$ have orthonormal columns and let $V\in\RR^{n\times r}$ complete it to an orthogonal matrix. Write
+\[
+ r=n-d,\quad h=s-d,\quad q=n-s,\quad
+ \eta=\frac{q}{(h+1)r}.
+\]
+We assume $1\le d<n$ and $d\le s\le n$. The response $y=U\theta+Vg$ is fixed, so $\theta=U^\top y$ and the optimal squared residual is $\|g\|^2$. Only the selected entries of $y$ are available. Write $\|z\|_L^2=z^\top L z$ for a specified $L\succeq0$ and $\phi=\tr L$.
+
+\begin{theorem}[Unbiased active regression]\label{thm:active}
+Given only $U,L,s$, one can draw a set of $s$ rows and a linear map $A\in\RR^{d\times n}$ supported on those columns such that $AU=I_d$ almost surely, $\EE A=U^\top$, and for every $y$,
+\begin{equation}\label{lin:bound}
+ \EE\|Ay-\theta\|_L^2\le\phi\eta\|g\|^2 .
+\end{equation}
+The omitted rows can follow a single fixed-size determinantal point process. Alternatively, one can achieve \eqref{lin:bound} with a factor $1+\epsilon$ in polynomially many real-arithmetic operations and spectral decompositions in $n,1/\epsilon$, preserving the first two identities exactly.
+\end{theorem}
+
+For $L=I_d$, the excess prediction loss $\|UAy-y\|^2-\|g\|^2$ is exactly $\|Ay-\theta\|^2$. More generally for full column rank $X=UR$, use $L=R^{-\top}R^{-1}$ to estimate $X^\dagger y$ by $R^{-1}Ay$ under ordinary coefficient loss. Here $\phi=\tr((X^\top X)^{-1})$. A rank-deficient design for prediction needs only a basis for its column space. The restriction $s\ge d$ is necessary for exact recovery on that space under positive definite loss. Even a continuous Gaussian prior on $\theta$ with $g=0$ leaves unobserved directions at $s<d$.
+
+\paragraph{Random responses.}
+For any random $Y$ with a finite second moment, independent of the design randomness, the full estimate $U^\top Y$ is the conditional expectation of $AY$ given $Y$. Thus the excess MSE around $U^\top\EE Y$, over the full estimate, is exactly $\EE\|AY-U^\top Y\|_L^2$. Apply \eqref{lin:bound} and use
+$\EE\|V^\top Y\|^2\le \EE\|Y-UU^\top\EE Y\|^2$.
+This yields $R_s^*(X)\le\phi\eta$ in the minimax criterion of \citet{derezinskiminimax}. Conversely that criterion includes every deterministic response outside the model. The lower bounds below use Gaussian laws giving the model space probability zero.
+
+\paragraph{Dependence on the loss.}
+The distribution can depend on $L$. One generally cannot promise the same bound for every $L$ with one design. Suppose $q=1$ and all squared row lengths are $d/n$. Let $p_i$ be the probability of leaving row $i$ out. Take $y=e_i$ and project the error onto $u_i/\|u_i\|$. A linear estimator returns zero if $i$ is missing. The simultaneous guarantee would require
+$p_i d/n\le r/(nr^2)$ for every $i$. Summing gives $dr\le n$, false already at $d=r=3$.
+

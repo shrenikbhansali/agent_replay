@@ -1,0 +1,39 @@
+\section{Changing the context at training time}
+\label{sec:context}
+A final exploratory intervention returns to the six-block prefix in \cref{sec:tests}. When the 1B model studies approvals using D only, the difference between M and D at deployment falls from $+2.57$ to $-3.54$ points. This change is $-6.11$ points [$-9.87$,$-2.77$]. At 7B the change is $-3.94$ [$-7.24$,$-0.94$]. But the change in M relative to X is just $-0.32$ [$-3.33$,2.61] for 1B and $+0.48$ [$-2.89$,3.74] for 7B. The comparison with no demonstrations confounds demonstration content with a change in prompt structure and length.
+
+To examine this, replace the prompt during supervised updates, preserving every target and position. Both training and deployment use three approved examples from distinct other databases for M or X. The direct condition still uses D. A mixed condition presents D to approximately half the approved tasks and M to the rest. No reference SQL can appear in training or examples through the evaluation interface. The collector's own programs can match the reference string. The model reads different numbers of input tokens across training conditions. It sees identical numbers of supervised tokens.
+
+\begin{table}[h]
+\centering\small
+\caption{\textbf{Learning to use examples can change what the harness has to choose from.} Each row uses one shared adapter and three deployment prompts. Mean is the expected accuracy of a uniformly random single procedure. Any is the fraction with at least one correct draft. Select fits the set rule on the old judgments. Percent on 1,244 development tasks. Initial seed, 3631.}
+\label{tab:three}
+\begin{tabular}{llrrrrrr}\toprule
+Model & Training & D & M & X & Mean & Any & Select\\\midrule
+1B & D & 31.43 & 27.89 & 27.97 & 29.10 & 42.44 & 37.62\\
+ & M & 28.62 & 32.72 & 31.19 & 30.84 & 40.84 & 37.86\\
+ & X & 29.90 & 33.04 & 33.60 & 32.18 & 41.24 & 38.10\\
+ & Mixed & 31.11 & 33.04 & 31.43 & 31.86 & 39.71 & 37.22\\\midrule
+7B & D & 46.95 & 46.46 & 43.17 & 45.53 & 59.49 & 55.23\\
+ & M & 47.27 & 47.19 & 46.95 & 47.13 & 55.55 & 52.41\\
+ & X & 46.38 & 49.36 & 47.51 & 47.75 & 56.59 & 53.38\\
+ & Mixed & 47.75 & 47.83 & 45.82 & 47.13 & 56.75 & 53.14\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A decomposition.}
+Write $C$ for the number of correct drafts, $V=\ind\{C>0\}$ and $S$ for the chosen action's success. The identity
+\[
+ S=C-\underbrace{(C-V)}_{\rm duplicate\ successes}-
+        \underbrace{(V-S)}_{\rm selection\ misses}
+\]
+separates dependence among correct attempts from errors in choosing among them. The 7B model trained with M has higher point estimates for each of the three procedures than the same model trained with D (\cref{tab:three}). The differences for D and M are small with intervals spanning zero. Switching from D to M training yields 60 more correct drafts and 109 more duplicate successes. On 104 tasks at least one correct draft becomes none, while on 55 tasks the reverse occurs. Even with 14 fewer selection misses, final success drops by 35 questions. The corresponding change in expected single-call accuracy is $+1.61$ [0.02,3.17] points. Coverage falls by 3.94 [1.92,6.02] points and selected accuracy by 2.81 [0.85,4.69]. These diagnostics were chosen after seeing this run. Random demonstration training also increases mean single-call accuracy while reducing coverage. The effect need not require learning from relevant content. The selector change is close to zero at 1B.
+
+This result is related to diversity after post-training \citep{wherecollapse}, selecting among agents \citep{whenagents} and explicit skill optimization for complementary coverage \citep{divskill}. In our intervention the procedures are deterministic and unchanged. Their agreement can change solely through the shared weights used to execute them. Replication is essential before attributing this pattern generally to a particular training regime.
+
+\section{Scope of the evidence}
+\label{sec:scope}
+
+The development splits have been used throughout method development. We investigated several planners, objectives, action interfaces and training schedules. Parent histories, particular lists and generation settings constitute distinct sources of dependence. Paired intervals on a fixed trajectory use 10,000 resamples of task groups (tool sets or databases) with the same sampled group multiplicities for every method and weight requests equally. Where seed effects are averaged, the task interval describes the average over that particular collection of fits. Additional stream orders vary training as indicated separately. No interval accounts for selection across exploratory studies. The archive comparisons, teaching calculations and execution audits concern different interventions. Their effects should not be summed.
+
+A positive training record need only have passed the protocol on the encountered input. The recipient obtains no direct annotation of the correct program, meaning of a step, or cause of a rejection. A more expressive harness, a changing external database, a human preference rather than an exact result, or nonrepeatable actions would require different assumptions. In particular, local candidate execution is available here before commitment, and claimed savings refer to binary judgments. We make no assumption that internal tool interaction is cheap in other environments.

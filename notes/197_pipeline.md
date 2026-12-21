@@ -1,0 +1,3 @@
+# First-seed acquisition check
+
+16 December 09:06 UTC. [Protocol](197_calls_pre.md), [inputs](197_audit.md). Runs 7787257 to 7787260 and independent CPU reports 7787453 (7B) and 7787454 (1B) passed all tests without trainer or report changes. At initial acquisition, exact implicit calls are correct in 1,265/1,280 (98.83%) at 7B and 1,280/1,280 at 1B. Both methods have 100% success on fully specified calls. These are two histories of seed 101 with eight evaluation prompts on four simulated APIs and 20 people. The model can learn to use the assignment in these two histories. This checks feasibility only. Keep the planned design and include this seed. [7B](../results/cl/calls_olmo7_pilot/calls_mean.csv) · [1B](../results/cl/calls_olmo1_pilot/calls_mean.csv).

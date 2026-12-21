@@ -1,0 +1,30 @@
+\section{From action scores to a rule}
+\label{sec:extract}
+
+Let $z_a(w)$ be the logit of action $a$ for the current model, given the request and assignment $w$. A strong preference for one destination can keep the winning action fixed while the relative scores vary. We ask whether those variations point to the entry used in the past.
+
+\paragraph{Three assignments.}
+With actions indexed by $0,1,2$, present the rows of
+\[
+  W=\begin{pmatrix}
+    0&1&0&1\\
+    1&2&2&0\\
+    2&0&1&2
+  \end{pmatrix}.
+\]
+Each entry takes each action once. For the observed $3\times 3$ logit matrix $Z$, let $C=I_3-\mathbf1\mathbf1^\top/3$ and let $(X_i)_{ta}=\ind\{W_{ti}=a\}$. Solve
+\begin{equation}
+\label{eq:read}
+ \widehat s=\arg\min_{s\in\RR^4}
+ \left\|CZC-\sum_{i=1}^4 s_i C X_i C\right\|_{\rm F}^2 .
+\end{equation}
+Return the entry $\hat\imath$ with largest coefficient. On future live menus, execute $w_{\hat\imath}$. This last step guarantees consistency across assignments, including changes to other entries. A wrong entry implies failure on the all-81 test and still yields the right action one-third of the time.
+
+\paragraph{What the calculation removes.}
+Centering cancels an arbitrary fixed bias toward each action and a separate scalar offset for each query. Under an additive response model, three calls recover all four entry strengths up to the perturbation on the scores. Fewer than three assignments leave at most two independent contrasts after centering. Three achieve a smallest singular value of one, optimal even under deterministic adaptive selection in this model (\cref{thm:slot}). These are guarantees about the response on the chosen inputs. Whether the largest coefficient corresponds to the old convention is an empirical question.
+
+\paragraph{A different sufficient condition.}
+Suppose a single additive adjustment to the three action scores makes the correct entry win on \emph{every} assignment with margin $\gamma>0$. In that case it suffices to sum the scores of the action in each column of $W$. The adjustment contributes the same sum to each column. A rival differs from the true entry in at least two rows, losing at least $2\gamma$ on the disagreement rows. \Cref{app:shift} gives a sharp noise bound and an exact test of this sufficient condition. We also test the simpler strategy of making each entry B in turn, assigning A to all others, and comparing the B-minus-A scores. Neither strategy needs the historical targets.
+
+\paragraph{Scope of execution.}
+The service can check whether a menu contains its own entries and whether the mode is live. On other inputs a wrapper may call the current blank-menu model. We distinguish this operation from testing the unassisted model's review and rejection behavior. The recovery step assumes an applicable board. Score variation by itself is unreliable evidence that an arbitrary board applies.

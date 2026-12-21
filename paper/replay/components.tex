@@ -1,0 +1,142 @@
+\section{Replay and tool access}
+\label{sec:setting}
+At release $t$, the agent receives a set of demonstrations and a list $V_t$ of the operations available so far. We consider expanding lists. Earlier calls remain valid. Each example consists of a request $x$, a tool $y$, arguments $w$ and its release $s$. The model generates $y$ and $w$ as text. An archive may retain $(x,y,w,s)$. A renderer turns the request and an optional list $v$ into the model input. The renderer may use $s$ when preparing a stored training example. At inference the agent knows neither the intended tool nor its release.
+
+\paragraph{Three ways to revisit a success.}
+\oldview{} shows $V_s$ for a past demonstration. \liveview{} shows $V_t$. Both train on incoming requests with the current menu and show today's menu at deployment. \noview{} hides the menu throughout. A hidden menu leaves the task instructions, the request and the output format intact. We allow any generated name in all three cases. A list can supply useful information such as spelling, argument names or the distinction between similar operations. It can also provide a shortcut.
+
+\paragraph{What the inventory reveals.}
+Draw a training presentation uniformly from the stream including repeated examples. Let $T$ be the current release, $S$ the example's original release and $V$ its displayed inventory. For a predictor that sees $T$ but no request, the reduction in optimal log loss from learning $V$ is
+\begin{equation}
+\label{eq:mi}
+ I(Y;V\mid T)=H(Y\mid T)-H(Y\mid V,T).
+\end{equation}
+When each historical inventory identifies a different release and $V=V_S$, this is $H(S\mid T)-H(S\mid Y,T)$. If each skill has its own release, the original menu can identify the skill perfectly. When every example in a release uses $V_T$, the conditional reduction is zero. The pooled list can still reveal the current release.
+
+Equation~\ref{eq:mi} describes information available in the finite training sample. It gives no bound on the network's error. To ask whether the learner actually uses a dependence between displays and targets, we must intervene on that dependence and test it on identical requests.
+
+\section{Changing only the rehearsal assignment}
+\label{sec:swap}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/crossover.pdf}
+\caption{Reversing which skills see the list during rehearsal reverses which display helps at evaluation. Each point averages the same requests under three complementary pairs of fits. A line fixes how the skill was rehearsed. Both lines include every paired skill. No model receives the correct skill at evaluation. The grouping uses it after scoring.}
+\label{fig:switch}
+\end{figure*}
+
+\paragraph{Population.}
+We use the four tool batches of Simulated Trial and Error (STE, \citealp{ste}). The 50 APIs arrive in batches of 12, 13, 12 and 13. For each API we use 24 training requests and 16 separate development requests. We exclude the source record's single-tool list, which gives away the answer. We withhold raw tool descriptions and observations. The agent sees the user request, response specification and, when present, all currently available names. We evaluate the generated method and typed JSON object together. No external service is contacted.
+
+\paragraph{Matched introductions.}
+Each new request is presented twice, once with the list and once without it. Within each release, pair randomly permuted tools without reading development answers. We keep two examples per tool in the archive. An unpaired tool gets both displays in rehearsal. The last release never enters replay. This leaves 18 pairs spanning 36 earlier APIs, with 576 evaluation requests.
+
+\paragraph{Rehearsal.}
+After the first release, each batch contains eight incoming examples and four pairs of past examples. We pair archived items within each matched tool pair. In fit $X$, one tool in each pair is always rehearsed with the current inventory and the other always without. In fit $Y$, the two exchange roles. Each batch retains exactly eight lists and eight omissions. For both fits we hold fixed every request, answer, example position, optimizer setting and initialization. We train three such pairs of fits with different assignments and keep the pairing of tools fixed.
+
+The intervention changes the association between skill and display. It preserves total prompt tokens in a batch, though padding can change. Since all pairs reverse together, effects of other skills on the focal skill are part of the intervention. The design does not identify an isolated gradient from one example.
+
+\paragraph{Measurement.}
+For tool $a$, let $d_a(f)$ be exact-call accuracy with a list minus accuracy without it under fit $f$. Write $z_{ar}=1$ if $a$ rehearses with the list under fit $X_r$ and $-1$ otherwise. Our prespecified contrast is
+\begin{equation}
+ D=\frac{1}{36\cdot3}\sum_{a,r}
+ z_{ar}\frac{d_a(X_r)-d_a(Y_r)}{2}.
+ \label{eq:interaction}
+\end{equation}
+Equivalently, $D$ is the advantage of evaluating a skill in the display used during rehearsal, averaging both assignments. We generate both responses before using the reference tool for analysis. A deployed agent cannot use this grouping to choose a display.
+
+We use OLMo~2 Instruct models at 7B and 1B \citep{olmo} with rank-eight adapters \citep{lora}. Each paired fit takes 264 optimizer steps. The primary analysis resamples six tool pairs within each of three earlier releases, 10,000 times. We retain all fits and views of a pair in the same draw. Intervals condition on the training runs. Three assignments are not three independent training seeds.
+
+
+\subsection{Results}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+Contrast (points) & 7B & 1B\\
+\midrule
+Exact call, assignment 1 &31.08&33.68\\
+Exact call, assignment 2 &25.61&27.00\\
+Exact call, assignment 3 &30.30&32.81\\
+\midrule
+Exact call, pooled & \textbf{28.99} & \textbf{31.16}\\
+Correct tool &46.09&53.30\\
+Correct arguments &17.62&23.87\\
+Valid structure &$-0.20$&2.17\\
+\bottomrule
+\end{tabular}
+\caption{Advantage of matching the rehearsal display on 36 earlier tools. We measure tool and arguments independently. A correct tool can have incorrect arguments and vice versa.}
+\label{tab:interact}
+\end{table}
+
+With identical requests and the same current menu, the 7B learner produces an exact call 55.15\pct{} of the time when it rehearsed that skill with a list and 34.37\pct{} when it rehearsed without. Hiding the list reverses the advantage. Exact accuracy is 53.70\pct{} for skills rehearsed without the list and 16.49\pct{} for those rehearsed with it. The paired effect $D$ is 28.99 points (95\pct{} interval $[20.37,37.07]$). At 1B it is 31.16 $[24.48,37.56]$. The effect is positive in 15 of 18 pairs at 7B and all 18 at 1B when averaged over assignments.
+
+\paragraph{What changes?}
+The largest difference is in choosing an operation (Table~\ref{tab:interact}). We see little difference in the structural validity of outputs at 7B. A policy can emit a well-formed call yet choose a different tool because of earlier practice. The 7B effect on correct arguments is also substantial. We evaluate arguments without requiring the correct operation, so a common empty argument object can receive credit.
+
+\paragraph{Does the effect require a repeated answer?}
+Of 576 requests, 463 have a reference call that appeared somewhere in the training history. On the remaining 113 requests, which have nonempty unseen calls and cover 23 tools, 7B accuracy is 29.28\pct{} versus 10.03\pct{} with equal weight per represented tool. The gap in tool selection alone is 55.39 points. This descriptive subset tests new combinations of names and values. It does not test new tools or prove that the model can solve unfamiliar multi-step tasks.
+
+\input{order}
+\input{recovery}
+\input{preferences}
+
+\section{When ordinary replay creates a cue}
+\label{sec:ordinary}
+Our paired intervention deliberately assigns each skill to a display. Can an archive induce a dependence when nobody assigns skills this way? We compare \oldview{} to \liveview{} on three curricula. In each comparison, we keep the archive sample, responses, optimizer batches and deployment prompt fixed. Variable prompt lengths can change costs. We report acquisition immediately after a release and a separate final readout.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/refresh.pdf}
+\caption{Changing historical lists to current lists during rehearsal at 7B. Bars give paired 95\pct{} intervals. Arrival covers incoming skills after their update. Final covers all skills for household games and dialogue, and the earlier 37 tools for STE. The metrics differ across rows.}
+\label{fig:refresh}
+\end{figure}
+
+\paragraph{Household procedures.}
+We project three behavior orders from continual instruction following \citep{clalf} onto six families of ALFWorld text games \citep{alf}. One family arrives per release. A model reads a human instruction and visible starting locations. It chooses a procedure and binds two arguments. A shared controller carries out the decision in the simulator for up to 50 commands. We measure game completion on 504 disjoint development goals in 55 familiar rooms per order. The model makes one high-level decision. The controller handles subsequent interactions.
+
+\paragraph{Dialogue calls.}
+We project five continual dialogue orders \citep{cpt} onto eight services available in the training portion of Schema-Guided Dialogue (SGD, \citealp{sgd}). Given the conversation up to a known call opportunity, the agent predicts a method and a JSON dictionary of string arguments. It receives no service identifier. We train on 400 calls from 192 dialogues. The assessment has 520 calls in 256 separate dialogues. We average within dialogue, then equally across dialogues per service, services and orders. The lists include argument signatures. Two hotel services share method names.
+
+\paragraph{Tool requests.}
+We reuse the 50 STE tools and disjoint requests of Section~\ref{sec:swap}. Here we follow the source sampling rule and retain 10\pct{} of each teaching batch for rehearsal. Unlike the paired design, some tools have no retained example. We report final exact calls for the 37 earlier tools, averaging equally within and across tools. Our measures in all three settings are adaptations of existing tasks. They should not be compared directly with published leaderboard scores.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Final assessment & Original & Current & Gain \\
+\midrule
+ALFWorld & 27.78 & 73.28 & 45.50 \\
+SGD & 49.26 & 60.49 & 11.23\\
+STE, earlier &32.94&47.13&14.19\\
+\bottomrule
+\end{tabular}
+\caption{Final outcomes (\pct{}) using the current interface at deployment, 7B. ALFWorld uses game success. SGD and STE require an exact generated call. All contrasts use unrounded values.}
+\label{tab:ordinary}
+\end{table}
+
+\paragraph{A dependence that hides at acquisition.}
+At 7B, refreshing requests improves the final metric in all three curricula (Table~\ref{tab:ordinary}). At the moment of acquisition the same change has little benefit (Figure~\ref{fig:refresh}). In the household games, for example, original replay achieves 73.41\pct{} on new goals following the relevant update, compared with 71.76\pct{} for current replay. The final ranking reverses by 45.50 points. Refreshing uses 0.87\pct{} more training input tokens on average in this setting.
+
+\paragraph{How much of the action is predictable?}
+We calculate Equation~\ref{eq:mi} from training presentations including repetitions. The historical lists supply 1.535 bits per example in ALFWorld, 1.654 in SGD and 0.639 in STE, averaging equally over orders. An in-sample lookup that uses only the list predicts the correct procedure on every historical ALFWorld example. It predicts the correct name on 58.0\pct{} of SGD and 8.9\pct{} of STE presentations. The household setup is an extreme case. In STE, lists disclose the group of tools even when they cannot identify the exact tool.
+
+\subsection{Changing which wrong answer is attractive}
+
+A change in input length, general difficulty or the number of distractors could affect final scores. To test a more specific prediction, we intervene on the pairing of lists with requests in a separate household experiment. This time every list contains the correct answer.
+
+Arrange the available procedures in a circle in order of introduction. Form consecutive windows and alphabetize each list before display. Two training conditions put the answer at opposite ends of the defining window. On the screen those endpoints have no fixed position. We keep the same requests, targets and multiset of inventories in each batch. At evaluation, show both fits the same three-name window in which the correct procedure is the middle member of the circular ordering. Both endpoints are wrong.
+
+When trained to associate the answer with the first endpoint, the 7B model picks the first wrong choice on 7.67\pct{} of trials and the other on 1.26\pct{}. The opposite assignment produces rates of 1.19\pct{} and 23.61\pct{}. Half the difference in these preferences is 14.42 points $[12.75,16.53]$. At 1B it is 12.33 $[10.44,14.47]$. The shifts show that the identity of the error responds to the history of list assignment, even when all evaluated choices remain visible. This experiment uses the answer during training to select a legal list and cannot be used as an inference policy.
+
+
+\input{memory}
+
+\input{credit}
+
+\input{house}
+

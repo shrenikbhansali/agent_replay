@@ -1,0 +1,35 @@
+\section{Practice with other people's preferences}
+\label{sec:clients}
+
+A larger action space changes what the agent can simulate. We use restaurant and lodging listings from TravelPlanner \citep{planner}. An assistant must generate the exact name of an available listing. Each returning traveler has one priority per service, price or rating. Two histories reverse all 16 priorities for the same eight people. We test decisions where the cheaper option has a lower rating. We show both option orders. A history-independent policy can succeed on at most half the choices. This experiment uses real listing names and attributes, fictional people and computed rank badges. It is a test of preference use, not full itinerary planning.
+
+\paragraph{A change in clientele.}
+After initial training, the agent serves eight new clients in other cities. In one continuation each has a stable preference per service. In another we shuffle just the new names among the examples of each minibatch. Every listing, every answer in order, and every batch's input token counts stay fixed. At 7B, returning-client accuracy changes from 71.9 to 74.2\% with stable identities. Shuffling the names drops it to 51.9\%. At 1B the starting accuracy is just 51.5\%. Stable identities improve it to 65.4\%, while shuffling yields 50.4\%. A consistent change of the names gives 68.1\%. Even when acquisition is weak, the structure of later supervision can improve earlier choices \citep{bwtmap}.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Can a third cohort repair the first?} Percent correct on returning clients. After damage by shuffling names, each model practices in 52 fresh cities with eight new people. Paired requires the two agents with opposite histories to both choose correctly on the same prompt.}
+\label{tab:travel}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrr@{\hspace{8pt}}rrr@{}}
+\toprule
+ &\multicolumn{3}{c}{1B}&\multicolumn{3}{c}{7B}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & Each & Both & Paired & Each & Both & Paired\\
+Stage & order & orders & & order & orders & \\
+\midrule
+Initial &51.5&35.5&23.8&71.9&62.2&52.4\\
+Damaged &50.4&37.1&13.3&51.9&36.5&14.0\\
+\midrule
+Shuffled &50.2&38.0&9.9&50.7&36.9&11.1\\
+Stable &53.6&40.8&16.1&69.5&64.4&50.1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Repair after damage.}
+From the damaged model the assistant simulates eight further customers. It draws their preferences, generates pairs of real listings and calculates the best available name for each. None of these people or cities appeared earlier. Stable practice restores most of the lost 7B behavior (\cref{tab:travel}). The gain over another round of name shuffling ranges from 16.1 to 23.6 points across splits. On the 1,171 displays where both agents were initially correct and then chose the same valid name, accuracy rises from 50 to 72.6\%. At 1B, improvement over the damaged model averages just 3.3 points and reverses on one split. The effect is also weaker without rank badges (\cref{app:travel}). The name intervention changes how learnable the new task is. It leaves open which structure in the later task matters.
+
+\paragraph{Reading before practicing.}
+Now give the agent the roster of returning clients and one fact common to both histories. Half of each service's customers prefer rating. On each new display the agent can train to satisfy that count without deciding who prefers what. At 7B this yields 50.3\%. Instead, first score each name under the damaged model across all 128 practice displays per service. Assign rating to the four people with the greatest average log odds for the better-rated option, then train on this fixed table. Accuracy rises to 80.6\%, above even the original 71.9\%. The table itself gets 78 of 96 preferences right. The model follows it on 99.3\% of decisions, including nearly every case where the table is wrong. Accuracy when only one option is available drops from 98.8\% to 87.8\%. \Cref{app:travelread} gives these comparisons, including 1B and the role control.

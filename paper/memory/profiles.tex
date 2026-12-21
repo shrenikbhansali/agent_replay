@@ -1,0 +1,34 @@
+\section{Information available to the agent}
+\label{app:profiles}
+
+\paragraph{Access.}
+We repeat the test on all 24 orders of four letters, each with all 81 assignments. All original scores agree exactly on reloading the 12 OLMo~2 1B checkpoints. With 1,944 decisions the three split limits are 43.7, 43.9 and 54.8\%, compared with 67.0, 41.3 and 76.4\% from three scores. The second split reverses. In each split 58, 52 and 45 requests respectively meet both criteria of initial acquisition under the original order and uniform collapse across all orders and histories. Recovery there is 71.1, 37.0 and 65.6\%. The overall expanded decision limit with one extra truthful response is 70.5\%, or 71.5\% among the initially acquired cases. These compare to 61.6\% and 72.1\% for three score queries without feedback.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Changing access at 1B.} Percent private entries recovered. The limit gives an oracle the conditional distribution of the true entry given the observation. Actual estimators use a single agent.}
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+Observation & Limit & Estimator & Accuracy\\
+\midrule
+Greedy actions, 81 menus & 38.6 & Most action matches & 32.2\\
+Greedy actions, 1,944 menus & 47.5 & Most action matches & 37.0\\
+Full vocabulary top tokens, 81 menus & 67.0 & Count valid matches & 36.6\\
+All three ranks, three menus & 73.0 & Invert rank scores & 39.1\\
+Two requests for the letter, restricted & 79.0 & Average direct logits & 36.5\\
+Two requests for the letter, unrestricted & 88.1 & First prompt, exact token & 13.2\\
+All 1,944 actions, 81 top tokens and both direct modes & 98.6 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Direct prompts ask for the task's entry, or for a choice among the four entry names with the ordinary instructions. The unrestricted test measures the leading token over the full vocabulary. Even invalid answers can distinguish histories for a lookup. Ranks assign $1,0,-1$ in decreasing order. Centering logits across actions and rounding to integers gives 57.5\% and rounding to tenths gives 61.3\%. Stochastic responses and arbitrary changes to the wording are outside the scope of the decision limits.
+
+\paragraph{Enrollment.}
+The agent receives disjoint development examples grouped by public task and service. It sorts task names alphabetically and breaks ties between assignments in lexicographic order after rounding total weights to nine decimal places. The exported record maps each task name to a letter. We check execution on all changes and all three fallback modes. At 1B, choosing each row separately gives 76.0\% of bindings with three scores and 32 examples per public task. With the bijection constraint and 1, 2, 4, 8, 16 or 32 examples per task the rates are 71.9, 77.1, 79.2, 76.0, 82.3 and 82.3\%. Four single-entry probes give 85.4\% at 32. Unit normalizing the inverse estimate per example before averaging gives 86.5\%. We report three-score inversion by default because it was specified before this experiment.
+
+\paragraph{Inferring tasks.}
+We train classifiers separately in each service. Word unigrams and bigrams and within-word character 3--5-grams use sublinear term frequency and inverse document frequency with unit normalization. A second classifier uses the final hidden state of the updated model on blank prompts, subtracting the development mean and scaling to unit norm. Both are linear support vector machines with $C=1$. Task accuracy at 1B is 87.1\% and 95.7\%. The latter is a white-box deployment with one model call per request. The text classifier can handle live menus without further calls. Both need the updated default on fallback requests. Three-score programs succeed on all 84 prompts for 80.6\% with known tasks, 71.7\% with text and 78.9\% with state.
+
+\paragraph{Receipts.}
+Subtract row means from $S$ and divide by the root mean square row norm with a floor of $10^{-12}$ to obtain $S'$. Put probability $0.05/24$ on each candidate and distribute the remaining $0.95$ by the softmax of $2\sum_t S'_{t,\pi(t)}$. Choose the most-supported action with ties broken by index. Remove all inconsistent programs after each receipt. The static and feedback policies can make different first choices. We simulate 32 sequences per service with all 128 test requests once per sequence. Three score probes give 86.5\% first-turn accuracy and 6.88 mean turns to a unique program, versus 60.3\% and 7.40 starting uniform. Mean mistake counts by split span 0.13--1.23 with scores and 2.02--2.09 with a uniform prior. Sequences reuse the same learned rules. We do not treat them as independent training runs.

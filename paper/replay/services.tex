@@ -1,0 +1,28 @@
+\subsection{Transferring to new service calls}
+\label{app:services}
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Distinct} & \multicolumn{2}{c}{Before update} & \multicolumn{2}{c}{After update} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Service & Subset & Calls & Dialogues & Direct & Assisted & Direct & Assisted & Drop in benefit\\
+\midrule
+\tablerows{dialogue}
+\bottomrule
+\end{tabular}
+\caption{Which service requests still benefit from examples? OLMo 2 7B sees function signatures throughout. Assistance adds two examples. We measure the reduction in the advantage from examples on exactly the same requests across a weight update, with paired 95\pct{} intervals in points. Rows overlap. Each service is incoming or earlier at different times. Within a subset, eligible requests can vary across the five orders.}
+\label{tab:services}
+\end{table*}
+
+We start with the first service and study the following seven service introductions in each order. The agent must predict a call at a known call opportunity using only the conversation so far. Demonstrations come from other conversations. During practice, the agent sees each slot twice, once with and once without its two retrieved examples. We evaluate with the current list of signatures and archive immediately before and after each parameter update. The direct prompt includes the signatures. A new call requires a nonempty mapping and a method--argument combination absent from all demonstrations taught so far. A new value is absent from every earlier or newly installed training call.
+
+Table~\ref{tab:services} averages over calls within a dialogue, eligible dialogues within service, services within each group, releases and orders. The intervals share 10,000 dialogue resamples within each service across orders and conditions. Each call can occur repeatedly. The drop in benefit of examples on incoming new calls exceeds the drop on earlier new calls by 17.63 points $[13.39,21.81]$. The reduction on incoming calls ranges from 16.69 to 24.37 points by order. Of the 546 presentations where only the assisted agent initially succeeds, 420 become successful under both prompts. These counts have no service weighting and include repeated presentations. Conditioning on prior success cannot identify why the agent improved.
+
+\paragraph{Which part improves?}
+On incoming new calls before the update the agent supplies the correct method with and without assistance on 86.10 and 83.17\pct{} of requests. Correct arguments are much more sensitive at 44.95 and 21.33\pct{}. After the update the arguments are correct on 68.42 and 66.43\pct{} respectively. This measures a change in how much an agent can benefit from retrieval. It does not establish which example taught a particular request.
+
+\paragraph{A separate training intervention.}
+Two other learners always see two examples during training. One gets the closest examples. The other uses the same demonstration blocks reassigned across requests in the same training step, subject to dialogue and duplicate exclusions. On earlier services after updating, the first benefits more from retrieval by 8.54 points $[6.53,10.54]$. Its assisted calls score 64.09\pct{} against 65.76\pct{} for the second. Direct calls score 4.01\pct{} against 14.21\pct{}. Poor format compliance when examples disappear limits this comparison. For two training policies independently evaluated in earlier runs, changing inference batch composition changes 69 of 9,134 common success indicators. We use the matched batches for every reported contrast here.

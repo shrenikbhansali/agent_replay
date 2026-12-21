@@ -1,0 +1,71 @@
+\section{How large can the price be?}
+\label{sec:price}
+At a positive leading constant, $Q^2/C^2$ measures the extra reviews needed by one batch to attain the same small marginal error. The analogous local ratio uses $Q(m),C(m)$. The distinction between these ratios matters.
+
+\subsection{Unrestricted populations}
+Let $E_j$ be independent unit exponentials. Define
+\begin{equation}\label{eq:beta}
+ \beta_k=\frac1{\sqrt\pi}\,
+   \EE\sqrt{\frac1k\sum_{j=1}^k\frac1{E_j}} .
+\end{equation}
+
+\begin{theorem}[Exact global price]\label{thm:global}
+Over finite problems with $k$ scores and $C>0$,
+\[
+  \sup Q^2/C^2=\beta_k^2
+       \sim (\log k)/\pi .
+\]
+The supremum is unchanged for complete pairs with $2k$ labels per side and scores in $[0,1]$. For $k=2$ it equals $\pi^2/8$. If every $A_t$ has nullity at most one, then $C=Q$, and even $C(m)=Q(m)$ for every $m$.
+\end{theorem}
+
+\paragraph{Proof idea.}
+Let $D_x=\diag(x)$, and define the type radius
+\[
+ d_t(x)=\min_H\max_s
+  \norm{(f_t D_x-A_t\tran H)_{s,:}}_2,\quad
+ a_{tj}=d_t(e_j).
+\]
+Maximizing over log laws in the common version of \cref{lem:dual} replaces the energy constraints by $\sum_s\norm{Y_{s,:}}_2\le1$ (\cref{app:prices}). This is the dual ball for the radius. Fitting each scalar separately and optimizing only the review counts by type gives
+\begin{align*}
+ C&=\max_x\sum_t w_t d_t(x),\\
+ C\le Q&\le D=\max_x\sum_t w_t\norm{x\odot a_t}_2 ,
+\end{align*}
+with the same nonnegative unit directions as before. A type has $d_t(x)\ge\max_j x_j a_{tj}$. For $x$ attaining $D$, put $Z_j=x_j/\sqrt{E_j}$. By homogeneity,
+\[
+ C\,\EE\norm{Z}_2\ge\sum_t w_t\EE\max_j Z_j a_{tj}
+     =\sqrt\pi\,D .
+\]
+The last identity is the max-stability of Fr\'echet variables \citep{stoev}. The left expectation is symmetric concave in $x_j^2$ and largest for equal weights, giving the upper bound.
+
+To attain it in the limit, label both sides by residues modulo $2k$. A difference $2(j-1)$ or $2(j-1)+1$ encodes coordinate $j$ with sign $+$ or $-$. The score vector is $\pm a_{tj}e_j$. A uniform first endpoint and either shift give identical logs, so $d_t(x)=\max_j x_ja_{tj}$ and $Q=D$. Choose types with independent Fr\'echet amplitudes $a_{tj}=1/\sqrt{E_j}$. Max-stability now gives $C=\sqrt\pi$ for every direction, while $D=\sqrt\pi\,\beta_k$. Truncation, discretization and rescaling recover finite examples.
+
+\begin{example}[Two pilot reviews]\label{ex:two}
+Use two equally sized types with amplitudes $(1,b)$ and $(b,1)$ for $b=\sqrt2-1$. Review one uniform case per type. According as zero, one or two pilot shifts encode coordinate one, sample the first type with probability $1-1/\sqrt2$, $1/2$ or $1/\sqrt2$ for each remaining draw. With $4,096$ cases per type and $B=64$, a shrunken importance estimate has worst RMSE at most $0.07969$ in signed units. Every batch has worst RMSE at least $0.08103$. The finite proof is in \cref{app:finite}.
+\end{example}
+
+\subsection{Prescribed frequencies and one missing pair}
+\label{sec:forbid}
+The two risks in the global ratio can be largest at different log laws. To price a round for populations with a specified prevalence, instead hold $m$ fixed.
+
+\begin{theorem}[The role of support]\label{thm:local}
+For all feasible centers with $C(m)>0$, the squared price is at most $k$. For complete pairs the supremum of that price over problems and centers is $\Theta(\log(k+1))$. More explicitly it lies in
+\[
+ \left[\beta_k^2,\ \min\{k,36(\sqrt{\log k}+2)^2\}\right].
+\]
+For pairs with just one forbidden cell the supremum is $k$. All these lower bounds need only one type. In fact the complete local supremum is strictly above $\beta_k^2$ for $k=3$ and for all sufficiently large $k$.
+\end{theorem}
+
+For the general bound, keep a single column of a batch witness in \eqref{eq:K}. It is feasible for the common problem with that column's state law. Summing with weights $x_j$ costs at most $\norm{x}_1\le\sqrt k$ in root risk.
+
+\paragraph{Where the linear factor comes from.}
+On each side allow a blank $\star$ and $k$ groups with two tags apiece. Score $j$ is $+1$ for matching tags within group $j$, $-1$ for unequal tags within that group and zero otherwise. Set $d=1/(2k-1)$. On each side each group has marginal mass $d$ split equally, and the blank has mass $(k-1)d$. Exclude just $(\star,\star)$. This models an archive screened for at least one tag.
+
+Exactly $d$ mass must now have two nonblank endpoints. If $h_j$ is the mass inside group $j$ on both sides, then $\sum_j h_j\le d$. In the oracle design, use intensity $h_j/d^2$ on logs from group $j$ and zero on blanks, filling unused capacity and taking positive limits. With $h$ in \eqref{eq:est} set to zero, each second moment is at most $d^2$. Conversely a different table for each $j$ can put the entire $d$ inside group $j$ and pair all other groups with blanks. All logs look the same. The balanced signs in these blocks give a batch witness with $Q(m)\ge\sqrt k\,d$, attaining the bound.
+
+Allowing blank pairs of total mass at most $s$ raises $C(m)^2$ to $d(d+s)$ while $Q(m)^2=kd^2$ stays fixed. With the full table the price in this example falls to one. \Cref{app:finite} gives a finite pilot rule with a certified factor above $2.54$ in squared risk on a related class with $k=8$, $n=10^5$ and $B=400$.
+
+\paragraph{Why completeness matters.}
+On a complete table, any subcoupling of the margins can be filled using the product of its deficits. This converts the common witness problem into a constraint on sums of vector lengths in each row and column. A randomized rounding of a batch witness into a subcoupling, followed by double centering, loses only $O(\sqrt{\log k})$ in root risk. The missing cell prevents this completion.
+
+\paragraph{Even complete local tables can cost more.}
+Consider three groups per side with uniform margins and an internal fair bit. For two \emph{different} groups give the tag sign to the sole metric omitted by those groups. Equal groups score zero. A common law can realize the weights of a permutation, which can give two edges to one metric or one edge to each. This yields $C(m)=2/3$. Distinct transpositions for the three metrics give $Q(m)^2=2/3$. Thus the price is $3/2$, strictly above $\beta_3^2\simeq1.377$. \Cref{app:matching} gives the details and a family with leading constant at least $0.3457$ in front of $\log k$, above $1/\pi$.

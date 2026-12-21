@@ -1,0 +1,67 @@
+\section{Lower bounds for the worst matrix}\label{lin:lower}
+We give details for the asymptotic assertion in \cref{thm:activelower}, including the endpoint regimes. Throughout $q\ge1$. The lower bounds allow bias.
+
+\subsection{Reduction to a deterministic subset question}
+\begin{lemma}\label{lem:activelower}
+For any fixed $U$ the optimal factor is at least
+\begin{equation}\label{lin:trace}
+ \frac{1}{r}\min_{|S|=s}
+ \operatorname{tr}((U_S^\top U_S)^{-1}-I_d)
+ =\frac{1}{r}\min_{|J|=q}
+ \operatorname{tr}((V_J V_J^\top)^{-1}-I_q)
+\end{equation}
+with singular inverses charged infinity. Here $V$ is an orthonormal basis of the complementary space.
+\end{lemma}
+\begin{proof}
+Generate $y=U\theta+Vg$ with $\theta\sim\mathcal N(0,t I_d)$ and $g\sim\mathcal N(0,I_r)$ independent and $t>1$. Its target is $\theta$ exactly and the mean residual energy is $r$. We may pad any adaptive procedure to $s$ distinct queries and condition on its random seed. The posterior given the ordered transcript is the Gaussian posterior based on the selected coordinates. To see this, on the event of any particular index sequence all the restrictions on the data defining this event already depend only on the observed values. Gaussian conditioning then gives covariance
+\[
+ tI_d-t^2 U_S^\top(I_s+(t-1)U_S U_S^\top)^{-1}U_S .
+\]
+This expression depends on the selected set, though the posterior mean depends also on the responses. Conditional mean squared error is bounded below by the trace. For an eigenvalue $a$ of $U_S^\top U_S$ the posterior eigenvalue is $t(1-a)/(1+(t-1)a)$. Minimize over sets and send $t$ to infinity. There are only finitely many sets. This gives the first expression. For $J=S^c$, the matrices $I_d-U_S^\top U_S=U_J^\top U_J$ and $I_q-V_JV_J^\top=U_J U_J^\top$ have identical nonzero eigenvalues, proving the second.
+\end{proof}
+The reduction also applies on any smaller block with the same $d,s$ by padding $U$ with zero rows and setting the other responses to known zeros. For $s=d$, use such a block of $d+1$ rows with complementary column $\mathbf 1/\sqrt{d+1}$. The lower bound on that block is $d$, as desired.
+
+For any size take a real $U$ with all squared row norms $d/n$. Such a basis exists by taking sine and cosine pairs of the discrete Fourier basis, adding the constant column for odd $d$. There are enough pairs since $d<n$. By the arithmetic--harmonic mean inequality on the two expressions in \eqref{lin:trace} this gives
+\begin{equation}\label{lin:flat}
+ \mathcal R(n,d,s)\ \ge\
+ \max\left\{\frac{dq}{sr},\,\frac{dq}{r^2}\right\}.
+\end{equation}
+This proves the two other exact cases, and gives the asymptotic claim if $d=o(h)$ or $q=o(h)$.
+
+\subsection{All subsets of a random subspace}
+We now handle the regime where $d,h,q$ are all bounded below by a positive constant times $n$. Let $G$ be $n\times d$ with independent standard real Gaussian entries, and set $U=G(G^\top G)^{-1/2}$. For fixed $S$, write $G_1=G_S$, $G_2=G_{S^c}$. The first trace in \eqref{lin:trace} is
+\[
+ \operatorname{tr}\left(G_2^\top G_2(G_1^\top G_1)^{-1}\right).
+\]
+We show that, with probability tending to one, every such trace is at least $(1-o(1))dq/h$ in the sense of a lower bound at each fixed relative tolerance. A typical-set estimate for a single subset would not justify this conclusion.
+
+We use a simple concentration bound. For a centered sum of independent variables $w_i(Z_i^2-1)$ with standard normal $Z_i$ and $0\le w_i\le M$, each tail at distance $x>0$ is at most
+\[
+ \exp\left[-c\min\left\{\frac{x^2}{\sum_i w_i^2},\frac{x}{M}\right\}\right]
+\]
+for a universal $c>0$. This follows by applying the exponential Markov bound at $|t|\le 1/(4M)$ and expanding $-tw_i-\frac12\log(1-2tw_i)\le 2t^2w_i^2$. The same bound applies to Gaussian quadratic forms by orthogonal diagonalization.
+
+Fix a small $\tau>0$ and $\lambda=\tau n$. Write $B=(G_1^\top G_1+\lambda I)^{-1}$ and $T=\operatorname{tr} B$. Partition the columns into a fixed number (depending on $\tau$ and the limiting proportions) of blocks, each of size $k$ between $c_\tau n$ and $\tau n$ for a positive $c_\tau$. For a block of columns $Z$, denote the remaining columns of $G_1$ by $X$. By the Schur complement the corresponding diagonal block of $B$ is
+\[
+ (\lambda I_k+Z^\top H Z)^{-1},\qquad
+ H=I_s-X(X^\top X+\lambda I)^{-1}X^\top .
+\]
+Here $0\preceq H\preceq I_s$ and
+\[
+ \operatorname{tr} H=h+k+\lambda\operatorname{tr}(X^\top X+\lambda I)^{-1}
+ \le h+k+\lambda T .
+\]
+The last inequality follows by the block inverse formula. Conditional on $X$, the trace of $Z^\top H Z$ is at most $k(\operatorname{tr}H+\tau n)$ except with probability $\exp(-c'_\tau n^2)$. Indeed the weights are the eigenvalues of $H$, each repeated $k$ times. Apply the arithmetic--harmonic mean inequality to each inverse block and sum. Except with this order of failure probability,
+\[
+ T\ge\frac{d}{h+\tau n(3+T)} .
+\]
+If $T\ge d/h$ the required lower bound already holds. Otherwise substitute $d/h$ in the denominator. In both cases $T\ge (1-O(\tau))d/h$, uniformly for the stated proportions.
+
+Conditional on $G_1$, replace the inverse in the desired trace by its smaller regularized version $B$. Now $\operatorname{tr}(G_2^\top G_2 B)$ has mean $qT$, with maximum weight $1/(\tau n)$ or less and squared weights summing to at most $qT/(\tau n)$. On the event just proved, its probability of falling below $(1-\tau)qT$ is again at most $\exp(-c''_\tau n^2)$. A union bound over at most $2^n$ subsets and then taking arbitrarily small fixed $\tau$ proves the asserted lower bound in this regime.
+
+\subsection{Removing the proportionality restriction}
+Pass to a subsequence along which $d/h,q/h$ converge in $[0,\infty]$. Zero limits were handled in \eqref{lin:flat}. For the other cases let $L$ be a large fixed positive integer.
+
+First, if $q/h\to\infty$, reduce $q$ to $q_0=Lh$ by using the zero-row padding described after \cref{lem:activelower}. This retains $d,h$ and loses at most the factor $L/(L+1)$ in the target lower bound, since only $q/(q+h)$ changes. We are left with $q/h$ tending to a finite positive number.
+
+If $d/h\to\infty$ in this reduced problem, choose $d_0=Lr$, $n_0=d_0+r$ with the same $q,h$. Use the proportional construction at this size and write $V_0$ for the resulting complementary frame. Put $m=\floor{n/n_0}$, stack $m$ copies of $V_0/\sqrt m$ and append zero rows to obtain $V$ of size $n\times r$ with orthonormal columns. Take any orthonormal complement $U$. Every nonsingular $V_J V_J^\top$ in \eqref{lin:trace} selects distinct rows of $V_0$ and no zero rows. Its trace after inversion and subtraction of the identity is $m$ times the corresponding trace at the smaller size, plus $(m-1)q$. Thus the lower bound on the factor is at least $(1-o(1))m d_0 q/[(h+1)r]$. Since $m d_0/d\to L/(L+1)$ this costs at most one more factor tending to one as $L$ grows. These steps exhaust the subsequential regimes. Taking $L$ arbitrarily large proves the asymptotic assertion in \cref{thm:activelower}.

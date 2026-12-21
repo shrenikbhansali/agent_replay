@@ -1,0 +1,58 @@
+\section{Can feedback help?}\label{lin:dual}
+We now fix $U,L,s$ and assume $L\succ0$. Define $\rho$ to be the smallest $a$ for which a procedure satisfies
+\begin{equation}\label{lin:instance}
+ \EE\|\hat\theta-\theta\|_L^2\le a\|g\|^2
+ \qquad(\theta\in\RR^d,\ g\in\RR^r).
+\end{equation}
+We consider two versions. The unrestricted version allows bias. In the unbiased version we require $\EE\hat\theta=\theta$ for every $y$. In both cases the procedure may use any measurable adaptive rule to read at most $s$ responses, then output any measurable function of the transcript and its randomness.
+
+\begin{theorem}[Exact value for a fixed design]\label{thm:adapt}
+In both versions $\rho$ equals the minimum of
+$\lambda_{\max}(\EE B^\top L B)$ over distributions on pairs $(J,B)$ satisfying \eqref{lin:omit} with $|J|=q$. Impose $\EE B=0$ only in the unbiased version. Equivalently,
+\begin{equation}\label{lin:dualval}
+ \rho=\sup_{T,Z}\ \min_{J,B}
+ \left\{
+ \|L^{1/2}(B-Z)T^{1/2}\|_F^2
+ -\|L^{1/2}Z T^{1/2}\|_F^2
+ \right\},
+\end{equation}
+where $(J,B)$ obey the same support constraint, $T\succ0$ has trace one, and $Z\in\RR^{d\times r}$ is arbitrary for unbiased estimation and zero otherwise.
+\end{theorem}
+Thus a fixed distribution of queries and linear reconstructions is optimal, even among procedures with feedback. This statement concerns a relative mean squared guarantee on the entire response space. Other information models, input restrictions and error measures can lead to very different conclusions \citep{adaptpower}.
+
+\begin{proof}
+First consider the linear problem. Its minimum is attained. Conditional on each $J$ we may replace $B$ by its conditional mean without increasing risk. More explicitly, let $p_J$ be the probability of $J$ and $D_J=p_J B_J$, with a separate variable $H_J$ for the risk contribution. Impose
+\begin{align}
+ D_JV_J^\top&=-p_J U_J^\top,\nonumber\\[-2pt]
+ \begin{pmatrix}p_J I_d& L^{1/2}D_J\\
+ D_J^\top L^{1/2}& H_J\end{pmatrix}&\succeq0 .
+ \label{lin:perspective}
+\end{align}
+For $p_J>0$ the Schur complement is precisely $H_J\succeq p_J B_J^\top L B_J$, and $D_J=0$ when $p_J=0$. Add $p_J\ge0,\sum p_J=1$. Let $\mathcal K$ consist of pairs $(H,D)$ with $H\succeq\sum H_J$ and $D=\sum D_J$. For the unrestricted version drop the second coordinate. This set is convex and closed because bounded $H$ bounds all variables in \eqref{lin:perspective}. A feasible unbiased law exists by \cref{thm:active}.
+
+For any $a$ below the linear optimum, $(aI_r,0)$ lies outside $\mathcal K$. Strict separation gives some symmetric $T$ and multiplier $C$ such that for every admissible individual map,
+\[
+ \tr(T B^\top L B)+2\langle C,B\rangle_F>a\tr T
+\]
+with a uniform positive gap. In the unrestricted case $C=0$. The upward closure in $H$ implies $T\succeq0$, and feasibility at $D=0$ forces $T\ne0$. Normalize $\tr T=1$. If necessary mix $(T,C)$ slightly with $(I_r/r,0)$ to make $T\succ0$, preserving strict separation since the extra quadratic term is nonnegative. Set $Z=-L^{-1}C T^{-1}$. Completing the square yields the lower side of \eqref{lin:dualval} for the linear optimum. The reverse follows by averaging its objective under any feasible law and using $\tr T=1$.
+
+To show that arbitrary procedures obey the same lower bound, fix $T,Z$ in \eqref{lin:dualval}. Draw independent
+$\theta\sim\mathcal N(0,tI_d)$ and $g\sim\mathcal N(0,T)$. The integrated risk in \eqref{lin:instance} is at most $a$. In the unbiased case the estimation error is orthogonal in expectation to $Zg$, by conditioning on the entire vector $y$. Therefore in both versions
+\begin{align*}
+ \EE\|\hat\theta-\theta-Zg\|_L^2
+ &=\EE\|\hat\theta-\theta\|_L^2
+   +\|L^{1/2}ZT^{1/2}\|_F^2 .
+\end{align*}
+This is the reason for shifting the target in the dual.
+
+Pad the queries to $s$ distinct rows and condition on the random seed. On the event of a particular ordered index sequence, each restriction that led to this sequence is a function of the observed responses. The posterior given the transcript is thus the ordinary Gaussian posterior given those coordinates. Its covariance depends on the indices alone. The integrated squared loss for the shifted target is at least the minimum posterior loss over all fixed sets. For a fixed omitted set $J$, Gaussian conditional expectation is linear, so this posterior loss equals
+\begin{align*}
+ \min_{A:\,A_{:,J}=0}\quad&
+ t\|L^{1/2}(AU-I_d)\|_F^2\\
+ &+\|L^{1/2}(AV-Z)T^{1/2}\|_F^2 .
+\end{align*}
+As $t\to\infty$ the first term enforces $AU=I_d$. Indeed any sequence of bounded loss has bounded $AV$ and $AU$, hence bounded $A$, and all limit points satisfy the equality. Conversely every exact map has zero first term. The limit is infinite for infeasible sets. There are finitely many sets, so the minimum converges to the constrained minimum. Substitute \eqref{lin:omit} and subtract the shift cost. This gives \eqref{lin:dualval} as a lower bound for every procedure. The optimal linear law attains it.
+\end{proof}
+
+The proof allows any prescribed family of permitted observation sets, including nonuniform fixed row costs, provided there is a feasible law in the version under study. Whether a row is affordable must be determined before labels are known. Our universal bound uses the full family of size-$s$ sets.
+

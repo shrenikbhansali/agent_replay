@@ -1,0 +1,25 @@
+# Cleanup and Storage Ledger
+
+Maintained from 21 December 2026 to keep Scratch within the 1,000,000-file inode quota and 1,024 GB disk quota without affecting any active, certified, or referenced research artifact.
+
+## Invariants (never deleted)
+- `logs/` (all Slurm logs, command manifests, job ID lists — required by `src/cl_usage.py` for cumulative GPU-hour accounting)
+- `results/program/` (all certified outputs, `checked.json`, CSVs, and archives)
+- `src/`, `notes/`, `paper/`, `jobs/`, `env/`, `models/`
+- Any `runs/` directory created on/after 18 Dec 2026 or referenced by any study `>= 460`, `paper/replay/`, or live Slurm job.
+
+## Batch 1 — Strictly pre-Dec-18 unreferenced `runs/` directories
+- **Date / Job:** 2026-12-21 ~07:20 UTC, CPU job `7862005` (`ed-clean1`), log [ed-clean1-7862005.log](../logs/ed-clean1-7862005.log)
+- **Full JSON manifest:** [cleanup_batch1_manifest.json](../logs/cleanup_batch1_manifest.json)
+- **Safety verification:** Verified every prefix had `max(mtime) < 2026-12-18 00:00 UTC` AND zero regex matches across all `src/*.py` (unnumbered or study `>= 460`), all `paper/replay/*`, and all `results/program/<n>=460/**/checked.json`.
+- **Freed:** 305 directories, **10,969 files/inodes**, **11.90 GB** (Scratch: 962,081 → 951,114 files; 746.8 → 743.2 GB).
+- **Deleted prefixes (15):** `alternatives414` (12 dirs, 0.11 GB), `basis327` (3 dirs, 2.41 GB), `duel428` (144 dirs, 0.50 GB), `inside448` (18 dirs, 0.80 GB), `native436` (2 dirs, 0.11 GB), `pair423` (18 dirs, 1.91 GB), `pending432` (38 dirs, 4.13 GB), `resample317` (3 dirs, 0.10 GB), `scale413` (12 dirs, 0.80 GB), `student454` (6 dirs, 0.33 GB), `timeout` (1 dir, <0.01 GB), `workflow420` (12 dirs, 0.68 GB), `write242` (14 dirs, 0.01 GB), `write260` (8 dirs, 0.01 GB), `write264` (14 dirs, 0.01 GB).
+- **Regeneration:** All summary tables and reports remain intact in `results/` and `notes/`; raw run directories can be regenerated from the corresponding scripts in `src/` and GPU manifests in `logs/cl_*_commands.txt` if ever needed.
+
+## Batch 2 — Transitive-closure unreferenced pre-Dec-18 `runs/` directories
+- **Date / Job:** 2026-12-21 07:24–07:25 UTC (02:24–02:25 EST), CPU job `7862029` (`ed-clean2`), log [ed-clean2-7862029.log](../logs/ed-clean2-7862029.log)
+- **Full JSON manifest:** [cleanup_batch2_manifest.json](../logs/cleanup_batch2_manifest.json)
+- **Safety verification:** Computed the transitive local-module import closure starting from all `src/*` study scripts `>= 460` plus core utilities (`cl_usage`, `schoollm`, `joint674`, `seal511`), all `paper/replay/*` files, and all `results/program/<n>=460/**/checked.json`. Verified every deleted prefix had `max(mtime) < 2026-12-18 00:00 UTC` AND zero references anywhere in the transitive closure or live Slurm jobs.
+- **Freed:** 88 prefixes, 2,139 directories, **84,200 files/inodes**, **91.87 GB** (Scratch dropped to **650.2 / 1,024.0 GB (63.5%)** and **866,966 / 1,000,000 files (86.7%)**).
+- **Cumulative freed (Batches 1–2):** 103 prefixes, 2,444 directories, **95,169 files/inodes**, **103.77 GB**.
+- **Regeneration:** All deleted directories were pre-Dec-18 exploratory runs superseded by the `>= 460` audited program; their summary records remain in `results/`, `notes/`, and `logs/`, and raw artifacts can be regenerated from the preserved `src/` scripts and `logs/cl_*_commands.txt` manifests.

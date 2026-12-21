@@ -1,0 +1,74 @@
+\section{What the same experiment can say about earlier failures}
+\label{app:history}
+
+There is a useful distinction between the performance on the remaining work and a retrospective comparison on jobs that have all been attempted. In the latter case let the release contain the success mask and the identifier of each accepted answer. On each failed job $t$, consider a menu of $m_t\ge 2$ answers, of which \emph{at most one} is correct. Write $y_t=0$ if none is correct and $y_t=i$ if answer $i$ is correct. On success the winner is known. We study a policy difference on the failed jobs only, with coefficients $c_t(i)$ summing to zero on each menu and $c_t(0)=0$. The target is $\sum_t c_t(y_t)$. Fix the release $h$ and the learner's coins, so these coefficients are fixed. Let $w(j)$ again be the conditional distribution of the hidden failed assignments in a reference world where there is no winner on any of these jobs. There are no pending marks. Allow all combinations of single winners and no winner. Keep the same common-path assumption as in \cref{sec:identification}.
+
+\begin{proposition}[Retrospective comparisons]\label{prop:historical}
+A particular comparison has a conditionally unbiased estimator in every compatible world if and only if
+\begin{align}
+ \sum_a w(a,j_{-t})c_t(a)&=0
+ &&\text{for every }t,j_{-t},\label{eq:center}\\
+ \sum_t w_{-t}(j_{-t})c_t(j_t)&=0
+ &&\text{for every }j\text{ with }w(j)=0,\label{eq:holes}
+\end{align}
+where $w_{-t}$ is the marginal distribution on the other coordinates. When these conditions hold, the unique unbiased function of the assignments, on their support, is
+\[
+ Z(j)=-\sum_t c_t(j_t)\left\{w_{-t}(j_{-t})/w(j)-1\right\}.
+\]
+Universal unbiasedness for all policy differences holds exactly for the product of uniform assignments, in which case $Z=-\sum_t(m_t-1)c_t(J_t)$.
+\end{proposition}
+
+\begin{proof}
+Put $A_y(j)=\prod_t\ind\{j_t\ne y_t\}$ and $W_y=\sum_j A_y(j)w(j)$. As in the proof of \cref{thm:support}, an estimator gives a signed vector $g(j)=w(j)Z(j)$ that must solve
+\[
+ \sum_j A_y(j)g(j)=W_y\sum_t c_t(y_t).
+\]
+The identity includes worlds of zero conditional mass, where both sides vanish. Fix $y_{-t}$ and sum the $m_t$ equations indexed by the single winners at $t$. Subtract $m_t-1$ copies of the no-winner equation at $t$. The left side vanishes. The other coordinates on the right cancel, leaving
+\[
+ 0=-\sum_j A_{(0,y_{-t})}(j)w(j)c_t(j_t).
+\]
+The avoidance indicators on all other coordinates span all functions of $j_{-t}$. Indeed, on any coordinate the single-winner rows form the matrix of ones minus the identity, which is invertible for $m_t\ge 2$. Their tensor product is invertible as well. This proves \cref{eq:center}.
+
+Allow a signed vector even outside the support of $w$ and set
+\[
+ g_*(j)=-\sum_t c_t(j_t)\{w_{-t}(j_{-t})-w(j)\}.
+\]
+For fixed $j_{-t}$ the $t$th summand totals zero over $j_t$ by \cref{eq:center} and the zero sum of $c_t$. Excluding the winner $i$ leaves $c_t(i)\{w_{-t}(j_{-t})-w(i,j_{-t})\}$. Multiplying by the other avoidance indicators and summing gives the desired contribution $W_y c_t(y_t)$. The solution is unique by the same product argument. It can be represented as $wZ$ precisely under \cref{eq:holes}. For arbitrary policy differences, apply \cref{eq:center} to a difference concentrated on any pair at one coordinate. All entries in that slice are equal. Repeating in every coordinate forces $w$ to be constant. Conversely the uniform law satisfies both conditions.
+\end{proof}
+
+\paragraph{Why both conditions are needed.}
+With two jobs and four choices each, take $w$ proportional to
+\[
+ \begin{pmatrix}
+ 1&1&0&2\\
+ 1&1&2&0\\
+ 0&2&1&1\\
+ 2&0&1&1
+ \end{pmatrix}.
+\]
+On each job compare the uniform policies on the first and second pairs of choices, so that $c_t=(1,1,-1,-1)/2$. Each term satisfies \cref{eq:center}. The marginals are uniform and the coefficients have opposite signs at every zero of the matrix. Thus their sum satisfies \cref{eq:holes}. Neither term in isolation does. Revealing information about the assignment can preserve a particular aggregate comparison without preserving its parts.
+
+\subsection{A test when the incumbent is favored}\label{app:tilt}
+
+For two alternatives on each failed request, the ability to test a change can be more robust than unbiased estimation. After conditioning as above, assume the reference law has independent marks and, on $d$ disagreements, tried the reference choice with probabilities $q_i\in(0,1)$. The assignments need not be equally probable. Let $S$ give $+1$ for every rejected reference and $-1$ for every rejected proposal, summed over disagreements. Let $H$ be the number of gains less losses on the failed jobs. Conditional on the release a gain forces a $+1$, a loss forces a $-1$, and a tie has no winner, giving $+1$ with probability $q_i$.
+
+\begin{proposition}[Sharp retrospective tail]\label{prop:biased}
+Order the $q_i$ from largest to smallest and let $B_{(i)}$ be independent Bernoulli variables with these probabilities. For integers $-d\le h\le d$ and any integer $s$ the largest conditional probability of $S\ge s$ in any world with $H\le h$ is
+\[
+ \max_{n\in\{d-|h|,\,d-|h|-2,\,\ldots\},\ n\ge0}
+ \pr\!\left\{\sum_{i=1}^n B_{(i)}\ge (n+s-h)/2\right\}.
+\]
+When $q_i=q\ge 1/2$, the largest $n$ suffices for $s>h$. In particular the null $H\le0$ can be tested with the upper tail of a binomial count with parameters $(d,q)$.
+\end{proposition}
+
+\begin{proof}
+Increase the gain one unit at a time until it equals $h$. Replace a loss by a tie or, when no losses remain, a tie by a gain. Each operation weakly increases the distribution of the score. At this gain the number $n$ of ties has the indicated range. Their placements can be chosen freely. All deterministic terms sum to $h$, so the largest $q_i$ maximize the tail at fixed $n$. Every such construction is feasible. For a test we can conservatively return one whenever $s\le h$.
+
+For constant $q$, the change in the tail at threshold $r=\lceil(n+s-h)/2\rceil$ on adding two more ties is
+\[
+ q^2\pr(X=r-1)-(1-q)^2\pr(X=r),\qquad X\sim\mathrm{Binomial}(n,q).
+\]
+For $s>h$ this is nonnegative since $r\ge(n+1)/2$ and $q\ge 1/2$. The edge cases follow by taking binomial masses outside the support as zero.
+\end{proof}
+
+The historical test uses the actual choice probabilities in the all-failure world conditional on the release. These need not equal the unconditional logging probabilities. It concerns the same past requests. Prediction of a change on new tasks requires further assumptions. When an order-insensitive grade can accept two distinct ordered results, a single-winner premise requires care. One way to ensure it is to require distinct multisets among representatives.

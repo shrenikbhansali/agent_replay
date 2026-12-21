@@ -1,0 +1,80 @@
+\section{Four-seed evaluation on new tool pairs}
+\label{app:confirmation}
+
+\paragraph{A separate test.}
+After analysis of the 538 development requests, we fixed the two practice choices, the 7B name ranker, the final checkpoint, the primary contrast $D=A(1)-A(0)$ in \cref{eq:direct}, and the analysis code before grading a further 1,321 requests. These are the remaining 314 unordered pairs of operations. We timestamped the plan internally and recorded hashes of the data and code. There was no public preregistration. Only the two practice policies and contrast specified here are primary. The analysis in \cref{app:match3} was developed later and gives an interpretation of the same contrast. It supplies no further replication.
+
+The training seeds are 268, 1681, 7611 and 4709. Each training run attempts all 2,764 practice requests, updates its long-lived adapter through four stages and uses its own approved examples to build an addressable memory. The order of requests is fixed. Training uses only one target operation per lesson. A distractor can incidentally create the same pair of names as in a test request. We compare an always documented single-request curriculum with one that adds a distractor independently with probability one half and hides the page independently with probability one half. We planned to require a positive estimate at every seed, a positive average after dropping any one operation, and a positive lower percentile in a paired bootstrap over unordered tool pairs. Our descriptive threshold for a substantial interaction was three percentage points at each size. Both sizes meet all three sign checks and this threshold.
+
+\begin{table}[ht]
+\centering\small
+\caption{Interaction $D$ in percentage points. Single runs, ranges across leave-one-operation-out estimates, and intervals allowing for shared operations. The main text uses paired bootstrap intervals. Each seed is a full trajectory of the continual learner.}
+\label{tab:repeats}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Model & 268 & 1681 & 7611 & 4709 & Mean & Omission range & Shared-operation interval\\
+\midrule
+1B & 5.09 & 5.18 & 4.89 & 4.93 & 5.02 & $[4.67,5.33]$ & $[3.31,6.74]$\\
+7B & 6.81 & 6.83 & 7.51 & 7.14 & 7.07 & $[6.72,7.37]$ & $[5.29,8.86]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Inference.}
+Average the four paired estimates per request, then average requests, preserving their multiplicity. For the bootstrap draw 314 pairs with replacement 4,000 times with random seed 266 and take the 2.5 and 97.5 percentiles. We also estimate sensitivity to dependence across pairs sharing a function. Let $e_g$ be the sum of centered request effects for pair $g$, $N$ the number of requests and $T_i=\sum_{g\ni i} e_g$. The intercept-only shared-operation variance estimate is
+\[
+                  N^{-2}\left(\sum_i T_i^2-\sum_g e_g^2\right).
+\]
+Every ordered pair of residuals sharing a function occurs exactly once after subtracting the extra copy for the same dyad \citep{dyadic}. We give the mean plus and minus 1.96 estimated standard errors. Neither analysis models arbitrary dependence or extrapolates to substantially different tools or training histories.
+
+\begin{table}[ht]
+\centering\small
+\caption{Interaction on subgroups specified before grading. Columns labeled Macro give an equal weight to every unordered pair. Rows overlap. The last two rows require that neither of the two full reference calls, including its argument values, occurs in the singleton practice pool.}
+\label{tab:subsets}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Subset & Requests & Pairs & 1B & 95\% interval & Macro & 7B & 95\% interval & Macro\\
+\midrule
+All & 1,321 & 314 & 5.02 & $[4.11,6.01]$ & 5.61 & 7.07 & $[6.15,8.02]$ & 8.11\\
+Both names in practice & 761 & 201 & 7.14 & $[5.92,8.30]$ & 7.33 & 9.19 & $[7.97,10.55]$ & 10.27\\
+Any name excluded & 560 & 113 & 2.15 & $[1.19,3.25]$ & 2.55 & 4.20 & $[3.13,5.37]$ & 4.27\\
+Both names excluded & 89 & 10 & 0 & $[0,0]$ & 0 & 0 & $[0,0]$ & 0\\
+Neither call repeated & 578 & 164 & 3.19 & $[2.16,4.30]$ & 3.91 & 5.69 & $[4.47,7.08]$ & 7.05\\
+Same, both names in practice & 225 & 85 & 5.96 & $[4.32,7.58]$ & 5.87 & 8.36 & $[6.35,10.46]$ & 9.72\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What is matched.}
+The ranker selects the right pair on 87.81\% of these requests. The search contrast attains $\delta=1/4$ on 97.20\%. Unlike the ranker success rate this concerns the designated lookup hit and the two \emph{proposed} operations. We include every error in all denominators. The no-retrieval score with no pages changes from 0.02 to 34.86 percent at 1B, and from 0.66 to 47.88 at 7B. With both pages the changes are 52.73 to 58.10 and 66.35 to 72.71. On 89 requests to two excluded tools, a correct name choice guarantees both read addresses are empty, and incorrect name choices receive zero reward. Consequently the three-way interaction is exactly zero there. This does not force the writers' task scores to be equal.
+
+\paragraph{Realizing the difference.}
+The pair-matched policies in \cref{prop:full} score 36.49 and 33.98 percent at 1B, and 48.84 and 45.31 at 7B. Their gaps are 2.51 points $[2.05,3.01]$ and 3.54 points $[3.08,4.01]$. These systems spend exactly one address attempt whether or not the entry exists. Mean output lengths differ by $-0.284$ and $-0.179$ tokens. Expected input lengths agree to within $10^{-8}$ tokens per request. The policies show what a change in joint allocation alone can do. Their lower scores compared with some unconstrained systems reflect the cost of the controls.
+
+\paragraph{Duplicate generations.}
+Identical prompts can yield different greedy completions under different batching. Across the eight primary writer runs per size, the evaluator decoded 11,048 duplicate default prompts at 1B and 10,992 at 7B. The strings differed for 287 and 290, respectively, and the binary judgments differed for 40 and 36. Our primary analysis consistently reuses one response for identical missing-entry contexts. As a sensitivity check we used the separate decodes. This changed $D$ by $+0.0047$ points at 1B and $-0.0142$ at 7B.
+
+\subsection{A transfer check using different interfaces}
+\label{app:berkeley}
+
+We use 47 requests from four non-live Python files in the Berkeley Function Calling Leaderboard v4 release \citep{bfcl}. All offered operations pass our math or time filters. Eight requests require two distinct operations. Only ten have more choices than required. The 7B ranker, given the number of calls, gets every name set right. We therefore interpret this as a small test of interface transfer. Evaluate every practice regime at four seeds with no updates. For each reference call require all compulsory keys, no extra keys, and values among the listed accepted alternatives. A listed optional key may be omitted when its alternatives include the empty-string sentinel. We use the same strict value types and list order as before. In one condition we replace argument names by indices drawn from a request-specific hash permutation in both the manual and grader. The natural language descriptions are unchanged. These local scores are not official leaderboard results.
+
+\begin{table}[ht]
+\centering\small
+\caption{Transfer on 47 separate requests. Percent with all arguments correct. The final column is mixed paired practice minus the base writer in points, with a paired request bootstrap over the mean across seeds.}
+\label{tab:bf}
+\begin{tabular}{llrrrr}
+\toprule
+Model & Documentation & Base & Single, visible & Paired, mixed & Difference and 95\% interval\\
+\midrule
+1B & Absent & 10.64 & 15.43 & 23.94 & $13.30\ [0.53,26.06]$\\
+   & Provided & 36.17 & 69.68 & 70.74 & $34.57\ [18.62,50.53]$\\
+   & Renamed fields & 2.13 & 42.02 & 40.43 & $38.30\ [24.47,52.13]$\\
+7B & Absent & 21.28 & 23.94 & 23.40 & $2.13\ [-7.98,12.23]$\\
+   & Provided & 85.11 & 85.11 & 88.83 & $3.72\ [-6.38,13.83]$\\
+   & Renamed fields & 57.45 & 73.40 & 66.49 & $9.04\ [-2.66,21.28]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The smaller writer transfers much of the skill of using a manual, even when field names are arbitrary. The larger base writer is stronger and uncertainty about improvements is substantial. Single documented practice also performs well. The test gives limited support for transferring unaided knowledge of a particular operation to a different interface.

@@ -1,0 +1,67 @@
+\section{Choosing the rows to omit}\label{lin:prior}
+The following construction is convenient because it separates exactness from uncertainty. Every map satisfying $AU=I_d$ has the form
+\[
+ A=U^\top+B V^\top .
+\]
+Let $J$ be a candidate set of $q$ omitted rows and denote row restrictions by subscripts. The two relevant identities are
+\begin{equation}\label{lin:omit}
+ B V_J^\top=-U_J^\top,\qquad Ay-\theta=Bg .
+\end{equation}
+The first says we can compute the estimate with the observed entries alone. It has a solution exactly when $V_J$ has full row rank. Indeed $V_J^\top x=0$ would imply $U_J^\top x=0$ and then $x=0$ by orthogonality.
+
+Let $T$ be any positive definite $r\times r$ matrix of trace one. Think of it as the covariance of a difficult residual in the $V$ basis. It will ultimately be chosen using the features alone. For $1\le q\le r$ put
+\begin{align}
+ M_J&=V_JT^{-1}V_J^\top,\qquad
+ p_J=\frac{\det M_J}{e_q(T^{-1})},\label{lin:mass}\\
+ B_J&=-U_J^\top M_J^{-1}V_J T^{-1}\quad(p_J>0).
+ \label{lin:recover}
+\end{align}
+Here $e_k$ denotes the elementary symmetric polynomial in the eigenvalues, with $e_0=1$. The sum of all principal minors of order $k$ of a symmetric matrix $K$ is $e_k(K)$, by expanding $\det(I+xK)$. The nonzero eigenvalues of $K=VT^{-1}V^\top$ are those of $T^{-1}$, proving normalization. Thus $J$ is a size-$q$ volume sample from the rows of $VT^{-1/2}$. Equation \eqref{lin:recover} is the solution of \eqref{lin:omit} that minimizes $BTB^\top$ in positive semidefinite order. Indeed any perturbation $D$ with $DV_J^\top=0$ has $D T B_J^\top=0$.
+
+The observed set has the complementary determinantal law, an instance of a fixed-size extended $L$-ensemble \citep[Proposition 3.9]{extended}. Partial projection processes and their regression identities have also been studied for random sample sizes \citep{fanuel}. The point here is to choose the residual geometry of such a process to protect every response vector. For $T=I_r/r$, $\det(V_J V_J^\top)=\det(U_{J^c}^\top U_{J^c})$, so we recover ordinary volume sampling and subsample least squares.
+
+\begin{lemma}[A test in one geometry]\label{lem:priorlin}
+Under \eqref{lin:mass}--\eqref{lin:recover},
+\begin{align}
+ \EE B_J&=0,\label{lin:unbias}\\
+ \EE[B_J T B_J^\top]&\preceq
+  \frac{e_{h+1}(T)}{e_h(T)}I_d\preceq \eta I_d .\label{lin:second}
+\end{align}
+For $h\ge1$ the scalar ratio is at most
+\begin{equation}\label{lin:slack}
+ \eta\left(1-\frac r{r-1}\|T-I_r/r\|_F^2\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In the sum of determinants in \eqref{lin:mass}, replace $V$ by $V+tUH^\top$ for arbitrary $H\in\RR^{r\times d}$, holding $T$ fixed. The sum is even in $t$ because reflection across the residual subspace interchanges $t$ and $-t$ without changing the eigenvalues of the full kernel. Each singular determinant is differentiable, nonnegative and zero at $t=0$, hence has zero derivative there. Each other derivative equals $-2\det M_J\tr(B_JH)$. This proves \eqref{lin:unbias}.
+
+For a unit $a\in\RR^d$, $B_J T B_J^\top=U_J^\top M_J^{-1}U_J$. In $e_q(K+t Uaa^\top U^\top)$ the linear coefficient is $e_{q-1}(T^{-1})$ since $Ua$ is a unit vector in the kernel of $K$. Computing that coefficient minor by minor gives
+\[
+ \sum_{|J|=q}a^\top U_J^\top\operatorname{adj}(M_J)U_J a .
+\]
+The adjugates are positive semidefinite, including at singular minors by continuity. Dropping the latter and dividing by $e_q(T^{-1})$ bounds the quadratic form of the expectation by $e_{q-1}(T^{-1})/e_q(T^{-1})=e_{h+1}(T)/e_h(T)$.
+
+Newton's inequalities state that the ratios of successive normalized means $e_i(T)/\binom ri$ are nonincreasing. The first ratio is $1/r$, giving \eqref{lin:second}. For $h\ge1$, the second ratio $(1-\tr(T^2))/(r-1)$ gives \eqref{lin:slack}.
+\end{proof}
+
+\subsection{One geometry for all residuals}\label{lin:remove}
+Write $G(T)=\EE B_J^\top L B_J$. The lemma gives $\tr(TG(T))\le\phi\eta$. We need an operator bound on $G(T)$, since a residual could point entirely in its largest eigenvector. At $h=0$, $V_J$ is square and the law and recovery map are independent of $T$. Testing against all $T$ gives the result. Reading all rows when $q=0$ is immediate.
+
+Suppose $h,q>0$. We first extend the test continuously to the compact convex set $\mathcal T$ of all positive semidefinite trace-one matrices. For $S\in\mathcal T$, let
+\[
+ \delta=\frac{\max\{0,1-2r\lambda_{\min}(S)\}}{16r^2},
+ \qquad T(S)=(1-\delta)S+\delta I_r/r .
+\]
+This matrix is always positive definite. If $\delta>0$, then
+$\|T(S)-I_r/r\|_F\ge(1-\delta)/(2r)$, so the bound in \eqref{lin:slack} is at most $(1-\delta)\eta$. Since $(1-\delta)S\preceq T(S)$, in all cases
+\begin{equation}\label{lin:fixed}
+ \tr(S G(T(S)))\le \phi\eta .
+\end{equation}
+The set of positive-mass $J$ depends only on $V$, hence $G(T(S))$ is continuous. By Brouwer's fixed point theorem, some $S_*$ equals the Frobenius projection of $S_*+G(T(S_*))$ onto $\mathcal T$. The projection inequality yields
+\[
+ \tr((S-S_*)G(T(S_*)))\le0
+ \qquad(S\in\mathcal T).
+\]
+Use \eqref{lin:fixed} and take $S$ to project onto a top eigenvector. The law at $T(S_*)$ satisfies \cref{thm:active}. This argument gives a single volume distribution, without assuming we know a worst-case response. \Cref{lin:construct} gives a polynomial alternative using a mixture.
+

@@ -1,0 +1,5 @@
+# Resource planning for continued repair tests
+
+16 Dec 2026, 04:21 UTC. ICE authorization and user preference for speed as described in [173](173_budget.md). At the last submit check 150.21 cumulative GPU hours were charged, rising to 183.81 if every pending job consumed its full limit. The eight independent GPU lanes currently mix H100 and H200 devices. The previous 196-hour and 11:30 UTC planning limits were chosen locally. The outstanding finite studies, especially natural actions and interface generalization, and the proposed experiments testing transfer across model families, collateral damage, and whether later experience repairs an agent after collapse, justify revising those limits before submission.
+
+New cumulative planning limit of 244 GPU hours including failures and previous work, ending at 18:00 UTC 16 December. Other constraints as before. Earlier jobs retain their earlier deadlines. The reservation check charges unspent time limits as well as used hours. Favor the causal tests and strong negative controls. Stop when the prespecified work and useful follow-ups have been completed. No requirement to expend a fixed number of hours.

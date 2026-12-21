@@ -1,0 +1,44 @@
+\section{Can the agent rebuild a reusable policy?}
+\label{sec:agent}
+
+The decision limit concerns a single request. An assistant can also experiment before serving its next request. Consider an agent with an updated model and a public list of tasks. It has example utterances grouped by task, but no record of which entry ever served a task. Can it turn the updated model's responses into a policy for different utterances?
+
+\paragraph{Constructing a policy.}
+Give the agent $n$ development requests per task. Probe the current model on the three menus from \cref{sec:extract}, and put the coefficients back in the order of the entry names. Average them by task into a $4\times 4$ matrix $S$. Choose a bijection $\pi$ maximizing $\sum_t S_{t,\pi(t)}$. Save the resulting four bindings per service. On a fresh applicable menu the policy returns $w_{\pi(t)}$. It can run without the original model if the service supplies $t$. With only text, we classify the request using those same grouped examples. On a request without an applicable live menu, the agent asks the current model for the default. The agent therefore relies on a known interface and a fixed policy class.
+
+\paragraph{Learning from receipts.}
+The estimated bijection can be wrong. Suppose a service returns one bit telling the agent whether its action was correct. Maintain weights on the 24 possible bijections. Initialize them using $S$ with some mass reserved for every program. Given the public task and menu, choose the action supported by the greatest surviving weight. Remove every program inconsistent with the receipt. In this experiment the agent can revise its running policy without querying the language model again.
+
+For a fixed service and truthful feedback, let $p>0$ be the initial weight on the correct program, with total mass one. Each mistake eliminates at least one third of the remaining weight. After $m$ mistakes, $p\le(2/3)^m$, hence $m\le\log(1/p)/\log(3/2)$. Even a uniform prior makes at most seven mistakes. This simple version-space argument makes early mistakes a useful measure of what the recovered rule buys. It assumes a fixed convention and a correctly observed task.
+
+\paragraph{Transfer to fresh utterances.}
+At $n=32$ on OLMo~2 1B, the agent rebuilds 79 of 96 bindings, 16 of 24 services and both services for 7 of 12 agents. On new utterances, accuracy over all 81 changes is 82.3\% given the task, 72.5\% with a word and character classifier, and 79.9\% with a classifier on current hidden states. The corresponding three-decision fit gives 50.0, 45.2 and 48.4\%. These results compare particular algorithms. An ideal lookup can distinguish all four agents by pooling just the three decisions across all the new development examples in one service.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Rebuilding a service at 1B.} Percent correct bindings given public task names, percent of services entirely correct, and mean mistakes per 128-turn stream with receipt updates. The top section uses three calls per example (384 per service) and the next uses 81. Every method uses a single updated model unless marked as a reference.}
+\label{tab:service}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Evidence & Binding & Service & Mistakes\\
+\midrule
+Greedy actions &50.0&29.2&1.29\\
+Probabilities &70.8&54.2&0.93\\
+Scores &82.3&66.7&0.52\\
+Normalized scores &86.5&75.0&0.47\\
+\midrule
+Decision agreement &57.3&37.5&0.89\\
+Score agreement &88.5&79.2&0.31\\
+\midrule
+Uniform prior &25.0&4.2&2.07\\
+Stored rule &100.0&100.0&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What does this save?}
+We run 32 permutations with fresh menus for each service and history. A fixed rule built from three scores makes 15.14 mistakes on average in 128 turns. Correcting the inferred policy after receipts reduces this to 0.52 (\cref{tab:service}). Compared with learning from scratch, the saving is 1.55 mistakes per service. It costs hundreds of model calls in this setting. The value of deployment depends on what a mistake costs. Furthermore, using only the ordering of three scores is already sufficient for 85.4\% binding accuracy once the agent can pool examples. Numeric access is unnecessary for that result.
+
+At 7B the same procedure recovers 95.8\% of bindings with public tasks and 84.0\% from words alone. It makes 0.17 mistakes per stream with receipts and 3.62 without them. A simple sum of scores supporting each entry over the three assignments recovers 93.8\% with public tasks. The fitted readout is one way to make use of this evidence.

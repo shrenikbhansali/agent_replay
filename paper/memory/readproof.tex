@@ -1,0 +1,57 @@
+\section{How much can a single checkpoint reveal?}
+\label{app:readproof}
+
+Is a particular checkpoint still sensitive to which value appears at which key? We have only that checkpoint. There are three possible actions, an arbitrary nonempty list of $m$ keys, and the action labels on the keys can be reassigned. We will make two distinctions. A fallback preference in the presence of a list can differ from the preference in its absence. Also, the evidence for an action can be identifiable with fewer calls than the evidence for an individual key.
+
+\paragraph{Working model.}
+Let $e_a$ denote a coordinate vector, $\mathbf{1}$ the vector of ones, $C_n=I_n-\mathbf{1}\mathbf{1}^\top/n$, and $u_a=C_3 e_a$. For a list with values $w$, the three logits take the form
+\begin{align}
+ z(w)&= b+h(w)+c(w)\mathbf{1}+\xi(w), &
+ h(w)&=\sum_{i=1}^m s_i u_{w_i}.
+ \label{eq:response}
+\end{align}
+All terms refer to a fixed checkpoint, request, set of keys and key order. The unknown action preference $b\in\RR^3$ and strengths $s\in\RR^m$ are common across assignments $w$. The scalar offset $c(w)$ is arbitrary, so log probabilities work too. Strengths may be signed. We assume a joint error bound $\sum_{j=1}^q\norm{\xi(w^{(j)})}_2^2\le\epsilon^2$ for the $q$ calls made. This represents a possible departure from the model over exactly the measured queries. We make no claim that the actual networks obey a small bound. A query with an empty list has an unrestricted, possibly different preference. Subtracting its logits need not recover $h$.
+
+\begin{theorem}[Action response]\label{thm:action}
+Under \cref{eq:response}, one assignment cannot determine $h(w)$, even with exact observations. The minimax Euclidean errors for deterministic strategies with two and three list calls are respectively $\sqrt{2/3}\,\epsilon$ and $\epsilon/\sqrt{3}$ for every $m\ge1$ and every target $w$. Each bound is attained by starting with $w$ and cyclically rotating the three values at every key together. The lower bounds allow adaptive assignments and arbitrary decoders.
+\end{theorem}
+\begin{proof}
+Write $P$ for the permutation sending each $e_j$ to $e_{j+1}$ modulo three, and $z_j$ for the action-centered observation with values rotated by $j$. Then
+$z_j=C_3b+P^j h(w)+C_3\xi_j$.
+On the plane perpendicular to $\mathbf1$, we have $I+P+P^2=0$. Thus two and three estimates respectively are
+\[
+  \widehat h_2=\tfrac13(2I+P)(z_0-z_1),
+  \qquad \widehat h_3=\tfrac13\left(z_0+P^{-1}z_1+P^{-2}z_2\right).
+\]
+Both cancel the preference and recover $h$ exactly in the absence of error. On this plane $(I-P)^\top(I-P)=3I$, so the first estimator amplifies errors by at most $\sqrt2/\sqrt3$. The second has norm at most $1/\sqrt3$ by Cauchy--Schwarz.
+
+To see necessity, fix the assignments visited on an all-zero transcript. Vary only strength $s_i$ of any one key by $\pm\delta$. The two target responses differ by $2\delta\sqrt{2/3}$. In both worlds the intercept can remove the average contribution of that key over queries. Let $U$ have rows $u_{w_i^{(j)}}^\top$. Adversarial errors of norm $\delta\norm{C_q U}_{\rm F}$ suffice to keep the transcript identically zero. Their consistency follows inductively, even if the next assignment depends on all previous observations. At $q=1$ this cost is zero for every $\delta$. For two queries the centered Frobenius norm is at most one, since two different unit coordinate vectors have distance $\sqrt2$. For three it is at most $\sqrt2$, since each $u_a$ has squared norm $2/3$ before centering across queries. Set $\delta$ to $\epsilon$ or $\epsilon/\sqrt2$, respectively. No output on the common transcript is closer than half the separation to both targets.
+\end{proof}
+
+\paragraph{Recovering a key.}
+Let the $q$ rows of a table $W$ encode the assignments. For each of its $m$ columns let $X_i$ have row $j$ equal to $e_{W_{ji}}^\top$. Write $Z$ for the observed $q$-by-three logit matrix. Double centering removes both kinds of nuisance terms, giving
+\[
+  \operatorname{vec}(C_q Z C_3)=A s+\operatorname{vec}(C_q\Xi C_3),
+  \qquad A_{:i}=\operatorname{vec}(C_q X_i C_3).
+\]
+Here $\Xi$ collects the errors. Use the same vectorization convention on both sides. A fit is possible for every noiseless input when $A$ has full column rank.
+
+\begin{theorem}[Four keys]\label{thm:slot}
+Three calls are necessary and sufficient to identify all four strengths with exact logits. Under the same bounded-error model, the minimax Euclidean error with three calls is exactly $\epsilon$. With action labels numbered $0,1,2$, one optimal nonadaptive table is
+\[
+ W=\begin{pmatrix}
+ 0&1&0&1\\1&2&2&0\\2&0&1&2
+ \end{pmatrix}.
+\]
+\end{theorem}
+\begin{proof}
+For a given table the least-squares estimator has Euclidean error bounded by $\epsilon/\sigma_{\min}(A)$, with an unbounded radius if the design has a null direction. Conversely, on the assignments visited given a zero transcript, perturb the strength vector in opposite directions along a least right singular vector. Any part removed by double centering is an action intercept plus query offsets, which the nuisance terms can cancel. The perturbation that remains can be canceled by the errors, giving a lower bound of $\epsilon/\sigma_{\min}(A)$ by indistinguishability. In the rank-deficient case no error is needed. This argument also covers adaptive deterministic strategies. Since the range of double centering has dimension $2(q-1)$, two calls cannot identify four strengths.
+
+For the displayed design, $A^\top A$ has two diagonal blocks $\left(\begin{smallmatrix}2&-1\\-1&2\end{smallmatrix}\right)$ and zero off the blocks. Its smallest eigenvalue is one. To prove optimality, consider any other three-row design. A constant column is uninformative. If at least three columns are permutations, two of these permutations have the same parity. They are identical or differ at every row. In the latter case their Gram matrix has diagonal two and off-diagonal $-1$, giving a unit Rayleigh quotient. Otherwise at least two columns use exactly two distinct actions. Each such centered matrix is $(C_3 e_t)(e_a-e_b)^\top$, where $t$ is the position of the exceptional action $a$ amid two copies of $b$. Their squared norms are $4/3$ and their absolute inner product is at least $1/3$ since two differences of distinct coordinate vectors in three dimensions cannot be orthogonal. Again a unit vector supported on this pair gives Rayleigh quotient at most one. This proves the lower bound.
+\end{proof}
+
+\paragraph{Limits of this interpretation.}
+For a unique largest strength, a gap greater than $\sqrt{2}\epsilon$ suffices for its identity to be stable under the three-call estimator. This follows by bounding the change in each pairwise difference using $\norm{e_i-e_j}_2=\sqrt2$. A stable winner can still be irrelevant or the wrong key. Nor do the bounds say that maximizing the estimated response is always the correct action. There is no information about a key's relevance in a zero-strength model. This is why we separately score actual retrieval, response to a changed value, rejection of other keys and joint task success. Our intervention changes the contents of a memory in a model with a learned default. Related permutation debiasing in multiple choice changes the binding of answers to option labels \citep{pride,decisionorder}.
+
+\paragraph{Finite checks.}
+We formed the centered Gram matrices of all $\binom{27}{4}=17{,}550$ four-element subsets of length-three ternary codewords. Reordering columns cannot change the spectrum, and duplicate columns are singular. Of these subsets, 5,589 give full rank and 57 attain the optimal minimum eigenvalue of one. We checked the action formulas and worst-direction perturbations for every target assignment on one through six keys at both query counts, with arbitrary additional offsets. The maximum absolute recovery discrepancy on noiseless logits was below $4\times10^{-15}$ in double precision.

@@ -1,0 +1,78 @@
+\section{Arbitrary $L^2$ approximations}\label{lin:infinite}
+Let $\mu$ be a probability measure on a standard Borel space $\Omega$. Let $u=(u_1,\ldots,u_d)^\top$ be measurable with $\int uu^\top\,\mathrm d\mu=I_d$. For a fixed square-integrable function $f$ put
+\[
+ \theta_f=\int uf\,\mathrm d\mu,\qquad
+ \sigma_f^2=\int(f-u^\top\theta_f)^2\,\mathrm d\mu.
+\]
+The sampling rule knows $\mu,u$ and receives $f$ only at selected points. As in the finite case we count labels. We can ignore repeated queries. We will use a measurable version of each function, and the result is unchanged by changes on a fixed null set.
+
+\begin{theorem}\label{thm:infinite}
+For every $s\ge d$ and $L\succ0$, a random linear estimator using at most $s$ point values, with points and weights chosen independently of $f$, satisfies
+\[
+ \EE\hat\theta=\theta_f,\qquad
+ \EE\|\hat\theta-\theta_f\|_L^2\le\frac{\phi}{s-d+1}\sigma_f^2
+ \quad\text{for every }f\in L^2(\mu).
+\]
+In particular for $L=I_d$, $\EE\|f-u^\top\hat\theta\|_{L^2(\mu)}^2\le (1+d/(s-d+1))\sigma_f^2$. The leading constant of the excess is sharp uniformly as $s-d\to\infty$. With any positive relative slack, there is a finite construction using an outer sample of unlabeled points.
+\end{theorem}
+
+\subsection{A finite construction with arbitrarily small slack}
+For brevity write $\theta=\theta_f$, $\sigma^2=\sigma_f^2$. Use the leverage probability measure $\nu$ of density $\|u\|^2/d$ relative to $\mu$. A point from $\nu$ gives the isotropic row $x=\sqrt d\, u/\|u\|$ with $\|x\|^2=d$, and the corresponding rescaled response $y=\sqrt d\, f/\|u\|$. Then $e=y-x^\top\theta$ satisfies $\EE_\nu xe=0$, $\EE_\nu e^2\le\sigma^2$. The inequality accommodates any points with $u=0$.
+
+Choose an integer $m\ge\max\{s,4d\}$ and form an $m$-row matrix $X$ with Gram matrix $G=X^\top X$. Draw unlabeled points from the volume-rescaled distribution of \citet{randomvolume}, with density
+\[
+ \frac{\det G}{m^{\underline d}}
+ \quad\text{relative to }\nu^{\otimes m},
+ \qquad m^{\underline d}=m(m-1)\cdots(m-d+1).
+\]
+By Cauchy--Binet, normalization follows from the expected squared determinant of $d$ independent isotropic rows being $d!$ (expand both determinants). Equivalently, place a size-$d$ volume block at uniformly random distinct positions and draw the other $m-d$ points independently from $\nu$. The volume block itself can be drawn sequentially, accepting each proposal with probability equal to the squared norm projected off the previous rows divided by $d$. At stage $i$ with $i$ accepted rows, the expected acceptance is $(d-i)/d$ and the product of projected squared norms is the desired determinant.
+
+Let $b=G^{-1}X^\top y$ denote the unobserved full sample fit and $\mathrm{RSS}=\|Xb-y\|^2$. Conditional on $X$ and the sampled points, apply \cref{thm:active} to the $m$ rows, transforming the loss as in \cref{lin:main}. Only those $s$ labels need to be evaluated. We record two bounds on the full sample fit under the volume law, denoted by $\EE_{\rm vol}$. First,
+\begin{align}
+ \EE_{\rm vol} b&=\theta,\nonumber\\
+ \EE_{\rm vol}\left[\|b-\theta\|_L^2+\tr(L G^{-1})\,\mathrm{RSS}\right]&\le \phi\sigma^2 .\label{lin:volumeid}
+\end{align}
+For the first identity rotate a fixed unit coefficient direction $v$ to the first coordinate. By Cramer's rule, $\det G\, v^\top(b-\theta)$ is the cross determinant of the original design and the design with its first column replaced by the residual vector $e$. On singular designs this cross determinant is zero as well. Its expectation under independent draws vanishes by Cauchy--Binet and $\EE_\nu xe=0$. For the second identity the Gram determinant of the replaced design is, on full rank samples,
+\[
+ \det G\left((v^\top(b-\theta))^2+v^\top G^{-1}v\,\mathrm{RSS}\right).
+\]
+Indeed the component of $e$ orthogonal to the remaining columns splits into the full-fit residual and the first coefficient times the component of the first column orthogonal to the remaining columns. The squared norm of that component of the first column is $1/(v^\top G^{-1}v)$. On singular samples we may drop the nonnegative replacement determinant. Its independent-draw expectation is $m^{\underline d}\EE_\nu e^2$. Sum over the spectral directions of $L$.
+
+Second, with $\lambda=\|L\|_{\rm op}$,
+\begin{equation}\label{lin:volumeerr}
+ \EE_{\rm vol}\|b-\theta\|_L^2\le
+ \left(\frac{4\lambda d}{m}+\phi d\,\exp(-m/(24d))\right)\sigma^2 .
+\end{equation}
+On the event $\lambda_{\min}(G)\ge m/2$, upper bound the error by $4\lambda\|\sum_i x_i e_i\|^2/m^2$. The volume block has the same one-point marginals as $\nu$ by constant row norm. For $d\ge2$ its two-point density relative to $\nu^{\otimes2}$ is
+\[
+ \frac{d^2-(x_i^\top x_j)^2}{d(d-1)}.
+\]
+Both statements follow by integrating the remaining rows in a squared determinant, which multiplies the fixed-row Gram determinant by the factorial of the remaining dimension. Thus distinct pairs in the block contribute
+$-\|\EE_\nu[e x^{\otimes3}]\|_F^2/[d(d-1)]\le0$ to the expected inner product $\EE_{\rm vol}\langle x_i e_i,x_j e_j\rangle$. Other cross terms vanish by independence. Hence $\EE_{\rm vol}\|\sum_i x_i e_i\|^2\le md\sigma^2$.
+
+On the complementary event use the replacement-determinant argument in \eqref{lin:volumeid}, retaining the indicator of $\lambda_{\min}(G)<m/2$. For each squared minor on $d$ rows, this event implies the same event for the Gram of the remaining independent $m-d$ draws. Those rows are independent of the minor under the original product measure. Since $m/2\le(2/3)(m-d)$ and $xx^\top\preceq d I_d$, the matrix Chernoff inequality \citep[Corollary 5.2]{troppmatrix} bounds its probability by $d\exp(-m/(24d))$. This proves \eqref{lin:volumeerr}.
+
+Conditional unbiasedness eliminates the cross term between the outer and inner errors. By \eqref{lin:volumeid} and \eqref{lin:volumeerr}, the overall estimator is exactly unbiased, and for a finite construction with numerical parameter $\epsilon>0$ its expected error is at most
+\[
+ \left[
+ (1+\epsilon)\frac{m-s}{(s-d+1)(m-d)}\phi+
+ \frac{4\lambda d}{m}+\phi d\exp(-m/(24d))
+ \right]\sigma^2.
+\]
+Letting $m$ grow and $\epsilon$ decrease gives arbitrarily small slack. The construction can be chosen measurably, for example using fixed pivot and tie orders for all matrix operations, with bases of eigenspaces obtained by projecting and orthogonalizing the ordered coordinate axes. No asymptotic interchange with the choice of $f$ is needed.
+
+\subsection{Exact attainment}
+The preceding construction yields a sequence of estimators approaching the stated bound. We detail why an exact estimator exists. Identify the standard Borel domain with a Borel subset of a compact metric space $K$ and extend $\mu$ by zero outside it. Represent each estimator by a random vector measure $M$ of at most $s$ atoms, acting by $M(f)=\int f\,\mathrm d M$. Write the weights as vectors in $\RR^d$, combining coincident atoms. There is a constant $C$ independent of the sequence index such that
+\begin{equation}\label{lin:L2bounded}
+ \EE\|M(f)\|^2\le C\int f^2\,\mathrm d\mu.
+\end{equation}
+This follows from $L\succ0$, the uniform excess bounds and $\|\theta_f\|\le\|f\|_{L^2(\mu)}$.
+
+For a finite measurable partition use independent random signs on its cells as $f$, independently of $M$. Averaging \eqref{lin:L2bounded} over these signs bounds $\EE\sum_C\|M(C)\|^2$ by the same constant. Pass to a sequence of partitions of vanishing mesh. For every atomic measure in question all distinct locations are eventually separated. Fatou's lemma bounds the expected sum of squared norms of the individual weights by $C$, hence the expected squared total variation by $sC$. Represent the measure by a measurable ordered list of $s$ locations and weights, padding with zero weights if necessary. Their laws are tight on $K^s\times(\RR^d)^s$. By weak compactness of tight laws, take a weakly convergent subsequence. Write $M_*$ for the resulting measure, consolidating coincidences again.
+
+For continuous $f$ on $K$, evaluation of the list is continuous, and the outputs are uniformly integrable by the second moment bound. Thus unbiasedness is preserved. Lower semicontinuity of the squared error under weak convergence gives the desired bound with no slack, and likewise \eqref{lin:L2bounded}. The limiting expected squared total variation is finite, as follows by applying the same lower semicontinuity to the sum of norms of the listed weights squared.
+
+To extend from continuous functions, put $\lambda(E)=\EE[|M_*|(K)\, |M_*|(E)]$, a finite Borel measure. Approximation of bounded Borel functions by continuous functions in $L^2(\mu+\lambda)$ gives convergence in mean square for the estimator by Cauchy--Schwarz, preserving both conclusions. In particular $M_*(E)=0$ almost surely for each fixed $\mu$-null Borel set $E$. Apply this to the intersections of $E$ with a fixed countable basis for $K$. Almost surely no nonzero atom in $E$ survives, since finitely many locations can be separated. This removes any atoms off the domain and any dependence on the representative of a fixed $L^2$ function. For an unbounded $f$ use truncations. Their outputs are Cauchy in mean square by \eqref{lin:L2bounded} and converge pointwise almost surely to the finite sum over the atoms, proving the claim. This step is an existence argument.
+
+Finally the class of domains includes finite uniform spaces with $n$ arbitrarily large. Take $n/s\to\infty$ and apply \cref{thm:activelower} with features equal to the rows of $\sqrt n\,U$ and $L=I_d$. The finite-population correction tends to one, proving the asserted sharpness.
+

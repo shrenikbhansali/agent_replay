@@ -1,0 +1,48 @@
+\section{Removing the residual covariance}\label{lin:remove}
+Fix an orthonormal basis $V$ of $\operatorname{col}(U)^\perp$. We take $s<n$ and $\phi>0$, since observing all entries or taking the zero loss is immediate. For the latter one may always use \cref{lem:priorlin} at $C=VV^\top/r$. Write $C=V T V^\top$ for a trace-one $r\times r$ density matrix $T$. For a law $\nu$ on row sets and their reconstructions define the positive semidefinite matrix
+\[
+ B_\nu= \EE_\nu V^\top A^\top L A V .
+\]
+We need $B_\nu\preceq \phi\eta I_r$, where $\eta=\eta_{n,d,s}$. By \cref{lem:priorlin}, each positive definite $T$ admits an unbiased law with $\operatorname{tr}(T B_\nu)\le\phi e_{h+1}(T)/e_h(T)$.
+
+\paragraph{An exact bound, including for singular loss matrices.}
+If $h=0$, the reconstruction on every nonsingular subset is $U_S^{-1}R_S$ and its mass is $\det(U_S)^2$. This law is independent of $T$ and works for all $T$ by continuity. Otherwise $1\le h<r$. Newton's inequalities also bound the ratio of the normalized means by the ratio of the second to the first. Thus
+\[
+ \frac{e_{h+1}(T)}{e_h(T)}
+ \le \eta\,\frac{r(1-\operatorname{tr}(T^2))}{r-1}
+ =\eta\left(1-\frac r{r-1}\|T-I_r/r\|_F^2\right)
+\]
+for positive definite $T$. Put $\delta=1/(16r^2)$. If $\lambda_{\min}(T)\ge1/(2r)$ apply the covariance construction directly. Otherwise, even for singular $T$, use $T'=(1-\delta)T+\delta I_r/r$. We have $\|T'-I_r/r\|_F\ge(1-\delta)/(2r)$, so $e_{h+1}(T')/e_h(T')\le (1-\delta)\eta$. Since $T\preceq T'/(1-\delta)$ this again gives $\operatorname{tr}(TB_\nu)\le\phi\eta$.
+
+All these laws come from covariance inputs with minimum eigenvalue at least $\delta/r$. The set of their risk matrices, allowing every such input, is compact. Indeed the rank condition on $U_S$ is independent of the input and all the formulas on the positive-mass sets are continuous. Its convex hull is compact as well. Minimax for the bilinear form $\operatorname{tr}(T B)$ on this hull and the density matrices now gives a mixture with $\lambda_{\max}(B)\le\phi\eta$. Equivalently, a separating hyperplane between the hull and $\{B:B\preceq\phi\eta I\}$ would have a positive semidefinite normal that can be normalized to trace one, contradicting the preceding argument. A finite mixture suffices. Every component is unbiased and reproduces $U$, proving the existence claim of \cref{thm:active}.
+
+\subsection{A polynomial implementation to relative precision}\label{lin:construct}
+We describe a construction in exact real arithmetic. Its running time is polynomial but the degrees and numerical conditioning can make it expensive. It is useful for the question of how many responses one needs. No responses are used in computing the law.
+
+\paragraph{One covariance input.}
+For a positive definite $T$, we need a short mixture satisfying $\EE A=U^\top$ and $\operatorname{tr}(TB_\nu)\le\phi\eta$. Consider a partial assignment of inclusion or exclusion decisions on the $n$ row indices. We can evaluate in polynomial time all three of
+\begin{equation}\label{lin:sums}
+ \sum_S a_S,\qquad
+ \sum_{S:a_S>0} a_S A_S,\qquad
+ \sum_S \det(D_S)\operatorname{tr}(L\operatorname{adj}(M_S)),
+\end{equation}
+where all sums are over size-$s$ completions. The last is a nonnegative charge including possibly singular sets. At the root it is $\phi(e_{h+1}(\lambda)+e_h(\lambda))$ by the cofactor calculation. To evaluate the sums, let $I$ be the included set and put a diagonal weight $w_i$ equal to $0$ at excluded positions, $u$ at included positions and $1$ elsewhere. For any matrix $K$ the coefficient
+\[
+ [x^s u^{|I|}]\det(I_n+x\operatorname{diag}(w)K)
+\]
+is exactly the sum of the required principal minors. Use $K=D+tUU^\top$ and take coefficient $t^d$ for the first sum. Taking the derivative in $U$ at fixed $D$ gives twice the transpose of the second sum. Use the cofactor calculation of \cref{lem:priorlin} for each eigenvector of $L$ for the last sum. Each coefficient or directional derivative is obtained by interpolation of a polynomial in a constant number of variables of degrees $O(n)$, using ordinary determinant evaluations.
+
+At every node of positive mass, divide the last two sums in \eqref{lin:sums} by the first to give a conditional matrix and charge. Start with unit probability at the root. Split each occupied node using the proportions of the two children. Drop zero-mass children. This preserves the mean matrix and can only decrease the mean charge since the dropped charges are nonnegative. After each layer compress the resulting weighted list of pairs to at most $dn+2$ nodes with identical averages, by eliminating affine dependencies. Namely, add a multiple of a nonzero affine dependence to the weights until some weight reaches zero, and repeat. After $n$ layers each occupied leaf has full rank. Its charge is $\operatorname{tr}(L M_S^{-1})$ and its loss against $T$ is the charge minus $\phi$. This proves the desired properties for a mixture with at most $dn+2$ maps. In particular the average $B_\nu$ is available explicitly.
+
+\paragraph{Combining covariance inputs.}
+Write $K_\nu=B_\nu/(\phi\eta)$ and choose $\alpha=\epsilon/4$. Start with $T_1=I_r/r$. At step $i$, use the compressed construction against $(1-\alpha)T_i+\alpha I_r/r$ and denote the resulting normalized matrix by $K_i$. Then
+\[
+ \operatorname{tr}(T_i K_i)\le (1-\alpha)^{-1},\qquad
+ \|K_i\|_F\le\operatorname{tr} K_i\le r/\alpha .
+\]
+Project $T_i+\gamma K_i$ onto the density matrices in Frobenius distance to get $T_{i+1}$. This uses a spectral decomposition and projection of the eigenvalues onto the probability simplex. For any density matrix $T$, expanding squared distances and using nonexpansiveness of projection gives
+\[
+ \frac1M\sum_{i=1}^M \operatorname{tr}((T-T_i) K_i)
+ \le \frac{1}{M\gamma}+\frac{\gamma r^2}{2\alpha^2}.
+\]
+Here the squared diameter is at most two. With $\gamma=\alpha/(r\sqrt M)$ and $M\ge 16 r^2/(\alpha^2\epsilon^2)$ the right side is at most $\epsilon/2$. Also $(1-\alpha)^{-1}\le1+\epsilon/2$. Take the supremum over $T$. The uniform mixture over the $M$ compressed laws has the advertised relative guarantee, exact unbiasedness, and the same sample size on every path. This proves the algorithmic part of \cref{thm:active}.
