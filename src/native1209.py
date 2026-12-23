@@ -6,8 +6,9 @@ from trace499 import hx,norm
 import sqlbench1193 as s
 from sqlbench1193 import raw,guard
 import sqlbank1194 as bank
+import amend1209 as amended
 OUT=ROOT/'results/program/1209'
-REG=OUT/'declaration.json'
+REG=OUT/'amended.json'
 PLAN=ROOT/'notes/1209_pre.md'
 PUBLIC=OUT/'public.json'
 PRIVATE=OUT/'gold.json'
@@ -27,8 +28,9 @@ MAX_CELLS=1200000
 MAX_TEXT=32000000
 def localpath(f):return str(f.relative_to(ROOT))
 def sources():
-    return {localpath(p):sha(p)for p in (Path(__file__),PLAN,Path(bank.__file__),Path(s.__file__),
-            Path(raw.__file__),Path(guard.__file__),ROOT/'src/trace499.py',ROOT/'src/bxproof.py',bank.INDEX)}
+    files=(Path(__file__),PLAN,Path(bank.__file__),Path(s.__file__),Path(raw.__file__),Path(guard.__file__),
+           ROOT/'src/trace499.py',ROOT/'src/bxproof.py',bank.INDEX)
+    return {**amended.evidence(),**{localpath(p):sha(p)for p in files}}
 def gate():
     r=load(REG);assert r['sizes']==N and r['dbs']==D
     assert r['inputs']=={localpath(p):v for p,v in INPUTS.items()}
@@ -156,7 +158,7 @@ def groups(goals):
     return sorted(obj.items())
 def prepare():
     cpu();s.test();checkfiles();gate()
-    train=bank.resources()
+    train=amended.resources()
     fitted=[train[1][v['id']]for v in train[4]['both']]
     assert len(fitted)==768
     qtrain={hx(norm(x['q']))for x in fitted}

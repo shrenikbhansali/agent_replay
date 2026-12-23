@@ -111,7 +111,7 @@ def run(args,job,check):
         files=['environment.json'];study=None;budget=None
         if mode not in ('draft','base'):
             budget={'o37':5120,'qwen3':4096}[m]
-            xs,study=step.training(tk,b.resources(),seed,mode,dose)
+            xs,study=step.training(tk,e.amended.resources(),seed,mode,dose)
             if check:
                 assert saved['training']==study
                 bill=load(node/'bill.json')
@@ -200,7 +200,7 @@ def test(model):
         small=schema(tk,huge,item)
         assert small and len(small)<len(huge[item['db']]) and huge[item['db']].startswith(small)
         if model in MODELS:
-            data=step.b.resources()
+            data=e.amended.resources()
             for k in [1,2,3]:
                 _,left=step.training(tk,data,119300+k,'both',0)
                 _,right=step.training(tk,data,119300+k,'both',298)
