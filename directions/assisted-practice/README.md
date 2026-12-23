@@ -1,5 +1,7 @@
 # When should a learning agent see the help that made it succeed?
 
+**Active experiments** · [What does success teach an agent about taking advice?](WAVE4.md) · [Earlier evidence](WAVE3.md) · [Interactive pairing](../../notes/1207_pre.md) · [Program pairing](../../notes/1208_pre.md) · [Tests of recovery](../../notes/1210_pre.md). Follow the active brief for the scope of each claim and the results that could change the paper.
+
 **[Second wave and Qwen results](WAVE2.md)** · [Full-agent WebShop protocol](../../notes/1171_pre.md) · [Matched exposure experiment](../../notes/1175_pre.md) · [Released environment check](../../notes/1172_results.md). The first-wave rationale follows.
 
 23 December 2026 · Active exploration. [Results](results/README.md) · [Interactive comparison](results/explore.html) · [Next experiments](NEXT.md) · [Reproduction and jobs](experiments/README.md) · [Paper outline](drafts/outline.md) · [Original proposal](../PRIOR_WORK_FOR_NEXT_WAVE.md) · [Benchmark plan](../BENCHMARK_PLAN.md).

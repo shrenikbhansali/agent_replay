@@ -1,5 +1,9 @@
 # When does replay teach an agent to rely on help?
 
+> **23 December update.** The [current campaign](directions/assisted-practice/WAVE4.md) tests how actions paired with recommendations in successful experience change an agent's future choices. It spans ALFWorld, WebShop, ScienceWorld, AppWorld, Spider and BIRD, with OLMo and Qwen as primary learners. [Interactive evaluation](notes/1202_design.md) and [program evaluation](notes/1209_pre.md) have separate prospective tests. The completed work and historical compute figures below refer to the original paper only.
+
+## Archived Study 919 brief
+
 Internal research brief · 21 December 2026, 14:00 UTC · [Spotlight Manuscript (8-page body, 40 pp total)](paper/replay/replay.pdf) · [Confirmatory Report (Study 919)](notes/919_confirmatory_results.md) · [Experiment register](CAMPAIGN.md) · [Benchmark & literature audit](BENCHMARK_AUDIT.md) · [Cleanup ledger](notes/CLEANUP_LEDGER.md)
 
 > **Campaign status: COMPLETE & CONFIRMED (5/5 locked hypotheses passed; `644.78 / 764.0 GPU-h`; 0 jobs queued).**
