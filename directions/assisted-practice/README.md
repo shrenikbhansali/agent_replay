@@ -1,5 +1,7 @@
 # When should a learning agent see the help that made it succeed?
 
+**[Second wave and Qwen results](WAVE2.md)** · [Full-agent WebShop protocol](../../notes/1171_pre.md) · [Matched exposure experiment](../../notes/1175_pre.md) · [Released environment check](../../notes/1172_results.md). The first-wave rationale follows.
+
 23 December 2026 · Active exploration. [Results](results/README.md) · [Interactive comparison](results/explore.html) · [Next experiments](NEXT.md) · [Reproduction and jobs](experiments/README.md) · [Paper outline](drafts/outline.md) · [Original proposal](../PRIOR_WORK_FOR_NEXT_WAVE.md) · [Benchmark plan](../BENCHMARK_PLAN.md).
 
 **What changed.** Giving a training example a useful suggestion can reduce what an agent learns to do independently. The strongest test holds the successful demonstrations and the number of suggestions fixed. Changing which decisions receive a suggestion moved OLMo's ALFWorld success without help by 48.89 points across three seeds. Compared with a simple randomized schedule the gain from targeted withholding was 9.17 points. Compared with omitting every hint there is no clear overall advantage. See the [results and checks](results/README.md) before treating this as a method.

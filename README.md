@@ -1,5 +1,7 @@
 # Continual learning for language model agents
 
+**Latest experiments** · [Memory at collection, practice and deployment](directions/assisted-practice/WAVE2.md). On 120 ALFWorld development games both Qwen3-8B students won 115 with help. Without help the same students won 113 and 68. [Matched results and costs](notes/1169_core.md).
+
 **Start with [the direction index](directions/README.md)** to find each paper, study plan, worker, result and earlier draft. [The benchmark plan](directions/BENCHMARK_PLAN.md) records the current research priorities. The [assisted practice campaign](directions/assisted-practice/README.md) resumed on 23 December. [Checked results](directions/assisted-practice/results/README.md) and [experiment records](directions/assisted-practice/experiments/README.md) track the new work. Older launch instructions describe prior work.
 
 | Manuscript | Read | Evidence |
