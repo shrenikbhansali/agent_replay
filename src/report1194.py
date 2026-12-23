@@ -73,7 +73,11 @@ def compare(grid,base,groups,empty):
             sc=1 if k=='tokens'else 100
             answers[k]={tag:ci.effect(t,sc)for tag,t in [('none',a0),('cue',a1),
                               ('interaction',a0-a1),('equal',(a0+a1)/2)]}
-        y=x[:,keep,:,0];y0=y[:,:,0];y1=y[:,:,1];ci=sampler(len(y),True)
+        # Apply the boolean index after projecting the metric. A combined
+        # advanced index transposes the request and fit axes in NumPy.
+        y=x[:,:,:,0][:,keep,:]
+        assert y.shape==(len(x),int(keep.sum()),2)
+        y0=y[:,:,0];y1=y[:,:,1];ci=sampler(len(y),True)
         answers['nonempty']={v:ci.effect(z)for v,z in [('none',y0),('cue',y1),('interaction',y0-y1)]}
         return answers
     for key,vals in sorted(grid.items()):
