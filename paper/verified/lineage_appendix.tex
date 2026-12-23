@@ -1,0 +1,80 @@
+\section{A second learner with no access to the original records}
+\label{app:lineage}
+
+The teacher comparison in Appendix~\ref{app:teachers} began with two different architectures and fixed teacher identities. Here we first change which truthful wordings receive credit for a \emph{single} model, holding all its initial parameters fixed. We let that intermediate model try a different stream of questions. What information can flow through a log of its successes into a fresh model? We chose this analysis after seeing the effect of the E and O histories in Figure~\ref{fig:parity}.
+
+\paragraph{Intermediate models.}
+Reproduce the ten E and O fits of the five-student experiment from the original instruction checkpoints, using the same devices. We check the initial adapters, every training batch and the final trainable bytes. The new requests are 256 other map edits, disjoint from the earlier training edits and the 200 evaluation pairs. They come from the practice data used elsewhere in this paper. All 16 presentations of each edit are generated independently. A trial succeeds if both its parsed call and the resulting map are correct.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4.7pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+&\multicolumn{5}{c}{Successes on 256 fixed attempts} & \multicolumn{3}{c}{Approval advantage}\\
+Source & From E & From O & Both & Differ & Neither & On E & On O & Mean \\
+\midrule
+\tablerows{intermediates}
+\bottomrule
+\end{tabular}
+\caption{Counts of successful responses and the advantage in points on each group of instructions, relative to training on the complementary wordings. A source may be successful on both histories.}
+\label{tab:approval}
+\end{table*}
+
+\paragraph{A single attempt.}
+A hash fixed before generation selects one of the 16 possible prompts for each edit. Each model gets exactly the same 122 E and 134 O prompts. Keep only successful responses, with no retry, substitution or use of the other model. We map fields to a standard serialization. This changes one answer in each Granite log. All other approvals use the literal answer. The simulation uses previously generated responses to stateless calls. No claim is made that the cost of the original collection equals the cost of this one-attempt policy.
+
+Approval differs on 336 of the 1,280 comparisons (Table~\ref{tab:approval}). The advantage for each source on its own presentation type averages 22.84 points (13.44 on E and 32.24 on O) on this stream. On all 4,096 possible presentations per source the corresponding advantage is 22.00 points.
+
+\paragraph{Twenty directed pairs.}
+Each of the five instruction models learns from each of the other four, starting with its own stock weights. Recipients receive no optimizer state, weights or inputs from the earlier training run and no indication of the source or treatment. They learn exclusively from the successful prompts and answers. The physical data also contain zero-weight placeholders for failures. The order of edits is fixed by hash, and every step normalizes by its total positive weight. Groups of four edits would leave a step without a success for at least one source. We therefore merge every two adjacent steps for everyone. Each learner performs 32 updates. The number of successful prompts and responses can differ across conditions.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4.4pt}
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+Rule & Pairs & Count & Positive & On E & On O & Mean & Lower & Upper & Opposite\\
+\midrule
+\tablerows{transmission}
+\bottomrule
+\end{tabular}
+\caption{Effect on the last learner in the chain. On E compares E minus O upstream training. On O uses the reverse sign. Mean gives both directions equal weight. Lower and upper are paired 95\% interval endpoints. Opposite uses the same averaging for the wrong image. Across excludes any pairing of two OLMo models. Cycle uses adjacent pairs in Table~\ref{tab:lineage}, including the first and last.}
+\label{tab:lineagecompare}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& &\multicolumn{5}{c}{Recipient student}\\
+Rule & Source & OLMo 3 & Granite & OLMo 2 7B & Phi-4 & OLMo 2 13B & Mean \\
+\midrule
+\tablerows{transmissionmatrix}
+\bottomrule
+\end{tabular}
+\caption{Mean interaction in points for each directed pair. Positive values indicate an advantage on combinations emphasized two generations earlier. Dashes are untested. All rows share evaluation questions. The source and recipient means refer to the tested pairs in the corresponding row or column.}
+\label{tab:lineage}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Rule & Upstream log & On E & On O & Overall & Opposite & Valid & All 32 \\
+\midrule
+\tablerows{downstream}
+\bottomrule
+\end{tabular}
+\caption{Execution percentages for the recipient learner. The first three measurements give the probability of returning the correct map. The upstream log specifies the training of the intermediate model that then attempted the new edits.}
+\end{table*}
+
+\paragraph{Estimand.}
+Evaluate the 6,400 calls used in the original comparison. Apply the same interaction $I$ from Appendix~\ref{app:parity}, now indexing a history by the pairing in its upstream training. We weight each directed pair equally. The 20 pairs share sources, recipients and evaluation inputs. The intervals condition on the training runs and resample all evaluation calls for each geographic pair together. The change to the source's success filter is the sole path from the intervention to training the final learner. It includes changes in coverage, answer frequencies and wording.
+
+\paragraph{Results.}
+The average is 12.15 points [11.88, 12.42]. The two directions contribute 1.98 and 22.33 points (Table~\ref{tab:lineagecompare}). This is appreciably more one-sided than the change in the intermediate models' success rates. In particular, training on successes of the O model is much better overall. It improves performance on O prompts by 22.33 points at a cost of 1.98 on E prompts. The advantage in returning the opposite image under the complementary treatment is 11.56 points. Validity changes little.
+
+All five source and all five recipient averages are positive (Table~\ref{tab:lineage}). The sole reversal is Granite to Phi-4. Granite differs in just 12 approvals, the fewest of the five sources. The 14 pairs crossing architecture families give 11.86 points, positive in 13. These data show that the upstream intervention can affect types of errors two stages later without any failed outputs in the credited log. We do not estimate a universal fraction transmitted, since the intermediate and final models see different data and take different numbers of steps.
+

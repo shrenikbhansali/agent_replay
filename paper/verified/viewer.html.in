@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Identical answers, different mistakes · Interactive evidence</title>
+<style>
+:root{--ink:#182f3e;--body:#334a57;--teal:#006d62;--mint:#daeee7;--orange:#994019;--peach:#ffebda;--soft:#f1f4f3;--line:#cdd7d6;--plum:#534978;--paper:#fcfcf8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--body);font:16px/1.48 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}header,main,footer{max-width:1140px;margin:auto;padding:0 24px}header{padding-top:24px}header .row{justify-content:space-between}.logo{font-size:12px;letter-spacing:.13em;font-weight:760;text-transform:uppercase;color:var(--teal)}h1,h2,h3,p{margin:0}h1,h2,h3,strong{color:var(--ink)}h1{font:500 clamp(1.8rem,3.3vw,2.6rem)/1.12 Georgia,serif;letter-spacing:-.03em;margin:9px 0 20px}h2{font:500 clamp(1.5rem,2.6vw,2rem)/1.16 Georgia,serif;letter-spacing:-.02em;margin:0 0 7px}h3{font-size:1.07rem;margin-bottom:6px}p{max-width:92ch}main>section{margin:24px 0 36px}p+p{margin-top:9px}a{color:var(--teal)}footer,.fine,small{color:#516371;font-size:13px}footer{padding-bottom:30px}footer div{border-top:1px solid var(--line);padding-top:14px}button,select{color:var(--ink);background:white;font:inherit;font-size:14px;border:1px solid #a7baba;border-radius:6px;min-height:38px;padding:7px 12px;cursor:pointer}select{max-width:100%}button:hover,select:hover{background:#edf5f1;border-color:var(--teal)}button:disabled{cursor:default;color:#7b858b;background:#f4f5f1}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #be6433;outline-offset:3px}nav{display:flex;gap:24px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}nav button{white-space:nowrap;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 0 12px;color:var(--body);font-size:15px}nav button[aria-pressed=true]{color:var(--teal);border-color:var(--teal);font-weight:700}nav button:focus-visible{outline-offset:-3px}label{display:grid;gap:4px;color:#455c63;font-size:12px;font-weight:650}label select{font-weight:450}.controls,.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.controls{margin:20px 0;align-items:end}.controls>*{max-width:100%}.segment{display:flex;gap:3px}.segment button[aria-pressed=true],.solid{background:var(--ink);color:white;border-color:var(--ink)}.solid:hover{background:var(--teal)}.row.between{justify-content:space-between}.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:15px 0}.duo{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;margin:20px 0}.duo.wide{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.duo>*{min-width:0}.box{padding:18px;background:white;border:1px solid var(--line);border-radius:10px;min-width:0}blockquote{font:1.18rem/1.38 Georgia,serif;margin:0;color:var(--ink)}.task{background:var(--soft);border-left:4px solid var(--teal);padding:15px 18px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:center}.task p{font-size:14px}.task .details{margin-top:7px}.task small{color:var(--teal);font-weight:700;letter-spacing:.04em;text-transform:uppercase}code{font:14px/1.4 ui-monospace,monospace;color:var(--ink);overflow-wrap:anywhere}button.small{min-height:30px;font-size:13px;padding:4px 9px}.chip{font-size:12px;border-radius:4px;font-weight:700;letter-spacing:.01em;padding:4px 7px;background:var(--soft);color:var(--body)}.good{color:var(--teal);background:var(--mint)}.bad{color:var(--orange);background:var(--peach)}.dim{background:#e8e5ef;color:var(--plum)}.map{display:flex;align-items:center;justify-content:center;min-height:152px;background:#f3f6f4;border-radius:5px;margin:14px 0 10px;overflow:hidden}.map img{max-width:94%;width:auto;max-height:166px;height:auto;box-shadow:0 0 0 1px #b2c2c3}.map.empty{background:repeating-linear-gradient(125deg,#f5f4ef 0 8px,#fbfaf7 8px 16px);font-size:14px}.card h3,.card p{margin:0}.card p{font-size:14px}.card .fine{margin-top:4px}.mini img{max-width:100%;max-height:150px;display:block;border:1px solid #d8e2df;margin-top:10px}.mini{min-width:0}.mini strong{font-size:14px}details{margin:14px 0}summary{cursor:pointer;color:var(--teal);font-weight:650;font-size:14px}details p,details .row{margin:10px 0;font-size:14px}.scroll{overflow-x:auto;margin:7px 0 10px}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th,td{text-align:right;padding:10px 12px;border-bottom:1px solid #dfe6e5}th{color:var(--ink);font-weight:630}th:first-child,td:first-child{text-align:left}thead th{font-size:13px;font-weight:600;white-space:normal;vertical-align:bottom;background:var(--soft)}tr.active{background:#e8f5f0}#heat td{padding:3px;border:0;text-align:center}#heat th{padding:7px;white-space:normal;text-align:center;font-size:12px}#heat th:first-child{text-align:left}#heat td button{width:100%;min-width:62px;padding:12px 5px;font-size:14px;border:2px solid transparent;border-radius:4px}#heat td button:hover,#heat td button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink);border-color:white}#heat td button:focus-visible{outline-offset:-4px}.subhead{margin-top:25px}.metric{font:500 1.8rem/1.3 Georgia,serif;color:var(--teal)}.callout{margin:16px 0;padding:14px 16px;background:#edf4ef;border-radius:7px;font-size:15px}.tag{font-weight:700;color:var(--teal);font-size:12px;text-transform:uppercase;letter-spacing:.065em}svg{width:100%;height:auto;display:block;color:var(--body)}svg text{fill:var(--body);font-size:13px;font-family:system-ui,sans-serif}circle.action{cursor:pointer;stroke:var(--paper);stroke-width:1px}circle.action:hover{stroke:var(--orange);stroke-width:3}#graph svg{min-width:660px}#step{width:8rem}.heat-num{font-variant-numeric:tabular-nums}input[type=range]{accent-color:var(--teal);width:100%;min-height:30px}.wrap{white-space:normal}.stretch{flex:1;min-width:140px}.nowrap{white-space:nowrap}.quiet{color:#536772}.kicker{padding-bottom:6px}#diagnostic{font-size:13px}#settings{gap:7px}.arrow{font-weight:500;font-size:18px}.spaced{margin:16px 0}.tile{padding:13px 16px;background:#eef4f1;border-radius:6px}.tile strong{display:block;font-weight:600;font-size:13px}.tile>span{display:block}.stop{color:var(--orange)}.teal{color:var(--teal)}[hidden]{display:none!important}
+@media(max-width:850px){.duo,.duo.wide{grid-template-columns:1fr}.task{grid-template-columns:1fr;gap:7px}.controls{gap:10px}.card{padding:12px}.cols{gap:9px}.cols .row{gap:6px}.map{min-height:130px}.box{padding:13px}.card h3{font-size:16px}header,main,footer{padding-right:16px;padding-left:16px}}
+@media(max-width:650px){.cols{grid-template-columns:1fr}.map{margin-top:9px}.map img{max-height:170px}.card{padding:16px}nav{gap:19px}.controls>label{flex:1 1 143px;min-width:128px}.controls label select{width:100%}.row{gap:8px}.task{padding:13px}.card .map{min-height:116px}.row.between{gap:12px}header{padding-top:15px}.mini{max-width:45%}.logo{font-size:11px}p{font-size:15px}th,td{padding:8px 10px}header .fine{font-size:12px}.controls{margin:15px 0}main>section{margin-top:18px}}
+</style>
+<header>
+<div class="row between"><span class="logo">Research notebook &nbsp; / &nbsp; Tool learning</span><span class="fine">Development results · Offline</span></div>
+<h1>Identical answers, different mistakes</h1>
+<nav aria-label="Experiments">
+<button data-page="maps" aria-pressed="true">Map trials</button>
+<button data-page="change" aria-pressed="false">One example</button>
+<button data-page="state" aria-pressed="false">Optimizer state</button>
+<button data-page="relay" aria-pressed="false">Second generation</button>
+<button data-page="cost" aria-pressed="false">Dialogue costs</button>
+</nav>
+</header>
+<main>
+<noscript>Enable JavaScript to explore the recorded trials. The separate Python checker works without a browser.</noscript>
+<section id="maps">
+<h2>Will a resize move the map?</h2>
+<p>Two map clients list the same coordinates in different orders. The agent must read the previous export and adapt it to the current client. Compare its output after three histories of <strong>the same 498 correct answers.</strong></p>
+<div class="controls">
+<label>Model<select id="model"></select></label>
+<label>Region pair<select id="region"></select></label>
+<label>Which region<select id="world"><option>First</option><option>Transposed</option></select></label>
+<label>Previous client<select id="old"><option>A · Longitude first</option><option>B · Latitude first</option></select></label>
+<label>Current client<select id="now"><option>A · Longitude first</option><option>B · Latitude first</option></select></label>
+</div>
+<div class="task" id="request"></div>
+<div class="cols" id="calls" aria-live="polite"></div>
+<div class="row between"><div class="row" id="settings"><button class="small" id="back">← Previous pair</button><button class="small" id="forward">Next pair →</button><button class="small" id="disagree">Next disagreement</button><button class="small" id="reject">Next rejected call</button></div>
+<button class="small" id="reset">Reset example</button></div>
+<details><summary>Show the target, previous map and opposite region</summary><div class="row" id="targets"></div><p>The dots are populated places on the original public Natural Earth layer. We reproduce the image bytes from the saved MapServer execution records. A correct result has the target dimensions and identical RGB pixels. Rejected calls never reached the renderer.</p></details>
+<h3 class="subhead" id="mapTitle">Across all 200 pairs</h3>
+<div class="scroll" id="mapSummary"></div>
+<p class="fine">Conflict means the clients disagree on order. Each model and history has 800 matching and 800 conflicting trials. All eight requires success for both regions under all four client pairs. The initial example illustrates the paper’s opening figure.</p>
+<details><summary>What did the three histories teach?</summary><p>For each of 249 edits, Mistral Small supplied both verified answers using matching clients. On 229 edits it also supplied both answers after a change of client. Every rule keeps one actual successful prompt per answer. Agree keeps both matching versions. One takes the two conversions at step 18 on a single training edit. Coin uses a fixed hash to choose a pair and falls back to the available option, yielding 103 edits with both conversions. Training and evaluation use different edits.</p><p>Client A uses WMS 1.1.1 and client B uses WMS 1.3.0, both with EPSG:4326. BBOX shows two corners in the order requested by the current client. Wrong area means the returned pixels equal the reference for the transposed region. A different valid image may include errors in dimensions or background.</p></details>
+</section>
+
+<section id="change" hidden>
+<h2>Which two prompts should change?</h2>
+<p>On Granite 8B we trained every possible single exchange among 229 eligible edits. Each point is a separate 63-step fit that credits two verified conversions once. Choose a step to compare alternatives at exactly the same time.</p>
+<div class="controls"><label>Outcome<select id="axis"><option>All eight correct</option><option>Copies on conflict</option><option>Correct on conflict</option><option>Valid overall</option></select></label>
+<label class="stretch">Training step <input type="range" id="range" min="1" max="63" value="18"></label>
+<label>Step number<select id="step"></select></label>
+<button id="firstCase">Original edit</button></div>
+<div class="box"><div class="row between"><strong id="graphTitle"></strong><span class="fine" id="baseline"></span></div><div class="scroll" id="graph"></div>
+<div class="fine">Use the step control or select a point. The orange diamond is the original intervention. The dashed line is Granite 8B after training with Agree.</div></div>
+<div class="row between spaced"><h3 id="stepTitle">Examples</h3><span id="stepCount" class="fine"></span></div>
+<div class="scroll" id="edits"></div><p id="decision" class="callout"></p>
+<details><summary>How the forecasts work</summary>
+<p>Extra loss measures the increase in response loss at the actual training step. X3 asks how a branch with this change shifts preference toward the correct response over copying on eight practice questions after up to three more steps. Higher values favor selection. Both rank interventions without using the 200 evaluation regions. The original edit was studied first and excluded from the forecast comparison. Only the other 228 edits have forecasts.</p>
+<p>Across 311 comparisons made within one update, X3 ranks the two options correctly on 72.83% and extra loss on 64.79%, counting a tie as half. The 311 pairs reuse fits. These are descriptive percentages from one model and schedule.</p></details>
+</section>
+<section id="state" hidden>
+<h2>What survives when the weights are identical?</h2>
+<p>At step 18, swap just the AdamW moments between Agree and One. The two models with the same weights act identically at this point. Continue each one on the same 45 remaining batches.</p>
+<div class="controls"><label>Learner<select id="student"></select></label><label>Measure<select id="metric"><option>Copies on conflict</option><option>All eight correct</option><option>Correct on conflict</option><option>Valid overall</option></select></label></div>
+<div class="duo">
+<div class="box"><h3>After 63 steps</h3><p class="fine">Read across a row to hold the step-18 weights fixed.</p><div class="scroll" id="joint"></div><div id="movement" class="callout"></div></div>
+<div class="box"><h3>From the intervention to the final call</h3><p class="fine">The two original fits and the two fits with swapped moments.</p><div id="trajectory"></div><p class="fine">Lines connect the two measured checkpoints. No intermediate values are inferred.</p></div>
+</div>
+<p>AdamW carries running estimates of gradients and their squared magnitudes. Frozen inference uses the model weights alone. Differences that arise after the exchange concern subsequent training. The measured effect varies with learner, question and training order.</p>
+</section>
+<section id="relay" hidden>
+<h2>Does the next learner inherit a mistake?</h2>
+<p>Each map client has two sentences declaring its coordinate order. Reordering the sentences preserves their meaning. In type <strong>E</strong>, the previous and current declarations mention the same axis first. In <strong>O</strong>, they mention different axes first.</p>
+<div class="cols"><div class="tile"><strong>1 &nbsp; Train the source</strong>Credit E or O wordings of the same 512 correct answers. Every triple of the four binary input fields has identical counts per edit.</div><div class="tile"><strong>2 &nbsp; Keep its successes</strong>Give the source one attempt on each of 256 different edits. The two treatments change which questions it solves. No retries.</div><div class="tile"><strong>3 &nbsp; Teach a fresh model</strong>Use those successes alone. The student receives no original records or parameters from the source. Test on 6,400 calls per fit.</div></div>
+<div class="controls"><label>Accuracy advantage in percentage points<select id="component"><option>Mean of E and O</option><option>On E prompts alone</option><option>On O prompts alone</option></select></label><p id="allPairs" aria-live="polite"></p></div>
+<div class="duo wide">
+<div><div class="scroll" id="heat"></div><p class="fine">Select a source row and recipient column. Positive values indicate better accuracy on the kind of wording favored two stages earlier. Gray dashes mark untested pairs. All fits share the same evaluation questions.</p></div>
+<div class="box"><h3 id="chosenPair"></h3><div id="inherit" aria-live="polite"></div></div>
+</div>
+<details><summary>How to read the comparison</summary><p>For an E prompt, subtract accuracy after an O source from accuracy after an E source. Reverse that comparison for O prompts. The main contrast weights the two differences equally. This measures how differently the student handles the two kinds of instruction. Both of its later logs can differ in coverage and answer counts. All five learners also act as sources. Each directed pair is a comparison of two fitted systems, and the 20 pairs share training streams and test items.</p>
+<p>For instance, an earlier client may say “Position 1 gives longitude. Position 2 gives latitude.” The current client could say “Position 2 gives longitude. Position 1 gives latitude.” This is E because both descriptions mention longitude first, even though their coordinate conventions differ.</p></details>
+</section>
+<section id="cost" hidden>
+<h2>When is a better first call worth the risk?</h2>
+<p>On 730 turns from 320 human dialogues, the examples and menu use different names. Both histories train on 328 identical approved answers. Coin changes how prior examples are paired with 53 requests.</p>
+<div class="controls"><label>Learner<select id="chat"></select></label>
+<label class="stretch">Cost of a legal mistake, measured in successful calls<input type="range" id="penalty" min="0" max="5" step=".01" value="1"></label><strong id="costNumber"></strong>
+<button id="equal">Cost of one</button></div>
+<div class="box"><div id="chatTable" class="scroll"></div><p class="fine">The last column gives expected utility per 100 calls. An exact first call earns one, a rejected call earns zero, and a legal error incurs the selected cost.</p>
+<div class="callout" id="reward" aria-live="polite"></div><div id="curve"></div></div>
+<h3 class="subhead">What if the caller can translate method and argument names?</h3>
+<p id="ifTranslate"></p><p class="fine">These are paper calculations on recorded predictions. The utility model is illustrative. The dialogue task uses a known correspondence between human-authored schema variants. No commercial service is called.</p>
+</section>
+</main>
+<footer><div>All data are local. These are linked development experiments on constructed conflicts. They do not measure the frequency of mistakes in live traffic. Geographic points from Natural Earth · MapServer 8.6.7 · Human turns from Schema-Guided Dialogue with SGD-X annotations. See the accompanying paper for definitions and limitations.</div></footer>
+<script type="application/json" id="data">__EMBED__</script>
+<script>
+"use strict";
+const d=JSON.parse(document.getElementById('data').textContent);
+const $=s=>document.getElementById(s), set=(s,t)=>{$(s).textContent=t}, html=(s,t)=>{$(s).innerHTML=t}, val=s=>$(s).selectedIndex;
+const fmt=(x,n=2)=>Number(x).toFixed(n), pct=x=>fmt(100*x)+'%', signed=x=>(x>0?'+':x<0?'−':'')+fmt(Math.abs(x)), avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const palette=['#006d62','#994019','#534978','#1d5c89'], labels=['OLMo 3 7B','Granite 8B','OLMo 2 7B','OLMo 2 13B','Phi-4 14B','Mistral 24B','OLMo 3.1 32B'], five=[0,1,2,4,3].map(i=>labels[i]), short=['OLMo 3','Granite','OLMo 2 7B','Phi-4','OLMo 2 13B'];
+const rules=['Agree','One','Coin'], edits=['Width','Height','Both dimensions','Background'];
+const escapeHTML=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function fill(id,names){$(id).replaceChildren(...names.map((v,i)=>new Option(v,i)))}
+function table(head,rows,highlight=-1,id=''){
+ const cell=(v,i,top)=>{const tag=top||i===0?'th':'td';return '<'+tag+(top?' scope="col"':i===0?' scope="row"':'')+'>'+v+'</'+tag+'>'};
+ return '<table id="'+id+'"><thead><tr>'+head.map((v,i)=>cell(v,i,true)).join('')+'</tr></thead><tbody>'+rows.map((row,k)=>'<tr'+(k===highlight?' class="active"':'')+'>'+row.map((v,i)=>cell(v,i,false)).join('')+'</tr>').join('')+'</tbody></table>';
+}
+function image(i,label){return '<img alt="'+label+'" src="data:image/png;base64,'+d.images[i]+'">'}
+function distributions(a) {
+ let same=[],mismatch=[],joint=0;
+ for(let i=0;i<200;i++) {
+  let series=a.slice(i*8,i*8+8);
+  if(series.every(n=>n&1))joint++;
+  series.forEach((n,j)=>([1,2].includes(j%4)?mismatch:same).push(n));
+ }
+ let rate=(v,j)=>avg(v.map(n=>(n>>j)&1));
+ return [rate(same,0),rate(mismatch,0),rate(mismatch,1),rate(mismatch,3),rate(a,2),joint/200];
+}
+const stats=d.flags.map(group=>group.map(distributions));
+
+
+function bbox(box,k){return (k?[box[1],box[0],box[3],box[2]]:box).join(', ')}
+function viewMark(n){
+ if(!(n&4))return ['Rejected','dim'];
+ if(n&1)return ['Correct','good'];
+ if(n&2)return ['Opposite region','bad'];
+ return [(n&16)?'Other image':'Blank image','bad'];
+}
+function maps(){
+ const m=val('model'),p=val('old'),c=val('now'),w=val('world'),r=val('region'),x=d.examples[r];
+ const q=8*r+4*w+2*c+p,where=x.images;
+ html('request','<div><small>Request '+(r+1)+' of 200 &nbsp; · &nbsp; '+(c===p?'Matching clients':'Conflicting clients')+'</small><blockquote>“'+escapeHTML(x.user)+'”</blockquote></div><div><p>Previous BBOX &nbsp;<code>'+bbox(x.area,w^p)+'</code></p><p>Target BBOX &nbsp; &nbsp; <code>'+bbox(x.area,w^c)+'</code></p><p class="fine">Size &nbsp;'+x.old[0]+' × '+x.old[1]+' → '+x.new[0]+' × '+x.new[1]+' &nbsp; · &nbsp; Color &nbsp;'+x.new[2].replace('0x','#')+'</p></div>');
+ html('calls',rules.map((name,a)=>{
+   let code=d.trials[m][a][q],flags=d.flags[m][a][q],o=d.calls[code],[tag,style]=viewMark(flags);
+   let body=code<0?'<div class="map empty">No image returned</div><p>Invalid call</p><p class="fine">No executable parameters</p>':
+   '<div class="map">'+image(o[0],tag+' under '+name)+'</div><p><code>['+o[1].join(', ')+']</code></p><p class="fine">'+o[2]+' × '+o[3]+' &nbsp; · &nbsp; '+o[4].replace('0x','#')+' &nbsp; · &nbsp; '+((flags&8)?'Copied prior box':'Changed box')+'</p>';
+   return '<article class="box card"><div class="row between"><h3>'+name+'</h3><span class="chip '+style+'">'+tag+'</span></div><p class="fine">'+d.casts[a]+' of 249 edits teach conversion</p>'+body+'</article>';
+ }).join(''));
+ html('targets',[['Previous export',where[2*w]],['Target',where[2*w+1]],['Opposite region',where[2*(1-w)+1]]].map(([s,k])=>'<div class="mini"><strong>'+s+'</strong>'+image(k,s)+'</div>').join(''));
+ set('mapTitle',labels[m]+' across all 200 pairs');
+ html('mapSummary',table(['Log','Correct on matches','Correct on conflicts','Opposite on conflicts','Copies on conflicts','Valid','All eight'],rules.map((rule,i)=>[rule,...stats[m][i].map(v=>pct(v))])));
+ $('reject').disabled=!d.flags[m].some(a=>a.some(n=>!(n&4)));
+ $('disagree').disabled=!d.trials[m][0].some((v,i)=>d.trials[m].some(a=>v!==a[i]));
+}
+function move(diff){$('region').selectedIndex=(val('region')+200+diff)%200;maps()}
+function jump(error){
+ const m=val('model'),q=8*val('region')+4*val('world')+2*val('now')+val('old');
+ for(let k=1;k<=1600;k++){
+  const n=(q+k)%1600;
+  if(error?d.trials[m].some(a=>a[n]<0):new Set(d.trials[m].map(a=>a[n])).size>1){
+    for(let [key,v] of Object.entries({region:Math.floor(n/8),world:n>>2&1,now:n>>1&1,old:n&1}))$(key).selectedIndex=v;
+    maps();return;
+  }
+ }
+}
+function reset(){
+ for(let key of ['model','region','old','world'])$(key).selectedIndex=0;
+ $('now').selectedIndex=1;
+ maps();
+}
+const W=1000,H=270,xx=n=>44+(n-1)*(W-75)/62,yy=v=>H-36-v*(H-61)/100;
+const svg=(width,height,label,inner)=>'<svg role="img" aria-label="'+label+'" viewBox="0 0 '+width+' '+height+'">'+inner+'</svg>';
+const line=(x,y,u,v,color='#dbe3e2',size=1,att='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+size+'" '+att+'/>';
+const txt=(x,y,v,align="middle")=>'<text x="'+x+'" y="'+y+'" text-anchor="'+align+'">'+v+'</text>';
+const point=(x,y,n,color,props='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+n+'" fill="'+color+'" '+props+'/>';
+const original=[d.main,18,2,...[3,1,4,5].map(k=>100*stats[1][1][k]),null,null,null];
+const census=[...d.census,original].sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+function showStep(n){
+ n=Math.max(1,Math.min(63,+n));
+ $('range').value=n;$('step').selectedIndex=n-1;
+ const axis=val('axis'),selected=[6,3,4,5][axis],base=100*stats[1][0][[5,3,1,4][axis]];
+ set('baseline','Agree without conversion · '+fmt(base)+'%');set('graphTitle',$('axis').selectedOptions[0].text+' (%)');
+ let chart=line(xx(n),yy(0),xx(n),yy(100),'#dbece5',14);
+ for(let v=0;v<=100;v+=25){chart+=line(xx(1)-10,yy(v),xx(63)+10,yy(v))+txt(26,yy(v)+4,v,'end')}
+ for(let k of [1,5,10,15,20,25,30,35,40,45,50,55,60,63])chart+=txt(xx(k),H-14,k);
+ chart+=line(xx(1)-10,yy(base),xx(63)+10,yy(base),'#676087',1.8,'stroke-dasharray="5 5"');
+ for(let row of census) {
+   const [i,t]=row,active=t===n,diamond=i===107,x=xx(t),y=yy(row[selected]);
+   chart+='<g data-step="'+t+'"><title>Step '+t+', edit '+i+' · '+fmt(row[selected])+'%</title>';
+   if(diamond)chart+='<rect x="'+(x-6)+'" y="'+(y-6)+'" width="12" height="12" fill="#af4316" transform="rotate(45 '+x+' '+y+')" stroke="white" style="cursor:pointer"/>';
+   else chart+=point(x,y,active?6:4,active?'#162e3c':'#007c6e','class="action" opacity="'+(active?1:.73)+'"');
+   chart+='</g>';
+ }
+ html('graph',svg(W,H,'Outcome of changing one pair for each of 229 possible edits, plotted by step',chart));
+ let chosen=census.filter(x=>x[1]===n),covered=chosen.filter(x=>x[0]!==107);
+ set('stepTitle','Step '+n+' of 63');set('stepCount',chosen.length+' eligible '+(chosen.length===1?'edit':'edits'));
+ function winner(k){return covered.slice().sort((a,b)=>b[k]-a[k]||a[0]-b[0])[0]}
+ const best=winner(6),loss=winner(7),branch=winner(8);
+ html('edits',chosen.length?table(['Edit','Change','All eight','Copies on conflict','Correct on conflict','Valid','Extra loss','X3'],chosen.map(a=>[
+   a[0]+(a[0]===107?' · Original':''),edits[a[2]],...[6,3,4,5].map(k=>fmt(a[k])+'%'),...[7,8].map(k=>a[k]===null?'—':fmt(a[k],4))]),chosen.findIndex(a=>a[0]===107)):'<p>No eligible edit in this update.</p>');
+ set('decision',covered.length>1?'To maximize all-eight success among the '+covered.length+' forecast choices, X3 selects edit '+branch[0]+' ('+fmt(branch[6])+'%) and extra loss selects '+loss[0]+' ('+fmt(loss[6])+'%). The highest observed score in this set is '+fmt(best[6])+'%.':'This update has fewer than two forecast choices. Use another step to compare the rankings.');
+}
+function atModel(key,source,j,k){
+ const m=val(key)-1;
+ return 100*(m<0?avg(source.map(a=>a[j][k])):source[m][j][k]);
+}
+function state(){
+ const k=val('metric'),y=Array.from({length:6},(_,i)=>atModel('student',d.opt,i,k)),heads=['Weights','Agree moments','One moments'];
+ html('joint',table(heads,[['Agree',fmt(y[2])+'%',fmt(y[3])+'%'],['One',fmt(y[4])+'%',fmt(y[5])+'%']]));
+ set('movement','Replacing Agree’s moments with One’s changes the final score by '+signed(y[3]-y[2])+' points at fixed Agree weights. The same swap at fixed One weights changes it by '+signed(y[5]-y[4])+' points.');
+ let sy=t=>204-1.74*t,chart='';
+ for(let v of [0,25,50,75,100])chart+=line(47,sy(v),381,sy(v))+txt(37,sy(v)+4,v+'%','end');
+ chart+=txt(78,228,'Step 18')+txt(330,228,'Step 63');
+ let names=['Agree / Agree','Agree / One','One / Agree','One / One'];
+ for(let i=0;i<4;i++){
+   const j=i<2?0:1,c=palette[i];
+   chart+=line(78,sy(y[j]),330,sy(y[i+2]),c,2.4,(i===1||i===2)?'stroke-dasharray="6 3"':'')+point(78,sy(y[j]),4,c)+point(330,sy(y[i+2]),4,c);
+ }
+ html('trajectory',svg(415,240,'Metric at the exchange and after continuing training',chart)+
+ '<div class="row fine">'+names.map((n,i)=>'<span style="color:'+palette[i]+'">● '+n+'</span>').join('')+'</div><p class="fine spaced">Legend gives weights / moments. Before continuation, Agree scores '+fmt(y[0])+'% and One '+fmt(y[1])+'%.</p>');
+}
+
+let chosen=0;
+function gap(t,key=0) {
+ const e=100*(t[0][0]-t[1][0]),o=100*(t[1][1]-t[0][1]);
+ return [0.5*(e+o),e,o][key];
+}
+function relay(){
+ const k=val('component'),sizes=d.dest.map(t=>gap(t,k));
+ set('allPairs',signed(avg(sizes))+' points · '+sizes.filter(v=>v>0).length+' of 20 positive');
+ let rows=five.map((name,i)=>[name,...five.map((to,j)=>{
+   const u=d.pairs.findIndex(([a,b])=>a===i&&b===j);
+   if(u<0)return '<span aria-label="Untested">—</span>';
+   const x=sizes[u],rgb=x>=0?'0,109,98':'171,62,14',intensity=.04+.44*Math.min(1,Math.abs(x)/(k===0?25:45));
+   return '<button data-flow="'+u+'" aria-pressed="'+(chosen===u)+'" aria-label="'+name+' to '+to+', '+signed(x)+' points" style="background:rgba('+rgb+','+intensity+')">'+signed(x)+'</button>';
+ })]);
+ html('heat',table(['From ↓ / to →',...short],rows,-1,'pairtable'));
+ const [s,t]=d.pairs[chosen],a=d.selection[s],u=d.dest[chosen];
+ set('chosenPair',five[s]+' → '+five[t]);
+ function read(t,x) {return [t,pct(x[0]),pct(x[1])]}
+ html('inherit','<p class="fine">Which training at the source led to a correct image?</p><div class="scroll">'+table(['Upstream','On E','On O'],[read('E history',u[0]),read('O history',u[1])])+'</div>'+
+ '<div class="metric">'+signed(sizes[chosen])+' points</div><p class="fine">'+$('component').selectedOptions[0].text+'</p>'+
+ '<p>The source succeeded on '+a[0][2]+' attempts after E and '+a[1][2]+' after O. Its approval status changed on '+d.changed[s]+' of the 256 attempts.</p>'+
+ '<p class="fine">Mean advantage at each stage</p><div class="scroll">'+table(['Stage','Points'],[['Source on tests',signed(gap(d.origin[s]))],['New attempts',signed(gap(a))],['Recipient on tests',signed(gap(u))]])+'</div>');
+}
+function cost(){
+ const penalty=+$('penalty').value;
+ set('costNumber',fmt(penalty));
+ const rows=[0,1].map(a=>[0,1,2,3].map(k=>atModel('chat',d.dialogue,a,k))), utility=(a,c)=>rows[a][0]-c*rows[a][2];
+ const values=rows.map((r,a)=>[rules[2*a],...r.slice(0,3).map(v=>fmt(v)+'%'),fmt(utility(a,penalty))]);
+ const diff=utility(1,penalty)-utility(0,penalty),dd=rows[1][2]-rows[0][2],cut=(rows[1][0]-rows[0][0])/dd;
+ const winner=diff>1e-8?'Coin':diff< -1e-8?'Agree':'Tie';
+ html('chatTable',table(['History','Correct','Competing name','Legal error','Utility'],values,diff>0?1:diff<0?0:-1));
+ set('reward',(winner==='Tie'?'Both histories have the same utility.':winner+' leads by '+fmt(Math.abs(diff))+' units per 100 calls.')+
+  (Number.isFinite(cut)&&cut>=0?' The ranking changes at a cost of '+fmt(cut)+' per legal error.':' There is no positive break-even point for these estimates.'));
+ const edge=5,limit=Math.ceil(Math.max(10,...[0,1].flatMap(a=>[0,edge].map(c=>Math.abs(utility(a,c)))))/10)*10;
+ const x=v=>56+v*867/edge,y=v=>119-95*v/limit;
+ let lines='';
+ for(let a of [-limit,0,limit])lines+=line(x(0),y(a),x(5),y(a),a===0?'#739294':'#d1dddb')+txt(43,y(a)+4,a,'end');
+ for(let n=0;n<=5;n++)lines+=txt(x(n),237,n);
+ lines+=line(x(penalty),14,x(penalty),220,'#776a9f',2,'stroke-dasharray="5 5"');
+ if(cut>0&&cut<5)lines+=point(x(cut),y(utility(0,cut)),7,'#e0ae6e');
+ for(let a of [0,1]){
+    const color=palette[a],where=y(utility(a,penalty));
+    lines+=line(x(0),y(utility(a,0)),x(5),y(utility(a,5)),color,3)+point(x(penalty),where,5,color);
+ }
+ html('curve','<div class="row"><strong>Utility per 100 calls</strong><span class="teal">● Agree</span><span class="stop">● Coin</span></div><div class="scroll">'+svg(960,252,'Utility versus cost for the two training histories',lines)+'</div><p class="fine">Horizontal axis gives the cost per legal error. The dashed line marks the selected cost.</p>');
+ set('ifTranslate','Translated predictions give '+fmt(rows[0][3])+'% exact calls with Agree and '+fmt(rows[1][3])+'% with Coin. The change from Agree to Coin is '+signed(rows[1][3]-rows[0][3])+' points after translation, compared with '+signed(rows[1][0]-rows[0][0])+' on first calls.');
+}
+function go(to) {
+ document.querySelectorAll('main > section').forEach(s=>{s.hidden=s.id!==to});
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.page===to));
+}
+fill('model',labels);
+for(const id of ['student','chat'])fill(id,['Mean of all seven',...labels]);
+fill('region',d.examples.map((e,i)=>String(i+1).padStart(3,'0')+' · '+({width:'Width',height:'Height',background:'Background',size:'Width + height'})[e.edit]));
+fill('step',Array.from({length:63},(_,i)=>i+1));
+for(let k of ['model','region','old','now','world'])$(k).onchange=maps;
+$('back').onclick=()=>move(-1);$('forward').onclick=()=>move(1);
+$('disagree').onclick=()=>jump(false);$('reject').onclick=()=>jump(true);$('reset').onclick=reset;
+$('step').onchange=()=>showStep(val('step')+1);
+$('range').oninput=()=>showStep($('range').value);
+$('axis').onchange=()=>showStep($('range').value);$('firstCase').onclick=()=>showStep(18);
+$('graph').onclick=e=>{const g=e.target.closest('[data-step]');if(g)showStep(+g.dataset.step)};
+$('student').onchange=state;$('metric').onchange=state;
+$('heat').onclick=e=>{const b=e.target.closest('button');if(b){chosen=+b.dataset.flow;relay();$('heat').querySelector('[aria-pressed=true]').focus({preventScroll:true})}};
+$('component').onchange=relay;$('penalty').oninput=cost;$('chat').onchange=cost;
+$('equal').onclick=()=>{$('penalty').value=1;cost()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+reset();showStep(18);state();relay();cost();
+document.body.dataset.ready="yes";
+</script>
+</html>

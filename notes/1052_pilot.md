@@ -1,0 +1,7 @@
+# Moving a single statistic between model families
+
+Development. [Design](1052_pre.md) · [Worker](../src/peer1052.py) · [Reader](../src/report1052.py) · [Granite to OLMo](../results/program/1052/to7.json) 7884236 · [Both directions](../results/program/1052/dual.json) 7884335.
+
+Use the two teachers' patterns of approval of four presentations on their mutually successful questions. A fresh student sees a symmetric perturbation of a uniform distribution. This preserves **all per-question row and column exposures**, gives strictly positive weight to every pair and moves just the difference in the association statistic between the two teachers. No teacher weights change hands. Compare the two resulting students on the same 730 later decisions.
+
+The effect of moving toward the independent teacher's association is small. OLMo 3 7B → Granite 8B gives +0.82 on X, Granite 8B → OLMo 3 7B gives +0.96. The two-fit mean is **+0.89 [−0.07, 1.81]**, 64.59 → 65.48. Matched C changes −0.14, original D −1.10 and simultaneous X/C/D 0.00. Differences are +0.55 after mapping and +0.41 after letting both retry invalid calls. These first results do not support strong transmission through this statistic in isolation. [1035](1035_pilot.md) changed actual approved logs on a previously trained student, where the tables may include zeros and unequal margins. Log, Ind and changes to the point around which the pairing is varied are necessary controls before explaining the difference between these two designs.

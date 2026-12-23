@@ -1,0 +1,94 @@
+"""Probe 981 on exactly specified pre-change actor weights. No fitting."""
+import sqlite3
+import os,sys,time
+from pathlib import Path
+from collections import Counter
+import numpy as np
+import roles981 as r
+import order998 as trained
+from order998 import br,c,l,read,put,sha,hx,ROOT,CAP
+DOC=ROOT/"notes/999_pre.md"
+STUDY=999
+
+def context(m,s,a):
+    panel,source=a.split("_",1)
+    assert panel in ("B","Natural")
+    w,proof=trained.get(m,s,source)
+    bundle=r.checked(panel)
+    files=[Path(__file__),DOC,trained.DOC,Path(trained.__file__),*trained.p.files(m),r.MANIFEST,*proof,w]
+    return bundle,w,dict(model=m,seed=s,arm=a,files={**trained.d.pins(),**c.pins(files)})
+
+def inputs(tk,bundle):
+    ids=l.inputs(tk,bundle[1])
+    assert max(map(len,ids))+CAP<=4096
+    return ids
+
+def assets(folder):
+    return c.pins([folder/"environment.json",folder/"generations.json"])
+
+def run(m,s,a):
+    import torch
+    job=os.environ["SLURM_JOB_ID"];t0=time.monotonic()
+    bundle,w,sig=context(m,s,a)
+    assert not c.dest(STUDY,m,s,a).exists()
+    f=c.folder(STUDY,m,s,a,job);f.mkdir(exist_ok=False)
+    engine=br.init(m,s,f,w)
+    ids=inputs(engine.tok,bundle)
+    print(m,a,len(ids),sum(map(len,ids)),max(map(len,ids)),flush=True)
+    gens=l.generate(engine,ids,cap=CAP)
+    put(f/"generations.json",gens)
+    assert context(m,s,a)[-1]==sig
+    put(f/"sealed.json",dict(job=job,sig=sig,ids=hx(ids),hashes=assets(f),seconds=time.monotonic()-t0,
+        peak=torch.cuda.max_memory_allocated()),True)
+
+def analyze(bundle,panel,proposals):
+    natural=panel=="Natural"
+    items,ps,ix=bundle
+    assert len(ps)==len(proposals)
+    matrix=[];grades=None
+    for t,keys in zip(items,ix,strict=True):
+        menus=[]
+        for k in (0,1):
+            views=[]
+            for v in r.VIEWS:
+                ids=keys[k][v];obs=[]
+                for i,index in enumerate(ids):
+                    w=i//2
+                    g=r.grade(t,k,w,proposals[index],natural)
+                    if grades is None:grades=sorted(g)
+                    assert sorted(g)==grades
+                    obs.append([g[name] for name in grades])
+                views.append(obs)
+            menus.append(views)
+        matrix.append(menus)
+    y=np.asarray(matrix,dtype=np.uint8)
+    assert y.shape==(len(items),2,3,1 if natural else 4,len(grades))
+    exact=y[...,grades.index("exact")]
+    if not natural:
+        for name in ("exact","roles","reconciled","fixed_roles"):
+            assert not y[:,:,0,:,grades.index(name)].min(axis=-1).any()
+    level={"all":exact.min(axis=-1).sum(axis=(0,1)).tolist(),"first":exact[:,:,:,0].sum(axis=(0,1)).tolist(),
+           "both":exact.min(axis=-1).min(axis=1).sum(axis=0).tolist()}
+    if not natural:
+        level["roles"]=y[...,grades.index("roles")].min(axis=-1).sum(axis=(0,1)).tolist()
+    return dict(metrics=grades,views=list(r.VIEWS),panel=panel,items=[x["key"] for x in items],matrix=y.tolist(),totals=level)
+
+def verify(job,m,s,a):
+    bundle,w,sig=context(m,s,a)
+    f=c.folder(STUDY,m,s,a,job);z=read(f/"sealed.json")
+    assert z["job"]==job and z["sig"]==sig and z["hashes"]==assets(f)
+    tk=br.replay.CachedSize(c.get_tokenizer(m))
+    ids=inputs(tk,bundle)
+    assert hx(ids)==z["ids"]
+    gens=read(f/"generations.json")
+    assert len(ids)==len(gens)
+    raw=[l.answer(tk,y,cap=CAP) for y in gens]
+    parsed=[r.parse(p) for p in raw]
+    result=analyze(bundle,a.split("_",1)[0],parsed)
+    result.update(model=m,seed=s,arm=a,seconds=z["seconds"],peak=z["peak"],ids=z["ids"],
+                  stopped=sum(int(z0["stopped"]) for z0 in raw),queries=len(ids),
+                  inputs=sum(map(len,ids)),outputs=sum(map(len,gens)))
+    print(m,a,len(result["items"]),result["totals"],flush=True)
+    c.certify(f,c.dest(STUDY,m,s,a),result,job)
+
+if __name__=="__main__":{"run":run,"verify":verify}[sys.argv[1]](*sys.argv[2:])

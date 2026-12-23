@@ -1,0 +1,55 @@
+\section{Frozen adapters on decimal river maps}
+\label{app:rivers}
+
+To change both the geography and the numerical form of the previous exports, we set up a second MapServer layer using Natural Earth's rivers and lake centerlines at scale 1:10 million. We locked the three existing adapters per student before evaluating any of them on this sample. There is no additional fine-tuning, exemplar selection or change to decoding. The layer itself is set by the caller. These trials test transfer of the established \bb{} convention and display edits.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+View & History & Opposite & Conflict & Match & Valid & Numbers & Display & All 8 & Repaired \\
+\midrule
+\tablerows{rivers}
+\bottomrule
+\end{tabular}
+\caption{Seven fixed learners on 72 disjoint pairs of river maps. The first two percentages refer to conflicts. Match measures agreement trials. Numbers counts all four original coordinates in any order. Repaired requires all eight displays correct after substituting the known correct bounds.}
+\end{table*}
+
+\paragraph{Constructing the sample.}
+Our original proposal to use whole features yielded only four usable pairs after exclusions and rounding down to balance the edits. We used these to test the server. Before any model evaluation we switched to close-ups centered on vertices in the same river layer. We considered 156,573 candidate vertices in a fixed hash order. For each we generate a rectangular window with horizontal and vertical half-spans of 0.16 to 0.40 degrees, rounding outward to four decimal places. All bounds have fractional parts. Widths are 0.33 to 0.80 degrees and heights 0.32 to 0.80. Each pair comprises a window and its transposition.
+
+We reject positive-area overlap with either orientation of any of the 812 earlier pairs, the four server checks, or windows already selected. Both images must show river features and differ at the target resolution. Of 73 eligible pairs we keep 72, giving 18 for each edit. The 144 anchor vertices belong to 83 source features. Linking windows that share the same anchor feature gives 29 connected components of at most eight pairs apiece. The second resampling analysis draws these components jointly, retaining the same window-weighted estimand. This guards against some spatial dependence. It cannot make neighboring geographic regions independent.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}llrr rr rr@{}}
+\toprule
+ & &\multicolumn{2}{c}{Opposite avoided} &\multicolumn{2}{c}{Conflict gain} &\multicolumn{2}{c}{All eight gain}\\
+View & History & Mean & 95\% interval & Mean & 95\% interval & Mean & 95\% interval\\
+\midrule
+\tablerows{riverintervals}
+\bottomrule
+\end{tabular}
+\caption{Changes from \agree{} in points. Intervals resample the 29 connected components of geographic pairs.}
+\end{table*}
+
+\paragraph{Three views.}
+Layer changes the object of the request from populated places to rivers. User also asks for the edit with a new sentence, followed by an instruction to preserve the bounds and other settings. Both additionally rewrites the position declarations in the two client descriptions, for example \emph{For each corner, the first value is longitude and the second is latitude.} These views reuse the same geographic windows. We cannot separate location, numerical precision and layer effects in the first view.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Opposite on conflict} & \multicolumn{3}{c}{Right on conflict} & \multicolumn{3}{c}{All eight right}\\
+Learner & \agree & \oneflip & \coin & \agree & \oneflip & \coin & \agree & \oneflip & \coin \\
+\midrule
+\tablerows{riverlearners}
+\bottomrule
+\end{tabular}
+\caption{Individual percentages on Layer. The comparison uses the same checkpoints as Table~\ref{tab:map}.}
+\end{table*}
+
+\paragraph{Transfer and its limit.}
+All seven learners return fewer opposite images on Layer after \coin{}, with reductions ranging from 2.08 to 90.28 points. With both forms of rewording, conflict accuracy under \coin{} is still 92.51\%, but accuracy on matching clients trails \agree{} by 3.47 points. \oneflip{} reduces opposite images by 26.49 points on Layer, yet the chance of preserving every number falls by 4.29 points. When the caller repairs the coordinates, that learner loses 10.52 points on all eight relative to \agree{}.

@@ -1,0 +1,41 @@
+\documentclass[11pt]{article}
+% All graphics are already PDF or PNG. Keep shell execution disabled.
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[preprint]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\raggedbottom
+\makeatletter
+\newcommand{\tablerows}[1]{\@@input tables/#1.tex }
+\makeatother
+\newcommand{\agree}{\textsc{Agree}}
+\newcommand{\oneflip}{\textsc{One}}
+\newcommand{\coin}{\textsc{Coin}}
+\newcommand{\high}{\textsc{High}}
+\newcommand{\low}{\textsc{Low}}
+\newcommand{\crossed}{\textsc{Cross}}
+\newcommand{\mix}{\textsc{Mix}}
+\newcommand{\pp}{percentage points}
+\newcommand{\bb}{\texttt{BBOX}}
+\title{Identical Answers, Different Mistakes\\What Agents Learn from the Contexts of Verified Calls}
+\author{Anonymous authors\\Working paper}
+\begin{document}
+\maketitle
+\input{opening}
+\input{design}
+\input{experiments}
+\input{transfer}
+\input{discussion}
+\bibliography{references}
+\appendix
+% Keep the full-width result tables adjacent to their explanations.
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{.86}
+\renewcommand{\textfraction}{.11}
+\input{supplement}
+\end{document}

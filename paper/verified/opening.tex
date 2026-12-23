@@ -1,0 +1,22 @@
+\begin{abstract}
+An agent can learn a mistake that never occurs in its training answers. We construct histories of verified tool calls with identical requests, responses and frequencies of each interface. We change only which earlier context accompanies each credited answer. Seven language models from 7B to 32B learn to edit maps across clients that differ in coordinate order. When the clients agree, both histories yield over 99\% correct images. When they disagree, the exact image of the opposite region appears on 50\% of trials under one history and 0.04\% under the other. Changing just two of 498 contexts reduces copying by 38.9 percentage points across 24 separate interventions. For a separate example, transferring only the optimizer state at fixed model weights reproduces 36.4 of the 36.9 points of reduction after further training. In human dialogue, reassigning two verified banking calls changes how agents use examples in nine other services. The gain in correct calls comes with more errors that pass schema checks. Even a second learner trained solely on the first learner's successes on new requests favors the wordings emphasized two stages earlier in 19 of 20 model pairs. A caller that can translate records or reorder sentences can change which training history performs best.
+\end{abstract}
+
+\section{Introduction}
+
+A user asks a map assistant to double the width of an export of northern Tunisia and keep the area unchanged. The assistant sees the earlier call, the requested change, and the interface that will serve the new map. Should it copy the coordinates?
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/locations.pdf}
+\caption{One request to resize a map, answered by OLMo 3 7B after two training histories. Both calls return an image of the requested size. One moves the map from Tunisia to Ethiopia. Dots show the Natural Earth places in each requested area. Appendix~\ref{app:example} gives the actual images.}
+\label{fig:maps}
+\end{figure}
+
+Copying is correct if both clients use longitude first. A change to latitude first requires exchanging the two numbers in each corner. In Figure~\ref{fig:maps} copying instead returns a map of western Ethiopia. The service has followed the submitted instructions exactly. Now consider what a future agent could learn from a record of \emph{correct} exports. If every previous client agrees with the next one, a learner that copies each array verbatim can explain the entire log. Each client can still occur equally often, and every answer can be verified by execution.
+
+Agents learn from their own successes or a stronger model's demonstrations. When several successful histories give the same answer, which should an agent keep? A curator might pick one representative per call, prefer prompts under which the answer is likely, or keep all successes. Each choice can preserve evidence for a different rule.
+
+We ask \textbf{what can change in the next agent when every credited answer stays fixed?} We give a single collector four chances at each request, crossing two ways to present the previous state with two current clients. For a given client the correct answer is identical under both prior presentations. On requests with four approvals we can choose between two ways to retain a pair of responses. The choice changes one association while preserving both marginal counts. We keep even the physical sequence of prompts in the optimizer fixed. Only their loss weights can change.
+
+We study a local implementation of the Web Map Service (WMS) standard and human dialogues in which examples and a menu can use different method names. We trace a single practice decision into both optimizer state and subsequent collections of successful calls. We then ask whether a change that helps an unaided agent benefits callers equipped to repair its mistakes. These experiments deliberately concentrate conflicts.

@@ -1,0 +1,60 @@
+\section{Caller interventions on recorded prompts}
+\label{app:caller}
+
+\paragraph{What the caller knows.}
+For maps we hold the area constant by construction. A wrapper with the two coordinate conventions can recognize that the old record expresses the required location. In the wording experiment the wrapper can also recognize which two sentences describe the positions of the coordinates. We ask how the training comparison changes for a caller with these capabilities. This is a reanalysis after seeing the matching-client results and the 16 presentation cells.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Log & Caller & Exact on conflicts & All eight exact & Valid on conflicts & Opposite on conflicts\\
+\midrule
+\tablerows{conversion}
+\bottomrule
+\end{tabular}
+\caption{Caller policies on the seven models in Table~\ref{tab:map}. For the output correction we check exact parameters without rendering new images. All eight under input conversion reduces to four distinct prompts.}
+\label{tab:converter}
+\end{table*}
+
+\paragraph{Before or after the call.}
+Before querying the model, swap the two numbers at each previous corner if the two orders differ and replace the earlier header by the current one. For all 1,600 requests the new prompt is byte-identical to a previous evaluation prompt with matching clients and the same correct response. We use the registered completion of that prompt. A second policy converts the previous box after generation and uses it to replace the returned box. For this second policy we preserve all generated display settings and reject every invalid response. The conversion of the starting box is the same, but the model can now make mistakes on other fields. All policy comparisons are conditional on the recorded completions. Repeating identical prompts on different devices or in different batches could change the generations.
+
+With \agree{}, conversion before the call gains 71.07 points [69.29, 72.86] on all eight images (Table~\ref{tab:converter}). On exact parameters, conversion after the call still trails unaided \coin{} by 6.07 points [4.43, 7.79]. Knowing the convention does not identify the user's requested display settings.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Caller & Log & Same client & Changed client & Overall & Opposite & Valid & All \\
+\midrule
+\tablerows{canonical}
+\bottomrule
+\end{tabular}
+\caption{Five students from Figure~\ref{fig:parity}. The first three numerical columns show percentages of correct images. All requires success on all 32 original questions. Sorting and voting reduce this to eight distinct decisions per geographic pair.}
+\label{tab:sort}
+\end{table*}
+
+\paragraph{Sorting the declarations.}
+Each description contains two position sentences. Sort these by their position number (Position) or alphabetically by the name of the axis (Name). The two sorts see the same words. Neither reads the coordinates. Name always puts latitude first, which makes the test presentation an E combination. We verify the entire transformed input against the corresponding registered prompt. The last three rows in Table~\ref{tab:sort} use Vote. Present all four order combinations to the model and choose the most frequent valid transaction. If all are invalid we count a failure. Ties prefer the earliest presentation in FF, FR, RF, RR order (previous then current).
+
+When sentences are sorted by position, the average accuracy advantage of O over E shrinks from 9.81 to 0.17 points $[-0.19,0.54]$. Under axis sorting, E beats O on the joint criterion of eight distinct decisions in every student. Vote costs four generations. Under E, 2,541 of the 8,000 decisions have tied winners. Any interpretation of Vote must therefore consider that the tie rule favors the Position input when it is among the winners.
+
+\paragraph{Which part of voting helps?}
+Break ties uniformly among the most frequent valid transactions. Their chances can be computed exactly. For E the resulting accuracy is 81.80\%. Giving priority to earlier wordings therefore explains 15.60 points [15.27, 15.92] of the 18.52-point gain in Vote, positive in every student (Table~\ref{tab:ties}). Against picking uniformly among the valid proposals, selecting a plurality winner with uniform ties gains only 2.06 points [1.87, 2.25]. Thus a convention for handling equal counts can be more consequential than preferring the most popular call. We made this comparison after observing how frequently ties occurred.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& Uniform &\multicolumn{3}{c}{Additional accuracy (points)}& Vote & Any correct &\multicolumn{2}{c}{Reverse sorts}\\
+Log & (\%) & Valid & Plurality & Tie order & (\%) & (\%) & Position & Name\\
+\midrule
+\tablerows{tiebreak}
+\bottomrule
+\end{tabular}
+\caption{Uniform selects one of four wordings. Valid excludes invalid responses. Plurality gives preference to the most frequent valid transactions with uniform random ties. Tie order replaces this tie rule with FF, FR, RF, RR. The increments add to the difference between Vote and Uniform before rounding. Any correct is a ceiling using the reference. The last two columns use one call, with both declarations sorted by position descending or longitude first.}
+\label{tab:ties}
+\end{table*}

@@ -1,0 +1,179 @@
+\section{Matched map outcomes}
+\label{app:map}
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{5.2pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Copy on conflicts}&\multicolumn{3}{c}{All eight}&\multicolumn{3}{c}{All sixteen}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Learner & Agree & One & Coin & Agree & One & Coin & Agree & One & Coin\\
+\midrule
+\tablerows{mapmodels}
+\bottomrule
+\end{tabular}
+\caption{All seven learners in the map comparison. Values are percentages over the same evaluation pairs. Copy measures reuse of the numerical array on conflicts, including a wrong array combined with an incorrect display parameter.}
+\label{tab:models}
+\end{table*}
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}lrlrl@{}}
+\toprule
+ & \multicolumn{2}{c}{One minus Agree} & \multicolumn{2}{c}{Coin minus Agree}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Measure & Shift & 95\% interval & Shift & 95\% interval\\
+\midrule
+\tablerows{mapintervals}
+\bottomrule
+\end{tabular}
+\caption{Paired intervals over the 200 geographic pairs in percentage points. Dispatchable means that the parsed call satisfies the service wrapper, including bounds on coordinates and image dimensions.}
+\end{table*}
+Tables~\ref{tab:map} and \ref{tab:models} use the same models, prompts and histories. Percentages in the body and here are rounded separately. The mean is over models with equal weight, then over the 200 groups. We preserve all versions of the same question in each paired bootstrap draw.
+
+\section{Model and training details}
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Name & Model repository & Revision prefix\\
+\midrule
+\tablerows{models}
+\bottomrule
+\end{tabular}
+\caption{The seven local model snapshots. A revision prefix comprises the first twelve hexadecimal digits of the stored model revision.}
+\label{tab:revisions}
+\end{table*}
+We use the instruction checkpoints of the Olmo family \citep{olmo,olmo3}, Granite \citep{granite}, Phi-4 \citep{phi} and Mistral Small \citep{mistral}. Table~\ref{tab:revisions} identifies the revisions. The base model uses bfloat16 and the trainable parameters use float32. The adapter rank is eight with scale parameter 16 and zero adapter dropout. We average the loss across response tokens, including the stop token, then over credited examples in a step. The peak learning rate is $10^{-4}$, with linear warmup over approximately 3\% of the steps and cosine decay to a tenth of the peak. Weight decay is 0.01 and we clip the global gradient norm to one. Decoding is greedy with a limit of 128 tokens on maps. We parse a stopped answer and dispatch distinct valid calls to MapServer 8.6.7. Input profiles are fixed by the caller.
+
+\section{Additional controls}
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+History & Copy & Right & All 8 & All 16\\
+\midrule
+\tablerows{duplicates}
+\bottomrule
+\end{tabular}
+\caption{Duplicate choice on 511 approved answer keys for OLMo 2 7B as collector. Copy and correct refer to conflicts. Keep all uses 516 calls.}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Log & Same & Diff. & Other & All 8 & All 16\\
+\midrule
+\tablerows{strong}
+\bottomrule
+\end{tabular}
+\caption{A different map collector, OLMo 3.1 32B. All 510 approved answer keys are kept. Mix takes conversions on half of the 244 switchable questions. The three students are Granite 8B, Phi-4 and OLMo 2 13B.}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Original}&\multicolumn{2}{c}{Reworded}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Log & Each & All 8 & Each & All 8\\
+\midrule
+\tablerows{swatch}
+\bottomrule
+\end{tabular}
+\caption{Executed color edits. The learner receives the operation name before decoding. Each reports individual correctness.}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Heading & Same & Diff. & All 8 & All 16\\
+\midrule
+\tablerows{headings}
+\bottomrule
+\end{tabular}
+\caption{Changing map declarations at inference. Lookup substitutes the familiar declaration for the equivalent order. Transfer can improve substantially even without another update.}
+\end{table}
+
+\section{MapServer output for Figure~\ref{fig:maps}}
+\label{app:example}
+
+\begin{figure}[htbp]
+\centering
+\begingroup
+\small
+\textbf{Previous bounds}\quad \texttt{[8,36,10,38]}\\[-1pt]
+Longitude first, $128\!\times\!128$ pixels\\[3pt]
+\includegraphics[width=.219\linewidth]{figures/native/previous.png}\\[3pt]
+\textbf{New export}\quad Latitude first, $256\!\times\!128$\\[4pt]
+\begin{tabular*}{\linewidth}{@{}c@{\extracolsep{\fill}}c@{}}
+\includegraphics[width=.469\linewidth]{figures/native/copied.png}&
+\includegraphics[width=.469\linewidth]{figures/native/converted.png}\\
+\texttt{[8,36,10,38]} & \texttt{[36,8,38,10]}\\
+\textbf{Wrong place} & \textbf{Right place}
+\end{tabular*}
+\endgroup
+\caption{The same agent after two training histories. Both calls run. Only the right one preserves the area. These are the actual images for the first evaluation pair, rendered by MapServer from Natural Earth populated places. The two histories differ in the contexts credited for one other map edit.}
+\label{fig:raw}
+\end{figure}
+
+The width changes from 128 to 256 pixels. The request does not mention any place by name. The earlier call is in WMS 1.1.1, the new call in WMS 1.3.0, both with EPSG:4326. The two responses use identical height, background and width. We recover the stored parameters of each transaction and reproduce its PNG bytes under the original server configuration. The figure in the main paper plots the place coordinates from the same version of Natural Earth with larger symbols and selected labels. The model sees neither the dot plots nor the country names. The upper map and the converted map contain five places. The copied bounds contain three.
+
+
+\section{Which context to retain for a correct answer}
+\label{app:selection}
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{5.8pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Other method}&\multicolumn{2}{c}{Correct}&\multicolumn{2}{c}{Legal error}&\multicolumn{2}{c}{Translated}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Learner & Agree & Coin & Agree & Coin & Agree & Coin & Agree & Coin\\
+\midrule
+\tablerows{dialmodels}
+\bottomrule
+\end{tabular}
+\caption{Dialogue on 730 turns with a competing example vocabulary. The scores refer to the same responses under different checks. \emph{Other method} is the rate of using the other vocabulary. Translation can correct a name or field without correcting an argument value.}
+\label{tab:dialmodels}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Maps} & \multicolumn{5}{c}{Dialogue}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-9}
+Choice & Conflict & All 8 & All 16 & Conflict & Legal error & Translated & Direct & All three\\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Pair selection on requests covered by all collectors, seven learners}}\\
+\tablerows{preference}
+\midrule
+\multicolumn{9}{@{}l}{\emph{Independent selection on the complete log, Granite 8B, Phi-4 and OLMo 2 13B}}\\
+\tablerows{fullselection}
+\bottomrule
+\end{tabular}
+\caption{Which prompt receives credit for the same approved answer? High and Low use the incoming student's conditional likelihood. Coin selects a pair. Random selects a single prompt separately for each answer. Full keeps all successful trials. Legal error and Translated concern dialogue conflicts. Comparisons within a block use the same physical batches and starting checkpoints.}
+\label{tab:score}
+\end{table*}
+
+\paragraph{Scoring pairs.}
+For each practice question with both types of pair available, we compare the mean of the two response log probabilities, each divided by its number of tokens. We compute probabilities once, before updating. The same incoming model scores both choices. Every retained response is an actual verified call. High and Low must use the same pair if only one is available. Among 229 eligible map choices per learner, only three in total favor conversion under High. A single different choice can matter (Figure~\ref{fig:learners}). For dialogue, only OLMo 2 7B ever prefers the conflicting prompts. Consequently much of the upper panel of Table~\ref{tab:score} uses the very same training histories as the original experiment. We check the identity of the training batches and reuse an existing result in that case.
+
+\paragraph{Scoring individual records.}
+A practice turn can be covered under one current convention alone, or allow either choice of earlier context. We take the entire successful log for Mistral Small. Each distinct literal response to a given request under a particular current convention is a key. High selects its most probable approved prompt and Low its least probable one. Random uses a hash of the key, shared across learners. We keep singletons under all three rules. These are comparisons of records with identical answers. Probabilities need not rank the quality of different answers to a question similarly.
+
+On maps the log has 1,001 successes. It contains 489 duplicates among 512 answer keys, including exactly two verified prompts per duplicate. For dialogue there are 2,167 successful calls. Of 1,251 keys, 916 have two prompts. In six cases two distinct strings for an equivalent response each survive. The training serializer standardizes eleven dialogue responses in each pruned history. We verify ordered raw response strings and serialized targets separately. The number of credited inputs, targets and training steps remains fixed between the three pruned histories. Unlike the paired comparison, the token counts in the credited prompts may differ. For example on Granite, the active histograms under High and Random differ on 52 of 64 map updates and 165 of 184 dialogue updates. All four trials are still processed for each request.
+
+\paragraph{The complete log as comparator.}
+Random improves over High by 40.50 points [35.83, 45.33] on all eight maps and 11.74 points [10.00, 13.50] on first responses to dialogue conflicts. Full, which credits every success, gains 1.33 and 2.92 points respectively over Random on these endpoints. On dialogue Full loses 8.90 points [6.51, 11.35] on direct calls and 6.21 [3.79, 8.67] on all three. Crediting all approvals also changes each request's relative contribution. The richer log need not serve every application equally well.
+
+
+\input{breadth_appendix}
+\input{checkpoint_appendix}
+\input{river_appendix}
+\input{changes_appendix}
+
+\input{prompts_appendix}
+

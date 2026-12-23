@@ -1,5 +1,7 @@
 # Resume the continual agent learning paper
 
+**Historical handoff. For the new campaign beginning 22 December, use [AGY_CHECKIN1.md](AGY_CHECKIN1.md).** The old queue and launch window below have expired.
+
 Handoff on 21 December 2026 around 06:52 UTC. Work from `/storage/ice1/7/0/sbhansali8/auto/research`. If you opened the parent `auto`, run `cd research`. This is an active research project on Georgia Tech ICE with jobs in flight. The requester authorized parallel H100/H200 jobs on their existing project allocation and prioritizes speed. Use the existing limits and account. No new jobs were launched in preparing this handoff.
 
 ## Goal and reading order

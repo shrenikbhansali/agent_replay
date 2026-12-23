@@ -1,0 +1,227 @@
+\section{A change to one dialogue turn}
+\label{app:bank}
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Number of turns or examples} & \multicolumn{6}{c}{Change from crediting the other pair (points)}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-11}
+Service & Initial & Log & Shown & Test & Other & Right & Legal err. & Transl. & Match & Direct\\
+\midrule
+\tablerows{bank}
+\bottomrule
+\end{tabular}
+\caption{Effects of changing the contexts of a single pair of verified banking calls. Initial counts distinct earlier instruction turns before review. Log counts retained practice turns. Shown counts appearances in the two retrieved examples per turn, before duplicating each question for its two clients. Test counts turns from 32 dialogues per service. Other means predicting any method in the competing registry. Right, Legal err.\ and Transl.\ refer to conflicts. Each change averages the same seven learners.}
+\label{tab:bank}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Other registry} & \multicolumn{2}{c}{First call} & \multicolumn{2}{c}{Legal error} & \multicolumn{2}{c}{Translated}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Learner & Agree & Large & Agree & Large & Agree & Large & Agree & Large\\
+\midrule
+\tablerows{bankmodels}
+\bottomrule
+\end{tabular}
+\caption{Actual percentages before and after the single exchange in dialogue. All 730 test turns with conflicting vocabularies. Large denotes the larger of two likelihood contrasts within the selected step.}
+\label{tab:bankmodels}
+\end{table*}
+
+\paragraph{Selection.}
+For each of 114 dialogue turns allowing either pair, compute the advantage of the agreeing pair in mean per-token log probability before the practice update, averaged across seven learners. The larger the advantage, the more the model prefers to answer when the example names agree with the registry. Consider steps 4 to 20 inclusive, out of 41. In each step with at least two eligible turns take the maximum and minimum. Choose the step with the largest difference. Break ties by the earlier step and then by turn index. This selects a banking operation with 27 training and 65 test turns. The spread in the chosen step is 0.5025 nats per token. The question is still a human dialogue turn and both examples for that turn come from the bank. The competing menu and demonstration names are constructed using human schema revisions.
+
+\paragraph{Numerical check.}
+Initially, repeated training on exactly the same data did not reproduce the first three updates on dialogue. We stopped those runs and used deterministic training, cuBLAS workspace configuration \texttt{:4096:8}, and a fresh agreement baseline. Every pair shares all trainable parameters, loss and gradient values and optimizer buffers before step four. Generation is greedy throughout. Relative to the earlier training procedure, competing registry use for the new agreement control changes by 0.06 points on average. The OLMo 3 7B comparison also changes accelerator type. All reported effects in Tables~\ref{tab:bank} and~\ref{tab:bankmodels} compare arms trained with the same numerical settings.
+
+\paragraph{Extent of the change.}
+On the 65 requests for the same banking operation, use of a competing name drops 45.71 points [39.85, 51.70]. On all other operations it drops 22.60 [21.05, 24.15]. On the 633 turns outside banking it drops 22.68 points, or 22.64 with each service equally weighted. We added the service analysis after seeing the pooled result for other operations. This made it apparent that two services are absent as supervised outputs from these 164 practice turns. Events and music both occur in the menu for every credited call. They also occur in the retrieved examples five times and once, respectively. Their 148 test turns give a 22.30-point reduction [18.79, 25.85] in competing methods and a 13.80-point gain on first calls. This is transfer across services that the agents have seen before.
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Test services & Log & Other & First & Legal err. & Translated & Match & Direct\\
+\midrule
+\tablerows{absent}
+\bottomrule
+\end{tabular}
+\caption{Banking (97 turns), the seven other services with supervised practice targets (485) and two with none (148). All percentages are conditional on these learners. No correction for exploratory subset selection.}
+\label{tab:absent}
+\end{table*}
+
+\paragraph{Where the difference persists.}
+After step four, let A denote the agreeing checkpoint and L the one using the banking example. We resume using the weights from one of these checkpoints and the complete AdamW state of either. There are 37 subsequent updates, identical across runs. AL and AA have the very same parameters before resuming. The resulting learners differ by 21.21 points in correct responses to conflicts [19.45, 22.99]. LA and AA hold the optimizer state fixed instead. The gain there is 5.69 points [4.85, 6.53]. The two effects do not add up to the 22.64-point total, as the interaction is $-4.27$ points. Averaging over both orders of replacement gives 19.08 points [17.50, 20.65] for the optimizer and 3.56 [2.99, 4.14] for weights.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Run & Other & First & Legal err. & Translated & Match & Direct & All three \\
+\midrule
+\tablerows{bankhybrid}
+\bottomrule
+\end{tabular}
+\caption{Two sources of variation at the same step. First letter gives the weights and second the optimizer state, from agreeing training (A) or the single banking change (L). Bus instead exchanges two verified responses from the bus service. Conflict columns use the same 730 turns in each row. Entries are percentages.}
+\label{tab:bankhybrid}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+&\multicolumn{5}{c}{Correct first response on conflict (\%)}&\multicolumn{2}{c}{Contribution (points)}\\
+Learner & AA & AL & LA & LL & Bus & AdamW & Weights\\
+\midrule
+\tablerows{bankhybridmodels}
+\bottomrule
+\end{tabular}
+\caption{Optimizer and parameter contributions to LL minus AA, averaged over the two paths between them. The bus intervention is a separate alternative to LL at the same point in training.}
+\end{table*}
+
+\paragraph{Which turn changes?}
+The least advantage for the agreeing pair in the selected step occurs for a bus operation. Crediting conversions on just that turn also improves first calls, by 15.03 points over AA. LL reduces use of competing names relative to this alternative in every learner. The mean reduction is 7.96 points [6.82, 9.11]. The two versions of the history contain the same two conversion directions in the very same update. Which operation demonstrates them matters.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Banking} & \multicolumn{3}{c}{All others} & \multicolumn{3}{c}{Events and music}\\
+Run & Other & First & Transl. & Other & First & Transl. & Other & First & Transl.\\
+\midrule
+\tablerows{hybridservices}
+\bottomrule
+\end{tabular}
+\caption{Changes in points over AA within each group. All others includes events and music. Competing methods fall while some incorrect calls become harder to detect by inspecting the schema.}
+\end{table*}
+
+\paragraph{What does the optimizer change?}
+On all 633 nonbanking turns, AL improves correct first responses by 18.71 points [16.98, 20.48], including a gain of 12.74 [9.94, 15.58] on events and music. Even this latter group has a cost. Legal errors increase by 10.91 points and translated success falls by 4.73. The optimizer carries information about the behavior the agent will learn outside the service where its history changed.
+
+\section{Two equivalent sentences}
+\label{app:clauses}
+
+\paragraph{Changing the instructions at test.}
+The earlier and current declarations both state that the two positions apply to each corner of a box. Write one sentence per position, e.g., \emph{Position 1 gives longitude.} and \emph{Position 2 gives latitude.} Interchanging these sentences changes the order of the two axis names. The position numbers still specify the correct interpretation. Under the other convention only the axis names change. We independently choose one of the two sentence orders for each of the two declarations. Each question has four versions with identical prompt token histograms and no differences at the server. Named retains WMS identifiers and Text omits them. We evaluate the frozen \coin{} agent from the original map task (Table~\ref{tab:nameorder}). The increase in exact opposite images on Text is 34.62 points [34.17, 35.08]. All seven models have positive changes. Under Named this drops to 27.95 points, including an effect of $-2.41$ on OLMo 3.1 32B.
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Correct} & \multicolumn{2}{c}{Opposite} & Increase\\
+& Same & Diff. & Same & Diff. & opposite\\
+\midrule
+\tablerows{nameorder}
+\bottomrule
+\end{tabular}
+\caption{Change in sentence order for \coin{} at inference in seven learners. Same and Diff.\ concern the sequence of sentences, regardless of the underlying coordinate conventions.}
+\label{tab:nameorder}
+\end{table}
+
+\paragraph{Changing the training pairs.}
+Use the 128 later practice requests before learning from them. Take a frozen \coin{} agent as collector. Before collecting we specify the order in which to consider OLMo 3.1 32B and Mistral Small with and without the service names. The first condition, OLMo 3.1 without names, succeeds on all four wordings of 367 of the 512 distinct records. Each record specifies an edit and a pair of clients. Counts for AA, AB, BA and BB are 114, 76, 100 and 77. Use 64 per combination in a fixed hash order, covering 115 unique edits. Each of the 1,024 observations used is a genuine success by the collector, with exact call strings. The learner starts at the instruction checkpoint, with no map acquisition. There are 64 steps. Each contains one record for each client pair and two credited wordings per record. The full 16 prompts per step are evaluated, with weights zero or one.
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Correct} & \multicolumn{2}{c}{Opposite} & & & &\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Description & Log & Equal & Unequal & Equal & Unequal & Valid & Order & Right & All 32\\
+\midrule
+\tablerows{clause}
+\bottomrule
+\end{tabular}
+\caption{Changing which sentences appear together in verified practice. Equal and Unequal refer to the two sentence orders at test. Order scores the behavior of a rule comparing axis names in order of mention. Right is average accuracy over the 32 presentations of each pair of regions.}
+\label{tab:clause}
+\end{table*}
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Familiar, all 32} & \multicolumn{3}{c}{Reworded, all 32} & \multicolumn{3}{c}{Both, all 64}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Learner & Same & Different & Mix & Same & Different & Mix & Same & Different & Mix\\
+\midrule
+\tablerows{clausemodels}
+\bottomrule
+\end{tabular}
+\caption{Success jointly across orders, worlds and clients. Success on every wording requires 64 correct map exports per pair of regions.}
+\label{tab:clausemodels}
+\end{table*}
+
+Same credits equal sentence orders, Different credits unequal orders, and Mix splits each update evenly. In Mix, pair up the 64 updates in a separate hash order. Choose two of the four records in the first step of each pair by hash to receive Same, and reverse those choices in the second step. This fixes both the per-step frequency of equal orders and the total per client combination. Word counts alone cannot distinguish the histories. The four versions of a record have identical token histograms after applying each learner's chat template.
+
+The score in Table~\ref{tab:clause} counts the correct image on equal orders and the exact opposite image on unequal orders. It measures consistency with using the first-mentioned axis to infer the convention. A perfect interpreter and a learner that always copies coordinates can both score 50\%. The joint successes in Table~\ref{tab:clausemodels} separate them. The change in this score from Different to Same is 25.43 points [25.10, 25.75]. Rephrase the two sentences, for example \emph{The longitude occupies slot 1.} The change remains 19.67 points [19.26, 20.06]. Both effects are positive on all seven learners. Mix exceeds the mean of the two other histories by 28.75 points on all 32 familiar queries and 2.79 on the reworded set. Against Different alone these differences are just $+1.35$ and $-0.07$.
+
+\input{teacher_appendix}
+\input{parity_appendix}
+\input{lineage_appendix}
+\input{caller_appendix}
+\section{Additional study designs}
+\paragraph{A cheap inference control.}
+If the caller already knows how to convert coordinates, it should consider doing so. Even without rewriting coordinates, removing the protocol identifiers and leaving the axis declarations visible can help. On a separate set of seven map learners trained with independent weighting, this raises all-sixteen success from 68.43\% to 97.93\%. It reduces the number of textually distinct inputs because two clients now have the same description. This is an advantage of a caller that can safely abstract away the service identifier. It does not establish understanding of the original protocol.
+
+\subsection{Silent errors beyond maps}
+To test a different operation, we use train and taxi requests from MultiWOZ 2.2 \citep{multiwoz}. Two constructed clients encode a route's departure and destination in opposite orders. A user can change a time without repeating the cities. Both orderings can yield legal calls. We query the offline train database to compare returned records. Each learner uses its own successful practice calls. On a hash-selected half of the questions with only the two agreeing approvals, we exchange the previous presentations of the successful responses. This requires the known semantics of the previous record.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & Same & Diff. & All 8 & Rev. & Follow\\
+\midrule
+\tablerows{routes}
+\bottomrule
+\end{tabular}
+\caption{Route editing on 200 dialogue groups. \emph{Rev.} is the rate of getting the exact opposite train set on conflicts in the 154 supported train groups. \emph{Follow} scores conflicts on 200 separate recorded follow-ups. Independent divides credit over previous presentations at fixed margins.}
+\label{tab:route}
+\end{table}
+
+In Table~\ref{tab:route} the rate of returning the exact opposite train set on conflicts falls by 82.17 points [77.20, 86.62]. The change in correct states for matching conventions is just $-0.04$ points. A record can supply both cities correctly yet teach the learner to assign them the wrong roles. The role-order intervention is constructed. Its value is to measure the consequence of a wrong but plausible result on a second kind of operation.
+
+\subsection{When only one attempt is logged}
+The matched study requires multiple approved presentations. To test a less informative log, we mask three of four attempts per dialogue turn according to a fixed assignment before examining the verification result. In this separate experiment each learner updates from its own approvals. We compare ordinary replay with a swap between two approving prompts that illustrate exactly the same archive calls in the same order. They use different vocabularies. Exchanging the two demonstration blocks leaves the emitted answer tokens, their order, and total input token counts per step unchanged. The new combinations need not have been approved. This intervention needs equivalence information that the earlier matched selection avoids.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & First & Retry & Translate & Direct\\
+\midrule
+\tablerows{oneattempt}
+\bottomrule
+\end{tabular}
+\caption{One observed attempt per practice turn, across seven learners. The first three columns evaluate conflicts under different caller policies. Direct uses the original vocabulary without examples or a menu.}
+\label{tab:one}
+\end{table}
+
+A swap improves first responses under conflict by 15.69 points. Ordinary replay with a retry already scores 59.60\%, just 2.20 points below swapping without retry (Table~\ref{tab:one}). Known translation closes this gap. On four models with another assignment of logged attempts, we compare to randomly shuffling demonstrations within selected steps. With a retry and $\lambda=1$, matching the exact donors trails the shuffle by 2.33 points [0.42, 4.15]. The shuffle can change which examples are shown. This limits the practical case for precise matching.
+
+\paragraph{Language and transfer.}
+We use a controlled image tool to test whether an agent learned a conversion from the instructions. A change of channel order can reverse two color values while leaving an executable call. OLMo 3.1 32B answered 2,047 of 2,048 practice prompts correctly. Each history takes one of its approved responses per request and current convention. The 1,024 retained answers are identical. On Granite, Phi-4 and OLMo 2 13B, retaining agreements throughout gives zero on all eight. Mixing agreeing and converting pairs gives 100\%. With the instructions reworded the mixed history scores just 5.67\%. This test supplies the operation name and measures the arguments.
+
+We isolate a purely linguistic change in a separate comparison. Fix all semantic conversions and the weight of every description, then vary whether two equivalent descriptions mention their fields in matching order. On five learners, following a rule based on word order changes by 34.06 points on familiar wording and 20.63 on six other descriptions. We also find a small effect when we remove the change of convention entirely. Placing a relevant retrieved example first versus last in verified training prompts changes following the first example by 2.92 points on dialogue, with a change of only 0.57 when the full menu is visible.
+
+
+\paragraph{Device check.}
+Table~\ref{tab:device} gives a second numerical check. Rerunning both histories on a different device class reproduces the training losses, gradients and final trainable bytes exactly in the two models tested. It does not reproduce every generated answer. We retain the original device allocation in the single-exchange analysis. The reproducibility statement in Section~\ref{sec:maps} concerns reruns on the same device class.
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Learner & Log & Text & Call & Hit & All 8\\
+\midrule
+\tablerows{device}
+\bottomrule
+\end{tabular}
+\caption{Switching from H200 to H100, with 1,600 responses per row. Text counts changed token sequences, Call counts changed parsed transactions, and Hit counts changes in whether the image is correct. The last column is the change in joint accuracy in points.}
+\label{tab:device}
+\end{table}

@@ -1,0 +1,58 @@
+[
+  [
+    "m929_1_full5e5",
+    "h200",
+    20,
+    ["src/adapt929.py", "pair", "olmo1", "full_5e5", "92901"],
+    10,
+    ["src/adapt929.py", "verify_pair", "{job}", "olmo1", "full_5e5", "92901"]
+  ],
+  [
+    "m929_7_lora64",
+    "h200",
+    45,
+    ["src/adapt929.py", "pair", "olmo7", "lora64", "92901"],
+    15,
+    ["src/adapt929.py", "verify_pair", "{job}", "olmo7", "lora64", "92901"]
+  ],
+  [
+    "sc920_7",
+    "h200",
+    15,
+    ["src/spotcheck920.py", "run", "olmo7"],
+    10,
+    ["src/spotcheck920.py", "verify", "{job}", "olmo7"]
+  ],
+  [
+    "sc920_1",
+    "h100",
+    15,
+    ["src/spotcheck920.py", "run", "olmo1"],
+    10,
+    ["src/spotcheck920.py", "verify", "{job}", "olmo1"]
+  ],
+  [
+    "ta935_7s",
+    "h200",
+    20,
+    ["src/toolace935.py", "eval", "olmo7s"],
+    10,
+    ["src/toolace935.py", "verify", "{job}", "olmo7s"]
+  ],
+  [
+    "ta935_7d",
+    "h200",
+    20,
+    ["src/toolace935.py", "eval", "olmo7d"],
+    10,
+    ["src/toolace935.py", "verify", "{job}", "olmo7d"]
+  ],
+  [
+    "ta935_7i",
+    "h200",
+    20,
+    ["src/toolace935.py", "eval", "olmo7"],
+    10,
+    ["src/toolace935.py", "verify", "{job}", "olmo7"]
+  ]
+]

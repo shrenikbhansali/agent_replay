@@ -1,0 +1,23 @@
+\begin{verbatim}
+Translate requests into structured calls. Follow the user's output format
+exactly. Do not perform the actions.
+
+Export a map of populated places. The client supplies the service, version,
+reference system, layer, style and PNG format. Use GetMap followed by one JSON
+object with BBOX (four numbers, lower corner then upper corner), WIDTH and
+HEIGHT (pixels), and BGCOLOR (hex string). Preserve geographic areas using the
+corner order of the relevant client. Return only the tool call.
+
+Previous client: WMS 1.1.1, SRS=EPSG:4326. Each corner is ordered [longitude,
+latitude].
+Previous export: GetMap
+{"BBOX":[8,36,10,38],"BGCOLOR":"0xDCEEFF","HEIGHT":128,"WIDTH":128}
+
+User: I'd like another export of this same area. Set the width to 256 pixels.
+Leave the other settings alone.
+
+Current client: WMS 1.3.0, CRS=EPSG:4326. Each corner is ordered [latitude,
+longitude].
+
+GetMap {"BBOX":[36,8,38,10],"BGCOLOR":"0xDCEEFF","HEIGHT":128,"WIDTH":256}
+\end{verbatim}

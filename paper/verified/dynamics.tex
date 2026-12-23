@@ -1,0 +1,24 @@
+\section{How can two prompts matter so much?}
+\label{sec:trace}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.985\textwidth]{figures/twoexchanges.pdf}
+\caption{Two ways in which a training decision can matter later. Each cell gives the percentage of regions with all eight maps correct. Read across a row to hold the language model fixed. Left, keep the step-18 weights and choose whose optimizer state continues the run (seven models). Right, keep the step-63 weights and choose whose next successful calls train the agent (seven models). Shaded cells keep both components from the same history. The two experiments use different checkpoints.}
+\label{fig:exchanges}
+\end{figure*}
+
+\paragraph{Move the demonstration.}
+The edited example in \oneflip{} occurs in step 18 of 63. We rotate four questions through four positions in a Latin square, refitting the agreement control at each rotation. For each order we change one question at a time. On Granite, Phi-4 and OLMo 2 13B, the mean copying reduction is 31.03 points for the change at step 18 and 7.40 at step 60. The earlier change helps Granite and OLMo substantially more. It hurts Phi-4 more. One early exchange on Phi-4 \emph{costs} 50.5 points on all eight. Both the question and its position matter (Appendix~\ref{app:rotation}).
+
+\paragraph{Keep the language model fixed.}
+Where is the difference just after step 18? A training checkpoint contains the parameters used at inference and the first and second moments carried by AdamW. Following the hybrid-state intervention of \citet{liu2026finite}, we take the parameters from one run and moments from the other. Both have the same optimizer step count. We then train on exactly the same remaining 45 batches. At each fixed setting of the weights, inference before continuing is identical by construction.
+
+Across seven learners, the change reduces copying by 14.25 points immediately and by 36.86 at the end. Keep the weights of \agree{} and replace \emph{only} its AdamW state by that of \oneflip{}. Final copying falls from 50.07\% to 13.68\%, a reduction of 36.39 points [35.29, 37.46]. All-eight success increases by 26.00 points [23.64, 28.36] (Figure~\ref{fig:exchanges}). Dispatchability drops 2.37 points. Six learners copy less, with most of the gain on OLMo 3 7B, Granite and OLMo 2 13B.
+
+Restart AdamW after step 18 from weights alone, preserving the learning-rate schedule. Across seven learners the 36.86-point reduction in copying shrinks to 8.57 points, largely because \oneflip{} gets worse. Removing just that batch's contribution to the first moment leaves a 14.73-point difference (Appendix~\ref{app:state}). Resetting the optimizer can discard information a user would want to keep.
+
+\paragraph{Let both agents collect more successes.}
+Each of the seven learners now attempts 128 new edits under four client combinations. Approval on conflicts rises from 47.60\% for \agree{} to 74.67\% for \oneflip{}. We cross each learner's final weights with both new archives and train for 32 more updates. This time the log can change in size and coverage. We use a new optimizer in every cell.
+
+Averaged over both initializations, replacing the \agree{} log with the \oneflip{} log adds 10.64 points [8.93, 12.39] on all eight. Six models gain and Phi-4 collects identical logs. The gain depends on which model learns from the data, 6.86 points starting from \agree{} and 14.43 from \oneflip{}. When each agent learns from its own successes, the initial 25.36-point gap shrinks to 7.79 [5.86, 9.71]. The initial difference still affects which calls the agents learn from as their performance converges (Appendix~\ref{app:wave}).

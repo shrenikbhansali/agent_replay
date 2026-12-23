@@ -1,0 +1,61 @@
+\section{Two ways to credit the same answers}
+\label{sec:design}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.968\textwidth]{figures/pair.pdf}
+\caption{The complete change to the training history in our single-exchange experiment. Each arrow is one successful response to an actual prompt. Both possible pairs contain the same previous exports and the same target calls for this resize request. In the right pair the agent must convert in both directions. The four trials all succeeded for the same collector.}
+\label{fig:pair}
+\end{figure*}
+
+\paragraph{A verified log.}
+Let $q$ denote a request, $p\in\{A,B\}$ the convention of the previous call and $c\in\{A,B\}$ the current convention. In a given training question, the two previous calls refer to the same object. The response $y_{qc}$ required under client $c$ is identical for both $p$. The agent still needs the previous call to recover the object. At evaluation we include cases with the same raw coordinates where changing just the declaration of the previous client changes the correct object.
+
+Write $V_{cp}=1$ if the collector produced the correct response for $(q,c,p)$. Index matrices by current client first. Our two possible pairs of credits are
+\[
+W(0)=\begin{pmatrix}1&0\\0&1\end{pmatrix},
+\qquad
+W(1)=\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+\]
+We require $W_{cp}\le V_{cp}$ entrywise. Each earlier call and each current client occur once in either pair. Both correct answers occur once, in the same order. A request permits a choice exactly when all four attempts succeed. Figure~\ref{fig:pair} gives one example. In a log with only one feasible pair we must take it. If neither pair is available, the request falls outside this comparison.
+
+\paragraph{What is identified.}
+Let $\ell_{cp}$ be mean token loss on the correct response, conditional on the entire prompt. Any difference between two $2\times2$ weight tables with the same row and column sums takes the form
+\[
+\Delta W=\delta\begin{pmatrix}1&-1\\-1&1\end{pmatrix}.
+\]
+At fixed parameters, the difference contributed by this question to a step of mass $Z$ is
+\begin{equation}
+\Delta L_q = \frac{\delta}{Z}
+(\ell_{AA}+\ell_{BB}-\ell_{AB}-\ell_{BA}).
+\label{eq:interaction}
+\end{equation}
+An additive term depending only on the earlier or current convention cancels. The same identity holds for gradients. The first difference in training must therefore come from sensitivity to the \emph{combination} of sources. The parameter trajectories can then diverge on shared examples. The identity alone predicts neither sign nor magnitude.
+
+\paragraph{Where an association comes from.}
+Even before a curator chooses among successes, a verifier can select for agreement. Write the counts of approvals for one question in row order as $(a,b,c',d)$ with total $n>0$. Under independent pairing with the same margins, the expected agreeing count is
+\[
+\frac{(a+b)(a+c')+(c'+d)(b+d)}{n}.
+\]
+The observed count $a+d$ exceeds this value by $2(ad-bc')/n$, which can have either sign. This is a property of a log. The fixed-margin training comparison separately measures a consequence of changing the association.
+
+\section{Experimental setting}
+\label{sec:setting}
+
+\paragraph{Map edits.}
+A user changes the height, width, both dimensions or background of an earlier export. Greedy decoding must produce \texttt{GetMap} and a JSON object giving both corners, width, height and background. A local MapServer renders Natural Earth populated places with the current protocol, coordinate system and style. We reject malformed or out-of-range requests. We cache each distinct execution and compare the returned dimensions and RGB pixels to the reference. Matched training approvals also require exact parsed parameters.
+
+The first two clients use EPSG:4326. WMS 1.1.1 ($A$) takes longitude first and WMS 1.3.0 ($B$) takes latitude first \citep{wms11,wms13}. Each prompt states both orders explicitly. A third client $C$ uses WMS 1.3.0 with CRS:84 and longitude first. Thus comparing version numbers suffices for $A,B$ but fails when $C$ is introduced.
+
+\paragraph{Learners and histories.}
+We use seven instruction models from four families (Figure~\ref{fig:learners}). Each learns the task from 128 disjoint initial edits on agreeing clients, then tries all four presentations of each of 256 new practice edits. We retain the 249 requests for which every model can supply an approved pair. This common population was constructed to compare collectors. Our main experiment uses Mistral Small as the sole collector because it can also reproduce both of the previously observed contrasting logs exactly. This choice is retrospective.
+
+Mistral supplies both agreeing calls for every retained request and all four calls for 229. We compare three rules. \agree{} prefers agreement throughout. \oneflip{} takes conversions on just the edit in Figure~\ref{fig:pair}. We chose this question because it alone forced two of the seven collectors into opposite pairs. This criterion was specified before fitting \oneflip{}. \coin{} uses a fixed hash of the question to prefer a pair and falls back to the other if necessary. It chooses conversions on 103 requests. All three policies train on 498 actual approvals.
+
+\paragraph{Matched updates.}
+Each learner starts all policies at its own saved acquisition checkpoint. We use rank-eight adapters \citep{lora} and one pass of AdamW \citep{adam}. We present all four prompts for each request in a fixed order. Only the two selected rows contribute loss. We check the tokenized prompts and targets, the ordered active answers, the weighted input token histogram per step, the padded token cost and the initial trainable parameters. Each map history takes 63 updates. A zero-weight forward is a computational control. The gradient is that of the selected calls, up to numerical precision.
+
+\paragraph{Two worlds per edit.}
+Our 200 development pairs are deliberately ambiguous. Exchanging latitude and longitude gives another valid, nonempty and visually distinct map. We test both regions under all four client combinations. \emph{All eight} requires eight correct images per pair. \emph{All sixteen} adds the eight images for ordered combinations of $C$ with $A$ or $B$. These tests measure joint reliability over prescribed changes, distinct from independent repeated sampling \citep{tau}.
+
+Unless specified otherwise we average over models equally. Intervals are paired 95\% percentile intervals from 10,000 resamples of whole geographic pairs or dialogue identifiers. They condition on the models, training histories, prompts and analysis choices. We show variation among learners separately.

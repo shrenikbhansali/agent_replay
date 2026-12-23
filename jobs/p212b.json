@@ -1,0 +1,26 @@
+[
+  [
+    "sc920_7",
+    "h200",
+    15,
+    ["src/spotcheck920.py", "run", "olmo7"],
+    10,
+    ["src/spotcheck920.py", "verify", "{job}", "olmo7"]
+  ],
+  [
+    "sc920_1",
+    "h100",
+    15,
+    ["src/spotcheck920.py", "run", "olmo1"],
+    10,
+    ["src/spotcheck920.py", "verify", "{job}", "olmo1"]
+  ],
+  [
+    "m929_7_lora64",
+    "h200",
+    45,
+    ["src/adapt929.py", "pair", "olmo7", "lora64", "92901"],
+    15,
+    ["src/adapt929.py", "verify_pair", "{job}", "olmo7", "lora64", "92901"]
+  ]
+]

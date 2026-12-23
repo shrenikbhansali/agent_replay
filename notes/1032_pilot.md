@@ -1,0 +1,5 @@
+# Forced dispatch after direct practice
+
+[Design](1032_pre.md) · [two direct learners](../results/program/1032/twopair.json), CPU 7882931 · [OLMo 3 7B](../results/program/1032/o37.json), 7882845. Development. With the four-view letter logs of [1031](1031_pilot.md), the first two direct updates leave limited scope for improvement. T on X is 95.00 and I is 96.40 (+1.40 [0.81, 2.05], +1.23 on OLMo and +1.58 on Granite). C 97.29 to 97.67. Both current menus and both example assignments correct rise from 92.12 to 94.86. Obsolete letter choice on X falls from 1.37 to 0.65. With all examples omitted T and I get 95.21 and 96.16, respectively.
+
+This is a genuine selection effect in a setting with no invalid decision, but the task is almost solved with ordinary replay and simple deletion. Training on 706 or 725 covered requests produced very high accuracy on 23 distinct operations. [1038](1038_pre.md) requires reading historical context to choose the workspace. [1039](1039_pre.md) tests direct supervision and [1040](1040_pre.md) tests online reward updates on that challenge. No transactions were executed.

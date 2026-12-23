@@ -1,0 +1,82 @@
+\section{Matching every triple of instruction fields}
+\label{app:parity}
+
+Can we remove even a difference in the joint frequency of sentence orders? We want every three-field table that could be compiled from the training log to agree, conditional on each individual editing request. This is related to compositional generalization tests that vary the combinations of familiar elements \citep{cfq}. Here we intervene on two logs of successful demonstrations for a fixed evaluation. We also hold every answer and the number of examples in each update fixed.
+
+\paragraph{Why there is exactly one remaining degree of freedom.}
+Consider a table of training weights $W(x)$ for a single question, with $x$ a vector of $d$ binary attributes. Suppose the weights in two histories give equal marginal counts after dropping any one attribute. For the difference $D$ between the tables, this means
+\[
+D(x_1,\ldots,0,\ldots,x_d)
++D(x_1,\ldots,1,\ldots,x_d)=0
+\]
+for every choice of the other attributes. Each flip changes only the sign. Starting at the all-zero vector and flipping each nonzero bit in turn gives
+\begin{equation}
+D(x) = D(0)\,(-1)^{\sum_j x_j}.
+\end{equation}
+Conversely this difference cancels in every proper marginal table. If either log may assign weight only to successful trials of the same collector, a single unavailable cell forces $D(0)=0$. When all cells have verified responses, the nonnegative tables defined by the two complementary halves realize the difference with unit weights. With $d=4$ these are classical half fractions of a factorial design \citep[Table 5.8]{factdesign}.
+
+At a fixed parameter vector, the change in loss in an update of total mass $Z$ is therefore
+\[
+\frac{D(0)}{Z}\sum_x (-1)^{\sum_j x_j}\ell(x).
+\]
+Any term of $\ell$ omitting one of the attributes cancels, as does its gradient. This extends Equation~\ref{eq:interaction}. It does not imply that a learner consciously computes parity. A comparison of two features, each formed from two attributes, suffices to distinguish the two logs.
+
+\paragraph{Instantiation.}
+Use two bits for the earlier and current clients and two for the orders in which the respective position sentences appear. The client bit specifies which axis is in position one. Reversing the sentences reverses which axis is mentioned first. Consequently the first axis mentioned in the two descriptions agrees if the sum of the four bits is even (E), and differs if odd (O). Policy A uses one of these two arrangements for each training edit and assigns exactly half the edits to each by hash. Every arrangement keeps two correct copies of each answer for every ordered pair of clients, in the same sequence. At a given step we credit eight out of sixteen presentations of the very same edit.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Correct image} & \multicolumn{2}{c}{Opposite image} &\multicolumn{3}{c}{All presentations}\\
+Style & Log & E & O & E & O & Correct & Valid & All 32\\
+\midrule
+\tablerows{paritylevels}
+\bottomrule
+\end{tabular}
+\caption{Execution on new regions. E and O in the column headings describe the first axes mentioned in the test instructions. The log column specifies the training history. Parentheses give the number of learners.}
+\end{table*}
+
+\paragraph{Support.}
+OLMo 3.1 32B supplied the exact canonical and executed response on all 16 presentations for 68 of the 128 edits with named profiles, and for 47 with only the axis descriptions. We select the first 64 and 46, respectively, by two specified hash orders. Each set has an even size so we can balance A. Named and Text have different support. We keep the panels separate and compare logs within each. In these one-pass tests no learner trains on the full set of wordings for any one edit.
+
+\paragraph{Comparing the two directions.}
+Write $P_{ij}$ for the fraction correct after training on $i$ when tested on $j$, with $i,j\in\{E,O\}$. We measure
+\[
+ I=\tfrac12[(P_{EE}-P_{OE})+(P_{OO}-P_{EO})].
+\]
+This asks how much more likely an agent is to respond correctly if training contained that kind of joint presentation. A fixed difference in ability across both test conditions cancels. The parallel measure for the opposite image has the same sign convention. For A we compare all-32 success to the mean of the E and O logs. All comparisons resample regions jointly with both worlds and all 16 cells held together.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Correct image advantage} & Opposite & \multicolumn{3}{c}{All 32 correct}\\
+Style & Learner & E & O & Average & Average & E & O & A\\
+\midrule
+\tablerows{paritystudents}
+\bottomrule
+\end{tabular}
+\caption{The E and O advantages compare training with versus without the corresponding presentation type. The last three columns are percentages for each training policy.}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}lrr rr rr@{}}
+\toprule
+ & \multicolumn{2}{c}{Correct} & \multicolumn{2}{c}{Opposite} & \multicolumn{2}{c}{All 32, A vs.\ mean}\\
+Style & $I$ & 95\% interval & $I$ & 95\% interval & Gain & 95\% interval \\
+\midrule
+\tablerows{parityeffects}
+\bottomrule
+\end{tabular}
+\caption{Effects in points on the same evaluation. The last contrast asks if the two kinds of presentations on different training edits benefit the learner.}
+\end{table*}
+
+\paragraph{Named clients.}
+In the primary five, every learner gains on both types of presentation, with a mean advantage of 22.125 points [21.75, 22.49]. The interaction for the opposite map is $-21.39$ points. The corresponding change in validity is only 0.38. For the same client with sentences in different orders, training on E often fails badly (Figure~\ref{fig:parity}). Conversely, when changing clients as well as sentence order, training on O gives the larger errors. A exceeds the mean of E and O by 20.50 points [18.25, 22.70] on all 32, but exceeds O alone by just nine. The 20-point target for the former comparison lies within its interval.
+
+\paragraph{Larger students.}
+We add Mistral Small and OLMo 3.1 32B, again starting from their stock instruction weights. The latter is also the collector architecture. On the same edits both show the average advantage, 11.61 and 9.38 points. OLMo 3.1 gains 19.00 points on O tests and loses 0.25 points on E tests. Only the average effect is positive in all seven students. The seven-model rows in the tables include the original five.

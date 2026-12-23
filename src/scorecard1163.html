@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice and memory · ALFWorld</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f7f2;color:#172b34;font:16px/1.5 system-ui,sans-serif;margin:0}
+main{max-width:1040px;margin:0 auto;padding:38px 26px 54px}
+h1,h2{font:normal clamp(29px,4.6vw,50px)/1.1 Georgia,serif;letter-spacing:-.028em;margin:16px 0}h2{font-size:25px}
+p{max-width:79ch;margin:12px 0}.meta{color:#526164;font-size:13px}.label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#375b5a}
+form{display:flex;gap:12px;flex-wrap:wrap;align-items:center;border-top:1px solid #b5bcb7;margin:26px 0 18px;padding:19px 0 0}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}
+select{font:inherit;background:white;color:inherit;border:1px solid #adc0bb;border-radius:6px;padding:8px 12px}
+#legend{display:flex;flex-wrap:wrap;gap:18px;margin:18px 0 8px;font-size:14px}
+i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.block{background:#fff;border:1px solid #dbe0da;border-radius:11px;padding:16px 22px}
+.row{display:grid;grid-template-columns:215px 1fr 55px;padding:13px 0;border-bottom:1px solid #e6ebe7;gap:10px;align-items:center;font-size:14px}
+.row:last-child{border:0}.name{font-weight:620}.tracks,.vals{display:grid;gap:6px;line-height:16px;font-variant-numeric:tabular-nums;text-align:right}
+.track{background:#f1f4f1;border-radius:3px;height:16px;overflow:hidden}.bar{height:100%;border-radius:3px}
+.vals span{height:16px}.axis{margin:0 65px 0 225px;display:flex;justify-content:space-between;font-size:12px;color:#596361}
+#finding{padding:14px 15px;border-left:4px solid #11736b;background:#e1efea;margin:20px 0 0}
+details{padding:12px 0}summary{cursor:pointer;font-weight:600}#receipts{font:13px/1.65 system-ui;color:#485559;white-space:pre-line}
+@media(max-width:630px){main{padding:23px 14px}label{flex:1 1 140px;min-width:0}select{max-width:100%}.row{grid-template-columns:1fr 42px;gap:5px}.name{grid-column:1/-1}.axis{margin:0 47px 0 0}.block{padding:14px}.meta{font-size:12px}h2{font-size:22px}}
+</style></head><body><main>
+<div class="label">ALFWorld · Training split · Exploratory</div>
+<h1>When does memory help?</h1>
+<p>Compare agents trained on the same successful games. Each pair of bars uses the same weights. Only the memory available while playing changes.</p>
+<form>
+<label>Task panel<select id="panel"><option value="metrics">Original · 120</option><option value="clean">Exclude bank · 105</option></select></label>
+<label>Model<select id="model"></select></label>
+<label>Training seed<select id="seed"></select></label>
+<label>Action selection<select id="mode"><option value="free">Free text</option><option value="legal">Legal commands</option><option value="guard">Repetition guard</option></select></label>
+<label>Outcome<select id="metric"><option value="50">Wins by step 50</option><option value="10">Wins by step 10</option><option value="15">Wins by step 15</option><option value="30">Wins by step 30</option><option value="cost">Average cost</option></select></label>
+</form>
+<p id="finding" role="status"></p>
+<div id="legend"><span><i style="background:#146e68"></i>Unaided</span><span><i style="background:#b4512e"></i>Learned location hint</span></div>
+<div class="block"><div class="axis"><span>0</span><span id="mid"></span><span id="end"></span></div><div id="plot"></div></div>
+<p class="meta" id="cap"></p>
+<h2>How to read the comparisons</h2>
+<p><b>Never show</b> and <b>Always show</b> practice the same 1,776 commands from memory-assisted trajectories. The two strategies differ in whether the student sees a suggested search location while training.</p>
+<p><b>Random half</b> shows four hints per eight examples from each game. The two targeted schedules keep that count fixed and prioritize showing or withholding the hint when it names the demonstrated search destination. Empty controls replace every displayed hint with the same message. Fixed starts copy the random schedule on all opening decisions before assigning the remaining hints.</p>
+<p><b>Hash collector</b> and <b>Authored prior</b> change the demonstrations themselves. Their students receive no hints while training. The original weights have no task updates.</p>
+<p class="meta">A dash means there is no checked run for that cell. The 105-game subset removes scenarios represented in the pickup bank. The collection stream uses a separate set of 120 scenarios with a different mix of tasks. Rooms still overlap with training. Each policy was evaluated once per setting. See runs.md for room intervals and the other cue replacements.</p>
+<details><summary>Run identifiers and off-menu commands</summary><div id="receipts"></div></details>
+</main><script>
+const D=@@PAYLOAD@@;
+const el=id=>document.getElementById(id), models=el('model'), seed=el('seed');
+const opts=(element,options)=>element.replaceChildren(...options.map(([value,title])=>new Option(title,value)));
+const streamMode=()=>el('panel').value==='stream';
+const table=()=>streamMode()?D.stream:D.observations;
+if(D.stream.length)el('panel').add(new Option('Collection · 120','stream'));
+function setPanel(){
+const old=models.value;
+opts(models,Object.entries(D.models).filter(([m])=>table().some(x=>x.m===m)));
+if(table().some(x=>x.m===old))models.value=old;
+if(streamMode())el('mode').value='free';
+el('mode').disabled=streamMode();
+reset()
+}
+function reset(){
+const old=seed.value,seeds=[...new Set(table().filter(x=>x.m===models.value).map(x=>x.seed))];
+opts(seed,seeds.map(x=>[x,x]));if(seeds.includes(old))seed.value=old;
+seed.disabled=seeds.length===1;draw()
+}
+function draw(){
+const mode=el('mode').value,panel=streamMode()?'metrics':el('panel').value,metric=el('metric').value,cost=metric==='cost';
+const n=panel==='clean'?D.clean_n:120,max=cost?50:n;
+const obs=table().filter(x=>x.m===models.value&&x.seed===seed.value&&x.mode===mode&&['cue','none'].includes(x.support));
+const score=x=>cost?x[panel].cost:x[panel].wins[metric];
+const get=(arm,view)=>obs.find(x=>x.arm===arm&&x.support===view);
+let html='',text=[],counter=0;
+for(const [arm,title] of Object.entries(D.arms)){
+const rows=['none','cue'].map(v=>get(arm,v));
+if(!rows.some(Boolean))continue;
+const bars=rows.map((x,k)=>'<div class="track"><div class="bar" style="width:'+(x?100*score(x)/max:0)+'%;background:'+(k?'#b4512e':'#146e68')+'"></div></div>').join('');
+const vals=rows.map(x=>'<span>'+(x?score(x).toFixed(cost?1:0):'—')+'</span>').join('');
+html+='<div class="row"><div class="name">'+title+'</div><div class="tracks">'+bars+'</div><div class="vals">'+vals+'</div></div>';
+for(const x of rows.filter(Boolean)){counter++;text.push(title+' · '+x.support+' · GPU '+x.job+' · CPU '+x.verify+' · '+x[panel].illegal+' off-menu commands')}
+}
+el('plot').innerHTML=html||'<p>No checked runs for these settings.</p>';
+el('mid').textContent=max/2;el('end').textContent=max;
+const paired=['memory','visible'].map(a=>[get(a,'none'),get(a,'cue')]);
+const change=([a,b])=>{const d=score(b)-score(a);return (d>0?'+':'')+d.toFixed(cost?1:0)};
+el('finding').textContent=paired.flat().every(Boolean)?'Adding the hint at deployment changes '+(cost?'mean cost':'wins')+' by '+change(paired[0])+' for the student trained without hints and '+change(paired[1])+' for the student trained with them.':counter+' checked evaluations for this model, seed and controller.';
+el('cap').textContent=(cost?'Lower is better. Unsolved games cost 50 actions.':'Higher is better. Each observed bar covers '+n+' games.')+(streamMode()?' Collection stream · 20 rooms.':' Snapshot '+D.snapshot+'.');
+el('receipts').textContent=text.join('\n');
+}
+models.onchange=reset;el('panel').onchange=setPanel;for(const id of ['seed','mode','metric'])el(id).onchange=draw;setPanel();
+</script></body></html>

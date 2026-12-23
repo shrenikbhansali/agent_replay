@@ -1,0 +1,136 @@
+\section{Teacher errors and the wording of verified calls}
+\label{app:teachers}
+
+\paragraph{The two collectors.}
+We use the Mistral Small and OLMo 3.1 32B students of \coin{} as teachers M and O. Their approvals on 128 new edits suggested an unusually strong asymmetry. When both clients agree but the first description lists position one first and the second lists position two first, M has no successful calls. We chose the teacher pair in light of their practice results. The scoring rule, both strata and five students were specified before comparing to the teachers' evaluation responses. All five students start at their original instruction checkpoints with fresh adapters. None supplied any of the training approvals.
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Rule & Log & AA & AB & BA & BB & Total \\
+\midrule
+\tablerows{teacherchoice}
+\bottomrule
+\end{tabular}
+\caption{How many of the 64 semantic questions for each pair of clients use two different sentence orders? The first index is the current client. In each row, twice the total gives the number of credited responses with different sentence orders.}
+\end{table}
+
+\paragraph{Approval and control.}
+Require successful execution and the exact canonical answer in both wordings of at least one pair, separately for each teacher. Table~\ref{tab:teachererrors} uses the first 64 questions in a fixed hash order from each of the four client combinations. Eligibility counts are 128, 89, 117 and 128. The sample contains 117 distinct edits. In each training step the four resulting questions need not refer to the same edit. As in the main map study we preserve physical batches and impose zero training weight on unselected examples. The labels for a pair are two copies of exactly the same answer. The data never identify the collector.
+
+Each comparison uses a single preference rule across the two teachers. The main rule selects the two matching sentence orders or the two differing ones with a common hash coin per question. Fallback requires the other pair to have passed with that teacher. Of the 75 differences, 67 concern matching clients. These are precisely the cases on which M did not supply the preferred pair. The remaining eight differences occur when clients change.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Rule & Source & Match & Change & Overall & Opposite & Valid & All 32 \\
+\midrule
+\tablerows{teacheracc}
+\bottomrule
+\end{tabular}
+\caption{Executed maps from the teachers themselves and their five students in equal-weight averages. Match and Change refer to the two coordinate conventions. The first three numerical columns measure correct images. All 32 requires correct images across all four sentence orders and all eight calls per geographic pair.}
+\end{table*}
+
+\paragraph{Estimand.}
+For each geographic pair we evaluate two worlds, four ordered client combinations, and four sentence orders. Of these 6,400 prompts, let $S_i$ be those on which teacher $i$ returns the opposite image and the other teacher $j$ is correct. Let $q_i(x)$ be the proportion of students trained from teacher $i$ that produce the opposite image on prompt $x$. The statistic is
+\[
+  \frac{1}{2}\sum_{i\in\{\mathrm{M},\mathrm{O}\}}
+     \frac{1}{|S_i|}\sum_{x\in S_i}
+       \left[q_i(x)-q_j(x)\right].
+\]
+An additive difference in performance that is the same on every prompt cancels. Sampling uncertainty is conditional on both teachers and all ten students. We draw 200 geographic pairs with replacement and recompute both denominators for each of 10,000 draws. The two conditions contain 199 and 140 distinct geographic pairs. An error in this calculation must be the specific wrong map. An invalid request cannot count as imaging the other area.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Rule & Learner & M errors & O errors & Average & Residual & All 32 M & All 32 O\\
+\midrule
+\tablerows{teacherstudents}
+\bottomrule
+\end{tabular}
+\caption{Extra probability in points of the exact opposite image after learning from the corresponding mistaken teacher. Residual holds presentation and edit fixed. The last two columns give the percentage of regions passing every test after learning from each source.}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Rule & Different pairs & Excess & Lower & Upper & By wording & Shuffled & Residual\\
+\midrule
+\tablerows{teacherrule}
+\bottomrule
+\end{tabular}
+\caption{The behavior comparison, paired 95\% interval, prespecified presentation groups and the follow-up shuffle. The two group definitions have different denominators.}
+\end{table*}
+
+\paragraph{Which instructions are difficult?}
+We specified a second contrast before opening the evaluation responses. The first group has matching clients and forward then reversed declarations. The second has changed clients with the earlier declaration reversed, regardless of the current order. This selection uses the practice approvals and no test labels. The main rule gives 88.52 points in the first group and 6.62 in the second. This contrast is already large without identifying which specific questions the teacher missed.
+
+\paragraph{Which geographic pairs are difficult?}
+After seeing those means, we specified a finer comparison. Reassign the teachers' geographic indices to the students within each type of edit. Keep all 32 calls together in every reassignment. The analytic expectation replaces each student difference by its mean over the same edit, wording, client combination and world. The middle 95\% of 10,000 such shuffles spans 45.45 to 46.79 points. The actual value exceeds this range. The residuals are only 0.01 points for M and 4.18 for O. Of the M questions, 657 of 1,157 have at least one nonmember of that set in the same cell. All 309 O questions do. This comparison depends on geographic exchangeability within edit and has limited sensitivity where a whole cell is wrong.
+
+\paragraph{Preferring opposite orders.}
+As a stress test, always prefer the pair with differing sentence orders when the teacher approved both. This rule was motivated by the teachers' practice tables. It leads to 134 differing choices between their logs, including 126 when clients match. The excess probability of reproducing the teacher's error is 84.17 points for M and 8.22 for O. All five students have positive averages across the two strata. The comparison uses the same evaluation and teachers as the main rule.
+
+\paragraph{One log that either teacher could supply.}
+We test the role of the prompts after seeing the large asymmetry between M and O. Start with M's log and switch to O's preferred pairs only for changes of client. This changes eight choices and gives a log B in which both teachers solved \emph{every} credited prompt. B and O now differ solely on 67 choices with matching clients. With this path through B, those 67 choices account for 48.41 points of the 48.19-point effect (Table~\ref{tab:intermediate}). A different path could give a different allocation. Students can reproduce the M pattern even if all their examples come from O.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+& & &\multicolumn{5}{c}{Excess opposite image (points)}&\multicolumn{2}{c}{Accuracy change}\\
+First & Second & Choices & M wrong & O wrong & Mean & Lower & Upper & Match & Change\\
+\midrule
+\tablerows{intermediate}
+\bottomrule
+\end{tabular}
+\caption{Replacing selected pairs of successful demonstrations. \emph{Choices} counts the questions that change. M wrong uses the first log minus the second on the 1,157 M errors. O wrong uses the reverse on the 309 O errors. We give the equal-weight mean and its 95\% interval. The last two columns use first minus second for correct images over all questions with matching or changed clients.}
+\label{tab:intermediate}
+\end{table*}
+
+\paragraph{Keeping combinations of sentence orders fixed.}
+In ten of B's batches, the two questions with matching clients receive matching sentence orders, both others receive differing orders, and O solved all eight complementary prompts. Switch the decisions on those four questions in the first eligible batch (F) or in all ten (S). The counts for every triple of the four fields are unchanged within each batch. Switching just once has a small effect. Switching ten times reduces the rate of opposite images on M's errors by 55.66 points [54.55, 56.76], positive for every student. On the 4,934 prompts outside the two disagreement groups, the reduction is 2.02 [1.68, 2.36]. The four questions in a batch can refer to different edits. Appendix~\ref{app:parity} tests the stronger condition of matching every triple at each edit.
+
+\paragraph{Every success.}
+To see how much the result relies on selecting pairs, keep every success on the same 128 practice edits, including those outside the common population. The 512 combinations of question and client pair admit four wordings each. M succeeds on 1,744 and O on 1,912 of these 2,048 prompts. Both succeed on 1,611. We use canonical strings throughout, reserializing one O response. Every credited call passes the execution check. The two logs can differ in the coverage and frequencies of the answers.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrcr@{}}
+\toprule
+&\multicolumn{3}{c}{Credited prompts}&\multicolumn{4}{c}{Excess opposite image (points)}&\\
+Rule & M & O & Shared & M wrong & O wrong & Mean & 95\% interval & Residual\\
+\midrule
+\tablerows{unrestricted}
+\bottomrule
+\end{tabular}
+\caption{Teacher comparison without choosing pairs. The mean gives the two teacher disagreement sets equal weight. The last column subtracts the expected contrast after geographic reassignment.}
+\label{tab:fullteacher}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{Excess opposite (points)}&\multicolumn{2}{c}{Right (\%)}&\multicolumn{2}{c}{All 32 (\%)}\\
+Rule & Learner & M wrong & O wrong & Mean & From M & From O & From M & From O \\
+\midrule
+\tablerows{unrestrictedfits}
+\bottomrule
+\end{tabular}
+\caption{Training on a teacher's successes across all 128 practice edits. Right measures average accuracy on the entire evaluation set. All 32 requires every presentation and both worlds.}
+\end{table*}
+
+Full gives a mean excess of 21.93 points, compared to 48.19 with the original selection rule (Table~\ref{tab:fullteacher}). The effects range from 0.30 to 37.43 across students. Comparing the two estimates directly cannot isolate the effect of a curator. The additional examples change relative weights, coverage and the composition of the training batches.
+
+
+\paragraph{One attempt per combination of request and clients.}
+Use the same 512 questions. For each, choose one of the four possible wordings by a fixed hash, shared across teachers. Retain the teacher's response exactly when it succeeds. There are no retries, ties or substitutions. The two collectors agree on 392 successes and one failure, with a different decision on 119. The resulting 429 and 474 credited answers are literal responses. Both histories use 64 updates. Each teacher attempted all four wordings in the original collection, so this analysis uses one designated response from the available four. All five learners show positive excess mistakes, with a mean of 27.21 points. The geographic reassignment leaves 23.07 points in expectation. This result concerns a single assignment of attempts on the same two selected teachers.

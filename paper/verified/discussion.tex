@@ -1,0 +1,22 @@
+\section{Related work}
+
+\paragraph{Learning from successes.}
+Filtering successful generations can provide targets for a subsequent round of supervised learning \citep{star}. Which behaviors receive an update depends on what was sampled, even under a verifier \citep{verifiedrl}. Weak supervision can elicit capabilities of a stronger student, and students can inherit traits from apparently unrelated outputs \citep{cloud}. Here we can reconstruct both histories using a single collector, with exactly the same verified response at every position. The proposed mechanism is visible in the pairing of inputs. It is also distinct from deduplication of repeated passages \citep{dedup}, since the retained prompts differ.
+
+\paragraph{Reliance on the wrong cues.}
+Causal confusion in imitation learning \citep{causal} and work on minority counterexamples \citep{minority} motivate testing competing policies on inputs that separate them. Counterfactual pairing tests attention to parts of a prompt \citep{attention}. Reusing contexts across demonstrations can also break a correlation acquired in fine-tuning \citep{context}. Our experiment on maps uses two \emph{observed} successful demonstrations for each possible pairing. We can hold the response strings and both source frequencies fixed per question and measure the real consequences of each subsequent action.
+
+\paragraph{Agent interfaces.}
+Trajectory training can encourage reliance on interface features \citep{pipe}. Tool-use decisions themselves are vulnerable to spurious cues \citep{spurious}. Robustness interventions include training with schema variations \citep{sgdx} and aligning equivalent action distributions across interfaces \citep{cipr}. We focus on a setting in which the earlier state carries indispensable information. Changing its convention can require changing the action even when all its numerical arguments are identical. Simply making an agent insensitive to history would lose that information.
+
+\section{Conclusion}
+
+The answers in a successful history describe \emph{what} was done. The contexts that received credit can determine \emph{when} the next agent does it. In our map experiment the difference can be two prompts among 498 responses. Even at identical language model weights, the history can still affect subsequent learning through the optimizer state or the next log. Tests should separate agreement from conflict and count plausible wrong results alongside rejected calls. The right choice of training data also depends on what the caller can repair.
+
+\section*{Limitations}
+
+We designed the interventions after extensive development on the same panels. The reported intervals do not correct for this search. An independent evaluation would require new populations and a fixed choice of the task, learners and contrasts. Our scenarios deliberately concentrate conflicts and use known equivalences. They establish no rate of such errors in natural traffic. The most controlled logs restrict to requests with common success across seven collectors. In dialogue that retains fewer than a quarter of practice turns. The principal results use short low-rank updates with one learning rate schedule. We study individual tool calls and one additional round of self-training. In a longer interaction a user might recover from mistakes, particularly obvious failures.
+
+\section*{Ethical considerations}
+
+We use public geographic layers, aggregate dialogue results and local tools. No real purchases, travel or other external transactions take place. Because a wrong map can look plausible, callers should check the returned area against the request.

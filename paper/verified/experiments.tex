@@ -1,0 +1,65 @@
+\section{Where an approved history sends the learner}
+\label{sec:maps}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& Same & \multicolumn{2}{c}{Conflict} & \multicolumn{2}{c}{Joint}\\
+\cmidrule(lr){2-2}\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Log & Right & Right & Other & All 8 & All 16 \\
+\midrule
+\tablerows{map}
+\bottomrule
+\end{tabular}
+\caption{Executed WMS edits in percent, averaged over seven learners. \emph{Other} requires exactly the image of the transposed area including the requested edit. The two joint scores require the correct image in every case.}
+\label{tab:map}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.985\textwidth]{figures/models.pdf}
+\caption{Each model starts the three updates at its own identical checkpoint. Parentheses count practice questions on which both conversions were credited. On the left, lower is better on conflicting clients. On the right, higher is better across all four pairings and both regions. The single exchange helps substantially on four learners. Its effects differ even between the two sizes of OLMo 2.}
+\label{fig:learners}
+\end{figure*}
+
+\paragraph{Nearly identical on the easy cases.}
+On matching clients all three histories yield at least 99.5\% correct images (Table~\ref{tab:map}). On conflicts, \agree{} produces the exact opposite image on 50.00\% of calls, compared with 0.04\% for \coin{}. All seven learners improve on all eight, by 68.64 points on average [66.93, 70.36]. On 72 disjoint river maps with decimal bounds, the same frozen models score 36.11\% and 95.44\% on all eight (Appendix~\ref{app:rivers}).
+
+\paragraph{A caller with a converter.}
+Translating the previous export into the current convention before inference makes the prompt identical to the matching-client trial. With this wrapper \agree{} reaches 99.71\% on all eight, beating unaided \coin{} by 2.43 points [1.57, 3.36]. We reuse the recorded responses to the identical inputs (Appendix~\ref{app:caller}).
+
+\paragraph{Two different prompts.}
+Replace the two agreeing prompts for the single training edit in Figure~\ref{fig:pair} with the two approved conversions. Both new demonstrations show how to use the declarations when the conventions disagree. On conflicts, the fraction of responses that copy the old coordinates drops from 50.07\% to 13.21\%, a reduction of 36.86 points [35.79, 37.93]. Correct images increase by 29.57 points. Some copies disappear because the model produces a request we cannot dispatch. Overall dispatchability drops by 2.32 points, and by 11.81 on OLMo 2 13B. A useful intervention must improve complete actions as well as discourage the shortcut.
+
+OLMo 3 7B goes from copying on 97.13\% of conflicts to 2.63\%. OLMo 2 7B still copies on 78.38\% and never solves all eight (Figure~\ref{fig:learners}). Two repetitions of each fit reproduced every trainable byte, training loss and generated response on the original devices.
+
+\paragraph{Was this question exceptional?}
+We repeat the intervention separately for 24 other edits, stratified by type and training position. On conflicts across the 168 fits, copying falls by 38.90 points, correct images rise by 25.47 and dispatchability falls by 7.37. Five learners have median reductions in copying above ten points. Phi-4 and OLMo 3.1 32B already copy on fewer than 5\% of conflicts and lose accuracy on average (Appendix~\ref{app:breadth}).
+
+On Granite we try every eligible edit. Of the other 228, 200 reduce copying by at least ten points and 9 increase it that much. Even when two runs show exactly one conversion in each direction in the same update, choosing a different request changes all-eight success by 19.71 points on average in absolute value. A forecast using eight practice questions ranks the two choices with 72.83\% concordance, versus 64.79\% for the extra training loss (Figure~\ref{fig:census}).
+
+\paragraph{Collector versus selection rule.}
+Under the same coin, OLMo 2 7B originally selected only agreements and Mistral chose 103 conversions. Both gave identical answers. Rebuilding both histories from Mistral's successes alone reproduces every training batch. This collector contrast thus coincides exactly with \agree{} versus \coin{}.
+
+\input{dynamics}
+
+\section{How does selection arise?}
+\label{sec:selection}
+
+\paragraph{Verification alone.}
+In the Schema-Guided Dialogue dataset \citep{sgd} we adapt human dialogue histories to require complete calls. The current tool menu is authoritative. An illustrative example can use the menu's names or a different human-authored schema from SGD-X \citep{sgdx}. We give seven previously adapted models all four combinations of two menus and two example vocabularies on 733 practice turns. We verify the method and full argument object against the recorded call in the current vocabulary.
+
+The verifier accepts 11,125 of 20,524 attempts. In 66.90\% of these the examples and the menu use the same vocabulary. Independently pairing the observed margins per model and question would give 49.44\%. The difference is 17.47 points [16.62, 18.34]. Even keeping \emph{every} success can induce a relationship between two initially balanced sources. Independence here is a diagnostic. It can put weight on unsuccessful trials and so differs from the all-approved intervention.
+
+\paragraph{A learner's preference.}
+A second pressure arises when several calls pass. Prior work selects probable responses for a given instruction \citep{grape}. We reverse the question. For the \emph{same} two answers, under which pair of approved prompts does the incoming learner assign them higher probability? Before any update we average the two mean token log probabilities including the stop token. For each learner, \high{} chooses the higher-scoring pair, and \low{} the lower. Neither score uses later evaluation inputs.
+
+The higher likelihood favors agreement in 1,600 of 1,603 map choices (229 per learner) and 797 of 798 dialogue choices. After training, \high{} trails \coin{} by 55.00 points [52.79, 57.21] on all eight maps. All seven learners lose. These histories often coincide with \agree{}. We count shared runs once (Appendix~\ref{app:selection}).
+
+\paragraph{Selecting independently.}
+From Mistral's entire log, choose one prompt per request, current client and literal answer. On maps, 489 of 512 keys have two choices. The higher probability retains 99.27\% agreement versus 50.59\% for random choice. On dialogue these figures are 94.14\% and 63.87\%. Previous-client counts can now vary (Appendix~\ref{app:selection}).
+
+In another collector's 516 successful map calls only five entries are duplicates. These determine whether a learner ever sees a conversion. Keeping the first versus last in a fixed traversal gives 55.14\% versus 31.00\% on all eight across seven learners. Keeping all successes yields 55.93\%.

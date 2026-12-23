@@ -1,0 +1,146 @@
+\section{When in training does a demonstration matter?}
+\label{app:rotation}
+
+\begin{table*}[t]
+\centering
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{5}{c}{Copying on conflict} & \multicolumn{5}{c}{All eight}\\
+\cmidrule(lr){3-7}\cmidrule(l){8-12}
+Learner & Order & Base & 4 & 18 & 35 & 60 & Base & 4 & 18 & 35 & 60\\
+\midrule
+\tablerows{rotations}
+\bottomrule
+\end{tabular}
+\caption{Four questions rotated through four positions in training. Base is absolute performance under agreement, in percent. The numbered columns give the effect of changing credit on just one request at that position in the same order. Positive means \emph{less} copying or \emph{more} simultaneous success, in percentage points. Each row requires five complete fits.}
+\label{tab:rotation}
+\end{table*}
+
+\paragraph{Position versus question.}
+The original order (R0) contains practice requests 116, 107, 130 and 153 at steps 4, 18, 35 and 60, counting updates from one. These are width, size, background and height edits. All are the last of four requests in their respective batches. Keep the other 245 fixed. In R1 we move the size question to step 4, the background question to 18, the height question to 35 and the width question to 60. Two further rotations give R2 and R3. Every question occurs once at each position. We repeat both original runs for the size question in R0, recovering every parameter and response byte. Each contrast uses its order's own agreement control.
+
+If $D_{jk}$ is the effect in rotation $j$ and position $k$, the corresponding question index is $(j+k)\bmod 4$ using zero-based indices. The three sets of marginal means therefore yield orthogonal contrasts. Subtract each set's grand mean, square and average to obtain its contribution to the variance over the 16 effects. Averaging the resulting shares within outcome across learners, position accounts for 40.1\% of the dispersion in copying, question for 13.9\%, rotation for 35.7\%, and the remainder for 10.4\%. For all-eight performance these shares are 53.5\%, 14.3\%, 7.5\% and 24.7\%. The design leaves interactions unresolved. A position includes its learning rate, neighboring questions and the number of remaining updates.
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Learner & 4 & 18 & 35 & 60 & Diff.\\
+\midrule
+\tablerows{rotate}
+\bottomrule
+\end{tabular}
+\caption{Position effects in points, averaging four questions at each step. Diff.\ compares step 18 with 60. The corresponding individual contrasts appear in Table~\ref{tab:rotation}.}
+\label{tab:steps}
+\end{table}
+
+\section{Checkpoint interventions}
+\label{app:state}
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Step 18} & \multicolumn{4}{c}{Step 63} & \multicolumn{2}{c}{Mean change}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(l){8-9}
+Learner & A & O & AA & AO & OA & OO & State & Weights\\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Copying on conflicts}}\\
+\tablerows{statecopy}
+\midrule
+\multicolumn{9}{@{}l}{\emph{All eight correct}}\\
+\tablerows{stateeight}
+\bottomrule
+\end{tabular}
+\caption{Crossed AdamW experiment. A denotes \agree{} and O denotes \oneflip{}. The first letter gives the source of the parameters, the second that of the optimizer state. All continuations use the same 45 batches. Mean changes in the last two columns are O minus A in points, averaging over both settings of the other factor. Here a \emph{negative} change in copying is desirable.}
+\label{tab:state}
+\end{table*}
+
+\paragraph{The four continuations.}
+Start from the same acquisition checkpoint and compute the first 17 updates once. Branch into two histories by applying the original or changed loss weights to batch 18. Save all trainable parameters, both moments for each trainable tensor, optimizer step, group settings, loss and gradient norm. The frozen parameters and all future rows, including their credits, agree. Cross the two sets of trainable parameters with both sets of moments. The current step number and learning rate are common. Restore a private copy of each state, clear gradients and check the hashes before training. Both runs starting with the same parameters must have identical loss and gradient norm at the first common update. The two original paths AA and OO must reproduce the earlier runs' final parameters, losses and every test generation.
+
+Let $Y_{ij}$ denote an endpoint with weights from $i$ and moments from $j$. The contribution of the moments is the mean of $Y_{AO}-Y_{AA}$ and $Y_{OO}-Y_{OA}$. The weight contribution averages $Y_{OA}-Y_{AA}$ and $Y_{OO}-Y_{AO}$. Their sum is the difference between the original paths. These are finite contrasts under an explicit intervention at step 18. Holding the weights of \oneflip{} fixed gives a 23.21-point reduction in copying [21.73, 24.70] from changing the moments. At the weights of \agree{}, this reduction is larger by 13.18 points [12.16, 14.18]. Averaging the two paths assigns 29.80 points of the reduction to the moments and 7.05 to the parameters. For all-eight success the corresponding gains are 21.75 and 3.61. The two off-diagonal states may be unlikely under ordinary training. At another point in training, information carried by the optimizer may already have changed the model. We do not infer that attributes of a fixed predictor reside outside its weights.
+
+\paragraph{Without mixing states.}
+We also retain both trajectories through step 18, then restart AdamW from weights alone. This zeroes the buffers and restarts local bias correction while preserving the 63-step external learning-rate schedule. A second intervention, Omit, leaves the parameters, counter, second moments and all earlier gradient information untouched. Replace the first moment just after step 18 by $0.9m_{17}$, removing the new term $0.1g_{18}$, where $g_{18}$ is the clipped gradient. This removes a batch contribution including three other questions in both histories. Subsequent updates are ordinary. The first moments now agree exactly across histories.
+
+Restart reduces the effect on copying by 28.29 points [27.05, 29.50]. Omit reduces it by 22.13 [20.59, 23.61]. Six learners show a reduction under both. Restart changes the average copying rate in \agree{} from 50.07\% to 47.66\%, but in \oneflip{} from 13.21\% to 39.09\%. The gain on all eight maps drops from 25.36 to 6.29 points.
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Reduction in copying} & \multicolumn{3}{c}{Gain on all eight}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Learner & Continue & Restart & Omit & Continue & Restart & Omit\\
+\midrule
+\tablerows{restart}
+\bottomrule
+\end{tabular}
+\caption{Effect of changing which two approvals get credit for the size edit, in points. Positive is favorable in either block. All procedures preserve the step-18 language model in each history.}
+\label{tab:restart}
+\end{table*}
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{2.7pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Learner & & 18 & 19 & 21 & 28 & 63\\
+\midrule
+\tablerows{trajectory}
+\bottomrule
+\end{tabular}
+\caption{Mean log probability of the correct continuation conditional on two alternatives on practice probes. Values nearer zero favor the right answer. Within each pair of fixed weights the left column is identical by construction.}
+\label{tab:probe}
+\end{table}
+\paragraph{Training probes.}
+For each of four edits choose two practice requests from those without two approved conflicting calls, using an independent hash. None can be an intervention. On a conflict we compare log probabilities of the two completions approved under agreement for that request. One is right under the current convention, the other copies the old numbers. We include the stop token and normalize over the two alternatives. Table~\ref{tab:probe} averages the log probability of the correct alternative over the eight questions in both directions. A high probability conditional on two alternatives is compatible with producing neither under free decoding.
+
+\section{Another round of learning}
+\label{app:wave}
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{5.4pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Before} & \multicolumn{4}{c}{After} & \multicolumn{3}{c}{Change in points}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(l){8-10}
+Learner & A & O & AA & AO & OA & OO & Log & Weights & Total\\
+\midrule
+\tablerows{second}
+\bottomrule
+\end{tabular}
+\caption{All-eight success on the original evaluation after 32 more updates. The first letter gives the starting parameters and the second the collector of new practice calls. Here AA and OO each train on their own successes. Total is OO minus AA. The individual contrasts can have opposite signs, as on Granite.}
+\label{tab:wave}
+\end{table*}
+
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+History & Match & Conflict & Other & All 4\\
+\midrule
+\tablerows{collection}
+\bottomrule
+\end{tabular}
+\caption{New practice calls on 128 edits. Match and Conflict denote exact approval rates. Other measures a transposed region on conflicts. All 4 requires the correct parameters in all four client pairings.}
+\label{tab:collect}
+\end{table}
+\begin{table}[htbp]
+\centering\small\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & Copy & Match & Diff. & Valid & All 8 & All 16\\
+\midrule
+\tablerows{continue}
+\bottomrule
+\end{tabular}
+\caption{After learning from a second log. Copy concerns conflicts. Match and Diff.\ require correct images for matching and conflicting clients, respectively.}
+\label{tab:next}
+\end{table}
+
+\paragraph{The next archive.}
+We give the resulting agents another 128 edits with no overlap with acquisition, practice or evaluation. Each attempts all four client pairings. The new archive consists of its verified calls under their actual prompts. We canonicalize numerical spelling after verifying all fields. At each step of a fresh optimizer we process all 16 presentations for four requests but average the loss over the approved rows only. No batch was empty in any run. The number and identities of successes can now change. The earlier exact control on credited response strings therefore applies only to the first round.
+
+We average the effect of changing the log over both starting checkpoints. Conversely, changing the starting weights while averaging over the logs costs 2.86 points [1.79, 3.93] on all eight. The better starting model can leave less room for learning. The interaction, $Y_{OO}-Y_{OA}-Y_{AO}+Y_{AA}$, is 7.57 points [5.57, 9.57]. Replacing only the second archive has different consequences at the two starting models. A share of the total attributed to each would be misleading. In our development plan the log effect exceeded the five-point criterion, whereas the total fell short of the ten points set for persistence. A large short-run change need not grow with time.

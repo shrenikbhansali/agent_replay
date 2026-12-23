@@ -1,0 +1,3 @@
+# Count of comparison scores
+
+Dec 23, 01:15 UTC. Correction to the [plan](1116_pre.md) after submitting Reverse Last, before running any of the new score branches. The unchanged [scoring worker](../src/branch1103.py) returns **15** scores per decision, including the constant and all timing baselines, so BA3 has fourteen alternatives. The protocol text said 13 and 12 respectively. All 15 are retained, just as in 1103. This arithmetic correction leaves the chosen score, five predictions per method, criteria, contrasts and endpoints unchanged. In particular BA3 was selected among the fifteen on Original and its prior performance there is exploratory.

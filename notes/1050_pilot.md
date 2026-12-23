@@ -1,0 +1,9 @@
+# Changing credit on only book_tickets gives opposite effects on other operations
+
+[Design](1050_pre.md) · [Worker](../src/oneop1050.py) · [Analysis](../src/report1050.py) · [First fit](../results/program/1050/o37.json) · [Both](../results/program/1050/two.json), CPU 7883954, 7883998.
+
+Among 138 and 208 original eligible approvals, the intervention changes credit only on 80 and 128 book_tickets answers respectively. Each such pair of drafts differs by just the operation name in an earlier hypothetical call. The same action is required for the teaching intervention by construction. No real transaction takes place. All other examples get identical weights in both conditions. Physical prompts, per-record targets, weight histograms, per-input and per-target-token loss mass and optimizer order are fixed.
+
+On 1,127 evaluation decisions with neither book_tickets nor check_tickets in the recorded prior or target, Repeat minus Change moves reuse of the previous operation by **−0.18 [−1.15, 0.80] points**. OLMo 3 7B rises +3.90, Granite 8B falls −4.26. Restricting to outputs recognized as one of the other seven operations in both fits gives +3.82 and −4.35, respectively, a descriptive selected subset. The full-sample exact effect among the 1,127 is −1.15 and the given-method effect is −0.40. Among 617 decisions involving booking or checking the repeat effects are +11.18 and +3.40.
+
+Do not claim a universal transferable copying rule from [1045](1045_pilot.md). Its first intervention differs on the whole context of all examples, while this one differs in the single previous method on only one group. Even a narrowly targeted change does not appear isolated to the affected action. Directional spillover to unrelated actions fails to replicate here. Null and random controls will quantify finite-precision and generic weighting effects.

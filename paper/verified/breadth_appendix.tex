@@ -1,0 +1,202 @@
+\section{How typical is the single exchange?}
+\label{app:breadth}
+
+The single question in Figure~\ref{fig:pair} was identified from earlier teachers' approvals. The size of its effect was known before choosing these additional comparisons. We separate three sources of variation. Which two prompts change? Where in the sequence does this happen? If we replace the entire schedule, does the contrast survive?
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+ & Original &\multicolumn{6}{c}{Copy reduction on 24 other requests} &\multicolumn{3}{c}{All eight, change}\\
+Learner & Copy & Min & 10th & Median & 90th & Max & $\geq 10$ & Min & Median & Max \\
+\midrule
+\tablerows{singles}
+\bottomrule
+\end{tabular}
+\caption{Single exchanges relative to \agree{}, in points. Original refers to the question chosen for \oneflip{}. The next six columns summarize the stratified sample. The last three report the change in success on all eight outputs.}
+\label{tab:singles}
+\end{table*}
+
+\paragraph{Stratified selection.}
+Of the 249 edits shared by all seven collectors, 229 have Mistral approvals for either pairing. Exclude the original example. In each of four edit types sort the other eligible choices by order in training. Divide into six bins using $\lfloor 6i/n\rfloor$ for zero-based rank $i$ among $n$ eligible requests of the type. Choose one by hash per bin. Use the same 24 choices on every learner. We hold the training order fixed and replace only the credit on the designated request. This changes four binary weights on 996 physical rows. Every set of 498 credited responses still contains the same 498 answer strings in order.
+
+\paragraph{What could we predict during training?}
+We ran a separate forecast before opening the additional outcomes. The learner has already seen the two agreeing clients during acquisition. How informative would one demonstration of \emph{both} changes of convention be? We use eight probes from the other 20 practice questions with two agreeing successes and at least one missing conversion. Choose two per edit by hash. A probe cannot be one of the 229 available interventions.
+
+For each candidate, copy the current weights and AdamW state, make the exchange for that update, and continue for three more common steps or until training ends. Restore the original state before examining another candidate. The control continues unchanged. At the comparison point, present both conflicting versions of each probe. Let $u$ and $v$ be the log probabilities of the responses giving respectively the intended and copied coordinates, including their stop tokens. Both answers are known from the two successful calls on matching clients. Our score is the increase over the control in
+\[
+ \frac{1}{16}\sum_{i=1}^{16} \log
+ \frac{\exp u_i}{\exp u_i+\exp v_i}.
+\]
+We call this score $X_3$, and the immediate change $X_0$. This is a computationally expensive measurement of sensitivity. It uses no information from the evaluation set.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Learner & Early & Rate & Mom. & Loss & Scaled & $X_0$ & $X_3$ & LL & Ceiling\\
+\midrule
+\tablerows{ranks}
+\bottomrule
+\end{tabular}
+\caption{Percent concordance for predicting which of two singleton changes yields higher all-eight success. Each row compares the same 276 pairs of the 24 choices. Outcomes and forecasts can tie, each tie contributes half. Ceiling counts unavoidable outcome ties.}
+\label{tab:ranks}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Learner & Mean & Early & Loss & Scaled & $X_0$ & $X_3$ & LL & Best\\
+\midrule
+\tablerows{choices}
+\bottomrule
+\end{tabular}
+\caption{All-eight success (\%) of the single choice favored by each score. Mean averages all 24 training runs. Best is the best evaluation score among them. Resolve score ties by lower practice index.}
+\end{table*}
+
+\paragraph{Alternatives.}
+Earlier steps have more opportunity to affect the learner (Early). Rate uses the learning rate at the exchange. Mom.\ sums rates from that step on with discount 0.9. Loss uses the increase in training loss on the changed batch. Scaled multiplies Loss by Rate. LL is the change in the log probability of the correct probe response per token, pooled over probe conflicts at the same time as $X_3$. Each ranking compares a fixed set of interventions. The many pairs share the same fits, probe requests, training history and evaluation regions.
+
+
+\paragraph{Which outcomes improve?}
+Over the 168 fits in Table~\ref{tab:singles}, 114 yield at least ten points less copying and six at least ten points more. On the seven-learner average, every one of the 24 exchanges reduces copying by at least 20 points. Every exchange also raises mean accuracy on conflicts and reduces the fraction of dispatchable requests there. OLMo 2 7B illustrates the danger of optimizing the former behavior alone. It copies 62.27 points less often on average but gains just 16.06 points in correct images. On 16.09 more points of trials the call cannot be dispatched, and blank images increase by 6.55 points. No exchange leads this learner to solve any region pair on all eight tests. Mean all-eight accuracy over all learners rises by 18.61 points. On individual fits the changes range from $-79.0$ to $+80.5$ points.
+
+\paragraph{Forecasts across training positions.}
+$X_3$ ranks the outcomes with 72.85\% concordance against 54.81\% for the extra loss and 52.95\% for earlier position (Table~\ref{tab:ranks}). The ceiling is 92.00\%, including OLMo 2 7B's ties on every comparison. Picking the highest $X_3$ gives an average 62.93\% all-eight score, against 47.26\% under uniform choice and 71.00\% for an oracle. The immediate probe picks a slightly better example on average (64.50\%). Other prespecified scores rank better too, including LL at 74.15\% and the increase in the raw log probability margin $u-v$ after three updates at 74.92\%. None uses evaluation data for prediction. The forecasts concern these specific learners and step schedules.
+
+\subsection{All eligible interventions on Granite}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.99\textwidth]{figures/census.pdf}
+\caption{All 229 eligible requests on Granite. Each point is a separate fit that changes two of 498 contexts. The vertical scales are percentage points relative to the same agreement control. The original exchange at step 18 is near the middle of both distributions. Points on a vertical line put the same amount of evidence in the same batch.}
+\label{fig:census}
+\end{figure*}
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{4.3pt}
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Requests & Change & $n$ & Mean & Min & 10th & Median & 90th & Max & $\geq 10$ & $\leq -10$\\
+\midrule
+\tablerows{censusdist}
+\bottomrule
+\end{tabular}
+\caption{Finite distributions in points. Other excludes the original example and contains all four edit types below it. Size changes both dimensions. The final columns count effects beyond each threshold, including ties.}
+\label{tab:census}
+\end{table*}
+
+The original intervention reduces copying by 61 points on Granite. Ranking from the largest reduction it ties for positions 123 through 125 among the 229 choices. Its 44.5-point gain on all eight puts it between ranks 101 and 104. The other 228 include the earlier sample of 24. On the 228, we required at least half to reduce copying by ten points. In fact 200 do, and nine increase it by that much (Table~\ref{tab:census}). Correct images on conflicts increase 39.56 points on average, compared to 0.05 on matching clients. Dispatchability drops 2.56 points overall. The effects range from nearly universal copying to its complete removal. Since many early edits can affect a model throughout training, comparisons across all choices mix the question and its position (Figure~\ref{fig:census}).
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{4.3pt}
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+Outcome & Pairs & Count & Ties & Early & Loss & $X_0$ & $X_3$ & LL & Ceiling\\
+\midrule
+\tablerows{censusforecast}
+\bottomrule
+\end{tabular}
+\caption{Ranking the other 228 choices. Concordance in percent, as in Table~\ref{tab:ranks}. The primary forecast compares $X_3$ with Loss for the first row. The ties column counts pairs tied on the outcome.}
+\label{tab:censusforecast}
+\end{table*}
+
+\paragraph{Forecast within the same update.}
+There are 311 comparisons in which the step, learning rate and remaining history coincide. $X_3$ gets 222 right and 80 wrong, with nine ties on the outcome, giving 72.83\% concordance or 73.51\% after removing ties. Loss gets 197 right and 105 wrong for 64.79\% concordance. The primary forecast exceeds both targets of 60\% and three points more than Loss. Among secondary scores the first token distinguishing the two probe answers after three more steps gives 75.72\%. Across positions, Scaled picks the single best example (81.5\% on all eight), despite its lower concordance of 70.59\%. $X_3$ selects one yielding 67.0\%, and uniform choice gives 42.45\% in expectation. Ranking and selecting a single example can favor different methods.
+
+\subsection{Which request demonstrates the conversion?}
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& \multicolumn{5}{c}{All 311 pairs of choices} & By step & Same edit\\
+\cmidrule(lr){2-6}
+Outcome & Mean & Median & 90th & Max & $\geq 10$ & Mean & Mean\\
+\midrule
+\tablerows{within}
+\bottomrule
+\end{tabular}
+\caption{Absolute differences between two runs that both include a conversion, at the same training step. X denotes conflict, M a match. Changed regions counts changes in all-eight success in either direction. Reversals counts the fraction of requests switching between the exact opposite and correct images. Values are points except for the count at or above ten.}
+\label{tab:within}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Rule & All eight & Gain & 95\% interval & Copy X & Right X & Right M & Valid\\
+\midrule
+\tablerows{stepchoice}
+\bottomrule
+\end{tabular}
+\caption{Choose one edit in a specified update. Each rule is applied separately to each of 62 updates with alternatives. Percentages average 62 distinct runs. Gain in points is relative to uniform within-step choice. The interval resamples regions, holding the choices and training fixed.}
+\label{tab:stepchoice}
+\end{table*}
+
+\paragraph{Controlling the amount and timing of evidence.}
+Of the 228 eligible edits, 227 share their update with at least one other. Compare two possible assignments in such an update. Both show exactly one example of each direction of conversion. They differ in four of 498 contexts. The all-eight score differs by at least ten points in 179 of the 311 pairs. The mean absolute difference remains 15.54 points in the 78 pairs sharing an edit type. The set of regions that pass all eight changes even more than the total number passing (Table~\ref{tab:within}). We specified this analysis after observing the stratified sample and before completing the census.
+
+\paragraph{Selecting an edit.}
+We weight all 62 steps equally. Initial chooses the request with the largest preference for agreement before practice, averaged over all seven models or computed for Granite alone. We compare the two with the actual increase in loss at that step and the later probe on eight practice requests. $X_3$ gives an average 10.83-point gain over uniform [9.94, 11.73], versus 7.76 for loss (Table~\ref{tab:stepchoice}). Best consults the test answers. Every history has exactly one change. The experiment makes no prediction about applying all 62 choices together.
+
+\subsection{Which test requests change?}
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Sample & Shared property & Pairs & Regions & Right X & Lower & Upper & Other X & Copy X & Valid X & Right M \\
+\midrule
+\tablerows{locality}
+\bottomrule
+\end{tabular}
+\caption{Advantage in points on test cases that share a property with the edit chosen to teach conversion. Pairs counts choices of two edits, Regions counts pairs of geographic regions. Lower and Upper give the paired 95\% interval for the advantage on conflicts. Other denotes the exact opposite image. The first five rows use the Granite census at fixed step. Seven uses 24 choices per learner across positions.}
+\label{tab:locality}
+\end{table*}
+
+A demonstration of conversion might be useful only with certain numbers. In the lower corner of the correct box, is longitude less than latitude? Call this comparison the orientation. Each test pair contains both orientations with the same numbers, requested edit and clients. For each of 149 pairs of training edits with different orientations at the same step, compare the two resulting fits on each test orientation. Take the advantage of teaching the conversion on an edit of the corresponding orientation. Average across both test orientations and both ways of changing clients. Then restrict the calculation to the two largest sign patterns, requiring the same pattern in training and evaluation. We chose this analysis after examining the distribution of single changes.
+
+The mean association with orientation is small (Table~\ref{tab:locality}). It increases to 2.87 points in the subset with two coordinates of opposite sign. Only twelve comparisons remain. The 3.71 points for matching the type of requested edit are larger than the effect of matching the outer phrasing of the user request. For each of those comparisons we use just the two corresponding groups of tests and weight them equally, resampling geographic pairs within groups. The seven-learner sample also varies training position. The examples differ in several properties at once, so the comparisons do not isolate a causal role for any one property.
+
+\subsection{Gradients before practice}
+\label{app:grad}
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Rank within step} & \multicolumn{4}{c}{Performance after selection}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+Score & Less copying & All eight & Copy X & Right X & All eight & Valid \\
+\midrule
+\tablerows{initialgrad}
+\bottomrule
+\end{tabular}
+\caption{Retrospective gradient comparison on Granite. Rank measures concordance on the same 311 pairs as in Table~\ref{tab:censusforecast}. Selection weights each of 62 training steps equally, as in Table~\ref{tab:stepchoice}. All numbers are percentages.}
+\label{tab:initialgrad}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+Learner & Rank & Seven & Own & Norm & Dot & Cosine & Loss & $X_3$ & First token \\
+\midrule
+\tablerows{crossgrad}
+\bottomrule
+\end{tabular}
+\caption{Concordance in percent over the 276 pairs among the 24 choices in each learner. Higher means more agreement with the ranking by final all-eight success or by reduction in copying. Choices here can differ in both request and training position.}
+\label{tab:crossgrad}
+\end{table*}
+
+We ask what a model can predict from \emph{other approved demonstrations}, before starting any practice updates. Gradient similarity has been used for targeted data selection \citep{less}. Our question concerns how to pair a fixed set of answers. At the acquisition checkpoint, compute the gradient $g_i$ of the mean response loss on the two conversions minus the mean on the two agreements for request $i$. Each response loss is averaged over its tokens, including the stop token. Use all trainable adapter parameters. Form $h_i$ by averaging the gradients for other eligible requests, excluding the whole update containing $i$ and the original example chosen for \oneflip{}. Every candidate in that step has the same reference.
+
+For a small step along $-g_i$, the decrease in the reference loss contrast per unit step size is $g_i^\top h_i$ to first order. Dot uses this quantity, Cosine normalizes both gradients, and Norm uses $\|g_i\|$ alone. We have made no correction for AdamW or subsequent updates. Own and Seven measure the initial likelihood preference for agreement on $i$, from the learner alone and averaged over seven models. Loss instead measures that preference at the actual step on the \agree{} run. First token measures the change in the preference for a correct response at the first token distinguishing the two answers after up to three further steps.
+
+We designed this comparison after seeing the outcomes on maps. At a fixed step, the initial gradient contains information about the eventual response to the change (Table~\ref{tab:initialgrad}). Cosine ranks reductions in copying about as well as $X_3$. On all-eight success it falls behind. Across positions on three learners, both initial gradient similarities are much weaker than the short branches (Table~\ref{tab:crossgrad}). We compute inner products in double precision from single precision gradients. Across the map and dialogue computations the per-token contrasts in the smaller gradient batches differ from those in the initial likelihood measurement by less than 0.03. The signs agree on 1,027 of 1,029 comparisons. We use the original scores for Own and Seven.
+

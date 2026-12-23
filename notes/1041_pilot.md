@@ -1,0 +1,7 @@
+# A position preference persists after naming the right workspace
+
+[Column and row intervention](1041_pre.md) · [first Granite result](../results/program/1041/gr8.json) · [two agents](../results/program/1041/parents.json). CPUs 7883166 and 7883249. The underlying follow-ups here are identical to [1038](1038_pilot.md) but use only one registry direction per dialogue. All 3,280 repeated choices on each agent matched the corresponding decisions in the previous analysis.
+
+OLMo 3 7B and Granite 8B select the first column 86.98% [85.39, 88.48], while choosing Amber 49.42% [47.99, 50.81] across all layouts. The change in Amber probability between standard and reversed current columns is **73.96 points [70.77, 76.96]**, 66.89 and 81.04 by model. Standard versus reversed historical directory rows gives +5.49 [4.08, 6.96]. When the previous workspace is directly supplied, the column contrast rises to +80.30 [77.49, 83.04]. Reversing the current columns alone changes which workspace is chosen on 77.07% of decisions. Reversing only the old rows does this on 9.45%. All trials have an equally frequent first and second correct column.
+
+Both X decisions are right on 0.46% per layout. No case passes all eight. This isolates a failure of source use and presentation. Choosing the first column on all records would produce a contrast of 100 points. The result is not evidence of actual cross-workspace actions. The operations and permissions are simulated. [1042](1042_pre.md) compares interventions on the already selected success logs.

@@ -1,0 +1,32 @@
+\section{Requests and histories}
+\label{app:prompts}
+
+\begin{figure*}[t]
+\footnotesize
+\input{tables/maprequest}
+\caption{The request in Figure~\ref{fig:maps}. The first paragraph is the system message, the middle paragraphs form a single user message and the last line is the reference response. The nested user instruction is part of the client record. We wrap long lines for display.}
+\label{fig:request}
+\end{figure*}
+
+\begin{figure*}[t]
+\footnotesize
+\input{tables/dialogueintro}
+\caption{Opening instructions for dialogue. The system message is the same as in Figure~\ref{fig:request}. The input ends at the last user utterance before the recorded call.}
+\label{fig:dialogueprompt}
+\end{figure*}
+
+\paragraph{How can a copy give a different map?}
+In Figure~\ref{fig:request}, the old export covers 8--10 degrees east and 36--38 degrees north. Under the new client, the first two numbers specify latitude and longitude in that order. Reusing the old array would instead request 36--38 degrees east and 8--10 degrees north. We also ask about this second region with the same numerical array in the old export. To do so, change the previous client declaration to 1.3.0 with EPSG:4326. Now copying is correct. A predictor that discards that declaration cannot succeed on both questions.
+
+\paragraph{Message format.}
+We use each model's chat template with a generation prompt and no extra special tokens. We require the tokenized prompt to be a prefix of the tokens for the prompt and training response together. We append one end token and check the response decodes to the target. We retain only response tokens and the stop token for the loss. Map acquisition uses four edits per step and both agreeing client pairs per edit, with half the weight on each. This gives 32 updates. The initial edit order is a deterministic shuffle with seed 106601.
+
+\paragraph{Dialogue sample.}
+We use the training partition of Schema-Guided Dialogue with the aligned training schemas from SGD-X. We choose ten services with distinct use cases and many distinct first invocations. Keep complete single-service dialogues with unambiguous service calls. In a fixed hash order of dialogue identifiers, exclude repeats of an opening utterance or a pre-call prefix. We reserve 16 dialogues per service for acquisition, 32 for practice and another 32 for evaluation. They give 377, 733 and 730 turns respectively. The model never receives the frame labels or later turns. It is told that a call is due.
+
+\paragraph{What the learner knew already.}
+During acquisition we introduce two new services at a time in a fixed shuffled order (seed 94301). Use four new calls per batch in the first stage. In each subsequent stage, mix up to two new calls with as many review calls from previously released services. For review, cycle through a shuffled archive of four acquisition calls per service. We first cover the available methods, then fill in hash order. We present every acquisition call under four equally weighted displays, with and without each of the menu and the two examples. Only the original vocabulary is available.
+
+\paragraph{What the caller supplies.}
+After the instructions in Figure~\ref{fig:dialogueprompt} we concatenate the available menu, examples and dialogue, separating sections with blank lines. The menu lists calls alphabetically with a short description and the fields in sorted order. A question mark marks an optional field. Retrieval ranks archived requests outside the current dialogue by Jaccard similarity between sets of lowercased alphanumeric words in their conversation prefixes. We break ties by key. Each example has its conversation and the previous service call. The original and first revised schemas supply the practice menus and examples. We pair them in all four ways for each turn. At evaluation we assign the second and third revisions by hash to 16 dialogues each per service. Only the examples use the other revision on conflicts. Direct evaluation omits both menu and examples and uses the original vocabulary. Decoding stops after at most 160 tokens.
+

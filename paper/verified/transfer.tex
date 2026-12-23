@@ -1,0 +1,79 @@
+\section{What would a caller notice?}
+\label{sec:transfer}
+
+We return to the human dialogues in Section~\ref{sec:selection}. On 164 of 733 practice turns every collector can supply two successes. On 114 of these Mistral supplies both possible pairs. We keep Mistral's 328 verified answers in order. \agree{} takes no conflicting pairs and \coin{} takes 53. The two example presentations give the same earlier calls using different vocabularies.
+
+We test exact method and arguments on 730 other turns from 320 dialogues. The menu and examples now use two further schema variants. Their vocabularies may conflict or agree. We also test the original call without examples or a menu.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Measure & \agree{} & \coin{} & $\Delta$ \\
+\midrule
+\tablerows{dialogue}
+\bottomrule
+\end{tabular}
+\caption{Dialogue results with Mistral's approved calls. We average over the same seven learners as in Table~\ref{tab:map}. The first four rows concern conflicting example and menu vocabularies. Values are percentages and the differences are computed before rounding.}
+\label{tab:dialogue}
+\end{table}
+
+\paragraph{Fewer obvious errors.}
+\coin{} reduces use of the other registry's method names by 39.47 points [37.15, 41.87] and improves first-call success by 34.36 [31.89, 36.90] (Table~\ref{tab:dialogue}). All seven gain at least 31 points in first-call success. Yet the chance of a schema-legal error increases by 17.38 points [15.44, 19.35]. A caller that can reject an unknown name cheaply may now accept an incorrect request.
+
+\paragraph{What can the caller repair?}
+When we supply the known correspondence between vocabularies and translate the predicted names and keys, the advantage of \coin{} reverses to a loss of 4.83 points [3.11, 6.51]. Five of seven now favor \agree{}. Even without translation, costs matter. Assign a reward of one to an exact first call, zero to a rejected call, and $-\lambda$ to a legal error. The measured difference in this utility on conflicts is approximately $0.344-0.174\lambda$. The decision reverses at a penalty equivalent to 1.98 successes per legal error. Actual costs depend on the application.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.99\textwidth]{figures/parity.pdf}
+\caption{Five learners trained on verified responses. Each log gives credit for eight of sixteen presentations per request. All triples of the four binary fields occur once per request in every log. Cells show the percentage of correct images. Notice where the largest errors occur when the first-mentioned axes agree in training (E) or differ (O). A uses E on half the requests and O on the rest.}
+\label{fig:parity}
+\end{figure*}
+
+\paragraph{A banking example changes other services.}
+We also change just two of the 328 credited prompts. Before observing any single-turn effects, we picked the turn with the greatest likelihood advantage for agreeing prompts in the eligible step with the widest score range from 4 to 20. This gives a banking request at step four.
+
+Across seven learners, changing that turn raises first-attempt accuracy on conflicts from 23.54\% to 46.18\%. All seven gain. Even transferring only the AdamW state at fixed parameters just after step four reproduces 21.21 points of the 22.64-point gain after further training. On the 633 turns outside banking, use of competing method names falls in \emph{every} service, by 22.68 points overall. Two services, events and music, supply no practice targets. Both appeared in acquisition, menus and retrieved examples. These two gain 13.80 points on first calls but lose 5.60 after translation (Appendix~\ref{app:bank}).
+
+On a separate task, two conventions for the order of a trip's endpoints can produce two legal searches. Changing the pairing can move the probability of returning the exact opposite train set by 82.17 points [77.20, 86.62] (Table~\ref{tab:route}).
+
+\section{Learning to misread a sentence}
+\label{sec:limits}
+
+\paragraph{Same meanings, different word order.}
+Consider the two sentences \emph{Position 1 gives longitude. Position 2 gives latitude.} Reversing them preserves the meaning. Vary their order independently in the previous and current declarations. One 32B collector solved all four wordings on each of 256 records. We take two approved responses per record, with either matching or differing orders. Every sentence appears equally often under both policies.
+
+We update seven instruction models directly. When the sentence orders differ at test, training on matching orders yields the exact opposite map 47.00\% of the time. Training on differing orders yields it 3.11\% of the time. With both types balanced in every update, 56.14\% of regions pass all 32 tests. Rephrasing the sentences drops this to 5.64\% (Appendix~\ref{app:clauses}). A balanced history can still teach a narrow response to the particular words it contains.
+
+\paragraph{Even matching every triple can fail.}
+Restore the client names. For each of 64 edits, the same collector solved all 16 combinations of the two clients and two sentence orders. In one log keep the eight where both descriptions mention the same axis first. In the other keep the eight where they differ. Drop any of the four fields and the logs are identical in the remaining three, separately for each edit. Yet all five students are more accurate on the kind of combination they saw, by 12.31 points when first axes match and 31.94 when they differ. Mixing the two kinds across edits adds 20.50 points on getting all 32 tests correct, relative to their average (Figure~\ref{fig:parity}, Appendix~\ref{app:parity}).
+
+A caller can also sort each description by position number. All three histories then yield over 96\% correct images. Sorting by axis name instead always puts latitude first. Each of the five learners then reverses its ranking. Training on differing axes goes from a 9.81-point advantage to a 13.11-point disadvantage (Appendix~\ref{app:caller}).
+
+\paragraph{Do students make the teacher's mistakes?}
+Two teachers, Mistral Small (M) and OLMo 3.1 32B (O), first learn from \coin. We ask each to solve a new set of map requests under all four sentence orders. Here we keep the names of the clients visible. On 256 questions both teachers provide at least one successful pair of wordings. A shared coin chooses the pair. If the teacher missed either answer, use its other successful pair. The two teachers differ on 75 choices. Five fresh students learn from each teacher's 512 successes. All 512 answers are identical across teachers.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Wrong teacher & Calls & From M & From O & Excess \\
+\midrule
+\tablerows{teachererrors}
+\bottomrule
+\end{tabular}
+\caption{On problems where one teacher gives the opposite image and the other is correct, how often does the student give the opposite image? Percentages average five students. Excess compares learning from the mistaken teacher with learning from the other.}
+\label{tab:teachererrors}
+\end{table}
+
+We identify test calls on which one teacher returns the exact opposite image and the other the right one. Students more often reproduce the error of the teacher whose \emph{successes} trained them (Table~\ref{tab:teachererrors}). Averaging the two directions equally, the excess is 48.19 points [47.07, 49.30]. All five students show the effect, driven largely by M. We chose these teachers because their success rates differed sharply by wording.
+
+How specific is this resemblance? Reassigning geographic regions at fixed wording, client pair, world and edit preserves 46.09 of the 48.19 points in expectation. Students mainly learn to misread the same \emph{types of instructions}. Just 2.09 points remain specific to the individual region. Keeping every success gives 21.93 points [21.05, 22.83] of excess error. With only one attempt per question and no retries, the excess is 27.21 [25.64, 28.81]. These comparisons also let answers vary (Appendix~\ref{app:teachers}).
+
+
+\paragraph{Can a single choice of policy reach a second generation?}
+Return to the five learners in Figure~\ref{fig:parity}. Each gets one attempt on each of 256 other edits. Changing its earlier pairing from E to O changes which attempts succeed in 336 of 1,280 cases. Each of the other four models now learns from its original instruction weights on just the successes, with no access to the original log. Across 19 of 20 directed pairs, the new model favors the wordings emphasized two stages earlier. The mean advantage is 12.15 points [11.88, 12.42], split unevenly between E (1.98) and O (22.33). The later logs can differ in answers as well as wording (Appendix~\ref{app:lineage}).
+

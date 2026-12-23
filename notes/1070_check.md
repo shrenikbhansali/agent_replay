@@ -1,0 +1,3 @@
+# Registration correction before training
+
+At 19:58 UTC on 22 December, the first 1070 launches 7886046/48/50 and 7886061/63/65 ended in the preparation step. Both the log and the list of false positives had a field named counts. The independent assignments had been preflighted but assembling the two metadata dictionaries had not. No update, generations or grades occurred. [Worker revision](../src/pollution1070b.py) retains counts for approvals and uses donors for the second statistic. It also checks the merge in the CPU preflight. The [original protocol](1070_pre.md), row generation and allocation are unchanged. Original logs remain in cx509 and cx510.

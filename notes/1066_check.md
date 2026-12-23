@@ -1,0 +1,5 @@
+# WMS receipt naming
+
+22 December 2026, 19:27 UTC. The first CPU checks 7885491 and 7885495 performed the native executions but stopped before writing any result. The path expression in maps1066.register constructs a Path using the filename prefix and then erroneously adds the Slurm ID to that Path. The preflight exercised server transactions, decoding and all scores but skipped the file write. The GPU outputs and configuration are sealed. Keep all files in the acquisition signature unchanged.
+
+An additional CPU check [save1066.py](../src/save1066.py) uses exactly the original verifier, replacing the final registration function only. It constructs the filename before joining it to the folder and checks transaction keys, digests and successful persistence. The script and this note are included in the certificate. Re-run native transactions from the sealed GPU generations and apply this check to the rest of the already submitted jobs. Preflight future workers on a temporary folder with full verification including output writes. An exposure to intermediate console totals in the failed check follows both 1066 and 1067 protocols. It is not a separate result.

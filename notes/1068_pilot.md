@@ -1,0 +1,13 @@
+# Which information identifies an exchange partner?
+
+[Design](1068_pre.md) · [reconstruction](../src/observed1068.py) · [paired checks](../results/program/1068/paired.json) · development, 22 December 2026.
+
+In 14 histories covering seven models and two independent acquisition orders, the approved subsample had **5,542 records**. Matching the two printed demonstration dialogues and checking their calls against the printed active menu recovered every one of the **1,542** reassigned records in the original intervention. No extra archive or version identifiers were required. With the same original ordering and priorities, hashes of both original and exchanged training sequences at every step agree with the earlier workers on all 28 checks. Neither a mixed-identity group nor an ambiguous third menu occurred. These are reuses of the [1030 fits](1030_pilot.md), so they add no independent evidence of training efficacy.
+
+Replacing the original priorities with hashes of the visible request text and row position retains the same number of exchanges. **1,067** individual donors change, including **442** changes to which records participate. There are still zero wrong transcript identities by the original metadata. Menus remain visible, formatting is controlled, repeated demonstration text is common by construction and a pass flag is assumed. This test cannot validate transcript equivalence in an uncontrolled archive. The [six-arm comparison](1069_pre.md) measures how much the matching itself contributes and tests the practical decision with legal errors charged.
+
+CPU checks 7885835–36, 7885850, 7885852–55, 7885881–87. Aggregate 7886060.
+
+## All 21 logs
+
+[CPU 7889192](../results/program/1068/all.json) now includes all three acquisition orders of each model. Among 8,253 approvals there are 2,280 reassigned records. With the shared priorities all 21 donor vectors agree with the assignments from archive metadata and all 42 training histories match exactly. No ambiguous third menu, collision of archive identities, inconsistent compatibility judgment or wrong donor identity occurred. Deriving new priorities from visible text and position changes 1,571 donors, of which 670 change participation. There are still zero wrong identities. The two choices of priority need not yield equal learned policies. The first, which has the same positions as 1030, needs no new training run. The other is assessed in [1069](1069_pilot.md). The last four CPU audits were 7887852 and 7889177–79. The earlier attempt 7887808 read the 32B file before a required fit was ready. It was superseded by a dependent job.

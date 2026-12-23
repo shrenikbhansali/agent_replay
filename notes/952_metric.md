@@ -1,0 +1,10 @@
+# 952 · Two definitions of a preserved edit
+
+22 December 2026, 10:38 UTC. [Protocol](952_pre.md) · [original audit](../results/program/952/audit.json) · [simulator](../src/retail952.py). This amendment follows the reference audit and precedes any policy fit or evaluation. Keep both metrics.
+
+Of 236 distinct evaluation edits, 229 make a successful change in the original system. The published mappings produce successful writes in all four new systems. Comparing their complete states and replies directly with the previous versions gives 173/229 after restructuring, 184/229 after behavior changes and 229/229 each after merging or deprecation. We examined the first **history** examples with a mismatch. Two differences concern representation.
+
+* An old edit can contain a payment amount of 12.51000000000002, while the new system rounds it to 12.51. For the equivalence diagnostic round a float **in an amount field only** if its distance from the nearest cent is less than 1e−8. Do not suppress actual changes of cents.
+* The behavior version records returned item identifiers as integers. The old system stores them as 10-digit strings. All 2,978 order item identifiers in the source snapshot have 10 digits. In the return_items list only, pad nonnegative integers below 10¹⁰ on the left with zeros back to width ten. Preserve list order, multiplicity, all other identifiers, field names and types. Never repair model inputs during grading.
+
+Require the entire changed database and the entire decoded reply to agree after these two conversions. Report this operational metric alongside the original strict result and equality to the reference action. Also check equality to the effect of the published action in the **current** simulator. Report any discrepancies. Include failed or wrong writes and syntax validity. The two conversions are domain-informed. They are not a general equivalence algorithm. Policies trained with equivalent-state feedback need access to a domain-specific comparison, historical state snapshots and an isolated copy of the revised tools.

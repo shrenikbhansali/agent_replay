@@ -1,0 +1,7 @@
+# 955 supplementary control · Direct correspondence
+
+22 December 2026, 10:56 UTC. After the initial [support curves](955_pre.md). Eight examples targeting name ambiguity gave 75.95% while random sets of eight gave 72.65% on translated historical L (five agents, one history). Full-slot embedding baselines from MiniLM and E5 gave 71.29%. A stronger language model may solve the same problem without old probes.
+
+For each structurally ambiguous slot and method, ask a cold instruction model which currently declared name corresponds to a particular old name. Provide the two complete menus within the service, with names sorted and no shared index. Also test a condition with all old and current slot descriptions, labeled separately as richer information. The available choices are the two or three structurally permissible new names. Evaluate all orderings with forced single-letter next-token likelihood, center within each order, average over orders, and use the maximum-weight *global* feasible assignment. Report the cost. This is potentially more expensive than 40 historical utterances and uses no historical archive labels. Results can invalidate the need for behavioral probing.
+
+Use the same released models first. Use their correspondence scores to migrate the L actions of the same model's balanced 94301 checkpoint. Additional models can score other solvers if labeled. Never consult mapping labels during ranking. Compare method and field accuracy, retained exact calls, gains and losses. The summed scores need not be calibrated probabilities.
