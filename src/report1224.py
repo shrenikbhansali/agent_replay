@@ -68,7 +68,7 @@ def grouping(texts):
     return [names.setdefault(item, len(names)) for item in texts]
 
 
-def membership():
+def membership(w=w):
     labels = c.keys()
     sets, index, proposals = c.questions(), c.record()["details"], w.bank()
     solvers = load(w.PROOF)
@@ -91,13 +91,13 @@ def membership():
     return data, solvers
 
 
-def collect(tags):
-    panels, drafts = membership()
+def collect(tags, w=w, worker_name="decide1224"):
+    panels, drafts = membership(w)
     anchors = training_anchors(tags)
     grid = defaultdict(dict)
     fixed, runs = {}, {}
     used = set()
-    for task in tasks(tags, "decide1224"):
+    for task in tasks(tags, worker_name):
         info, meta, scores = w.verified(task)
         model, seed, family, role = ident = w.parse(task["args"])
         assert role != "draft" and ident not in used
@@ -113,7 +113,7 @@ def collect(tags):
             anchor, links = anchors[ident]
             assert info["training"] == anchor["training"] and info["state"] == anchor["state"]
             assert info["digests"]["bill.json"] == anchor["bill"]
-            padded = load(OUT/task["job"]/"bill.json")["padded"]
+            padded = load(w.OUT/task["job"]/"bill.json")["padded"]
         else:
             assert info["training"] is None and info["state"]["before"] == info["state"]["after"]
             links, padded = [], 0
@@ -264,6 +264,9 @@ def analyze(panels, grid, rep=10000):
                      "distinct_options": (use & ~np.asarray(panel["duplicates"], bool), labels)}
             if env == "pro":
                 tests["subjects"] = use, np.array(panel["subject"])
+            for extra in ("neither_AB", "same_proposals"):
+                if extra in panel:
+                    tests[extra] = use & np.asarray(panel[extra], bool), labels
             estimates = {}
             for key, (mask, grp) in tests.items():
                 chosen = {k: z[:, mask] for k, z in effect.items()

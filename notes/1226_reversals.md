@@ -1,0 +1,21 @@
+# How many decisions reverse while both per-question scores stay identical?
+
+Study 1226 · Exploratory decomposition, 24 December 2026 UTC. Motivated by the [first Qwen priority result](1219_qpair.md), after looking at its paired counts. No new model selection or generations. Apply the same analysis to the two training domains, both readers, all original conflict sets, and the letter and digit tests where available. Report the main estimates and failures regardless of how this decomposition looks.
+
+## A limitation of evaluating order sensitivity
+
+On a conflict let a reader's two binary outcomes be its success with the passing proposal first and its success with it last. A reader that always takes the first suggestion and one that always takes the last are indistinguishable by the average success on each question. They also have identical absolute changes on swapping the drafts, and each would be consistent in the same fraction of cases. Yet replacing one training rule with the other gives the largest possible priority effect. This counterexample also holds on a mixed test if the two policies behave identically on all nonconflicts.
+
+Write s and t for the first-minus-last outcomes in the two paired fits, respectively First and Last. Each is in {−1, 0, +1}. Let D = (s − t) / 2. Every seed and question falls into an observable three-by-three table. Its corner (1, −1) identifies exactly those for which each model solves one order, each changes success on swapping, and the training rule decides which order succeeds. The opposite corner is (−1, 1). Report both counts. Their net frequency plus half the signed frequency in the four edge cells equals the original priority effect. The other three cells contribute zero. Never drop pairs where both runs fail.
+
+Let W be the mean of the two absolute switch indicators. Then |mean D| ≤ mean W. Among the decisions with a switch in success, counting each fit separately, the fraction aligned with its own training priority equals (1 + mean D / mean W) / 2 when the denominator is positive. This ratio says nothing about the overall prevalence of switches. Report the denominator. Do not represent agreement on a selected set as an improvement in accuracy, and avoid treating two responses to a repeated input as independent questions.
+
+## Checks and uncertainty
+
+Reconstruct the table independently from paired success indicators in the published cards. Verify agreement with each reported signed effect. On SQL, distinguish a match to the exact proposed program from a change in execution using the two copy flags. On numbers and discrete choices, matching a value need not imply copying a solution. For each test report the two opposite corners as rates, their net contribution, the contribution of the edges, the switch rate per order pair, and the proportion of switches aligned with priority. Report differences on the full population between policies under each fixed solver order and averaged over order when both full evaluations exist. A small point difference is not a test of equivalence.
+
+Use 10,000 paired draws of database or problem groups crossed with training seeds. On multiple-choice questions include the original prompt IDs as units and retain a separate subject-level sensitivity for MMLU-Pro. Recompute ratios inside each draw and report the number defined. Do not give a ratio interval when any resample has a zero denominator. A paired result over training runs is conditional on the initializations and the correspondence of their seeds. The corner frequencies are more sensitive than a mean contrast to how two runs are coupled. Display individual seeds and, as a check, the range from all permutations of the Last seeds once three are present. The total priority effect is invariant to this permutation. Validate these properties with artificial outcomes first.
+
+## What we already know
+
+With SQL training and the first Qwen seed, 51 of 305 Spider questions and 57 of 457 BIRD questions lie in the aligned corner, with one and zero in the other corner. Across the two fitted readers there were 143 aligned changes out of 146 total order-sensitive decisions on Spider and 207 of 218 on BIRD. On the much smaller arithmetic sets there were 49 out of 63 and 10 out of 14. These were observed before formalizing the decomposition. Any analysis of these examples is post hoc.
