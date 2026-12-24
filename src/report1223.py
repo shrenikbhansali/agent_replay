@@ -8,6 +8,7 @@ import sys
 import numpy as np
 
 import extra1223 as w
+import tekken1227 as corrected
 import report1209 as r
 from bxproof import tasks
 from intervals1168 import Paired
@@ -56,10 +57,21 @@ def collect(tags):
     panels, drafts = populations()
     anchors = {v.parse(x["args"]): x for x in tasks(tags, "choose1217")}
     grid, runs, fixed = defaultdict(dict), {}, {}
+    # Amendment 1227 excludes one named Mistral pre-tokenization pilot.
+    legacy = []
     for task in tasks(tags, "extra1223"):
-        info, meta, raw = w.verified(task)
+        if task["args"][0] == corrected.MODEL:
+            assert task["job"] == "7943303" and task["args"] == ["ms24", "1", "A"]
+            continue
+        legacy.append(task)
+    revised = list(tasks(tags, "tekken1227"))
+    assert all(task["args"][0] == corrected.MODEL for task in revised)
+    updated = corrected.engine()
+    for task in legacy+revised:
         model, seed, role = w.parse(task["args"])
-        node = OUT/task["job"]
+        worker = updated if model == corrected.MODEL else w
+        info, meta, raw = worker.verified(task)
+        node = worker.OUT/task["job"]
 
         def same(key, x):
             assert fixed.setdefault((model, key), x) == x
@@ -261,8 +273,8 @@ def report(name, tags):
         assert result["full"] and len(result["decisions"]) == 2
     files = [Path(__file__), ROOT/"src/intervals1168.py", ROOT/"src/bxproof.py", Path(r.__file__)]
     sources = {e.localpath(k): sha(k) for k in files}
-    for _, model, _ in grid:
-        sources.update(w.pins(model))
+    for model in {m for _, m, _ in grid}:
+        sources.update((corrected if model == corrected.MODEL else w).pins(model))
     freeze(OUT/(name+".json"), dict(**result, panels=panels, drafts=drafts, sql=w.SQL,
            math=w.MATH_COLUMNS, labels=w.DUAL, plain=w.PLAIN, singles=w.SINGLES, runs=runs,
            job=os.environ["SLURM_JOB_ID"], sources=sources))
