@@ -1,0 +1,34 @@
+\section{Two ways to teach a preference}
+\label{sec:assign}
+
+Consider a training question with two distinct solutions $x$ and $y$, both verified. We require the two solutions to appear equally often as targets for that question within an optimizer step. We also fix the input to each presentation within that step. This makes the treatment a choice of \emph{assignment}. Exactly the same text can receive a different target. We use two assignments with distinct motivations.
+
+\subsection{A priority rule on ties}
+
+Consider a collector with both proposals in view. There are no names or labels. The collector accepts the first proposal that passes a check (\early), the last one (\late), or a uniform draw among successes (\eqp). We precompute both checks so that the three treatments incur the same verification cost.
+
+For each question show both orders twice in the same update. When there is a unique winner, it is the target on all four presentations. If both proposals pass, \early{} and \late{} assign opposite targets to the same input. Both use $x$ twice and $y$ twice. For \eqp{} use each successful target once in each order. The resulting loss is the exact average of the other two losses at fixed parameters. We can thus implement the uniform policy without any sampling noise.
+
+Every policy sees the same amount of right and wrong advice at each position and copies a passing answer on every presentation. Every policy has training examples that reward rejecting a wrong first answer. If behavior on new conflicts changes across treatments, the cause must lie in decisions on \emph{other training questions where both answers pass}. When the two proposals coincide the assignment cannot matter, and we retain those examples.
+
+\subsection{An arbitrary source tag}
+
+Let $s$ be the displayed tag, $d$ the draft and $z$ the target solution. Each is binary. We write A and B for the labels, independently of who generated $x$ and $y$. Give the agent all four $(s,d)$ inputs. In one history the agent learns to keep A's draft and replace B's with the other solution. In the second history reverse the letters. Call the letter that predicts returning the draft unchanged the \emph{keep tag}.
+
+Three audits would certify a match between the histories. First, both tags provide exactly the same proposals, including their success rates. Second, each has precisely the same distribution of supervised targets. Third, every possible draft--target pair occurs once. The match holds even conditional on the question and optimizer step. Overall, each fit learns from two unchanged and two revised programs.
+
+\paragraph{The missing association.}
+Encode A, $x$ as zero and B, $y$ as one. Of all distributions with these uniform pairwise margins, there is exactly one free parameter,
+\begin{equation}
+  p(s,d,z)=\tfrac18(1+\kappa(-1)^{s+d+z}).
+  \label{eq:tag}
+\end{equation}
+Flipping any bit must negate the deviation from $1/8$ to preserve the other two bits' joint distribution. Thus the first cell determines the rest. The parameter $\kappa$ equals the difference in copy rates under A and B. Figure~\ref{fig:assignment} uses values $+1$ and $-1$. The missing statistic is easy to audit by computing copy rates \emph{separately by tag}.
+
+Let $\ell_\theta(s,d,z)$ denote the supervised loss for this question. At any shared weights $\theta$ the difference between the two training losses is
+\begin{equation}
+  L_\theta(1)-L_\theta(-1)
+   =\tfrac14\sum_{s,d,z}(-1)^{s+d+z}\ell_\theta(s,d,z).
+  \label{eq:contrast}
+\end{equation}
+Every term expressible as a sum of functions of pairs cancels, also for the raw gradient. The cancellation identifies exactly what information the assignment supplies. It makes no prediction about the agent's ability to exploit it (Appendix~\ref{app:proof}).

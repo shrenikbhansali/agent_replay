@@ -1,0 +1,53 @@
+\section{Which source wins a disagreement?}
+\label{sec:tag}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/assignment.pdf}
+  \caption{\textbf{When the convention is a source label.} Left, each row is one training prompt. Teal cells retain its draft, orange cells return the other verified answer. Both policies give identical counts for every pair of tag, draft and target. Right, at test we put the keep tag on either of two programs, one of which passes. Points give accuracy averaged over orders and both training assignments at \firstseed. Only the analysis uses the test outcome.}
+  \label{fig:assignment}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}llrrrrrr@{}}
+    \toprule
+    Task & Reader & Failing & Passing & $\Delta_{\rm tag}$ [95\% CI] & Executable pair & First & Both \\
+    \midrule
+    \rows{primary}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Arbitration after single-draft training.} Execution accuracy (\%) with the keep tag on the failing or passing draft. The next two columns give the change in percentage points on all conflicts and on pairs where even the incorrect draft executes. First gives the advantage of putting the correct program first, averaged over labels. Both counts trials in which the reader reproduces the exact keep-tagged program under \emph{both} assignments (\%). Results use \firstseed.}
+  \label{tab:tag}
+\end{table*}
+
+\paragraph{The one-draft response.}
+We first test how the student responds to a single offered draft. In a development experiment we change just one letter in the same user's message. The role of that letter during training changes literal copying by 75.1--87.5 points across the four model--dataset combinations (Appendix~\ref{app:pilot}). The magnitude of the A versus B difference under balanced practice is at most 1.1 points. This intervention works on drafts from Gemma 4 12B \citep{gemma}, which provided no training solution. It helps the student on some sources and hurts on others. A greater propensity to copy therefore has no fixed sign on accuracy.
+
+\paragraph{Two programs, two labels.}
+The student has seen just one proposal field per demonstration. We now repeat that field with a different program. We append no instruction to choose between the two. On Spider conflicts, the OLMo student succeeds on 26.0\% when the keep tag is on the failing draft and on 88.9\% when it is on the passing draft (Table~\ref{tab:tag}). Qwen's accuracy rises from 55.8\% to 92.0\%. On the 168 conflicts where both programs execute, the effects are slightly larger. Syntactically invalid proposals cannot explain the result.
+
+Both training orientations work. For OLMo, A keeping gives a 61.0 point effect and B keeping gives 64.9. For Qwen the effects are 25.1 and 47.4. Both display orders work too, although Qwen is much more sensitive to the labels when the OLMo proposal comes first. The effect remains positive when we restrict to the 48 conflicts won by OLMo and separately to the 257 won by Qwen. The source of the correct program and the label placed on it are different variables.
+
+\paragraph{Changing correctness without copying twice.}
+For the same two programs, execution success flips in 63.3\% of the paired trials for OLMo and 38.4\% for Qwen. Yet the reader returns the exact keep-tagged proposal on \emph{both} presentations in only 24.2\% and 14.4\% of trials. A student can change its answer with the tag while revising at least one of the drafts. Literal copying alone misses part of the influence.
+
+\begin{table*}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}llrrrrrr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Keep tag given to} & & & \multicolumn{2}{c}{Unedited draft} \\
+    \cmidrule(lr){3-4}\cmidrule(l){7-8}
+    Task & Reader & OLMo & Qwen & Qwen $-$ OLMo & Flips & OLMo & Qwen \\
+    \midrule
+    \rows{full}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{One mapping for all questions.} Execution accuracy (\%) on the entire split under two different assignments of the keep tag to an actual solver, averaged over proposal orders and training orientations. Flips count changes in correctness in either direction. Last two columns use the same two solvers' original proposals directly.}
+  \label{tab:fixed}
+\end{table*}
+
+\paragraph{What a system can actually do.}
+Putting the tag on whichever draft passes requires knowing the answer. We therefore also assign it to the same solver for every request (Table~\ref{tab:fixed}). Changing this global assignment from OLMo to Qwen moves accuracy by 12.6 points for OLMo and 6.0 points for Qwen on all 1,034 questions. Even the favorable assignment for the OLMo reader falls short of using the Qwen proposal unchanged. These comparisons measure the cost of an arbitrary source mapping. They provide no evidence that adding a learned reader is worth an extra model call.

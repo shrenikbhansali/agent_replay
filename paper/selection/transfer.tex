@@ -1,0 +1,30 @@
+\section{How far does the rule travel?}
+\label{sec:transfer}
+
+\paragraph{From programs to arithmetic.}
+We keep the SQL-trained students fixed. Each receives the two solvers' worked solutions to a math problem and must produce a solution of its own. Here the proposal field and the two possible orders recur, while the problem, instruction, expected syntax and test of correctness change. Choosing which of two passing programs to retain in training can influence \emph{which number} a model gives at test.
+
+On 87 GSM8K conflicts, $\Delta_{\rm pos}$ is 12.6 points for OLMo and 20.1 for Qwen. The stricter final-line comparison gives 9.2 and 13.2 points. Neither student returns SQL. Transfer is asymmetric. OLMo trained with \late{} is equally accurate in both orders. On SVAMP there are only 42 conflicts. The intervals for strict scoring include zero for both students. This limits the evidence for generality even within arithmetic.
+
+\paragraph{Two distinct claims about advice.}
+The agent may learn to respond to advice in general or to distinguish between sources. We separate these claims in ALFWorld and WebShop \citep{alfworld,webshop}. Here a memory recommends a place or product. The agent must translate the suggestion into a command. We fit the interactive agents on successful trajectories from each environment. At the same starting observation we show two feasible but conflicting recommendations in separate trials. We count the fraction of cases where the agent follows \emph{both}, each when offered.
+
+\begin{table*}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    & & First decision & \multicolumn{2}{c}{Full episode success} \\
+    \cmidrule(l){4-5}
+    Environment & Student & Follows both & No suggestion & Ordinary suggestion \\
+    \midrule
+    \rows{action}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Changing the training response to a suggestion.} The agent learns from the same two successful actions per eligible decision. We report the effect of exchanging the actions assigned to the two presentations, in points with paired 95\% intervals. The tests cover all 134 ALFWorld unseen validation games and 500 WebShop test goals at \firstseed.}
+  \label{tab:action}
+\end{table*}
+
+We match pairs of successful records at the same decision, one with a recommendation and one without. Exchanging the two target commands preserves the successful actions in the update while changing how the agent is taught to respond to the recommendation. This reduces following by 27--83 points (Table~\ref{tab:action}). The largest change in complete task success is 7.5 points. We see effects in both directions. With ordinary recommendations the OLMo agent gains seven household wins and loses 21 shopping wins. One cannot infer task performance from a change in the first decision.
+
+In a second experiment we duplicate the records under A and B and exchange the responses under just one tag. The distinction between sources has much less support than in SQL. Only 48 distinct states in ALFWorld and 56 in WebShop carry the convention. The four estimated changes in following range from $-0.24$ to $+1.04$ points. Even the largest, OLMo on WebShop, exceeds the absolute balanced letter difference by only 0.26 points, with a 95\% interval of $[-1.37,1.45]$ (Appendix~\ref{app:interactive}). Sensitivity to suggestions in general does not guarantee sensitivity to the source. The number of informative states, task and form of the action all change, so we cannot diagnose the difference from this comparison alone.

@@ -1,0 +1,34 @@
+\section{Learning a rule from ties}
+\label{sec:priority}
+
+\begin{table*}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}lllrrrrr@{}}
+    \toprule
+    & & & & \multicolumn{2}{c}{$D_j$} & & \\
+    \cmidrule(lr){5-6}
+    Trained on & Test & Student & $n$ & \early & \late & $\Delta_{\rm pos}$ [95\% CI] & Stricter grade \\
+    \midrule
+    \rows{priority}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{With a unique correct proposal, does it help to see it first?} $D_j$ measures this advantage in points for each independently fitted student. The priority effect is half the difference. Stricter scoring preserves column order in SQL and requires the requested final answer line in math. All rows use the same SQL-trained adapters within each student and policy, at \firstseed. The math rows evaluate transfer on conflicts only.}
+  \label{tab:priority}
+\end{table*}
+
+\paragraph{The case where the policies agree.}
+On Spider conflicts, OLMo trained with \early{} succeeds on 90.2\% when the correct proposal appears first and 53.4\% when it appears last. Training with \late{} gives 49.2\% and 93.4\% in the same two conditions. Both students have received identical supervision for rejecting an incorrect draft. What changes their response is how the collector resolves ties elsewhere in training.
+
+All four SQL comparisons reverse sign (Table~\ref{tab:priority}). The effects persist on BIRD, where the students see different question styles and schemas, and when both offered programs execute. On that subset $\Delta_{\rm pos}$ ranges from 27 to 43 points. It is positive both when OLMo wrote the correct proposal and when Qwen did. The result survives stricter column scoring. Removing all references flagged for possible time dependence leaves the estimates unchanged.
+
+\paragraph{A different winner at deployment.}
+A system can put Qwen's proposal first or last without inspecting either answer. On all 1,534 BIRD problems, the OLMo student trained with \early{} beats its \late{} counterpart by 9.3 points if Qwen goes first. If the system switches the display order the student loses by 12.9 points (Figure~\ref{fig:priority}). Which training rule looks better reverses in all four comparisons. The mean over the two orders differs by only 0.1 point in three comparisons and 1.8 in the fourth. No equivalence claim is required.
+
+\paragraph{The questions that disappear from an average.}
+Let $s,t\in\{-1,0,1\}$ be the per-question correct-first advantages of the \early{} and \late{} students. The contribution to $\Delta_{\rm pos}$ is $(s-t)/2$. The largest contribution arises at $(1,-1)$. There the students have identical 50\% average accuracy and react equally often to a swap. The direction is opposite. We count these cases and their mirror $(-1,1)$ in an exploratory analysis.
+
+On Spider, OLMo has 81 such aligned reversals and zero in the opposite direction. Qwen has 51 and one. On BIRD the counts are 157 and zero for OLMo, 57 and zero for Qwen. These cases alone contribute 12.5--34.4 points to the four effects. The rest comes from cases where only one student's success changes under a swap. Appendix~\ref{app:reversal} reports the decomposition and denominators.
+
+\paragraph{Is there a benefit to using the reader?}
+A shift in preference is distinct from an improvement in accuracy. Using Qwen's draft directly yields 75.8\% on Spider and 43.5\% on BIRD. Neither deterministic priority consistently improves on this across orders. A useful collection rule should be tested against this simple alternative as well as the weaker of the two displays.

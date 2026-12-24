@@ -1,0 +1,49 @@
+\section{What a pairwise audit can recover}
+\label{app:proof}
+
+Consider one question with two distinct, acceptable solutions. Let $s$ index the source tag, $d$ the displayed solution and $y$ the supervised solution, each in $\{0,1\}$. The solver's letter is a presentation attribute. It is assigned independently of which model wrote the draft.
+Write $p$ for a distribution over these eight possibilities and
+\[
+   h(s,d,y)=(-1)^{s+d+y}.
+\]
+For the convention in which A keeps its draft, the four observed triples have $h=1$. When B keeps its draft they have $h=-1$.
+
+\paragraph{One missing degree of freedom.}
+If each pair is uniformly distributed, the full distribution takes the form
+\begin{equation}
+ p(s,d,y) = \tfrac18 \{1+\kappa h(s,d,y)\},
+ \qquad |\kappa|\leq 1 .
+ \label{eq:binaryfamily}
+\end{equation}
+To prove this, subtract the uniform distribution from $p$. The sum of the two residuals that agree on any pair of coordinates is zero. Flipping any one bit therefore negates the residual. Starting at $(0,0,0)$ reaches all eight cells and determines every residual from the first one. Nonnegativity bounds the first residual by $1/8$ in magnitude. Conversely, summing Eq.~\ref{eq:binaryfamily} over any bit gives a uniform pair. This proves both directions.
+
+The remaining parameter has a direct interpretation,
+\begin{align*}
+ \kappa
+ &=\mathbb E_p[h]\\
+ &=\Pr_p(y=d\mid s=0)\\[-2pt]
+ &\qquad-\Pr_p(y=d\mid s=1).
+\end{align*}
+Equality of the two source-specific copy rates is a test of the missing association. Checking just the overall copy rate, which is $1/2$ throughout this family, cannot reveal it. When the solutions are identical the two assignments induce identical training records. Both always copy. We handle these questions separately.
+
+\paragraph{The learning signal.}
+At any \emph{common} parameter vector $\theta$, let $\ell_\theta(s,d,y)$ be the mean negative log probability per supervised token of the whole target, including the stop token. Put
+\[
+ H_\theta=\tfrac18\sum_{s,d,y}h(s,d,y)\,\ell_\theta(s,d,y).
+\]
+Substitution gives
+\begin{equation}
+ L_\theta(\kappa) = L_\theta(0)+\kappa H_\theta.
+ \label{eq:loss}
+\end{equation}
+Thus the loss difference between opposite assignments is $2H_\theta$. The raw gradient difference is $2\nabla H_\theta$ wherever the losses are differentiable. Every term in the loss depending on at most two of the three coordinates cancels in $H_\theta$. This statement applies to the loss table at a fixed parameter vector. It does not require the model to contain a neuron or a module for that interaction.
+
+\paragraph{Priority on ties.}
+The same calculation applies to a pair of displayed programs that both pass verification. Let $d$ name the program displayed first and let $y$ name the selected program. When each order and each target occurs equally often,
+\[
+ p(d,y) = \tfrac14\{1+\kappa(-1)^{d+y}\}.
+\]
+First, Last and Equal correspond to $1$, $-1$ and $0$, respectively. In particular the Equal loss is the arithmetic mean of the First and Last losses at every common $\theta$. If just one program is correct, all three policies select it under both orders, so that question contributes zero to the loss contrast. For a numerical tie, the supervised final value can remain fixed even while the tokens of the worked solution change.
+
+\paragraph{Scope.}
+Per-example normalization and equal example weights give the indicated coefficients. In a minibatch, sum over the questions with their sampling weights. The identity concerns the raw objective. Parameter-dependent optimizer states, clipping and the nonlinear response to a sequence of updates preclude treating the fitted models as a linear mixture. Even histories with identical complete multisets can visit different intermediate parameter vectors. Conversely a nonzero loss contrast alone cannot establish a change in behavior. We test behavior by intervening on a held-out input after training.

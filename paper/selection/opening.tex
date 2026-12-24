@@ -1,0 +1,24 @@
+\begin{abstract}
+When two proposed solutions pass a verifier, does it matter which one becomes the training target? We train language models to produce a final answer given two proposals. We change only how the training pipeline breaks ties between correct solutions. Both policies see the very same inputs, use each correct target equally often per question and update, and agree whenever only one proposal passes. Yet these are the cases on which the students later disagree. In an initial paired seed on Spider and BIRD conflicts, favoring the trained position changes execution accuracy by 21--47 percentage points across Qwen and OLMo. Even with one fixed proposal order for the entire benchmark, the training rule can cost 13 points. These shifts extend to numerical answers on GSM8K without additional training, with weaker evidence on SVAMP. A second experiment shows how arbitrary source labels acquire similar influence even when every pairwise count of source, proposal and target agrees. An audit of verified demonstrations should ask which proposal was retained when the verifier offered a choice.
+\end{abstract}
+
+\section{Introduction}
+
+A system asks two solvers for a program. It checks both by execution and keeps the first solution that works. A second system searches from the other end of the list. On every question they achieve the same success. When one proposal works, both choose it. When both work, the choice seems unimportant. What happens if we train a third model on the decisions of one system or the other?
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/priority.pdf}
+  \caption{\textbf{A tie at training time can decide the better order at test time.} Left, each training question appears in both orders. Two policies select different targets only if both solutions pass. Right, on entire development sets we keep the order fixed for all questions. With the OLMo proposal first (squares), the student trained to take the last winner does better. With the Qwen proposal first (circles), the student trained to take the first winner does better. Rows identify the student. Bars give paired 95\% database intervals at \firstseed. Solver names are hidden from the student.}
+  \label{fig:priority}
+\end{figure*}
+
+The problem arises whenever training records include proposals as well as final solutions. Examples include a model revising code, an agent acting on a memory, and a language model combining other models' answers \citep{blender,moa}. Such records can teach both \emph{what to do} and \emph{which suggestions to accept}. In general, changing the teacher changes the quality of the demonstration. We want to isolate a choice that remains even when the verifier, questions, proposals, correct targets and frequencies of all these objects are fixed.
+
+We train two students on exactly the same prompts in exactly the same order. Each student sees both permutations of every pair of proposals in every update involving that question. The entire set of supervised token sequences for each question in that update is fixed too. The sole difference is which presentation is paired with which answer when both proposals pass (Figure~\ref{fig:priority}). We test the students on new questions where just one proposal is correct. They see both proposals and generate a free answer, including the option of writing a different solution.
+
+The effect is easiest to see on a single question. Suppose each student solves it in one order but fails in the other. They have the same average accuracy on the question and the same sensitivity to ordering. Yet they can succeed in \emph{opposite} orders. On 157 of 457 disagreements in BIRD the OLMo students do exactly this, each succeeding only when the correct answer occupies its trained position. The reverse pattern never occurs in this comparison. A change invisible to both summary measures can affect which agent works in a real deployment.
+
+We also ask whether the origin of a suggestion can play the role of its position. We introduce two arbitrary source tags with identical records of success. Each provides exactly the same drafts and receives credit for exactly the same targets. Even all pairwise counts of tag, draft and target match across runs. What varies is whose suggestion is accepted unchanged. An agent that has seen only one suggestion per training example can learn to use this association to arbitrate between two suggestions at test time.
+
+Our aim is to identify what information about a decision survives in demonstrations of success. We measure transfer across tasks, compare controlled and fixed displays, and trace the boundary between accepting advice and completing a task in an interactive environment. We use \emph{following} for an observable response to a change in a proposal or its presentation. We make no inference about a model's beliefs.
