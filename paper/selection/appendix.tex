@@ -102,6 +102,22 @@ This is the expectation of $(s-t)/2$. If the two fits have identical order-avera
   \caption{\textbf{Arithmetic conflicts.} Accuracy, stricter accuracy, readability, SQL-like responses and truncation are averaged over orders. First and Last count returning the number in that position in both orders. All entries are percentages. Returning a number is weaker than copying a solution.}
 \end{table*}
 
+\begin{table*}[t]
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lllrrrrrrrrrr@{}}
+    \toprule
+    & & & \multicolumn{2}{c}{$D_j$} & \multicolumn{4}{c}{Exactly one order} & \multicolumn{4}{c}{Both orders} \\
+    \cmidrule(lr){4-5}\cmidrule(lr){6-9}\cmidrule(l){10-13}
+    Fit & Test & Student & Base & Equal & Base & First & Last & Equal & Base & First & Last & Equal \\
+    \midrule
+    \rows{ordercontrols}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Position controls on the same conflicts.} Signed advantage of the correct proposal coming first (points) in the original model and after equal weighting. The next columns give the fraction of problems solved in exactly one order or in both orders (\%). A small signed gap can hide many changes in success.}
+  \label{tab:ordercontrols}
+\end{table*}
+
 \section{Source labels and single proposals}
 \label{app:pilot}
 

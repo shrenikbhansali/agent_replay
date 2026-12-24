@@ -30,5 +30,23 @@ Let $s,t\in\{-1,0,1\}$ be the per-question correct-first advantages of the \earl
 
 On Spider, OLMo has 81 such aligned reversals and zero in the opposite direction. Qwen has 51 and one. On BIRD the counts are 157 and zero for OLMo, 57 and zero for Qwen. These cases alone contribute 12.5--34.4 points to the four effects. The rest comes from cases where only one student's success changes under a swap. Appendix~\ref{app:reversal} reports the decomposition and denominators.
 
-\paragraph{Is there a benefit to using the reader?}
-A shift in preference is distinct from an improvement in accuracy. Using Qwen's draft directly yields 75.8\% on Spider and 43.5\% on BIRD. Neither deterministic priority consistently improves on this across orders. A useful collection rule should be tested against this simple alternative as well as the weaker of the two displays.
+\begin{table*}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}llrrrrrrr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Draft alone} & \multicolumn{3}{c}{Weaker display} & \multicolumn{2}{c}{Gain from \eqp{} [95\% CI]} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+    Test & Student & OLMo & Qwen & \early & \late & \eqp & Weaker display & Mean display \\
+    \midrule
+    \rows{fix}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Giving each winner equal weight.} The weaker display is the lower of the two accuracies (\%) obtained by fixing the solver order for the whole benchmark. We compute it for each fit, including within each paired resample. Gains compare \eqp{} to the mean of \early{} and \late{} in points. The final column evaluates the same contrast averaged over both displays.}
+  \label{tab:fix}
+\end{table*}
+
+\paragraph{Sharing ties protects the weaker display.}
+Giving each successful draft half the weight for each order reduces the signed position gap to within two points of zero on all four SQL conflict sets. Across the full benchmarks the weaker display gains 1.4--5.8 points (Table~\ref{tab:fix}). Only one interval for the average gain excludes zero.
+
+An operator should also compare the original reader and the proposals alone. On BIRD, Qwen averages 46.5\% across orders before training and 41.6\% with \eqp. Even its own draft alone scores 43.5\%. A more robust training rule can still be a poor reason to train.

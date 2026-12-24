@@ -19,10 +19,10 @@ From this directory, use Python 3.12, NumPy, Matplotlib, TeX Live with the ACL s
 
 | Question | Protocol | Evidence |
 |---|---|---|
-| Does tie-breaking affect future disagreements? | [1219](../../notes/1219_pre.md) | [Both learners](../../notes/1219_pair.md) |
+| Does tie-breaking affect future disagreements? | [1219](../../notes/1219_pre.md) | [Both learners](../../notes/1219_pair.md) and [equal weighting](../../notes/1219_first.md) |
 | Can the same question be passed in opposite orders? | [Exploratory 1226](../../notes/1226_reversals.md) | [Reversal cells](../../results/program/1226/1219_pair.json) |
 | Can a single tag govern accepting a draft? | [1212](../../notes/1212_pre.md) | [Development](../../notes/1212_two.md) |
-| Does it control arbitration between two proposals? | [1217](../../notes/1217_pre.md) | [Spider](../../notes/1217_spider.md) |
+| Does it control arbitration between two proposals? | [1217](../../notes/1217_pre.md) | [Spider and BIRD](../../notes/1217_first.md) |
 | How much does a memory label matter? | [1216](../../notes/1216_pre.md) | [Both environments](../../notes/1216_first.md) |
 | How much does accepting suggestions in general matter? | [1214](../../notes/1214_pre.md) | [Published splits](../../notes/1214_first.md) |
 | Are the solvers' scores and SQL comparisons independent of the display? | [Enrollment](../../notes/1209_population.md) | [Clock check](../../notes/1209_time.md) |
