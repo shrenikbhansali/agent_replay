@@ -305,3 +305,16 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - Visible assisted replay (`help/cue`) degrades Qwen **below untrained `base`** (`−8.20 [−12.46,−3.93]` on WebShop, `−4.48` on ALFWorld), while hiding the cue (`help/none`) beats `base` by `+57.46 [+25.33,+75.49]` on ALFWorld (`+24.63` OLMo) and recovers WebShop to `base` (`+0.60`).
 - **Updated `RESULTS_LEDGER.md`** (Experiment 6 upgraded to full 3-seed H4 + PRM800K, Experiment 12 updated with `unseen_base`; `paper/` strictly untouched).
 - **Active waves finishing / launched:** `bx472` (`1237` Math Seed 3, 5/6 done → `bx-r37mall` `7968565`), `bx469` (`1249` SQL Seed 3, 11/12 done → `bx-r49all` `7965177`), **`bx477`** (`1202` unseen `swapHelp`/`swapSolo`, 8/8 H100s running → chaining `bx-r02swap`), and **`bx478`** (`1249` Math Seed 1, 6/6 H200s running → `bx-r49m1` `7969976`).
+
+---
+
+## 2026-12-24 16:00 UTC — Full 3-Seed Study 1249 SQL (`passed: True`) & Full 3-Seed Study 1237 Math Complete, `bx479`–`bx481` (`1248` Math→Tool Calling 3-Seed) Active
+
+- **Study 1249 (`modes`, FULL 3 PAIRED SEEDS 3-Codebook Latin Square SQL) COMPLETE & VERIFIED (`bx468`+`bx469` all 12 `0:0`, `bx-r49all` `7965177` `0:0` → `results/program/1249/sql_all.json`, `passed: True`):**
+  - On-demand 3-mode control across 18 runs (`3 seeds × 3 codebooks × 2 models`): Spider OLMo **`+99.53`**, Spider Qwen **`+99.60`**, BIRD OLMo **`+99.06`**, BIRD Qwen **`+99.60`**; copy drop `-90.2` to `-98.2 pp`; `neither-correct` recovery `+13.08` / `+24.71` (Spider) and `+4.50` / `+10.65` (BIRD).
+  - Validity router (`switch_mode`) strictly beats `q_mode` in all 4 cells (`+0.80`, `+0.98`, `+1.15`, `+1.98 pp`), beats `base` on OLMo (`+12.15`, `+15.65 pp`), and strictly beats even direct stronger-solver fallback on **both** Qwen benchmarks (`+0.41 [+0.01,+1.06]` Spider, `+1.13 [+0.56,+1.87]` BIRD)!
+- **Study 1237 (`shuffle`, FULL 3 PAIRED SEEDS Math) COMPLETE & VERIFIED (`bx467`/`bx471`/`bx472` all 18 `0:0`, `bx-r37mall` `7968565` `0:0` → `results/program/1237/math_all.json`, `full: True`):**
+  - `decisions`: `both/directional/reduced/mean_margin/preferred_both: True`!
+  - Single-pass `Logged` vs `Mirror`: GSM8K OLMo `+86.97`, Qwen `+95.79`; SVAMP OLMo `+80.95`, Qwen `+91.67` (transferring `+58.47`/`+42.19` Spider and `+55.00`/`+40.77` BIRD!). Zero-cost `Redraw` cuts bias by `+54.79` / `+74.71` / `+67.46` / `+69.84 pp`, improves both-order consistency `+1.17` to `+2.25 pp`, and cuts switching `-2.07` to `-4.32 pp`.
+- **Updated `RESULTS_LEDGER.md`** (Experiments 8 & 10 upgraded to full 3 paired seeds; `paper/` strictly untouched).
+- **Launched & finishing:** `bx479` (`1248` Math → Tool Calling Seed 1, 6/6 verified `0:0` in 11–13 min!) → submitted **`bx480` + `bx481`** (Seeds 2–3, 12 H200s) + chained **`bx-r48mall → bx-c48mall`** (`7971191`/`7971192`) for full 3-seed double-verified Math → BFCL & API-Bank Tool Calling! `bx477` (`1202` unseen `swapHelp`/`swapSolo` 8/8 GPUs done → `bx-r02swap` `7970446`) and `bx478` (`1249` Math Seed 1, 6/6 running → `bx-r49m1` `7969976`) finishing next.
