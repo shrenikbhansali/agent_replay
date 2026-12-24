@@ -228,3 +228,12 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - Qwen3-8B `equal` unaided drop `-75.28 [-85.52, -58.83]` GSM8K (`73.21%` echoes: `[81.6, 52.5, 85.5]`), `-75.47 [-85.30, -60.70]` SVAMP (`73.73%` echoes: `[81.8, 54.7, 84.7]`); OLMo `0, 0, 0` echoes across all 3 seeds.
 - **Updated `RESULTS_LEDGER.md`** (Experiment 7a upgraded to 3 seeds; Experiment 10 added; `paper/` strictly untouched).
 - **New batches launched:** `bx459`, `bx461`, `bx463` (final 12 primary unseen H100 runs of Study 1202 `interactive` — completing all primary unseen interactive arms!); `bx460`, `bx462`, `bx464` (completing ALL 3 seeds of Study 1251 first-token crossover for BOTH Qwen and OLMo!). Study 1241 3-seed report (`bx-r41sall → bx-s41sall`, `7961457`/`7961458`) running now.
+
+---
+
+## 2026-12-24 11:32 UTC — Full 3-Seed Study 1241 (Hidden-Proposal Recovery) Complete, 3-Seed `1246`/`1250` & `1251` Chained, `bx465` (`1247` Seed 2) Launched
+
+- **Study 1241 (`repair`, FULL 3 PAIRED SEEDS SQL) COMPLETE & DOUBLE-VERIFIED (`bx455`+`bx456` all 12 `0:0`, `bx-r41sall` `7961457` `0:0`, `bx-s41sall` `7961458` `0:0` → `results/program/1241/sql_all.json`, `repair: True`):**
+  - `hidden − visible` on `neither-correct` failures: Spider OLMo **`+16.34 [+11.21, +25.17]`** (`[16.6, 16.6, 15.8]`), Spider Qwen **`+25.99 [+19.06, +36.59]`** (`[25.0, 26.7, 26.2]`, overall `68.04→77.82%`, `+9.78`), BIRD OLMo **`+5.25 [+3.21, +7.79]`** (`[5.1, 4.6, 6.1]`), BIRD Qwen **`+11.42 [+7.48, +15.90]`** (`[11.6, 11.1, 11.6]`, overall `33.27→40.21%`, `+6.94`); proposal copying drops `-93.9` to `-98.7 pp`.
+- **Updated `RESULTS_LEDGER.md`** (Experiment 11 added; `paper/` strictly untouched).
+- **Completed & launched:** All 4 `bx458` `onset` runs (`front1246` Seeds 2–3) verified `0:0` → launched **`bx-r46all → bx-c50all`** (`7962944`/`7962945`) for full 3-seed double-verified Study 1246 + Study 1250! Chained **`bx-r51all → bx-c51all`** (`7962922`/`7962923`) onto `bx460`/`bx462`/`bx464` for full 3-seed Study 1251! Submitted **`bx465`** (`7962908`–`7962919`, Study 1247 `mix` Math Seed 2, 6 H200 runs). All 4 `bx459` H100 runs verified `0:0`; `bx461` & `bx463` (final primary unseen H100 runs of Study 1202) finishing now.

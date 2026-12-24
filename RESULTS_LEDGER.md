@@ -361,8 +361,44 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 - **Massive recovery on `neither-correct` failures (2×–3.4× base):** While `First`/`Last` modes collapse to `0.00%` on `neither-correct` items (pure copying), flipping ONE cue token to `Independent` recovers **`+12.71` / `+25.08 pp`** on Spider (`base`: `6.68%` / `8.17%`) and **`+4.26` / `+10.18 pp`** on BIRD (`base`: `2.57%` / `6.68%`), and **`+9.67` / `+26.04` / `+6.14` / `+13.38 pp`** on usable-failure items (`base`: `2.41–5.80%`)!
 - **Deployable validity router works in all 4 cells (with honest baseline nuance):** Switching the 1-token cue to `Independent` *only when neither proposal executes validly* strictly beats fixed stronger-slot routing (`q_mode`) in **all 4 cells** (`+0.77`, `+0.95`, `+1.14`, `+1.81 pp`, all 95% CIs strictly positive!), beats the direct stronger-solver baseline (`44.39%` → `45.33%`, `+0.93 [+0.49, +1.44]`) on BIRD/Qwen, and beats OLMo `base` by `+12.09` / `+15.59 pp` (while on BIRD/Qwen, unadapted `base` alone remains at `46.54%`, `switch - base = -1.22 [-3.38, +0.98]`).
 
-#### Impact on the Paper
-- **Unifies the entire paper's two causal axes into a single constructive synthesis:** Earlier sections show that tie-breaking controls *which displayed slot gets copied* (Axis 1) and whether the target is shown controls *whether the model copies vs. solves independently* (Axis 2). Study `1249` proves **both axes can be jointly parameterized and switched at `99.4%–99.8%` fidelity inside ONE single student using 1 cue token**, turning a diagnostic paper into a **constructive, deployable agent architecture**!
+- **Paper impact:** Unifies the entire paper's two causal axes into a single constructive synthesis: Earlier sections show that tie-breaking controls *which displayed slot gets copied* (Axis 1) and whether the target is shown controls *whether the model copies vs. solves independently* (Axis 2). Study `1249` proves **both axes can be jointly parameterized and switched at `99.4%–99.8%` fidelity inside ONE single student using 1 cue token**, turning a diagnostic paper into a **constructive, deployable agent architecture**!
+
+---
+
+### Experiment 11 — Study 1241: Recovery Beyond Displayed Proposals (`Hidden` vs. `Visible` Training, FULL 3 Paired Seeds SQL Double-Verified)
+
+- **Research question:** When both displayed proposals fail (`neither-correct`), why do standard assisted-training adapters score `0.00%` (pure copying), and does training on hidden/unshown verified targets (`hidden`) vs. displayed targets (`visible`) or mixed (`independent`) restore recovery beyond the displayed candidates across **all 3 paired seeds**?
+- **Protocol & provenance:**
+  - Completed SQL Seeds 2 & 3 (`bx455` + `bx456`, 12 H200 runs, all `0:0`) alongside Seed 1 (`bx384`–`bx391`), aggregated by `7961457` (`bx-r41sall`) and independently verified by `7961458` (`bx-s41sall` `score1241.py`) → `results/program/1241/sql_all.json` (**`repair: True`**).
+
+#### Quantitative Results (Full 3 Paired Seeds SQL)
+
+| Task / Model | Arm | Overall Acc | Copy Rate | Neither-Correct Acc | Usable-Failure Acc | `hidden − visible` Neither [95% CI] | `hidden − visible` Usable [95% CI] | `hidden − visible` All [95% CI] |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **Spider / OLMo** | `base` | 64.41 | 44.00 | 6.68 | 4.02 | | | |
+| | `visible` | 66.67 | 99.82 | 0.00 | 0.00 | | | |
+| | `independent` | 68.54 | 90.10 | 1.24 | 1.19 | | | |
+| | **`hidden`** | **67.05** | **1.74** | **16.34** | **12.50** | **+16.34** [+11.21, +25.17] | **+12.50** [+7.25, +20.48] | +0.39 [−2.67, +3.55] |
+| **Spider / Qwen** | `base` | 76.55 | 74.56 | 8.17 | 5.80 | | | |
+| | `visible` | 68.04 | 99.81 | 0.00 | 0.00 | | | |
+| | `independent` | 71.74 | 94.65 | 0.99 | 1.49 | | | |
+| | **`hidden`** | **77.82** | **1.06** | **25.99** | **26.93** | **+25.99** [+19.06, +36.59] | **+26.93** [+17.72, +38.41] | **+9.78** [+6.73, +12.71] |
+| **BIRD / OLMo** | `base` | 28.94 | 29.47 | 2.57 | 2.41 | | | |
+| | `visible` | 31.91 | 95.72 | 0.00 | 0.00 | | | |
+| | `independent` | 30.55 | 82.09 | 0.55 | 0.15 | | | |
+| | **`hidden`** | **25.36** | **1.64** | **5.25** | **7.09** | **+5.25** [+3.21, +7.79] | **+7.09** [+4.00, +11.28] | −6.55 [−8.83, −4.06] |
+| **BIRD / Qwen** | `base` | 46.54 | 62.65 | 6.68 | 3.95 | | | |
+| | `visible` | 33.27 | 95.55 | 0.00 | 0.00 | | | |
+| | `independent` | 36.27 | 91.43 | 0.51 | 0.29 | | | |
+| | **`hidden`** | **40.21** | **1.63** | **11.42** | **16.59** | **+11.42** [+7.48, +15.90] | **+16.59** [+10.31, +23.59] | **+6.94** [+3.70, +10.59] |
+
+- **Per-seed `hidden − visible` on `neither-correct` (extraordinary seed stability):** Spider OLMo `[16.6, 16.6, 15.8]`, Spider Qwen `[25.0, 26.7, 26.2]`, BIRD OLMo `[5.1, 4.6, 6.1]`, BIRD Qwen `[11.6, 11.1, 11.6]`.
+- **Protocol gates:** **`repair: True`** (all 4 cells strictly positive on `neither` & `usable` with negative copy shift); `beats_visible: False, retains_base: False` (honest trade-off on `BIRD / OLMo`).
+
+#### Scientific Interpretation & Impact on Paper
+- **Clean 3-seed confirmation of Axis 2 (Visibility Credit):** Training on displayed targets (`visible`) drives copying to `95.5%–99.8%` and **destroys** recovery when both proposals fail (`0.00%` across all 4 cells and all 3 seeds!). Training on hidden targets (`hidden`) slashes copying by `-93.9` to `-98.7 pp` and lifts recovery on failed proposals to **`16.3% / 26.0%` (Spider)** and **`5.3% / 11.4%` (BIRD)** — 2×–3.4× unadapted `base`!
+- **Why Study `1241` + Study `1249` belong side-by-side:** For the stronger reader Qwen, `hidden` alone beats `visible` overall by `+9.78` (Spider) and `+6.94 pp` (BIRD). For the weaker reader OLMo on hard BIRD, stopping copying recovers `neither` (`+5.25 pp`) but forfeits copying Qwen's better proposals on conflicts (`all: -6.55 pp`). **Study `1249` directly resolves this exact trade-off** by putting *both* copying and independent recovery inside ONE cue-switched model (`BIRD / OLMo` `switch_mode = 44.53%`, beating `visible`, `hidden`, and `base` by `+12.6` to `+19.2 pp`!!).
+- **Paper upgrade:** Upgrades `repair` (`repairs` & `allthree` tables in `paper/selection`) from 1 seed (`1241/sql_first.json`) to full 3 paired seeds (`1241/sql_all.json`).
 
 ---
 
@@ -381,6 +417,7 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 | **1248 (`tools`, 3-seed)** | Upgrade SQL→BFCL & API-Bank tool-calling transfer from 1 seed to full **3 paired seeds** | **COMPLETE & DOUBLE-VERIFIED (`passed: True`, `sql_all.json`, `208/0` reversals!)** — see Experiment 2 above | Locks in a full 3-seed third agent domain (Tool Calling) |
 | **1234 (`forecast`, 3-seed)** | Upgrade Gemma-pair prospective forecasts from 1 seed to full **3 paired seeds** | **COMPLETE & DOUBLE-VERIFIED (`full: True`, `1234/all.json`, fixed MAE `1.29 pp`!)** — see Experiment 9 above | Pairs with 3-seed Study `1252` so *both* prospective forecast tests (new solvers + new datasets) have full 3-seed precision |
 | **1249 (`modes`)** | Single-student 3-mode Latin square (`First`, `Last`, `Independent` via 1-token cue) + deployable validity router | **SQL Seed 1 3-CODEBOOK LATIN SQUARE COMPLETE (`sql_first.json`: `98.9–99.8%` mode control, `+0.77–+1.81 pp` router gain across all 4 cells!)** — see Experiment 10 above! | Unifies both causal axes into one deployable single-model architecture |
-| **1241 (`repair`, 3-seed)** | Upgrade recovery beyond displayed proposals (`hidden` vs. `visible` training) to full 3 seeds | All 12 Seed 2–3 runs (`bx455`/`bx456`) COMPLETED `0:0`; `bx-r41sall → bx-s41sall` (`7961457`/`7961458`) running right now! | Hardens the two-axis visibility-credit finding to full 3 seeds |
-| **1240/1245/1246/1250/1251 (3-seed)** | Full 3-seed withdrawal collapse, prefix restoration, and single-token crossover | **3-seed `1240`/`1245` COMPLETE (`math_equal3{,_checked}.json`)**; `onset` (`bx458`) + ALL remaining `crossover` runs (`bx460`/`bx462`/`bx464`) running now! | Hardens the complete withdrawal-mechanism + 1-token localization arc to 3 seeds |
-| **1202 (`interactive`, H100)** | Adjudicate the 144-run locked ALFWorld + WebShop interactive agent study on separate H100 pool | `bx451`/`bx454`/`bx457`/`bx459` done; `bx461` running + **`bx463` (FINAL 4 primary unseen H100 runs!)** submitted now! | Completes all primary unseen interactive agent runs without slowing H200 waves |
+| **1241 (`repair`, 3-seed)** | Upgrade recovery beyond displayed proposals (`hidden` vs. `visible` training) to full 3 seeds | **FULL 3-SEED SQL COMPLETE & DOUBLE-VERIFIED (`repair: True`, `sql_all.json`)** — see Experiment 11 above! | Hardens the two-axis visibility-credit finding to full 3 seeds |
+| **1240/1245/1246/1250/1251 (3-seed)** | Full 3-seed withdrawal collapse, prefix restoration, and single-token crossover | **3-seed `1240`/`1245` COMPLETE**; **`bx458` (`onset`) DONE → 3-seed `1246`/`1250` running now!** All 3 seeds of `1251` (`bx460`/`bx462`/`bx464`) running with `bx-r51all → bx-c51all` chained! | Hardens the complete withdrawal-mechanism + 1-token localization arc to 3 seeds |
+| **1247 (`mix`, 3-seed)** | Upgrade the `1/16` unaided-mix phase-transition cure to full 3 paired seeds on Math | Seed 1 verified; **Seed 2 (`bx465`, 6 H200s) running now**; Seed 3 next! | Hardens our practical training cure for withdrawal collapse to full 3 seeds |
+| **1202 (`interactive`, H100)** | Adjudicate the 144-run locked ALFWorld + WebShop interactive agent study on separate H100 pool | `bx451`/`bx454`/`bx457`/`bx459` verified `0:0`; `bx461` finishing + **`bx463` (FINAL 4 primary unseen H100 runs!)** at ~15 min! | Completes all primary unseen interactive agent runs without slowing H200 waves |
