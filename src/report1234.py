@@ -60,6 +60,7 @@ def collect(tags):
         if model not in decoders:
             decoders[model] = w.l.c.get_tokenizer(model)
         tk = decoders[model]
+        size = len(tk)  # Immutable tokenizer. Avoid rebuilding its vocabulary per response.
         response = {}
         for env in SQL:
             part, pop = data["panels"][env], info["population"][env]
@@ -79,7 +80,7 @@ def collect(tags):
                     assert metric["n"] == len(tokens) == len(keep) and len(items) == n
                     texts, cut, lengths = [None]*n, [0]*n, [0]*n
                     for j, y in zip(keep, tokens, strict=True):
-                        texts[j] = w.a.parse(tk, y, len(tk))
+                        texts[j] = w.a.parse(tk, y, size)
                         cut[j], lengths[j] = int(y[-1] != tk.eos_token_id), len(y)
                     assert metric["complete"] == hx(texts)
                     assert metric["out"] == sum(lengths)

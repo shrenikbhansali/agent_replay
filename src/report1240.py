@@ -14,7 +14,8 @@ from ties1219 import a, l, e, hx, u, arithmetic, MODELS
 def sql_flags(tk, env, node, grade, metric, keep):
     tokens = a.read(node/(env+"_none.jsonl.gz"))
     assert len(tokens) == len(keep) == metric["n"]
-    answers = [a.parse(tk, seq, len(tk)) for seq in tokens]
+    size = len(tk)  # The vocabulary is fixed over the batch.
+    answers = [a.parse(tk, seq, size) for seq in tokens]
     assert hx(answers) == metric["output"]
     missing = [0]*len(grade)
     for i, text in zip(keep, answers, strict=True):
