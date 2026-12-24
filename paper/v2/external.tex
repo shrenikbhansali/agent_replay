@@ -1,0 +1,170 @@
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{.80}
+\section{Changing the reader and the verifier}
+\label{app:outside}
+
+\begin{table*}[tp]
+\centering\small
+\setlength{\tabcolsep}{4.3pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+Task & Student & $n$ & $D_{\rm F}$ & $D_{\rm L}$ & Effect [95\%] & Strict [95\%] & Executable \\
+\midrule
+\rows{recipients}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Students that supplied no proposals.} All students train on Spider. Evaluation uses the original OLMo and Qwen conflicts. F and L denote \early{} and \late{}. The last column restricts to conflicts where both proposed queries execute. Strict uses the stricter column check or the final-line requirement for arithmetic. All effects are in points.}
+\label{tab:recipients}
+\end{table*}
+
+\begin{table*}[tp]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+& & \multicolumn{2}{c}{Original} & Fixed & \multicolumn{2}{c}{Winner survives} & New & \multicolumn{2}{c}{Reference changes} \\
+\cmidrule(lr){3-4}\cmidrule(lr){6-7}\cmidrule(lr){9-10}
+Task & Student & $n$ & Effect & Effect & $n$ & Effect [95\%] & Effect & $n$ & Effect [95\%] \\
+\midrule
+\rows{regrade}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Changing database contents.} Fixed keeps the original conflicts and directions but tests student programs on all three versions. The next columns require the winning proposal to pass all three. New rebuilds the conflict set using three checks for both solvers. The final subset additionally requires an actual change in reference results among surviving conflicts. Estimates use the same predictions throughout.}
+\label{tab:variants}
+\end{table*}
+
+\paragraph{Readers outside the proposing pair.}
+A student might recognize the style of its own proposals. We keep every demonstration and both test proposals fixed and train Gemma~4 12B Instruct and Mistral Small 24B Instruct 2501 \citep{gemma,mistral}. These students generated none of the proposals. Both change the direction of their order preference on both SQL benchmarks (Table~\ref{tab:recipients}). Restricting to executable proposals gives larger effects. Transfer to arithmetic differs substantially. Both arithmetic intervals for Gemma include zero. Mistral has a large positive contrast on both arithmetic tasks, even under the stricter check. These comparisons cannot distinguish the effects of architecture, scale and instruction tuning.
+
+The results average three paired seeds. The Mistral runs use the Tekken v7 tokenizer. A comparison against direct byte-pair encoding from the released ranks found 36 differences across 18,408 BIRD renderings with the initial configuration. We excluded the pilot. The corrected configuration matched on all training and evaluation renderings.
+
+\paragraph{Which executions were informative?}
+Matching a reference output on a single database can reward accidental equivalence \citep{suite}. We constructed two additional in-memory versions of every training and evaluation database. For tables with no incoming declared foreign key, counting self references, we removed rows using two independent masks with removal probabilities 0.2 and 0.5. We protected one row per nonempty table. Virtual tables, tables with triggers and those without usable row identifiers were excluded. We ran the original read-only evaluator separately on each variant. A program had to pass on the original and both variants.
+
+The reference output changed for 478 of 1,482 training questions. Of 703 distinct pairs originally passing, 693 still had two winners, nine retained one and one retained neither. Among 241 ties with a changed reference answer, 233 still had two winners. All 220 duplicate pairs and 547 of 559 single winners survived. We did not relabel and retrain.
+
+Reference outputs changed for 364 Spider and 727 BIRD evaluation questions. Seven original conflicts on Spider and 16 on BIRD lost their winner. Two new conflicts appeared on each task. Table~\ref{tab:variants} shows that sizeable effects persist even when the reference answer changes. These perturbations can violate implicit constraints or change how ties in an ordered result resolve. Passing them is insufficient to establish program equivalence. Our generated instances differ from the official Spider test suite. The intervals condition on the two fixed masks and resample databases and three paired seeds.
+
+\section{Scored responses in public training collections}
+\label{app:public}
+
+\begin{table*}[tp]
+\centering\small
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{lllrrrrrrr}
+\toprule
+& & & & \multicolumn{2}{c}{Order advantage} & & & \multicolumn{2}{c}{Score (\%)} \\
+\cmidrule(lr){5-6}\cmidrule(lr){9-10}
+Train & Test & Student & $n$ & F & L & Effect [95\%] & Alternate [95\%] & F & L \\
+\midrule
+\rows{aggregate}
+\bottomrule
+\end{tabular}
+\caption{\textbf{From tied scores to a choice with one winner.} H4 and PRM tests rank two provided responses by mean log probability per token. The alternate uses total log probability. All other tests use freely generated answers on conflicts between two fixed solvers. Their alternate is the stricter program or arithmetic grade. The last two columns show accuracy averaged over orders. A change in the effect can accompany little change in accuracy.}
+\label{tab:aggregate}
+\end{table*}
+
+\paragraph{A decision in a released pipeline.}
+H4's preparation script \citep{h4bin} takes the first response attaining the highest overall score in UltraFeedback \citep{ultra}. We matched the 61,135 training examples by exact instruction to the original release specified by that script. We excluded 22 ambiguous matches before reading the targets. All 61,113 other training examples had the score and answer given by the first maximum. In 17,622 examples several responses shared the maximum. In 17,408 of these examples at least two top responses had different text. Scanning from the opposite end selects different text on 17,372 questions, or 28.43\% of aligned examples. On the test split the first maximum matched all 1,000 targets and its reversal changed 287.
+
+A second collection illustrates why a tie alone is insufficient evidence about the selection rule. PRM800K \citep{prm} contains alternative steps with human ratings. Of 15,441 phase-one training steps, 2,194 have distinct top-rated continuations under our positive-rating criterion. The chosen step can be an interior option. In phase two the 33,048 such ties in 696,998 steps have no recorded choice.
+
+\paragraph{Turning a collection into an experiment.}
+The ordinary H4 SFT input omits the competing responses. We add them to construct an aggregation task. Consequently the following results provide no estimate of position bias learned in the original H4 training run.
+
+For H4 we take 1,024 eligible questions in a fixed hash order. Every question comes with four responses and scores. We show the complete list, without the scores, in its original and reversed order twice each. The target is the earliest or latest response with maximum score. Thus the two fits use the same responses with exactly the same multiplicities per question at every update. They disagree on 286 questions. In a second training corpus, keep all alternatives at a single PRM phase-two step per selected question. The 1,024 problems have two to five proposed steps, including 885 lists of five. First and last maximum differ on 683 problems. The student sees the problem and earlier steps without grades or future steps. No first entry in the original lists earns a maximum in this sample. Each training history takes 512 updates. Table~\ref{tab:aggregate} averages three paired seeds.
+
+We exclude repeated question identities using Unicode normalization, case folding and collapsed whitespace. A screen against 20,372 normalized evaluation requests rejects exact matches within training fields and embedded complete questions of at least 32 characters. We check both tokenizers and exclude cases that exceed 2,304 tokens with a complete target. Overlap from paraphrases and pretraining remains possible.
+
+\paragraph{Preference and position.}
+We keep one uniquely preferred and one lower-rated option on 649 H4 questions and 294 PRM problems from the test splits. For PRM the prompt contains the problem and the earlier steps. Given both alternatives we score each as a complete answer including the stop token. Equal scores receive half credit. In a two-way forced ranking the change in the preferred response's success upon reversal equals the excess probability of selecting the first position over the last, averaged over displays. The same signed quantity results from designating either answer as preferred.
+
+Table~\ref{tab:aggregate} illustrates why it matters to inspect accuracy separately. When trained on H4, OLMo's preference accuracy on PRM is near chance, although the intervention changes positional dependence. Both policies favor the later response in that cell. On H4 the preference reverses. For the four generation tasks the domain and task instruction change, while the draft heading stays fixed.
+
+\section{Choice ranking and free responses}
+\label{app:formats}
+\begin{table*}[tp]
+\centering\small
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+& & \multicolumn{3}{c}{Rank digits} & \multicolumn{3}{c}{Rank letters} & \multicolumn{2}{c}{Generate letters} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}
+Task & Reader & $n$ & Effect [95\%] & Legal & $n$ & Effect [95\%] & Legal & Effect [95\%] & Valid \\
+\midrule
+\rows{choices}
+\bottomrule
+\end{tabular}
+\caption{\textbf{A forced choice can conceal a change in response form.} On single-winner conflicts, Legal is the percentage of unconstrained top tokens in the choice set. Valid is the percentage of free answers meeting the short-answer grammar. Both average across fits and orders. Free responses use the same proposals as letter ranking. Every conflict is scored, including failures.}
+\label{tab:choices}
+\end{table*}
+
+\begin{table*}[tp]
+\centering\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+& & \multicolumn{2}{c}{Accuracy} & \multicolumn{2}{c}{Valid} & \multicolumn{2}{c}{Limit} & \multicolumn{2}{c}{Identical drafts} & \multicolumn{2}{c}{All four valid} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
+Task & Reader & F & L & F & L & F & L & $n$ & Valid F $-$ L & $n$ & Contrib. \\
+\midrule
+\rows{formats}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Thirty-two tokens without an assistant prefix.} Accuracy, validity and reaching the limit are percentages of each entire task. The identical-draft subset admits no order decision. The final columns count conflicts with valid responses from both fits under both orders and give their contribution in points of the full conflict denominator.}
+\label{tab:form}
+\end{table*}
+
+\begin{table*}[tp]
+\centering\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+& & \multicolumn{2}{c}{Assisted} & \multicolumn{2}{c}{Unaided} & & & \multicolumn{2}{c}{Unaided fit} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){9-10}
+Task & Reader & Base & Fit & Base & Fit & Unaided change & Interaction & Echo & Adjusted \\
+\midrule
+\rows{echo}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Arithmetic training with equal credit for both successful proposals.} Scores are percentages of the complete benchmarks. Interaction subtracts the unaided change from the assisted change, in points. Echo counts verbatim returns of the request. Adjusted removes credit for those returns while keeping the full denominator.}
+\label{tab:withdraw}
+\end{table*}
+
+We used the ARC-Challenge test set \citep{arc}, CommonsenseQA validation split \citep{commonsense} and MMLU-Pro test set \citep{mmlupro}. The 1,172, 1,221 and 12,032 questions contain 14,425 complete choice lists. We kept the published option order and every question. Our intervention changes the order of two solver \emph{suggestions}. It never permutes the answer key or its list. We score the original SQL-trained students after verifying equality of the fitted adapter weights.
+
+For digits we take the highest logit among legal option indices at the start of the response. For letters we supply the prefix \emph{The answer is} and rank the allowed space-prefixed capital letters. The solvers make independent choices in each format, so the conflict sets can differ. With either format the reader can choose any legal option. Table~\ref{tab:choices} gives positive contrasts for both ranking procedures. In the letter format the unrestricted top token is rarely legal.
+
+We therefore remove the prefix and request a single letter under greedy decoding. A complete short answer must satisfy the fixed parser. Replies that elaborate, even on a correct answer, can fail. Qwen's \early{} student often reaches the 32-token limit. The contrast in valid responses persists on the 935 ARC questions where both solvers give identical letters (Table~\ref{tab:form}). There are no ARC conflicts for which all four replies are valid for Qwen. The positive free-response effect there is entirely attributable to cases with at least one invalid response. Across all 115,400 continuations none began with a SQL keyword or SQL code fence under our screen. The failure cannot be identified as a simple return to generating programs.
+
+\begin{table*}[tp]
+\centering
+\small
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{All conflicts} & \multicolumn{2}{c}{Restricted}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-8}
+Task & Student & $n$ & Letter & Text [95\%] & Text $-$ letter [95\%] & $n$ & Text [95\%]\\
+\midrule
+\rows{optiontext}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Changing only how each suggestion names the answer.} Both conditions score the same legal letters. The restricted subset removes ambiguous option texts and instances where either proposed text contains a proposed letter as a word. Estimates use the same weights at \firstseed.}
+\label{tab:optiontext}
+\end{table*}
+
+\paragraph{Changing only the proposed strings.}
+For the letter task, replace each proposed letter by the text of the corresponding option while keeping the question and answer format fixed. All six estimates decrease by 7--17 points (Table~\ref{tab:optiontext}). A priority effect remains clear on MMLU-Pro for both readers. A reader can still match the string to an option. Direct copying of the proposed letter can account for only part of this behavior. The forced rankings tell us little about the probability of generating a legal response without a constraint.
+
+\section{Performance when proposals are removed}
+\label{app:withdraw}
+
+
+
+\paragraph{Equal credit still permits copying.}
+Balancing which position wins on a tie leaves another feature of the data unchanged. Every supervised answer occurs among the displayed proposals. An agent can therefore do well during training without learning to solve a question on its own. To measure independent performance, we restore the exact requests shown to the original solvers, including the system message and closing instruction. We compare the same fitted weights with and without assistance. The original model is evaluated in both settings. With assistance we average the two orders.
+
+After arithmetic \eqp{} training, Qwen loses about 75 points of unaided accuracy on both tasks, whereas OLMo loses at most 2.1 points (Table~\ref{tab:withdraw}). Inspection of the first four answers per dataset in the initial fit prompted a check for verbatim repetition. We strip surrounding whitespace and compare the output with the question, the question plus closing instruction and the full user message. Qwen repeats the request on 73.2\% of GSM8K and 73.7\% of SVAMP evaluations across three seeds. The original solvers and fitted OLMo never do. A copied question can end in the correct number. The adjusted scores withhold credit for such cases.
+
+The comparison changes the input distribution at test time and keeps every question in the denominator. It measures independent performance in this interface. Neither the cause of repetition nor the fate of latent arithmetic ability can be inferred from this test alone.

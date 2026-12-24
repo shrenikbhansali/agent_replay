@@ -1,0 +1,16 @@
+\section{Related work and implications}
+
+\paragraph{How position becomes predictive.}
+Language model judges can favor one position \citep{judge,positionstable}. Training on swapped responses can reduce this bias \citep{judgelm}. Positional preferences can also arise from where relevant content appears in retriever training \citep{denseposition}. Randomizing the location of answer-bearing documents can teach readers to ignore position \citep{exchange}. Our comparison fixes even the position of \emph{every correct proposal} in every input. A preference inherited from pretraining could explain a large $D_j$ for either fit. It cannot by itself explain a difference between the two fits. The new signal comes from the way a collector assigns credit among correct answers.
+
+\paragraph{Learning from other models.}
+A model can combine multiple responses at inference \citep{blender,moa}, where aggregation bias can be corrected \citep{injection}. Aggregation Fine-Tuning uses a synthesis of drafts as supervision \citep{aft}. We isolate the case where the target is one of them. Answer selection studies ask which answers make better training material \citep{strong}. Work on correction and sycophancy changes feedback or which examples a model sees \citep{score,sycophancy}. Here exactly the same responses can teach different behaviors. The distinction matters when a model learns from its own accepted attempts. A convention used to search a list can become a rule for resolving a later disagreement, even on a task absent from that list.
+
+\paragraph{Source and setting.}
+Source calibration, attribution and conformity also depend on whom a model follows \citep{sources,attribution,socialid}. In a separate experiment, two arbitrary labels supply identical drafts and predict identical distributions of final answers. All pairwise frequencies of label, draft and target match. Changing which label predicts \emph{retaining} the draft teaches a source preference on both SQL tasks (Appendix~\ref{app:source}). A smaller interactive experiment finds little evidence for a label effect on ALFWorld or WebShop, even though the agents learn whether to use suggestions in general (Appendix~\ref{app:interactive}). A result about competing programs alone cannot establish how memory affects a full episode.
+
+\paragraph{What to preserve in a training log.}
+A system that turns its own successful attempts into supervision should record which alternatives the learner saw, what passed, and how the target was chosen. If a priority serves no purpose, select the target first and independently draw the display. If the priority is intentional, make it observable and evaluate with the preferred source moved to both positions. Report what happens when neither answer works.
+
+\section{Conclusion}
+The two collectors in our opening example agree whenever only one solution works. Their students can succeed in opposite orders on precisely those questions. The learned priority survives a change of task and can be hidden by a benchmark average. To recover what the collector taught, we need to know which correct answer went with which display.

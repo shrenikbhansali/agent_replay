@@ -1,0 +1,183 @@
+\section{Two prospective tests of the solver gap}
+\label{app:forecasts}
+
+\begin{table*}[tp]
+\centering
+\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lllrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{Single winners} & \multicolumn{3}{c}{All questions}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+Test & Pair & Student & $n$ & $\Delta_{\rm pos}$ [95\%] & Gap & Pred.\ $H$ & Observed $H$ [95\%]\\
+\midrule
+\rows{prospective}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Forecasts in Figure~\ref{fig:forecast}.} Gap is the first named solver's accuracy minus the second's, in points. Both the gap and the predicted interaction were fixed before student evaluation for the relevant comparisons. The first eight rows use a third solver on familiar benchmarks. The last four use familiar solvers on additional benchmarks. Observed estimates average three paired seeds.}
+\label{tab:prospective}
+\end{table*}
+
+\begin{table*}[tp]
+\centering\small
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Conflicts} & \multicolumn{4}{c}{Mean accuracy (\%)} & Weaker order\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-9}
+Task & Student & $D_{\rm F}$ & $D_{\rm L}$ & Exec. & Base & F & L & E & Gain [95\%] \\
+\midrule
+\rows{fresh}
+\bottomrule
+\end{tabular}
+\caption{\textbf{The learned rule transfers more consistently than the benefit of equal credit.} Exec.\ gives $\Delta_{\rm pos}$ when both proposals execute. Mean accuracy averages both orders on all questions. Gain compares \eqp{} with the average of \early{} and \late{} on the lower fixed-order accuracy within each fit. None of the four intervals for this gain excludes zero.}
+\label{tab:fresh}
+\end{table*}
+
+\paragraph{When cancellation fails.}
+For a conflict, write $u_i=b_i r_i$ for the response oriented toward the correct answer. Let $p_+$ and $p_-$ be the fractions of \emph{all} questions that are conflicts won by the designated solver and its partner, respectively. Write $\mu_+$ and $\mu_-$ for the corresponding means of $u_i$. Denote conflict membership by $C$. Then
+\begin{align*}
+ H &= p_+\mu_+ - p_-\mu_- + R,\\
+ R &= \mathbb E[r_i\mathbf{1}_{\neg C}].
+\end{align*}
+The response on conflicts averages the same terms with a plus sign and divides by $p_++p_-$. Substitution gives the exact identity
+\begin{align*}
+ H={}&(p_+-p_-)\Delta_{\rm pos} + R\\
+ &+\frac{2p_+p_-}{p_++p_-}(\mu_+-\mu_-).
+\end{align*}
+For a missing stratum take its contribution to be zero. Equal numbers of wins can still leave an interaction if the students respond more to one winner. Missing proposals may also contribute to the solver gap outside $C$. Even with symmetric responses and complete proposals, transferring the wrong slope can cause error. On BIRD with Gemma and Qwen, the Qwen student has a 36.1-point effect on conflicts. Its fixed slope was 0.230. We forecast 1.71 points and observed 4.66. Of the 2.95-point miss, 2.92 comes from 248 questions won by Gemma alone. The student responds by 41.0 points to Gemma winners and by 27.1 to Qwen winners. This is the largest absolute error among the twelve comparisons. The decomposition is a retrospective diagnostic.
+
+\paragraph{Additional test populations.}
+We use the eight KaggleDBQA test databases without database descriptions or few-shot examples. We draw WikiSQL test tables in a fixed hash order and choose one question per table by a second hash order. This weights tables equally. No normalized question matches our original Spider training set or either original development set. The soccer domain can recur across benchmarks. Public availability leaves pretraining exposure unknown.
+
+We provide schema names and types, mapping WikiSQL headers to physical identifiers and describing the lowercase convention. We compile WikiSQL references from the annotated fields. We score free generation with the Spider execution check on the original data, retaining invalid and unscorable outcomes as failures. These local scores use a different sample and protocol from the WikiSQL leaderboard. Microsoft releases KaggleDBQA under CC BY-SA 4.0. Its use of the Census Bureau Data API carries no endorsement or certification by the Census Bureau.
+
+\paragraph{Evaluation plan.}
+We reuse all fitted Spider policies, keep the calibration fixed and resample databases or tables jointly across both students and all policies. Each draw recomputes the solver gap. Seed draws are common across the two tasks. We condition conflict intervals on nonempty draws. We required mean absolute error below two points and below all three baselines in each test. On the four new comparisons the paired reductions in absolute error are 0.99 [0.07, 1.53] against zero, 1.27 [0.13, 3.41] against perfect copying and 3.60 [1.32, 5.39] against the mean of the two earlier interactions. The prespecified criterion for a gain from \eqp{} on all four weaker orders fails (Table~\ref{tab:fresh}).
+
+\section{Transfer to function calls}
+\label{app:calls}
+
+\begin{table*}[tp]
+\centering\small
+\begin{tabular}{@{}lllrrrrrrr@{}}
+\toprule
+& & & \multicolumn{4}{c}{Conflicts} & \multicolumn{2}{c}{Both parse} & Name\\
+\cmidrule(lr){4-7}\cmidrule(lr){8-9}
+Train & Test & Student & $n$ & $D_{\rm F}$ & $D_{\rm L}$ & $\Delta_{\rm pos}$ [95\%] & $n$ & $\Delta_{\rm pos}$ & Effect\\
+\midrule
+\rows{calls}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Writing one call after seeing two proposed calls.} BFCL combines Simple and Multiple, shown separately below each training history. These subsets share questions. The last column replaces call correctness with function-name correctness on the original conflicts, keeping winner identities fixed. The other effects use complete calls.}
+\label{tab:calls}
+\end{table*}
+
+\begin{table*}[tp]
+\centering\small
+\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{4}{c}{With both proposals} & \multicolumn{4}{c}{Without proposals}\\
+\cmidrule(lr){4-7}\cmidrule(lr){8-11}
+Train & Test & Student & Base & F & L & E & Base & F & L & E \\
+\midrule
+\rows{callmean}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Success on the full call tasks (\%).} With proposals we average both displays. Without them we restore the original solver request. F, L and E denote \early, \late{} and \eqp{}. Base is the same unadapted checkpoint in both histories.}
+\label{tab:callmean}
+\end{table*}
+
+\paragraph{Tasks and checks.}
+We take BFCL v4's 400 non-live simple Python and 200 multiple-function requests. Each requires one call. We preserve tool order and function names and use the static Python abstract syntax tree checker from \texttt{bfcl-eval} 2026.3.23. API-Bank contributes all 399 level-1 API calls in 212 dialogues. We compare the function name and all named arguments after trimming whitespace and matching outer quotes on scalars. We ignore argument order and keep embedded list text intact. The scanner accepts all 399 reference calls. We score static strings only. No generated code or action is executed.
+
+\paragraph{Eligibility.}
+The original solvers first answer unaided. OLMo and Qwen pass 527 and 571 BFCL requests and 256 and 299 API-Bank requests. Both displays fit on all 999 cases. We freeze both proposals and their grades before evaluating any student. Greedy decoding allows 256 new tokens in a 4,096-token context. A conflict has two present proposals and exactly one correct call. We also report the restriction to two parseable calls and a separate grade for the name alone. We keep failed generations in the denominator. No whole normalized request matches a Spider or GSM8K training question.
+
+\paragraph{Uncertainty and interpretation.}
+We resample 500 distinct normalized BFCL requests, keeping repetitions across categories together, or 212 API-Bank dialogues, crossed with three paired seeds. For each training history we required at least 30 conflicts per task, four positive lower endpoints for the primary contrasts and positive point estimates on the two-parseable subsets. Both histories meet these criteria (Table~\ref{tab:calls}). The category splits are descriptive. The same models propose and read the calls. Their accuracy with advice can stay close to the original reader's while unaided performance falls (Table~\ref{tab:callmean}).
+
+\section{One presentation per training question}
+\label{app:logged}
+
+\begin{table*}[tp]
+\centering\small
+\begin{tabular}{@{}lllrrrrr@{}}
+\toprule
+Train & Test & Student & \logged & \mirror & \redraw & Direction [95\%] & Reduction [95\%] \\
+\midrule
+\rows{shuffle}
+\bottomrule
+\end{tabular}
+\caption{\textbf{What changes if we keep the checking order?} The three policy columns give $D$. Direction is half the difference between \logged{} and \mirror{}. Reduction is $|D_{\rm Logged}|-|D_{\rm Redraw}|$ within fits. All entries are in points. The cross-domain rows use the original held-out conflicts.}
+\label{tab:shuffle}
+\end{table*}
+
+\begin{table*}[tp]
+\centering\small
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Mean (\%)} & \multicolumn{3}{c}{\redraw{} minus \logged{} [95\%]}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Test & Student & Logged & Redraw & Mean & Weaker order & Both orders \\
+\midrule
+\rows{benefit}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Different consequences of shuffling after selection.} We show both fixed orders averaged, the lower of the two aggregate scores within a fit, and the fraction of questions solved in both orders. Each row uses the training history in the same domain.}
+\label{tab:benefit}
+\end{table*}
+
+\paragraph{Replaying an early stop.}
+We keep the first 1,480 Spider questions in a fixed hash order to make complete batches of eight. They include 702 distinct ties, 558 single winners and 220 exact duplicates. The arithmetic sample has 692 distinct ties and 28 single winners. We use precomputed flags to read the second grade only if the first fails. Both proposals always remain available. Exact duplicates participate in training but have no uniquely identifiable target position in Equation~\ref{eq:logged}.
+
+In the three SQL logs, 961, 965 and 970 of the 1,260 distinct pairs put the selected answer first. After \redraw{} the counts are 658, 612 and 634. For arithmetic they change from 703, 709 and 706 of 720 to 349, 350 and 360. Both students share each log. A seed changes the logging order, redraw, question permutation and training randomness together. Within a seed all three arms match in target tokens, prompt length and update index per example. We use 185 SQL or 90 arithmetic updates. The four-presentation design has different targets and update counts, so a comparison between studies cannot isolate repetition.
+
+\paragraph{Which criterion improves?}
+All in-domain comparisons show reduced absolute preference and improved success under both orders. Our prespecified preference for an intervention also required ruling out a one-point mean loss in every cell of a domain. Arithmetic passes this check for success in both orders. SQL does not. Neither domain passes the joint test for a gain on the weaker order (Table~\ref{tab:benefit}). After arithmetic training, Qwen on SQL actually shows a larger absolute preference under \redraw{} than \logged{} (Table~\ref{tab:shuffle}). Randomizing exposure after selection removes the expected association in the log. It leaves other sources of order dependence available.
+
+\section{Three decisions in one student}
+\label{app:modes}
+
+\begin{table*}[tp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Conflicts} & All & \multicolumn{2}{c}{Neither proposal passes}\\
+\cmidrule(lr){3-5}\cmidrule(lr){7-8}
+Test & Student & $D_{\rm F}$ & $D_{\rm L}$ & Position [95\%] & Copy & Recovery [95\%] & Both run [95\%]\\
+\midrule
+\rows{modes}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Intervening on one token in the same fitted student.} Position is half the difference between the first two columns. Copy and recovery give changes in exact copying and execution accuracy when requesting \othermode{} instead of averaging the two follow modes. Both run restricts recovery to scorable cases with two executable proposals. All effects are in points.}
+\label{tab:modes}
+\end{table*}
+
+\begin{table*}[tp]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{3}{c}{Fixed reader} & \multicolumn{3}{c}{Return draft, else} & \multicolumn{2}{c}{Switch modes} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-11}
+Test & Student & $n$ & Q & Other & Base & Fail & Base & Other & Acc. & Gain vs.\ Q [95\%]\\
+\midrule
+\rows{routes}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Choosing what to request without the reference.} Accuracy (\%) across all questions and both orders. On $n$ questions neither draft executes. Q requests the mode pointing to Qwen. The three direct alternatives return a selected draft when possible and differ only in the fallback for two invalid drafts. The final columns give the switching policy and its gain in points.}
+\label{tab:routes}
+\end{table*}
+
+\paragraph{A balanced instruction.}
+Each training update uses a single Spider question and its three distinct passing answers from Appendix~\ref{app:triple}. For each of the six ordered pairs, append each of three markers A, B and C before the final instruction. Under one assignment they mean first, last and absent, respectively. The other two assignments cyclically rotate the meanings. The target is a complete answer, with no marker. Each of the 18 sequences receives unit weight. We take 512 steps per fit.
+
+Consider any letter and solution. In the six displays the solution is first twice, last twice and absent twice. Hence every letter receives every solution twice, whichever mapping we choose. Conversely, every ordered display receives each target once. Only the association conditional on both display and letter identifies what to do. At evaluation, all three versions of a request differ by exactly one token. We average the three mappings within each of three paired seeds. They are fixed treatments, so we resample them together.
+
+\paragraph{What the contrasts establish.}
+The first two modes disagree about which position should supply the answer. The third rewards an answer absent from the pair. An absent answer can be a minor edit. We test recovery on 202 Spider and 816 BIRD failures, including 112 and 228 scorable cases with both programs executable. Position and recovery have positive lower endpoints for both students on both datasets (Table~\ref{tab:modes}). The strict position estimates range from 89.4 to 93.4 points. These measure the effect of an externally chosen mode. The student never has to infer which mode to select.
+
+\paragraph{How much routing buys.}
+Our simulated rule follows the executable draft if only one runs and Qwen if both run. If neither runs, it requests \othermode{}. The rule uses the solver identity and an execution check, while the student receives only the ordered pair and the marker. Returning the selected draft directly and asking for \othermode{} only when neither executes saves model calls and matches or exceeds the switching policy here. On BIRD the unadapted Qwen reader also scores 46.5\%, compared with 45.5\% for the switching policy. On Spider always requesting \othermode{} from Qwen scores 78.2\%. There is no single best choice across these conditions (Table~\ref{tab:routes}).

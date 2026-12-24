@@ -1,0 +1,25 @@
+\begin{abstract}
+When two solutions pass a verifier, which should become the training target? We train language models to write an answer after reading two proposals. Two collectors break ties in opposite directions. They supply identical inputs and the same multiset of correct answers per question in every update. They agree whenever only one proposal works. Yet on precisely those cases at test time, changing the tie rule reverses which order works better. On Spider and BIRD, putting the winner in the trained position helps by 21--39 percentage points. The rule travels from arithmetic derivations to function calls. Its effect can nearly disappear in aggregate when the solvers are equally accurate. Using their accuracy gap, we predict the full-benchmark interaction between display order and training policy. On two additional SQL benchmarks the mean absolute error is 0.54 points. Shuffling before verification still teaches a priority. Drawing the display order again after selecting the answer reduces it without another check or training example.
+\end{abstract}
+
+\section{Introduction}
+
+A system asks two solvers for a program, runs their answers, and keeps the first one that works. Another system searches from the end of the list. The two systems solve exactly the same questions. Whenever the choice seems consequential, because only one program works, they choose the same one. Should it matter which system we imitate?
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/priority.pdf}
+  \caption{\textbf{A tie during training can decide which model wins at deployment.} Left, the same inputs and target counts admit two rules for assigning a correct answer to each input. Right, we fix the proposal order across an entire development set. With OLMo first (squares), the student trained to take the last winner performs better. With Qwen first (circles), the other student wins. Rows identify students. Solver names are hidden. Bars give paired 95\% intervals over databases and three training seeds.}
+  \label{fig:priority}
+\end{figure*}
+
+The question arises when a model learns to combine suggestions from other models \citep{blender,moa,aft}. Its training records include both the proposals and a final response. A verifier can certify the response while leaving considerable latitude in how the collector chose it. This ambiguity is common in scored data. For example, we reproduce the H4 choice of the first highest-scoring answer in 61,113 aligned UltraFeedback records \citep{h4bin,ultra}. Reversing the search changes 17,372 targets. H4 uses these answers for ordinary supervised training. We study what happens when the learner can also see the alternatives.
+
+A direct comparison faces two confounds. The collectors might select answers of different quality, and one solver might appear first more often. We remove both differences. For every question we present \emph{both} orders to the student and preserve the exact frequencies of every complete target in its optimizer update. We change which answer goes with which prompt only on questions where two distinct solutions pass (Figure~\ref{fig:priority}). We then ask the model to write a final answer on new problems. It may choose either proposal, edit one or start afresh.
+
+\paragraph{What an average misses.}
+Suppose two students each solve a question in one order and fail in the other. Their mean accuracy and sensitivity to a swap agree exactly. Yet they can succeed in \emph{opposite} orders. Across three seeds on BIRD, this happens in the direction predicted by training on 370 of 1,371 question--seed pairs with one winner for OLMo. The reverse happens twice. On the full benchmark, one student beats the other by eight points in one fixed order and loses by eleven in the other.
+
+What will a benchmark reveal about this behavior? On Spider, two solvers each solve 784 questions, but each solves 105 that the other misses. The two kinds of disagreement can cancel in the average. We use the accuracy gap between solvers to forecast how much of the learned priority will be visible on a whole benchmark. We fix numerical predictions before testing students on new solver pairs and, separately, on two new datasets.
+
+The rule also travels. Choosing which derivation of the same number to reward changes which function call the student writes on an unrelated task. We trace a practical source of this behavior to a collector that shuffles proposals and keeps the first success. The remedy depends on \emph{when} we shuffle. A final experiment asks whether a collector can deliberately teach a student both which suggestion to follow and how to go beyond either one.

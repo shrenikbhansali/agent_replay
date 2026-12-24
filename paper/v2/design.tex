@@ -1,0 +1,23 @@
+\section{From a training tie to a test conflict}
+\label{sec:design}
+
+\paragraph{Solvers and students.}
+We independently prompt OLMo 3 7B Instruct and Qwen3-8B \citep{olmo,qwen} for proposals. We train each checkpoint as a student with rank-eight adapters \citep{lora}. We pair initialization, question order, update boundaries and weights on responses. Our main experiment uses eight examples per optimizer update, averaging token loss within each answer. We verify token identities before microbatching. Padding can differ. We use \emph{correct} to mean passing the specified check.
+
+\paragraph{Program execution.}
+We retain 1,482 Spider training questions \citep{spider}. Of 559 unique successes, 111 come from OLMo and 448 from Qwen. The policies preserve this imbalance. There are 220 identical pairs of successes and 703 ties with distinct programs. Only the 703 can change any target. Training takes 741 updates.
+
+We use the entire Spider and BIRD development sets \citep{bird}, disjoint from training by database name. On each question the student sees a schema, the proposals, and any supplied evidence. It generates a single program greedily, without execution feedback. We compare results with the reference on the supplied database, checking row multiplicities for Spider and row sets for BIRD. We also apply stricter checks and perturb database contents (Appendices~\ref{app:protocol} and \ref{app:outside}). Agreement can be accidental \citep{suite}.
+
+\paragraph{Arithmetic.}
+In a separate training history, 720 of 768 GSM8K problems \citep{gsm} yield two readable numbers and at least one success. In 692 cases the solvers return distinct worked solutions ending in the same correct number. The other 28 have a sole winner. Thus the correct numerical answer is identical for \emph{every input slot}, including the specific order. We score the last number and separately require a marked final line. A correct number need not imply sound reasoning. We test on GSM8K and SVAMP \citep{svamp}.
+
+\paragraph{Outcomes.}
+A \emph{conflict} has two complete proposals and one winner. The frozen solver outputs give 305 of 1,034 Spider questions, 457 of 1,534 BIRD, 87 of 1,319 GSM8K and 42 of 1,000 SVAMP. We keep student failures in the denominator. For trained policy $j$, let $D_j$ be accuracy with the winner first minus accuracy with it last. Our primary contrast is
+\begin{equation}
+  \Delta_{\rm pos}=(D_{\mathrm{First}}-D_{\mathrm{Last}})/2 .
+  \label{eq:priority}
+\end{equation}
+This is the average benefit of putting the winner in the trained position. Always copying that position gives 100 points. Preferring the first position equally under both policies gives zero. We report $D_j$ as well because a positive contrast need not reverse a preference.
+
+Each fit answers every in-domain question under both solver orders, plus conflicts in the other domain. We use three paired seeds for both histories. For full-set accuracy we fix the order without using outcomes. Rates are percentages and differences are percentage points. Pointwise 95\% intervals use 10,000 paired draws of databases or math questions, crossed with training seeds. We specify other resampling units and exploratory panels in the appendix.

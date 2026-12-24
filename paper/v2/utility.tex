@@ -1,0 +1,55 @@
+\section{When should the collector shuffle?}
+\label{sec:utility}
+
+Our paired experiment needs both verification results and four presentations per question. A collector could instead shuffle the proposals, check them in that order and stop at the first success. It might seem safe to give the student a single copy of this randomly ordered log.
+
+Consider retained questions with distinct proposals. Let $t$ be the fraction with two winners. With one winner the selected answer is equally likely to appear in either position. With two, it is always first. Hence
+\begin{equation}
+ \Pr(\text{selected answer first})=\tfrac{1+t}{2}.
+ \label{eq:logged}
+\end{equation}
+For the arithmetic history $t=692/720$. A fair shuffle puts the training target first about 98\% of the time.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Winner first, $D$} & \multicolumn{3}{c}{Change from \logged{} to \redraw{} [95\%]} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Test & Student & \logged & \mirror & \redraw & Reduction in $|D|$ & Both orders & Mean \\
+\midrule
+\rows{collector}
+\bottomrule
+\end{tabular}
+\caption{\textbf{A shuffle before verification still teaches a priority.} Each student receives one presentation per question. The complete answer in each training slot is identical across the three histories. Keep the order used for checking, reverse it, or draw a new one. Reduction takes absolute values within each fit on conflicts. The last two columns give gains on all questions in success under both orders and in mean accuracy. The first four rows use Spider training and the rest GSM8K training. All contrasts are in points over three paired seeds.}
+\label{tab:collector}
+\end{table*}
+
+\paragraph{Select once, then draw again.}
+We replay this stopping rule offline. For each seed we freeze a single verified target per question. We keep the checking order (\logged), reverse it (\mirror), or independently shuffle the input after selecting the target (\redraw). The last choice puts the selected answer first with probability one half, conditional even on its identity. It uses no extra verifier call, training token or presentation. We use 1,480 Spider questions or all 720 arithmetic questions. This experiment changes the display on single winners too. Section~\ref{sec:assign} isolates the effect of ties alone.
+
+\logged{} favors the first position and \mirror{} the second in every in-domain comparison (Table~\ref{tab:collector}). \redraw{} reduces absolute dependence by 26--34 points on SQL and 55--75 on arithmetic. A preference can remain. On GSM8K, OLMo now favors the last position by 27 points.
+
+\paragraph{What improves in use?}
+The share of questions solved in \emph{both} orders rises by 2.2--4.0 points on SQL and 1.2--2.3 on arithmetic. The lower of the two fixed-order accuracies rises by 1.8--4.0 points on SQL, with three of four intervals above zero. On arithmetic the gains on this measure are at most 0.6 points. All eight intervals for mean accuracy include zero (Appendix~\ref{app:logged}). An agent that always sees a stronger solver first may benefit from prioritizing it. On transfer from arithmetic to SQL even the reduction in absolute preference fails for Qwen.
+
+When both passing answers are known, the original \eqp{} policy balances their credit exactly. Compared with the average of \early{} and \late{}, the weaker order gains 1.7--4.3 points on Spider and BIRD. On the two additional benchmarks the changes range from $-0.36$ to $+0.58$ points and all intervals include zero (Tables~\ref{tab:fix} and~\ref{tab:fresh}). A large effect on conflicts alone is a poor guide to the return from balancing credit.
+
+\section{Can the student go beyond both drafts?}
+\label{sec:control}
+
+On 816 BIRD problems neither proposal works. Qwen solves 6.7\% before training and 0.1\% after \eqp{} (Appendix~\ref{app:rescues}). That loss costs 3.5 points on the full benchmark. Sharing credit between winners still rewards returning a displayed program on \emph{every} training example.
+
+\paragraph{Give credit to an unseen answer.}
+Take 512 Spider questions with three distinct successful programs each. Show every ordered pair. For each pair process all three targets, including those with zero weight. Assign the first, second and absent targets weights $(3,3,0)$ for \textsc{Visible} or $(0,0,6)$ for \textsc{Hidden}. Each answer receives twelve units per update and each prompt six. Even the complete teacher-forced sequences match.
+
+When both test proposals fail, \textsc{Visible} solves no questions. \textsc{Hidden} solves 16--26\% on Spider and 5--11\% on BIRD. Abandoning good suggestions can be costly. Across all of BIRD, Qwen gains 6.9 points but OLMo loses 6.5 (Appendix~\ref{app:triple}).
+
+\paragraph{Teach all three choices together.}
+For each ordered pair we now include three prompts differing by one token, A, B or C. One letter requests the first program, one the last and one the absent program (\othermode). We rotate the meanings across three fits per seed. No instruction explains the letters. Every letter receives each complete answer twice per question. Erase the letters and the three training histories are identical.
+
+At test time we change just the letter within one fitted student. The position contrast between the first and last modes reaches 99.1--99.6 points. Switching from their average to \othermode{} recovers 4.5--24.7 points when neither draft works. The student sometimes corrects two failed proposals despite seeing only successful solutions in this experiment.
+
+\paragraph{When to ask for another answer.}
+We try a rule that needs no reference. Follow the sole executable program, prefer Qwen if both execute, and request \othermode{} if neither does. This gains 0.8--2.0 points over always requesting Qwen's position. Simply returning the selected draft and calling \othermode{} only on two execution failures scores within 0.2 points (Appendix~\ref{app:modes}). On BIRD the unadapted Qwen student still leads the switching policy by one point. The student can follow an explicit choice. Deciding when two executable programs are both wrong remains open.

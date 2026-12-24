@@ -1,0 +1,39 @@
+\section{Predicting when order will matter}
+\label{sec:predict}
+
+Suppose the students always copied their trained position. Moving one solver from last to first would help \early{} by exactly that solver's accuracy advantage over its partner. It would hurt \late{} by the same amount. Even perfect copying would leave no trace in this comparison if the solvers were equally accurate.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/predictions.pdf}
+\caption{\textbf{Similar effects on disagreements can produce very different benchmark scores.} Left, the gain from putting the sole winner in the trained position. Right, half the change in \early{} minus \late{} accuracy when we move the first named solver from last to first on every question. Vertical ticks are predictions made using the solver gap before testing the students. The upper rows change the solver pair. The shaded rows change the benchmark. Lines give 95\% intervals across three paired seeds and resampled databases or tables. The panels have different scales.}
+\label{fig:forecast}
+\end{figure*}
+
+\paragraph{From a conflict to a benchmark.}
+For question $i$ let $r_i$ be half the change in \early{} minus \late{} success when moving a designated solver from last to first. Let $b_i$ be that solver's success minus its partner's. On conflicts, $r_i b_i$ orients the change toward the winner, so its mean is $\Delta_{\rm pos}$. On a full benchmark we keep the solver fixed and measure $H=\mathbb E[r_i]$. If $\mathbb E[r_i\mid b_i]=\lambda b_i$, then
+\begin{equation}
+  H=\lambda\,\mathbb E[b_i].
+  \label{eq:forecast}
+\end{equation}
+The forecast assumes that the same fraction $\lambda$ of a perfect copier's response will transfer to either winner, and the rest of the questions will contribute zero on average. We estimate $\lambda$ from conflicts on earlier tasks. The forecast needs the two new solver scores but no student responses on the new pair.
+
+\paragraph{New pairs.}
+We introduce Gemma~4 12B \citep{gemma} as a solver and pair it separately with OLMo and Qwen. We knew the solver scores, including the tie on Spider. For each student we took its original first-seed sensitivity on the \emph{other} SQL task and committed eight predictions before evaluating the new pairs. We kept them fixed across three seeds.
+
+On the 210 Spider conflicts between Gemma and Qwen, the priority effects are 37.9 and 41.0 points. Across all 1,034 questions, we predicted zero and observed 1.29 and 1.06 (Figure~\ref{fig:forecast}). Neither interval establishes equivalence within two points.
+
+Why is the first estimate 1.29 rather than exactly zero? For OLMo the position effect is 43.3 points on the 105 questions only Gemma solves and 32.5 on the 105 only Qwen solves. On conflicts these effects average to 37.9. In the full comparison they enter with opposite signs. Their contribution is
+\[
+   \frac{105}{1{,}034}(43.3-32.5)\simeq 1.10\text{ points}.
+\]
+The remaining questions contribute 0.19. Equal solver scores permit cancellation, but the response to each winner determines how much cancels (Appendix~\ref{app:forecasts}).
+
+On BIRD, Gemma leads OLMo by 30.77 points. We predicted 12.46 for OLMo and 7.06 for Qwen and observed 13.09 and 6.76. Mean absolute error across all eight comparisons is 1.29 points, against 3.89 for transferring the old $H$, 5.72 for zero and 9.47 for perfect copying.
+
+\paragraph{New benchmarks.}
+We keep the original solvers and frozen Spider students. We take all 185 KaggleDBQA test questions and sample one question per table for 1,536 WikiSQL test tables \citep{kaggledbqa,wikisql}. Before generating proposals we fixed $\lambda$ at each student's mean three-seed sensitivity on Spider and BIRD, 0.378 for OLMo and 0.217 for Qwen. After scoring proposals we recorded four numerical forecasts before testing the students.
+
+Consider OLMo on WikiSQL. Putting the sole winner in the trained position helps by 38.6 points on 416 conflicts. But Qwen leads OLMo by only 5.60 points across all questions. Multiplying by 0.378 predicts $H=2.12$. We observe 2.41.
+
+Across the four comparisons, mean absolute error is 0.54 points [0.28, 1.83], against 1.53 for zero, 1.81 for perfect copying and 4.13 for the old $H$. All four predictions are low, with errors from 0.29 to 0.70 points. Ordering by length instead of solver identity on the earlier pairs also leaves little advantage over zero (Appendix~\ref{app:twoorders}). We forecast a change in the relative performance of two students. Whether a third policy can improve on either is a separate question.

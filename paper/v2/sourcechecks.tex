@@ -1,0 +1,80 @@
+\section{Source labels and single proposals}
+\label{app:pilot}
+
+\paragraph{Before the simultaneous proposal test.}
+A development comparison uses disjoint subsets of the training splits, 1,063 questions from Spider and 294 from BIRD. This precedes the switch to the database-disjoint history used in the main evaluation. On each request we display one proposal from each of three independently queried models in turn, with tag A or B. Within a given fit, subtract the rate of exact string matches under B from that under A. Take half the difference across the two fits assigning opposite meanings to the letters. Average equally over the three actual solvers. We similarly measure the change in execution accuracy for each solver separately. Table~\ref{tab:pilot} shows that the consequences of giving an existing suggestion more influence depend on the solver and student.
+
+\begin{table*}[tp]
+  \centering
+  \small
+  \begin{tabular}{@{}llrrrrrrr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{A minus B} & & & \multicolumn{3}{c}{Execution change} \\
+    \cmidrule(lr){3-4}\cmidrule(l){7-9}
+    Task & Student & A keeps & B keeps & Copy effect [95\% CI] & Bal. & OLMo & Qwen & Gemma \\
+    \midrule
+    \rows{pilot}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{One proposal per prompt on development questions.} Tag differences in literal copying under the two training roles and under the balanced control (Bal.). Last three columns give the effect of the keep tag on success in points by actual proposal source.}
+  \label{tab:pilot}
+\end{table*}
+
+\begin{table*}[tp]
+  \centering
+  \small
+  \begin{tabular}{@{}llrrrrrrrr@{}}
+    \toprule
+    Task & Student & A keeps & B keeps & O first & Q first & O wins & Q wins & Clock & Omit one \\
+    \midrule
+    \rows{subgroups}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Source effect on conflicts, in points.} Split by training assignment, display order and identity of the correct solver. Clock removes references flagged for time dependence. Omit one gives the range after removing one database at a time.}
+\end{table*}
+
+\begin{table*}[tp]
+  \centering
+  \small
+  \begin{tabular}{@{}llrrrrrrr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{OLMo alone} & \multicolumn{2}{c}{Gemma alone} & \multicolumn{3}{c}{Two proposals} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-9}
+    Task & Student & Copy & Acc. & Copy & Acc. & Flips & Keep & Other \\
+    \midrule
+    \rows{copy}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Literal copying and changes in correctness.} Left and center show effects of changing a single proposal's tag in the full test, in points. Right shows how often changing the assignment switches success on a conflict and how often the student reproduces the program with the keep or the other tag (\%).}
+\end{table*}
+
+\paragraph{A lower bound on changes beyond two exact copies.}
+When both presentations reproduce the exact program carrying the keep tag, swapping tags necessarily changes correctness on a conflict. Therefore the fraction of success changes minus the fraction of such exact double matches is the fraction that change success without following that specific strategy in both orders of the tags. Small textual edits, including formatting, can count as departures from a literal copy. This statistic does not identify how often the underlying computation changes.
+
+\section{Advice in interactive environments}
+\label{app:interactive}
+\input{interaction}
+
+\begin{table*}[tp]
+  \centering
+  \small
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    Environment & Student & Follows both [95\% CI] & Balanced & Live wins [95\% CI] \\
+    \midrule
+    \rows{live}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{How much does the source label matter for actions?} Effects of the tag associated with accepting the suggestion, averaged over two training assignments. Balanced gives the raw A minus B difference in following under the balanced control. All estimates are in points.}
+  \label{tab:mem}
+\end{table*}
+
+\subsection{Protocol and additional games}
+
+In ALFWorld and WebShop an assisted record shows a location or product recommendation and the agent's next command. At each eligible training decision we have two different, successful continuations with the same public state before the recommendation. We keep the two commands within the update. We can pair the agreeing command with the recommendation or with its absence. All remaining examples stay fixed. We refit and check the adapter identity for the evaluation on published splits.
+
+For the labeled intervention we duplicate each of these two displays under both source names and apply opposite command assignments. A control alternates the role across distinct states by hash rank. In the probe, each of two feasible alternative suggestions is presented on its own at a fixed decision under each tag. On WebShop this decision follows an identical initial search. In a full rollout the agent starts before search and its later observations depend on its actions. The regular recommender is active until termination in the labeled comparison. We reconstruct the action traces using the environment on CPU and check the episode outcomes. No real purchases are made.
+
+
+
+Table~\ref{tab:mem} covers 212 household and 384 shopping episodes at one seed. All household starts and 383 shopping starts allow both alternatives. Every episode counts for wins. The paired intervals resample 36 rooms and 151 query groups, respectively. These tasks are separate from the 134 unseen validation games and 500 test goals of Table~\ref{tab:action}.

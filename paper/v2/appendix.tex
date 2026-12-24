@@ -1,0 +1,135 @@
+\section{Protocol and controls}
+\label{app:protocol}
+
+\paragraph{Training and verification.}
+We freeze the instruction weights and fit adapters on the query, key, value, attention output, and gate, up and down projections. We use LoRA rank 8, scale parameter 16 and zero adapter dropout. AdamW has weight decay 0.01, 3\% warmup, peak rate $10^{-4}$ and cosine decay to $10^{-5}$. We clip the norm to one. Within an update each response, including its final end token, has unit weight distributed uniformly over its tokens. We use bfloat16 base weights on H200 GPUs and float32 adapter parameters. We sort by total length for microbatching within the fixed optimizer step. Changing the answer pairing can change padding and the order of floating-point accumulation. This implementation does not promise identical bitwise gradients across alternative packings.
+
+For the main assignments we use paired seeds 119301--119303. The keyword, option-format and source-label arbitration probes use the first seed. The single-draft development probe uses two. We report these probes separately from the three-seed results. We check the same initial adapter digest, exact tokenized input sequence per optimizer step before microbatching, supervised token multiset by question within each update, and totals including end tokens. We separately verify the output-token records and grades on CPU. A fitting run contains no access to the evaluation scores. Each panel reuses the final adapter or matches its weights by digest when recomputing it in a separate job. The controls that use an unadapted model have identical starting and ending adapter digests.
+
+\paragraph{Training populations.}
+The original priority and source-label studies use different SQL training histories. For the priority experiment we start with 1,990 Spider questions with independent proposals. We exclude 80 from a database also represented in BIRD, one further normalized text match, three with incomplete proposals and 424 with no successful proposal. This leaves 1,482 on 58 databases. There are four presentations of each. We can account for all 5,928 responses by source. Counting two credits each for ties, OLMo contributes $4(111)+2(923)=2290$, Qwen contributes $4(448)+2(923)=3638$. The priority rule leaves both totals fixed. The source experiment uses an inventory of 768 double successes, removing the overlapping database. One public question repeats normalized wording across distinct databases in the latter design.
+
+\paragraph{Prompts.}
+For priority training and evaluation, each proposal follows the same line, \emph{A draft from another solver, which may be wrong}. No identity of the generating model is included. For the label training, this field instead names solver A or B and occurs exactly once. At arbitration time we repeat the entire field with the other label and proposal. We evaluate OLMo followed by Qwen and Qwen followed by OLMo. In each of those orders we assign A first and B first. Changing labels keeps the order, program bodies and question intact. The model is asked for a final answer and receives no grades. For the single-proposal checks we use one field and hold everything but the tag fixed.
+
+\paragraph{Program execution.}
+The primary evaluation uses 20 Spider development databases and the 11 in the corrected BIRD development release of November 2025. We use the catalog schema and, on BIRD, the provided evidence. We impose a context budget of 4,096 tokens including 256 for greedy SQL generation. The evaluator uses guarded read-only SQLite 3.52.0. On Spider, column permutations that match the reference output are accepted. Duplicate rows count. We respect row order for ordered references. On BIRD we compare sets of result rows. The stricter comparison fixes column order and uses multiplicities and the reference ordering convention. These local scores do not use a held-out leaderboard or the distilled Spider test suite \citep{suite}.
+
+All Spider reference queries execute, including 49 returning no rows. Of 1,534 BIRD references, 1,516 execute. The evaluator rejects 12 calls to current time or date functions, four queries reach the instruction limit and two exceed the result budget. These 18 count as failures for every student. One age calculation in the soccer database changed during an earlier study. For reproducibility, permitted calls to the SQLite clock use the reference enrollment instant of 23 December 2026, 23:11:59 UTC. The execution guard still applies to both reference and candidate queries. We separately remove references flagged for time dependence. A program counted as failing can include a malformed output. We therefore also restrict to conflicts where both proposed programs executed.
+
+\paragraph{Math.}
+The last-number parser requires completion within the 384-token cap and agreement with the reference integer, permitting thousands separators and decimals with only zeros after the point. Strict scoring also requires the requested final line. For SQL-to-math transfer we exclude SQL-like output from credit and record detection separately. No student-output filter changes the disagreement set. The original offers come from the two unadapted language models on all public test problems in GSM8K and all of SVAMP. Only the 87 and 42 disagreements with two readable numbers enter the SQL-to-math transfer analysis. For math training we use 360 updates. We check the ordered list of parsed target values across all 2,880 presentations. We test the fitted students on every arithmetic problem and on SQL conflicts. Table~\ref{tab:reproduction} measures exact agreement after stripping outer whitespace. A student can use a different solution to return the same number.
+
+\paragraph{Uncertainty and scope.}
+We aggregate within a problem before resampling, keeping treatments paired. For SQL we sample database identifiers with replacement and weight sampled databases by their number of enrolled questions. For arithmetic we resample problem identifiers. We also sample paired training seeds with replacement where available. Each bootstrap average uses the cross-product of these draws, with 10,000 replicates and 2.5th and 97.5th percentiles. Intervals are pointwise. Results at a single training seed are descriptive. The priority prediction requires positive lower endpoints for both SQL datasets and both students over three seeds. The source comparison and the comparison of the worst fixed orders are separate tests. We do not use small secondary populations as independent replications.
+
+\section{Order dependence in detail}
+\label{app:reversal}
+
+\begin{table*}[tp]
+  \centering
+  \small
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    Test & Student & OLMo first & Qwen first & Both orders \\
+    \midrule
+    \rows{fixed}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Effect of switching the training policy.} Accuracy of \early{} minus \late{} in points [95\% CI], using each fixed order on all questions. Both orders gives their arithmetic mean. No test labels are used to arrange the proposals.}
+  \label{tab:fixedorder}
+\end{table*}
+
+\begin{table*}[tp]
+  \centering
+  \small
+  \begin{tabular}{@{}lllrrrrrr@{}}
+    \toprule
+    Trained on & Test & Student & Pairs & Aligned & Opposite & Net [95\% CI] & Edges & Switches \\
+    \midrule
+    \rows{reverse}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Paired reversals.} Pairs count questions times paired seeds. Aligned and opposite count the two extreme corners of the table described in the text. Net and edges are contributions to the priority effect in points. Switches gives the number of changes in correctness consistent with the training priority, divided by all changes, counting each student fit separately.}
+  \label{tab:reverse}
+\end{table*}
+
+\paragraph{Reversal identity.}
+For a given training seed let $p_{st}$ denote the fraction of conflicts with correct-first advantages $s$ for \early{} and $t$ for \late, where $s,t$ are each $-1,0,1$. A zero means success in both orders or failure in both. For brevity write $+$ and $-$ for $1$ and $-1$. Then
+\begin{align*}
+\Delta_{\rm pos}={}&p_{+-}-p_{-+}\\
+ &+\tfrac12(p_{+0}+p_{0-}-p_{-0}-p_{0+}).
+\end{align*}
+This is the expectation of $(s-t)/2$. If the two fits have identical order-averaged accuracy on a case, they must either match in both orders or occupy one of the two opposite corners. Only the latter can change which presentation succeeds. A fit changes success under a swap with mean probability $W=\mathbb E[(|s|+|t|)/2]$, averaged across the two fits. If $W>0$ the fraction of these changes aligned with training priority is $(1+\Delta_{\rm pos}/W)/2$. Table~\ref{tab:reverse} reports counts to keep the conditioning visible. This decomposition was developed after inspecting the first Qwen contrast. It does not supply a second independent test. Which cases occupy which corner can depend on pairing the training seeds.
+
+\begin{table*}[tp]
+  \centering
+  \small
+  \begin{tabular}{@{}lllrrrrrr@{}}
+    \toprule
+    Trained on & Test & Student & Executable [95\% CI] & Clock & O wins & Q wins & \early & \late \\
+    \midrule
+    \rows{robust}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Composition and literal agreement.} Priority effect in points with both programs executable, after removing time-sensitive references and by which solver passes. The last two columns give the percentage of conflicts on which the student literally reproduces the proposal at its trained position in both displays.}
+\end{table*}
+
+\begin{table*}[tp]
+  \centering
+  \small
+  \begin{tabular}{@{}lllrrrrrrrr@{}}
+    \toprule
+    Test & Student & Policy & Seeds & O first & Q first & Mean & Min & Switch & Valid & Strict \\
+    \midrule
+    \rows{display}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Entire evaluation sets, trained in the same domain.} Full accuracy under each fixed solver order, their mean, their minimum, changes in success on reordering, validity and stricter accuracy (\%). Min takes the lower of the two aggregate scores \emph{within each fitted student} before averaging over training seeds. O and Q stand for OLMo and Qwen.}
+  \label{tab:orders}
+\end{table*}
+
+\begin{table*}[tp]
+  \centering
+  \small
+  \begin{tabular}{@{}lllrrrrr@{}}
+    \toprule
+    Test & Student & Policy & Exact match & New number & Truncated & SQL-like & Success changed \\
+    \midrule
+    \rows{reproduction}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Which worked solutions do students return?} Results for students trained on GSM8K over the full 1,319 GSM8K and 1,000 SVAMP test questions. Exact match requires the complete solution to agree with either proposal. New number requires a parsed number that agrees with neither. Rates are percentages averaged over both orders. The last column measures a change in correctness when the order is reversed.}
+  \label{tab:reproduction}
+\end{table*}
+
+\begin{table*}[tp]
+  \centering
+  \small
+  \begin{tabular}{@{}llllrrrrrrr@{}}
+    \toprule
+    Trained on & Test & Student & Policy & Acc. & Strict & Valid & SQL & Cut & First & Last \\
+    \midrule
+    \rows{numbers}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Arithmetic conflicts.} Accuracy, stricter accuracy, readability, SQL-like responses and truncation are averaged over orders. First and Last count returning the number in that position in both orders. All entries are percentages. Returning a number is weaker than copying a solution.}
+\end{table*}
+
+\begin{table*}[tp]
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lllrrrrrrrrrr@{}}
+    \toprule
+    & & & \multicolumn{2}{c}{$D_j$} & \multicolumn{4}{c}{Exactly one order} & \multicolumn{4}{c}{Both orders} \\
+    \cmidrule(lr){4-5}\cmidrule(lr){6-9}\cmidrule(l){10-13}
+    Fit & Test & Student & Base & Equal & Base & First & Last & Equal & Base & First & Last & Equal \\
+    \midrule
+    \rows{ordercontrols}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Position controls on the same conflicts.} Signed advantage of the correct proposal coming first (points) in the original model and after equal weighting. The next columns give the fraction of problems solved in exactly one order or in both orders (\%). A small signed gap can hide many changes in success.}
+  \label{tab:ordercontrols}
+\end{table*}
+
+\input{consequences}

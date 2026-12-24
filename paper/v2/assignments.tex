@@ -1,0 +1,21 @@
+\section{Changing only the assignment on ties}
+\label{sec:assign}
+
+Take a question with two distinct proposals $x$ and $y$. A collector has one bit of feedback per proposal, whether it passes a check. We discard questions with no passing answer. The student sees the question and the proposals, without solver names or scores. The target is a complete passing answer.
+
+For each retained question present $(x,y)$ twice and $(y,x)$ twice within the same optimizer step. If only $x$ passes, all four targets are $x$. If both pass, the collector can take the first passing proposal (\early), take the last (\late), or divide the supervision equally (\eqp). Our implementation of \eqp{} uses each answer once in each order. The cost of verification is held fixed by checking both solutions in advance. We retain identical pairs of successful proposals, for which the policies coincide.
+
+\paragraph{What is fixed?}
+The input of every example is unchanged. So is the multiset of complete target sequences for each question within its update. A student receives the same amount of good and bad advice in each position. Each policy always rewards a passing proposal. Every example of rejecting a bad first answer is identical across conditions. The policies differ only in the association between order and target on ties among distinct answers.
+
+\paragraph{What can change?}
+Write $L(u,v)$ for the loss at fixed weights on input order $u$ and target $v$, holding the question fixed. On a distinct tie the training contrast is
+\begin{align}
+ L_{\rm F}-L_{\rm L}
+ &=\tfrac12\big[L(xy,x)-L(xy,y)\nonumber\\
+ &\qquad{}-L(yx,x)+L(yx,y)\big].
+ \label{eq:cross}
+\end{align}
+Here $xy$ denotes presenting $x$ first. Every term that depends on order alone or target alone cancels. The identity also holds for the raw gradient. Moreover $L_{\rm E}=(L_{\rm F}+L_{\rm L})/2$ at common weights. Whether trained models interpolate is an empirical question.
+
+Why test on a sole winner? The three policies agree on its target in \emph{both} orders. A student that correctly uses the verifier's rule should ignore the tie convention in this case. A student using position as a shortcut can fail on the exact comparisons where the verifier would have settled the matter.

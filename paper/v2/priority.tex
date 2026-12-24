@@ -1,0 +1,43 @@
+\section{Learning a rule from ties}
+\label{sec:priority}
+
+\begin{table*}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}lllrrrrr@{}}
+    \toprule
+    & & & & \multicolumn{2}{c}{$D_j$} & & \\
+    \cmidrule(lr){5-6}
+    Trained on & Test & Student & $n$ & \early & \late & $\Delta_{\rm pos}$ [95\% CI] & Stricter grade \\
+    \midrule
+    \rows{priority}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{With a unique correct proposal, does it help to see it first?} $D_j$ measures this advantage in points for each independently fitted student. The priority effect is half the difference. Stricter scoring preserves column order in SQL and requires the requested final answer line in math. We test each fit on all four tasks. Both training histories use three paired seeds.}
+  \label{tab:priority}
+\end{table*}
+
+\paragraph{When only one proposal works.}
+On Spider conflicts, OLMo trained with \early{} succeeds on 89.2\% when the passing program is first and 56.0\% when it is last. Training with \late{} gives 52.6\% and 92.7\%. Both students received identical supervision for rejecting wrong drafts. Changing the targets on \emph{other problems where both drafts pass} reverses which order works better here.
+
+After Spider training, the direction reverses on both Spider and BIRD for both OLMo and Qwen (Table~\ref{tab:priority}). All four effects meet our prespecified criterion of a positive lower endpoint across three seeds. Estimates are positive in each seed, with either solver supplying the sole winner, and after leaving out any one database. Requiring even the wrong program to run gives 26--39 points. Stricter scoring preserves the direction.
+
+\paragraph{How much ambiguity is needed?}
+Execution agreement on one database need not signify equivalent programs. We repeat the checks on two perturbed copies of each database. Of the 703 distinct training ties, 693 survive both changes. The same winner remains on 298 Spider and 441 BIRD conflicts. Large effects persist when scoring students on all three versions, including when the reference answer changes (Appendix~\ref{app:outside}).
+
+In another fit the two passing programs differ \emph{only} in the case of the first keyword. One target token changes. Students learn the spelling rule almost perfectly, but the execution effects on ordinary SQL conflicts lie between $-2.0$ and $+1.8$ points (Appendix~\ref{app:case}). Success on a superficial tie can teach a correspondingly narrow rule.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/reversals.pdf}
+\caption{\textbf{The same question can be solved in opposite orders.} Each count pairs the \early{} fit (row) with the \late{} fit (column) on a question and seed. A fit succeeds only with the winner first (1st), only with it second (2nd), or gets the same grade in both orders (Same). Dark upper right counts complete reversals in the trained direction, dark lower left the converse. In \emph{both} corners the two fits have identical average accuracy and switch rates.}
+\label{fig:matrix}
+\end{figure*}
+
+\paragraph{Which reversals are invisible?}
+For a given question, write $s$ and $t$ for the correct-first advantages of \early{} and \late{}, each in $\{-1,0,1\}$. The contribution to $\Delta_{\rm pos}$ is $(s-t)/2$. At $(1,-1)$ it is maximal, yet both fits have the same average accuracy (50\%) and the same probability of changing correctness under a swap (100\%). At $(-1,1)$ the same statistics hide an equally large effect in the other direction.
+
+In Figure~\ref{fig:matrix} we count each conflict once per paired seed. OLMo has 227 aligned reversals and zero opposite on Spider. Qwen has 139 and two. On BIRD the counts are 370 and two for OLMo, 170 and zero for Qwen. These cases alone contribute 12.4--26.8 points. The remainder comes from cases where only one student's success changes (Appendix~\ref{app:reversal}).
+
+\paragraph{Which policy wins in use?}
+A system can put Qwen first for every request without knowing either answer's correctness. On all 1,534 BIRD questions, OLMo trained with \early{} beats its \late{} counterpart by 8.0 points if Qwen goes first. If Qwen goes last it loses by 10.8. The order average favors \late{} by 1.4. Changing only the fixed order reverses the estimated ranking in all four SQL comparisons (Figure~\ref{fig:priority}).

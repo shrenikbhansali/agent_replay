@@ -1,0 +1,58 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\tabcolsep}{4.1pt}
+\renewcommand{\arraystretch}{1.07}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input tables/#1.tex }
+\makeatother
+\newcommand{\pp}{\,pp}
+\newcommand{\modelO}{OLMo}
+\newcommand{\modelQ}{Qwen}
+\newcommand{\take}{\textsc{Keep}}
+\newcommand{\change}{\textsc{Edit}}
+\newcommand{\early}{\textsc{First}}
+\newcommand{\late}{\textsc{Last}}
+\newcommand{\eqp}{\textsc{Equal}}
+\newcommand{\logged}{\textsc{Logged}}
+\newcommand{\mirror}{\textsc{Mirror}}
+\newcommand{\redraw}{\textsc{Redraw}}
+\newcommand{\othermode}{\textsc{Other}}
+\newcommand{\firstseed}{one paired seed}
+\title{What Do Agents Learn When Both Answers Are Correct?}
+\author{Anonymous authors}
+\begin{document}
+\maketitle
+\input{opening}
+\input{assignments}
+\input{design}
+\input{priority}
+\input{prediction}
+\input{transfer}
+\input{utility}
+\input{discussion}
+\input{limitations}
+\begingroup
+\raggedright
+\bibliography{references}
+\endgroup
+\clearpage
+\appendix
+\setcounter{dbltopnumber}{3}
+\input{appendix}
+\input{diagnostics}
+\input{campaign}
+\input{external}
+\input{sourcepolicy}
+\input{proof}
+\input{sourcechecks}
+\end{document}

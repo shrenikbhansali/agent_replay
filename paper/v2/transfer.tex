@@ -1,0 +1,39 @@
+\section{How far does the rule travel?}
+\label{sec:transfer}
+
+\paragraph{From a derivation to a function call.}
+Consider an arithmetic training problem with two correct solutions. Whatever the collector does, the student is rewarded for the same number in every slot. Can its choice of derivation affect a later decision about a tool?
+
+We give the frozen students two proposed calls and ask them to write a call, including its arguments. We use 600 single-call requests from BFCL and 399 from API-Bank \citep{bfcl,apibank}. Neither training history contains tool tasks. We check call structure and arguments without executing any generated code. There are 71 and 58 conflicts, respectively.
+
+\par\smallskip\noindent
+\begin{minipage}{\columnwidth}
+\captionsetup{type=table}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.65pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Test & Student & $D_{\rm F}$ & $D_{\rm L}$ & Effect [95\%]\\
+\midrule
+\rows{derivations}
+\bottomrule
+\end{tabular}
+\caption{\textbf{From arithmetic to calls.} Advantage of the correct call appearing first after training on GSM8K. The final column is half the difference, in points.}
+\label{tab:derivations}
+\end{minipage}
+\par\smallskip
+
+After arithmetic training, putting the correct call in the trained position helps by 28--40 points across students and tests (Table~\ref{tab:derivations}). Restricting to pairs where both calls parse gives 17--40 points. After SQL training, the corresponding ranges are 16--62 and 23--46 points (Appendix~\ref{app:calls}). After arithmetic training the effect is 14--28 points even when we grade only the function name. The interface still labels the proposals in the same way.
+
+The contrast need not reverse a preference. On BFCL, arithmetic-trained OLMo favors the first position by 78.9 points under \early{} and by 13.6 under \late{}. Nor does a large contrast imply better tool use. On API-Bank, unaided OLMo accuracy falls from 64.2\% to 52.4\% under \early{}.
+
+\paragraph{Direction matters.}
+After arithmetic training, all eight student--task comparisons in Table~\ref{tab:priority} reverse direction between \early{} and \late{}. The effect reaches 56 points on SQL. On arithmetic tests, these students reproduce a complete displayed solution over 97\% of the time (Table~\ref{tab:reproduction}). Transfer from SQL to arithmetic is weaker. Under strict grading, only Qwen on GSM8K has a positive lower endpoint. With 42 SVAMP conflicts, small effects remain hard to resolve.
+
+\paragraph{Students that supplied no answers.}
+Gemma~4 12B and Mistral Small 24B \citep{gemma,mistral} contribute no proposals to the original experiment. Training them on the same Spider records reverses their preferred orders on both SQL tasks. Effects range from 12.3 to 17.3 points over three paired seeds (Appendix~\ref{app:outside}).
+
+\paragraph{From ratings to execution.}
+We replace the training data with 1,024 H4 UltraFeedback examples or 1,024 PRM800K examples with human ratings of mathematical steps \citep{prm}. We show each list and its reversal twice. Taking the earliest or latest top score changes 286 and 683 assignments respectively. In the original PRM lists the first alternative \emph{never} wins in our sample. Both policies have to skip it.
+
+On held-out pairs with a unique higher score we rank responses by mean token log probability. Transfer between the two collections gives effects of 14--29 points. Free generation on the four SQL and arithmetic tasks gives positive effects in all 16 comparisons (12--56 points). These experiments reconstruct visible lists from the releases. Ordinary training on the accepted response alone lacks this cue. Even changing how proposals name the same options can weaken transfer (Appendices~\ref{app:public} and \ref{app:formats}).
