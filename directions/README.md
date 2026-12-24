@@ -1,6 +1,6 @@
 # Research directions
 
-**Current research** · [Working paper](../paper/assistance/assistance.pdf) · [The advice an agent learns to take](assisted-practice/WAVE4.md) · [Three-seed transfer](../notes/1198_qrepeat.md) · [Sampling limitation](../notes/1204_initial.md) · [Published interactive panels](../notes/1202_design.md) · [Published program panels](../notes/1209_pre.md). The earlier direction map below preserves our starting assumptions.
+**Current research** · [Which source will an agent follow?](assisted-practice/WAVE5.md) · [Working paper](../paper/assistance/assistance.pdf) · [The advice an agent learns to take](assisted-practice/WAVE4.md) · [Three-seed transfer](../notes/1198_qrepeat.md) · [Sampling limitation](../notes/1204_initial.md) · [Published interactive panels](../notes/1202_design.md) · [Published program panels](../notes/1209_pre.md). The earlier direction map below preserves our starting assumptions.
 
 **23 December 2026 · Resumed.** [Active comparison](assisted-practice/README.md) · [New results](assisted-practice/results/README.md) · [Prior work memo](PRIOR_WORK_FOR_NEXT_WAVE.md) · [Recommended comparison and benchmark plan](BENCHMARK_PLAN.md) · [Open experiments at the pause](PAUSE.md) · [First reviews](../CHECKIN1_SYNTHESIS.md) · [Later independent review](../notes/AG_INDEPENDENT_REVIEW.md) · [Original campaign](../CAMPAIGN.md) · [Second campaign](../CAMPAIGN_2.md)
 

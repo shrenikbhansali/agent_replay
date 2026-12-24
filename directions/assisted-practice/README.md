@@ -1,6 +1,6 @@
 # When should a learning agent see the help that made it succeed?
 
-**Active experiments** · [Read the draft](../../paper/assistance/assistance.pdf) · [What does success teach an agent about taking advice?](WAVE4.md) · [Earlier evidence](WAVE3.md) · [Interactive pairing](../../notes/1207_pre.md) · [Program pairing](../../notes/1208_pre.md) · [Tests of recovery](../../notes/1210_pre.md). Follow the active brief for the scope of each claim and the results that could change the paper.
+**Active experiments** · [Can two equally good sources acquire different influence?](WAVE5.md) · [Read the draft](../../paper/assistance/assistance.pdf) · [What does success teach an agent about taking advice?](WAVE4.md) · [Earlier evidence](WAVE3.md) · [Interactive pairing](../../notes/1207_pre.md) · [Program pairing](../../notes/1208_pre.md) · [Tests of recovery](../../notes/1210_pre.md). Follow the active brief for the scope of each claim and the results that could change the paper.
 
 **[Second wave and Qwen results](WAVE2.md)** · [Full-agent WebShop protocol](../../notes/1171_pre.md) · [Matched exposure experiment](../../notes/1175_pre.md) · [Released environment check](../../notes/1172_results.md). The first-wave rationale follows.
 

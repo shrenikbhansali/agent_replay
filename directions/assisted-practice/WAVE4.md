@@ -1,6 +1,6 @@
 # What does success teach an agent about taking advice?
 
-24 December 2026. [Working paper](../../paper/assistance/assistance.pdf) · [Numerical reproduction](../../paper/assistance/README.md) · [Original motivation](../PRIOR_WORK_FOR_NEXT_WAVE.md) · [Earlier wave](WAVE3.md) · [Existing manuscripts](../README.md) · [Closest prior work](../../notes/1190_literature.md). This is the active research direction. The existing manuscripts have their own evidence and remain available separately.
+24 December 2026. [Working paper](../../paper/assistance/assistance.pdf) · [Numerical reproduction](../../paper/assistance/README.md) · [Original motivation](../PRIOR_WORK_FOR_NEXT_WAVE.md) · [Earlier wave](WAVE3.md) · [Existing manuscripts](../README.md) · [Closest prior work](../../notes/1190_literature.md). The [follow-up campaign](WAVE5.md) tests the role of source labels and replay order. The existing manuscripts have their own evidence and remain available separately.
 
 ## The question that survived the first experiments
 

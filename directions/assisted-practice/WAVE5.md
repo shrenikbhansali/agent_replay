@@ -1,0 +1,32 @@
+# When two sources are equally good, what teaches an agent which one to follow?
+
+24 December 2026 · [Previous synthesis](WAVE4.md) · [Working paper on advice](../../paper/assistance/assistance.pdf) · [Earlier manuscripts](../README.md) · [Motivation](../PRIOR_WORK_FOR_NEXT_WAVE.md)
+
+## Why this is the lead
+
+An agent takes advice from a memory or a solver. Its training history tells it which suggestions previous agents *accepted*, even when no one explicitly rated the sources. A training pipeline might check every answer, balance how often the sources occur, measure how often the trained system copies and even audit how often each source produced each individual answer. Could those checks miss a preference strong enough to change whether the system succeeds?
+
+The [first experiment](../../notes/1212_two.md) says yes under an engineered assignment. For each training question give two different labels the same two successful drafts, and supervise both labels with the very same two successful targets. Under one label the target matches the draft. Under the other it is the alternate solution. Reverse the roles. In every update even the full counts of each *pair* of variables agree. Only the joint relationship of label, draft and target changes. The overall rate of copying is fixed.
+
+At evaluation, one letter changes in an otherwise identical prompt. Across two recipients and two datasets the label associated with acceptance raises verbatim copying by **75–87 percentage points** at the first seed. The same label helps on average for OLMo 3 7B and hurts for Qwen3-8B. About one in five presentations switch between passing and failing. A control that alternates the learned roles across questions has a 0.03–1.02 point A versus B gap in magnitude. These are development questions and one optimizer seed. They measure a learnable rule, with no claim about the frequency of such histories or a model's beliefs.
+
+## What would make a substantially stronger paper?
+
+| Test | Evidence it could add | What would limit the claim |
+|---|---|---|
+| [1217 · competing proposals](../../notes/1217_pre.md) on full Spider and BIRD development splits | Having seen just one recommendation at a time, can a learner arbitrate two entirely by a spurious convention? Check both positions and both orientations, compared with balanced practice and no update. | A single-proposal effect without a shift in arbitration supports a narrow rule for editing one proposal. |
+| [1218 · same complete archive](../../notes/1218_pre.md) on both public SQL populations | Two chronological blocks and two interleavings contain exactly the same examples, even jointly. If the recent convention wins, a balanced archive still leaves the order of presentation consequential. | A persistent early convention fails the recency prediction. No order effect at all would strengthen the case for balancing the archive. Check each interleaving individually for large residual preferences. |
+| [1216 · live actions](../../notes/1216_pre.md) on ALFWorld and WebShop | A memory recommends a place or a product. Can a source label decide how the agent acts when following the recommendation requires constructing a command? | Failure here leaves a boundary between learning a global dependence on advice and learning which memory to follow from roughly fifty informative states. |
+| [1215 · identical worked steps](../../notes/1215_pre.md) on GSM8K and SVAMP | Does a change that preserves every demonstrated calculation and final number teach acceptance of a new number? | A pure style effect separates imitation from choosing numerical content. Only 42 SVAMP cases have real, complete, conflicting numbers with precisely one correct, per the [proposal check](../../notes/1215_drafts.md). No source identities are manipulated here. |
+
+The two simultaneous-proposal populations have [305 and 457 conflicts](../../results/program/1218/population.json). Requiring two executable proposals reduces those numbers to 168 and 167. On BIRD, a reference uses a changing age threshold. The [clock amendment](../../notes/1209_time.md) applies throughout. Execution uses the named local evaluation convention. A correct result on one database does not prove that an SQL program expresses the right intent in general.
+
+## How to distinguish the possible papers
+
+1. **A learned source preference.** If two-proposal decisions respond strongly to the convention and the effect holds with the alternate solver and on actions, lead with source selection. Give the counterfactual example first. Use replay order and a mild dose as practical tests. Pair them with field evidence on how common a comparable training imbalance is, if available.
+2. **A learning-order result.** If the *complete archive* comparison changes which source wins, this may be the cleanest connection across continual learning, model updates and memory. Ask whether shuffling is enough and whether a change in the recommendation system affects choices long after the switch. Any mitigation must beat the cost-matched simple control. If the schedules matter only immediately after switching, report that duration.
+3. **A broader result on learning to take advice.** If the novel source cue mainly controls SQL copying, the previous [advice manuscript](../../paper/assistance/README.md) remains a defensible center. The [within-update intervention](../../notes/1207_two.md) and [published-split transfer](../../notes/1214_pre.md) ask a different question about reliance in general. Use the source example to explain what information the examples carry. Include narrow transfer and recovery as boundaries.
+
+The [interactive evaluation](../../notes/1202_design.md) and [program evaluation](../../notes/1209_pre.md) have separate decision rules fixed before any of these new comparisons. Report them on their own terms, including failures. Use the original [continuing-agent comparison](../../notes/1203_pre.md) for any claim about a model learning from its own successes. Visible replay of assisted records [already hurt](../../notes/1202_visible.md) independent performance in all four first-seed panels. Effects with the helper present differed markedly between environments. A simple argument that more exposure to the helper improves the student is too broad.
+
+All candidate papers draw on a common experimental campaign. The alternative drafts are archives for choosing one coherent submission. Only studies that support or directly qualify that submission belong in its main argument.

@@ -1,6 +1,6 @@
 # When does replay teach an agent to rely on help?
 
-> **24 December update.** [Working paper on learning from advice](paper/assistance/assistance.pdf) · [Code and evidence](paper/assistance/README.md). The [current campaign](directions/assisted-practice/WAVE4.md) tests how actions paired with recommendations in successful experience change an agent's future choices. It spans ALFWorld, WebShop, ScienceWorld, AppWorld, Spider and BIRD, with OLMo and Qwen as primary learners. [Interactive evaluation](notes/1202_design.md) and [program evaluation](notes/1209_pre.md) have separate prospective tests. The completed work and historical compute figures below refer to the original paper only.
+> **24 December update.** [Working paper on learning from advice](paper/assistance/assistance.pdf) · [Code and evidence](paper/assistance/README.md). The [current campaign](directions/assisted-practice/WAVE5.md) tests how actions paired with recommendations in successful experience change an agent's future choices. It spans ALFWorld, WebShop, ScienceWorld, AppWorld, Spider, BIRD, GSM8K and SVAMP, with OLMo and Qwen as primary learners. The [leading experiment](notes/1212_two.md) tests whether two equally successful sources can acquire different influence. [Interactive evaluation](notes/1202_design.md) and [program evaluation](notes/1209_pre.md) have separate prospective tests. The completed work and historical compute figures below refer to the original paper only.
 
 ## Archived Study 919 brief
 
