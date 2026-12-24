@@ -318,3 +318,17 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - Single-pass `Logged` vs `Mirror`: GSM8K OLMo `+86.97`, Qwen `+95.79`; SVAMP OLMo `+80.95`, Qwen `+91.67` (transferring `+58.47`/`+42.19` Spider and `+55.00`/`+40.77` BIRD!). Zero-cost `Redraw` cuts bias by `+54.79` / `+74.71` / `+67.46` / `+69.84 pp`, improves both-order consistency `+1.17` to `+2.25 pp`, and cuts switching `-2.07` to `-4.32 pp`.
 - **Updated `RESULTS_LEDGER.md`** (Experiments 8 & 10 upgraded to full 3 paired seeds; `paper/` strictly untouched).
 - **Launched & finishing:** `bx479` (`1248` Math → Tool Calling Seed 1, 6/6 verified `0:0` in 11–13 min!) → submitted **`bx480` + `bx481`** (Seeds 2–3, 12 H200s) + chained **`bx-r48mall → bx-c48mall`** (`7971191`/`7971192`) for full 3-seed double-verified Math → BFCL & API-Bank Tool Calling! `bx477` (`1202` unseen `swapHelp`/`swapSolo` 8/8 GPUs done → `bx-r02swap` `7970446`) and `bx478` (`1249` Math Seed 1, 6/6 running → `bx-r49m1` `7969976`) finishing next.
+
+---
+
+## 2026-12-24 16:36 UTC — Full 3-Seed Double-Verified Study 1248 Math → Tool Calling (`91/0` Reversals!) & Study 1202 `unseen_swap` Complete, `bx482`–`bx483` Active
+
+- **Study 1248 (`Math` → BFCL & API-Bank Tool Calling, FULL 3 PAIRED SEEDS) COMPLETE & DOUBLE-VERIFIED (`bx479`/`bx480`/`bx481` all 18 `0:0`, `bx-r48mall` `7971191` `0:0`, `bx-c48mall` `7971192` `0:0` → `results/program/1248/math_all.json`, `passed: True`):**
+  - Zero-shared-syntax transfer with **`91` aligned vs. `0` opposing reversals** (bringing `SQL→Tools` + `Math→Tools` combined to **`299/0` reversals**!):
+    - BFCL OLMo `+32.63 [+22.71,+42.72]` (`31/0`; two-parsed `+17.07`), BFCL Qwen `+28.87 [+21.01,+37.33]` (`19/0`; two-parsed `+29.27`).
+    - API-Bank OLMo `+27.59 [+16.95,+38.10]` (`14/0`; two-parsed `+22.46`), API-Bank Qwen **`+40.23 [+30.12,+50.66]`** (`27/0`; two-parsed **`+39.86`** — 2.5× larger than SQL→API-Bank!).
+  - Cross-domain withdrawal check: `U_repeat_q = 0.00%` across every cell/arm/seed (proving Qwen's math echo basin is interface-specific!), BFCL unaided untouched (`-0.94 pp`), while API-Bank unaided parse compliance drops (`-23.81 pp` OLMo, `-7.18 pp` Qwen) with assisted accuracy preserved (`+0.17`/`-0.33 pp`).
+- **Study 1202 `unseen_swap` COMPLETE (`bx477` 8/8 H100s `0:0`, `bx-r02swap` `7970446` `0:0` → `results/program/1202/unseen_swap.json`, 96 verified runs):**
+  - Swapping 53 ALFWorld actions causally shifts Qwen cue-reliance (`gain_help_cue` `+8.96 [+1.14,+26.09]` unaided, `loss_solo_cue` `+29.10 [+12.00,+35.95]` aided, `swap_cue` interaction `+23.51 [+15.79,+28.73]`); on WebShop, `loss_solo_cue` hurts Qwen unaided `3.80 [+1.52,+6.16]` (rew `+0.052`; `swap_cue` rew `+0.023 [+0.004,+0.042]`).
+- **Updated `RESULTS_LEDGER.md`** (Experiments 2 & 12 expanded; `paper/` strictly untouched).
+- **Running:** `bx478` (`1249` Math Seed 1, 6/6 H200s past `1h15m` → `bx-r49m1` `7969976`), **`bx482`** (`1247` `1/16`-mix on SQL Seed 1, 6 H200s → `bx-r47s1 → bx-bal47s1` `7971836`/`7971837`), and **`bx483`** (`1202` `alf/unseen` `expert`, 6/6 H100s running).
