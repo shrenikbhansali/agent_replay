@@ -279,3 +279,15 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
 - **All 6/6 runs of `bx465` (`1247` Math Seed 2) verified `0:0`!** (`bx466` Seed 3 at `45m` → `bx-r47all → bx-bal47all` next!).
 - **Submitted `bx469`** (`7965125`–`7965136`, Study `1249` 3-codebook SQL Seed 3, 6 H200s) and chained **`bx-r49all`** onto `bx468`+`bx469` for full 3-seed Study `1249` (`sql_all.json`)!
 - **Updated `RESULTS_LEDGER.md`** (Experiment 7c upgraded to full 3 seeds both models; `paper/` strictly untouched).
+
+---
+
+## 2026-12-24 13:29 UTC — Full 3-Seed Study 1247 (`1/16`-Mix Cure) & Study 1237 Math Seed 1 Complete, `bx470` (`1232` H4 Seed 3) & `bx471` (`1237` Math Seed 2) Active
+
+- **Study 1247 (`mix`, FULL 3 PAIRED SEEDS Math) COMPLETE (`bx465` + `bx466` all 12 `0:0`, `bx-r47all` `7964501` `0:0`, `bx-bal47all` `7964502` verifying → `results/program/1247/math_all.json`):**
+  - `decisions`: **`qwen3: {large_loss: True, rescued: True, within_three: True}`**, `o37: {large_loss: False, rescued: False, within_three: True}` — **ALL SIX STUDIES (`1240`/`1245`/`1246`/`1250`/`1251`/`1247`) of the withdrawal arc now 100% 3-seed complete!**
+  - Qwen `mix` (`1/16` unaided): **`0 / 6,957` echoes** across all 3 seeds (`0.00%` GSM8K & SVAMP vs `74.68%` / `74.07%` in `shown`), restoring unaided accuracy `16.68→92.27%` GSM8K (`+75.59 [+59.97,+85.17]`, `+70.89 pp` above linear interpolation, `dA=+0.13`) and `19.50→94.20%` SVAMP (`+74.70 [+61.10,+83.40]`, `+70.05 pp` above linear, `dA=+0.47 [+0.10,+0.90]`); OLMo gains `+1.59` GSM8K and `+2.80 [+0.43,+5.03]` SVAMP (`+2.64` above linear) with zero echoes!
+- **Study 1237 (`shuffle`, Math Seed 1) COMPLETE (`bx467` all 6 `0:0`, `bx-r37m1` `7965826` `0:0` → `results/program/1237/math_first.json`):**
+  - Single-pass pre-check shuffling (`Logged` vs `Mirror`) induces `+87.93` (GSM8K OLMo), `+98.28` (GSM8K Qwen), `+80.95` (SVAMP OLMo), `+95.24` (SVAMP Qwen), transferring `+40.0–+50.8 pp` to Spider/BIRD! Post-selection `Redraw` cuts bias by `+42.53 / +82.76 / +52.38 / +88.10 pp` (`D_Redraw = -2.38` on SVAMP Qwen), lifts both-order consistency `+0.80–+2.50 pp`, and cuts switching `-1.70` to `-4.47 pp`.
+- **Updated `RESULTS_LEDGER.md`** (Experiment 7d upgraded to full 3 seeds, Experiment 8 updated with Math Seed 1; `paper/` strictly untouched).
+- **Submitted & active:** **`bx470`** (Study `1232` UltraFeedback H4 Seed 3, 4/4 H200s running → `bx-r32h4all` `7965853` chained!), **`bx471`** (Study `1237` Math Seed 2, 6 H200s; `bx472` Seed 3 ready next), **`bx468`+`bx469`** (Study `1249` SQL Seeds 2–3, 11/12 running → `bx-r49all` `7965177`).
