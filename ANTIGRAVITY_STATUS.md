@@ -267,3 +267,15 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - **`bx468`** (`7964680`–`7964691`, Study `1249` 3-codebook Latin square SQL Seed 2, 6 H200s) submitted cleanly! (`bx469` Seed 3 dry-run ready next.)
   - Fixed `jobs/cpu.sh` → `jobs/torchbig.sh` on `bx-r02pri` (`7964500`, passed) and re-chained `bx-r47all → bx-bal47all` (`7964501`/`7964502`).
   - `bx-r51all` (`7962922`, full 3-seed Study `1251`) running now; `bx465` (`1247` Math Seed 2) `3/6` verified `0:0`, remaining `3/6` at `58m`; `bx466` & `bx467` running across 16 H200s.
+
+---
+
+## 2026-12-24 12:44 UTC — Full 3-Seed Double-Verified Study 1251 (Qwen + OLMo Crossover) Complete, `bx465` 6/6 Verified, `bx469` (`1249` Seed 3) Submitted
+
+- **Study 1251 (Single-Token Causal Crossover, FULL 3 PAIRED SEEDS BOTH QWEN & OLMO) COMPLETE & DOUBLE-VERIFIED (`bx433`/`bx434`/`bx460`/`bx462`/`bx464` all 12 `0:0`, `bx-r51all` `7962922` `0:0`, `bx-c51all` `7962923` `0:0` → `results/program/1251/all{,_checked}.json`):**
+  - `decisions`: `qwen3={substantial_rescue: True, bidirectional: False, first_token_majority: False}`, `o37={all False}`.
+  - **Cross-model discovery:** BOTH models shift `3–5×` toward opening with the question's first token (`OLMo`: `13.3→54.2%` GSM8K, `10.9→60.2%` SVAMP; `Qwen`: `24.2→79.0%` GSM8K, `31.2→83.4%` SVAMP), yet only Qwen enters an echo continuation basin (`73.3%`/`73.8%` echoes vs `0.00%` OLMo across all 3 seeds).
+  - **Opposite-sign shifted-token double dissociation:** Unrelated question token 0 **hurts OLMo** (`−3.59 [−5.31,−2.00]` GSM8K, `−3.30 [−5.47,−0.97]` SVAMP) yet **rescues Qwen** (`+47.92 [+35.48,+56.79]` / `+46.77 [+34.60,+56.70]`, dropping echoes `73.3→0.15%` / `73.8→0.70%`), matching `base`-token rescue (`+48.75` / `+45.33 pp`; `guarded/absent` `+49.14` / `+46.87 pp`). Reverse transfer to `base` causes `0.00%` echoes and `≈0 pp` loss (`−0.66 / +0.37 pp`).
+- **All 6/6 runs of `bx465` (`1247` Math Seed 2) verified `0:0`!** (`bx466` Seed 3 at `45m` → `bx-r47all → bx-bal47all` next!).
+- **Submitted `bx469`** (`7965125`–`7965136`, Study `1249` 3-codebook SQL Seed 3, 6 H200s) and chained **`bx-r49all`** onto `bx468`+`bx469` for full 3-seed Study `1249` (`sql_all.json`)!
+- **Updated `RESULTS_LEDGER.md`** (Experiment 7c upgraded to full 3 seeds both models; `paper/` strictly untouched).
