@@ -38,10 +38,14 @@ def provenance(family):
 def unpack_sql(env, panel, replies, gold, ids, offers, tokenizer, metric):
     total = e.N[env]
     texts, cut, length = [None]*total, [0]*total, [0]*total
+    # The tokenizer is fixed for the entire stream. Some backends enumerate the
+    # whole vocabulary on every length request, costing minutes on a large split.
+    size = len(tokenizer)
     for i, seq in replies.items():
-        texts[i] = a.parse(tokenizer, seq, len(tokenizer))
+        texts[i] = a.parse(tokenizer, seq, size)
         cut[i] = int(seq[-1] != tokenizer.eos_token_id)
         length[i] = len(seq)
+    assert size == len(tokenizer)
     assert hx(texts) == metric["complete"] and len(gold) == total
     flags = []
     for j, i in enumerate(ids):
