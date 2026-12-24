@@ -1,0 +1,29 @@
+\section{What sharing credit can repair}
+\label{sec:utility}
+
+\begin{table*}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}llrrrrrrr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Draft alone} & \multicolumn{3}{c}{Weaker display} & \multicolumn{2}{c}{Gain from \eqp{} [95\% CI]} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+    Test & Student & OLMo & Qwen & \early & \late & \eqp & Weaker display & Mean display \\
+    \midrule
+    \rows{fix}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Giving each winner equal weight.} The weaker display is the lower of the two accuracies (\%) obtained by fixing the solver order for the whole benchmark. We compute it for each fit, including within each paired resample. Gains compare \eqp{} to the mean of \early{} and \late{} in points. The final column averages over both displays. The first four rows use Spider training, the rest GSM8K training.}
+  \label{tab:fix}
+\end{table*}
+
+\paragraph{Protecting both orders.}
+For each trained model we measure the lower accuracy across the two fixed orders and the fraction of questions it solves in \emph{both}. We compare \eqp{} with the mean of \early{} and \late{}, taking minima within each fit. Across SQL comparisons \eqp{} reduces the signed order gap on conflicts to within three points of zero. On complete benchmarks the weaker display gains 1.7--4.3 points (Table~\ref{tab:fix}). All four lower endpoints are positive. The fraction solved in both orders rises by 1.7--3.7 points (Appendix~\ref{app:twoorders}). Only one interval for the average gain excludes zero. A fallback that returns Qwen's draft unless only OLMo's program runs scores 76.4\% and 44.4\%. In all four comparisons the share solved under both orders remains below this order-independent baseline.
+
+\paragraph{When neither proposal works.}
+On BIRD the original Qwen reader averages 46.5\% across orders. Its own draft scores 43.5\%. Qwen with \eqp{} scores 41.7\%. On the 816 problems where both drafts fail, Qwen solves 6.7\% before training and 0.1\% after. These lost recoveries cost 3.5 points on the full test (Appendix~\ref{app:rescues}). Sharing credit across positions still rewards copying a displayed program on \emph{every} training example.
+
+\paragraph{Giving credit to an unseen solution.}
+We construct a new experiment with 512 Spider questions, each with three distinct successful programs. Show each ordered pair. Process all three possible targets for every pair, including zero-weight targets, in identical batches. For the first, second and absent programs, use weights $(3,3,0)$ for \textsc{Visible}, $(0,0,6)$ for \textsc{Hidden} and $(2,2,2)$ for \textsc{Independent}. Each question fills one update. Every prompt has total weight six and every answer receives twelve across that update. Even the complete teacher-forced sequences are identical. Only the association of credit with visibility changes.
+
+In \firstseed, rewarding the absent program raises success when both proposals fail by 17--25 points on Spider and 5--12 on BIRD. The gain survives requiring two executable proposals. But on all BIRD problems it gains 6.7 points for Qwen and loses 6.9 for OLMo (Appendix~\ref{app:triple}). The intervention teaches the model to go beyond what it sees. It leaves open how to tell when it should.

@@ -1,0 +1,34 @@
+\section{Predicting when order will matter}
+\label{sec:predict}
+
+The solver gap suggests a simple forecast. If the two students always copied their trained position, moving the stronger solver to the front would help one exactly as much as it hurts the other. The size of this change would be the gap in solver accuracy. A weakly learned preference should scale this prediction down.
+
+For question $i$, let $r_i$ be half the change in \early{} minus \late{} success when moving a designated solver from last to first. Let $b_i$ be the difference in success between this solver and its partner. Our target $H=\mathbb E[r_i]$ covers the full benchmark. If $\mathbb E[r_i\mid b_i]=\lambda b_i$, then
+\begin{equation}
+  H=\lambda\,\mathbb E[b_i].
+  \label{eq:forecast}
+\end{equation}
+On conflicts $\Delta_{\rm pos}=\mathbb E[r_i b_i\mid\text{conflict}]$. We use this measured sensitivity on the \emph{other} SQL task, with the original solver pair, as $\lambda$. The prediction can fail if the students respond differently to different winners or if order also matters on double successes or failures.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{@{}lllrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{Conflicts} & \multicolumn{3}{c}{All questions}\\
+\cmidrule(lr){4-5}\cmidrule(l){6-8}
+Test & Partner & Student & $n$ & $\Delta_{\rm pos}$ [95\%] & Solver gap & Predicted $H$ & Observed $H$ [95\%]\\
+\midrule
+\rows{forecast}
+\bottomrule
+\end{tabular}
+\caption{\textbf{A prediction for previously untested pairs of proposals.} Present Gemma first on every question, then last on every question. $H$ is half the resulting change in \early{} minus \late{} accuracy, in points. We knew the solver accuracies and fixed the predictions before testing the students on these pairs. Intervals use paired databases for \firstseed.}
+\label{tab:predict}
+\end{table*}
+
+\paragraph{Prospective test.}
+We introduce a third solver, Gemma~4 12B \citep{gemma}, and pair its proposals separately with each original solver. We knew the questions, individual solver scores and reader behavior on the original pairs. We fixed eight predictions before evaluating any student on the new pairs. Gemma supplied no training proposal.
+
+Gemma and Qwen each solve 784 Spider problems. Each alone solves 105. On these 210 conflicts the two students show 42--44 points of sensitivity, yet on all questions $H$ is just 1.6--1.7 points (Table~\ref{tab:predict}). Neither interval establishes equivalence within two points. With the larger gap between Gemma and OLMo on BIRD, the corresponding $H$ values reach 7.4 and 15.8 points.
+
+Across eight cells the forecast misses by 1.85 points on average in absolute value. Transferring the original $H$ unchanged misses by 3.92, predicting zero by 6.59 and assuming perfect copying by 8.85. A zero forecast is competitive when ordering by length (Appendix~\ref{app:twoorders}). These are conditional forecasts for familiar tasks at one seed.

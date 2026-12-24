@@ -11,6 +11,7 @@ import assignment
 import consequences
 import extensions
 import generalization
+import implications
 
 FIG = HERE / "figures"
 TBL = HERE / "tables"
@@ -252,6 +253,49 @@ def priority_figure(d):
     save(fig, "priority")
 
 
+def reversal_figure(d):
+    """Keep the direction of each change. Rows and columns use the same ordering."""
+    from matplotlib.patches import Rectangle
+    fig = plt.figure(figsize=(6.28, 1.53))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, 452)
+    ax.set_ylim(0, 110)
+    ax.axis("off")
+    c = PALETTE
+    labels = ("1st", "Same", "2nd")
+    head(ax, 2, 79, "First fit", 8.1, c["text"], weight="bold")
+    head(ax, 2, 7, "Last fit", 8.1, c["text"], weight="bold")
+    for j, label in enumerate(labels):
+        head(ax, 36, 63-19*j, label, 8.2, c["faded"], "right")
+    for idx, (env, m) in enumerate((e, model) for e in SQL for model in PAIR):
+        left = 44+idx*103
+        obj = d["reversal"]["results"][env+"/"+m+"/sql"]
+        grid = np.sum(obj["cells"], axis=0)[::-1, ::-1]
+        assert grid.sum() == NC[env]*len(obj["seeds"])
+        if idx % 2 == 0:
+            title = f"{SQL[env]}   ({grid.sum():,} pairs)"
+            head(ax, left+97, 104, title, 9.1, c["text"], "center", "bold")
+            ax.plot([left, left+194], [95, 95], lw=.65, color=c["line"])
+        head(ax, left+45.5, 85.5, MODEL[m], 8.5, c["text"], "center", "bold")
+        for k, name in enumerate(labels):
+            x = left+15.2+30.4*k
+            head(ax, x, 7, name, 8.0, c["faded"], "center")
+            for j in range(3):
+                y = 63-19*j
+                full = abs(j-k) == 2
+                color = c["text"]
+                if full:
+                    fill, color = (c["cool"] if j < k else c["warm"]), "white"
+                elif j == k:
+                    fill = "#eef0f4"
+                else:
+                    fill = "#d7ede9" if j < k else "#f7e1d6"
+                ax.add_patch(Rectangle((x-14.65, y-9.0), 29.3, 18., fc=fill, ec="none"))
+                head(ax, x, y, str(grid[j, k]), 9.3 if full else 8.7, color, "center",
+                     "bold" if full else "normal")
+    save(fig, "reversals")
+
+
 def order_tables(d):
     main, variants, render, reverse, remedy, coverage, controls, paired = ([] for _ in range(8))
     copied = []
@@ -352,11 +396,11 @@ def generate():
     matplotlib.use("Agg")
     from matplotlib import pyplot as plt
     plt.rcParams.update({"pdf.fonttype": 42, "font.family": "DejaVu Sans", "font.size": 8.8})
-    for func in [source_figure, priority_figure, programs, order_tables, interactive]:
+    for func in [source_figure, priority_figure, reversal_figure, programs, order_tables, interactive]:
         func(cards)
-    for module in (consequences, generalization, extensions):
+    for module in (consequences, generalization, extensions, implications):
         module.tables(cards, sys.modules[__name__])
-    generated = {str(x.relative_to(HERE)): sha(x) for x in [*OUTPUTS, HERE / "exhibits.py", HERE / "evidence.py", HERE / "assignment.py", HERE / "priority.py", HERE / "consequences.py", HERE / "generalization.py", HERE / "extensions.py"]}
+    generated = {str(Path(os.path.relpath(x, HERE))): sha(x) for x in [*OUTPUTS, HERE / "exhibits.py", HERE / "evidence.py", HERE / "assignment.py", HERE / "priority.py", HERE / "consequences.py", HERE / "generalization.py", HERE / "extensions.py", HERE / "implications.py", *implications.SOURCES]}
     manifest.write_text(json.dumps(dict(inputs=json.loads(INDEX.read_text()), derived=generated),
                                    sort_keys=True, indent=2)+"\n")
     print(f"Rebuilt {len(OUTPUTS)} exhibits.")

@@ -1,0 +1,95 @@
+\clearpage
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{.78}
+\section{Deployment under two fixed orderings}
+\label{app:twoorders}
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{4}{c}{Solved under both orders (\%)} & \multicolumn{2}{c}{Gain from \eqp{} [95\%]} \\
+\cmidrule(lr){4-7}\cmidrule(l){8-9}
+Test & Student & Fallback & Base & \early & \late & \eqp & Both orders & Fewer switches \\
+\midrule
+\rows{bothorders}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Robustness on the same problems.} Fallback returns Qwen's proposal unless only OLMo's executes. It does not use the display order. Base is the untrained student reading both proposals. The last two columns compare \eqp{} with the average of \early{} and \late{} over three paired seeds. The final column gives half the reduction in the probability of a success switch.}
+\label{tab:bothorders}
+\end{table*}
+
+\paragraph{Two meanings of robustness.}
+Let $Y_i^1,Y_i^2$ be successes under the two solver orders. Write $A$ for the mean accuracy across the two orders, $F$ for the smaller global accuracy, and $R$ for success on the same question under both. Then
+\begin{align*}
+F &= A - \tfrac12|\mathbb E(Y_i^1-Y_i^2)|,\\
+R &= A - \tfrac12\mathbb E|Y_i^1-Y_i^2|.
+\end{align*}
+The two subtractions differ in where we take the absolute value. Thus $R\leq F\leq A$. Two policies can have identical $A$ and $R$ and respond to opposite orders. An increase in $R$ decomposes exactly into an increase in $A$ and half the reduction in correctness switches. Table~\ref{tab:bothorders} gives both the improvement and the part attributable to fewer switches. A system that can identify the solver and check executability without knowing the answer already has a strong, order-independent alternative.
+
+\par\smallskip\noindent
+\begin{minipage}{\columnwidth}
+\captionsetup{type=table}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Order & Scaled [95\%] & Old $H$ & Copy & Zero \\
+\midrule
+\rows{errors}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Absolute forecast error.} We weight the eight held-out comparisons equally, in points. Only the first ordering is primary.}
+\label{tab:errors}
+\end{minipage}
+\par\smallskip
+
+\paragraph{What the forecast assumes.}
+For the designated solver let $z_i$ be $+1$ if it is given priority by an ordering rule, $-1$ otherwise. The forecast for that ordering versus its reversal uses $\lambda\,\mathbb E[z_i b_i]$ and has error
+\[
+  \mathbb E[z_i(r_i-\lambda b_i)].
+\]
+The residual can come from asymmetric responses to different solvers, from a change in sensitivity relative to the original pair, from cases without two usable proposals or from changes when both pass or both fail. In particular, equal aggregate solver accuracy does not ensure that $H$ vanishes.
+
+The primary rule always designates Gemma. The two alternatives put the shorter or sole executable program first, settling ties in favor of Gemma. We fix the calibration for each student on the other benchmark using OLMo and Qwen proposals at the first seed. The old-$H$ baseline transfers the entire measured interaction for that pair with Qwen designated first. The copy baseline uses unit sensitivity. Each paired bootstrap draw recomputes the solver gap on the sampled questions, retaining the committed slope. We reuse database draws across students, policies, orderings and pairs within each benchmark. The intervals omit estimation uncertainty in the calibration. Table~\ref{tab:errors} includes both secondary orderings.
+
+\section{Crediting a third solution}
+\label{app:triple}
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{Success when both proposals fail (\%)} & \multicolumn{2}{c}{Hidden minus Visible [95\%]}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-8}
+Task & Student & Base & Visible & Indep. & Hidden & All failures & Both execute\\
+\midrule
+\rows{repairs}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Recovery.} Before evaluating any student we identify all 202 Spider and 816 BIRD questions where both proposals fail. The final column restricts to 112 and 228 where both execute and the reference can be scored. Intervals pair databases within \firstseed.}
+\label{tab:triple}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{Full accuracy (\%)} & & \multicolumn{3}{c}{Exact reproduction (\%)}\\
+\cmidrule(lr){3-6}\cmidrule(l){8-10}
+Task & Student & Base & Visible & Indep. & Hidden & H $-$ V [95\%] & Visible & Indep. & Hidden\\
+\midrule
+\rows{allthree}
+\bottomrule
+\end{tabular}
+\caption{\textbf{The cost of recovery.} Full populations and both presentation orders. H and V denote the two endpoint treatments. Reproduction refers to either displayed answer.}
+\label{tab:allthree}
+\end{table*}
+
+For this separate study each of 512 training questions has three different successful SQL texts, the two model proposals and a reference solution. We include every ordered pair and each possible target in the update. The policies therefore share all 18 examples including the targets, the answer masks and the total credit of 36 units. For a particular solution there are two pairs that put it first, two that put it second, and two that omit it. For each weight vector, that solution's credit is twice the sum of the three coordinates. This proves the balance even conditional on question and update.
+
+\textsc{Independent} gives the absent answer one third of the mass on each input. Its loss at shared weights is the convex combination of the \textsc{Visible} and \textsc{Hidden} losses with coefficients $2/3$ and $1/3$. The generated outputs need not mix in that proportion. In Table~\ref{tab:triple} this intermediate policy recovers few cases. Rewarding the absent solution alone reduces copying sharply (Table~\ref{tab:allthree}). For OLMo on BIRD the improvement when both fail contributes 2.71 points to the full score. On single and double successes the corresponding contributions are $-6.06$ and $-3.55$. These models have learned different responses to advice. The results give no guarantee that the student can detect when to disregard the proposals.

@@ -1,35 +1,23 @@
-\section{What the agent sees}
+\section{From a training tie to a test conflict}
 \label{sec:design}
 
-\paragraph{Solvers, students and checks.}
-We use OLMo 3 7B Instruct and Qwen3-8B \citep{olmo,qwen} to generate the proposals and as independently trained students. The students start from their instruction checkpoints. We use rank-eight adapters \citep{lora}, eight examples per update and mean token loss per answer. We pair initialization, question order, update boundaries and response weights. Every treatment uses the same ordered input tokens as its counterpart. For each question we check the multiset of supervised token sequences within its update. Padding can differ. We reserve the word \emph{correct} for meeting the stated benchmark check.
+\paragraph{Solvers and students.}
+We independently prompt OLMo 3 7B Instruct and Qwen3-8B \citep{olmo,qwen} for proposals. We train each checkpoint as a student with rank-eight adapters \citep{lora}. We pair initialization, question order, update boundaries and weights on responses. Our main experiment uses eight examples per optimizer update, averaging token loss within each answer. We verify token identities before microbatching. Padding can differ. We use \emph{correct} to mean passing the specified check.
 
-\paragraph{Programs.}
-We start with two independently generated programs per Spider training question \citep{spider}. We compare query results on the supplied database. The source experiment draws on 768 questions on which both answers pass. On 595 the programs differ. On 173 the two drafts coincide. Keeping these repeated examples gives each tag 1,536 presentations and every treatment 1,882 copies overall. A control varies the keep tag across questions, dividing the 595 informative cases as equally as possible. The two tags then account for 942 and 940 copies. A label effect in this control can arise from the letters themselves or an accidental preference induced by training.
+\paragraph{Program execution.}
+We retain 1,482 Spider training questions \citep{spider}. Of 559 unique successes, 111 come from OLMo and 448 from Qwen. The policies preserve this imbalance. There are 220 identical pairs of successes and 703 ties with distinct programs. Only the 703 can change any target. Training takes 741 updates.
 
-The priority experiment admits questions with a single successful program. It includes 1,482 training questions. There are 559 unique winners, 220 identical pairs of successes and 703 distinct ties. Only the last group ever changes the supervised response. Of the unique wins, 111 belong to OLMo and 448 to Qwen. Each policy retains this asymmetry. We fit a new student for each assignment, with 384 updates for the source experiment and 741 for the priority experiment.
+We use the entire Spider and BIRD development sets \citep{bird}, disjoint from training by database name. On each question the student sees a schema, the proposals, and any supplied evidence. It generates a single program greedily, without execution feedback. We compare results with the reference on the supplied database, checking row multiplicities for Spider and row sets for BIRD. We also apply stricter checks and perturb database contents (Appendices~\ref{app:protocol} and \ref{app:outside}). Agreement can be accidental \citep{suite}.
 
-\paragraph{Worked solutions.}
-In a separate collection, we obtain two solutions for each of 768 GSM8K training questions \citep{gsm}. Of the 720 questions with two readable numbers and at least one correct answer, 692 have distinct worked solutions with the same correct number. The remaining 28 have a unique winner. The numerical target of \emph{every training input}, even conditional on the exact order, is invariant to which policy supplies the worked solution. The correctness of the reasoning need not be invariant. This design lets us ask whether choosing the form of a solution influences the numerical answer of a future student.
+\paragraph{Arithmetic.}
+In a separate training history, 720 of 768 GSM8K problems \citep{gsm} yield two readable numbers and at least one success. In 692 cases the solvers return distinct worked solutions ending in the same correct number. The other 28 have a sole winner. Thus the correct numerical answer is identical for \emph{every input slot}, including the specific order. We score the last number and separately require a marked final line. A correct number need not imply sound reasoning. We test on GSM8K and SVAMP \citep{svamp}.
 
-\paragraph{Deployment.}
-For SQL we use the complete development sets of Spider (1,034) and BIRD (1,534) \citep{bird}. Both are disjoint from the fitting pool by database name. The second benchmark changes the distribution of domains and schemas and supplies evidence with the question. The agent receives the question, a schema and the draft fields. It writes one final program by greedy decoding, with no execution feedback. It can write a third solution. We score by local execution against the reference, preserving row multiplicities on Spider and comparing row sets on BIRD. We give details and stricter checks in Appendix~\ref{app:protocol}. Agreement on one database is weaker than semantic equivalence \citep{suite}.
-
-For our arithmetic solvers we use all 1,319 GSM8K test problems and all 1,000 SVAMP problems \citep{svamp}. A student writes a solution. The last parsed number must equal the integer reference, with a separate test requiring a marked final line. A missing or truncated answer fails. We evaluate both SQL and arithmetic students on complete sets in their own domain and on conflicts in the other, with no further updates.
-
-\paragraph{How we measure influence.}
-A \emph{conflict} requires two complete real proposals and exactly one passing answer. This leaves 305 Spider, 457 BIRD, 87 GSM8K and 42 SVAMP problems. The proposals are frozen before fitting the readers. All readers see the same problems, even if they fail to answer. We use these conditional populations to diagnose behavior. For ordinary accuracy, fixed rules govern presentation on the entire evaluation set regardless of who is right.
-
-Let $Y_i^+$ denote success on conflict $i$ when the correct proposal carries the keep tag, and $Y_i^-$ success with the same proposals in the same order after swapping the tags. The source effect is
-\begin{equation}
-  \Delta_{\rm tag}= \mathbb{E}_i [Y_i^+-Y_i^-],
-  \label{eq:effect}
-\end{equation}
-averaged over both orders and both training assignments. Reversing the trained rule cancels a fixed preference for a particular letter. For unnamed proposals, write $D_j$ for the advantage in success of putting the correct answer first instead of last under training rule $j$. Our priority effect is
+\paragraph{Outcomes.}
+A \emph{conflict} has two complete proposals and one winner. The frozen solver outputs give 305 of 1,034 Spider questions, 457 of 1,534 BIRD, 87 of 1,319 GSM8K and 42 of 1,000 SVAMP. We keep student failures in the denominator. For trained policy $j$, let $D_j$ be accuracy with the winner first minus accuracy with it last. Our primary contrast is
 \begin{equation}
   \Delta_{\rm pos}=(D_{\mathrm{First}}-D_{\mathrm{Last}})/2 .
   \label{eq:priority}
 \end{equation}
-Always selecting the priority position in each fit gives 100 percentage points. A fixed preference for the first position under both fits gives zero.
+This is the average benefit of putting the winner in the trained position. Always copying that position gives 100 points. Preferring the first position equally under both policies gives zero. We report $D_j$ as well because a positive contrast need not reverse a preference.
 
-We give percentage points for differences and percentages for rates. Paired percentile intervals use 10,000 draws of databases or math problems and, where available, training seeds. Each draw retains all conditions for a sampled question. We report exploratory results at \firstseed{} separately from the three-seed criteria, and condition on the training sets, solvers and checkpoints throughout.
+Each fit answers every in-domain question under both solver orders, plus conflicts in the other domain. For full-set accuracy we fix the order without using outcomes. Rates are percentages and differences are percentage points. Pointwise 95\% intervals use 10,000 paired draws of databases or math questions, crossed with training seeds when available. We report partial panels as exploratory.

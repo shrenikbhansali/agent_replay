@@ -1,0 +1,22 @@
+\section{Learning a source rule with equal pairwise counts}
+\label{app:source}
+
+\subsection{An arbitrary source tag}
+
+For two distinct solutions $x$ and $y$, let $s$ be the displayed tag, $d$ the draft and $z$ the target solution. Each is binary. We write A and B for the labels, independently of who generated $x$ and $y$. Give the agent all four $(s,d)$ inputs. In one history the agent learns to keep A's draft and replace B's with the other solution. In the second history reverse the letters. Call the letter that predicts returning the draft unchanged the \emph{keep tag}.
+
+Three audits would certify a match between the histories. First, both tags provide exactly the same proposals, including their success rates. Second, each has precisely the same distribution of supervised targets. Third, every possible draft--target pair occurs once. The match holds even conditional on the question and optimizer step. Overall, each fit learns from two unchanged and two revised programs.
+
+These conditions leave only one free parameter. It equals the difference in copy rates by tag on distinct drafts. The two assignments set it to opposite extremes. Any loss term that is a sum of functions of pairs cancels in a comparison at shared parameters. Appendix~\ref{app:proof} gives the derivation.
+
+\paragraph{Training and testing.}
+In the source experiment, we take 768 Spider training questions on which both answers pass. On 595 the programs differ. On 173 the two drafts coincide. Keeping these repeated examples gives each tag 1,536 presentations and every treatment 1,882 copies overall. A control varies the keep tag across questions, dividing the 595 informative cases as equally as possible. The two tags then account for 942 and 940 copies. A label effect in this control can arise from the letters themselves or an accidental preference induced by training. Each fit takes 384 updates.
+
+Let $Y_i^+$ denote success on conflict $i$ when the correct proposal carries the keep tag, and $Y_i^-$ success with the same proposals in the same order after swapping the tags. The source effect is
+\begin{equation}
+  \Delta_{\rm tag}= \mathbb{E}_i [Y_i^+-Y_i^-],
+  \label{eq:effect}
+\end{equation}
+averaged over both orders and both training assignments. Reversing the trained rule cancels a fixed preference for a particular letter.
+
+\input{arbitration}

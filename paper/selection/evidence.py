@@ -13,6 +13,7 @@ import priority
 import consequences
 import extensions
 import generalization
+import implications
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -231,7 +232,7 @@ def live(d, dual):
 def verify(d):
     assert assignment.check(3) == assignment.check(2) == 2
     priority.verify(d, sys.modules[__name__])
-    for module in (consequences, generalization, extensions):
+    for module in (consequences, generalization, extensions, implications):
         module.verify(d, sys.modules[__name__])
     single(d["single"])
     tags(d["tags"], d["plan"])
