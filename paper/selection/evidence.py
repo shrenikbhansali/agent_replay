@@ -10,6 +10,7 @@ import numpy as np
 import assignment
 import sys
 import priority
+import consequences
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -228,6 +229,7 @@ def live(d, dual):
 def verify(d):
     assert assignment.check(3) == assignment.check(2) == 2
     priority.verify(d, sys.modules[__name__])
+    consequences.verify(d, sys.modules[__name__])
     single(d["single"])
     tags(d["tags"], d["plan"])
     live(d["actions"], False)

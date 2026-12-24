@@ -74,6 +74,7 @@ def certify(family, tags):
         if seed == stat.SEEDS[0]:
             assert run["state"]["before"] == anchor["weights"]["before"]
         if model not in vocab:
+            a.setup(model)
             vocab[model] = l.c.get_tokenizer(model)
         tk = vocab[model]
         node = w.OUT/task["job"]
@@ -88,7 +89,7 @@ def certify(family, tags):
                 else:
                     use = worker.enroll(env, tk)[0]
                 assert hx(use) == pop["retained"] and len(use) == pop["eligible"]
-                assert len(ids[env]) == pop["n"] == panel["n"]
+                assert len(ids[env]) == pop["n"] == panel.get("n", e.N.get(env))
                 eligible[env, model] = use
             keep = eligible[env, model]
             columns = []
@@ -110,7 +111,7 @@ def certify(family, tags):
                     assert flags == gold[env][view]
                 columns.append(flags)
             both = np.stack(columns, axis=1)
-            assert both.shape == (panel["n"], len(ORDERS), len(sql.SQL if env in e.N else w.t.MATH_COLUMNS))
+            assert both.shape == (len(ids[env]), len(ORDERS), len(sql.SQL if env in e.N else w.t.MATH_COLUMNS))
             response[env] = both.tolist()
         runs[task["job"]] = dict(meta, outcomes=response, population=run["population"],
                                  padded=load(node/"bill.json")["padded"])

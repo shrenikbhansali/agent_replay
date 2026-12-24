@@ -39,7 +39,7 @@ def certify(family, tags):
         for env in envs:
             panel = prior["panels"][env]
             pop = info["population"][env]
-            assert pop == base["population"][env] and pop["n"] == panel["n"] == len(ids[env])
+            assert pop == base["population"][env] and pop["n"] == panel.get("n", e.N.get(env)) == len(ids[env])
             if (env, model) not in eligible:
                 if pop["eligible"] == pop["n"]:
                     keep = ids[env]
@@ -68,7 +68,7 @@ def certify(family, tags):
                     assert flags == gold[env][view]
                 columns.append(flags)
             both = np.stack(columns, axis=1)
-            assert both.shape == (panel["n"], len(ORDERS), len(ref.sql.SQL if env in e.N else MATH_COLUMNS))
+            assert both.shape == (len(ids[env]), len(ORDERS), len(ref.sql.SQL if env in e.N else MATH_COLUMNS))
             response[env] = both.tolist()
         runs[task["job"]] = dict(meta, outcomes=response, population=info["population"],
                                  padded=load(node/"bill.json")["padded"])

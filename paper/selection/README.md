@@ -2,7 +2,7 @@
 
 [Read the working paper](selection.pdf) · [Research map](../../directions/assisted-practice/WAVE6.md) · [Earlier advice paper](../assistance/README.md)
 
-This working draft uses first-seed evidence and deliberately keeps several claims open. It separates tie-breaking on two verified proposals from arbitrary source labels and from a general tendency to act on a suggestion. Full task accuracy, the effect on precomputed conflicts, and the change on individual questions are different quantities.
+This version of the working draft uses first-seed evidence and deliberately keeps several claims open. It separates tie-breaking on two verified proposals from arbitrary source labels and from a general tendency to act on a suggestion. Full task accuracy, the effect on precomputed conflicts, and the change on individual questions are different quantities.
 
 ## Rebuild from the public repository
 
@@ -27,6 +27,9 @@ From this directory, use Python 3.12, NumPy, Matplotlib, TeX Live with the ACL s
 | How much does accepting suggestions in general matter? | [1214](../../notes/1214_pre.md) | [Published splits](../../notes/1214_first.md) |
 | Are the solvers' scores and SQL comparisons independent of the display? | [Enrollment](../../notes/1209_population.md) | [Clock check](../../notes/1209_time.md) |
 | Can changing a derivation alter answers when the supervised number is fixed? | [1220](../../notes/1220_pre.md) | [Free generation on four tasks](../../notes/1220_pair.md) |
+| Can the student recover when both suggestions are wrong? | [1239](../../notes/1239_pre.md) | [Complete benchmark decomposition](../../notes/1239_first.md) |
+| Can a superficial convention change which program succeeds? | [1230](../../notes/1230_pre.md) | [One-keyword intervention](../../notes/1230_first.md) |
+| What changes with a second seed? | [1219](../../notes/1219_pre.md) | [Updated analysis beyond this PDF](../../notes/1219_double.md) |
 | How are arithmetic proposals and independent training examples obtained? | [1215](../../notes/1215_pre.md), [1220](../../notes/1220_pre.md) | [Proposals](../../notes/1215_drafts.md), [training set](../../notes/1220_collection.md) |
 
 The paper has no new independent test reserve. Dataset names refer to benchmark populations evaluated with the documented local model and scoring protocols.

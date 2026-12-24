@@ -20,7 +20,7 @@
 \paragraph{The case where the policies agree.}
 On Spider conflicts, OLMo trained with \early{} succeeds on 90.2\% when the correct proposal appears first and 53.4\% when it appears last. Training with \late{} gives 49.2\% and 93.4\% in the same two conditions. Both students have received identical supervision for rejecting an incorrect draft. What changes their response is how the collector resolves ties elsewhere in training.
 
-After training on Spider, all four SQL comparisons reverse sign (Table~\ref{tab:priority}). The effects persist on BIRD, where the students see different question styles and schemas, and when both offered programs execute. On that subset $\Delta_{\rm pos}$ ranges from 27 to 43 points. It is positive both when OLMo wrote the correct proposal and when Qwen did. The result survives stricter column scoring. Removing all references flagged for possible time dependence leaves the estimates unchanged.
+After training on Spider, all four SQL comparisons reverse sign (Table~\ref{tab:priority}). The effects persist on BIRD, where the students see different question styles and schemas, and when both offered programs execute. On that subset $\Delta_{\rm pos}$ ranges from 27 to 43 points. It is positive both when OLMo wrote the correct proposal and when Qwen did. The result survives stricter column scoring. Removing time-sensitive references leaves estimates unchanged. A control with two spellings of the same program teaches an almost perfect spelling preference but little about other SQL choices (Appendix~\ref{app:case}).
 
 \paragraph{A different winner at deployment.}
 A system can put Qwen's proposal first or last without inspecting either answer. On all 1,534 BIRD problems, the OLMo student trained with \early{} beats its \late{} counterpart by 9.3 points if Qwen goes first. If the system switches the display order the student loses by 12.9 points (Figure~\ref{fig:priority}). Which training rule looks better reverses in all four SQL comparisons. The mean over the two orders differs by only 0.1 point in three comparisons and 1.8 in the fourth. No equivalence claim is required.
@@ -42,11 +42,11 @@ On Spider, OLMo has 81 such aligned reversals and zero in the opposite direction
     \rows{fix}
     \bottomrule
   \end{tabular}
-  \caption{\textbf{Giving each winner equal weight.} The weaker display is the lower of the two accuracies (\%) obtained by fixing the solver order for the whole benchmark. We compute it for each fit, including within each paired resample. Gains compare \eqp{} to the mean of \early{} and \late{} in points. The final column evaluates the same contrast averaged over both displays.}
+  \caption{\textbf{Giving each winner equal weight.} The weaker display is the lower of the two accuracies (\%) obtained by fixing the solver order for the whole benchmark. We compute it for each fit, including within each paired resample. Gains compare \eqp{} to the mean of \early{} and \late{} in points. The final column averages over both displays. The first four rows use Spider training, the rest GSM8K training.}
   \label{tab:fix}
 \end{table*}
 
 \paragraph{Sharing ties protects the weaker display.}
-Giving each successful draft half the weight for each order reduces the signed position gap to within two points of zero on all four SQL conflict sets. Across the full benchmarks the weaker display gains 1.4--5.8 points (Table~\ref{tab:fix}). Only one interval for the average gain excludes zero.
+Giving each successful draft half the weight for each order reduces the signed position gap to within two points of zero on all four SQL conflict sets. Across the full benchmarks the weaker display gains 1.4--5.8 points (Table~\ref{tab:fix}). Only one interval for the average gain excludes zero. On the two arithmetic benchmarks the weaker order changes by at most 0.2 point.
 
-An operator should also compare the original reader and the proposals alone. On BIRD, Qwen averages 46.5\% across orders before training and 41.6\% with \eqp. Even its own draft alone scores 43.5\%. A more robust training rule can still be a poor reason to train.
+An operator should also compare the original reader and the proposals alone. On BIRD, Qwen averages 46.5\% across orders before training and 41.6\% with \eqp. Its own draft scores 43.5\%. On 816 problems both proposals fail. Here Qwen solves 6.7\% before training and 0.1\% after. Lost rescues account for 3.5 points of the full decline (Appendix~\ref{app:rescues}).

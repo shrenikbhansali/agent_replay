@@ -1,0 +1,69 @@
+\section{When neither proposal passes}
+\label{app:rescues}
+
+\begin{table*}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}llrrrrrrrr@{}}
+    \toprule
+    & & \multicolumn{6}{c}{Neither proposal passes} & \multicolumn{2}{c}{Both usable} \\
+    \cmidrule(lr){3-8}\cmidrule(l){9-10}
+    Test & Student & $n$ & Base & \early & \late & \eqp & Change [95\% CI] & $n$ & Change [95\% CI] \\
+    \midrule
+    \rows{recovery}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Can the student supply a correct answer of its own?} Success (\%) on questions where both proposals fail, averaging both orders. Change is \eqp{} minus Base in points. Both usable keeps only scorable questions where both programs execute or both answers contain a readable number. The untrained reader sees the same two drafts as the trained students. Small math counts make a zero rate on some splits quite plausible.}
+  \label{tab:repair}
+\end{table*}
+
+\begin{table*}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}llrrrrrrrr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Exact copies} & \multicolumn{3}{c}{Accuracy} & \multicolumn{3}{c}{Contribution by $K$} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+    Test & Student & Base & \eqp & Base & \eqp & Change [95\% CI] & 0 & 1 & 2 \\
+    \midrule
+    \rows{parts}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Where the gains and losses come from.} Percentage of output texts matching a proposal and percentage of correct responses on complete tasks. For each number $K$ of correct drafts the last three columns give the contribution to the full change, in points. They add to the reported change up to rounding. The denominator of every contribution is the entire task.}
+  \label{tab:parts}
+\end{table*}
+
+This analysis follows inspection of the order results. We use every benchmark question, including those with missing or unscorable proposals. Let $K_i$ be the number of passing drafts, $S_{ij}$ the mean success over the two displays for question $i$ under training policy $j$, and $N$ the benchmark size. Define
+\[
+ C_{kj} = \frac{1}{N}\sum_{i:K_i=k}(S_{ij}-k/2).
+\]
+The baseline $k/2$ is the accuracy of choosing a draft by a fair coin. $C_{0j}$ counts rescues, $C_{1j}$ is the excess over chance when only one draft passes, and $-C_{2j}$ counts successes the reader loses despite two passing drafts. Summing the three terms recovers the difference from the coin. Subtracting the corresponding terms for Base gives the change in the reader's own success, decomposed by $K$.
+
+All trained students learned only from tasks on which at least one proposal passed. The distribution at $K=0$ can be quite different. Success here requires doing something beyond exactly reproducing either draft. An edit to just one token can suffice. Neither this analysis nor a decrease in copying establishes a change in the model's ability to solve problems in the absence of advice. The small number of arithmetic questions with two readable, incorrect proposals further limits interpretation (Table~\ref{tab:repair}).
+
+The $K=1$ stratum includes three BIRD questions with a missing draft and arithmetic questions with an unreadable answer. Our main conflict sets require both proposals to be present and, for arithmetic, both numbers to be readable. The two populations therefore answer different questions.
+
+\section{Is copying a convention sufficient?}
+\label{app:case}
+
+\begin{table*}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}llrrrrrr@{}}
+    \toprule
+    & & & \multicolumn{2}{c}{Spelling check} & \multicolumn{3}{c}{Ordinary conflicts} \\
+    \cmidrule(lr){4-5}\cmidrule(l){6-8}
+    Test & Student & $n$ & Effect & Exact & Effect [95\% CI] & Stricter [95\% CI] & Both run \\
+    \midrule
+    \rows{keyword}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Learning the case of a single keyword.} In the spelling check the two suggestions differ only in the case of the first keyword. Exact is the percentage of questions where both displays yield the full text at the assigned position, averaged over students trained with \early{} and \late. Ordinary conflicts reuse the original proposals. Both run restricts to executable pairs. All effects are in points.}
+  \label{tab:case}
+\end{table*}
+
+In a separate control we keep the 559 unique winners and 220 duplicate pairs from the SQL training set. For each of the other 703 questions we select one of its passing programs by a hash of the training identifier. For 354 we select OLMo's, for 349 Qwen's. We make two versions, starting with \texttt{SELECT} and \texttt{select}, leaving every other byte intact. Both versions pass on every training database. A separate hash assigns the uppercase variant to the original OLMo slot in 347 cases. As before, we present each order twice. Switching \early{} to \late{} changes just the first output token of each of 2,812 sequences, about 1.7\% of supervised tokens in total. Every sequence retains its length and position in the update. Subsequent tokens see the changed prefix during teacher forcing.
+
+On new SQL questions we ask whether the student's first keyword copies the uppercase or lowercase proposal. We use OLMo's program if it begins with an eligible keyword, otherwise Qwen's, without consulting the grade. We show the two versions in both orders. Replace success in $D_j$ by producing the uppercase keyword and put the uppercase version first or last. We compute the same half-difference across policies. The implicit preference is almost perfect under this probe (Table~\ref{tab:case}).
+
+On \emph{ordinary} SQL conflicts the two proposals already agree on the initial capitalization in every case. Here the execution effects are small and mixed in sign. The arithmetic panels show more variation, especially with a permissive number parser. The control shows that a strong convention can stay specific to a feature. It also changes program diversity and cannot identify the minimum variation in targets required for generalization.
