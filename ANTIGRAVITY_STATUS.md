@@ -237,3 +237,19 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - `hidden − visible` on `neither-correct` failures: Spider OLMo **`+16.34 [+11.21, +25.17]`** (`[16.6, 16.6, 15.8]`), Spider Qwen **`+25.99 [+19.06, +36.59]`** (`[25.0, 26.7, 26.2]`, overall `68.04→77.82%`, `+9.78`), BIRD OLMo **`+5.25 [+3.21, +7.79]`** (`[5.1, 4.6, 6.1]`), BIRD Qwen **`+11.42 [+7.48, +15.90]`** (`[11.6, 11.1, 11.6]`, overall `33.27→40.21%`, `+6.94`); proposal copying drops `-93.9` to `-98.7 pp`.
 - **Updated `RESULTS_LEDGER.md`** (Experiment 11 added; `paper/` strictly untouched).
 - **Completed & launched:** All 4 `bx458` `onset` runs (`front1246` Seeds 2–3) verified `0:0` → launched **`bx-r46all → bx-c50all`** (`7962944`/`7962945`) for full 3-seed double-verified Study 1246 + Study 1250! Chained **`bx-r51all → bx-c51all`** (`7962922`/`7962923`) onto `bx460`/`bx462`/`bx464` for full 3-seed Study 1251! Submitted **`bx465`** (`7962908`–`7962919`, Study 1247 `mix` Math Seed 2, 6 H200 runs). All 4 `bx459` H100 runs verified `0:0`; `bx461` & `bx463` (final primary unseen H100 runs of Study 1202) finishing now.
+
+---
+
+## 2026-12-24 12:04 UTC — Full 3-Seed Study 1246 + Double-Verified Study 1250 Complete, `bx466`–`bx467` Launched, `bx-r02pri` & `bx-r47all` Chained
+
+- **Study 1246 + Study 1250 (Prefix Restoration & Guarded Extraction Audit, FULL 3 PAIRED SEEDS) COMPLETE & DOUBLE-VERIFIED (`bx-r46all` `7962944` `0:0`, `bx-c50all` `7962945` `0:0` → `results/program/1246/all.json`, `results/program/1250/all{,_checked}.json`, `1250 decisions: {'o37': False, 'qwen3': True}`):**
+  - Clean 3-way prompt vs. assistant-initiation dissociation across all 3 seeds:
+    - User-prompt edits `bare` (`+0.38` GSM8K / `+7.83` SVAMP, `55–66%` echoes remain; `1246 substantial: False`) and `article` (`-0.28` / `+0.50`, `74%` echoes) fail.
+    - Assistant-side 1-token `"We"` prefill (`start`) shatters echoing (`73.21→0.00%` GSM8K, `73.73→0.40%` SVAMP), recovers **`2,449/2,897` (`84.54%`)** and **`1,967/2,212` (`88.92%`)** of previously echoed items, and restores full-benchmark accuracy `+66.49 [+52.31,+75.59]` / `+69.77 [+56.20,+78.77]`.
+    - Strictly on `absent`-answer items (`1,234 × 3` GSM8K, `953 × 3` SVAMP), `guarded` accuracy jumps `14.18→83.50%` (`+68.18 [+54.84,+77.04]`) and `16.82→88.70%` (`+71.88 [+58.20,+80.93]`), `calculation` jumps to `94.25%` / `95.28%`, while `strict` (`#### `) stays near zero (`1.59%` / `0.42%`). OLMo shows `0.00%` echoes across every seed.
+- **Updated `RESULTS_LEDGER.md`** (Experiment 7b + Executive Synthesis upgraded to full 3-seed `1246`/`1250`; `paper/` strictly untouched).
+- **Submitted & chained:**
+  - **`bx466`** (`7963661`–`7963672`, Study 1247 `mix` Math Seed 3, 6 H200s — 2 already running!) + **`bx-r47all → bx-bal47all`** chained onto `bx465`+`bx466` for full 3-seed `1/16`-mix cure!
+  - **`bx467`** (`7963673`–`7963685`, Study 1237 `shuffle` Math Seed 1, 6 H200s).
+  - **`bx-r02pri`** (`7963782`) chained onto final 2 `bx463` verifiers for complete 3-seed primary unseen Study `1202` (`alf/unseen` + `shop/test`, 72 H100 runs)!
+  - `bx462`/`bx464` (Study `1251` full 3-seed Qwen+OLMo crossover) finishing final GPU runs with `bx-r51all → bx-c51all` (`7962922`/`7962923`) chained.
