@@ -106,7 +106,7 @@ def main(version, tags):
     doc = dict(
         **summary,
         tags=list(tags),
-        columns=COLUMNS,
+        columns=list(COLUMNS),
         views=list(h.t.ORDERS),
         runs=runs,
         inventory=sha(p.INDEX),

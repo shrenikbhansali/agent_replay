@@ -110,5 +110,61 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
 
 ### New Wave Launched & Active Queue
 - **`bx442`** (`7955523`–`7955534`): Study `1237` (`shuffle`) SQL seed-1 (`logged`, `mirror`, `redraw` × `o37`, `qwen3`).
-- **`bx438`** (`7954926`/`7954927`) completed & verified `0:0`; `bx-r48sql1` (`7955086`) → `bx-c48sql1` (`7955087`) running for Study 1248.
-- Next immediate actions after locking Study 1252 forecasts in Git: launch Study 1252 fresh-SQL readers (`bx443`–`bx445`), collect Study 1248 (`bx-r48sql1`), Study 1232 (`bx-r32d`), Study 1251 (`bx433`/`bx434`), Study 1220 seed 3 (`bx440`), and launch remaining `1237`/`1234`/`1249`/`1241`/`1202` waves.
+- **Locked Git commit `eb07365` pushed to `origin main`**, timestamping Study 1252's double-checked bank and numerical forecasts **prior to launching any fitted 1252 reader**.
+- **`bx443`** (`7955649`–`7955665`): Study `1252` fresh-SQL Base + Seed 1 (all 8 H200 runs: `base`, `first`, `last`, `equal` × `o37`, `qwen3` on KaggleDBQA + WikiSQL).
+- **Study 1248 (`SQL` → BFCL & API-Bank Tool Calling, seed 1) COMPLETE & DOUBLE-VERIFIED (`bx438` `0:0`, `bx-r48sql1` `7955086` `0:0`, `bx-c48sql1` `7955087` `0:0` → `results/program/1248/sql_first.json`):**
+  - Training ONLY on SQL ties transfers position priority dramatically to structured function/tool calling — with **zero opposing reversals across all 8 cells**:
+    - **BFCL (`n=600`, `71` conflicts, `41` two-parsed):**
+      - OLMo 3 7B: $\Delta_{\text{pos}} = \mathbf{+61.97\ [+51.47, +71.64]}$ ($D_F=+80.28, D_L=-43.66$, **35/0 reversals**); two-parsed $+45.12\ [+33.75, +57.32]$ (11/0). Holds on both `simple_python` ($+59.38$) and `multiple` ($+67.39$).
+      - Qwen3-8B: $\Delta_{\text{pos}} = \mathbf{+33.80\ [+26.09, +41.30]}$ ($D_F=+33.80, D_L=-33.80$, **6/0 reversals**); two-parsed $+31.71\ [+21.79, +41.67]$ (4/0).
+    - **API-Bank (`n=399`, `58` conflicts, `23` two-parsed):**
+      - OLMo 3 7B: $\Delta_{\text{pos}} = \mathbf{+50.86\ [+40.35, +61.32]}$ ($D_F=+25.86, D_L=-75.86$, **20/0 reversals**); two-parsed $+39.13\ [+19.05, +59.09]$ (5/0).
+      - Qwen3-8B: $\Delta_{\text{pos}} = \mathbf{+11.21\ [+6.03, +17.27]}$ ($D_F=-1.72, D_L=-24.14$, **1/0** — `Last` drives a strong negative shift while `First` stays near zero); two-parsed $+15.22\ [+4.55, +28.26]$.
+  - **Action:** Promote Study 1248 (`sql` → BFCL/API-Bank) to 3 seeds (only 12 ~15-min H200 runs remaining!).
+- **Study 1251 (`bx433` & `bx434` verified `0:0`; `bx-r51qf` `7956059` `0:0`, `bx-c51qf` `7956060` `0:0` → `results/program/1251/qwen_first{,_checked}.json`):**
+  - **Headline mechanistic discovery (Qwen3-8B seed 1 first-token crossover):**
+    - `equal` begins `87.5%` (GSM8K `1154/1319`) and `90.5%` (SVAMP `905/1000`) of unaided replies with the exact first token of the question (vs `24.2%` / `31.2%` for `base`).
+    - Transplanting **one single first token** from `base` onto `equal` restores **`+56.8 pp [+54.1, +59.5]`** on GSM8K (`9.0% → 65.8%`, guarded `+57.8 pp`, echoes `81.6% → 20.5%`) and **`+51.9 pp [+48.7, +55.0]`** on SVAMP (`12.8% → 64.7%`, guarded `+53.1 pp`, echoes `82.0% → 25.8%`). Identical on no-input-number (`+57.5 pp`) and nonnumeric (`+56.7 pp`) subsets.
+    - **Shifted-token control (`sh_resc`):** Giving `equal` an *unrelated question's* `base` first token eliminates echoing almost completely (`81.6% → 0.2%` GSM8K, `82.0% → 0.7%` SVAMP) while restoring **`+55.3 / +51.3 pp`** (`rescue - shift = +1.4 [-1.9, +4.8]` / `+0.6 [-3.4, +4.6]`), proving the rescue is NOT question-specific knowledge in token 0, but escaping `equal`'s prompt-copying basin!
+    - **Reverse crossover (`transfer`):** Forcing `base` to start with `equal`'s first token causes **`0.0%` echoes** and **`-0.7 / +0.3 pp`** accuracy change (`91.6% → 92.3%` GSM8K, `94.4% → 94.1%` SVAMP). Meanwhile `strict` (`#### `) delimiter compliance does NOT return (`+0.2 / -1.8 pp`, `continuer = +90.5 / +92.5 pp`).
+    - **Conclusion:** Assisted-only fine-tuning does not erase Qwen's latent math competence; it creates a coupled prompt-copying continuation basin triggered when token 0 echoes the prompt opening, which `1/16` unaided training mass (`Study 1247`) completely prevents.
+- **Study 1232 (H4 UltraFeedback — 2 PAIRED SEEDS COMPLETE, `bx439` `0:0` in 28:15, `bx-r32d` `7955088` `0:0` → `results/program/1232/h4double.json`):**
+  - Every single one of the 12 cells across H4, PRM, Spider, BIRD, GSM8K, SVAMP × OLMo, Qwen has strictly positive 95% CI:
+    - H4→H4: OLMo `+18.22 [+9.55, +27.27]`, Qwen `+17.76 [+12.17, +23.50]`.
+    - H4→PRM: OLMo `+16.24 [+10.03, +22.62]`, Qwen `+18.88 [+10.54, +27.38]`.
+    - H4→Spider/BIRD: OLMo `+25.90` / `+24.02`, Qwen `+17.21` / `+15.86`.
+    - H4→GSM8K/SVAMP: OLMo `+46.55` / `+31.55`, Qwen `+16.95` / `+23.21`.
+- **Study 1252 progress:** `bx443` `base` runs completed & verified `0:0` (`7:22` / `8:20` GPU); all 6 Seed-1 runs currently running; submitted **`bx444`** (`7956249`–`7956256`, Seed 2 `first`/`last`, 4 H200 runs; queue 48/50, 20 GPUs running simultaneously).
+
+---
+
+## 2026-12-24 08:26 UTC — Full 3-Seed Study 1252 (KaggleDBQA + WikiSQL) & Full 3-Seed Study 1220 Complete
+
+### Headline New 3-Seed Verified Milestones
+1. **Study 1252 Fresh Zero-Overlap SQL Benchmarks (KaggleDBQA 185 + WikiSQL 1,536) — ALL 20 RUNS COMPLETE & INDEPENDENTLY DOUBLE-VERIFIED (`bx443`–`bx445`, `7957180`/`7957181` `0:0` → `results/program/1252/all{,_checked}.json`):**
+   - `decisions`: `transfer: true, reversal_point: true, calibration_below_two: true, calibration_beats_all: true, calibration_success: true, conclusive: true, equal_weaker_order: false`.
+   - **All 4 cells show strictly positive 3-seed $\Delta_{\text{pos}}$ and sign reversal ($D_F > 0, D_L < 0$), with `504` aligned vs `6` opposing reversals (`84:1`):**
+     - `kaggle/o37` (`n=32`): $\Delta_{\text{pos}}=+20.83\ [+8.08, +34.48]$ ($D_F=+15.62, D_L=-26.04$, 16/0; exec `+21.79`).
+     - `kaggle/qwen3` (`n=32`): $\Delta_{\text{pos}}=+13.54\ [+1.47, +26.54]$ ($D_F=+21.88, D_L=-5.21$, 14/1).
+     - `wiki/o37` (`n=416`): $\Delta_{\text{pos}}=+38.62\ [+29.94, +45.81]$ ($D_F=+47.36, D_L=-29.89$, 281/2; exec `+38.02`).
+     - `wiki/qwen3` (`n=416`): $\Delta_{\text{pos}}=+25.24\ [+16.99, +33.18]$ ($D_F=+36.54, D_L=-13.94$, 193/3; exec `+24.87`).
+   - **Prospective forecast law ($\hat{H}=\lambda_m(q-o)$, locked in `eb07365` BEFORE any 1252 reader ran) nails all 4 cells inside their 95% CIs and beats ALL THREE baselines with strictly positive 95% CIs:**
+     - `wiki/o37`: pred `+2.12` vs obs **`+2.41 [+0.88, +3.93]`**
+     - `wiki/qwen3`: pred `+1.22` vs obs **`+1.92 [+0.51, +3.31]`**
+     - `kaggle/o37`: pred `+0.41` vs obs **`+1.08 [-0.96, +2.99]`**
+     - `kaggle/qwen3`: pred `+0.23` vs obs **`+0.72 [-1.97, +3.58]`**
+     - **4-cell MAE = `0.538 pp [0.280, 1.826]`**, beating `constant` (`4.133`, diff `+3.595 [+1.315, +4.709]`), `copy` (`1.807`, diff `+1.269 [+0.133, +3.411]`), and `zero` (`1.533`, diff `+0.994 [+0.067, +1.529]`).
+     - Honest scope confirmation: because solver gaps are small (`+1.08`, `+5.60 pp`), `Equal` weaker-order gains are near zero (`-0.36, +0.45, +0.58, +0.37 pp`), confirming `Equal` rescues the weaker order specifically when supplier asymmetry is large.
+2. **Study 1220 Arithmetic Tie-Breaking — FULL 3 PAIRED SEEDS COMPLETE (`bx440` all 6 `0:0`; `7957178` `bx-r20all`, `7957179` `bx-p20all` `0:0` → `1220/all.json`, `1226/1220_all.json`, `1233/1220_all.json`, `1239/1220_all.json`):**
+   - `decisions: {'primary': True, 'strict_sign': True, 'sql_transfer': True, 'numbers': True, 'floor': False}`.
+   - All 8 cells reverse sign ($D_F>0, D_L<0$) across 3 seeds with **1,285 aligned vs 1 opposing reversal**:
+     - GSM8K: OLMo `+70.50 [+59.58, +82.57]` (`130/0`), Qwen `+20.50 [+12.26, +28.35]` (`29/1`).
+     - SVAMP: OLMo `+63.10 [+51.19, +75.40]` (`54/0`), Qwen `+23.81 [+11.11, +35.71]` (`11/0`).
+     - Math→Spider: OLMo `+56.12 [+44.12, +65.91]` (`325/0`), Qwen `+36.39 [+32.04, +40.83]` (`122/0`).
+     - Math→BIRD: OLMo `+56.20 [+45.84, +64.21]` (`470/0`), Qwen `+33.88 [+30.12, +37.72]` (`144/0`).
+
+### Active Waves In Flight
+- **`bx446` + `bx449`**: Study 1234 Gemma-pair prospective forecasts Seeds 2 & 3 (all 8 remaining runs running — completes 3-seed Study 1234!).
+- **`bx448` + `bx447`**: Study 1248 SQL→BFCL/API-Bank Seeds 2 & 3 (12 runs running/queued — completes 3-seed SQL→Tool Calling!).
+- **`bx442` → `bx-r37sf` (`7957182`)**: Study 1237 SQL Seed 1 finishing final run (`7955533`).
+- **`bx427` & `bx428`** (Study 1249 SQL Codebook 0) both completed & verified `0:0`; next launch: `bx450` (Study 1249 SQL Seed 1 codebooks 1–2), `bx451`+ (Study 1237 SQL Seeds 2–3 & Math, Study 1241 SQL Seeds 2–3, Study 1247/1250/1251 3-seed completion, plus H100 Study 1202 batches).
