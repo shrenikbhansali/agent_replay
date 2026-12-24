@@ -332,3 +332,20 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - Swapping 53 ALFWorld actions causally shifts Qwen cue-reliance (`gain_help_cue` `+8.96 [+1.14,+26.09]` unaided, `loss_solo_cue` `+29.10 [+12.00,+35.95]` aided, `swap_cue` interaction `+23.51 [+15.79,+28.73]`); on WebShop, `loss_solo_cue` hurts Qwen unaided `3.80 [+1.52,+6.16]` (rew `+0.052`; `swap_cue` rew `+0.023 [+0.004,+0.042]`).
 - **Updated `RESULTS_LEDGER.md`** (Experiments 2 & 12 expanded; `paper/` strictly untouched).
 - **Running:** `bx478` (`1249` Math Seed 1, 6/6 H200s past `1h15m` → `bx-r49m1` `7969976`), **`bx482`** (`1247` `1/16`-mix on SQL Seed 1, 6 H200s → `bx-r47s1 → bx-bal47s1` `7971836`/`7971837`), and **`bx483`** (`1202` `alf/unseen` `expert`, 6/6 H100s running).
+
+
+---
+
+## 2026-12-24 18:10 UTC — Study 1202 100% Unseen Complete (`unseen_all.json`, Oracle Expert Withdrawal Proof!), Study 1244 Launched (`bx486`–`bx488`)
+
+- **Study 1202 (`interactive`, 100% (`96/96`) of ALL unseen arms in `declaration.json` verified!) COMPLETE (`bx483` `alf/unseen` `expert` 6/6 `0:0` + `bx484` `shop/test` `expert` 6/6 `0:0`, `bx-r02unseen` `7973130` `0:0` → `results/program/1202/unseen_all.json`, 108 verified runs):**
+  - Even on **100% oracle expert trajectories** (`expert`), keeping live advice visible (`expert/cue`) causes massive unaided withdrawal collapse across all 4 cells (`−38.81` ALFWorld OLMo, `−38.06` ALFWorld Qwen, `−12.20` WebShop OLMo, `−15.00` WebShop Qwen), and hiding the cue (`expert/none`) rescues every cell with strictly positive 95% CIs:
+    - ALFWorld Unseen: OLMo `55.97→82.09%` (`+26.12 [+15.79,+30.21]`), Qwen `61.19→99.25%` (`+38.06 [+32.29,+66.67]`, `expert/mix` `97.01%` unaided / `100.00%` aided!).
+    - WebShop Test: OLMo `33.20→38.00%` (`+4.80 [+1.50,+8.14]`, rew `+0.044 [+0.021,+0.067]`), Qwen `31.00→42.40%` (`+11.40 [+7.63,+15.28]`, rew `+0.151 [+0.120,+0.182]`; `expert/mix` `41.60%` unaided / `47.20%` aided!).
+  - Completed `bx485` (`alf/seen o37 S2`, 6/6 H100s verified `0:0`); `bx489` (`alf/seen o37 S3`, 6/6 H100s) running now (only 24 `alf/seen` runs remaining toward 144/144 `registered.json` + official `decision.json`!).
+- **Launched Study 1244 (`external-pref` on 2,560 zero-overlap items from RewardBench 768 + RewardBench 2 768 + Chatbot Arena 55k 768 decisive + 256 human ties, testing `same` wording, zero-shared-header `new` wording, and explicit LLM-as-a-Judge ID selection on verified `1232` H4/PRM models):**
+  - `bx486`: `o37`/`qwen3` `raw base` (BOTH verified `0:0` in `24–25m` GPU + `1–2m` CPU!) + `H4 first` Seed 1 (`o37` verified `0:0` in `38:53`, `qwen3` finishing).
+  - `bx487`: `H4 last` + `PRM first` Seed 1 (`o37 prm first` GPU done in `31:06`, others finishing).
+  - `bx488`: `PRM last` Seed 1 + `H4 first` Seed 2 (4/4 running).
+  - Note: `bx490` hit a transient `slurmctld` socket timeout on its first `sbatch`; reconciling before clean resubmission under a fresh tag.
+- **Updated `RESULTS_LEDGER.md`** (Experiment 12 + Executive Synthesis + Active table; `paper/` strictly untouched).
