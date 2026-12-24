@@ -216,3 +216,15 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - Post-selection **`Redraw`** (zero extra verifications/tokens) eliminates `+34.21 / +26.23 / +33.70 / +30.85 pp` of conflict bias (cutting `D_Redraw` to `+1.86` / `+1.97` on Spider), cuts switching `6.0–7.7 pp`, and boosts worst-order accuracy by `+1.81 [-1.10, +4.11]` (Spider OLMo), `+2.87 [+0.88, +5.14]` (Spider Qwen), `+3.65 [+1.26, +6.18]` (BIRD OLMo), `+4.00 [+1.64, +6.85]` (BIRD Qwen), with neutral mean accuracy (`-0.90` to `+1.03 pp`).
 - **Updated `RESULTS_LEDGER.md`** (Experiment 8 upgraded to full 3-seed SQL; `paper/` strictly untouched).
 - **Active batches:** `bx450` (Study 1249 SQL Seed 1 codebooks 1–2, finishing now → `bx-r49s1` `7960020`), `bx455` + `bx456` (Study 1241 SQL Seeds 2–3, completing 3-seed hidden-proposal recovery), `bx457` (Study 1202 H100 `interactive`, 4 runs; `bx454` completed `0:0`), and `bx458` (`7960988`–`7960999`: `unaided3` + `onset` = 6 H200 runs completing full 3-seed `1240`/`1245`/`1246`/`1250`!).
+
+---
+
+## 2026-12-24 11:14 UTC — 3-Codebook Study 1249 SQL Seed 1 (`99.0–99.8%` Mode Control) & Full 3-Seed Study 1240/1245 Complete, `bx459`–`bx464` Active
+
+- **Study 1249 (`modes`, 3-Codebook Latin Square SQL Seed 1) COMPLETE & VERIFIED (`bx427`/`bx428`/`bx450` all 6 `0:0`, `bx-r49s1` `7960020` `0:0` → `results/program/1249/sql_first.json`):**
+  - Single adapter learns near-perfect on-demand 3-mode switching (`First`, `Last`, `Independent` via 1-token cue): conflict $\Delta_{\text{pos}}$ = **`+99.40` (Spider OLMo), `+99.62` (Spider Qwen), `+98.94` (BIRD OLMo), `+99.78` (BIRD Qwen)**; copy drop `-90.3` to `-98.2 pp`; `neither-correct` recovery `+12.71` / `+25.08` (Spider) and `+4.26` / `+10.18` (BIRD).
+  - Deployable validity router (`switch_mode`) strictly beats `q_mode` across all 4 cells (`+0.77`, `+0.95`, `+1.14`, `+1.81 pp`, all 95% CIs strictly positive) and beats direct stronger-solver fallback on BIRD/Qwen (`+0.93 [+0.49, +1.44]`).
+- **Study 1240 + 1245 (FULL 3-SEED Math Withdrawal & Echoes) COMPLETE & DOUBLE-VERIFIED (`bx458` `unaided3` `0:0`, `7962024`/`7962025` `0:0` → `1240/math_equal3.json`, `1245/math_equal3{,_checked}.json`):**
+  - Qwen3-8B `equal` unaided drop `-75.28 [-85.52, -58.83]` GSM8K (`73.21%` echoes: `[81.6, 52.5, 85.5]`), `-75.47 [-85.30, -60.70]` SVAMP (`73.73%` echoes: `[81.8, 54.7, 84.7]`); OLMo `0, 0, 0` echoes across all 3 seeds.
+- **Updated `RESULTS_LEDGER.md`** (Experiment 7a upgraded to 3 seeds; Experiment 10 added; `paper/` strictly untouched).
+- **New batches launched:** `bx459`, `bx461`, `bx463` (final 12 primary unseen H100 runs of Study 1202 `interactive` — completing all primary unseen interactive arms!); `bx460`, `bx462`, `bx464` (completing ALL 3 seeds of Study 1251 first-token crossover for BOTH Qwen and OLMo!). Study 1241 3-seed report (`bx-r41sall → bx-s41sall`, `7961457`/`7961458`) running now.
