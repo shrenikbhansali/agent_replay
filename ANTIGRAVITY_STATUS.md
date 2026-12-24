@@ -205,3 +205,14 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - Natural tie (`Spider`, Gemma+Qwen, gap `0.00`): huge conditional sensitivity (`+37.94` / `+41.03 pp`) yet net deployment harm cancels (`+1.29` / `+1.06 pp`, CIs span zero).
 - **Updated `RESULTS_LEDGER.md`** (Experiment 9 added; `paper/` strictly untouched).
 - **New launches:** `bx455` (`7960007`–`7960018`, Study 1241 `repair` SQL Seed 2, 6 H200 runs); chained `bx-r37sall` (`7960019`, Study 1237 full 3-seed SQL) onto `bx452`/`bx453` and `bx-r49s1` (`7960020`, Study 1249 3-codebook SQL Seed 1) onto `bx450`. All 4 runs of `bx451` (H100 Study 1202) verified `0:0`; `bx454` (next 4 H100s) running.
+
+---
+
+## 2026-12-24 10:16 UTC — Full 3-Seed Study 1237 SQL (`Logged`/`Mirror`/`Redraw`) Complete, `bx456`–`bx458` Active
+
+- **Study 1237 (`shuffle`, FULL 3 PAIRED SEEDS SQL) COMPLETE & VERIFIED (`bx442`+`bx452`+`bx453` all 18 runs `0:0`, `bx-r37sall` `7960019` `0:0` → `results/program/1237/sql_all.json`, `full: True`):**
+  - `decisions`: `both: True, directional: True, reduced: True, minimum: False, mean_margin: False`.
+  - Pre-check shuffling (`Logged` vs `Mirror`) produces massive 3-seed bias: Spider OLMo `+36.78 [+28.10, +44.90]`, Spider Qwen `+28.31 [+21.12, +35.56]`, BIRD OLMo `+42.41 [+33.47, +51.53]`, BIRD Qwen `+31.44 [+21.44, +42.40]`.
+  - Post-selection **`Redraw`** (zero extra verifications/tokens) eliminates `+34.21 / +26.23 / +33.70 / +30.85 pp` of conflict bias (cutting `D_Redraw` to `+1.86` / `+1.97` on Spider), cuts switching `6.0–7.7 pp`, and boosts worst-order accuracy by `+1.81 [-1.10, +4.11]` (Spider OLMo), `+2.87 [+0.88, +5.14]` (Spider Qwen), `+3.65 [+1.26, +6.18]` (BIRD OLMo), `+4.00 [+1.64, +6.85]` (BIRD Qwen), with neutral mean accuracy (`-0.90` to `+1.03 pp`).
+- **Updated `RESULTS_LEDGER.md`** (Experiment 8 upgraded to full 3-seed SQL; `paper/` strictly untouched).
+- **Active batches:** `bx450` (Study 1249 SQL Seed 1 codebooks 1–2, finishing now → `bx-r49s1` `7960020`), `bx455` + `bx456` (Study 1241 SQL Seeds 2–3, completing 3-seed hidden-proposal recovery), `bx457` (Study 1202 H100 `interactive`, 4 runs; `bx454` completed `0:0`), and `bx458` (`7960988`–`7960999`: `unaided3` + `onset` = 6 H200 runs completing full 3-seed `1240`/`1245`/`1246`/`1250`!).
