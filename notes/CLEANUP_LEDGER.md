@@ -23,3 +23,10 @@ Maintained from 21 December 2026 to keep Scratch within the 1,000,000-file inode
 - **Freed:** 88 prefixes, 2,139 directories, **84,200 files/inodes**, **91.87 GB** (Scratch dropped to **650.2 / 1,024.0 GB (63.5%)** and **866,966 / 1,000,000 files (86.7%)**).
 - **Cumulative freed (Batches 1–2):** 103 prefixes, 2,444 directories, **95,169 files/inodes**, **103.77 GB**.
 - **Regeneration:** All deleted directories were pre-Dec-18 exploratory runs superseded by the `>= 460` audited program; their summary records remain in `results/`, `notes/`, and `logs/`, and raw artifacts can be regenerated from the preserved `src/` scripts and `logs/cl_*_commands.txt` manifests.
+
+## Batch 3 — Strictly unreferenced pre-Dec-21 `runs/` directories
+- **Date / Job:** 2026-12-24 07:12–07:13 UTC, CPU job `7955377` (`bx-clean3`), log [bx-clean3-7955377.log](../logs/bx-clean3-7955377.log)
+- **Full JSON manifest:** [cleanup_batch3_manifest.json](../logs/cleanup_batch3_manifest.json)
+- **Safety verification:** Verified every deleted prefix had `max(mtime) < 2026-12-21 00:00 UTC` AND zero regex matches across all `paper/**`, all `jobs/**`, all `src/*.py` (unnumbered or study `>= 748`), and all `results/program/{919,119*,12*}/**/checked.json`. Eight candidate prefixes with helper references (`train664`, `paired533`, `update556`, `rect715`, `repeat734`, `evolve704`, `fixed513`, `replay639`) and three with script references (`call690`, `live305`, `rare389`) were preserved untouched.
+- **Freed:** 232 directories, **10,321 files/inodes**, **59.11 GB** (Scratch dropped from **1,018.2 → 963.2 GB** and **955,857 → 945,560 files**).
+- **Deleted prefixes (7):** `storage503` (30 dirs, 25.97 GB), `sequence500` (16 dirs, 10.50 GB), `skills_fit_olmo13` (6 dirs, 7.52 GB), `skills_fit_olmo7` (12 dirs, 4.82 GB), `clone470` (6 dirs, 3.97 GB), `long_clinc_olmo1` (78 dirs, 3.43 GB), `calls_olmo7` (84 dirs, 2.92 GB).
