@@ -181,3 +181,16 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - `bx448` (Study 1248 SQL Seed 2, 6 H200s) ALL COMPLETED & VERIFIED `0:0` (`14–16 min` each); `bx447` (Study 1248 SQL Seed 3, 6 H200s) running now with `bx-r48all → bx-c48all` (`7957941`/`7957942`) chained for full 3-seed SQL→Tool Calling!
   - `bx450` (`7957924`–`7957931`): Study 1249 SQL Seed 1 codebooks 1–2 (4 H200 runs, completing 3-codebook Latin square on SQL Seed 1).
   - `bx451` (`7957933`–`7957940`): Study 1202 `interactive` (4 H100 runs running now on separate H100 pool alongside 14 running H200s!).
+
+---
+
+## 2026-12-24 09:18 UTC — Full 3-Seed Study 1248 (SQL→BFCL/API-Bank) Complete (`208/0` Reversals), `bx452`–`bx454` Active
+
+- **Study 1248 (`SQL` → BFCL & API-Bank Tool Calling, FULL 3 PAIRED SEEDS) COMPLETE & DOUBLE-VERIFIED (`bx447`/`bx448` all `0:0`, `bx-r48all` `7957941` `0:0`, `bx-c48all` `7957942` `0:0` → `results/program/1248/sql_all.json`, `passed: True`):**
+  - Clean sign reversal ($D_F>0, D_L<0$) in **every single cell** across 3 seeds with **`208` aligned vs. `0` opposing reversals**:
+    - BFCL OLMo: `+61.97 [+52.02, +71.39]` (`101/0`, two-parsed `+45.53`).
+    - BFCL Qwen: `+39.44 [+29.76, +49.76]` (`32/0`, two-parsed `+33.33`).
+    - API-Bank OLMo: `+50.86 [+40.52, +61.01]` (`61/0`, two-parsed `+36.23`).
+    - API-Bank Qwen: `+16.09 [+8.33, +26.24]` ($D_F=+9.77, D_L=-22.41$, `14/0`, two-parsed `+23.19`).
+- **Updated `RESULTS_LEDGER.md`** (manuscript `paper/` remains strictly untouched).
+- **New batches running:** `bx452` (Study 1237 SQL Seed 2, 6 H200s), `bx453` (Study 1237 SQL Seed 3, 6 H200s — completes full 3-seed SQL `Logged`/`Mirror`/`Redraw`!), `bx454` (Study 1202 `interactive`, 4 H100s; `bx451` finished all 4 GPUs cleanly). Study 1234 3-seed (`bx446`/`bx449` → `bx-r34all`/`bx-s34all`) finishing its final 2 runs.

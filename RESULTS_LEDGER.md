@@ -13,7 +13,7 @@ When the draft was frozen at `8ef2cf6`, several flagship claims rested on **sing
 The verified results completed since takeover transform the scientific footing of the paper along **five decisive axes**:
 
 1. **Zero-overlap prospective validation (`Study 1252`, 3 seeds, 20 verified runs):** Locks $\hat{H} = \lambda_m(q - o)$ in Git (`eb07365`) *before* any reader runs on **KaggleDBQA (185)** and **WikiSQL (1,536)**. Every cell reverses sign ($D_F > 0, D_L < 0$; **504 aligned vs. 6 opposing reversals**), and the locked one-parameter law achieves **4-cell MAE = `0.54 pp [0.28, 1.83]`**, landing inside every cell's 95% CI and beating `constant`, `copy`, and `zero` with strictly positive 95% CIs. This eliminates the "overfit to Spider/BIRD" objection completely.
-2. **Third domain — SQL-to-Tool-Calling agent transfer (`Study 1248`, Seed 1 verified; Seeds 2–3 finishing):** Training *only* on SQL ties transfers massive, sign-reversing position priority to **BFCL (`n=600`)** and **API-Bank (`n=399`)** function calling (**62 aligned vs. 0 opposing reversals** across all cells; OLMo `+61.97 pp` BFCL / `+50.86 pp` API-Bank; Qwen `+33.80 pp` BFCL / `+11.21 pp` API-Bank). This elevates the paper from SQL/math to core multi-domain LLM agents.
+2. **Third domain — SQL-to-Tool-Calling agent transfer (`Study 1248`, FULL 3 PAIRED SEEDS double-verified, `passed: True`):** Training *only* on SQL ties transfers massive, sign-reversing position priority ($D_F > 0, D_L < 0$ in **every single cell**) to **BFCL (`n=600`)** and **API-Bank (`n=399`)** function calling with **208 aligned vs. 0 opposing reversals** across all 3 seeds (BFCL: OLMo `+61.97`, Qwen `+39.44`; API-Bank: OLMo `+50.86`, Qwen `+16.09`; two-parsed: `+45.53` / `+33.33` / `+36.23` / `+23.19`). This elevates the paper from SQL/math to core multi-domain LLM agents.
 3. **Full 3-seed hardening across core claims (`Studies 1223/1227`, `1220`, `1238`, plus 2-seed `1232`):**
    - Independent families (**Gemma 4 12B** + **Mistral Small 24B**) reach full 3 seeds (`position: True`), reversing sign in every seed on Spider and BIRD (`+12.3` to `+17.3 pp`).
    - Arithmetic tie-breaking (`1220`) reaches full 3 seeds (`primary: True, strict_sign: True, sql_transfer: True`), reversing sign in **all 8 cells** (`1,285` aligned vs. `1` opposing reversal) — resolving the single-seed Qwen GSM8K $D_L$ anomaly from the prior draft.
@@ -82,36 +82,35 @@ The verified results completed since takeover transform the scientific footing o
 
 ---
 
-### Experiment 2 — Study 1248: Cross-Domain Transfer from SQL Tie-Breaking to Tool Calling (BFCL & API-Bank, Seed 1 Verified; Seeds 2–3 Completing)
+### Experiment 2 — Study 1248: Cross-Domain Transfer from SQL Tie-Breaking to Tool Calling (BFCL & API-Bank, FULL 3 Paired Seeds Double-Verified)
 
 - **Research question:** Does tie-breaking trained *only* on SQL execution ties transfer beyond SQL and arithmetic to a **third agentic domain — structured function/tool calling** (Python AST tool calls in BFCL and REST/API invocations in API-Bank)?
 - **Protocol & provenance:**
   - **Benchmarks:** Berkeley Function Calling Leaderboard (`BFCL`, `n=600`: `simple_python` 400 + `multiple` 200; `71` solver conflicts, `41` both-parsed conflicts) and `API-Bank` (`n=399`; `58` solver conflicts, `23` both-parsed conflicts).
-  - **Setup:** Exact frozen `ties1219` SQL adapters (`base`, `first`, `last`, `equal` × `o37`, `qwen3`), verified bit-for-bit against `1219/all.json` weights and bills.
-  - **Batches & artifacts (Seed 1):** `bx425`–`bx438` (`bx438` completed `0:0`), reported by `7955086` (`bx-r48sql1`) and independently double-checked by `7955087` (`bx-c48sql1` `contrast1248.py`) → `results/program/1248/sql_first.json` (pushed in `b15e3ea`).
-  - **3-seed upgrade in flight:** Seed 2 (`bx448`) already completed & verified `0:0` (`14–16 min` each); Seed 3 (`bx447`) running now with `bx-r48all` → `bx-c48all` (`7957941`/`7957942`) chained for full 3-seed verification.
+  - **Setup:** Exact frozen `ties1219` SQL adapters (`base` seed 1 + `first`, `last`, `equal` × 3 paired seeds `119301–119303` × `o37`, `qwen3` = **20 verified H200 runs**), verified bit-for-bit against `1219/all.json` weights and bills.
+  - **Batches & artifacts:** `bx425`–`bx438` (Seed 1), `bx448` (Seed 2), `bx447` (Seed 3) — all `0:0`; reported by `7957941` (`bx-r48all`) and independently double-checked by `7957942` (`bx-c48all` `contrast1248.py`) → `results/program/1248/sql_all.json` (**`passed: True`**).
 
-#### Quantitative Results (Seed 1 — Double-Verified)
+#### Quantitative Results (Full 3 Paired Seeds — Double-Verified, `passed: True`)
 
-| Benchmark / Model | Conflicts ($n$) | $D_{\text{First}}$ | $D_{\text{Last}}$ | $\Delta_{\text{pos}}$ [95% CI] | Two-Parsed ($n$) $\Delta_{\text{pos}}$ [95% CI] | Reversals (Align / Opp) | Overall Acc (`B / F / L / E`) |
-|---|---:|---:|---:|---:|---:|---:|---|
-| **BFCL (all) / OLMo** | 71 | +80.28 | −43.66 | **+61.97** [+51.47, +71.64] | (41) **+45.12** [+33.75, +57.32] | **35 / 0** | 90.17 / 90.42 / 92.17 / 91.25 |
-| — `simple_python` / OLMo | 48 | +83.33 | −35.42 | **+59.38** [+47.92, +70.83] | (28) **+41.07** [+26.79, +55.36] | 22 / 0 | 90.00 / 90.62 / 92.00 / 90.62 |
-| — `multiple` / OLMo | 23 | +73.91 | −60.87 | **+67.39** [+50.00, +82.61] | (13) **+53.85** [+30.77, +76.92] | 13 / 0 | 90.50 / 90.00 / 92.50 / 92.50 |
-| **BFCL (all) / Qwen** | 71 | +33.80 | −33.80 | **+33.80** [+26.09, +41.30] | (41) **+31.71** [+21.79, +41.67] | **6 / 0** | 95.42 / 94.75 / 94.67 / 95.42 |
-| — `simple_python` / Qwen | 48 | +29.17 | −39.58 | **+34.38** [+25.00, +43.75] | (28) **+30.36** [+17.86, +42.86] | 5 / 0 | 95.62 / 94.62 / 94.38 / 95.38 |
-| — `multiple` / Qwen | 23 | +43.48 | −21.74 | **+32.61** [+21.74, +43.48] | (13) **+34.62** [+19.23, +50.00] | 1 / 0 | 95.00 / 95.00 / 95.25 / 95.50 |
-| **API-Bank / OLMo** | 58 | +25.86 | −75.86 | **+50.86** [+40.35, +61.32] | (23) **+39.13** [+19.05, +59.09] | **20 / 0** | 66.29 / 70.93 / 69.67 / 69.42 |
-| **API-Bank / Qwen** | 58 | −1.72 | −24.14 | **+11.21** [+6.03, +17.27] | (23) **+15.22** [+4.55, +28.26] | **1 / 0** | 73.56 / 75.44 / 74.31 / 74.94 |
+| Benchmark / Model | Conflicts ($n$) | $D_{\text{First}}$ | $D_{\text{Last}}$ | $\Delta_{\text{pos}}$ [95% CI] | Two-Parsed ($n$) $\Delta_{\text{pos}}$ [95% CI] | Reversals (Align / Opp) | Per-Seed $\Delta_{\text{pos}}$ | Overall Acc (`B / F / L / E`) |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| **BFCL (all) / OLMo** | 71 | +81.22 | −42.72 | **+61.97** [+52.02, +71.39] | (41) **+45.53** [+35.32, +56.14] | **101 / 0** | [62.0, 64.1, 59.9] | 90.17 / 91.03 / 91.97 / 91.78 |
+| — `simple_python` / OLMo | 48 | +84.03 | −35.42 | **+59.72** [+48.26, +70.83] | (28) **+42.26** [+29.76, +54.76] | **63 / 0** | [59.4, 61.5, 58.3] | 90.00 / 91.08 / 91.88 / 91.29 |
+| — `multiple` / OLMo | 23 | +75.36 | −57.97 | **+66.67** [+50.00, +82.61] | (13) **+52.56** [+30.77, +73.08] | **38 / 0** | [67.4, 69.6, 63.0] | 90.50 / 90.92 / 92.17 / 92.75 |
+| **BFCL (all) / Qwen** | 71 | +47.89 | −30.99 | **+39.44** [+29.76, +49.76] | (41) **+33.33** [+22.50, +44.05] | **32 / 0** | [33.8, 37.3, 47.2] | 95.42 / 94.03 / 94.67 / 95.44 |
+| — `simple_python` / Qwen | 48 | +43.06 | −36.11 | **+39.58** [+28.82, +51.74] | (28) **+33.33** [+20.24, +47.63] | **25 / 0** | [34.4, 36.5, 47.9] | 95.62 / 93.96 / 94.42 / 95.33 |
+| — `multiple` / Qwen | 23 | +57.97 | −20.29 | **+39.13** [+26.81, +52.17] | (13) **+33.33** [+17.95, +48.72] | **7 / 0** | [32.6, 39.1, 45.7] | 95.00 / 94.17 / 95.17 / 95.67 |
+| **API-Bank / OLMo** | 58 | +27.01 | −74.71 | **+50.86** [+40.52, +61.01] | (23) **+36.23** [+19.70, +52.56] | **61 / 0** | [50.9, 47.4, 54.3] | 66.29 / 70.93 / 69.88 / 69.55 |
+| **API-Bank / Qwen** | 58 | +9.77 | −22.41 | **+16.09** [+8.33, +26.24] | (23) **+23.19** [+8.70, +41.67] | **14 / 0** | [11.2, 20.7, 16.4] | 73.56 / 74.77 / 74.39 / 74.85 |
 
 #### Scientific Interpretation & Analysis
-- **Domain-general positional policy:** Even though training contains *only* SQL queries and database schemas, the learned positional selection policy transfers immediately to Python function calls (BFCL) and REST API tool selection (API-Bank), with **62 aligned reversals vs. 0 opposing reversals** across all subsets.
-- **Not a syntax-validity artifact:** Effects remain large and strictly positive on the `two_parsed` subset where both competing tool calls parse validly (`+45.12` / `+31.71 pp` on BFCL; `+39.13` / `+15.22 pp` on API-Bank).
-- **Honest nuance on API-Bank / Qwen:** While `First` minus `Last` is strictly positive (`+11.21 [+6.03, +17.27]`, two-parsed `+15.22`), `First` stays near zero (`D_F = -1.72`) while `Last` shifts strongly negative (`D_L = -24.14`). We will check whether this asymmetry persists across all 3 seeds once `bx-r48all` finishes in ~10 minutes.
+- **Domain-general positional policy across 3 seeds:** Training *exclusively* on SQL execution ties induces massive, seed-consistent positional priority on Python function calling (BFCL) and REST API tool selection (API-Bank): **208 aligned reversals vs. 0 opposing reversals** across BFCL (`101/0`, `32/0`) and API-Bank (`61/0`, `14/0`).
+- **Clean sign reversal in EVERY cell:** Even `API-Bank / Qwen` (which had $D_F=-1.72$ at seed 1) cleanly reverses sign at full 3 seeds ($D_F = +9.77, D_L = -22.41$; two-parsed $D_F = +14.49, D_L = -31.88$).
+- **Not a syntax-validity artifact:** Effects remain huge and strictly positive on the `two_parsed` subset where both competing tool calls are syntactically valid (`+45.53` / `+33.33` BFCL; `+36.23` / `+23.19` API-Bank; **67 aligned vs. 0 opposing reversals**).
 
 #### Impact on the Paper
-- **Major generality boost for ACL:** Establishes that positional tie-breaking is a **general agentic failure mode across three distinct verified domains**: SQL generation (Spider, BIRD, KaggleDBQA, WikiSQL), mathematical reasoning (GSM8K, SVAMP), and structured tool calling (BFCL, API-Bank), plus preference ranking (UltraFeedback H4, PRM800K).
-- **Concrete placement:** Extend the **Transfer** section (`transfer.tex`) to include BFCL and API-Bank alongside GSM8K/SVAMP and multiple-choice tasks (once full 3-seed `sql_all.json` verifies shortly).
+- **Major generality boost for ACL:** Establishes with full 3-seed rigor (`passed: True`) that positional tie-breaking is a **general agentic failure mode across three distinct verified domains**: SQL generation (Spider, BIRD, KaggleDBQA, WikiSQL), mathematical reasoning (GSM8K, SVAMP), and structured tool calling (BFCL, API-Bank), plus preference ranking (UltraFeedback H4, PRM800K).
+- **Concrete placement:** Add a full 3-seed SQL→Tool Calling subsection/table to `transfer.tex`, showing that SQL tie-breaking transfers to AST-graded Python tool calls and API schemas with 208:0 aligned reversals.
 
 ---
 
@@ -318,8 +317,8 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 | Study | Scientific Goal | Current Status | Expected Impact on Paper |
 |---|---|---|---|
 | **1237 (`shuffle`)** | Realistic single-answer pipeline: prove pre-check shuffling retains $(1+t)/2$ bias while zero-extra-cost post-selection **`Redraw`** eliminates it | **SQL Seed 1 (`bx442`, `bx-r37sf`) VERIFIED `0:0`!** (`+35.2`–`+50.7 pp` bias; `Redraw` gains `+3.8`–`+6.8 pp` floor, `+2.0`–`+2.2 pp` mean on Qwen). SQL Seeds 2–3 + Math next | Directly answers the #1 practical ACL reviewer objection ("why not just shuffle before checking?") with theorem + zero-cost fix |
-| **1248 (`tools`, 3-seed)** | Upgrade SQL→BFCL & API-Bank tool-calling transfer from 1 seed to full **3 paired seeds** | Seed 2 (`bx448`) verified `0:0`; Seed 3 (`bx447`) running (~10m left); `bx-r48all → bx-c48all` chained! | Locks in a full 3-seed third agent domain (Tool Calling) |
-| **1234 (`forecast`, 3-seed)** | Upgrade Gemma-pair prospective forecasts from 1 seed to full **3 paired seeds** | Seeds 2 & 3 (`bx446`, `bx449`, all 8 runs) running now | Pairs with 3-seed Study `1252` so *both* prospective forecast tests (new solvers + new datasets) have full 3-seed precision |
+| **1248 (`tools`, 3-seed)** | Upgrade SQL→BFCL & API-Bank tool-calling transfer from 1 seed to full **3 paired seeds** | **COMPLETE & DOUBLE-VERIFIED (`passed: True`, `sql_all.json`, `208/0` reversals!)** — see Experiment 2 above | Locks in a full 3-seed third agent domain (Tool Calling) |
+| **1234 (`forecast`, 3-seed)** | Upgrade Gemma-pair prospective forecasts from 1 seed to full **3 paired seeds** | 6/8 runs done (`bx446`/`bx449`), final 2 finishing now; `bx-r34all → bx-s34all` chained! | Pairs with 3-seed Study `1252` so *both* prospective forecast tests (new solvers + new datasets) have full 3-seed precision |
 | **1249 (`modes`)** | Single-student 3-mode Latin square (`First`, `Last`, `Independent` via 1-token cue) + deployable validity router | Codebook 0 (`bx427`/`bx428`) verified `0:0`; Codebooks 1–2 (`bx450`) queued/running | Tests whether one model can switch dynamically between positional copying and independent solving on demand |
 | **1241 (`repair`, 3-seed)** | Upgrade recovery beyond displayed proposals (`hidden` vs. `visible` training) to full 3 seeds | Seed 1 done; SQL Seeds 2–3 queued next | Hardens the two-axis visibility-credit finding to full 3 seeds |
 | **1251/1250/1247 (3-seed)** | 3-seed confirmation of first-token crossover, prefix restoration, and `1/16` unaided mix rescue | Seed 1 verified; Seeds 2–3 queued next | Hardens the complete withdrawal-mechanism + fix arc to 3 seeds |
