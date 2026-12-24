@@ -1,5 +1,9 @@
 # Antigravity handoff · Check-in 1 campaign
 
+> **Superseded on 24 December.** [Start the current research and paper handoff](ANTIGRAVITY_START_HERE.md). Antigravity now owns the campaign. All earlier assignments below are historical.
+
+## Archived instructions
+
 **Start here on ICE. Updated 22 December 2026.** Work in `/storage/ice1/7/0/sbhansali8/auto/research`. You own implementation, Slurm submission, monitoring, recovery, independent verification and reporting for the next experimental campaign. The user authorized broad parallel experiments on the existing account with H100/H200 preferred and no personal GPU-hour cap. Respect the current allocation, scheduler, site and storage limits. Return the evidence to the user for the next research discussion.
 
 **Start the first six fits this session.** The launcher defaults to a preview. Run the submission command below after the live checks, then build and run the next experiments while those jobs are in flight. The starter batch creates parents only. Completing it is the beginning of this assignment.

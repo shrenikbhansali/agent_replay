@@ -1,5 +1,9 @@
 # Antigravity work queue
 
+> **Superseded on 24 December.** [Start the current research and paper handoff](ANTIGRAVITY_START_HERE.md). Antigravity now owns the campaign. All earlier assignments below are historical.
+
+## Archived instructions
+
 **22 December 2026, 19:30 UTC. Current assignment** is the [independent review](ANTIGRAVITY_REVIEW.md). Complete it once, writing only the review file described there. The earlier STE and Slurm assignments below are paused. Do not start additional jobs or duplicate any reviewer already working on the file. Codex manages all experiments.
 
 ## Earlier queue for reference

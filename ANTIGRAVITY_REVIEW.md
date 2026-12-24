@@ -1,5 +1,9 @@
 # Independent read for ACL
 
+> **Superseded on 24 December.** [Start the current research and paper handoff](ANTIGRAVITY_START_HERE.md). Antigravity now owns the campaign. All earlier assignments below are historical.
+
+## Archived instructions
+
 Assigned 22 December 2026, 19:30 UTC. Codex is running the experiments. This is a separate, one-time reviewer role. Start now and write the first pass promptly so there is time to act on it. Ignore all older experimental assignments, in particular AGY_CHECKIN1.md and the STE queue. If a second person has already claimed this review in the output file, do not duplicate it.
 
 ## Question
