@@ -253,3 +253,17 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - **`bx467`** (`7963673`–`7963685`, Study 1237 `shuffle` Math Seed 1, 6 H200s).
   - **`bx-r02pri`** (`7963782`) chained onto final 2 `bx463` verifiers for complete 3-seed primary unseen Study `1202` (`alf/unseen` + `shop/test`, 72 H100 runs)!
   - `bx462`/`bx464` (Study `1251` full 3-seed Qwen+OLMo crossover) finishing final GPU runs with `bx-r51all → bx-c51all` (`7962922`/`7962923`) chained.
+
+---
+
+## 2026-12-24 12:30 UTC — Full 3-Seed Study 1202 (`primary_unseen` ALFWorld + WebShop) Complete (`conjunction: True`), `bx468` (`1249` SQL Seed 2) Submitted
+
+- **Study 1202 (`interactive`, FULL 3 PAIRED SEEDS primary unseen ALFWorld `n=134` + WebShop `n=500`, 72 H100 runs) COMPLETE & VERIFIED (`bx451`/`bx454`/`bx457`/`bx459`/`bx461`/`bx463` all `0:0`, `bx-r02pri` `7964500` `0:0` → `results/program/1202/primary_unseen.json`):**
+  - Sealed pre-registered co-primary decision (`src/decision1202.py` `panel()`): **`conjunction: True`, `consistent: False`** — ALL FOUR equal-model co-primary 95% CIs exclude zero (and all leave-one-group-out ranges preserve sign):
+    - **ALFWorld Unseen:** `visible` = **`-19.28 pp [-49.17, -5.49]`** (OLMo `-16.17`, Qwen `-22.39`), `D` = **`+40.05 pp [+33.94, +50.20]`** (OLMo `+19.40`, Qwen `+60.70`), `as_recorded` (`help/cue − solo/none`) = **`-18.66 pp [-48.77, -4.51]`**, `omit_help` = **`+39.43 pp [+35.94, +44.84]`** (Qwen `help/cue` `13.43%` → `help/none` **`75.37%`** unaided!).
+    - **WebShop Test:** `visible` = **`-12.17 pp [-15.23, -9.32]`** (OLMo `-7.87`, Qwen `-16.47`), `D` = **`+6.10 pp [+2.76, +9.37]`** (Qwen `+13.93 [+9.93,+18.11]`; OLMo `-1.73 [-5.68,+2.30]` — pre-registered scope exception `consistent: False`, though OLMo `D` *interaction* is strictly positive `+5.60 [+0.74,+10.67]`, rew `+0.159`), `as_recorded` = **`-11.70 pp [-14.74, -8.64]`** (OLMo `-12.07`, Qwen `-11.33`), `hidden` = `-6.07 pp` (residual trajectory gap).
+- **Updated `RESULTS_LEDGER.md`** (Experiment 12 added; `paper/` strictly untouched).
+- **Launched & running:**
+  - **`bx468`** (`7964680`–`7964691`, Study `1249` 3-codebook Latin square SQL Seed 2, 6 H200s) submitted cleanly! (`bx469` Seed 3 dry-run ready next.)
+  - Fixed `jobs/cpu.sh` → `jobs/torchbig.sh` on `bx-r02pri` (`7964500`, passed) and re-chained `bx-r47all → bx-bal47all` (`7964501`/`7964502`).
+  - `bx-r51all` (`7962922`, full 3-seed Study `1251`) running now; `bx465` (`1247` Math Seed 2) `3/6` verified `0:0`, remaining `3/6` at `58m`; `bx466` & `bx467` running across 16 H200s.
