@@ -7,6 +7,7 @@ import sqlite3
 import sys
 
 import propose1220 as c
+import render1220 as templates
 import ties1219 as t
 import cohort1218 as prior
 from bxproof import confirm
@@ -19,7 +20,11 @@ MATH_COLUMNS = ("success", "match_o", "match_q", "valid", "strict", "number", "s
 
 
 def pins():
-    return {**t.pins(), **c.pins(), **{e.localpath(f): sha(f) for f in [Path(__file__), c.INDEX, c.CHECK]}}
+    stamp = load(templates.MODE)
+    assert stamp["job"] == load(c.CHECK)["job"] and stamp["receipt"] == sha(OUT/"render.json")
+    assert all(sha(ROOT/k) == val for k, val in stamp["sources"].items())
+    files = [Path(__file__), c.INDEX, c.CHECK, templates.MODE, Path(templates.__file__)]
+    return {**t.pins(), **c.pins(), **{e.localpath(f): sha(f) for f in files}}
 
 
 def training(tk, resources, seed, role):

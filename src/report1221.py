@@ -9,6 +9,7 @@ import numpy as np
 
 import bridge1221 as w
 import report1209 as r
+import render1220 as templates
 from bxproof import tasks
 from intervals1168 import Paired
 from bridge1221 import a, e, l, v, ROOT, OUT, VIEWS, TAGS, DESIGNS, hx, load, sha, freeze
@@ -190,11 +191,12 @@ def test():
 
 
 def report(name, tags):
-    panels, drafts, grid, runs = collect(tags)
+    with templates.by_model():
+        panels, drafts, grid, runs = collect(tags)
     results = analyze(panels, grid)
     if name == "all":
         assert len(results) == 4 and all(x["seeds"] == [119301, 119302, 119303] for x in results.values())
-    files = [Path(__file__), ROOT/"src/intervals1168.py", ROOT/"src/bxproof.py", Path(r.__file__)]
+    files = [Path(__file__), ROOT/"src/intervals1168.py", ROOT/"src/bxproof.py", Path(r.__file__), Path(templates.__file__)]
     freeze(OUT/(name+".json"), dict(results=results, panels=panels, drafts=drafts, views=VIEWS,
            columns=COLUMNS, runs=runs, job=os.environ["SLURM_JOB_ID"],
            sources={**w.pins(), **{e.localpath(k): sha(k) for k in files}}))
