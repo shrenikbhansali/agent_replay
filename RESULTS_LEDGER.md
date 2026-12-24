@@ -554,7 +554,40 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 ## Operational Milestones (Reproducibility & Infrastructure)
 
 - **Scratch Storage Recovery (Batch 3, `bx-clean3` `7955377`, `0:0`):** Freed **59.11 GB** and **10,321 files** by removing 7 verified-unreferenced pre-Dec-21 `runs/` prefixes (`logs/cleanup_batch3_manifest.json`, `notes/CLEANUP_LEDGER.md`), bringing `/storage/ice1` from `99.4%` down to `94.1%` without touching any referenced artifact.
-- **Slow-Node Isolation:** Identified `atl1-1-03-014-9-0` as a ~2× throttled H200 node (caused `bx419` timeout at `58:24` vs. `28:15` on healthy node `015-9-0`). Added to permanent `--exclude` list; zero timeouts across all subsequent batches (`bx438`–`bx451`).
+- **Slow-Node Isolation:** Identified and permanently excluded slow/throttled GPU nodes (`atl1-1-03-014-9-0`, `atl1-1-03-015-9-0`, `atl1-1-03-014-30-0`, `atl1-1-03-015-30-0`).
+
+---
+
+## Manuscript Upgrade Map (`paper/selection/evidence.json` at `8ef2cf6` → Campaign Verified Artifacts)
+
+> **Reminder:** `paper/` remains strictly frozen at `8ef2cf6` per user directive (`git diff 8ef2cf6..HEAD -- paper/` is empty). When manuscript revision begins, this table gives the exact 1-to-1 drop-in mapping for every upgraded seed count and every brand-new verified study.
+
+### A. Direct 1-to-1 Seed Upgrades for Existing `paper/selection/evidence.json` Keys (10 / 10 Upgraded to Full 3 Paired Seeds)
+
+| `evidence.json` Key | Frozen Draft (`8ef2cf6`) | Upgraded Verified Artifact (Full 3 Paired Seeds) | Impact on Paper |
+|---|---|---|---|
+| `aggregates` | `1232/first.json` (1 seed) | **`results/program/1232/all.json`** (`passed: {h4: True, prm: True}`) | All 24/24 cells & 72/72 seeds strictly positive across H4 & PRM800K! |
+| `forecasts` | `1234/first.json` (1 seed) | **`results/program/1234/all.json`** (`full: True`) | Fixed MAE `1.29 pp`, executable MAE `1.67 pp`, natural tie cancels (`+1.29/+1.06`) |
+| `mathfits` | `1220/first.json` (1 seed) | **`results/program/1220/all.json`** (`primary/strict_sign/sql_transfer: True`) | Resolves Qwen GSM8K $D_L$ sign anomaly — all 8/8 cells reverse sign cleanly! |
+| `mathrev` | `1226/1220_first.json` (1 seed) | **`results/program/1226/1220_all.json`** | `1,285` aligned vs. `1` opposing reversal across all 8 cells |
+| `mathrescue` | `1239/1220_first.json` (1 seed) | **`results/program/1239/1220_all.json`** + `1233/1220_all.json` | Complete 3-seed math whole-benchmark decomposition & floor audit |
+| `recipients` | `1223/double.json` (2 seeds) | **`results/program/1223/triple.json`** (`position: True`) | Full 3-seed replication on Gemma 4 12B & Mistral Small 24B (4 families total!) |
+| `verifydb` | `1238/first.json` (1 seed) | **`results/program/1238/all.json`** (`passed: True`) | 98.6% training ties survive DB perturbations; changed-output $\Delta_{\text{pos}}$ rises |
+| `repair` | `1241/sql_first.json` (1 seed) | **`results/program/1241/sql_all.json`** (`repair: True`) | Full 3-seed `hidden − visible` recovery (`+5.3` to `+26.0 pp` on `neither-correct`) |
+| `lostmath` | `1240/math_equal.json` (1 seed) | **`results/program/1240/math_equal3.json`** | Full 3-seed Qwen withdrawal drop (`−75.3 / −75.5 pp`) vs. OLMo stability |
+| `echomath` / `echocheck` | `1245/math_equal{,_checked}.json` (1 seed) | **`results/program/1245/math_equal3{,_checked}.json`** | Full 3-seed Qwen echo rate (`73.2% / 73.7%`) vs. OLMo `0, 0, 0` echoes |
+
+### B. Brand-New Verified Studies Not Present in `paper/selection` at `8ef2cf6`
+
+| Study | Verified Artifact(s) | Recommended Manuscript Section | Core Scientific Contribution |
+|---|---|---|---|
+| **1252 (Fresh SQL)** | `1252/{bank,forecasts,all}{,_checked}.json` (3 seeds) | `prediction.tex` (paired with `1234`) | Zero-overlap KaggleDBQA (185) + WikiSQL (1,536): `504/6` reversals; locked MAE `0.538 pp` beating `zero`/`copy`/`constant` |
+| **1248 (Tool Calling)** | `1248/sql_all.json` + `1248/math_all.json` (BOTH 3 seeds, `passed: True`) | `transfer.tex` (third verified domain) | BOTH SQL and Math (zero shared syntax!) transfer to BFCL (600) + API-Bank (399) with **`299/0`** combined reversals |
+| **1237 (Single-Pass `Redraw`)** | `1237/sql_all.json` + `1237/math_all.json` (BOTH 3 seeds) | `design.tex` / `consequences.tex` | Proves pre-check shuffling keeps $(1+t)/2$ slot-1 bias (`+28–+96 pp`); zero-cost post-selection **`Redraw`** eliminates it |
+| **1246 / 1250 / 1251 / 1247** | `1246/all`, `1250/all`, `1251/all`, `1247/math_all` (ALL 3 seeds!) | `utility.tex` / `diagnostics.tex` | Complete causal diagnosis (one-way coupled token-0 echo basin; OLMo vs. Qwen double dissociation) + exact **`1/16`-mix cure** (`0/6,957` echoes, `+70 pp` above linear) |
+| **1249 (3-Mode Latin Square)** | `1249/sql_all.json` (3 seeds × 3 codebooks, `passed: True`) | `arbitration.tex` / `discussion.tex` | Unifies Axis 1 & Axis 2 inside ONE adapter (`99.1–99.6%` mode fidelity) + deployable validity router beating `q_mode` (4/4) & `direct` (Qwen 2/2) |
+| **1202 (Interactive Agents)** | `1202/{primary_unseen,unseen_base,unseen_swap,unseen_all}.json` (100% unseen!) | `external.tex` / `appendix.tex` | Multi-turn ALFWorld + WebShop (`conjunction: True`, `consistent: False`); `help/cue` drops Qwen below `base`; causal target swap (`+23.5 pp`); oracle `expert` withdrawal proof (`61.2→99.3%`!) |
+| **1244 (External Preferences & LLM-as-a-Judge)** | *Running (`bx486`–`bx488`)* | `external.tex` / `transfer.tex` | Zero-overlap RewardBench (768), RewardBench 2 (768), Arena 55k (768+256) across `same`, **zero-shared-header `new`**, and **explicit ID `judge`** |
 
 ---
 
