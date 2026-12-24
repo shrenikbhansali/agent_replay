@@ -168,3 +168,16 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
 - **`bx448` + `bx447`**: Study 1248 SQL→BFCL/API-Bank Seeds 2 & 3 (12 runs running/queued — completes 3-seed SQL→Tool Calling!).
 - **`bx442` → `bx-r37sf` (`7957182`)**: Study 1237 SQL Seed 1 finishing final run (`7955533`).
 - **`bx427` & `bx428`** (Study 1249 SQL Codebook 0) both completed & verified `0:0`; next launch: `bx450` (Study 1249 SQL Seed 1 codebooks 1–2), `bx451`+ (Study 1237 SQL Seeds 2–3 & Math, Study 1241 SQL Seeds 2–3, Study 1247/1250/1251 3-seed completion, plus H100 Study 1202 batches).
+
+---
+
+## 2026-12-24 08:37 UTC — Study 1237 SQL Seed 1 Breakthrough, `RESULTS_LEDGER.md` Created, Manuscript Frozen Per User Instruction
+
+- **User directive locked:** `paper/` remains 100% untouched (`git diff 8ef2cf6..HEAD -- paper/` empty); all experimental results, interpretations, and paper-impact analyses are now continuously ledgered in **`RESULTS_LEDGER.md`** (never editing `paper/`).
+- **Study 1237 (`shuffle`, SQL Seed 1) COMPLETE & VERIFIED (`bx442` all 6 `0:0`, `bx-r37sf` `7957182` `0:0` → `results/program/1237/sql_first.json`):**
+  - Realistic single-pass pre-check shuffling (`Logged` vs `Mirror`) produces massive conflict bias: Spider OLMo `+41.97 [+33.88, +48.95]`, Spider Qwen `+35.25 [+30.14, +39.41]`, BIRD OLMo `+50.66 [+43.27, +56.50]`, BIRD Qwen `+42.89 [+36.69, +48.07]`.
+  - Zero-extra-cost post-selection **`Redraw`** cuts conflict bias by `+40.33 / +34.75 / +39.17 / +44.42 pp`, boosts full-benchmark worst-order accuracy by **`+3.77 / +4.84 / +4.76 / +6.84 pp`**, reduces switching by `7.6–10.6 pp`, and boosts Qwen's *mean* full-benchmark accuracy by **`+2.03 [+0.61, +3.43]` (Spider)** and **`+2.15 [+0.91, +3.21]` (BIRD)**.
+- **New batches launched & running:**
+  - `bx448` (Study 1248 SQL Seed 2, 6 H200s) ALL COMPLETED & VERIFIED `0:0` (`14–16 min` each); `bx447` (Study 1248 SQL Seed 3, 6 H200s) running now with `bx-r48all → bx-c48all` (`7957941`/`7957942`) chained for full 3-seed SQL→Tool Calling!
+  - `bx450` (`7957924`–`7957931`): Study 1249 SQL Seed 1 codebooks 1–2 (4 H200 runs, completing 3-codebook Latin square on SQL Seed 1).
+  - `bx451` (`7957933`–`7957940`): Study 1202 `interactive` (4 H100 runs running now on separate H100 pool alongside 14 running H200s!).
