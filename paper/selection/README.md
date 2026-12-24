@@ -31,5 +31,10 @@ From this directory, use Python 3.12, NumPy, Matplotlib, TeX Live with the ACL s
 | Can a superficial convention change which program succeeds? | [1230](../../notes/1230_pre.md) | [One-keyword intervention](../../notes/1230_first.md) |
 | What changes with a second seed? | [1219](../../notes/1219_pre.md) | [Updated analysis beyond this PDF](../../notes/1219_double.md) |
 | How are arithmetic proposals and independent training examples obtained? | [1215](../../notes/1215_pre.md), [1220](../../notes/1220_pre.md) | [Proposals](../../notes/1215_drafts.md), [training set](../../notes/1220_collection.md) |
+| Do unrelated students learn the same rule? | [1223](../../notes/1223_pre.md), [1227](../../notes/1227_pre.md) | [Gemma and Mistral](../../notes/1223_first.md) |
+| Do checked programs pass when data change? | [1238](../../notes/1238_pre.md) | [Two database variants](../../notes/1238_first.md) |
+| Do public collections expose a choice on ties? | [1231](../../notes/1231_pre.md), [1232](../../notes/1232_pre.md) | [Release audit](../../notes/1231_results.md), [H4 aggregation](../../notes/1232_h4.md) |
+| Do choices transfer to knowledge tasks? | [1224](../../notes/1224_pre.md), [1225](../../notes/1225_pre.md) | [Digits](../../notes/1224_sql.md), [letters](../../notes/1225_sql.md), [free responses](../../notes/1229_sql.md) |
+| What happens if no one offers a solution? | [1240](../../notes/1240_pre.md), [1245](../../notes/1245_pre.md) | [Unaided arithmetic and exact echoes](../../notes/1245_first.md) |
 
 The paper has no new independent test reserve. Dataset names refer to benchmark populations evaluated with the documented local model and scoring protocols.

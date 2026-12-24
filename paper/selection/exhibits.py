@@ -9,6 +9,8 @@ import numpy as np
 from evidence import read, verify, sha, close, HERE, MATH, SQL, PAIR, MODEL, INDEX, N, NC
 import assignment
 import consequences
+import extensions
+import generalization
 
 FIG = HERE / "figures"
 TBL = HERE / "tables"
@@ -352,8 +354,9 @@ def generate():
     plt.rcParams.update({"pdf.fonttype": 42, "font.family": "DejaVu Sans", "font.size": 8.8})
     for func in [source_figure, priority_figure, programs, order_tables, interactive]:
         func(cards)
-    consequences.tables(cards, sys.modules[__name__])
-    generated = {str(x.relative_to(HERE)): sha(x) for x in [*OUTPUTS, HERE / "exhibits.py", HERE / "evidence.py", HERE / "assignment.py", HERE / "priority.py", HERE / "consequences.py"]}
+    for module in (consequences, generalization, extensions):
+        module.tables(cards, sys.modules[__name__])
+    generated = {str(x.relative_to(HERE)): sha(x) for x in [*OUTPUTS, HERE / "exhibits.py", HERE / "evidence.py", HERE / "assignment.py", HERE / "priority.py", HERE / "consequences.py", HERE / "generalization.py", HERE / "extensions.py"]}
     manifest.write_text(json.dumps(dict(inputs=json.loads(INDEX.read_text()), derived=generated),
                                    sort_keys=True, indent=2)+"\n")
     print(f"Rebuilt {len(OUTPUTS)} exhibits.")
