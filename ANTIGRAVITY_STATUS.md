@@ -291,3 +291,17 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - Single-pass pre-check shuffling (`Logged` vs `Mirror`) induces `+87.93` (GSM8K OLMo), `+98.28` (GSM8K Qwen), `+80.95` (SVAMP OLMo), `+95.24` (SVAMP Qwen), transferring `+40.0–+50.8 pp` to Spider/BIRD! Post-selection `Redraw` cuts bias by `+42.53 / +82.76 / +52.38 / +88.10 pp` (`D_Redraw = -2.38` on SVAMP Qwen), lifts both-order consistency `+0.80–+2.50 pp`, and cuts switching `-1.70` to `-4.47 pp`.
 - **Updated `RESULTS_LEDGER.md`** (Experiment 7d upgraded to full 3 seeds, Experiment 8 updated with Math Seed 1; `paper/` strictly untouched).
 - **Submitted & active:** **`bx470`** (Study `1232` UltraFeedback H4 Seed 3, 4/4 H200s running → `bx-r32h4all` `7965853` chained!), **`bx471`** (Study `1237` Math Seed 2, 6 H200s; `bx472` Seed 3 ready next), **`bx468`+`bx469`** (Study `1249` SQL Seeds 2–3, 11/12 running → `bx-r49all` `7965177`).
+
+---
+
+## 2026-12-24 15:36 UTC — Full 3-Seed Study 1232 (BOTH H4 & PRM800K, 24/24 Cells!) & Study 1202 `unseen_base` Complete, `bx472`–`bx478` Active
+
+- **Study 1232 (`preferences`, FULL 3 PAIRED SEEDS BOTH UltraFeedback H4 AND PRM800K) COMPLETE & VERIFIED (`bx474`/`bx475`/`bx476` all 12 `0:0`, `bx-r32all` `7969208` `0:0` → `results/program/1232/all.json`, `passed: {'h4': True, 'prm': True}`):**
+  - **ALL `24 / 24` cells and `72 / 72` individual seeds strictly positive!**
+  - H4 (3 seeds): H4 `+21.19`/`+13.97`, PRM `+16.27`/`+13.66`, Spider `+29.56`/`+12.30`, BIRD `+28.96`/`+11.56`, GSM8K `+50.19`/`+12.45`, SVAMP `+35.32`/`+17.46`.
+  - PRM800K (3 seeds): H4 `+19.59`/`+28.69`, PRM `+20.24`/`+31.01`, Spider `+33.61`/`+26.28`, BIRD `+31.22`/`+22.50`, GSM8K `+46.93`/`+56.32`, SVAMP `+42.46`/`+40.08`.
+  - Note: `bx470` `7965827` timed out on slow node `atl1-1-03-015-9-0` (added `015-9-0` to `--exclude`); retried cleanly via `bx474`+`bx476` so `1232/all.json` has 100% clean `bxproof` provenance without partial `bx470`.
+- **Study 1202 `unseen_base` COMPLETE (`bx473` 4/4 H100s `0:0`, `bx-r02base` `7969200` `0:0` → `results/program/1202/unseen_base.json`, 88 verified runs):**
+  - Visible assisted replay (`help/cue`) degrades Qwen **below untrained `base`** (`−8.20 [−12.46,−3.93]` on WebShop, `−4.48` on ALFWorld), while hiding the cue (`help/none`) beats `base` by `+57.46 [+25.33,+75.49]` on ALFWorld (`+24.63` OLMo) and recovers WebShop to `base` (`+0.60`).
+- **Updated `RESULTS_LEDGER.md`** (Experiment 6 upgraded to full 3-seed H4 + PRM800K, Experiment 12 updated with `unseen_base`; `paper/` strictly untouched).
+- **Active waves finishing / launched:** `bx472` (`1237` Math Seed 3, 5/6 done → `bx-r37mall` `7968565`), `bx469` (`1249` SQL Seed 3, 11/12 done → `bx-r49all` `7965177`), **`bx477`** (`1202` unseen `swapHelp`/`swapSolo`, 8/8 H100s running → chaining `bx-r02swap`), and **`bx478`** (`1249` Math Seed 1, 6/6 H200s running → `bx-r49m1` `7969976`).
