@@ -6,6 +6,11 @@ We keep the SQL-trained students fixed. Each receives the two solvers' worked so
 
 On 87 GSM8K conflicts, $\Delta_{\rm pos}$ is 12.6 points for OLMo and 20.1 for Qwen. The stricter final-line comparison gives 9.2 and 13.2 points. Neither student returns SQL. Transfer is asymmetric. OLMo trained with \late{} is equally accurate in both orders. On SVAMP there are only 42 conflicts. The intervals for strict scoring include zero for both students. This limits the evidence for generality even within arithmetic.
 
+\paragraph{When every target number is fixed.}
+Both policies now supervise the same correct number on \emph{every} input. They differ in which worked solution leads to it. On new GSM8K and SVAMP conflicts this changes the final number in a predictable direction. The effects reach 60--64 points for OLMo and 17--29 for Qwen (Table~\ref{tab:priority}). Qwen still favors the last position in both fits on GSM8K.
+
+The complete tests tell us how to interpret this. In both fits over 97\% of answers reproduce a proposed solution verbatim and average accuracy changes by less than a point (Appendix~\ref{app:protocol}). These students mainly learn which solution to copy. The learned preference survives a change of domain. On Spider and BIRD the math-trained readers show effects of 60--61 points for OLMo and 32--34 for Qwen. Restricting to conflicts with two executable proposals gives effects of 36--63 points. This comparison measures a choice among proposals. It tells us little about a student's ability to solve the problem unaided.
+
 \paragraph{Two distinct claims about advice.}
 The agent may learn to respond to advice in general or to distinguish between sources. We separate these claims in ALFWorld and WebShop \citep{alfworld,webshop}. Here a memory recommends a place or product. The agent must translate the suggestion into a command. We fit the interactive agents on successful trajectories from each environment. At the same starting observation we show two feasible but conflicting recommendations in separate trials. We count the fraction of cases where the agent follows \emph{both}, each when offered.
 

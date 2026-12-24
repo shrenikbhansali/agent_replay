@@ -251,6 +251,7 @@ def priority_figure(d):
 
 def order_tables(d):
     main, variants, render, reverse, remedy, coverage, controls, paired = ([] for _ in range(8))
+    copied = []
     for key, tag, rotation, pools in [("ties", "SQL", "reversal", {**SQL, **MATH}),
                                       ("mathfits", "Math", "mathrev", {**MATH, **SQL})]:
         if key not in d:
@@ -310,6 +311,9 @@ def order_tables(d):
                         continue
                     z = deck["arms"][arm]
                     y = z if math else z["overall"]
+                    if math:
+                        copied.append([*base, arm.title(), *[value(y[k]["mean"], 2) for k in
+                                       ("copy", "new_number", "truncate", "sql", "switch")]])
                     render.append([*base, arm.title(), len(y["average"]["by_seed"]),
                                    *[value(y[k]["mean"], 2) for k in ("olmo_first", "qwen_first", "average")],
                                    value(z["floor" if math else "minimum"]["mean"], 2),
@@ -323,7 +327,8 @@ def order_tables(d):
                                    *[value(estimates[k][floor]["mean"]) for k in order],
                                    with_ci(deck["floor_gain"]), with_ci(deck["average_gain"])])
     for name, data in [("priority", main), ("robust", variants), ("display", render), ("reverse", reverse),
-                       ("fix", remedy), ("numbers", coverage), ("ordercontrols", controls), ("fixed", paired)]:
+                       ("fix", remedy), ("numbers", coverage), ("ordercontrols", controls), ("fixed", paired),
+                       ("reproduction", copied)]:
         if data:
             tex(name, data)
 

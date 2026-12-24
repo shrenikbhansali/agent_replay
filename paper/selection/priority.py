@@ -110,7 +110,10 @@ def recompute(d, origin, cards, audit, reversals=None):
                 record2 = d["complete_math"][name]["all"]["arms"][arm]
                 for k, a in (("olmo_first", y[:, :, 0, 9]), ("qwen_first", y[:, :, 1, 9]),
                              ("average", y[:, :, :, 9].mean(2)), ("strict", y[:, :, :, 4].mean(2)),
-                             ("valid", y[:, :, :, 5].mean(2)), ("truncate", y[:, :, :, 8].mean(2))):
+                             ("valid", y[:, :, :, 5].mean(2)), ("truncate", y[:, :, :, 8].mean(2)),
+                             ("sql", y[:, :, :, 6].mean(2)), ("copy", y[:, :, :, 10:].max(3).mean(2)),
+                             ("switch", np.abs(y[:, :, 0, 9]-y[:, :, 1, 9])),
+                             ("new_number", ((y[..., 3] == 1) & (y[..., 1:3].sum(3) == 0)).mean(2))):
                     audit.check(record2[k], a, group, 1220)
 
         x, z = arrays["first"], arrays["last"]

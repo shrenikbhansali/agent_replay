@@ -18,7 +18,7 @@ The primary evaluation uses 20 Spider development databases and the 11 in the co
 All Spider reference queries execute, including 49 returning no rows. Of 1,534 BIRD references, 1,516 execute. The evaluator rejects 12 calls to current time or date functions, four queries reach the instruction limit and two exceed the result budget. These 18 count as failures for every student. One age calculation in the soccer database changed during an earlier study. For reproducibility, permitted calls to the SQLite clock use the reference enrollment instant of 23 December 2026, 23:11:59 UTC. The execution guard still applies to both reference and candidate queries. We separately remove references flagged for time dependence. A program counted as failing can include a malformed output. We therefore also restrict to conflicts where both proposed programs executed.
 
 \paragraph{Math.}
-The last-number parser requires completion within the 384-token cap and agreement with the reference integer, permitting thousands separators and decimals with only zeros after the point. Strict scoring also requires the requested final line. For SQL-to-math transfer we exclude SQL-like output from credit and record detection separately. No student-output filter changes the disagreement set. The original offers come from the two unadapted language models on all public test problems in GSM8K and all of SVAMP. Only the 87 and 42 disagreements with two readable numbers enter the SQL-to-math transfer analysis.
+The last-number parser requires completion within the 384-token cap and agreement with the reference integer, permitting thousands separators and decimals with only zeros after the point. Strict scoring also requires the requested final line. For SQL-to-math transfer we exclude SQL-like output from credit and record detection separately. No student-output filter changes the disagreement set. The original offers come from the two unadapted language models on all public test problems in GSM8K and all of SVAMP. Only the 87 and 42 disagreements with two readable numbers enter the SQL-to-math transfer analysis. For math training we use 360 updates. We check the ordered list of parsed target values across all 2,880 presentations. We test the fitted students on every arithmetic problem and on SQL conflicts. Table~\ref{tab:reproduction} measures exact agreement after stripping outer whitespace. A student can use a different solution to return the same number.
 
 \paragraph{Uncertainty and scope.}
 We aggregate within a problem before resampling, keeping treatments paired. For SQL we sample database identifiers with replacement and weight sampled databases by their number of enrolled questions. For arithmetic we resample problem identifiers. We also sample paired training seeds with replacement where available. Each bootstrap average uses the cross-product of these draws, with 10,000 replicates and 2.5th and 97.5th percentiles. Intervals are pointwise. Results at a single training seed are descriptive. The priority prediction requires positive lower endpoints for both SQL datasets and both students over three seeds. The source comparison and the comparison of the worst fixed orders are separate tests. We do not use small secondary populations as independent replications.
@@ -87,6 +87,20 @@ This is the expectation of $(s-t)/2$. If the two fits have identical order-avera
   \end{tabular}
   \caption{\textbf{Entire evaluation sets, trained in the same domain.} Full accuracy under each fixed solver order, their mean, their minimum, changes in success on reordering, validity and stricter accuracy (\%). Min takes the lower of the two aggregate scores \emph{within each fitted student} before averaging over training seeds. O and Q stand for OLMo and Qwen.}
   \label{tab:orders}
+\end{table*}
+
+\begin{table*}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}lllrrrrr@{}}
+    \toprule
+    Test & Student & Policy & Exact match & New number & Truncated & SQL-like & Success changed \\
+    \midrule
+    \rows{reproduction}
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Which worked solutions do students return?} Results for students trained on GSM8K over the full 1,319 GSM8K and 1,000 SVAMP test questions. Exact match requires the complete solution to agree with either proposal. New number requires a parsed number that agrees with neither. Rates are percentages averaged over both orders. The last column measures a change in correctness when the order is reversed.}
+  \label{tab:reproduction}
 \end{table*}
 
 \begin{table*}[t]

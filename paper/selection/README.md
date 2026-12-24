@@ -26,6 +26,7 @@ From this directory, use Python 3.12, NumPy, Matplotlib, TeX Live with the ACL s
 | How much does a memory label matter? | [1216](../../notes/1216_pre.md) | [Both environments](../../notes/1216_first.md) |
 | How much does accepting suggestions in general matter? | [1214](../../notes/1214_pre.md) | [Published splits](../../notes/1214_first.md) |
 | Are the solvers' scores and SQL comparisons independent of the display? | [Enrollment](../../notes/1209_population.md) | [Clock check](../../notes/1209_time.md) |
+| Can changing a derivation alter answers when the supervised number is fixed? | [1220](../../notes/1220_pre.md) | [Free generation on four tasks](../../notes/1220_pair.md) |
 | How are arithmetic proposals and independent training examples obtained? | [1215](../../notes/1215_pre.md), [1220](../../notes/1220_pre.md) | [Proposals](../../notes/1215_drafts.md), [training set](../../notes/1220_collection.md) |
 
 The paper has no new independent test reserve. Dataset names refer to benchmark populations evaluated with the documented local model and scoring protocols.
