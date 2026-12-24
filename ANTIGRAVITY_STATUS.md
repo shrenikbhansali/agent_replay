@@ -194,3 +194,14 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
     - API-Bank Qwen: `+16.09 [+8.33, +26.24]` ($D_F=+9.77, D_L=-22.41$, `14/0`, two-parsed `+23.19`).
 - **Updated `RESULTS_LEDGER.md`** (manuscript `paper/` remains strictly untouched).
 - **New batches running:** `bx452` (Study 1237 SQL Seed 2, 6 H200s), `bx453` (Study 1237 SQL Seed 3, 6 H200s — completes full 3-seed SQL `Logged`/`Mirror`/`Redraw`!), `bx454` (Study 1202 `interactive`, 4 H100s; `bx451` finished all 4 GPUs cleanly). Study 1234 3-seed (`bx446`/`bx449` → `bx-r34all`/`bx-s34all`) finishing its final 2 runs.
+
+---
+
+## 2026-12-24 09:35 UTC — Full 3-Seed Study 1234 (Gemma-Pair Forecasts) Complete, `bx455` Submitted, `1237` & `1249` Reports Chained
+
+- **Study 1234 (Gemma-pair prospective forecasts, FULL 3 PAIRED SEEDS) COMPLETE & DOUBLE-VERIFIED (`bx446`/`bx449` all `0:0`, `bx-r34all` `7959036` `0:0`, `bx-s34all` `7959037` `0:0` → `results/program/1234/all.json`, `full: True`):**
+  - `decisions`: `forecast: True, best: True, below_two: True, conditional: True, correct_signs: True, natural_tie: True, small_on_split: True, inside_margin: False`.
+  - Fixed-order 8-cell MAE = **`1.29 pp [0.94, 2.72]`** (vs. `constant` `3.89`, `zero` `5.72`, `copy` `9.47`); executable-routing MAE = **`1.67 pp`** (vs. `3.22`, `6.46`, `16.69`).
+  - Natural tie (`Spider`, Gemma+Qwen, gap `0.00`): huge conditional sensitivity (`+37.94` / `+41.03 pp`) yet net deployment harm cancels (`+1.29` / `+1.06 pp`, CIs span zero).
+- **Updated `RESULTS_LEDGER.md`** (Experiment 9 added; `paper/` strictly untouched).
+- **New launches:** `bx455` (`7960007`–`7960018`, Study 1241 `repair` SQL Seed 2, 6 H200 runs); chained `bx-r37sall` (`7960019`, Study 1237 full 3-seed SQL) onto `bx452`/`bx453` and `bx-r49s1` (`7960020`, Study 1249 3-codebook SQL Seed 1) onto `bx450`. All 4 runs of `bx451` (H100 Study 1202) verified `0:0`; `bx454` (next 4 H100s) running.
