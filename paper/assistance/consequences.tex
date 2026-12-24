@@ -1,0 +1,39 @@
+\section{What should a successor see?}
+\label{sec:handoff}
+
+The intervention so far requires two solutions to a decision. What can a team learn from a collection where it has just one trajectory per task? We separate how a collector \emph{used} advice from whether that advice appears in a student's training input.
+
+\paragraph{One log at a time.}
+Return to the tasks in Table~\ref{tab:cohorts}. Keep either the assisted collector's log or its solo log on the same successful tasks. Train a fresh Qwen student on that log alone, with no changes to any action. We can remove advice that had been visible to the collector. Conversely, since advice is a function of the public history, we can reconstruct and display it even if the collector acted alone. Within each log, showing or hiding advice preserves the entire sequence of states and targets. Between logs the collector can choose a different route.
+
+Define $C_v$ as the difference in the new student's success between training on assisted and solo histories, at a fixed training display $v$. We estimate this contrast under each deployment. If displaying advice is especially consequential on records produced with help, omitting it should change that contrast. Our measure is
+\begin{equation}
+ D=C_{\text{omitted}}-C_{\text{shown}}.
+\end{equation}
+A positive $D$ means the relative benefit of omitting advice is greater on assisted histories. The quantity can be positive even if omission hurts both students.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Effect of assisted collection (pp)} & \multicolumn{2}{c}{Follows both (\%)}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Task & Advice in practice & Deployed solo & Deployed with help & Helped log & Solo log \\
+\midrule
+\rows{collection}
+\bottomrule
+\end{tabular*}
+\caption{\textbf{Students trained on one log at a time.} The left estimates compare assisted with solo collection on matched tasks, averaged over three Qwen training seeds. Difference is omitted minus shown. The right columns give behavior on the same two substitute recommendations at the first seed. Unique samples each position at most once and uses fewer steps, also at the first seed.}
+\label{tab:logs}
+\end{table*}
+
+\paragraph{Collection and display interact.}
+With suggestions shown during practice, assisted histories yield lower solo success on all three seeds in both environments. Omitting them changes the comparison by $+48.7\pp$ on ALFWorld and $+11.7\pp$ on WebShop (Table~\ref{tab:logs}). Only ALFWorld changes which log is better. Earlier reliance can be transmitted in either direction. With suggestions shown, 212 of 212 household starts elicit both recommended choices from the assisted-log student. For the solo-log student this count is eight. When both practice without suggestions the ordering reverses. Replaying successful departures from advice can teach an agent to discount advice.
+
+\paragraph{Two limits on this result.}
+First, position weighting matters. At the first seed we sample each task at the largest matched number of distinct positions up to the original cap. The solo disadvantage disappears in both domains. The major change is a drop in the solo-log student's independent successes from 95 to 49 games and from 131 to 70 purchases. This sensitivity changes which positions receive weight, the total number of examples and the number of updates. It precludes a general conclusion that collecting with help devalues the record.
+
+Second, an ALFWorld learner trained on visible assisted records submits an average of 24.2 illegal commands per solo episode. Errors can repeat in a loop. An intervention at the first illegal response could therefore materially change household performance. In WebShop even an idealized correction that rewards every erroneous episode for one learner and penalizes it for the other leaves a deficit of at least $13.7\pp$ on the original schedule (Appendix~\ref{app:repair}). The sampling sensitivity persists as a separate limitation.
+
+\paragraph{Advice without action menus.}
+In ScienceWorld \citep{scienceworld}, we keep 4,651 demonstrated actions fixed and either display or omit an action retrieved from other successful histories. The learner controls the environment in free text. Averaging score equally across all 30 task types, OLMo gains 38.7 points from independent practice when deployed alone and loses 12.7 with advice. Qwen gains 32.4 alone and changes by just 0.7 with advice. This test extends the training-display effect to another interface. It cannot establish which individual pairing caused the change. A separate test with retrieved examples on AppWorld \citep{appworld} found at most seven successes on 57 requests. We treat that as a competence limit (Appendix~\ref{app:extensions}).

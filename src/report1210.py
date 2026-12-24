@@ -48,7 +48,15 @@ def collect(tags):
             assert canon==load(frozen/(v+'.json'))['responses']
         changed=np.array([a!=b for a,b in zip(*acts,strict=True)])
         y=np.stack(values,axis=1)
-        assert (y[~changed,0]==y[~changed,1]).all()
+        # A fixed click can agree with exactly one of the two displayed suggestions.
+        # Confirm this first-decision difference; compare every remaining field exactly.
+        difference=y[:,0]-y[:,1]
+        if env=='shop':
+            agree=np.array([int(q['steps'][1]['agrees']) for q in rows])
+            cue=w.b.b.readrows(node/'cue.jsonl.gz')
+            agree0=np.array([int(q['steps'][1]['agrees']) for q in cue])
+            difference[:,r.COLUMNS[env].index('matches')]-=agree0-agree
+        assert (difference[~changed]==0).all()
         assert changed.sum()==info['condition']['changed']and len(changed)==info['condition']['n']
         assert seed not in arms[base+(method,)]and job not in runs
         arms[base+(method,)][seed]=(y,changed.astype(float))

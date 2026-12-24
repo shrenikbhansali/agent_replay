@@ -1,0 +1,40 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\tabcolsep}{4.1pt}
+\renewcommand{\arraystretch}{1.07}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input tables/#1.tex }
+\makeatother
+\newcommand{\pp}{\,pp}
+\newcommand{\modelO}{OLMo}
+\newcommand{\modelQ}{Qwen}
+\title{How Successful Demonstrations Teach Agents to Defer}
+\author{Anonymous authors}
+\begin{document}
+\maketitle
+\input{opening}
+\input{design}
+\input{interactive}
+\input{programs}
+\input{consequences}
+\input{discussion}
+\clearpage
+\input{limitations}
+\begingroup
+\raggedright
+\bibliography{references}
+\endgroup
+\clearpage
+\appendix
+\input{appendix}
+\end{document}

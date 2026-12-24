@@ -1,0 +1,26 @@
+\begin{abstract}
+When a language agent succeeds with a helper, the record shows both how to act and whether to follow advice. We isolate the second signal by exchanging successful actions between two versions of the same decision. Within every optimizer update the learner receives the same inputs and the same answers for each task. Only their pairing changes. At evaluation we give the same student two conflicting suggestions in separate trials. Changing the pairing at 48 household decisions or 56 shopping decisions reduces how often Qwen3-8B follows both suggestions by 57 and 28 percentage points, respectively. Average success across deployments with and without help moves by about one point. On Spider and BIRD, exchanging correct programs reduces copying of conflicting drafts by 45--73 points across Qwen and OLMo~3. This can rescue errors from one adviser and destroy correct answers from another. Our findings separate what a student learns about using help from what it can accomplish with the usual helper.
+\end{abstract}
+
+\section{Introduction}
+
+Consider a household agent looking for a book. Its memory recommends the desk. Sometimes the agent goes straight there. On another successful attempt it starts at a shelf. A team training the next agent can keep both attempts, both choices, and the record that a desk was recommended. Does it matter which choice the recommendation accompanies?
+
+The question arises whenever models learn from the successes of a system that includes tools, retrieval, or other agents. A memory can make the collector more successful. It can also make one action easier to predict. A student might learn to read the memory, learn the underlying task well enough to ignore it, or learn to use it selectively. If the memory is usually right, success alone provides little evidence about which behavior the student acquired.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/pairing.pdf}
+\caption{\textbf{The same examples can teach different responses to advice.}
+(A) Schematic household decision. Two actions were observed on successful runs at the same history. We keep the prompts and both targets in the same update and exchange which prompt receives which target.
+(B) On a new decision we supply two incompatible suggestions in separate trials. Each point is the fraction of decisions on which one Qwen3-8B student follows each suggestion when offered. Interactive tasks use feasible substitutes for a memory or ranking recommendation. Program tasks use two real drafts of which exactly one passes the execution check. These first-seed results use development tasks from training splits.}
+\label{fig:pair}
+\end{figure*}
+
+Three existing strategies motivate different answers. Privileged-information distillation withholds help when training the student \citep{ibrahim,privileged}. Robust retrieval training exposes learners to varying context \citep{yoran,raft}. Work on imitation shows how an informative cue can become a shortcut under distribution shift \citep{causal,copycat}. In our setting the cue is a legitimate part of the deployed system. We want to know how the demonstrations teach the learner to use it, including when it remains available.
+
+We approach this question through a controlled change to the training data. Find a decision with two successful answers. Put both answers and both versions of the input into \emph{one} update of \emph{one} agent. Exchange which answer goes with which input (Figure~\ref{fig:pair}). Even after conditioning on the task and update, the answer frequencies are fixed. A student cannot be doing better simply because it encountered more good answers, more diverse programs, or more training tasks.
+
+We measure the result by intervening again at evaluation. On the identical public observation, would the student choose a different action if its helper suggested a different one? Agreement with a single recommendation could reflect independent competence. Following two mutually exclusive recommendations, each in its own trial, gives much stronger evidence of responsiveness.
+
+We study two forms of success. In ALFWorld and WebShop both choices occurred in actual successful trajectories. In Spider and BIRD we can separately evaluate the proposed and final answers. Together they let us ask how a change in supervision propagates from a training decision to a future choice, and from that choice to a completed task. Our main finding is a separation between these effects. A large behavioral change can be nearly invisible in ordinary success rates. When it does affect success, its direction can depend on who provides the next suggestion.

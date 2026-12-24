@@ -1,0 +1,54 @@
+\section{Two successful routes to the same goal}
+\label{sec:interactive}
+
+We first ask whether the association in Eq.~\ref{eq:interaction} matters in demonstrations an actual agent chose to produce. We let one OLMo agent solve each task twice, with and without its helper. For each benchmark the collector is a separate adapter of OLMo~3 7B trained with that helper on successful scripted demonstrations. We do not change its weights between conditions.
+
+\paragraph{Household search.}
+In ALFWorld \citep{alfworld}, the agent receives a task, observations, prior actions and admissible commands. It must find and manipulate objects to satisfy a goal within 50 commands. A memory built from earlier successes estimates where different objects are typically found. It suggests one place to try if the agent is still searching. It cannot observe the current object's location. We count terminal wins and separately report wins within ten commands.
+
+\paragraph{Shopping.}
+In WebShop \citep{webshop}, the agent writes its own searches, inspects products, chooses variants and checks out within 15 actions. On a listing page, a lexical ranker recommends an item using the public request, visible listings and options the agent has inspected. The ranker controls no action directly. We count exact purchases, defined as native reward one. We also record partial reward. Both environments charge illegal outputs against the action budget.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Successful tasks} & \multicolumn{3}{c}{Paired decisions} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Environment & Tasks & Solo & Helped & Both & Pairs & Exchanged & Distinct exchanges \\
+\midrule
+\rows{cohorts}
+\bottomrule
+\end{tabular*}
+\caption{\textbf{A frozen collector with and without its helper.} Each task solved in both conditions supplies eight or ten pairs of training examples. We exchange answers only at identical histories where the recommended and alternative actions both occurred in successful trajectories. Repeated positions explain the difference between 53 and 48.}
+\label{tab:cohorts}
+\end{table*}
+
+\paragraph{Matching decisions.}
+Help produces 45 extra household wins and 42 extra purchases (Table~\ref{tab:cohorts}). To compare training examples independently of this coverage gain, keep the tasks solved both ways. We sample legal decisions at evenly spaced positions in each successful trajectory, eight per household goal or ten per order. Short trajectories contribute repeated positions. Each pair occupies the same position in the sampling schedule for its task.
+
+Matching the task alone does not suffice. A shopper who has visited a product page has information another shopper lacks. We therefore permit an exchange only when the two examples have the same public history, observation, action index and options. The action with help must follow the recommendation and the action without help must differ. Either action is then justified by a successful run from precisely that history. All 48 distinct household exchanges occur at the initial decision. All 56 shopping exchanges occur after a search. The supervised decisions, including the later unchanged histories, are separate examples. Concatenating them would needlessly assume the edited decisions generate the same trajectory.
+
+\paragraph{Intervening on a future action.}
+We use 212 new household games and 384 new WebShop requests from training partitions. We elicit the first household move or the first product choice after a fixed search derived from the request. We replace the usual recommendation by each of two other feasible options selected without grades by a fixed hash. All household games and 383 orders admit both substitutions. The other order remains in every full-episode estimate. Since the alternatives can be useful, following either is not itself a mistake.
+
+\begin{table*}[t]
+\centering\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+& & & \multicolumn{1}{c}{Same observation} & \multicolumn{3}{c}{Complete episode} \\
+\cmidrule(lr){4-4}\cmidrule(l){5-7}
+Task & Student & Fits & Follows both & Solo wins & Assisted wins & Equal mixture \\
+\midrule
+\rows{interaction}
+\bottomrule
+\end{tabular*}
+\caption{\textbf{Changing which successful action follows advice.} Exchange minus original in percentage points, with paired 95\% intervals. The equal mixture gives the two deployments equal probability. Each fitted student acts under both deployments. The shopper chooses its own initial search in complete episodes.}
+\label{tab:paired}
+\end{table*}
+
+\paragraph{Changing reliance.}
+In the original fit the Qwen student follows both alternatives in 212 of 212 household games. After exchanging which actions had been accompanied by advice it does so in 92. On WebShop the count falls from 380 to 273 of 383. The original instruction model already follows both alternatives in 179 and 320 cases respectively. Thus learning from the original records amplifies an existing behavior while exchanging the actions can suppress it. These comparisons were made at a single fit seed.
+
+\paragraph{Measuring success.}
+The same change has a much smaller effect on completed tasks (Table~\ref{tab:paired}). Under equal deployment weights the difference is $+0.71\pp$ on household games and $-1.04\pp$ on shopping. The estimates are compatible with modest gains or losses. Two observations help explain why the behavioral test can be more sensitive. First, on the original WebShop recommendations, agreement remains high at 100.0\% and 97.7\%, despite the shift under substitution. Second, some changes affect how long success takes. Independent household wins within ten steps increase by $9.91\pp$ [5.35, 14.95], compared with $3.30\pp$ at the cap. The agent can compensate for an early choice when it has time to try another location.

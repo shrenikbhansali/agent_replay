@@ -1,0 +1,14 @@
+\section{Related work}
+
+\paragraph{Distilling help.}
+\citet{ibrahim} remove retrieval hints from teachers' trajectories before fine-tuning agents on ALFWorld and WebShop. Privileged-information distillation and self-practice study how to transfer skills when the teacher has more information \citep{privileged,practice}. Hint schedules address a related issue in reinforcement learning \citep{anneal}. These studies make omission and mixed exposure important baselines. Our intervention holds the presence, identity and content of recommendations fixed and changes which successful action the recommendation predicts.
+
+\paragraph{Imitation and context.}
+Behavioral cloning can exploit observations that predict expert behavior but do not support successful control after deployment \citep{causal,copycat}. Tool learning can similarly exploit superficial cues \citep{spurious}. In retrieval-augmented generation, training with distracting documents or model-generated demonstrations changes how a model uses context \citep{yoran,raft,selfrag}. Our recommendations come from working components of the agent. The student may benefit from depending on them. The question is how two ways of assigning credit for the same successes change that dependence.
+
+\paragraph{Revision and social influence.}
+Evidence about when models should revise comes from studies of self-correction \citep{score}, sycophancy \citep{sycophancy}, and reliance on other agents \citep{epistemic,socialid,mislead}. A stronger teacher can also supply worse supervision for a given student \citep{strong}. We study a distinct transfer path. What one policy does in the presence of advice becomes supervision for another policy. Both can receive the same advice and still take different actions.
+
+\section{Conclusion}
+
+A successful demonstration can teach an agent to follow a helper or to act independently of it. Exchanging two legitimate responses isolates this signal within an optimizer update. Across household search, shopping and query generation it changes how the student reacts to opposing recommendations. The consequences for task success vary with the helper and the task. An evaluation can expose that distinction by testing the student first with two incompatible recommendations on the same decision, then on full tasks with the help it will actually receive.

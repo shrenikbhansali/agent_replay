@@ -1,0 +1,146 @@
+\section{Implementation and audit}
+\label{app:recipe}
+
+\paragraph{Updates.}
+The main students use the instruction checkpoints \texttt{Olmo-3-7B-Instruct} and \texttt{Qwen3-8B}. We disable Qwen's thinking mode and use the model's chat format. All paired fits start from the same base parameters at a paired seed. The frozen weights use bfloat16 and trainable low-rank weights use float32. We train adapters on attention query, key, value and output projections and MLP gate, up and down projections. All adapters use rank eight, scaling parameter 16 and zero dropout. We use AdamW with weight decay $0.01$, gradient norm clipping at one and peak step size $10^{-4}$. We warm up linearly over the first rounded 3\% of updates, at least one, then use cosine decay to a tenth of the peak. Responses include an end token and prompts receive no direct loss.
+
+For a presented action, every response token has weight $1/|y|$ before normalizing by the mass of the current update. We pack examples by total token count into microbatches and accumulate gradients for one complete update before clipping. There are eight examples per update except at the end of an incomplete batch. The fixed-input exchange can change these microbatches because a long answer can move to a different prompt. The original and reverse interactive Qwen runs process 698,201 and 698,179 padded tokens in ALFWorld, and 1,575,191 and 1,575,190 in WebShop. The associated unpadded response totals are identical at 8,257 and 17,775. For the paired program runs there are 39,246 response tokens for OLMo and 39,771 for Qwen in each condition.
+
+\paragraph{Seeds and hardware.}
+Paired household, shopping and SQL fits use seed ranges 116801--3, 119101--3 and 119301--3 respectively. First-seed results always use the first value of each range. We require an identical device class for direct comparisons. The main within-update exchanges use NVIDIA H200 GPUs. The separate single-log and complementary-fit panels use H100 GPUs. Training uses deterministic algorithm settings. We hash the adapter state before and after each fit and check it after each evaluation panel. We do not assume equality between different device classes.
+
+\paragraph{Execution checks.}
+We record generated command tokens and hashes of inputs and state transitions. A separate CPU process encodes the demonstration set, rebuilds prompts and actions and re-executes episodes in the environment. These checks verify the mapping from stored model outputs to scores. They do not re-run the model forward pass. The program evaluator reconstructs prompts, parses token sequences, and scores the resulting programs on CPU. We bind outputs to separate training and verification jobs and source digests. A failed run is retained in the execution history. Its partial output supplies no observation for analysis.
+
+\section{Interactive tasks}
+\label{app:interactive}
+
+\paragraph{Memory and collection.}
+In ALFWorld we count object--location types in 112 earlier successful search trajectories. A recommendation ranks still-unvisited places first by the relevant object count, then by marginal count, breaking ties by a fixed hash. The agent can read prior observations and actions, but earlier recommendations do not become observations. Its collector was trained on 222 successful household games using eight evenly spaced legal actions from each.
+
+In WebShop the collector learned from 324 perfect purchases by a scripted buyer. The buyer ranks items by lexical overlap, inspects three candidates, compares attribute options, selects variants and checks out. The listing assistant uses this same ranking procedure. Both helped and unaided agents have access to the inspected options, visible page, history, goal and available controls. Neither can read hidden item descriptions or a success label. Long pages are shortened by a common budget rule that checks the larger, advised input first. The first submitted line is the command. Search is free-form and clicks refer to page labels.
+
+\paragraph{Testing a suggestion.}
+The two household alternatives are feasible movements to two other publicly listed locations. For shopping, we issue a common search from the normalized request after removing its price suffix, then choose two other products on the first listing. A deterministic hash of benchmark, task and candidate orders eligible alternatives. We preserve the rest of the message and the complete public state. We check token limits to avoid changing the rest of a message through shortening. The decision tests exclude one order on which the helper offers no item.
+
+\subsection{Bounds for a first-error controller}
+\label{app:repair}
+
+Let $Y$ be binary success. Let $E$ indicate that any command in a trajectory was illegal. A controller that first changes the action at an illegal response and reproduces every fully legal trajectory has outcome $Y'$ satisfying
+\begin{equation}
+ (1-E)Y \leq Y' \leq (1-E)Y + E.
+\end{equation}
+If $E=0$ all commands are the same. Otherwise the outer bounds are zero and one. For a linear contrast use the upper endpoints for positive terms and the lower endpoints for negative terms to bound it above, and vice versa for the lower bound. This allows arbitrary recovery or damage after an error, which makes the limits conservative for a realistic shared controller.
+
+For the three Qwen seed pairs with advice shown during practice the empirical WebShop solo effect lies between $-19.01$ and $-13.72\pp$ for every such repair. The 95\% interval for the upper endpoint is $[-19.57,-7.55]$. For ALFWorld the analogous bounds are $[-54.40,60.38]$. The argument does not extend to an intervention that can change an already legal action or to a different training schedule.
+
+\section{Programs and adviser transfer}
+\label{app:sql}
+
+\paragraph{Development populations.}
+We allocated 89 previously available Spider training databases by a fixed hash after excluding 51 reserved for other work. We excluded normalized duplicate questions across the fitting and evaluation groups from fitting. We supply schemas, types, keys and questions without table contents. The BIRD development sample in the training split was chosen in earlier work with a schema screen and human evidence. Five of 299 reference executions failed the pre-existing guard. We used the remaining 294. No BIRD demonstration entered the students' practice.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{4}{c}{All questions} & \multicolumn{3}{c}{One correct proposal}\\
+\cmidrule(lr){4-7}\cmidrule(l){8-10}
+Task & Student & Swaps & Solo & OLMo & Qwen & Gemma & Copy both & Solve both & Fail both\\
+\midrule
+\rows{outcomes}
+\bottomrule
+\end{tabular*}
+\caption{\textbf{Absolute execution results and responses to conflicting proposals.} Values are percentages. On 301 Spider and 82 BIRD requests where the two original advisers disagree in correctness, we present each draft on its own. The same student can copy both, solve the task on both presentations, or fail on both. These categories do not exhaust the possibilities.}
+\label{tab:outcomes}
+\end{table*}
+
+\paragraph{Scoring.}
+A candidate is a single SQLite query with at most 256 generated tokens and a required end token. The parser strips whitespace and permits an outer code fence. In the development comparison we use a read-only execution guard. The primary measure requires the same columns in order and preserves row multiplicity, with row order respected for references containing \texttt{ORDER BY}. We additionally record agreement allowing column permutations. We never repair predictions using reference values. We count equality with the displayed program after parsing. Table~\ref{tab:outcomes} distinguishes copying and returns on the same cases.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Spider} & \multicolumn{3}{c}{BIRD}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Adviser & Alone & OLMo change & Qwen change & Alone & OLMo change & Qwen change\\
+\midrule
+\rows{advisers}
+\bottomrule
+\end{tabular*}
+\caption{\textbf{Five transfer advisers.} Alone gives the percentage of correct proposals when used directly. Changes compare 298 exchanges with zero exchanges in complementary student fits, in points. All figures use the specified subsets of the training splits and the first student seed.}
+\label{tab:advisers}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Dataset & Student & Questions & Incorrect ($p=0$) & Coin flip ($p=.5$) & Correct ($p=1$)\\
+\midrule
+\rows{reliability}
+\bottomrule
+\end{tabular*}
+\caption{\textbf{The price of correcting a mistake.} Each row uses the same questions at all three probabilities of showing the correct draft in Eq.~\ref{eq:reliability}. Values compare the 298 exchanges with zero, in percentage points of execution accuracy. Brackets show 95\% database bootstrap intervals at the first seed. Each pair contains one passing and one failing program. These are conditional effects, so they need not match the all-request results.}
+\label{tab:reliability}
+\end{table*}
+
+\paragraph{Counting corrections.}
+Write $G$ for the success of the displayed draft and $Y$ for the student's final success on the same request. Then
+\begin{equation}
+ Y=G+(1-G)Y-G(1-Y).
+\end{equation}
+The two last terms count corrections and spoiled solutions. A rewrite can leave both terms unchanged. With Mistral advice on BIRD, the two complementary Qwen students reduce copying by 23 points on average. Their success on 153 correct drafts falls 1.63 points and they recover 2.48\% of the 141 incorrect drafts. The net gain is just 0.34 points. Table~\ref{tab:advisers} reports all advisers.
+
+\section{Other interactive settings}
+\label{app:extensions}
+
+\paragraph{ScienceWorld.}
+We use the unsimplified simulator \citep{scienceworld} with 100 charged commands, including unrecognized ones. We sample training variations across all 30 task types. The expert generator completes 250 of 287 bank tasks when its suggested actions are re-executed. Up to six successes per type give 154 demonstrations from 28 types. Both genetics types lacking successful demonstrations remain in evaluation. The helper retrieves one action from other recorded successes using goal similarity, previous actions, recent feedback, room, inventory and position. The current demonstration is always excluded. It never uses type labels, variations, hidden objects or rewards. We evaluate on all 165 designated later variations. Each task type has equal weight in the clipped nonnegative score. Counts of complete wins are unweighted.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Score} & \multicolumn{2}{c}{Wins}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Student & Practice & Solo & Help & Solo & Help\\
+\midrule
+\rows{science}
+\bottomrule
+\end{tabular}
+\caption{ScienceWorld score and completed games. Simply following the retriever scores 34.14 and completes 26.}
+\label{tab:science}
+\end{table}
+
+\paragraph{AppWorld.}
+In AppWorld \citep{appworld} we give the model one opportunity to write a program interacting with simulated applications. It receives the public request, supervisor card and a shortlist of API documentation. The optional memory supplies a solved example from a different training scenario. Programs can inspect responses to simulated calls, branch and loop. We use restricted functions, both native safety checks, a maximum of 1,000 API calls and a 45-second limit. Every rejected output stays in the denominator. Although several policies generate executable programs, end-to-end completion is rare (Table~\ref{tab:apps}). The constraint of one program per task and many rejected programs limit interpretation.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Solo} & \multicolumn{3}{c}{With example}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Student & Practice & Pass & Run & Err & Pass & Run & Err\\
+\midrule
+\rows{apps}
+\bottomrule
+\end{tabular}
+\caption{AppWorld on 57 development tasks. Pass counts solved tasks, Run counts accepted programs and Err counts programs with execution errors.}
+\label{tab:apps}
+\end{table}
+
+\section{Prospective evaluation populations}
+\label{app:native}
+
+The comparisons above motivated separate internal prospective protocols on published splits. The protocols, source digests and complete arm lists were recorded before the corresponding evaluations. They concern public downstream tasks and do not make the fitted histories new. This version reports training-partition experiments separately from those prospective tests.
+
+\paragraph{Household games and shopping.}
+The interactive plan has 144 policy--population combinations over all 134 ALFWorld unseen games, all 140 seen games and the first 500 WebShop test orders, with both deployments per policy. WebShop uses the full catalog with fixed prices and order. No test target product overlaps the training pool. One normalized instruction overlaps, and query terms recur. The primary predictions are $C_{\text{shown}}<0$ and $D>0$ under solo deployment on unseen games and shopping, averaging OLMo and Qwen equally within matched task and seed. All four intervals must have the predicted sign to support the conjunction.
+
+\paragraph{Programs.}
+We use all 1,034 published Spider development questions and all 1,534 in BIRD's November 2025 corrected development release. Enrollment exposed a shared Formula 1 schema across 17 Spider practice questions and 174 BIRD development requests. Before any model outputs on those splits we replaced the 17 practice questions from the remaining verified fitting pool while matching counts of identical programs. We froze the amended design and reconstructed both populations twice. There is one normalized Spider question collision across different databases. The primary outcomes use local execution with column permutations on Spider and set equality on BIRD. A guard declines 12 time-dependent BIRD references and six others exceed resource limits. All remain in the denominator with zero credit. These evaluations use released tasks and local scoring, separate from any leaderboard.

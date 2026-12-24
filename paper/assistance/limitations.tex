@@ -1,0 +1,18 @@
+\section*{Limitations}
+\label{sec:limits}
+
+\paragraph{Data and scope.}
+The main interventions in this draft use development tasks from training partitions. We have repeatedly used some of these populations during method development. Evaluating the same adapters on new tasks does not provide independent replication of the training sample. A large gain from a particular collector or a particular seed can disappear with different sampling. We cannot rule out pretrained exposure to public benchmark examples. We treat the complete published split experiments described in Appendix~\ref{app:native} separately.
+
+\paragraph{What the experiment identifies.}
+We change supervision for a student that imitates a fixed log. We do not identify the effect of a particular internal representation or the causal value of an arbitrary success. A system that continued updating during collection could select different tasks and answers. Our matched comparison conditions on success in both deployments. It excludes extra successes that could make assistance attractive in practice. In the program comparison every training proposal is correct by construction. In ordinary collections the distribution of mistakes and the effort of verification may be central.
+
+\paragraph{Behavior and competence.}
+Following both suggestions is an operational test of how a prompt affects a decision. It need not indicate indiscriminate reliance on every subsequent turn. The agent may independently share a helper's preferences, reject good proposals, or make invalid moves. An action that succeeds under one continuation can fail under another. A program can match a reference result for accidental reasons, especially when a result is empty. We use reference agreement on a single database without claiming semantic equivalence.
+
+\paragraph{Variation and costs.}
+The intervals over tasks or task groups do not cover training-data selection, unseen architectures, or model pretraining. One fit cannot measure optimization variability. Intervals over just three seeds can still understate that variability. We do not infer equality from intervals that contain zero. Unless otherwise specified, secondary measures and subgroup comparisons are descriptive. Invoking a second model for a proposal, retrieving a suggestion and generating an extra action have different costs. A gain over a weaker prompted student need not justify a more expensive deployment.
+
+\section*{Ethical considerations}
+
+All purchases, household actions and interactions with personal applications were simulated. The program experiments ran with local isolated state and bounded execution. We disclose numerical summaries, input source identifiers and reconstruction procedures without publishing task-specific application state, model weights, full action histories or database contents. The behavioral tests address deference to outside assistance. Apparent robustness to a particular prompt perturbation should not be taken as assurance that an agent is safe to deploy with unreliable advice.

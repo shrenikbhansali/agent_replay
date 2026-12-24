@@ -1,0 +1,34 @@
+\section{Identifying what the pairing teaches}
+\label{sec:design}
+
+\paragraph{What a successful record contains.}
+Let $x$ include the request, observation, and public action history. An input $p=(x,h)$ can also contain a recommendation $h$ from an external helper. We treat the public recommendation as an intervention on the learner's input. In particular, the presence of a suggestion can be changed without removing the agent's access to the rest of the history. A demonstrated command or program $y$ supplies the supervised target.
+
+\paragraph{A matched pair.}
+For one decision choose two inputs $p_1,p_2$ and two successful answers $a,b$. In an interactive task one input contains advice and the other does not. The first response follows that advice and the other differs. In programming each input contains a different proposed program and both proposals are successful. Our comparison fits two students from the same initialization. One receives the original assignment $(p_1,a),(p_2,b)$. The other receives $(p_1,b),(p_2,a)$ at selected decisions. Both receive the original assignment everywhere else. The two presentations of a decision are always in the same optimizer step. We check input token sequences in order and the multiset of response token sequences for every pair.
+
+The supervised loss makes the intervention explicit. Define the mean log probability of the response tokens, including the end token, by
+\begin{equation}
+ s(p,y) = \frac{1}{|y|}\sum_t \log\pi_\theta(y_t \mid p,y_{<t}).
+\end{equation}
+At fixed parameters, let $L$ be the mean negative score for a batch of $B$ examples. For a single exchange the change is
+\begin{align}
+B(L_{\rm swap}-L_{\rm orig})
+   &= [s(p_1,a)-s(p_1,b)] \nonumber\\
+   &\quad -[s(p_2,a)-s(p_2,b)] . \label{eq:interaction}
+\end{align}
+Any term depending only on an input or only on a response cancels. The difference depends on how the input changes the preference between the answers. If the two inputs or two outputs are identical, this contrast vanishes. This provides a numerical control using identical inputs. The identity holds at a common parameter value. Later updates can diverge, and it places no restriction on the final policy. Implementation details such as padding and floating-point reduction order can also differ.
+
+\paragraph{A counterfactual response.}
+On a new request we hold the public context fixed and display either of two different recommendations $u$ and $v$ to the same greedy student $f$. Define
+\begin{equation}
+ R(x)=\mathbf{1}\{ f(x,u)=u,\ f(x,v)=v\}.
+ \label{eq:response}
+\end{equation}
+For household and shopping tasks we compare the command associated with a recommendation. For SQL we compare the parsed programs verbatim. The trials share model weights and have no shared conversation state. A high mean of $R$ establishes sensitivity to which recommendation appears. A low value can reflect good judgment, inflexibility, or inability to use either proposal. We therefore report outcomes separately, including cases where a student succeeds under both proposals or neither.
+
+\paragraph{What is held fixed at deployment.}
+A single trained policy handles every evaluation condition for its task. We compare full episodes with and without the helper, using the current observation to compute each subsequent suggestion. Decisions can change future observations, so we measure Eq.~\ref{eq:response} before any such divergence. For SQL the episode has one decision and we also observe the correctness of submitting the suggestion directly.
+
+\paragraph{Models and uncertainty.}
+The primary students are OLMo~3 7B Instruct and Qwen3-8B in non-thinking mode \citep{olmo,qwen}. We apply rank-eight LoRA \citep{lora} for one pass through the selected data. Each example has equal weight. Appendix~\ref{app:recipe} describes the optimizer, execution checks and release materials. We pair outcomes on each task and use 10,000 percentile bootstrap draws over rooms, normalized product queries or databases. When multiple fits are available we resample paired training seeds independently of task groups. Each interval conditions on the collectors, demonstrations and model families. The first-seed experiments describe these particular fits. We keep the benchmark populations separate.

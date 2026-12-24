@@ -1,0 +1,69 @@
+\section{Two correct programs, one wrong suggestion}
+\label{sec:programs}
+
+A shelf recommendation may be useful even when it sends the agent away from the shortest path. To measure the payoff to deference more directly, we turn to programs with executable outcomes. In this setting the helper is another language model. It can suggest an entire solution and the learner can use or replace it.
+
+\paragraph{Data.}
+We use Spider \citep{spider} for training and evaluate on different Spider databases and on BIRD \citep{bird}. The development experiments below use partitions of the benchmarks' training sets. From 1,990 questions in 59 Spider databases, unmodified OLMo and Qwen both propose correct programs for 948. We sample 768 questions. Both proposals return the reference rows for every one of these questions. The strings differ on 595. They can implement the same algorithm, and matching the result on one database cannot establish semantic equivalence \citep{suite}.
+
+\paragraph{Assignment.}
+For the original training condition, each proposal is paired with itself as the answer. Learning to copy is a perfect strategy for this training set. For the second condition we randomly select 298 of the 595 distinct pairs and exchange which solution answers which draft. The model still sees 1,536 correct drafts in both fits. On every update it receives the same two targets for each of four questions. An alternative explanation based on learning from examples of faulty proposals cannot account for an effect here. No training proposal failed the execution test.
+
+\paragraph{Evaluation.}
+Each student is evaluated on 1,063 questions from the remaining 30 Spider databases and 294 from 19 BIRD databases. BIRD includes natural-language evidence supplied with the question. The learner sees the schema and the question, alone or with a single draft that it is told may be wrong. It generates one query with no execution feedback. We use the strict execution comparison of Appendix~\ref{app:sql}. Truncations and invalid proposals remain in the full evaluation. We test OLMo and Qwen drafts, as well as drafts from Gemma~4 12B, absent from fitting.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+ & & \multicolumn{1}{c}{One correct draft} & \multicolumn{4}{c}{Execution accuracy on all requests} \\
+\cmidrule(lr){3-3}\cmidrule(l){4-7}
+Dataset & Student & Follows both & Solo & OLMo draft & Qwen draft & Gemma draft\\
+\midrule
+\rows{sql}
+\bottomrule
+\end{tabular*}
+\caption{\textbf{Exchanging correct solutions changes responses to fallible drafts.} All entries are changes in percentage points at the first fit seed. The first effect uses disagreements between OLMo and Qwen with exactly one correct answer. The remaining columns use all 1,063 Spider and 294 BIRD development questions from the training partitions. Each row uses one pair of adapters, fixed across all deployments and both datasets for a given learner.}
+\label{tab:sql}
+\end{table*}
+
+\paragraph{Changing only the proposal.}
+Exactly one of OLMo and Qwen gives the correct result on 301 Spider and 82 BIRD questions. We offer both drafts separately. A learner that follows both of them must get one trial wrong. In the original condition learners do this on 94--100\% of such pairs. Exchanging the training solutions reduces this rate by 45--73 points (Table~\ref{tab:sql}). The effect persists if we restrict attention to the 177 and 35 cases where both drafts execute. It therefore extends to advice that cannot be rejected simply because the query fails to run.
+
+\paragraph{What replaces copying?}
+On BIRD disagreements, Qwen goes from solving both presentations in zero cases to doing so in 24 of 82. It fails both in three. OLMo also becomes less responsive to the suggestion, but subsequently solves both presentations on just eight questions and fails both on 28. A measure of copying alone would make OLMo appear to have learned the more desirable policy. Table~\ref{tab:outcomes} gives all four deployment accuracies and these paired outcomes.
+
+\paragraph{The identity of the helper matters.}
+Across all questions Qwen with OLMo drafts gains $10.82\pp$ on Spider and $11.56\pp$ on BIRD. Conversely, OLMo with Gemma drafts loses $8.00\pp$ and $10.88\pp$. Even the large gains under weak advice require a careful comparison to independent execution. Qwen after exchange reaches 66.04\% on Spider with an OLMo draft. Without spending a call on that draft it reaches 75.54\%. The corresponding BIRD scores are 33.33\% and 44.56\%.
+
+\paragraph{How often would a proposal need to be right?}
+Consider a hypothetical helper that always returns one of the two drafts on these disagreement questions. On every question it picks the correct draft with probability $p$. Write $\Delta_{+}$ and $\Delta_{-}$ for the change in success due to exchange when shown the correct and incorrect drafts respectively. Since we observe both responses on each question, we know the exact change for this helper,
+\begin{equation}
+  \Delta(p)=(1-p)\Delta_{-}+p\Delta_{+}.
+  \label{eq:reliability}
+\end{equation}
+This calculation uses reference grades. Two actual advisers of equal accuracy can give different results if one makes mistakes on questions where the student can correct them.
+
+Consider a fair coin ($p=.5$) on BIRD. Qwen gains $12.8\pp$ [4.9, 20.9] from exchange and OLMo loses $9.8\pp$ [2.0, 18.4]. Both get more questions right under bad advice. With good advice, OLMo loses $29.3\pp$, Qwen just $3.7\pp$. On Spider, OLMo's estimated break-even probability is .61, compared with .25 on BIRD. The same learner can favor a different training policy when only the problem distribution changes (Table~\ref{tab:reliability}).
+
+\section{Who should supply the next draft?}
+\label{sec:advisers}
+
+We ask whether this dependence on the adviser extends to sources outside the training data. We evaluate advice from Granite~3.3 8B, OLMo~3.1 32B, Phi-4 14B \citep{phi}, Mistral Small 24B and Gemma~4 12B. Each provides one unedited proposal per request. No student sees proposals from these advisers in practice.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/advisers.pdf}
+\caption{\textbf{Revising more can forfeit the benefits of a strong adviser.} Each vertical line links two students under the same frozen adviser. The letters identify Granite (G), OLMo 32B (O), Phi-4 (P), Mistral (M), and Gemma (E). Horizontal position is accuracy when submitting the proposal directly. Vertical position is the change in student accuracy from exchanging training answers, averaged over two complementary fits. Horizontal scales differ by dataset. These five advisers vary in more than accuracy.}
+\label{fig:advisers}
+\end{figure*}
+
+This test uses a separate, earlier design. We place the two presentations of each training question into two complementary fits, one presentation per student. We average evaluation outcomes for the two students at each exchange level. This keeps answers fixed in aggregate while allowing each individual fit to see different programs. The experiment tests transfer to new advisers. The stricter within-update intervention in Section~\ref{sec:programs} establishes the effect of the association.
+
+\paragraph{An ordering across advisers.}
+Both students copy less with each of the five advisers. Averaging equally across advisers, Qwen gains $3.05\pp$ on Spider and $2.72\pp$ on BIRD. OLMo loses $2.56\pp$ and $4.52\pp$. Within each of the four student--dataset pairs the rank correlation between adviser accuracy and the effect of exchange is between $-1$ and $-0.9$ (Figure~\ref{fig:advisers}). The most accurate advisers leave less room for corrections and more correct answers at risk. They can also make different kinds of mistakes. Five observational points per panel do not isolate the effect of improving an adviser.
+
+\paragraph{A forecast that travels poorly.}
+Before grading the students on the new advisers, we estimated the effect of exchange conditional on two facts. Did the untrained student solve the request alone? Was the original proposal correct, executable but wrong, or unable to execute? We estimated the six conditional effects using just Spider with the original OLMo and Qwen advisers. We then weighted these estimates by each new adviser's mix of cases. This diagnostic requires reference grades. It is unavailable at deployment on unlabeled problems.
+
+The forecast gets 16 of 20 signs right. Mean absolute error on Spider is 2.02 points, versus 5.35 for the original student-specific mean and 3.78 for predicting zero change. On BIRD these errors are 6.58, 6.37 and 4.61. Overall the forecast beats the prespecified constant comparator by 1.56 points [1.05, 2.12], while falling slightly behind predicting zero (4.30 versus 4.20). The ordering across advisers is more consistent than the magnitude of the effect.
