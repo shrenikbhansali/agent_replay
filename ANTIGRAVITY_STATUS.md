@@ -531,3 +531,13 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   8. **`E6.2` 5-Round STaR (`summary_star.json`, `o37` 5/5 arms):** `sd_first` deadlocks at `100.0%` copying (`50.0%` acc) vs `sd_redraw` self-improving `+8.0 pp` (`46.5% → 54.5%`); `S-P` monotonic length & diversity, `sp_random` wins accuracy (`31.75%`).
   9. **`E6.3` GRPO (`summary_grpo.json`, BOTH models):** Clean `0/1` GRPO fails `TOST ±3.0 pp` erasure on 6/6 runs (`first − last = +18.0 pp` `o37`, `+24.9 pp` `qwen3`); `+0.15` `slot1_bonus` explodes `equal` SFT from `−10.4 → +79.9 pp`!
 - **Imminent Completions (~15–60 min):** `E3.1a` Math S-P RFT (`25/26`, finishing final Seed-3 run on `heck-srv1` GPU 1!) and `E1.4` H4 2-seed completion (`13/14`, `o37_rand_s2` finishing on `heck-srv2` GPU 7!). All 18 active A40 GPUs (`heck-srv1` 0–7, `heck-srv3` 0–7, `heck-srv2` 5 & 7 — note GPU 5 freed after `qwen3_first_s3` passed and now used by another user, so we leave it untouched; `heck-srv4` 100% clear!).
+
+---
+
+## 2026-12-25 18:45 UTC — Wave 7 `E7` Unified Discrimination Law COMPLETE (Stage-2 VERIFIED & PUSHED!)
+
+- **Wave 7 `E7` (`results/oral/e7_unified_mechanism/{summary,checked}.json`, Stage-2 VERIFIED `sha256: e20913ee...`):**
+  - **LOMO Zero-Refit Forecast across `9` models (`6` families, `7B→32B`):** `1−δ` predicts held-out model `Δ_pos` with **`R²_OOS = +0.9023, MAE = 3.09 pp`** (1-param zero-intercept `β(1−δ)`: **`MAE = 2.93 pp, R²_OOS = +0.8851`**; `qwen25_32b` predicted `27.71` vs observed `26.04 pp`!), crushing `log(Params)` (`MAE = 9.79 pp, R²_OOS = −0.035`); adding `log(P)` hurts LOMO (`MAE 3.09 → 3.77 pp`).
+  - **Zero-Refit Cross-Intervention Sandbox Forecast:** `qwen3` sandbox `Δ_pos` predicted `+18.72 pp` from `equal-SFT` sandbox discrimination (`err = +2.34 pp` vs observed `+16.38 pp`)!
+  - **Item-Level Hard-Stratum Dissection (`9/9` Models Strictly Monotonic `HARD > MED > EASY`):** On `qwen25_32b` (32B!), `Δ_pos` is `+12.5 pp` on Easy conflicts (`base > 80%`) yet jumps **`3.5×` to `+43.2 pp [+32.9, +58.8]`** on Hard conflicts (`≤ 45%`), and **`+66.9 pp` (`4.0×`)** on its own base-uncertain items!
+  - **Unified 2-Factor Surface (`13` pts):** `Δ(δ, κ) = 55.62 · (1−δ)^0.659 · κ^0.708` (`R² = 0.9604, MAE = 2.59 pp`), plus `1.81×` (`o37`) / `3.23×` (`qwen3`) pure-tie (`τ = 1.0`) amplification multiplier!
