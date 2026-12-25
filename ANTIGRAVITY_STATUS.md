@@ -541,3 +541,13 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - **Zero-Refit Cross-Intervention Sandbox Forecast:** `qwen3` sandbox `Δ_pos` predicted `+18.72 pp` from `equal-SFT` sandbox discrimination (`err = +2.34 pp` vs observed `+16.38 pp`)!
   - **Item-Level Hard-Stratum Dissection (`9/9` Models Strictly Monotonic `HARD > MED > EASY`):** On `qwen25_32b` (32B!), `Δ_pos` is `+12.5 pp` on Easy conflicts (`base > 80%`) yet jumps **`3.5×` to `+43.2 pp [+32.9, +58.8]`** on Hard conflicts (`≤ 45%`), and **`+66.9 pp` (`4.0×`)** on its own base-uncertain items!
   - **Unified 2-Factor Surface (`13` pts):** `Δ(δ, κ) = 55.62 · (1−δ)^0.659 · κ^0.708` (`R² = 0.9604, MAE = 2.59 pp`), plus `1.81×` (`o37`) / `3.23×` (`qwen3`) pure-tie (`τ = 1.0`) amplification multiplier!
+
+---
+
+## 2026-12-25 18:56 UTC — Wave 3 100% COMPLETE (`E3.1a` Math S-P RFT `26/26` Full 3 Seeds VERIFIED & PUSHED!) + Wave 8 `E8.1` Solver-Upgrade Regressions Launched on Freed `heck-srv1` GPU 1!
+
+- **Wave 3 `E3.1a` Prompt-Only (`S-P`) Math RFT (`results/oral/e3_sp_rft/{summary,checked}_math.json`, `26/26` Stage-2 VERIFIED):**
+  - **`o37` (3 seeds, `MATH-500`):** `shortest` `62.80%` (`45.55%` L4–5) vs `longest` `58.40%` (`40.97%` L4–5) → **`longest − shortest = −4.40 pp [−6.67, −2.13]` (`p = 0.0001`)**, Hard L4–5 **`−4.58 pp [−8.02, −1.15]` (`p = 0.0094`)**, `+124.4 chars` (`p = 0.0001`)!
+  - **`qwen3` (3 seeds, `MATH-500`):** `shortest` `63.13%` (`46.31%` L4–5) vs `longest` `59.27%` (`40.46%` L4–5) → **`longest − shortest = −3.87 pp [−6.60, −1.40]` (`p = 0.0026`)**, Hard L4–5 **`−5.85 pp [−10.05, −1.91]` (`p = 0.0042`)**, `+90.5 chars` (`p = 0.0001`)!
+  - **ALL 3 Wave 3 `S-P` studies (`E3.1a` Math + `E3.2a` SQL Latency + `E3.2b` Code Hygiene) are now 100% complete at full 3 paired seeds!**
+- **Wave 8 `E8.1` Preregistered (`prereg/e81_solver_upgrade.yaml`) & Launched on Freed `heck-srv1` GPU 1:** Drafts upgraded `qwen25_32b` (32B) on `881` unseen BIRD test questions and evaluates frozen Wave 4 `K=4` remedies & 3-seed Wave 5 `K=2` adapters under realistic fast→slow solver-upgrade arrival orders! (`heck-srv4` remains 100% clear.)

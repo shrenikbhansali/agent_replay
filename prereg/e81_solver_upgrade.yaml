@@ -1,0 +1,37 @@
+experiment_id: E8.1_Solver_Upgrade_Regressions_BIRD
+wave: 8
+claim: C7
+title: "Realistic Deployment Shifts, Solver-Upgrade Regressions, and Remedy Capture (BIRD 10 Unseen DBs)"
+script: src/exp1314_wave8_solver_upgrade.py
+preregistered_before_execution: true
+
+design:
+  domain: BIRD_SQL_10_unseen_DBs_n881
+  upgraded_solver: qwen25_32b (32B 4-bit, newly drafted on 881 unseen BIRD test questions)
+  frozen_aggregators:
+    k4_pool:
+      original_solvers: [o37, gr8, qwen3, phi14]
+      upgraded_solvers: [o37, qwen3, phi14, qwen25_32b] # replaces gr8 (33.8%) with stronger 32B
+      deployment_orders:
+        - orig_latency: [o37, gr8, qwen3, phi14]
+        - orig_rev: [phi14, qwen3, gr8, o37]
+        - upg_latency_last: [o37, qwen3, phi14, qwen25_32b] # realistic fast->slow arrival order
+        - upg_first: [qwen25_32b, phi14, qwen3, o37]
+      models: [qwen3, o37]
+      arms: [base, logged, m1_redraw, m2_redraw_mix, m3b_prior_setmle, m4a_veraux_head, m4b_veraux_tag, m6_swapaug]
+    k2_pair:
+      original_pair: [o37, qwen3]
+      upgraded_pair: [o37, qwen25_32b]
+      models: [o37, qwen3]
+      arms: [base, first, last, equal]
+      seeds: [131101, 131102, 131103]
+
+hypotheses:
+  H8_1a_regression_under_latency_order:
+    statement: "Under biased FIRST/LOGGED training, upgrading a solver (qwen3->32B or gr8->32B) when the slower upgraded model arrives in the last slot causes attenuated upgrade capture or net regression relative to strong-first original ordering, and large upg_first - upg_latency_last order gaps."
+  H8_1b_remedy_full_capture:
+    statement: "Unbiased Wave 4 remedies (M1 REDRAW, M2 REDRAW-Mix, M3b Prior-SetMLE, M4a VerAux-Head, M4b VerAux-Tag) eliminate the latency-arrival order penalty (|upg_first - upg_latency_last| << logged) and capture positive upgrade gains even when 32B arrives last."
+
+inference:
+  bootstrap: "10,000 DB-cluster x seed bootstrap (10 unseen BIRD DBs)"
+  verification: "Stage-2 independent SQLite execution verification of every generated query"
