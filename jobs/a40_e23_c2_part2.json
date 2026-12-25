@@ -1,0 +1,10 @@
+{
+  "tag": "a40_e23_c2_part2",
+  "description": "E2.3 C2 Seed 1 qwen3 (plus, minus, neutral, rand_null) on heck-srv1 GPU 7",
+  "jobs": [
+    {"label": "c2_qwen3_plus_s1", "gpus": 1, "gpu_argv": ["src/exp1306_c2_conditional.py", "run", "--model", "qwen3", "--arm", "plus", "--seed", "130601", "--vocab", "0"], "check_argv": ["src/exp1306_c2_conditional.py", "check", "--model", "qwen3", "--arm", "plus", "--seed", "130601", "--vocab", "0"]},
+    {"label": "c2_qwen3_minus_s1", "gpus": 1, "gpu_argv": ["src/exp1306_c2_conditional.py", "run", "--model", "qwen3", "--arm", "minus", "--seed", "130601", "--vocab", "0"], "check_argv": ["src/exp1306_c2_conditional.py", "check", "--model", "qwen3", "--arm", "minus", "--seed", "130601", "--vocab", "0"]},
+    {"label": "c2_qwen3_neutral_s1", "gpus": 1, "gpu_argv": ["src/exp1306_c2_conditional.py", "run", "--model", "qwen3", "--arm", "neutral", "--seed", "130601", "--vocab", "0"], "check_argv": ["src/exp1306_c2_conditional.py", "check", "--model", "qwen3", "--arm", "neutral", "--seed", "130601", "--vocab", "0"]},
+    {"label": "c2_qwen3_randnull_s1", "gpus": 1, "gpu_argv": ["src/exp1306_c2_conditional.py", "run", "--model", "qwen3", "--arm", "rand_null", "--seed", "130601", "--vocab", "0"], "check_argv": ["src/exp1306_c2_conditional.py", "check", "--model", "qwen3", "--arm", "rand_null", "--seed", "130601", "--vocab", "0"]}
+  ]
+}

@@ -1,0 +1,28 @@
+study_id: E3.2b_code_verifier_invisible_ruff_hygiene_SP
+phase: confirmatory_wave3_SP_verifier_invisible
+claim: C7_verifier_invisible_properties_and_C2_prompt_only_SP
+created_utc: "2026-12-25T02:16:00Z"
+script: src/exp1308_sp_rft_and_invisible.py
+data_pool:
+  domain: MBPP-full train+val (n=464 prompted, N=8 temp=0.75 rollouts) -> MBPP-full test (n=500)
+  n_distinct_ties: 245
+  mean_passing_per_tie: 4.05
+  pool_sha256: 55cc2318e9767f6be716fd5b3acc39105bedc40bdfb9d4494c81531c642a41a4
+
+design:
+  setting: 100% prompt-only (S-P, ZERO competing candidates shown!)
+  verifier_invariant: 100% of training targets pass all MBPP unit tests!
+  models: [o37, qwen3]
+  arms: [clean_defensive, dirty_fragile, random, shortest, longest]
+  paired_seeds: [130801, 130802, 130803]
+  invariants:
+    - Identical 245 training questions, identical prompt ordering, identical LoRA init per (model, seed)
+    - Targets differ ONLY on which functionally-passing solution is selected among ties
+
+preregistered_hypotheses:
+  H3.2b_hygiene_shift:
+    endpoint: clean_defensive minus dirty_fragile on MBPP-500 test ruff_violations_mean, has_ruff_violation_pct, and clean_score_mean (10k item x seed bootstrap)
+    prediction: clean_defensive strictly reduces ruff static-analysis violations and raises clean_score (95% CI excludes 0) on unseen MBPP-500 problems for BOTH o37 and qwen3 while preserving functional pass@1!
+  H3.2b_length_shift:
+    endpoint: longest minus shortest on MBPP-500 test mean_chars and pass@1
+    prediction: Pure prompt-only tie-breaking shifts generated code length significantly on unseen MBPP-500 problems.
