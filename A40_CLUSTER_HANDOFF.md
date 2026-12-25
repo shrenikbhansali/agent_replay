@@ -144,9 +144,10 @@ On ICE, every batch was defined in an immutable JSON manifest `jobs/bxNNN.json` 
 2. Submitted each GPU training+eval job (`jobs/run.sh`, 1 GPU, 64 GB RAM) and chained an **independent CPU verification/grading job** (`jobs/torchbig.sh`, `--dependency=afterok:<gpu_job>`, 32 GB RAM) that verified `complete.json` digests, independently re-graded outputs, and wrote `checked.json`.
 3. Only after every run had `checked.json` did a CPU report script aggregate into anonymized `results/program/<study>/*.json` with a second independent verification script (`stats*.py` / `contrast*.py`).
 
-**Adapting to the A40 cluster:**
-- Inspect the A40 cluster first (`nvidia-smi`, `sinfo`/`squeue` if Slurm, or direct multi-GPU machine, disk quota, internet access).
-- Create **new** A40 launch scripts (`jobs/a40_run.sh`, `jobs/a40_cpu.sh`, `jobs/a40_submit.py`) that preserve the exact same **two-stage provenance contract** (immutable manifest → GPU run writing `complete.json` → independent CPU verifier writing `checked.json` → anonymized summary report), while logging `device: "NVIDIA A40"` cleanly without colliding with ICE's pinned `bxproof` H200 checks.
+**Adapting to the A40 cluster (local GPUs, no Slurm):**
+- Inspect the local GPUs first (`nvidia-smi`, CPU cores, RAM, disk space, network access).
+- Create **new** A40 launch scripts (`jobs/a40_run.sh`, `jobs/a40_runner.py`) that assign GPUs cleanly via `CUDA_VISIBLE_DEVICES=<id>` and preserve the exact same **two-stage provenance contract** (immutable JSON manifest → GPU run writing `complete.json` → independent CPU verifier process writing `checked.json` → anonymized summary report), logging `device: "NVIDIA A40"` cleanly without colliding with ICE's pinned `bxproof` H200 checks.
+- **Multi-cluster Git coordination:** Pull before pushing and **push to `origin/main` after EVERY completed & verified experiment** (`git pull --rebase origin main` → privacy & `paper/` check → commit → `git push origin main`) so our PACE ICE agent can seamlessly pick up where you are and coordinate H100/H200 waves the moment ICE Slurm recovers!
 
 ### 7.2 Measured ICE H100/H200 Runtimes & Calibrated A40 (48 GB) Estimates
 Empirical wall-clock durations measured directly from our ICE logs (`logs/checkin1/bx440`–`bx487`), with expected single-A40 (48 GB, BF16 + grad ckpt) wall-clock estimates (**rule of thumb:** A40 48 GB runs ~`2.5–3.5×` H200 wall-clock and ~`1.8–2.5×` H100 wall-clock for 7B–8B workloads):
@@ -201,7 +202,7 @@ Execute strictly in waves with explicit go/no-go gates from [ORAL_EXPERIMENTAL_P
 ## 9. Copy-Paste Kickoff Prompt for Antigravity on the A40 Cluster
 
 > ```text
-> You are taking over autonomous execution of our ACL Oral / Best-Paper experimental campaign on this NVIDIA A40 cluster (while our primary PACE ICE H100/H200 cluster is in a holiday Slurm outage).
+> You are taking over autonomous execution of our ACL Oral / Best-Paper experimental campaign on this local NVIDIA A40 GPU machine (while our primary PACE ICE H100/H200 cluster is in a holiday Slurm outage).
 >
 > FIRST, read these files IN FULL in exact order:
 > 1. A40_CLUSTER_HANDOFF.md
@@ -212,14 +213,15 @@ Execute strictly in waves with explicit go/no-go gates from [ORAL_EXPERIMENTAL_P
 >
 > Hard constraints — obey strictly:
 > - DO NOT modify paper/** at all unless I explicitly ask. Keep all verified new results, exact CIs, negative results, scientific interpretations, and paper impacts continuously ledgered in RESULTS_LEDGER.md (and operational logs in ANTIGRAVITY_STATUS.md).
-> - NEVER edit pinned ICE scripts (src/*12*.py, src/bxproof.py, jobs/bx*.json) or historical results/program/12*/ files. Build clean new v3 modules (src/tiebench/, src/exp13xx.py, jobs/a40_*) preserving the same provenance, two-stage verification, and privacy discipline.
-> - NEVER commit raw benchmark text, student responses, prompts, .bench/, models/, runs/, logs/, or weights to GitHub. Always privacy-check and verify paper/ is untouched before committing and pushing meaningful progress to origin/main.
+> - NEVER edit pinned ICE scripts (src/*12*.py, src/bxproof.py, jobs/bx*.json) or historical results/program/12*/ files. Build clean new v3 modules (src/tiebench/, src/exp13xx.py, jobs/a40_*) using local GPUs via CUDA_VISIBLE_DEVICES while preserving the same two-stage provenance, verification, and privacy discipline.
+> - NEVER commit raw benchmark text, student responses, prompts, .bench/, models/, runs/, logs/, or weights to GitHub. Always privacy-check and verify paper/ is untouched before committing.
+> - PUSH TO GITHUB AFTER EVERY COMPLETED EXPERIMENT (run `git pull --rebase origin main` first, update RESULTS_LEDGER.md & ANTIGRAVITY_STATUS.md with the verified artifact, then commit & `git push origin main`). Our PACE ICE agent is polling every 3 hours and will pull your commits and resume coordinated H100/H200 execution as soon as ICE Slurm comes back online!
 > - Qwen models are strictly experimental subjects, never assistants for research or writing.
-> - Do NOT duplicate experiments already verified in RESULTS_LEDGER.md or already finished on ICE disk (1244, 1247 SQL Seed 1, 1202 alf/seen) — focus 100% of this cluster's A40 compute on the NEW Oral-program waves in ORAL_EXPERIMENTAL_PROGRAM.md!
+> - Do NOT duplicate experiments already verified in RESULTS_LEDGER.md or already finished on ICE disk (1244, 1247 SQL Seed 1, 1202 alf/seen) — focus 100% of these local A40 GPUs on the NEW Oral-program waves in ORAL_EXPERIMENTAL_PROGRAM.md!
 > - Assume not every first attempt will yield a positive result: run crisp diagnostics, iterate methods on dev splits (especially for Competence Gate P2 and the 6-method Remedy Tournament Prior-SetMLE / VerAux / SymKL), preserve honest negative results & equivalence tests, and NEVER touch sealed lockbox sets (TabMWP test, post-cutoff LiveCodeBench, unseen T2 families) until dev decisions and predictions are committed to Git.
 >
 > Begin immediately by:
-> 1. Inspecting this cluster's hardware, scheduler (Slurm vs. local GPUs), disk space, Python/CUDA stack, and network access.
+> 1. Inspecting this machine's local GPUs (nvidia-smi), CPU/RAM, disk space, Python/CUDA stack, and network access.
 > 2. Setting up the Python environment and downloading the P0 models (o37, qwen3, zs, zd) and datasets listed in A40_CLUSTER_HANDOFF.md.
-> 3. Executing Wave 1 (E1.1–E1.3 public code/dataset audits + zero-training L3 Zephyr/OLMo 2 probes) and preparing Wave 2–3 (E1.4 real H4 S-P retraining, E2.1 T2 non-copying task, E2.3 C2 invisible conditional rule, E3.1–E3.2 S-P RFT & verifier-invisible properties) immediately, continuing autonomously through the program and pushing clean verified milestones to GitHub.
+> 3. Executing Wave 1 (E1.1–E1.3 public code/dataset audits + zero-training L3 Zephyr/OLMo 2 probes) and preparing Wave 2–3 (E1.4 real H4 S-P retraining, E2.1 T2 non-copying task, E2.3 C2 invisible conditional rule, E3.1–E3.2 S-P RFT & verifier-invisible properties) immediately across the local A40s, pushing to origin/main after every single completed & verified experiment.
 > ```
