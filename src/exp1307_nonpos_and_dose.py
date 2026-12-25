@@ -455,6 +455,8 @@ def _build_training_slots(
             if len(v_ties) >= n_ties_q:
                 break
         for r in nonties:
+            if len(v_non) >= n_non_q:
+                break
             win = r["cand_o37"] if r["ok_o37"] else r["cand_qwen3"]
             los = r["cand_qwen3"] if r["ok_o37"] else r["cand_o37"]
             m0 = render_sql_prompt(schemas[r["db_id"]], r["db_id"], r["question"], r["evidence"], win, los)
@@ -463,8 +465,6 @@ def _build_training_slots(
             p1, t1 = _encode_slot(tok, m1, win, model_key)
             if max(len(p0) + len(t0), len(p1) + len(t1)) <= max_len:
                 v_non.append((r["id"], p0, t0, p1, t1))
-            if len(v_non) >= n_non_q:
-                break
         assert len(v_ties) == n_ties_q and len(v_non) == n_non_q, f"Insufficient pool: ties={len(v_ties)}/{n_ties_q} non={len(v_non)}/{n_non_q}"
 
         # Assign tie polarities cleanly
