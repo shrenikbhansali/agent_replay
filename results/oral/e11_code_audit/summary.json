@@ -1,0 +1,266 @@
+{
+  "experiment": "E1.1_static_public_code_audit",
+  "git_head": "7bd6ae8d51de4864589e38fd391a8ae42a04a219",
+  "pipelines": [
+    {
+      "affected_feature": "list_position + alphabetical_source_model (98.81% sorted)",
+      "commit": "3949bf5f8c17c394422ccfab0c31ea9c20bdeb85",
+      "file_sha256": "b668f3c975da083833840f57143bc68060145f32f1c62716df94cc37459273fc",
+      "matched_lines": [
+        29
+      ],
+      "pipeline": "HuggingFaceH4/ultrafeedback_binarized",
+      "repo": "HuggingFaceH4/ultrafeedback_binarized",
+      "rule_summary": "Python max() breaks 17,372 SFT ties by first index (alphabetical model order); rejected sampled from all != chosen, creating equal-score DPO pairs favoring earlier-in-alphabet models.",
+      "source_path": "create_dataset.py",
+      "stage": "SFT & DPO preference binarization",
+      "tie_rule": "first_max",
+      "ties_filtered_or_randomized": false,
+      "ties_logged": false
+    },
+    {
+      "affected_feature": "list_position / model_order",
+      "commit": "0f765fff8a7bbb07b85bfe9ea1120d8ca7b525ee",
+      "file_sha256": "2f6ca3a9821bc5543a0126d7058049ec177357762497b96e8cc0396d2e93e847",
+      "matched_lines": [
+        171
+      ],
+      "pipeline": "allenai/open-instruct (synth_pref)",
+      "repo": "allenai/open-instruct",
+      "rule_summary": "Uses np.argmax(ratings) (strict first-max) for chosen_idx and random.choice over all i != chosen_idx for rejected_idx without filtering or logging score ties.",
+      "source_path": "scripts/synth_pref/parse_preferences.py",
+      "stage": "Synthetic preference binarization (Tulu-3 / OLMo-2)",
+      "tie_rule": "first_max",
+      "ties_filtered_or_randomized": false,
+      "ties_logged": false
+    },
+    {
+      "affected_feature": "judge_position_forced_choice",
+      "commit": "0f765fff8a7bbb07b85bfe9ea1120d8ca7b525ee",
+      "file_sha256": "d98f4fa453158f26505e696bc46d18b8ed9917755ca60f243afa98ec30c9e236",
+      "matched_lines": [
+        135
+      ],
+      "pipeline": "allenai/open-instruct (rejection_sampling_pref)",
+      "repo": "allenai/open-instruct",
+      "rule_summary": "Shuffles pair before LLM judge (forced binary 0/1 with no tie option); mitigates fixed-slot bias on singletons but forces arbitrary choice on equal-quality pairs.",
+      "source_path": "open_instruct/rejection_sampling/synthetic_preference_dataset.py",
+      "stage": "Rejection-sampling pairwise LLM-judge preference collection",
+      "tie_rule": "pre_check_shuffle_no_tie_option",
+      "ties_filtered_or_randomized": true,
+      "ties_logged": false
+    },
+    {
+      "affected_feature": "list_position + generation_model_order",
+      "commit": "313fac85b1a2472dd88db1a31c2b754599f46476",
+      "file_sha256": "5b1dd235f5e2a213a5dfa7d8b370678182649429ad4a951304a6d951c5d9f6b2",
+      "matched_lines": [
+        173,
+        334
+      ],
+      "pipeline": "argilla-io/distilabel (FormatTextGenerationDPO)",
+      "repo": "argilla-io/distilabel",
+      "rule_summary": "Uses max(enumerate(ratings)) for chosen_idx and min(enumerate(ratings)) for rejected_idx; strict first-index tie-breaking on both ends with zero tie logging or filtering.",
+      "source_path": "src/distilabel/steps/formatting/dpo.py",
+      "stage": "Multi-generation DPO preference formatting",
+      "tie_rule": "first_max_and_first_min",
+      "ties_filtered_or_randomized": false,
+      "ties_logged": false
+    },
+    {
+      "affected_feature": "display_slot_primacy (teacher bias preserved)",
+      "commit": "b123c1ac994f105a0624c099725229bfd1fd19d8",
+      "file_sha256": "310cb5f479253c7b8e0ff04ffda2c4d7d821643ce668d7f53e159e646a13fd6b",
+      "matched_lines": [
+        50
+      ],
+      "pipeline": "NVIDIA-NeMo/Skills (OpenMathReasoning GenSelect)",
+      "repo": "NVIDIA-NeMo/Skills",
+      "rule_summary": "Shuffles candidates BEFORE QwQ-32B teacher labeling (utils.py), then retains every teacher judgment matching any Correct slot without re-balancing or post-selection order redraw, preserving teacher primacy bias (see E1.2b).",
+      "source_path": "recipes/openmathreasoning/scripts/genselect/extract_judgment.py",
+      "stage": "Generative selector (GenSelect) dataset construction",
+      "tie_rule": "teacher_choice_post_filtered_no_rebalance",
+      "ties_filtered_or_randomized": false,
+      "ties_logged": false
+    },
+    {
+      "affected_feature": "sample_index_order",
+      "commit": "b123c1ac994f105a0624c099725229bfd1fd19d8",
+      "file_sha256": "227b76ea633dcbb76f499d878d5c642a001574640121a37ddedae78ce521db5b",
+      "matched_lines": [
+        81
+      ],
+      "pipeline": "NVIDIA-NeMo/Skills (majority_voting)",
+      "repo": "NVIDIA-NeMo/Skills",
+      "rule_summary": "Uses Counter.most_common(1)[0][0], which in Python 3.7+ deterministically breaks vote ties by first insertion (earliest sample index) without logging ties.",
+      "source_path": "recipes/openreasoning/scripts/use_majority_if_no_answer.py",
+      "stage": "Majority voting answer aggregation",
+      "tie_rule": "first_seen_in_counter",
+      "ties_filtered_or_randomized": false,
+      "ties_logged": false
+    },
+    {
+      "affected_feature": "sample_index_order",
+      "commit": "39b0927efdad7b42af01b23f96b21032a03f8086",
+      "file_sha256": "e14267b30bb0a2adf73a09f769d5fcc60d07806b351e64d2df8c28ad3b768bb9",
+      "matched_lines": [
+        59
+      ],
+      "pipeline": "huggingface/trl (dataset binarization)",
+      "repo": "huggingface/trl",
+      "rule_summary": "Takes first non-identical index in range(4) as rejected sample (deterministic index-0 priority for rejected selection).",
+      "source_path": "examples/datasets/lm-human-preferences-descriptiveness.py",
+      "stage": "Multi-sample preference pair extraction",
+      "tie_rule": "first_index_rejected",
+      "ties_filtered_or_randomized": false,
+      "ties_logged": false
+    },
+    {
+      "affected_feature": "reward_shaping_terms_only",
+      "commit": "39b0927efdad7b42af01b23f96b21032a03f8086",
+      "file_sha256": "a7a21b8e4023c9076bddf152221af3d09fa089dadbe15d241e3ee90df0264dfa",
+      "matched_lines": [
+        3126
+      ],
+      "pipeline": "huggingface/trl (GRPOTrainer)",
+      "repo": "huggingface/trl",
+      "rule_summary": "Pure binary 0/1 rewards give identical positive advantage to all passing rollouts (and 0 advantage to all-passing groups), UNLESS auxiliary reward shaping (length/format) breaks ties within passing rollouts.",
+      "source_path": "trl/trainer/grpo_trainer.py",
+      "stage": "Online RLVR (GRPO) advantage computation",
+      "tie_rule": "symmetric_zero_advantage_unless_shaped",
+      "ties_filtered_or_randomized": true,
+      "ties_logged": false
+    },
+    {
+      "affected_feature": "reward_shaping_terms_only",
+      "commit": "57e365a0a50b841f5174fa83b33eee26a5ecd98d",
+      "file_sha256": "32b9715a7b5f1c467b9bb1fcbc6fe7ad9054a0b6b074ed9eaf5094a9ba8afe28",
+      "matched_lines": [
+        300
+      ],
+      "pipeline": "volcengine/verl (GRPO core_algos)",
+      "repo": "volcengine/verl",
+      "rule_summary": "Outcome-only GRPO treats equal-reward rollouts symmetrically; any auxiliary tie-breaking reward shaping (e.g., length penalty) re-injects group-relative advantage gaps among correct rollouts.",
+      "source_path": "verl/trainer/ppo/core_algos.py",
+      "stage": "Online RLVR (GRPO) advantage computation",
+      "tie_rule": "symmetric_zero_advantage_unless_shaped",
+      "ties_filtered_or_randomized": true,
+      "ties_logged": false
+    },
+    {
+      "affected_feature": "display_position (mitigated via swap_aug)",
+      "commit": "00c45169de47641f62223f57cc15b608bc3cc69d",
+      "file_sha256": "ad3130ac8ff08946ac645a39cbaf44aec6d3bfa10859e93c5a07125d6bc3b720",
+      "matched_lines": [
+        356
+      ],
+      "pipeline": "baaivision/JudgeLM",
+      "repo": "baaivision/JudgeLM",
+      "rule_summary": "Explicitly mitigates pairwise judge position bias via stochastic swap augmentation (swap_aug_ratio); serves as literature comparator M6 in Wave 4.",
+      "source_path": "judgelm/train/train.py",
+      "stage": "Pairwise LLM-as-a-Judge SFT",
+      "tie_rule": "explicit_swap_augmentation",
+      "ties_filtered_or_randomized": true,
+      "ties_logged": false
+    },
+    {
+      "affected_feature": "pairwise_score_ties",
+      "commit": "60e2c58956d670532d48ae94fefe278809b98aee",
+      "file_sha256": "735739023ede87c4627149dd96f66032bc3d6a6989dedeb927e3e695fb61c6dc",
+      "matched_lines": [
+        122
+      ],
+      "pipeline": "prometheus-eval/prometheus",
+      "repo": "prometheus-eval/prometheus",
+      "rule_summary": "Explicitly tracks tie==0 vs tie==1 in relative evaluation benchmark, though upstream SFT/DPO datasets remain un-audited.",
+      "source_path": "evaluation/benchmark/run_relative_scoring.py",
+      "stage": "Relative pairwise evaluation & scoring",
+      "tie_rule": "explicit_tie_branch_in_eval",
+      "ties_filtered_or_randomized": true,
+      "ties_logged": true
+    },
+    {
+      "affected_feature": "upstream_tie_convention (e.g., H4 first-max)",
+      "commit": "69686e5d108af8dfa7f8bcdbd9b5f741b1591a71",
+      "file_sha256": "1c5162f20766334382463a9e8bb027fed9c84fee0126439989b14f81e224416f",
+      "matched_lines": [
+        12
+      ],
+      "pipeline": "OpenRLHF/OpenRLHF (DPOTrainer)",
+      "repo": "OpenRLHF/OpenRLHF",
+      "rule_summary": "Consumes pre-binarized chosen/rejected pairs directly without checking score_chosen == score_rejected or auditing upstream tie-breaking conventions.",
+      "source_path": "openrlhf/trainer/dpo_trainer.py",
+      "stage": "Downstream DPO/preference training consumer",
+      "tie_rule": "inherits_upstream_binarization_unverified",
+      "ties_filtered_or_randomized": false,
+      "ties_logged": false
+    },
+    {
+      "affected_feature": "upstream_tie_convention (e.g., H4 first-max)",
+      "commit": "6f0ec85c4aca070985c00aaf9f4984f6d84bc759",
+      "file_sha256": "c596efb447fb50fc915f6aa5c4f228d5409fba83808e23015a1bcf3387a3ffbf",
+      "matched_lines": [
+        109,
+        173,
+        174,
+        190,
+        294,
+        295,
+        311
+      ],
+      "pipeline": "hiyouga/LLaMA-Factory (PairwiseConverter)",
+      "repo": "hiyouga/LLaMA-Factory",
+      "rule_summary": "Consumes pre-binarized chosen/rejected pairs directly without checking score_chosen == score_rejected or auditing upstream tie-breaking conventions.",
+      "source_path": "src/llamafactory/data/converter.py",
+      "stage": "Downstream DPO/preference training consumer",
+      "tie_rule": "inherits_upstream_binarization_unverified",
+      "ties_filtered_or_randomized": false,
+      "ties_logged": false
+    },
+    {
+      "affected_feature": "upstream_tie_convention (e.g., H4 first-max)",
+      "commit": "d57914cf6cf5f5673faabe150560cfed84775c73",
+      "file_sha256": "64d3c799ed94a0213f1a7d629542c40b16336ee04723d8e5aa9e50bbaa203fb5",
+      "matched_lines": [
+        21,
+        23
+      ],
+      "pipeline": "axolotl-ai-cloud/axolotl (DPO ChatML)",
+      "repo": "axolotl-ai-cloud/axolotl",
+      "rule_summary": "Consumes pre-binarized chosen/rejected pairs directly without checking score_chosen == score_rejected or auditing upstream tie-breaking conventions.",
+      "source_path": "src/axolotl/prompt_strategies/dpo/chatml.py",
+      "stage": "Downstream DPO/preference training consumer",
+      "tie_rule": "inherits_upstream_binarization_unverified",
+      "ties_filtered_or_randomized": false,
+      "ties_logged": false
+    },
+    {
+      "affected_feature": "upstream_tie_convention (e.g., H4 first-max)",
+      "commit": "53c11c328684f965162f41ff93185bb9e0448263",
+      "file_sha256": "c249b3c29c821db7b0641523a9a1f4cf3ab1b49f2be047641d800b646d45645e",
+      "matched_lines": [
+        61,
+        122
+      ],
+      "pipeline": "huggingface/alignment-handbook (Zephyr DPO)",
+      "repo": "huggingface/alignment-handbook",
+      "rule_summary": "Consumes pre-binarized chosen/rejected pairs directly without checking score_chosen == score_rejected or auditing upstream tie-breaking conventions.",
+      "source_path": "scripts/dpo.py",
+      "stage": "Downstream DPO/preference training consumer",
+      "tie_rule": "inherits_upstream_binarization_unverified",
+      "ties_filtered_or_randomized": false,
+      "ties_logged": false
+    }
+  ],
+  "script": "src/exp1301_code_audit.py",
+  "script_sha256": "b3540491f5ec14daa43f927aa5d6f0c0e24efe1451b07f98750e67d86c1ca96b",
+  "summary": {
+    "n_deterministic_or_biased_unlogged_selection": 6,
+    "n_downstream_consumers_without_tie_audit": 4,
+    "n_pipelines_audited": 15,
+    "n_pipelines_logging_ties": 1,
+    "n_unique_repos": 12,
+    "pct_logging_ties": 6.67
+  },
+  "timestamp_utc": "2026-12-25T01:16:12Z"
+}

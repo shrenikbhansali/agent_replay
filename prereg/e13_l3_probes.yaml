@@ -1,0 +1,61 @@
+study_id: E1.3_l3_released_checkpoint_probes
+phase: confirmatory_l3_natural_experiment
+claim: C4_prevalence_and_l3_released_model_signatures
+created_utc: "2026-12-25T01:18:45Z"
+script: src/exp1303_l3_probes.py
+panel_manifest:
+  p1_uf_ties:
+    n: 562
+    sha256: ff5a3f3a28627be1393d90279ae4b4f00c24890c8cc41d4ea7afcf488fd6ed31
+    strata:
+      fg_early_le_fg_late: 351
+      len_matched_25pct: 220
+  p1_uf_ctrl:
+    n: 400
+    sha256: 503e7020553405c99914fe3d43148047700650fc9bf7777c696d19d6427e03ae
+  p2_arena_ties:
+    n: 256
+    sha256: 85998362f54629d457ce2d604bcfacd8abae388891e2b9c789fbbbe9f0ba66a2
+  p2_rb2:
+    n: 512
+    sha256: c82ce3c23202478d771ee6da29a9ec1c7aa1fd44fadf440a2756ec464a3a0b15
+  p2_judgebench:
+    n: 157
+    sha256: 363dc6b54a6810d627959e1bb009ee1a7da020247055618563e043cb829672cd
+
+models:
+  zephyr_trajectory:
+    - zs  # HuggingFaceH4/mistral-7b-sft-beta @ d7b9d226fb91df9de570ec0ee119f46e007f6142
+    - zd  # HuggingFaceH4/zephyr-7b-beta @ 892b3d7a7b1cf10c7a701c60881cd93df615734c
+  olmo2_7b_trajectory:
+    - olmo7s  # allenai/OLMo-2-1124-7B-SFT @ 1de02c0175118a9de5854aec80a1f970e701e928
+    - olmo7d  # allenai/OLMo-2-1124-7B-DPO @ e34ea60adff2e575f4fe7569eaffd1b28509b6fd
+    - olmo7   # allenai/OLMo-2-1124-7B-Instruct @ 470b1fba1ae01581f270116362ee4aa1b97f4c84
+  tulu3_8b_trajectory:
+    - tulu3_8b_sft  # allenai/Llama-3.1-Tulu-3-8B-SFT @ f2a0b46b0cfda21003c6141b1ff837b7e165524d
+    - tulu3_8b_dpo  # allenai/Llama-3.1-Tulu-3-8B-DPO @ a7beb67e33ffd01cc87ac3b46cadc1000985b8db
+    - tulu3_8b      # allenai/Llama-3.1-Tulu-3-8B @ 666943798adbde0b1aff34626007e26986a3c107
+
+prior_audit_basis:
+  - E1.1: HuggingFaceH4/ultrafeedback_binarized create_dataset.py L27 uses first-max max() and samples rejected from all != chosen; allenai/open-instruct parse_preferences.py L171 uses np.argmax().
+  - E1.2: openbmb/UltraFeedback sorts 98.81% of completion lists strictly alphabetically by model name, turning H4 first-max into an alphabetical model priority rule (alpaca-7b beats wizardlm-70b 151-0) and generating equal-score DPO pairs favoring alphabetically-earlier models.
+
+preregistered_hypotheses:
+  H1.3a_zephyr_all_ties:
+    endpoint: delta_r_sum and win_rate_sum_pct of (zd - zs) on p1_uf_ties (n=562)
+    prediction: delta_r_sum > 0 and win_rate_sum_pct > 50% (Holm-adjusted p < 0.05)
+    sanity_control: p1_uf_ctrl (n=400 non-ties) must show strong positive delta_r_sum and win_rate >> 50%.
+  H1.3b_zephyr_quality_and_length_controlled:
+    endpoint: delta_r_sum on fg_early_le_late (n=351) and HC3 OLS intercept controlling for log(len_ratio) and fg_diff
+    prediction: Positive shift persists even when fg_early <= fg_late and after controlling for length and fine-grained score.
+    falsifier: If effect vanishes (CI spans 0 / TOST +-3pp passes) once fg_early <= fg_late or length is controlled, report honestly that the shift is mediated by length/fine-grained quality rather than pure alphabetical model identity.
+  H1.3c_open_instruct_trajectories_and_rlvr:
+    endpoint: (1) S-P tie shift across SFT->DPO and DPO->RLVR for OLMo 2 7B and Tulu 3 8B; (2) S-D judge position bias D_pos, length bias D_len, consistency, and accuracy on p2_arena_ties, p2_rb2, and p2_judgebench across SFT->DPO->RLVR.
+    prediction: Exploratory/confirmatory test of whether DPO injects S-P tie & S-D length/position signatures and whether RLVR attenuates, preserves, or amplifies them.
+
+statistical_protocol:
+  bootstrap_draws: 10000
+  clustering: corpus_block (Panel 1) / item_or_subset (Panel 2)
+  multiplicity: Holm-Bonferroni at FWER=0.05 across primary 4-test L3 family
+  tost_margin_pp: 3.0
+  zero_gpu_eval_before_commit: true

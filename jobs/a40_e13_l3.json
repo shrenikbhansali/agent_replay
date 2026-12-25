@@ -1,0 +1,54 @@
+{
+  "tag": "a40_e13_l3_probes",
+  "description": "E1.3 Zero-training L3 natural-experiment probes across 8 released checkpoints (Zephyr, OLMo 2 7B, Tulu 3 8B)",
+  "jobs": [
+    {
+      "label": "e13_zs",
+      "gpus": 1,
+      "gpu_argv": ["src/exp1303_l3_probes.py", "score", "--model", "zs"],
+      "check_argv": ["src/exp1303_l3_probes.py", "check", "--model", "zs"]
+    },
+    {
+      "label": "e13_zd",
+      "gpus": 1,
+      "gpu_argv": ["src/exp1303_l3_probes.py", "score", "--model", "zd"],
+      "check_argv": ["src/exp1303_l3_probes.py", "check", "--model", "zd"]
+    },
+    {
+      "label": "e13_olmo7s",
+      "gpus": 1,
+      "gpu_argv": ["src/exp1303_l3_probes.py", "score", "--model", "olmo7s"],
+      "check_argv": ["src/exp1303_l3_probes.py", "check", "--model", "olmo7s"]
+    },
+    {
+      "label": "e13_olmo7d",
+      "gpus": 1,
+      "gpu_argv": ["src/exp1303_l3_probes.py", "score", "--model", "olmo7d"],
+      "check_argv": ["src/exp1303_l3_probes.py", "check", "--model", "olmo7d"]
+    },
+    {
+      "label": "e13_olmo7",
+      "gpus": 1,
+      "gpu_argv": ["src/exp1303_l3_probes.py", "score", "--model", "olmo7"],
+      "check_argv": ["src/exp1303_l3_probes.py", "check", "--model", "olmo7"]
+    },
+    {
+      "label": "e13_tulu3_8b_sft",
+      "gpus": 1,
+      "gpu_argv": ["src/exp1303_l3_probes.py", "score", "--model", "tulu3_8b_sft"],
+      "check_argv": ["src/exp1303_l3_probes.py", "check", "--model", "tulu3_8b_sft"]
+    },
+    {
+      "label": "e13_tulu3_8b_dpo",
+      "gpus": 1,
+      "gpu_argv": ["src/exp1303_l3_probes.py", "score", "--model", "tulu3_8b_dpo"],
+      "check_argv": ["src/exp1303_l3_probes.py", "check", "--model", "tulu3_8b_dpo"]
+    },
+    {
+      "label": "e13_tulu3_8b",
+      "gpus": 1,
+      "gpu_argv": ["src/exp1303_l3_probes.py", "score", "--model", "tulu3_8b"],
+      "check_argv": ["src/exp1303_l3_probes.py", "check", "--model", "tulu3_8b"]
+    }
+  ]
+}

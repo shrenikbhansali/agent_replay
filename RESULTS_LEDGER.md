@@ -599,3 +599,40 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 | **1247 (`mix` on SQL)** | Cross-domain safety & transfer check of the `1/16` unaided-mix cure on SQL (`sql_first.json`) | **FULL 3-SEED MATH COMPLETE (`0/6,957` echoes)**; **SQL Seed 1 (`bx482`: 5/6 verified `0:0`, final GPU finishing)** → `bx-r47s1 → bx-bal47s1`! | Confirms `1/16`-mix is universally safe across both Math and SQL |
 | **1249 (`modes` on Math)** | Cross-domain extension of single-student 3-mode Latin square control (`First`/`Last`/`Independent`) to Math (`math_first.json`) | **FULL 3-SEED SQL COMPLETE (`passed: True`)**; **Math Seed 1 (`bx478`: 5/6 verified `0:0`, watching final run `7969966`)** → `bx-r49m1` | Tests whether 1-token cue-switched 3-mode control generalizes from SQL to multi-step Math CoT |
 | **1202 (`interactive`, 144/144 `registered.json`)** | Complete final `alf/seen` diagnostic panel (`30` H100 runs) to seal official 144-run `registered.json` + `decision.json` | **100% (`96/96`) unseen COMPLETE (`unseen_all.json`, `108` runs verified!)** + `bx485` (6/6 `alf/seen o37 S2` verified `0:0`) + `bx489` (6/6 `alf/seen o37 S3` running) | Completes 100% of the locked 144-arm pre-registration (`decision1202.py report`) |
+
+---
+
+## Oral Experimental Program — Verified Wave 1+ Results (A40 Cluster, `results/oral/`)
+
+> **Governance note:** All new Oral-program studies (`E1.1`+) use clean v3 modules (`src/tiebench/`, `src/exp13xx*.py`, `jobs/a40_*`), preserve exact two-stage verification (`summary.json` + independent `checked.json`), enforce strict zero-raw-text privacy, and leave `paper/**` and all pinned ICE `12xx` scripts untouched.
+
+### Oral Experiment E1.1 — Commit-Pinned Static Code Audit of 15 Public Post-Training / RL / Judge Pipelines (`C4`)
+
+- **Artifact:** `results/oral/e11_code_audit/{summary,checked}.json` (independent commit-SHA & file-SHA256 verification PASSED across 15 pipelines in 12 public GitHub/HF repositories).
+- **Headline prevalence numbers:**
+  - Only **`1 / 15` (`6.67%`)** audited pipelines (`prometheus-eval/prometheus` relative eval) explicitly log or branch on ties!
+  - **`6 / 15` (`40.0%`)** data-selection / binarization pipelines use **unlogged deterministic or biased tie-breaking**:
+    - `HuggingFaceH4/ultrafeedback_binarized` (`create_dataset.py` L29, `@ 3949bf5f`): Python `max()` (`first_max`) over 98.81% alphabetically-sorted completions; `rejected` sampled from all `!= chosen` (creating equal-score DPO pairs).
+    - `allenai/open-instruct` (`scripts/synth_pref/parse_preferences.py` L171, `@ 0f765fff`): `np.argmax(ratings)` (`first_max`) + random `rejected` from all `i != chosen_idx` without tie filtering/logging!
+    - `argilla-io/distilabel` (`src/distilabel/steps/formatting/dpo.py` L173/334, `@ 313fac85`): `max(enumerate(ratings))` (`first_max`) AND `min(enumerate(ratings))` (`first_min`) without tie handling!
+    - `NVIDIA-NeMo/Skills` (`recipes/openmathreasoning/scripts/genselect/extract_judgment.py` L50, `@ b123c1ac`): shuffles candidates *before* `QwQ-32B` labeling, then filters `if label_{judgment} == "Correct"` without rebalancing/redrawing, passing teacher primacy bias straight into the 565k training corpus!
+    - `NVIDIA-NeMo/Skills` (`recipes/openreasoning/scripts/use_majority_if_no_answer.py` L81): `Counter.most_common(1)[0][0]` (deterministic first-seen sample index on vote ties).
+    - `huggingface/trl` (`examples/datasets/lm-human-preferences-descriptiveness.py` L59, `@ 39b0927e`): `for rejected_idx in range(4):` deterministic index-0 priority for rejected selection.
+  - **`4 / 15`** major downstream DPO/RLHF trainers (`OpenRLHF`, `LLaMA-Factory`, `Axolotl`, `alignment-handbook`) consume pre-binarized `chosen`/`rejected` pairs with zero upstream tie or equal-score auditing.
+  - **Clean structural contrasts:** Outcome-only GRPO (`trl/grpo_trainer.py`, `verl/core_algos.py`) assigns identical advantage to equal-reward rollouts *unless* auxiliary reward shaping breaks ties among correct rollouts (directly motivating `E6.3`); `baaivision/JudgeLM` (`train.py` L356) uses explicit `swap_aug_ratio` (comparator `M6` in Wave 4).
+- **Paper impact:** Directly answers Plan C `W1.1` / Claim `C4` with commit-pinned, line-verified proof that unlogged deterministic tie-breaking is standard across flagship open-source post-training ecosystems.
+
+### Oral Experiment E1.2b — Plan A `A1`–`A3` Deep Audit of `nvidia/OpenMathReasoning` (`genselect`) (`C4`)
+
+- **Artifact:** `results/oral/e12b_genselect_audit/{summary,checked}.json` (independent Stage-2 funnel conservation & row-count verification PASSED; `nvidia/OpenMathReasoning @ d3d08664`, 3 spread shards `0, 7, 13` of `14`).
+- **Plan A `A1` Eligibility Gate: `PASSED (True)`:**
+  - `121,204` records audited (`90,211` unique problems); exact candidate + judgment recoverability = **`99.999%` (`121,203 / 121,204`)**.
+  - Disjoint 200-row round-trip validation set: **`200 / 200` PASSED** (Wilson 95% lower bound = **`0.9812 > 0.95`**).
+  - Among `38,824` answer-gradable (`has_answer_extracted`) rows: `11,858` unique passing winners (`11,535` = `97.3%` teacher-correct) and **`8,849` multiple-passing tie rows (`42.7%` of passing rows!)**, yielding **`8,706` distinct teacher-correct passing ties** across `7,733` unique problems.
+- **Plan A `A2` Diagnosis — Massive Primacy Tie-Breaking Bias Growing Monotonically with $K$:**
+  - Overall distinct passing ties (`n = 8,706`, `7,733` problem clusters): **`kappa_pos = +0.3147 [+0.2960, +0.3329]` (`p = 0.000999`)**, **`11×` larger than length bias (`kappa_len = +0.0287 [+0.0089, +0.0473]`, `p = 0.004`)**!
+  - Earliest passing candidate selected **`57.02%` vs. `38.10%` exact uniform null (`+18.92 pp` excess)**; Slot 0 selected **`36.72%` vs. `22.47%` null (`+14.25 pp`)**; latest passing suppressed to `27.13%`.
+  - **Monotonic explosion with candidate count $K$:** `K=3` (`n=1,639`): `kappa_pos = +0.073` → `K=4`: `+0.155` → `K=5`: `+0.302` → `K=6`: `+0.387` → `K=7`: `+0.411` → `K=8`: `+0.480` → `K=9`: `+0.526` → `K=10` (`n=422`): **`+0.553`** (Slot 0: `42.42%` obs vs `13.96%` exp = **`3.04×` uniform**; Slot 9: `2.84%` vs `9.65%`) → `K=12` (`n=137`): **`+0.667`** (Slot 0: `44.53%` vs `13.22%` = **`3.37×` uniform**)!
+  - **Problem-grouped 5-fold CV incremental value:** Uniform `NLL = 1.0287` (`38.10%` acc) → Length-only `NLL = 1.0281` (`39.58%` acc) → **Length + Display Rank `NLL = 0.9635` (`ΔNLL = −0.0647`), `Acc = 56.93%` (`+17.34 pp` held-out accuracy jump on unseen math problems!)**.
+- **Plan A `A3` Intervention Boundary (`naive_body_shuffle_invalid: True`):** **`98.91%` (`119,887 / 121,203`)** of teacher rationales explicitly cite solution indices (`Solution 0..K-1`), proving naive body shuffling without full semantics-preserving rationale index remapping creates stale references.
+- **Scientific interpretation & paper impact:** Directly fulfills Plan A `A1`–`A3` on a landmark real-world AIMO-2/Kaggle-Gold selection dataset: even when candidates are shuffled *before* teacher labeling (`NVIDIA-NeMo/Skills/utils.py`), filtering by verifier correctness (`extract_judgment.py`) preserves massive teacher primacy bias across all 565k rows — empirically motivating our Wave 2 weak/moderate dose tests (`kappa ≈ 0.31`) and Wave 8 multi-candidate $K=2,4,8$ scaling study!
