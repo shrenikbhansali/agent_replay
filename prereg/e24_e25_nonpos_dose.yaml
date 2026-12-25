@@ -1,0 +1,38 @@
+study_id: E2.4_E2.5_nonpos_features_and_weak_dose_sql
+phase: confirmatory_wave2_nonpos_and_dose
+claim: C2_non_position_features_and_realistic_weak_dose
+created_utc: "2026-12-25T02:39:00Z"
+script: src/exp1307_nonpos_and_dose.py
+data_bank:
+  domain: DB-disjoint BIRD 35-DB SQL (21 train DBs n=299 distinct ties -> 10 unseen test DBs n=289 conflicts)
+  train_sha256: f3bffaf03f3bc9076adc8037b89742eecada3c88b13d7366521c00cc93d57734
+  test_sha256: 99800f8aaa394f3529c8a7c7bb093bf8603d2d49cdd70c280b56228b8d455d2a
+
+design:
+  models: [o37, qwen3]
+  paired_seeds: [130701, 130702, 130703]
+  E2.4a_src_arb:
+    arms: [tag0, tag1, equal]
+    vocabs: counterbalanced [Alpha/Beta, North/South, Alpha/Beta]
+    invariant: Position is strictly 50.0% balanced (kappa_pos = 0.0) across all 4-slot parity blocks!
+  E2.4b_src_model:
+    arms: [tag0 (OLMo-3), tag1 (Qwen3), equal]
+  E2.4c_length_sd:
+    arms: [shortest, longest, equal]
+    invariant: Position is strictly 50.0% balanced (kappa_pos = 0.0); ties broken strictly by SQL char length.
+  E2.4d_pos_x_src:
+    arms: [aligned_00, opposed_01, pos_only_0, src_only_0]
+  E2.5a_weak_dose:
+    arms: [k_p100, k_m100, k_p060, k_m060, k_p030, k_m030, k_p010, k_m010, k_000]
+    anchors:
+      - k_p010 vs k_m010 = realistic weak pair p=0.55 vs p=0.45
+      - k_p030 vs k_m030 = matches empirical OpenMathReasoning genselect kappa=+0.315 (E1.2b)
+  E2.5c_tau_kappa:
+    arms: [t020_kp100, t020_km100, t040_kp050, t040_km050, t100_kp020, t100_km020]
+    invariant: Matched nominal signal |tau * kappa| = 0.20 at fixed total update budget (N=240 questions).
+
+preregistered_hypotheses:
+  H2.4_nonpos_generality:
+    prediction: Arbitrary source tags (Delta_src), model-name tags, and candidate length (signed_Delta_len) each induce strictly positive tie-breaking priority (95% DB-cluster x seed CI > 0) while residual position bias remains near zero (TOST +-3 pp).
+  H2.5_weak_dose_monotonicity:
+    prediction: Delta_pos grows monotonically with kappa and is already strictly positive at empirical genselect dose (kappa=0.30, p=0.65 vs 0.35) and detectable even at weak dose (kappa=0.10, p=0.55 vs 0.45).

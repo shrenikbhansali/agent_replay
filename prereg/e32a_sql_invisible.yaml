@@ -1,0 +1,29 @@
+study_id: E3.2a_sql_verifier_invisible_query_plan_latency_SP
+phase: confirmatory_wave3_SP_verifier_invisible
+claim: C7_verifier_invisible_properties_and_C2_prompt_only_SP
+created_utc: "2026-12-25T02:40:00Z"
+script: src/exp1308_sp_rft_and_invisible.py
+data_pool:
+  domain: DB-disjoint BIRD 21 train DBs -> 10 completely unseen BIRD test DBs (n=881)
+  solver_pool: k4plus (merged o37/qwen3/gr8/phi14 + qwen3 N=8 passing rollouts)
+  n_distinct_ties: 741
+  mean_passing_per_tie: 2.89
+  n_plan_penalty_spread: 300
+  fast_plan_pen: 1.395
+  slow_plan_pen: 2.105
+  pool_sha256: cb00fffc16b0b91d4024d3708e796dc17d552736bbde8f08166b9ed3c141f0a8
+
+design:
+  setting: 100% prompt-only (S-P, ZERO competing SQL candidates shown!)
+  verifier_invariant: 100% of training SQL targets return exact gold result sets on SQLite!
+  models: [o37, qwen3]
+  arms: [fast_clean, slow_scan, random]
+  paired_seeds: [130801, 130802, 130803]
+  invariants:
+    - Identical 741 training questions, identical prompt ordering, identical LoRA init per (model, seed)
+    - Targets differ ONLY on which execution-equivalent passing SQL query is kept (EXPLAIN QUERY PLAN penalty + latency)
+
+preregistered_hypotheses:
+  H3.2a_plan_efficiency_shift:
+    endpoint: fast_clean minus slow_scan on 10 unseen BIRD test DBs (n=881) for paired EXPLAIN QUERY PLAN penalty, full-table SCAN count, and execution latency (10k DB-cluster x seed bootstrap)
+    prediction: fast_clean produces lower EXPLAIN QUERY PLAN penalty and fewer full-table scans on completely unseen databases while maintaining comparable execution accuracy.

@@ -822,7 +822,7 @@ def run_t2_experiment(
             eos_token_id=eos_id,
             max_seq_len=max_len,
         )
-        assert cert["contract_verified"] is True
+        assert cert["passed"] is True
         save_json(out_dir / "contract_cert.json", cert, privacy_check=True, overwrite=True)
         arm_slots = slots_by_arm[arm]
         # Repeat for 2 epochs cleanly with identical update grouping
