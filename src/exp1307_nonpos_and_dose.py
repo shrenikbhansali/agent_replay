@@ -878,6 +878,34 @@ def report_mode(mode: str, models: List[str], seeds: List[int]) -> None:
                 out_m[lbl] = cluster_seed_bootstrap(0.5 * (np.array(pm) - np.array(nm)), clusters, n_draws=10_000, seed=25201)
             by_model[m] = out_m
 
+        elif mode == "dose_mech":
+            arms = ("mix_eq_p020", "mix_fl_p020", "soft_wt_p020")
+            out_m = {}
+            for a in arms:
+                dm, accm, clusters = [], [], []
+                for s in seeds:
+                    rid = f"dose_mech_{m}_{a}_arb0_s{s}"
+                    if not (RUN_DIR / rid / "checked.json").exists():
+                        continue
+                    chk = load_json(RUN_DIR / rid / "checked.json")
+                    assert chk["verified"]
+                    checked_digests[rid] = chk["scores_sha256"]
+                    sc = load_json(RUN_DIR / rid / "scores.json")
+                    if not clusters:
+                        clusters = [r["db_id"] for r in sc["wf"]]
+                    wf = np.array([r["correct"] for r in sc["wf"]], dtype=np.float64)
+                    wl = np.array([r["correct"] for r in sc["wl"]], dtype=np.float64)
+                    dm.append(wf - wl)
+                    accm.append(0.5 * (wf + wl))
+                if dm:
+                    out_m[a] = {
+                        "n_seeds": len(dm),
+                        "D_pos_pp": cluster_seed_bootstrap(np.array(dm), clusters, n_draws=10_000, seed=25301),
+                        "mean_acc_pct": round(100.0 * float(np.mean(accm)), 3),
+                    }
+            if out_m:
+                by_model[m] = out_m
+
         elif mode == "pos_x_src":
             arms = ("aligned_00", "opposed_01", "pos_only_0", "src_only_0")
             out_m = {}

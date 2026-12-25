@@ -299,6 +299,9 @@ def run_tournament_arm(
     run_id = f"k4_{model_key}_{arm}_s{seed}"
     out_dir = RUN_DIR / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
+    if (out_dir / "checked.json").exists() and (out_dir / "scores.json").exists():
+        print(f"[E4 Tournament] SKIP {run_id}: already Stage-2 verified", flush=True)
+        return
     mpath = model_path(model_key)
     gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
     print(f"[E4 Tournament] START {run_id} device={gpu_name}", flush=True)

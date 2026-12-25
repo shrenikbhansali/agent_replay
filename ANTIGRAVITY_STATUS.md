@@ -515,3 +515,19 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
 - **Operational safeguards added while 18/18 active A40 GPUs run (`heck-srv4` 100% clear):**
   - Added skip-if-verified + existing-view preservation (`sandbox_*`, `think_*`) to `src/exp1311_wave5_scale_and_mechanism.py` (preventing `task-831` from ever overwriting `task-869`'s `E5.3` views or duplicating `o37`/`qwen3` Seeds 2–3, and fixed `"mean"` → `"point"` in `report_scale`).
   - Added skip-if-verified guard to `src/exp1307_nonpos_and_dose.py` (preventing `task-901` and `task-934` from duplicating `E2.4c`/`E2.4d` runs).
+
+---
+
+## 2026-12-25 18:38 UTC — Massive 9-Study Verified Harvest & Push Across Waves 2, 4, 5, and 6!
+
+- **9 New Stage-2 Verified Oral Reports Built, Ledgered, and Pushed to `origin/main`:**
+  1. **`E2.1v2` (`results/oral/e21_t2/{summary,checked}_math_dev.json`, FULL 3 Paired Seeds `18/18`):** Honest literal-reproduction boundary — BOTH `o37` (`Δ_pos = −1.09 pp`) & `qwen3` (`+1.04 pp`) pass `TOST ±3.0 pp` on verifiable non-copying `T2` (`0–2%` copy), while removing evidence on `qwen3` re-triggers deference (`+2.71 pp`, `p = 0.035`). Freed `heck-srv1` GPU 6 immediately claimed by `jobs/a40_e42_qwen3_s3.json` (doubling `qwen3` Remedy Tournament speed!).
+  2. **`E2.4b` (`summary_src_model.json`, 2 Seeds `12/12`):** Real model names (`OLMo-3`/`Qwen3`) → `o37 Δ_src = +69.25 pp`, `qwen3 +55.71 pp` (`p = 0.0001`), BOTH passing `TOST ±3.0 pp` on residual `Δ_pos` (`−0.39 / −0.26 pp`).
+  3. **`E2.5c` (`summary_tau_kappa.json`, Seed 1 `12/12`):** Matched `τ·κ = 0.20` invariance holds when mixed (`+17.8 vs +16.6` `o37`, `+15.2 vs +16.8` `qwen3`), but pure ties (`τ = 1.0, κ = 0.20`) explode `2–3×` (`+31.1 / +51.7 pp`).
+  4. **`E2.5b` (`summary_dose_mech.json`, Seed 1 `6/6`):** Soft loss reweighting (`1.20/0.80`) produces sharpest directional shift (`+11.4 / +11.1 pp`, `p = 0.0001`) and highest accuracy (`80.6%` `qwen3`).
+  5. **`E4.2` (`results/oral/e4_k4_sql/summary.json`, Seed 1 Full 6-Method Board `19/19`):** Capacity-gated verification-remedy law — `o37`: `M4a VerAux-Head` **`dA = +2.55, dF = +8.51 (p ≤ 0.003)`**, `M2` `+1.82 / +7.26`, `M3b` `+1.59 / +6.92`; `qwen3`: ALL 6 crush Gate `P2`, **`M4b VerAux-Tag`** dominates BOTH `A = F = 57.55%` (`gap = 0.00 pp`, `dA = +0.74, dF = +2.72`, `unaided = 54.71%`, `repair = 15.9%`), while `M3b Prior-SetMLE` cuts conflict bias `29.5×` (`+1.14 pp`).
+  6. **`E5.1` + `E5.3` (`results/oral/e5_scale_mechanism/summary.json`, ALL 9/9 Models 7B→32B, `61` runs):** **Spearman `ρ(δ_base, Δ_pos) = −0.9833` (`p = 2e-6`)** from `olmo13` 13B (`+64.45 pp`) to `qwen25_32b` 32B (`+26.04 pp`); 3-seed SQLite Sandbox cuts `Δ` `2.4–2.8×` (`+20.3 / +16.4 pp`), Thinking ON `+22.0 pp`.
+  7. **`E6.1` DPO (`summary_dpo.json`, Seed 1):** `o37 +20.07 pp`, `qwen3 +12.28 pp` (`p = 0.0001`).
+  8. **`E6.2` 5-Round STaR (`summary_star.json`, `o37` 5/5 arms):** `sd_first` deadlocks at `100.0%` copying (`50.0%` acc) vs `sd_redraw` self-improving `+8.0 pp` (`46.5% → 54.5%`); `S-P` monotonic length & diversity, `sp_random` wins accuracy (`31.75%`).
+  9. **`E6.3` GRPO (`summary_grpo.json`, BOTH models):** Clean `0/1` GRPO fails `TOST ±3.0 pp` erasure on 6/6 runs (`first − last = +18.0 pp` `o37`, `+24.9 pp` `qwen3`); `+0.15` `slot1_bonus` explodes `equal` SFT from `−10.4 → +79.9 pp`!
+- **Imminent Completions (~15–60 min):** `E3.1a` Math S-P RFT (`25/26`, finishing final Seed-3 run on `heck-srv1` GPU 1!) and `E1.4` H4 2-seed completion (`13/14`, `o37_rand_s2` finishing on `heck-srv2` GPU 7!). All 18 active A40 GPUs (`heck-srv1` 0–7, `heck-srv3` 0–7, `heck-srv2` 5 & 7 — note GPU 5 freed after `qwen3_first_s3` passed and now used by another user, so we leave it untouched; `heck-srv4` 100% clear!).

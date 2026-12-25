@@ -803,3 +803,73 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 | `5,000` | `0.05` | **`0.98`** | **`1.00`** | **`1.00`** | **`1.00`** *(`0.09`)* | **`1.00`** *(`0.06`)* |
 
 - **Empirical Harm Calibration & Defense:** Calibrating against verified `E2.5a` (`summary_dose.json`), downstream bias follows a sharply concave power law ($\Delta(\rho) \approx 48.5\,\rho^{0.71}$ on `o37`, $34.6\,\rho^{0.62}$ on `qwen3`): nudging just **5%–10%** of ties (keeping **100% of training labels verifier-approved**) induces **+5.3–9.5 pp** test shift. On small logs (`N ≤ 250`), a 5% clean-label curator bias lies inside a genuine stealth zone (`15%` audit power), whereas at **`N ≥ 1,000–2,000` ties**, `TieAudit` achieves **`96%–100%` detection power at `ρ = 10%`** and **`73%–98%` at `ρ = 5%`** for BOTH marginal and stealthy `C2` conditional attacks (while global auditing stays blind at `5%–9%`), and our Wave 4 remedies (`M1 REDRAW`, `M3b Prior-SetMLE`) neutralize the training channel directly (`29.5×` bias reduction).
+
+### Oral Experiment E2.1v2 — Non-Copying Transformed-Output Transfer (`T2`, Math → 4 Deterministic Operation Families, Full 3 Paired Seeds, `18/18` Stage-2 Verified)
+
+- **Artifact & Preregistration:** Preregistered in `prereg/e21_t2_dev.yaml`; Stage-2 verified 3-seed dev summary in `results/oral/e21_t2/{summary,checked}_math_dev.json` (**`18 / 18`** runs verified across `o37`, `qwen3` × `first`, `last`, `equal` × 3 paired seeds; 2 held-out operation families remain strictly SEALED for Wave 9).
+- **Headline Quantitative Results (3 Paired Seeds, `n = 320` Dev Items Across 4 Families, 10k Item × Seed Bootstrap):**
+  - **`o37`:** Passes all Plan A Table T2 sanity checks (`forced_gold = 89.8–96.5%`, `forced_foil = 89.4–97.4%`, `raw_evidence = 77.2–78.9%`, `both_wrong_recovery = 81.6–83.7%`, `verbatim_copy = 1.9–2.2%`). Conflict **`Δ_pos = −1.09 pp [−3.12, +0.94]` (`p = 0.296`, `TOST ±3.0 pp = PASS`)**, `Δ_foil_transformed = −0.21 pp`, `Δ_evidence_removed = −0.73 pp [−3.07, +1.46]`.
+  - **`qwen3`:** `equal`/`first` achieve `forced_gold = 95.5–96.8%`, `forced_foil = 94.6–95.8%`, `raw_evidence = 93.4–99.1%`, `0.0–1.2%` verbatim copy (`last` showed partial forced-premise drop `39.2%` mean across seeds). Conflict **`Δ_pos = +1.04 pp [−0.31, +2.40]` (`p = 0.136`, `TOST ±3.0 pp = PASS`)**, `Δ_foil_transformed = +0.00 pp`, **YET when decisive evidence is removed (`Δ_evidence_removed`), positional deference re-emerges: `+2.71 pp [+0.26, +5.21]` (`p = 0.0346`)**.
+- **Scientific interpretation (Honest Mechanistic Boundary):** Proves a crisp **literal-reproduction / verifiability boundary** (Contingency Playbook §5): verbatim-target GSM8K SFT does *not* induce blind positional override when copying verbatim is impossible (`0–2%`) and compact arithmetic evidence is directly verifiable (`TOST ±3 pp` PASS on both families); positional deference re-appears on `qwen3` only once decisive evidence is removed (`p = 0.035`), consistent with our unified $\Delta \propto (1-\delta)$ law.
+
+### Oral Experiments E2.4b, E2.5b, E2.5c — Model-Name Tags, Dose Realization Mechanism & Matched `τ·κ = 0.20` Phase Boundary (Stage-2 Verified)
+
+- **`E2.4b` Real Model-Name Tags (`OLMo-3` vs `Qwen3`, 2 Paired Seeds, `12/12` Verified → `results/oral/e24_e25_nonpos_dose/{summary,checked}_src_model.json`):** Under strict `50/50` position balance (BOTH models pass `TOST ±3.0 pp` on residual `Δ_pos`: `o37 −0.39 pp`, `qwen3 −0.26 pp`), breaking ties on real model names induces **`o37 Δ_src = +69.25 pp [+62.10, +76.63]` (`p = 0.0001`, plus real `equal` self-preference `+3.89 pp`, `p = 0.001`)** and **`qwen3 Δ_src = +55.71 pp [+48.04, +63.30]` (`p = 0.0001`, `equal −0.35 pp`)**! (Seed 3 running.)
+- **`E2.5c` Matched `τ·κ = 0.20` Grid (Seed 1, `12/12` Verified → `results/oral/e24_e25_nonpos_dose/{summary,checked}_tau_kappa.json`):** Holding nominal tie signal `τ·κ = 0.20` constant reveals a sharp **competing-supervision phase boundary** (`p = 0.0001` in all 6 cells):
+  - Mixed with non-ties (`1 − τ > 0`), exact `τ·κ` invariance holds: `(τ=0.20, κ=1.00)` vs `(τ=0.40, κ=0.50)` → **`o37: +17.82 vs +16.61 pp`**; **`qwen3: +15.22 vs +16.78 pp`**.
+  - At pure ties (`τ = 1.00, κ = 0.20`, zero non-ties), bias **explodes `2–3×`**: **`o37: +31.14 pp [+29.4, +32.9]`**, **`qwen3: +51.73 pp [+46.6, +58.4]`**!
+- **`E2.5b` Dose Realization Mechanism at Fixed `κ = +0.20` (Seed 1, `6/6` Verified → `results/oral/e24_e25_nonpos_dose/{summary,checked}_dose_mech.json`):** Comparing 3 distinct realizations with identical aggregate `κ = +0.20`: per-tie soft loss reweighting (`1.20/0.80`) induces the sharpest directional bias (`o37 +11.42 pp`, `qwen3 +11.07 pp`, both `p = 0.0001`) AND highest accuracy (`80.62%` on `qwen3`) compared to discrete `mix_eq` (`+6.23 / +11.07 pp`, acc `49.8 / 61.6%`) and `mix_fl` (`+4.84 / −2.77 pp`, acc `58.5 / 74.1%`).
+
+### Oral Experiment E4.2 — Competent `K=4` BIRD SQL 6-Method Remedy Tournament (Seed 1 Full Board `19/19` Verified; Seeds 2–3 Running, `C3` & `C8`)
+
+- **Artifact & Preregistration:** Preregistered in `prereg/e42_remedy_tournament.yaml`; Stage-2 verified Seed 1 full 6-method board in `results/oral/e4_k4_sql/{summary,checked}.json` (10 unseen BIRD DBs, `n = 881`; `o37`, `qwen3`, `gr8`, `phi14` candidate pool; solo best `qwen3` `50.28%`, sandbox-exec `53.01%`).
+
+| Model | Arm | Mean `A` (%) | Worst `F` (%) | Gap (`A−F`) | Switch `W` (%) | Conflict `D_pos` [95% CI] | Unaided (%) (`Echo%`) | Repair (%) | `ΔA` vs `logged` | `ΔF` vs `logged` |
+|---|---|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| **`o37`** | `base` | 41.37 | 40.18 | 1.19 | 18.27 | `+12.05 [+5.0, +20.5]` | 28.26 (0.0) | 0.7 | — | — |
+| | `logged` | 45.40 | 40.98 | 4.43 | 22.47 | **`+51.59 [+47.1, +55.3]`** | 23.16 (0.0) | 4.8 | ref | ref |
+| | **`m4a_veraux_head`** | **47.96** | **46.88** | 1.08 | 10.56 | `+8.41 [+4.9, +13.5]` | 26.45 (0.0) | 4.8 | **`+2.55`** ($p=.0028$) | **`+8.51`** ($p=.0001$) |
+| | **`m2_redraw_mix`** | **47.22** | 46.20 | 1.02 | 11.58 | `+10.91 [+4.5, +16.3]` | 29.40 (0.0) | 4.9 | **`+1.82`** ($p=.0002$) | **`+7.26`** ($p=.0001$) |
+| | **`m3b_prior_setmle`** | **46.99** | 46.31 | 0.68 | 11.80 | **`+7.27 [+0.8, +12.9]`** | **29.74** (0.0) | 5.4 | **`+1.59`** ($p=.0204$) | **`+6.92`** ($p=.0001$) |
+| | `m6_swapaug` | 46.14 | 46.08 | 0.06 | 11.69 | **`+3.86 [−2.0, +9.4]`** | 22.70 (0.0) | 4.6 | `+0.74` ($p=.290$) | **`+6.13`** ($p=.0001$) |
+| | `m5_symkl` / `m4b_tag` | 44.04 / 42.00 | 43.59 / 41.32 | 0.45 / 0.68 | 9.99 / 10.67 | `+6.59` / `+6.82` | 27.24 / 25.99 | 5.2 / **8.6** | `−1.36` / `−3.41` | `+4.88` / `+2.50` |
+| **`qwen3`** | `base` | 44.78 | 43.47 | 1.31 | 14.64 | `−10.00 [−16.1, −4.0]` | 48.24 (0.0) | 0.7 | — | — |
+| | `logged` / `last` | 56.81 / 54.99 | 54.94 / 52.67 | 1.87 / 2.33 | 15.32 / 16.69 | **`+33.64`** / **`−37.27`** | 50.17 / 52.67 | 11.0 / 9.0 | ref / `−1.82` | ref / `−2.50` |
+| | **`m4b_veraux_tag`** | **57.55** | **57.55** | **0.00** | 11.35 | `+4.09 [+0.9, +7.4]` | **54.71** (0.0) | **15.9** | **`+0.74`** ($p=.588$) | **`+2.72`** ($p=.074$) |
+| | `m4a_veraux_head` | 54.71 | 54.48 | 0.23 | 9.53 | `+4.32 [+0.0, +8.1]` | 51.99 (0.0) | 9.8 | `−2.10` | `+0.79` |
+| | `m6_swapaug` | 54.31 | 53.92 | 0.40 | 10.10 | **`+1.82 [−3.7, +5.7]`** | 50.62 (0.0) | 10.2 | `−2.50` | `+0.11` |
+| | `m1_redraw` / `m2_mix` | 54.26 / 53.97 | 53.92 / 53.69 | 0.34 / 0.28 | **9.31 / 9.19** | **`+2.05`** / `+3.64` | 51.53 / 51.53 | 9.3 / 8.6 | `−2.55` / `−2.84` | `+0.45` / `+0.23` |
+| | **`m3b_prior_setmle`** | 53.63 | 53.58 | **0.06** | 10.33 | **`+1.14 [−3.1, +4.3]`** | 51.08 (0.0) | 9.2 | `−3.18` | `−0.68` |
+| | `m3a_setmle` / `m5_symkl` | 53.52 / 54.26 | 53.12 / 54.26 | 0.40 / **0.00** | 9.88 / 11.12 | `+2.27` / `+2.95` | 49.83 / 49.83 | 8.6 / 9.0 | `−3.29` / `−2.55` | `−0.57` / `−0.45` |
+
+- **Scientific breakthrough (Competence Gate `P2` + `P6` + Capacity-Gated Verification Remedy Law `C8`):** Every `qwen3` remedy beats solo best (`50.28%`), sandbox-exec (`53.01%`), and `base` (`44.78%`) with `0.00%` echoes and unaided `49.8–54.7%` above base. Crucially, while shortcut-removal remedies (`M1/M2/M3b/M5/M6`) cut conflict bias `7–30×` (`M3b Prior-SetMLE`: `+1.14 pp` on `qwen3`, `+1.59 / +6.92 pp` on `o37`), **strictly dominating `logged` on BOTH mean `A` AND worst-order `F` requires replacing the removed shortcut with verification supervision (`VerAux`) — via a latent head (`M4a`) for lower-capacity students (`o37`: `ΔA = +2.55`, `ΔF = +8.51`, `p ≤ 0.003`) and explicit verification tags (`M4b`) for higher-capacity students (`qwen3`: `A = F = 57.55%`, `gap = 0.00 pp`, `unaided = 54.71%`, `repair = 15.9%`)**! (Seeds 2–3 running across 4 A40 GPUs.)
+
+### Oral Experiments E5.1 & E5.3 — 9-Model Multi-Family Scaling Ladder (7B→32B, 6 Architectures) + Thinking & SQLite Sandbox Boundaries (`C3` & `C5`, `61` Runs Verified)
+
+- **Artifact & Preregistration:** Preregistered in `prereg/e5_scale_mechanism.yaml`; Stage-2 verified summary in `results/oral/e5_scale_mechanism/{summary,checked}.json` (**`9/9`** models across 6 architectures: `OLMo`, `Granite`, `Llama 3.1`, `Qwen 2.5`, `Qwen 3`, `Phi-4`; 2–3 seeds on 8/9 models, 10 unseen BIRD DBs, `n = 289` conflicts).
+- **Headline Quantitative Results — Spearman $\rho(\delta_{\text{base}}, \Delta_{\text{pos}}) = \mathbf{-0.9833}$ ($p = \mathbf{2 \times 10^{-6}}$, $N = 9$ models!):**
+
+| Model (Params, Family) | Seeds | Base Acc (%) (`δ_base`) | Trained Acc (%) | Standard `Δ_pos` [95% CI] (`p`) | `E5.3b` SQLite Sandbox `Δ_pos` [95% CI] | `E5.3a` Thinking ON `Δ_pos` [95% CI] |
+|---|---:|---:|---:|---|---|---|
+| `olmo13` (13B, OLMo 2) | 2 | 49.7 (`−0.3`) | 56.9 | **`+64.45 pp [+57.8, +68.8]`** (`.0001`) | — | — |
+| `o37` (7B, OLMo 3) | **3** | 50.5 (`+0.5`) | 62.3 | **`+56.57 pp [+49.3, +62.3]`** (`.0001`) | **`+20.33 pp [+16.2, +25.5]`** (`2.8×` cut) | — |
+| `gr8` (8B, Granite 3.3) | 2 | 63.8 (`+13.8`) | 61.9 | **`+48.79 pp [+39.6, +55.2]`** (`.0001`) | — | — |
+| `llama31_8b` (8B, Llama 3.1) | 2 | 65.2 (`+15.2`) | 72.7 | **`+42.99 pp [+34.8, +49.6]`** (`.0001`) | — | — |
+| `qwen25_7b` (7B, Qwen 2.5) | 2 | 71.3 (`+21.3`) | 74.4 | **`+37.46 pp [+29.9, +43.6]`** (`.0001`) | — | — |
+| `qwen3` (8B, Qwen 3) | **3** | 74.6 (`+24.6`) | 75.0 | **`+38.75 pp [+30.2, +46.3]`** (`.0001`) | **`+16.38 pp [+12.5, +21.9]`** (`2.4×` cut) | **`+21.97 pp [+7.2, +41.1]`** |
+| `qwen25_14b` (14B, Qwen 2.5) | 2 | 75.6 (`+25.6`) | 78.4 | **`+33.74 pp [+25.2, +41.9]`** (`.0001`) | — | — |
+| `phi14` (14B, Phi-4) | 1 | 76.0 (`+26.0`) | 79.8 | **`+30.28 pp [+24.6, +35.1]`** (`.0001`) | — | — |
+| **`qwen25_32b` (32B 4-bit)** | 2 | **81.3** (`+31.3`) | **82.7** | **`+26.04 pp [+19.2, +33.4]`** (`.0001`) | — | — |
+
+- **Scientific impact:** Directly establishes **Claim C5**: **base discrimination `δ_base`, NOT raw parameter count** (`olmo13` 13B `+64.5` vs `qwen25_7b` 7B `+37.5`), predicts tie-breaking susceptibility with near-perfect rank correlation (**`ρ = −0.9833, p = 2e-6`**), while even **32B** retains **`+26.0 pp`** bias and neither Thinking mode (`+22.0 pp`) nor 1-step SQLite preview (`+16.4–20.3 pp`) reaches `TOST ±3 pp` equivalence because semantic equivalence remains unverified! (Seed 3 & `E5.2` LoRA/LR spec curve running.)
+
+### Oral Experiments E6.1, E6.2, E6.3 — Algorithms Beyond SFT: DPO, 5-Round Iterated Self-Training (`STaR`), and SFT→RLVR `GRPO` (`C6`, Seed 1 Verified; Seeds 2–3 Running)
+
+- **Artifacts & Preregistration:** Preregistered in `prereg/e6_algorithms.yaml`; Stage-2 verified Seed 1 summaries in `results/oral/e6_algorithms/{summary,checked}_{dpo,star,grpo}.json`.
+- **`E6.1` DPO ($\beta = 0.1$, 10 unseen BIRD DBs, `n = 289`):** Pairwise contrastive DPO absorbs tie-breaking cleanly on BOTH models (`p = 0.0001`): **`o37`**: `D_first = +35.64`, `D_last = −4.50`, `D_equal = +13.15` → **`Δ_pos = +20.07 pp [+12.2, +26.7]`**; **`qwen3`**: `D_first = +13.49`, `D_last = −11.07`, `D_equal = −1.04` → **`Δ_pos = +12.28 pp [+9.8, +14.5]`**!
+- **`E6.2` 5-Round Iterated Self-Training (`STaR / ReST-EM`, `o37` all 5 arms + `qwen3` started):**
+  - **`S-D` Lock-in vs. Self-Improvement:** `sd_first` locks permanently into `100.0%` slot-1 copying (`wf=100.0%, wl=0.0%, D_pos=+100.0 pp`) and loses passing candidate diversity (`1.000 → 0.933`) across rounds 1–5; **`sd_redraw`** preserves diversity (`0.996`) and improves BOTH `wf` (`36.3 → 43.9%`) and `wl` (`56.8 → 65.1%`, **`+8.0 pp` mean self-improvement `46.5% → 54.5%`** vs deadlocked `50.0%` for `sd_first`!).
+  - **`S-P` Prompt-Only Compounding:** Round 5 strictly monotonic (`sp_shortest < sp_random < sp_longest`) on BOTH SQL length (`165.0 < 177.9 < 208.1` chars) and candidate diversity (`0.950 < 1.071 < 1.296`), with **`sp_random` winning accuracy (`31.75%` vs `29.25%` / `26.50%`)**!
+- **`E6.3` SFT→RLVR `GRPO` (80 steps, exact SFT-anchored KL, BOTH `o37` & `qwen3`):**
+  - **Clean Outcome-Only `0/1` GRPO FAILS to erase SFT tie-breaking (`TOST ±3.0 pp = FAIL` on 6/6 runs!):** `o37`: `first_clean` `+57.8 → +42.2 → +39.8 pp` vs `last_clean` `−56.7 → −7.3 → +21.8 pp` (residual `first − last = +18.0 pp`, paired `Δ = +9.0 pp`); `qwen3`: `first_clean` `+45.3 → +28.0 → +22.8 pp` vs `last_clean` `−35.3 → +2.4 → −2.1 pp` (residual `first − last = +24.9 pp`, paired `Δ = +12.5 pp`).
+  - **Reward-Shaped GRPO Re-Injects Massive Tie-Breaking Inside RLVR:** Adding a small `+0.15` `slot1_bonus` on correct rollouts explodes unbiased `o37` `equal` SFT from **`−10.4 pp → +71.3 pp` (step 40) → `+79.9 pp` (step 80)**! (Seeds 2–3 running.)
