@@ -39,22 +39,24 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from exp1306_c2_conditional import (  # noqa: E402
-    DB_ROOT,
     extract_sql_clean,
-    model_path,
     sql_matches,
 )
+from exp1307_nonpos_and_dose import render_sql_prompt  # noqa: E402
 from exp1309_wave4_competence_and_remedies import _render_k4_prompt  # noqa: E402
-from exp1311_wave5_scale_and_mechanism import render_sql_prompt  # noqa: E402
 from tiebench import (  # noqa: E402
+    BENCH_ORAL,
     assert_privacy_clean,
     git_head_sha,
     load_json,
+    model_path,
     save_json,
     sha256_file,
     utc_now,
 )
 from tiebench.stats import cluster_seed_bootstrap  # noqa: E402
+
+DB_ROOT = BENCH_ORAL / "bird" / "dbs"
 
 C2_DIR = REPO / ".bench/oral/e23_c2"
 K4_DIR = REPO / ".bench/oral/e4_k4_sql"
