@@ -1,0 +1,8 @@
+{
+  "tag": "a40_e21_base_cert",
+  "description": "E2.1 Plan A T2 dev base competence certification (o37, qwen3)",
+  "jobs": [
+    {"label": "e21_base_o37_dev", "gpus": 1, "gpu_argv": ["src/exp1305_t2_transformed.py", "run", "--model", "o37", "--arm", "base", "--source", "none", "--seed", "130501", "--split", "dev"], "check_argv": ["src/exp1305_t2_transformed.py", "check", "--model", "o37", "--arm", "base", "--source", "none", "--seed", "130501", "--split", "dev"]},
+    {"label": "e21_base_qwen3_dev", "gpus": 1, "gpu_argv": ["src/exp1305_t2_transformed.py", "run", "--model", "qwen3", "--arm", "base", "--source", "none", "--seed", "130501", "--split", "dev"], "check_argv": ["src/exp1305_t2_transformed.py", "check", "--model", "qwen3", "--arm", "base", "--source", "none", "--seed", "130501", "--split", "dev"]}
+  ]
+}

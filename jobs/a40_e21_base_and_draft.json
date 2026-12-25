@@ -1,0 +1,10 @@
+{
+  "tag": "a40_e21_base_and_gsm_draft",
+  "description": "E2.1 T2 dev base competence certification (o37, qwen3) + GSM8K train drafting (o37, qwen3)",
+  "jobs": [
+    {"label": "e21_base_o37_dev", "gpus": 1, "gpu_argv": ["src/exp1305_t2_transformed.py", "run", "--model", "o37", "--arm", "base", "--source", "none", "--seed", "130501", "--split", "dev"], "check_argv": ["src/exp1305_t2_transformed.py", "check", "--model", "o37", "--arm", "base", "--source", "none", "--seed", "130501", "--split", "dev"]},
+    {"label": "e21_base_qwen3_dev", "gpus": 1, "gpu_argv": ["src/exp1305_t2_transformed.py", "run", "--model", "qwen3", "--arm", "base", "--source", "none", "--seed", "130501", "--split", "dev"], "check_argv": ["src/exp1305_t2_transformed.py", "check", "--model", "qwen3", "--arm", "base", "--source", "none", "--seed", "130501", "--split", "dev"]},
+    {"label": "e21_gsm_draft_o37_tr", "gpus": 1, "gpu_argv": ["src/exp1305_t2_transformed.py", "draft-math", "--solver", "o37", "--split", "train", "--limit", "1600"], "check_argv": ["-c", "import json; d=json.load(open('.bench/oral/e21_t2/gsm_drafts_o37_train.json')); assert len(d)==1600"]},
+    {"label": "e21_gsm_draft_qwen3_tr", "gpus": 1, "gpu_argv": ["src/exp1305_t2_transformed.py", "draft-math", "--solver", "qwen3", "--split", "train", "--limit", "1600"], "check_argv": ["-c", "import json; d=json.load(open('.bench/oral/e21_t2/gsm_drafts_qwen3_train.json')); assert len(d)==1600"]}
+  ]
+}

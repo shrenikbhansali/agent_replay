@@ -1,0 +1,7 @@
+{
+  "tag": "a40_e3_sample_sql",
+  "description": "Wave 3 E3.2a BIRD 21-DB SQL N=8 rollout + SQLite latency/EXPLAIN QUERY PLAN tie pool",
+  "jobs": [
+    {"label": "e3_sample_sql_qwen3", "gpus": 1, "gpu_argv": ["src/exp1308_sp_rft_and_invisible.py", "sample", "--domain", "sql", "--solver", "qwen3", "--n-samples", "8", "--limit", "1200"], "check_argv": ["-c", "import json; s=json.load(open('.bench/oral/e3_sp_rft/pool_sql_qwen3_summary.json')); assert s['n_distinct_ties']>=100"]}
+  ]
+}

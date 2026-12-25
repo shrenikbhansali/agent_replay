@@ -1,0 +1,9 @@
+{
+  "tag": "a40_e3_sample_pools",
+  "description": "Wave 3 N=8 rollout tie-pool collection across Code (MBPP-full), SQL (BIRD 21 DBs), and Math (MATH train)",
+  "jobs": [
+    {"label": "e3_sample_code_qwen3", "gpus": 1, "gpu_argv": ["src/exp1308_sp_rft_and_invisible.py", "sample", "--domain", "code", "--solver", "qwen3", "--n-samples", "8"], "check_argv": ["-c", "import json; s=json.load(open('.bench/oral/e3_sp_rft/pool_code_qwen3_summary.json')); assert s['n_distinct_ties']>=100"]},
+    {"label": "e3_sample_sql_qwen3", "gpus": 1, "gpu_argv": ["src/exp1308_sp_rft_and_invisible.py", "sample", "--domain", "sql", "--solver", "qwen3", "--n-samples", "8", "--limit", "1200"], "check_argv": ["-c", "import json; s=json.load(open('.bench/oral/e3_sp_rft/pool_sql_qwen3_summary.json')); assert s['n_distinct_ties']>=150"]},
+    {"label": "e3_sample_math_qwen3", "gpus": 1, "gpu_argv": ["src/exp1308_sp_rft_and_invisible.py", "sample", "--domain", "math", "--solver", "qwen3", "--n-samples", "8", "--limit", "1200"], "check_argv": ["-c", "import json; s=json.load(open('.bench/oral/e3_sp_rft/pool_math_qwen3_summary.json')); assert s['n_distinct_ties']>=300"]}
+  ]
+}

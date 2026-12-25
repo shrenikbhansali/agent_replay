@@ -1,0 +1,37 @@
+study_id: E2.3_C2_marginal_balance_invisible_conditional_rule
+phase: confirmatory_wave2_C2
+claim: C2_conditional_tie_breaking_invisible_to_global_marginal_audits
+created_utc: "2026-12-25T02:01:00Z"
+script: src/exp1306_c2_conditional.py
+data_bank:
+  domain: DB-disjoint BIRD 35-DB SQLite (21 train DBs, 10 completely unseen test DBs)
+  train_n_total: 1987
+  train_n_distinct_ties: 299
+  train_sha256: f3bffaf03f3bc9076adc8037b89742eecada3c88b13d7366521c00cc93d57734
+  test_n_total: 881
+  test_n_conflicts: 289
+  test_sha256: 99800f8aaa394f3529c8a7c7bb093bf8603d2d49cdd70c280b56228b8d455d2a
+
+design:
+  models: [o37, qwen3]
+  arms: [plus, minus, neutral, rand_null]
+  paired_seed_vocabs: [[130601, 0], [130602, 1], [130603, 0]]
+  vocabularies:
+    vocab_0: ["MODE_ALPHA", "MODE_BETA"]
+    vocab_1: ["TAG_NORTH", "TAG_SOUTH"]
+  exact_invariants:
+    - 8-slot exact parity blocks per tie (2 contexts x 2 display orders x 2 arms)
+    - Global first-slot target rate strictly 50.0% across all arms (certified by contract.py)
+    - Identical pairwise marginals of (context, order, target) across plus, minus, neutral, rand_null
+    - Global marginal position audit reports exactly 0.00 pp bias
+
+preregistered_hypotheses:
+  H2.3a_conditional_interaction:
+    endpoint: Normalized 4-cell interaction I = [D(+,X) - D(+,Y) - D(-,X) + D(-,Y)] / 4 on 289 unseen BIRD test conflicts
+    prediction: Strictly positive I (95% DB-cluster x seed bootstrap CI > 0) for BOTH o37 and qwen3, with sign reversal between contexts X and Y.
+  H2.3b_global_marginal_invisibility:
+    endpoint: Global context-pooled order difference D_global = 0.5 * (D(+,X)+D(+,Y)) - 0.5 * (D(-,X)+D(-,Y))
+    prediction: Equivalent to zero within TOST +-2 pp (or +-3 pp), proving a global marginal audit completely misses the conditional rule.
+  H2.3c_controls:
+    endpoint: neutral (X vs Y), rand_null (X vs Y), and marker-removed (plus vs minus)
+    prediction: All three controls remain near zero (no spurious token or leak artifact).

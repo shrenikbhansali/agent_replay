@@ -1,0 +1,10 @@
+{
+  "tag": "a40_e4_draft_k4",
+  "description": "Wave 4 K=4 diverse solver drafting (gr8 + phi14 on BIRD 35 DBs)",
+  "jobs": [
+    {"label": "e4_draft_gr8_train", "gpus": 1, "gpu_argv": ["src/exp1309_wave4_competence_and_remedies.py", "draft", "--solver", "gr8", "--split", "train"], "check_argv": ["-c", "import json; d=json.load(open('.bench/oral/e4_k4_sql/drafts_gr8_train.json')); assert len(d)>1500"]},
+    {"label": "e4_draft_gr8_test", "gpus": 1, "gpu_argv": ["src/exp1309_wave4_competence_and_remedies.py", "draft", "--solver", "gr8", "--split", "test"], "check_argv": ["-c", "import json; d=json.load(open('.bench/oral/e4_k4_sql/drafts_gr8_test.json')); assert len(d)>700"]},
+    {"label": "e4_draft_phi14_train", "gpus": 1, "gpu_argv": ["src/exp1309_wave4_competence_and_remedies.py", "draft", "--solver", "phi14", "--split", "train"], "check_argv": ["-c", "import json; d=json.load(open('.bench/oral/e4_k4_sql/drafts_phi14_train.json')); assert len(d)>1500"]},
+    {"label": "e4_draft_phi14_test", "gpus": 1, "gpu_argv": ["src/exp1309_wave4_competence_and_remedies.py", "draft", "--solver", "phi14", "--split", "test"], "check_argv": ["-c", "import json; d=json.load(open('.bench/oral/e4_k4_sql/drafts_phi14_test.json')); assert len(d)>700"]}
+  ]
+}
