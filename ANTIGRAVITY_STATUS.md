@@ -504,3 +504,14 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - **Wave 6 `E6.3` Reward-Shaped GRPO (`grpo_o37_equal_slot1_bonus_s1`):** Adding `+0.15` slot-1 bonus on correct rollouts explodes `D_pos` from `−10.38 pp → +71.28 pp` by step 40 and drops accuracy `−6.7 pp` (`64.5% → 57.8%`)!
   - **Wave 6 `E6.2` 5-Round STaR (`o37` all 3 S-P arms complete):** Round 5 strictly monotonic (`sp_shortest < sp_random < sp_longest`) in length (`165.0 < 177.9 < 208.1`) & diversity (`0.95 < 1.07 < 1.30`), with `sp_random` winning accuracy (`31.75%` vs `29.25%` / `26.50%`)!
   - **Wave 6 `E6.1` DPO (`qwen3`):** `dpo_qwen3_first_b10_s1` verified at `wf = 91.70%` vs `wl = 78.20%` (`D_pos = +13.49 pp`, `+23.5 pp` shift from `base = -10.03 pp`)!
+
+---
+
+## 2026-12-25 15:11 UTC — Wave 4 `E4.3` `TieAudit` & Clean-Label Curator Influence COMPLETE (Stage-2 VERIFIED & PUSHED!) + Protective Runner Guards
+
+- **Wave 4 `E4.3` `TieAudit` Real-Log Validation & Clean-Label Curator Influence (`results/oral/e43_tie_audit/{summary,checked}.json`, Stage-2 VERIFIED `sha256: 006b61b4...`):**
+  - **Real logs:** `100%` detection / `0%` false flags across real Wave 4 `K=4` BIRD SQL (`logged`/`first`/`last` flagged, `m1_redraw` clean `κ=−0.010`), real `E2.3b` `C2` hidden conditional logs (`global κ=0.000`, `TieAudit` 2-way scanner catches `spread=2.000, p=0.0005`, `c2_neutral` clean), and real `61,113`-row `H4 UltraFeedback` `train_sft` (`first_max`/`last_max` flagged, `random_max` clean).
+  - **Clean-label curator power (`100%` verifier-approved labels, `500` MC trials/cell):** Concave empirical dose–response (`E2.5a`: `48.5·ρ^0.71` `o37`, `34.6·ρ^0.62` `qwen3`) means even `ρ = 5–10%` induces `+5.3–9.5 pp` test bias; `TieAudit` reaches `96%` (`N=1,000`) to `100%` (`N=2,000`) power at `ρ=10%` and `73–98%` at `ρ=5%` (`N=2,000–5,000`) on BOTH marginal AND stealthy `C2` attacks (where global auditing stays blind at `5–9%`), with calibrated FPR (`3–6%` at `α=0.05`).
+- **Operational safeguards added while 18/18 active A40 GPUs run (`heck-srv4` 100% clear):**
+  - Added skip-if-verified + existing-view preservation (`sandbox_*`, `think_*`) to `src/exp1311_wave5_scale_and_mechanism.py` (preventing `task-831` from ever overwriting `task-869`'s `E5.3` views or duplicating `o37`/`qwen3` Seeds 2–3, and fixed `"mean"` → `"point"` in `report_scale`).
+  - Added skip-if-verified guard to `src/exp1307_nonpos_and_dose.py` (preventing `task-901` and `task-934` from duplicating `E2.4c`/`E2.4d` runs).

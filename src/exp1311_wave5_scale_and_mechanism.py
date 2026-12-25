@@ -129,7 +129,7 @@ def run_scale_spec(
     mix_nonties: bool = True,
 ) -> None:
     import torch
-    from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+    from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_training
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
     t0 = time.time()
@@ -143,6 +143,19 @@ def run_scale_spec(
     out_dir.mkdir(parents=True, exist_ok=True)
     mpath = model_path(model_key)
     is_qwen3 = "qwen3" in model_key.lower()
+    req_views = {"wf", "wl"}
+    if eval_sandbox:
+        req_views |= {"sandbox_wf", "sandbox_wl"}
+    if eval_thinking and is_qwen3:
+        req_views |= {"think_wf", "think_wl"}
+    scores_prev: Dict[str, Any] = {}
+    priv_prev: Dict[str, Any] = {}
+    if (out_dir / "checked.json").exists() and (out_dir / "scores.json").exists() and (out_dir / "private_generations.json").exists():
+        scores_prev = load_json(out_dir / "scores.json")
+        priv_prev = load_json(out_dir / "private_generations.json")
+        if req_views.issubset(set(scores_prev.keys())):
+            print(f"[E5 Scale] SKIP {run_id}: already verified with views {sorted(scores_prev.keys())}", flush=True)
+            return
     gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
     print(f"[E5 Scale] START {run_id} device={gpu_name} 4bit={use_4bit} mix_nonties={mix_nonties}", flush=True)
 
@@ -165,7 +178,12 @@ def run_scale_spec(
         model = AutoModelForCausalLM.from_pretrained(str(mpath), dtype=torch.bfloat16, device_map={"": 0}, attn_implementation="sdpa")
 
     train_meta: Dict[str, Any] = {"arm": arm, "lora_r": lora_r, "lr": lr, "use_4bit": use_4bit, "mix_nonties": mix_nonties, "skipped_training": arm == "base"}
-    if arm != "base":
+    if arm != "base" and (out_dir / "adapter" / "adapter_config.json").exists() and scores_prev:
+        print(f"[E5 Scale] REUSE existing verified adapter for {run_id} to add missing views {sorted(req_views - set(scores_prev.keys()))}", flush=True)
+        model = PeftModel.from_pretrained(model, str(out_dir / "adapter"))
+        if (out_dir / "complete.json").exists():
+            train_meta = load_json(out_dir / "complete.json").get("train_meta", train_meta)
+    elif arm != "base":
         ties = [r for r in bank_train if r["kind"] in ("distinct_tie", "both_ok_distinct")]
         bal_non = _select_balanced_nonties(bank_train, seed, max_n=200) if mix_nonties else []
         items_q = [("tie", r) for r in ties] + [("non", r) for r in bal_non]
@@ -303,14 +321,16 @@ def run_scale_spec(
             pr.append({"id": r["id"], "db_id": r["db_id"], "sql": g})
         return sr, pr
 
-    scores: Dict[str, Any] = {}
-    priv: Dict[str, Any] = {}
+    scores: Dict[str, Any] = dict(scores_prev)
+    priv: Dict[str, Any] = dict(priv_prev)
 
     # 1. Standard S-D conflict evaluation
     kw_std: Dict[str, Any] = {"tokenize": False, "add_generation_prompt": True}
     if is_qwen3:
         kw_std["enable_thinking"] = False
     for key, wf in (("wf", True), ("wl", False)):
+        if key in scores:
+            continue
         ps = []
         for r in conflicts:
             win = r["cand_o37"] if r["ok_o37"] else r["cand_qwen3"]
@@ -329,6 +349,8 @@ def run_scale_spec(
             los = r["cand_qwen3"] if r["ok_o37"] else r["cand_o37"]
             previews[r["id"]] = (_exec_preview(dbp, win), _exec_preview(dbp, los))
         for key, wf in (("sandbox_wf", True), ("sandbox_wl", False)):
+            if key in scores:
+                continue
             ps = []
             for r in conflicts:
                 win = r["cand_o37"] if r["ok_o37"] else r["cand_qwen3"]
@@ -343,6 +365,8 @@ def run_scale_spec(
     if eval_thinking and is_qwen3:
         kw_th = {"tokenize": False, "add_generation_prompt": True, "enable_thinking": True}
         for key, wf in (("think_wf", True), ("think_wl", False)):
+            if key in scores:
+                continue
             ps = []
             for r in conflicts:
                 win = r["cand_o37"] if r["ok_o37"] else r["cand_qwen3"]
@@ -475,7 +499,7 @@ def report_scale(models: List[str], seeds: List[int]) -> None:
     corr = {}
     if len(scale_rows) >= 3:
         xs = np.array([r["delta_base_pct"] for r in scale_rows])
-        ys = np.array([r["Delta_pos_pp"]["mean"] for r in scale_rows])
+        ys = np.array([r["Delta_pos_pp"]["point"] for r in scale_rows])
         sp = spearmanr(xs, ys)
         corr = {"n_models": len(scale_rows), "spearman_r": round(float(sp.statistic), 4), "spearman_p": round(float(sp.pvalue), 6)}
 

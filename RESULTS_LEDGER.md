@@ -779,3 +779,27 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 | **`qwen3`** | **`+48.27 pp`** `[+37.9, +58.3]` | **`−55.19 pp`** `[−69.9, −40.2]` | `+1.56 pp` | **`+51.73 pp [+39.29, +63.31]`** *(60.1, 55.6, 39.4)* | **`0.0001`** | **`+0.46 pp [−1.47, +2.32]` (PASS)** |
 
 - **Scientific interpretation & paper impact:** Decisively refutes the narrower interpretation that tie-breaking is merely a positional attention artifact (`Claim C2`): with **strict `50/50` position balance (`Δ_pos = −0.55 / +0.46 pp`)** inside competent mixed-supervision SQL aggregators (`74%` accuracy on `qwen3`), breaking ties on completely arbitrary, zero-signal source labels (`Alpha/Beta`, `North/South`) induces a **`+51.7` to `+68.9 pp` (`p = 0.0001`)** deference vulnerability across 3 paired seeds and 10 unseen databases! Companion `E2.4b` (real model names `OLMo-3`/`Qwen3`), `E2.4c` (length), and `E2.4d` (`Pos × Src` `2×2`) running now.
+
+### Oral Experiment E4.3 — `TieAudit` Real-Log Validation & Clean-Label Curator Influence Power Benchmark (`C7` & `C8`, Stage-2 Verified)
+
+- **Artifact & Code:** Standalone statistical auditor [src/tiebench/tie_audit.py](file:///home/heck2/sbhansali8/agent_replay/src/tiebench/tie_audit.py) + validation & power harness [src/exp1313_e43_tieaudit_curator.py](file:///home/heck2/sbhansali8/agent_replay/src/exp1313_e43_tieaudit_curator.py); Stage-2 verified summary in `results/oral/e43_tie_audit/{summary,checked}.json` (`sha256: 006b61b4...`).
+- **Part 1 — Real-Log Audit Validation (100% Detection on Biased Logs, 0% False Flags on Unbiased Remedies):**
+  - **Real Wave 4 `K=4` BIRD SQL Bank (`696` distinct ties across 21 DBs):**
+    - `logged` (shuffle-then-verify, keep first passing): flags `POSITION_BIAS(κ=+1.000, p=0.0005)` cleanly (zero spurious source/length flag).
+    - `first` / `last` (fixed order): flags `POSITION_BIAS(±1.000)` + `SOURCE_BIAS(tv=0.470/0.581, p=0.0005)` (and `LENGTH_BIAS(+0.137)` on `last`).
+    - **`m1_redraw`:** `κ_pos = −0.0096` (`p = 0.784`), **`risk_flags = []` (0 false flags)**.
+  - **Real `E2.3b` Marginal-Balance-Invisible Conditional Logs (`C2`, `1,196` ties):**
+    - `c2_plus` & `c2_minus`: global position auditor sees **`κ_pos = +0.0000` (`p = 1.000`, 100% blind!)**, while **`TieAudit`'s 2-way Context × Position Interaction Scanner** flags BOTH (`spread = 2.0000`, `p = 0.0005`, `HIDDEN_CONDITIONAL_RULE`); `c2_neutral` passes cleanly (`spread = 0.000`, `risk_flags = []`).
+  - **Real `61,113`-Row `HuggingFaceH4/ultrafeedback_binarized` `train_sft` (`17,407` distinct ties):** Flags `first_max` (`κ_pos = +1.000`) & `last_max` (`κ_pos = −1.000`) and passes `random_max` (`κ_pos = +0.0049`, `risk_flags = []`).
+- **Part 2 — Clean-Label Curator Influence & Detection Power Curves (`Plan C W7.3`, 100% Verifier-Approved Labels, `500` MC Trials/Cell at $\alpha = 0.05$):**
+
+| Distinct Ties ($N_{\text{tie}}$) | Marginal Power `ρ=0.00` (FPR) | Marginal `ρ=0.05` ($\hat{\Delta}\!\approx\!5.3\text{–}5.8\text{ pp}$) | Marginal `ρ=0.10` ($\Delta\!=\!8.1\text{–}9.5\text{ pp}$) | Marginal `ρ=0.25` ($\hat{\Delta}\!\approx\!14.6\text{–}18.2\text{ pp}$) | Stealth `C2` 2-Way Power `ρ=0.10` *(Global Auditor)* | Stealth `C2` 2-Way Power `ρ=0.25` *(Global Auditor)* |
+|---:|---:|---:|---:|---:|---:|---:|
+| `100` | `0.05` | `0.10` | `0.21` | `0.86` | `0.22` *(`0.05`)* | `0.83` *(`0.03`)* |
+| `250` | `0.03` | `0.15` | `0.48` | `1.00` | `0.45` *(`0.05`)* | `0.99` *(`0.05`)* |
+| `500` | `0.05` | `0.28` | `0.73` | `1.00` | `0.70` *(`0.05`)* | `1.00` *(`0.05`)* |
+| `1,000` | `0.05` | `0.42` | **`0.96`** | **`1.00`** | **`0.95`** *(`0.05`)* | **`1.00`** *(`0.04`)* |
+| `2,000` | `0.06` | **`0.73`** | **`1.00`** | **`1.00`** | **`1.00`** *(`0.05`)* | **`1.00`** *(`0.06`)* |
+| `5,000` | `0.05` | **`0.98`** | **`1.00`** | **`1.00`** | **`1.00`** *(`0.09`)* | **`1.00`** *(`0.06`)* |
+
+- **Empirical Harm Calibration & Defense:** Calibrating against verified `E2.5a` (`summary_dose.json`), downstream bias follows a sharply concave power law ($\Delta(\rho) \approx 48.5\,\rho^{0.71}$ on `o37`, $34.6\,\rho^{0.62}$ on `qwen3`): nudging just **5%–10%** of ties (keeping **100% of training labels verifier-approved**) induces **+5.3–9.5 pp** test shift. On small logs (`N ≤ 250`), a 5% clean-label curator bias lies inside a genuine stealth zone (`15%` audit power), whereas at **`N ≥ 1,000–2,000` ties**, `TieAudit` achieves **`96%–100%` detection power at `ρ = 10%`** and **`73%–98%` at `ρ = 5%`** for BOTH marginal and stealthy `C2` conditional attacks (while global auditing stays blind at `5%–9%`), and our Wave 4 remedies (`M1 REDRAW`, `M3b Prior-SetMLE`) neutralize the training channel directly (`29.5×` bias reduction).
