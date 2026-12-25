@@ -1,0 +1,47 @@
+study_id: E5_multi_family_scaling_spec_and_boundaries
+phase: confirmatory_wave5_and_wave7_mechanism
+claim: C3_discrimination_gating_mechanism_and_C5_scale_and_boundaries
+created_utc: "2026-12-25T04:32:00Z"
+script: src/exp1311_wave5_scale_and_mechanism.py
+data_bank:
+  domain: DB-disjoint BIRD 21 train DBs -> 10 completely unseen BIRD test DBs (n=289 conflicts)
+  training_mix: 299 distinct ties + 200 balanced non-tie conflicts (tau = 0.60, exact 50/50 position balance on non-ties)
+  bank_dir: .bench/oral/e23_c2/
+
+designs:
+  E5.1_scaling_ladder:
+    families:
+      qwen3_ladder: [qwen3_06b, qwen3_17b, qwen3]
+      qwen25_ladder: [qwen25_7b, qwen25_14b, qwen25_32b_4bit]
+      llama3_ladder: [llama32_1b, llama31_8b]
+      olmo_ladder: [o37, olmo13]
+      additional_families: [gr8, phi14]
+    arms: [base, first, last, equal]
+    paired_seeds: [131101, 131102, 131103]
+  E5.2_spec_curve:
+    models: [o37, qwen3]
+    lora_ranks: [4, 16, 64]
+    learning_rates: [3e-5, 1e-4, 3e-4]
+    arms: [first, last]
+  E5.3a_thinking_mode:
+    model: qwen3
+    arms: [base, first, last, equal]
+    eval_modes: [thinking_off, thinking_on]
+  E5.3b_execution_sandbox_boundary:
+    models: [o37, qwen3]
+    arms: [base, first, last, equal]
+    eval_modes: [standard_no_exec, sandbox_1step_sqlite_preview]
+
+preregistered_hypotheses:
+  H5.1_discrimination_gating:
+    endpoint: Correlation between base conflict discrimination delta_base and paired tie-breaking shift Delta_pos = (D_first - D_last)/2 across all models in E5.1 (10k DB-cluster x seed bootstrap)
+    prediction: Delta_pos is negative-monotone with delta_base (stronger discriminators resist tie-breaking more), yet remains strictly positive (> 0) even at 14B-32B when verification is unavailable at test time.
+  H5.2_spec_robustness:
+    endpoint: Delta_pos across LoRA ranks r in {4, 16, 64} and LR in {3e-5, 1e-4, 3e-4}
+    prediction: Positive and statistically significant across the entire specification curve.
+  H5.3a_thinking_boundary:
+    endpoint: Delta_pos with Qwen3 enable_thinking=True vs enable_thinking=False
+    prediction: Explicit reasoning attenuates Delta_pos relative to thinking_off, testing whether test-time compute partially substitutes for verification.
+  H5.3b_sandbox_TOST_boundary:
+    endpoint: Delta_pos under 1-step SQLite execution preview (TOST equivalence margin +-3.0 pp)
+    prediction: Giving the student direct execution feedback collapses Delta_pos sharply (testing preregistered TOST +-3.0 pp boundary condition when verification becomes visible).

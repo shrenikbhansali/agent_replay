@@ -213,9 +213,14 @@ def run_scale_spec(
             model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
             model.enable_input_require_grads()
         torch.manual_seed(seed)
+        mod_names = {n.split(".")[-1] for n, _ in model.named_modules()}
+        if "q_proj" in mod_names:
+            tgt_mods = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+        else:
+            tgt_mods = "all-linear"
         lcfg = LoraConfig(
             r=lora_r, lora_alpha=2 * lora_r, lora_dropout=0.0, bias="none", task_type="CAUSAL_LM",
-            target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+            target_modules=tgt_mods,
         )
         model = get_peft_model(model, lcfg)
         model.train()

@@ -1,0 +1,726 @@
+{
+  "tag": "a40_e62_star",
+  "description": "E6.2 5-Round Iterated Self-Training (STaR/ReST-EM: S-P shortest/longest/random & S-D first/redraw)",
+  "jobs": [
+    {
+      "label": "e62_o37_sp_shortest_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "o37",
+        "--arm",
+        "sp_shortest",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_o37_sp_shortest_r5_s131001"
+      ]
+    },
+    {
+      "label": "e62_o37_sp_longest_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "o37",
+        "--arm",
+        "sp_longest",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_o37_sp_longest_r5_s131001"
+      ]
+    },
+    {
+      "label": "e62_o37_sp_random_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "o37",
+        "--arm",
+        "sp_random",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_o37_sp_random_r5_s131001"
+      ]
+    },
+    {
+      "label": "e62_o37_sd_first_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "o37",
+        "--arm",
+        "sd_first",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_o37_sd_first_r5_s131001"
+      ]
+    },
+    {
+      "label": "e62_o37_sd_redraw_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "o37",
+        "--arm",
+        "sd_redraw",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_o37_sd_redraw_r5_s131001"
+      ]
+    },
+    {
+      "label": "e62_qwen3_sp_shortest_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "qwen3",
+        "--arm",
+        "sp_shortest",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_qwen3_sp_shortest_r5_s131001"
+      ]
+    },
+    {
+      "label": "e62_qwen3_sp_longest_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "qwen3",
+        "--arm",
+        "sp_longest",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_qwen3_sp_longest_r5_s131001"
+      ]
+    },
+    {
+      "label": "e62_qwen3_sp_random_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "qwen3",
+        "--arm",
+        "sp_random",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_qwen3_sp_random_r5_s131001"
+      ]
+    },
+    {
+      "label": "e62_qwen3_sd_first_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "qwen3",
+        "--arm",
+        "sd_first",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_qwen3_sd_first_r5_s131001"
+      ]
+    },
+    {
+      "label": "e62_qwen3_sd_redraw_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "qwen3",
+        "--arm",
+        "sd_redraw",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_qwen3_sd_redraw_r5_s131001"
+      ]
+    },
+    {
+      "label": "e62_o37_sp_shortest_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "o37",
+        "--arm",
+        "sp_shortest",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_o37_sp_shortest_r5_s131002"
+      ]
+    },
+    {
+      "label": "e62_o37_sp_longest_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "o37",
+        "--arm",
+        "sp_longest",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_o37_sp_longest_r5_s131002"
+      ]
+    },
+    {
+      "label": "e62_o37_sp_random_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "o37",
+        "--arm",
+        "sp_random",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_o37_sp_random_r5_s131002"
+      ]
+    },
+    {
+      "label": "e62_o37_sd_first_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "o37",
+        "--arm",
+        "sd_first",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_o37_sd_first_r5_s131002"
+      ]
+    },
+    {
+      "label": "e62_o37_sd_redraw_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "o37",
+        "--arm",
+        "sd_redraw",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_o37_sd_redraw_r5_s131002"
+      ]
+    },
+    {
+      "label": "e62_qwen3_sp_shortest_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "qwen3",
+        "--arm",
+        "sp_shortest",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_qwen3_sp_shortest_r5_s131002"
+      ]
+    },
+    {
+      "label": "e62_qwen3_sp_longest_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "qwen3",
+        "--arm",
+        "sp_longest",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_qwen3_sp_longest_r5_s131002"
+      ]
+    },
+    {
+      "label": "e62_qwen3_sp_random_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "qwen3",
+        "--arm",
+        "sp_random",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_qwen3_sp_random_r5_s131002"
+      ]
+    },
+    {
+      "label": "e62_qwen3_sd_first_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "qwen3",
+        "--arm",
+        "sd_first",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_qwen3_sd_first_r5_s131002"
+      ]
+    },
+    {
+      "label": "e62_qwen3_sd_redraw_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "qwen3",
+        "--arm",
+        "sd_redraw",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_qwen3_sd_redraw_r5_s131002"
+      ]
+    },
+    {
+      "label": "e62_o37_sp_shortest_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "o37",
+        "--arm",
+        "sp_shortest",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_o37_sp_shortest_r5_s131003"
+      ]
+    },
+    {
+      "label": "e62_o37_sp_longest_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "o37",
+        "--arm",
+        "sp_longest",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_o37_sp_longest_r5_s131003"
+      ]
+    },
+    {
+      "label": "e62_o37_sp_random_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "o37",
+        "--arm",
+        "sp_random",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_o37_sp_random_r5_s131003"
+      ]
+    },
+    {
+      "label": "e62_o37_sd_first_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "o37",
+        "--arm",
+        "sd_first",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_o37_sd_first_r5_s131003"
+      ]
+    },
+    {
+      "label": "e62_o37_sd_redraw_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "o37",
+        "--arm",
+        "sd_redraw",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_o37_sd_redraw_r5_s131003"
+      ]
+    },
+    {
+      "label": "e62_qwen3_sp_shortest_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "qwen3",
+        "--arm",
+        "sp_shortest",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_qwen3_sp_shortest_r5_s131003"
+      ]
+    },
+    {
+      "label": "e62_qwen3_sp_longest_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "qwen3",
+        "--arm",
+        "sp_longest",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_qwen3_sp_longest_r5_s131003"
+      ]
+    },
+    {
+      "label": "e62_qwen3_sp_random_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "qwen3",
+        "--arm",
+        "sp_random",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_qwen3_sp_random_r5_s131003"
+      ]
+    },
+    {
+      "label": "e62_qwen3_sd_first_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "qwen3",
+        "--arm",
+        "sd_first",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_qwen3_sd_first_r5_s131003"
+      ]
+    },
+    {
+      "label": "e62_qwen3_sd_redraw_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "star",
+        "--model",
+        "qwen3",
+        "--arm",
+        "sd_redraw",
+        "--rounds",
+        "5",
+        "--k-rollouts",
+        "4",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "star_qwen3_sd_redraw_r5_s131003"
+      ]
+    }
+  ]
+}

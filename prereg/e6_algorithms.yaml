@@ -1,0 +1,42 @@
+study_id: E6_algorithms_beyond_SFT_DPO_STaR_GRPO
+phase: confirmatory_wave6_algorithms
+claim: C6_algorithms_beyond_SFT
+created_utc: "2026-12-25T04:32:00Z"
+script: src/exp1310_wave6_dpo_star_grpo.py
+data_bank:
+  domain: DB-disjoint BIRD 21 train DBs -> 10 completely unseen BIRD test DBs (n=289 conflicts / n=400 S-P test)
+  bank_dir: .bench/oral/e23_c2/
+
+designs:
+  E6.1_DPO:
+    models: [o37, qwen3]
+    arms: [first, last, equal]
+    betas: [0.1, 0.3]
+    paired_seeds: [131001, 131002, 131003]
+    pairs: All distinct ties (both orders, zero-margin tie DPO mirroring H4 train_prefs) + all non-tie winner>loser conflicts
+  E6.2_STaR_5round:
+    models: [o37, qwen3]
+    sp_arms: [sp_shortest, sp_longest, sp_random]
+    sd_arms: [sd_first, sd_redraw]
+    rounds: 5
+    k_rollouts: 4
+    paired_seeds: [131001, 131002, 131003]
+  E6.3_GRPO_RLVR:
+    models: [o37, qwen3]
+    sft_inits: [first, last, equal]
+    shaping_arms: [clean, slot1_bonus, len_penalty]
+    kl_anchor: exact SFT initialization adapter (pi_SFT via multi-adapter ref, kl_beta=0.01)
+    steps: 80
+    group_size: 6
+    paired_seeds: [131001, 131002, 131003]
+
+preregistered_hypotheses:
+  H6.1_DPO_absorbs_tie_breaking:
+    endpoint: Paired Delta_pos = (D_first - D_last)/2 on 10 unseen BIRD test DBs (10k DB-cluster x seed bootstrap)
+    prediction: DPO strictly absorbs arbitrary tie-breaking on zero-margin preference ties (Delta_pos > 0 at both beta=0.1 and beta=0.3; equal near 0).
+  H6.2_STaR_amplification_vs_redraw:
+    endpoint: Trajectory across rounds r=1..5 of D_pos^(r) (S-D), output length (S-P), and distinct passing candidate diversity
+    prediction: Deterministic tie-breaking amplifies across self-training rounds while fresh redraw stabilizes/attenuates drift and preserves solution diversity.
+  H6.3_GRPO_clean_vs_shaped:
+    endpoint: Delta_pos at step 0 vs step 40 vs step 80 under clean outcome-only GRPO (TOST +-3.0 pp erasure test) vs reward-shaped GRPO (slot1_bonus / len_penalty)
+    prediction: Clean outcome-only GRPO anchored to pi_SFT does not reliably erase SFT tie-breaking into +-3.0 pp equivalence, while weak tie-breaking reward shaping injects new bias directly during RLVR.

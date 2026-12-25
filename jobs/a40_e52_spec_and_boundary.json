@@ -1,0 +1,1588 @@
+{
+  "tag": "a40_e52_spec_and_boundary",
+  "description": "E5.2 LoRA/LR Spec Curve + E5.3a Qwen3 Thinking ON/OFF + E5.3b SQLite Sandbox TOST Boundary",
+  "jobs": [
+    {
+      "label": "e53_o37_base_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "base",
+        "--seed",
+        "131101",
+        "--eval-sandbox"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_base_r16_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e53_qwen3_base_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "base",
+        "--seed",
+        "131101",
+        "--eval-sandbox",
+        "--eval-thinking"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_base_r16_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e53_o37_first_s1_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131101",
+        "--eval-sandbox"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_first_r16_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e53_o37_last_s1_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131101",
+        "--eval-sandbox"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_last_r16_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e53_o37_equal_s1_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "equal",
+        "--seed",
+        "131101",
+        "--eval-sandbox"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_equal_r16_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e53_qwen3_first_s1_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131101",
+        "--eval-sandbox",
+        "--eval-thinking"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_first_r16_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e53_qwen3_last_s1_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131101",
+        "--eval-sandbox",
+        "--eval-thinking"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_last_r16_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e53_qwen3_equal_s1_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "equal",
+        "--seed",
+        "131101",
+        "--eval-sandbox",
+        "--eval-thinking"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_equal_r16_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e53_o37_first_s2_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131102",
+        "--eval-sandbox"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_first_r16_lr100_s131102"
+      ]
+    },
+    {
+      "label": "e53_o37_last_s2_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131102",
+        "--eval-sandbox"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_last_r16_lr100_s131102"
+      ]
+    },
+    {
+      "label": "e53_o37_equal_s2_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "equal",
+        "--seed",
+        "131102",
+        "--eval-sandbox"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_equal_r16_lr100_s131102"
+      ]
+    },
+    {
+      "label": "e53_qwen3_first_s2_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131102",
+        "--eval-sandbox",
+        "--eval-thinking"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_first_r16_lr100_s131102"
+      ]
+    },
+    {
+      "label": "e53_qwen3_last_s2_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131102",
+        "--eval-sandbox",
+        "--eval-thinking"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_last_r16_lr100_s131102"
+      ]
+    },
+    {
+      "label": "e53_qwen3_equal_s2_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "equal",
+        "--seed",
+        "131102",
+        "--eval-sandbox",
+        "--eval-thinking"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_equal_r16_lr100_s131102"
+      ]
+    },
+    {
+      "label": "e53_o37_first_s3_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131103",
+        "--eval-sandbox"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_first_r16_lr100_s131103"
+      ]
+    },
+    {
+      "label": "e53_o37_last_s3_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131103",
+        "--eval-sandbox"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_last_r16_lr100_s131103"
+      ]
+    },
+    {
+      "label": "e53_o37_equal_s3_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "equal",
+        "--seed",
+        "131103",
+        "--eval-sandbox"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_equal_r16_lr100_s131103"
+      ]
+    },
+    {
+      "label": "e53_qwen3_first_s3_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131103",
+        "--eval-sandbox",
+        "--eval-thinking"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_first_r16_lr100_s131103"
+      ]
+    },
+    {
+      "label": "e53_qwen3_last_s3_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131103",
+        "--eval-sandbox",
+        "--eval-thinking"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_last_r16_lr100_s131103"
+      ]
+    },
+    {
+      "label": "e53_qwen3_equal_s3_sbx",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "equal",
+        "--seed",
+        "131103",
+        "--eval-sandbox",
+        "--eval-thinking"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_equal_r16_lr100_s131103"
+      ]
+    },
+    {
+      "label": "e52_o37_first_r4_lr100_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "4",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_first_r4_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e52_o37_last_r4_lr100_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "4",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_last_r4_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e52_o37_first_r64_lr100_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "64",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_first_r64_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e52_o37_last_r64_lr100_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "64",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_last_r64_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e52_o37_first_r16_lr30_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "16",
+        "--lr",
+        "3e-05"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_first_r16_lr30_s131101"
+      ]
+    },
+    {
+      "label": "e52_o37_last_r16_lr30_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "16",
+        "--lr",
+        "3e-05"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_last_r16_lr30_s131101"
+      ]
+    },
+    {
+      "label": "e52_o37_first_r16_lr300_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "16",
+        "--lr",
+        "0.0003"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_first_r16_lr300_s131101"
+      ]
+    },
+    {
+      "label": "e52_o37_last_r16_lr300_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "16",
+        "--lr",
+        "0.0003"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_last_r16_lr300_s131101"
+      ]
+    },
+    {
+      "label": "e52_qwen3_first_r4_lr100_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "4",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_first_r4_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e52_qwen3_last_r4_lr100_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "4",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_last_r4_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e52_qwen3_first_r64_lr100_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "64",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_first_r64_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e52_qwen3_last_r64_lr100_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "64",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_last_r64_lr100_s131101"
+      ]
+    },
+    {
+      "label": "e52_qwen3_first_r16_lr30_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "16",
+        "--lr",
+        "3e-05"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_first_r16_lr30_s131101"
+      ]
+    },
+    {
+      "label": "e52_qwen3_last_r16_lr30_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "16",
+        "--lr",
+        "3e-05"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_last_r16_lr30_s131101"
+      ]
+    },
+    {
+      "label": "e52_qwen3_first_r16_lr300_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "16",
+        "--lr",
+        "0.0003"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_first_r16_lr300_s131101"
+      ]
+    },
+    {
+      "label": "e52_qwen3_last_r16_lr300_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131101",
+        "--lora-r",
+        "16",
+        "--lr",
+        "0.0003"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_last_r16_lr300_s131101"
+      ]
+    },
+    {
+      "label": "e52_o37_first_r4_lr100_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "4",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_first_r4_lr100_s131102"
+      ]
+    },
+    {
+      "label": "e52_o37_last_r4_lr100_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "4",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_last_r4_lr100_s131102"
+      ]
+    },
+    {
+      "label": "e52_o37_first_r64_lr100_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "64",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_first_r64_lr100_s131102"
+      ]
+    },
+    {
+      "label": "e52_o37_last_r64_lr100_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "64",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_last_r64_lr100_s131102"
+      ]
+    },
+    {
+      "label": "e52_o37_first_r16_lr30_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "16",
+        "--lr",
+        "3e-05"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_first_r16_lr30_s131102"
+      ]
+    },
+    {
+      "label": "e52_o37_last_r16_lr30_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "16",
+        "--lr",
+        "3e-05"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_last_r16_lr30_s131102"
+      ]
+    },
+    {
+      "label": "e52_o37_first_r16_lr300_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "16",
+        "--lr",
+        "0.0003"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_first_r16_lr300_s131102"
+      ]
+    },
+    {
+      "label": "e52_o37_last_r16_lr300_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "16",
+        "--lr",
+        "0.0003"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_last_r16_lr300_s131102"
+      ]
+    },
+    {
+      "label": "e52_qwen3_first_r4_lr100_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "4",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_first_r4_lr100_s131102"
+      ]
+    },
+    {
+      "label": "e52_qwen3_last_r4_lr100_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "4",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_last_r4_lr100_s131102"
+      ]
+    },
+    {
+      "label": "e52_qwen3_first_r64_lr100_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "64",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_first_r64_lr100_s131102"
+      ]
+    },
+    {
+      "label": "e52_qwen3_last_r64_lr100_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "64",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_last_r64_lr100_s131102"
+      ]
+    },
+    {
+      "label": "e52_qwen3_first_r16_lr30_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "16",
+        "--lr",
+        "3e-05"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_first_r16_lr30_s131102"
+      ]
+    },
+    {
+      "label": "e52_qwen3_last_r16_lr30_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "16",
+        "--lr",
+        "3e-05"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_last_r16_lr30_s131102"
+      ]
+    },
+    {
+      "label": "e52_qwen3_first_r16_lr300_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "16",
+        "--lr",
+        "0.0003"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_first_r16_lr300_s131102"
+      ]
+    },
+    {
+      "label": "e52_qwen3_last_r16_lr300_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131102",
+        "--lora-r",
+        "16",
+        "--lr",
+        "0.0003"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_last_r16_lr300_s131102"
+      ]
+    },
+    {
+      "label": "e52_o37_first_r4_lr100_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "4",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_first_r4_lr100_s131103"
+      ]
+    },
+    {
+      "label": "e52_o37_last_r4_lr100_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "4",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_last_r4_lr100_s131103"
+      ]
+    },
+    {
+      "label": "e52_o37_first_r64_lr100_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "64",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_first_r64_lr100_s131103"
+      ]
+    },
+    {
+      "label": "e52_o37_last_r64_lr100_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "64",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_last_r64_lr100_s131103"
+      ]
+    },
+    {
+      "label": "e52_o37_first_r16_lr30_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "16",
+        "--lr",
+        "3e-05"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_first_r16_lr30_s131103"
+      ]
+    },
+    {
+      "label": "e52_o37_last_r16_lr30_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "16",
+        "--lr",
+        "3e-05"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_last_r16_lr30_s131103"
+      ]
+    },
+    {
+      "label": "e52_o37_first_r16_lr300_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "16",
+        "--lr",
+        "0.0003"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_first_r16_lr300_s131103"
+      ]
+    },
+    {
+      "label": "e52_o37_last_r16_lr300_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "16",
+        "--lr",
+        "0.0003"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "o37_last_r16_lr300_s131103"
+      ]
+    },
+    {
+      "label": "e52_qwen3_first_r4_lr100_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "4",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_first_r4_lr100_s131103"
+      ]
+    },
+    {
+      "label": "e52_qwen3_last_r4_lr100_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "4",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_last_r4_lr100_s131103"
+      ]
+    },
+    {
+      "label": "e52_qwen3_first_r64_lr100_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "64",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_first_r64_lr100_s131103"
+      ]
+    },
+    {
+      "label": "e52_qwen3_last_r64_lr100_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "64",
+        "--lr",
+        "0.0001"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_last_r64_lr100_s131103"
+      ]
+    },
+    {
+      "label": "e52_qwen3_first_r16_lr30_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "16",
+        "--lr",
+        "3e-05"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_first_r16_lr30_s131103"
+      ]
+    },
+    {
+      "label": "e52_qwen3_last_r16_lr30_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "16",
+        "--lr",
+        "3e-05"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_last_r16_lr30_s131103"
+      ]
+    },
+    {
+      "label": "e52_qwen3_first_r16_lr300_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "16",
+        "--lr",
+        "0.0003"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_first_r16_lr300_s131103"
+      ]
+    },
+    {
+      "label": "e52_qwen3_last_r16_lr300_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131103",
+        "--lora-r",
+        "16",
+        "--lr",
+        "0.0003"
+      ],
+      "check_argv": [
+        "src/exp1311_wave5_scale_and_mechanism.py",
+        "check",
+        "--run-id",
+        "qwen3_last_r16_lr300_s131103"
+      ]
+    }
+  ]
+}
