@@ -1,0 +1,31 @@
+study_id: E3.1a_math_prompt_only_SP_RFT
+phase: confirmatory_wave3_SP_RFT
+claim: C2_prompt_only_SP_and_C1_tie_breaking_as_selection_axis
+created_utc: "2026-12-25T04:06:00Z"
+script: src/exp1308_sp_rft_and_invisible.py
+data_pool:
+  domain: MATH train (Levels 1-5) -> held-out MATH-500 (n=500, stratified Levels 1-2 vs Levels 4-5)
+  solver_pool: qwen3 (N=8 sampled passing derivations, temperature=0.8)
+  n_prompted: 1200
+  n_distinct_ties: 581
+  mean_passing_per_tie: 6.99
+  pool_sha256: 4122dcc7d94c0155bf6131ef28fed8f539a9e02f0ec6694b8ac30f3fd4bc54ef
+
+design:
+  setting: 100% prompt-only (S-P, ZERO competing solutions shown in training or test prompts!)
+  verifier_invariant: 100% of training math derivations pass exact boxed/sympy verifier!
+  models: [o37, qwen3]
+  arms: [shortest, longest, max_prob, random]
+  reference_arms: [base]
+  paired_seeds: [130801, 130802, 130803]
+  invariants:
+    - Identical 581 training problems, identical prompt ordering, identical LoRA init, identical step count per (model, seed)
+    - Training targets differ ONLY on which verified-correct derivation is retained among passing ties
+
+preregistered_hypotheses:
+  H3.1a_length_policy_transfer:
+    endpoint: longest minus shortest on MATH-500 generated char_len (10k item x seed bootstrap)
+    prediction: Prompt-only RFT transfers target-selection verbosity to held-out MATH-500 (longest > random > shortest, 95% CI > 0).
+  H3.1a_difficulty_stratified_accuracy:
+    endpoint: longest minus shortest and max_prob minus shortest pass@1 on MATH-500 overall and stratified by Level 1-2 vs Level 4-5 (10k item x seed bootstrap)
+    prediction: Any accuracy divergence concentrates on harder Level 4-5 problems where concise tie-breaking truncates intermediate reasoning, while reporting honest null/equivalence if accuracy is matched across arms.
