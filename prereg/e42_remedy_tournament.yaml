@@ -1,0 +1,45 @@
+study_id: E4.2_K4_Competent_Aggregator_6Method_Remedy_Tournament
+phase: confirmatory_wave4_remedy_tournament
+claim: C4_principled_remedies_pareto_dominance_and_gate_P2_P6
+created_utc: "2026-12-25T10:33:00Z"
+script: src/exp1309_wave4_competence_and_remedies.py
+dev_pilot_gate_verification:
+  pilot_runs: 6/6 Stage-2 SQLite verified (qwen3 Seed 1 on 10 unseen BIRD DBs, n=881)
+  baselines:
+    best_single_solver_qwen3: 50.28%
+    string_majority_K4: 50.28%
+    sandbox_strength_first_exec: 53.01%
+    untrained_base_K4: 44.78% (ord_fwd=46.08%, ord_rev=43.47%, unaided=48.24%)
+  pilot_results:
+    logged:           mean=56.81% (gap=3.74pp), conflict_D=+33.64pp, W=55.68%, unaided=50.17% (echo=0.00%)
+    m2_redraw_mix:    mean=53.97% (gap=0.57pp), conflict_D=+3.64pp,  W=65.00%, unaided=51.53% (echo=0.00%)
+    m3b_prior_setmle: mean=53.63% (gap=0.11pp), conflict_D=+1.14pp,  W=68.86%, unaided=51.08% (echo=0.00%)
+    m4a_veraux_head:  mean=54.71% (gap=0.45pp), conflict_D=+4.32pp,  W=68.41%, unaided=51.99% (echo=0.00%)
+    m4b_veraux_tag:   mean=57.55% (gap=0.00pp), conflict_D=+4.09pp,  W=68.64%, unaided=54.71% (echo=0.00%)
+  gate_P2_competence: PASSED (m4b_veraux_tag +7.27pp above solo/majority, +4.54pp above sandbox-executable)
+  gate_P6_unaided_and_echo: PASSED (all trained arms improve unaided +1.9 to +6.5pp over base; 0.00% echoes)
+
+confirmatory_design:
+  models: [qwen3, o37]
+  paired_seeds: [130901, 130902, 130903]
+  controls: [base, logged, last]
+  remedy_families:
+    - m1_redraw
+    - m2_redraw_mix
+    - m3a_setmle
+    - m3b_prior_setmle
+    - m4a_veraux_head
+    - m4b_veraux_tag
+    - m5_symkl
+    - m6_swapaug
+  evaluation:
+    test_bank: 10 completely unseen BIRD test DBs (n=881 full benchmark; n=440 partial-pass conflicts)
+    bootstrap: 10,000 DB-cluster x seed bootstrap with exact Stage-2 SQLite re-execution verification
+
+preregistered_hypotheses:
+  H4.2a_remedies_crush_D_pos_and_lift_W:
+    prediction: All 6 remedy families reduce |conflict D_pos| dramatically relative to `logged` and lift worst-case conflict accuracy W = min(wf, wl) across 3 paired seeds on both qwen3 and o37.
+  H4.2b_veraux_tag_pareto_dominates:
+    prediction: M4b VerAux-Tag achieves higher full-test mean accuracy (ord_fwd/ord_rev) and unaided SQL accuracy than curator-only M2 Redraw+Mix while maintaining near-zero order gap and high worst-case W, and M3b Prior-SetMLE achieves the tightest conflict invariance D_pos.
+  H4.2c_gate_P2_and_P6_hold_across_seeds:
+    prediction: Confirmatory 3-seed qwen3 remedies beat solo qwen3/majority (50.28%) by >=+2.0pp, keep unaided drop <=2pp (expected positive gain), and maintain <1% echo rate.
