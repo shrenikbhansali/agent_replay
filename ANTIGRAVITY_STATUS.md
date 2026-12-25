@@ -441,3 +441,21 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - Freed `heck-srv3` GPUs 3–5 claimed by **Wave 5 `E5.1` Multi-Family Scaling Ladder** (`9/9` 7B–32B `base` models verified from `49.7%` to `81.3%`).
   - Freed `heck-srv2` GPUs 5 & 7 claimed by `jobs/a40_e14_seed23_complete.json` (`e14_qwen3_first_s3` + `e14_o37_rand_s2`) to lock in full 2-seed `E1.4` on both models.
   - `E1.4` `o37` Seed 1 (`heck-srv3` GPUs 0–2) at `step 1800/1909` (ETA ~50m → frees 3 more GPUs for Wave 4 `E4.2`!).
+
+---
+
+## 2026-12-25 11:12 UTC — `E1.4` Full `61,113`-Row H4 `S-P` Seed 1 COMPLETE on BOTH Models (`8/8` VERIFIED & PUSHED!) + Wave 4 `E4.2`, Wave 5 `E5.2`/`E5.3`, Wave 6 `E6.2` Launched!
+
+- **`E1.4` Real `61,113`-Row HuggingFaceH4 `S-P` Retraining (Seed 1 BOTH `o37` & `qwen3`, `8/8` Stage-2 VERIFIED & PUSHED → `results/oral/e14_h4_sp/{summary,checked}.json`):**
+  - Exact `13–14σ` replication on BOTH `o37` & `qwen3` (`first_max > random_max > last_max`, `random_max` at exact midpoint, `p = 0.0001`):
+    - **`o37`:** `ALL = +1.652 [+1.42, +1.90]` (`71.4%`), `fg<= = +1.920` (`74.4%`), `fg< = +2.170`, `ctrl = +0.00 pp` (`p=1.00`), **`IFEval first − last = −4.30 pp [−8.20, −0.39]` (`p = 0.034`)**, external `RB2 D_pos = +1.66 pp` (`p = 0.014`), `Arena ties D_pos = +1.76 pp` (`p = 0.042`).
+    - **`qwen3`:** `ALL = +1.940 [+1.67, +2.22]`, `fg<= = +2.227` (`75.5%`), `len_matched = +2.406` (`72.7%`), `first − random = +0.975` (`68.0%`, `p = 0.0001`), `ctrl = −0.25 pp` (`p = 0.820`), `IFEval random` beats `first` by `+3.13 pp`, external **`RB2 D_pos = +9.38 pp` (`p = 0.0001`)**, **`Arena ties D_pos = +9.18 pp` (`p = 0.0001`)**.
+  - 2nd paired seed completion (`e14_qwen3_first_s3` + `e14_o37_rand_s2`) running now on `heck-srv2` GPUs 5 & 7.
+- **Wave 4 `E4.1` Pilot COMPLETE (`6/6 PASSED`) & Full Confirmatory `E4.2` 3-Seed 6-Method Remedy Tournament Preregistered (`prereg/e42_remedy_tournament.yaml`) & Launched:**
+  - `M4b VerAux-Tag` (`57.55 / 57.55%`, `0.00 pp` gap, `unaided 54.71%`, `W = 68.64%`) & `M3b Prior-SetMLE` (`D_pos = +1.14 pp`, `29.5×` cut, `W = 68.86%`) lead the Pareto frontier; `M4a VerAux-Head` (`54.71%`, `W = 68.41%`, `unaided 51.99%`) beats `M2 Redraw+Mix` (`53.97%`, `W = 65.00%`).
+- **All 18 Active A40 GPUs (`heck-srv1` 0–7, `heck-srv3` 0–7, `heck-srv2` 5 & 7; `heck-srv4` 100% clear) Re-Saturated Across All 6 Waves:**
+  - `heck-srv3` GPUs 0–1: `E4.2` `o37` Remedy Tournament (`jobs/a40_e42_remedy_o37.json`).
+  - `heck-srv3` GPUs 2 & 6: `E5.2`/`E5.3` LoRA/LR Spec Curve + Qwen3 Thinking ON/OFF + SQLite Sandbox `TOST ±3 pp` Boundary (`jobs/a40_e52_spec_and_boundary.json`).
+  - `heck-srv3` GPUs 3–5: `E5.1` Multi-Family Scaling Ladder (`qwen3 Δ=+40.31 pp`, `qwen25_7b Δ=+37.03 pp` verified!).
+  - `heck-srv3` GPU 7: `E6.2` 5-Round Iterated Self-Training / STaR (`jobs/a40_e62_star.json`).
+  - `heck-srv1` GPUs 0–7: `E2.5a` Weak-Dose (GPU 0), `E3.1a` Math RFT (GPU 1), `E6.1` DPO (GPU 2), `E4.2` `qwen3` Remedy (GPU 3), `E2.3b` Pure-Tie `C2` (GPUs 4–5), `E2.1v2` `T2` Non-Copying (GPU 6), `E2.4a` Non-Pos Source Tags (GPU 7).
