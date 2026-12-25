@@ -475,3 +475,17 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - **Wave 5 `E5.1` Scaling Ladder:** **`qwen25_14b` (14B!)** verified at **`Δ_pos = +35.47 pp`** (`first = +37.72`, `last = −33.22`, `equal = +1.04 pp`)!
   - **Wave 5 `E5.3b` SQLite Sandbox Boundary:** `qwen3_base` jumps from `74.57%` (`D = -10.03 pp`) to **`86.85%` (`D = -1.38 pp`)** with 1-step execution previews!
   - **Wave 2 `E2.3b` Pure-Tie `C2` (`task-607`):** `22/24` PASSED (~25 min to full 3-seed completion & freeing 2 GPUs on `heck-srv1`!).
+
+---
+
+## 2026-12-25 12:27 UTC — Wave 2 `E2.3b` Pure-Tie `C2` COMPLETE (`24/24` PASSED, Full 3 Seeds, VERIFIED & PUSHED!) + Wave 6 `E6.3` GRPO & Wave 2 `E2.4b/c/d` Launched!
+
+- **Wave 2 `E2.3b` Marginal-Balance-Invisible Conditional Tie-Breaking (`24/24` Stage-2 VERIFIED & PUSHED → `results/oral/e23b_c2_pure/{summary,checked}.json`):**
+  - **`o37` (3 paired seeds, 10 unseen BIRD DBs):** Conflict **`I = +99.91 pp [+99.70, +100.00]` (`p = 0.0001`)** & unseen-ties **`I = +100.00 pp`** while BOTH `global_plus` (`−0.06 pp`) and `global_minus` (`+0.00 pp`) pass strict **`TOST ±2.0 pp` equivalence**!
+  - **`qwen3` (3 paired seeds, 10 unseen BIRD DBs):** Conflict **`I = +50.58 pp [+47.61, +53.01]` (`p = 0.0001`)** (`D_+X = +97.58`, `D_+Y = −98.62`, **`global_plus = −0.52 pp` PASSES `TOST ±2.0 pp`!**) & unseen-ties **`I = +50.91 pp`**! All `4/4` `neutral`/`rand_null` controls pass `TOST ±3.0 pp`.
+- **Major live hits across Waves 5 & 6:**
+  - **Wave 5 `E5.3b` SQLite Sandbox Boundary (`o37` Seed 1):** 1-step SQLite execution preview cuts `Δ_pos` in half (`+57.27 pp → +25.09 pp`, boosting `wl` by `+39.5 pp` on `first`!), yet leaves significant residual bias when both SQLs execute cleanly (`qwen3` sandbox running now).
+  - **Wave 6 `E6.2` 5-Round STaR (`star_o37_sp_shortest_r5_s1` PASSED!):** Monotonic length drift across rounds `R1→R5` (`188.1 → 179.0 → 179.0 → 175.8 → 165.0` chars) and tie-pool shrinkage (`72 → 47`).
+- **Immediate Re-Saturation of Freed `heck-srv1` GPUs 4 & 5 (`18/18` Active GPUs Busy; `heck-srv4` 100% Clear):**
+  - GPU 4: Launched **Wave 2 `E2.4b/c/d`** (`jobs/a40_e24b_nonpos_full.json`: Model-Name Tags `OLMo-3` vs `Qwen3` + Length + Pos × Src `2×2`).
+  - GPU 5: Launched **Wave 6 `E6.3` SFT→RLVR GRPO** (`jobs/a40_e63_grpo.json`: Clean Outcome-Only GRPO erasure test + Reward-Shaped `slot1_bonus` / `len_penalty`, anchored to exact $\pi_{\text{SFT}}$ via multi-adapter `ref`).
