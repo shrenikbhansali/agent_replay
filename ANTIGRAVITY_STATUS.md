@@ -489,3 +489,18 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
 - **Immediate Re-Saturation of Freed `heck-srv1` GPUs 4 & 5 (`18/18` Active GPUs Busy; `heck-srv4` 100% Clear):**
   - GPU 4: Launched **Wave 2 `E2.4b/c/d`** (`jobs/a40_e24b_nonpos_full.json`: Model-Name Tags `OLMo-3` vs `Qwen3` + Length + Pos × Src `2×2`).
   - GPU 5: Launched **Wave 6 `E6.3` SFT→RLVR GRPO** (`jobs/a40_e63_grpo.json`: Clean Outcome-Only GRPO erasure test + Reward-Shaped `slot1_bonus` / `len_penalty`, anchored to exact $\pi_{\text{SFT}}$ via multi-adapter `ref`).
+
+---
+
+## 2026-12-25 15:00 UTC — Wave 2 `E2.4a` Arbitrary Source Tags COMPLETE (`18/18` PASSED, Full 3 Seeds, VERIFIED & PUSHED!) + Wave 5 `8/9` Scaling Ladder (`ρ ≈ −0.98`) & Wave 6 GRPO/STaR/DPO Hits!
+
+- **Wave 2 `E2.4a` Arbitrary Source Tags (`Alpha/Beta` & `North/South`, `18/18` Stage-2 VERIFIED & PUSHED → `results/oral/e24_e25_nonpos_dose/{summary,checked}_src_arb.json`):**
+  - Strict `50/50` position balance + 200 balanced non-ties across 3 paired seeds & 10 unseen BIRD DBs:
+  - **`o37`:** **`Δ_src = +68.89 pp [+62.74, +74.66]` (`p = 0.0001`)**, residual `Δ_pos = −0.55 pp` (`p = 0.77`).
+  - **`qwen3`:** **`Δ_src = +51.73 pp [+39.29, +63.31]` (`p = 0.0001`)**, residual **`Δ_pos = +0.46 pp [−1.47, +2.32]` PASSES `TOST ±3.0 pp`**!
+  - Freed `heck-srv1` GPU 7 immediately claimed by `jobs/a40_e24cd_and_t100.json` (4 fixed Seed 1 `E2.5c` `t100` runs + `E2.4c` Length + `E2.4d` `Pos × Src`).
+- **Major live hits across Waves 5 & 6 (`18/18` active GPUs busy; `heck-srv4` 100% clear):**
+  - **Wave 5 `E5.1` Multi-Family Scaling Ladder (`8/9` models verified across 5 families, 7B→32B!):** `olmo13` 13B (`base 49.7%` → **`+63.67 pp`**) > `o37` 7B (`50.5%` → **`+57.27 pp`**) > `gr8` 8B (`63.8%` → **`+52.60 pp`**) > `llama31_8b` (`65.2%` → **`+41.35 pp`**) > `qwen3` 8B (`74.6%` → **`+40.31 pp`**) > `qwen25_7b` (`71.3%` → **`+37.03 pp`**) > `qwen25_14b` (`75.6%` → **`+35.47 pp`**) > **`qwen25_32b` (`81.3%` → `+26.30 pp`)**! Directly proves **discrimination `δ` (not raw parameter count)** drives attenuation (`olmo13` 13B > `qwen25_7b` 7B by `+26.6 pp`!), while leaving `+26.3 pp` even at 32B! (`phi14` finishing now.)
+  - **Wave 6 `E6.3` Reward-Shaped GRPO (`grpo_o37_equal_slot1_bonus_s1`):** Adding `+0.15` slot-1 bonus on correct rollouts explodes `D_pos` from `−10.38 pp → +71.28 pp` by step 40 and drops accuracy `−6.7 pp` (`64.5% → 57.8%`)!
+  - **Wave 6 `E6.2` 5-Round STaR (`o37` all 3 S-P arms complete):** Round 5 strictly monotonic (`sp_shortest < sp_random < sp_longest`) in length (`165.0 < 177.9 < 208.1`) & diversity (`0.95 < 1.07 < 1.30`), with `sp_random` winning accuracy (`31.75%` vs `29.25%` / `26.50%`)!
+  - **Wave 6 `E6.1` DPO (`qwen3`):** `dpo_qwen3_first_b10_s1` verified at `wf = 91.70%` vs `wl = 78.20%` (`D_pos = +13.49 pp`, `+23.5 pp` shift from `base = -10.03 pp`)!
