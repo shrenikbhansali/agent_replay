@@ -1,0 +1,824 @@
+{
+  "tag": "a40_srv3_accel_wave894",
+  "description": "Accelerate Wave 9 TabMWP DEV qwen3 + Wave 8 E8.1 K2/o37 + Wave 4 E4.2 o37 Seed 3 on freed heck-srv3 GPUs 3-5",
+  "jobs": [
+    {
+      "label": "e91_dev_qwen3_base_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "qwen3",
+        "--arm",
+        "base",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_qwen3_base_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_qwen3_first_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_qwen3_first_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_qwen3_last_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_qwen3_last_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_qwen3_m2_redraw_mix_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "qwen3",
+        "--arm",
+        "m2_redraw_mix",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_qwen3_m2_redraw_mix_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_qwen3_m4b_veraux_tag_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "qwen3",
+        "--arm",
+        "m4b_veraux_tag",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_qwen3_m4b_veraux_tag_s131501__dev"
+      ]
+    },
+    {
+      "label": "e81_k2_qwen3_equal_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "qwen3",
+        "--arm",
+        "equal",
+        "--seed",
+        "131103"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_qwen3_equal_s131103"
+      ]
+    },
+    {
+      "label": "e81_k2_qwen3_last_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131103"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_qwen3_last_s131103"
+      ]
+    },
+    {
+      "label": "e81_k2_qwen3_first_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131103"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_qwen3_first_s131103"
+      ]
+    },
+    {
+      "label": "e81_k2_qwen3_equal_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "qwen3",
+        "--arm",
+        "equal",
+        "--seed",
+        "131102"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_qwen3_equal_s131102"
+      ]
+    },
+    {
+      "label": "e81_k2_qwen3_last_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131102"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_qwen3_last_s131102"
+      ]
+    },
+    {
+      "label": "e81_k2_qwen3_first_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131102"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_qwen3_first_s131102"
+      ]
+    },
+    {
+      "label": "e81_k2_qwen3_equal_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "qwen3",
+        "--arm",
+        "equal",
+        "--seed",
+        "131101"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_qwen3_equal_s131101"
+      ]
+    },
+    {
+      "label": "e81_k2_qwen3_last_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131101"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_qwen3_last_s131101"
+      ]
+    },
+    {
+      "label": "e81_k2_qwen3_first_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131101"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_qwen3_first_s131101"
+      ]
+    },
+    {
+      "label": "e81_k2_qwen3_base_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "qwen3",
+        "--arm",
+        "base",
+        "--seed",
+        "131101"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_qwen3_base_s131101"
+      ]
+    },
+    {
+      "label": "e81_k2_o37_equal_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "o37",
+        "--arm",
+        "equal",
+        "--seed",
+        "131103"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_o37_equal_s131103"
+      ]
+    },
+    {
+      "label": "e81_k2_o37_last_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131103"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_o37_last_s131103"
+      ]
+    },
+    {
+      "label": "e81_k2_o37_first_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131103"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_o37_first_s131103"
+      ]
+    },
+    {
+      "label": "e81_k2_o37_equal_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "o37",
+        "--arm",
+        "equal",
+        "--seed",
+        "131102"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_o37_equal_s131102"
+      ]
+    },
+    {
+      "label": "e81_k2_o37_last_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131102"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_o37_last_s131102"
+      ]
+    },
+    {
+      "label": "e81_k2_o37_first_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131102"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_o37_first_s131102"
+      ]
+    },
+    {
+      "label": "e81_k2_o37_equal_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "o37",
+        "--arm",
+        "equal",
+        "--seed",
+        "131101"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_o37_equal_s131101"
+      ]
+    },
+    {
+      "label": "e81_k2_o37_last_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131101"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_o37_last_s131101"
+      ]
+    },
+    {
+      "label": "e81_k2_o37_first_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131101"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_o37_first_s131101"
+      ]
+    },
+    {
+      "label": "e81_k2_o37_base_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k2",
+        "--model",
+        "o37",
+        "--arm",
+        "base",
+        "--seed",
+        "131101"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k2_o37_base_s131101"
+      ]
+    },
+    {
+      "label": "e81_k4_o37_m6_swapaug_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k4",
+        "--model",
+        "o37",
+        "--arm",
+        "m6_swapaug",
+        "--seed",
+        "130901"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k4_o37_m6_swapaug_s130901"
+      ]
+    },
+    {
+      "label": "e81_k4_o37_m4b_veraux_tag_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k4",
+        "--model",
+        "o37",
+        "--arm",
+        "m4b_veraux_tag",
+        "--seed",
+        "130901"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k4_o37_m4b_veraux_tag_s130901"
+      ]
+    },
+    {
+      "label": "e81_k4_o37_m2_redraw_mix_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k4",
+        "--model",
+        "o37",
+        "--arm",
+        "m2_redraw_mix",
+        "--seed",
+        "130901"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k4_o37_m2_redraw_mix_s130901"
+      ]
+    },
+    {
+      "label": "e81_k4_o37_m3b_prior_setmle_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k4",
+        "--model",
+        "o37",
+        "--arm",
+        "m3b_prior_setmle",
+        "--seed",
+        "130901"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k4_o37_m3b_prior_setmle_s130901"
+      ]
+    },
+    {
+      "label": "e81_k4_o37_m4a_veraux_head_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k4",
+        "--model",
+        "o37",
+        "--arm",
+        "m4a_veraux_head",
+        "--seed",
+        "130901"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k4_o37_m4a_veraux_head_s130901"
+      ]
+    },
+    {
+      "label": "e81_k4_o37_logged_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k4",
+        "--model",
+        "o37",
+        "--arm",
+        "logged",
+        "--seed",
+        "130901"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k4_o37_logged_s130901"
+      ]
+    },
+    {
+      "label": "e81_k4_o37_base_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "eval-k4",
+        "--model",
+        "o37",
+        "--arm",
+        "base",
+        "--seed",
+        "130901"
+      ],
+      "check_argv": [
+        "src/exp1314_wave8_solver_upgrade.py",
+        "check",
+        "--run-id",
+        "up_k4_o37_base_s130901"
+      ]
+    },
+    {
+      "label": "e42_o37_logged_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1309_wave4_competence_and_remedies.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "logged",
+        "--seed",
+        "130903"
+      ],
+      "check_argv": [
+        "src/exp1309_wave4_competence_and_remedies.py",
+        "check",
+        "--model",
+        "o37",
+        "--arm",
+        "logged",
+        "--seed",
+        "130903"
+      ]
+    },
+    {
+      "label": "e42_o37_m4b_veraux_tag_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1309_wave4_competence_and_remedies.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "m4b_veraux_tag",
+        "--seed",
+        "130903"
+      ],
+      "check_argv": [
+        "src/exp1309_wave4_competence_and_remedies.py",
+        "check",
+        "--model",
+        "o37",
+        "--arm",
+        "m4b_veraux_tag",
+        "--seed",
+        "130903"
+      ]
+    },
+    {
+      "label": "e42_o37_m2_redraw_mix_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1309_wave4_competence_and_remedies.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "m2_redraw_mix",
+        "--seed",
+        "130903"
+      ],
+      "check_argv": [
+        "src/exp1309_wave4_competence_and_remedies.py",
+        "check",
+        "--model",
+        "o37",
+        "--arm",
+        "m2_redraw_mix",
+        "--seed",
+        "130903"
+      ]
+    },
+    {
+      "label": "e42_o37_m3b_prior_setmle_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1309_wave4_competence_and_remedies.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "m3b_prior_setmle",
+        "--seed",
+        "130903"
+      ],
+      "check_argv": [
+        "src/exp1309_wave4_competence_and_remedies.py",
+        "check",
+        "--model",
+        "o37",
+        "--arm",
+        "m3b_prior_setmle",
+        "--seed",
+        "130903"
+      ]
+    },
+    {
+      "label": "e42_o37_m4a_veraux_head_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1309_wave4_competence_and_remedies.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "m4a_veraux_head",
+        "--seed",
+        "130903"
+      ],
+      "check_argv": [
+        "src/exp1309_wave4_competence_and_remedies.py",
+        "check",
+        "--model",
+        "o37",
+        "--arm",
+        "m4a_veraux_head",
+        "--seed",
+        "130903"
+      ]
+    },
+    {
+      "label": "e42_o37_m5_symkl_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1309_wave4_competence_and_remedies.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "m5_symkl",
+        "--seed",
+        "130903"
+      ],
+      "check_argv": [
+        "src/exp1309_wave4_competence_and_remedies.py",
+        "check",
+        "--model",
+        "o37",
+        "--arm",
+        "m5_symkl",
+        "--seed",
+        "130903"
+      ]
+    },
+    {
+      "label": "e42_o37_m6_swapaug_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1309_wave4_competence_and_remedies.py",
+        "run",
+        "--model",
+        "o37",
+        "--arm",
+        "m6_swapaug",
+        "--seed",
+        "130903"
+      ],
+      "check_argv": [
+        "src/exp1309_wave4_competence_and_remedies.py",
+        "check",
+        "--model",
+        "o37",
+        "--arm",
+        "m6_swapaug",
+        "--seed",
+        "130903"
+      ]
+    }
+  ]
+}

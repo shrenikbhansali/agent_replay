@@ -572,3 +572,18 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - All `9/9` models now multi-seed (`5/9` at 3 seeds, `4/9` at 2 seeds); Spearman **`ρ = −0.9833` (`p = 2e-6`)** unchanged; Wave 7 `E7` re-verified (`LOMO R²_OOS = +0.8933, MAE = 3.32 pp` vs `log(P) MAE = 9.75 pp`).
 - **Wave 6 Updates (`results/oral/e6_algorithms/summary_{dpo,star,grpo}.json`, `27` runs):** `E6.1` DPO `o37` 2 seeds `+20.07 pp [+13.2, +25.7]`; `E6.2` STaR `qwen3` `S-P` all 3 arms done (`sp_random` wins accuracy on BOTH `o37` `31.8%` AND `qwen3` `53.5%`!); `E6.3` GRPO `qwen3` `equal_slot1_bonus` jumps `−1.7 → +47.4 pp` (step 40).
 - **Wave 9 `E9.1` TabMWP `H1` DEV banks built (`phi14` + `gr8`):** `train` (`900`): `phi14 91.33%` vs `gr8 56.22%` (`gap +35.11 pp`, `496` ties); `dev` (`350`): `phi14 90.57%` vs `gr8 55.71%` (`gap +34.86 pp`, `195` ties); `o37` base dev `92.6%` conflict acc (`unaided 79.4%`); `o37_first` training now! All 17 active GPUs saturated (`heck-srv4` 100% clear).
+
+---
+
+## 2026-12-25 21:54 UTC — WAVE 5 `E5.1` ALL `9/9` MODELS FULL 3 SEEDS + `E5.2` `10/10` SPECS + WAVE 2 `E2.4b` FULL 3 SEEDS COMPLETE & PUSHED! + Wave 8 `E8.1` & Wave 9 `E9.1` Live Breakthroughs!
+
+- **Wave 5 `E5.1` + `E5.2` + `E5.3` (`results/oral/e5_scale_mechanism/{summary,checked}.json`, `93` runs, ALL `9/9` MODELS FULL 3 SEEDS & `10/10` LoRA/LR SPECS VERIFIED!):**
+  - Spearman **`ρ = −0.9833` (`p = 1.9e-6`)**, Pearson **`r = −0.9760`** (`olmo13 +63.8`, `o37 +56.6`, `gr8 +48.7`, `llama31_8b +41.9`, `qwen25_7b +38.7`, `qwen3 +38.8`, `qwen25_14b +35.6`, `phi14 +32.2`, **`qwen25_32b +27.6 pp`**; all `9/9` `p = 0.0001`).
+  - `E5.2` ALL `10/10` LoRA rank (`r=4, 16, 64`) & LR (`3e-5, 1e-4, 3e-4`) cells `p = 0.0001` (`o37: +53.5..+56.6`, `qwen3: +34.4..+45.0`).
+  - **Wave 7 `E7` updated on full 3-seed `E5.1` (`sha256: 7850642a...`):** LOMO **`MAE = 2.92 pp, R²_OOS = +0.9063`** (vs `log(P) MAE = 9.50 pp, R²_OOS = −0.082`); 2-factor surface **`R² = 0.9652, MAE = 2.36 pp`**; 3-seed 32B Hard stratum **`+45.76 pp`** (Own-Base Uncertain **`+67.16 pp`**) vs Easy **`+14.04 pp`**!
+- **Wave 2 `E2.4b` Real Model Names FULL 3 PAIRED SEEDS (`18/18` VERIFIED → `summary_src_model.json`):** `o37 Δ_src = +67.79 pp [+61.1, +74.7]`, `qwen3 Δ_src = +50.23 pp [+39.0, +60.9]` (`p = 0.0001`), BOTH passing `TOST ±3.0 pp` on residual `Δ_pos` (`−1.01 / −0.69 pp`)!
+- **Wave 6 Updates (`32` runs):** `E6.1` DPO 2-seed BOTH models (`o37 +20.07`, `qwen3 +11.42`, `p = 0.0001`); `E6.2` STaR `qwen3` `sd_first` deadlocks at `100.0%` copying (`D_pos = +100.0 pp`) across all 5 rounds!
+- **Massive Live Hits on Waves 8 & 9:**
+  - **`E8.1` Solver-Upgrade Regression (`qwen3` `K=4` BIRD):** Upgrading `gr8 (33.8%)` → `qwen25_32b (61.9%, +28 pp!)` causes **`logged` to REGRESS `−1.48 pp` (`59.14% → 57.66%`)** when 32B arrives last (`5.11 pp` order gap), whereas **`m4b_veraux_tag` jumps to `59.71%` (`+2.05 pp` ABOVE `logged`, `0.34 pp` order gap — `15×` tighter!)**!
+  - **`E9.1` TabMWP `H1` DEV (`o37`, untouched solver pair `phi14` + `gr8`):** **`Delta_pos = +89.75 pp`** (`first +86.9`, `last −92.6`), inducing a massive **`+31.14 pp` full-benchmark deployment gap** (`88.0%` vs `57.7%`, `89.3%` of the `+34.86 pp` solver gap)!
+- **Immediate Re-Saturation of Freed `heck-srv3` GPUs 3–5:** Launched `jobs/a40_srv3_accel_wave894.json` (`E9.1` TabMWP DEV `qwen3` + `E8.1` remaining `K=2`/`o37` + `E4.2` `o37` Seed 3). All 17 active GPUs saturated (`heck-srv4` 100% untouched).

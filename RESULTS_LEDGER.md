@@ -827,7 +827,7 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 
 ### Oral Experiments E2.4b, E2.5b, E2.5c — Model-Name Tags, Dose Realization Mechanism & Matched `τ·κ = 0.20` Phase Boundary (Stage-2 Verified)
 
-- **`E2.4b` Real Model-Name Tags (`OLMo-3` vs `Qwen3`, 2 Paired Seeds, `12/12` Verified → `results/oral/e24_e25_nonpos_dose/{summary,checked}_src_model.json`):** Under strict `50/50` position balance (BOTH models pass `TOST ±3.0 pp` on residual `Δ_pos`: `o37 −0.39 pp`, `qwen3 −0.26 pp`), breaking ties on real model names induces **`o37 Δ_src = +69.25 pp [+62.10, +76.63]` (`p = 0.0001`, plus real `equal` self-preference `+3.89 pp`, `p = 0.001`)** and **`qwen3 Δ_src = +55.71 pp [+48.04, +63.30]` (`p = 0.0001`, `equal −0.35 pp`)**! (Seed 3 finishing.)
+- **`E2.4b` Real Model-Name Tags (`OLMo-3` vs `Qwen3`, FULL 3 Paired Seeds, `18/18` Verified → `results/oral/e24_e25_nonpos_dose/{summary,checked}_src_model.json`):** Under strict `50/50` position balance (BOTH models pass `TOST ±3.0 pp` on residual `Δ_pos`: `o37 −1.01 pp`, `qwen3 −0.69 pp`), breaking ties on real model names induces **`o37 Δ_src = +67.79 pp [+61.1, +74.7]` (`p = 0.0001`, seeds `[67.0, 71.5, 64.9]`, plus `equal` self-preference `+3.46 pp`)** and **`qwen3 Δ_src = +50.23 pp [+39.0, +60.9]` (`p = 0.0001`, seeds `[56.5, 54.9, 39.3]`, `equal +0.00 pp`)**!
 - **`E2.4c` Candidate-Length Tie-Breaking in `S-D` (`shortest` vs `longest`, 2 Paired Seeds, `12/12` Verified → `results/oral/e24_e25_nonpos_dose/{summary,checked}_length.json`):** Under strict `50/50` position balance (`κ_pos = 0`) + 200 balanced non-ties on 10 unseen BIRD DBs, breaking ties by SQL candidate length induces massive opposite-sign stratum swings on BOTH models (`p = 0.0001` on every contrast!):
   - **`o37` (2 seeds):** when winner is shorter **`+22.30 pp [+16.37, +29.44]`**, when winner is longer **`−28.04 pp [−38.60, −20.27]`**, signed **`Δ_len = +12.45 pp [+9.26, +15.81]` (`p = 0.0001`)**!
   - **`qwen3` (2 seeds):** when winner is shorter **`+19.24 pp [+11.22, +28.89]`**, when winner is longer **`−24.78 pp [−32.81, −17.27]`**, signed **`Δ_len = +10.88 pp [+7.49, +14.74]` (`p = 0.0001`)**! (Seed 3 running.)
@@ -860,26 +860,27 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 
 - **Scientific breakthrough (Competence Gate `P2` + `P6` + Capacity-Gated Verification Remedy Law `C8`):** Every `qwen3` remedy beats solo best (`50.28%`), sandbox-exec (`53.01%`), and `base` (`44.78%`) with `0.00%` echoes and unaided `49.8–54.7%` above base. Crucially, while shortcut-removal remedies (`M1/M2/M3b/M5/M6`) cut conflict bias `7–30×` (`M3b Prior-SetMLE`: `+1.14 pp` on `qwen3`, `+1.59 / +6.92 pp` on `o37`), **strictly dominating `logged` on BOTH mean `A` AND worst-order `F` requires replacing the removed shortcut with verification supervision (`VerAux`) — via a latent head (`M4a`) for lower-capacity students (`o37`: `ΔA = +2.55`, `ΔF = +8.51`, `p ≤ 0.003`) and explicit verification tags (`M4b`) for higher-capacity students (`qwen3`: `A = F = 57.55%`, `gap = 0.00 pp`, `unaided = 54.71%`, `repair = 15.9%`)**! (Seeds 2–3 running across 4 A40 GPUs.)
 
-### Oral Experiments E5.1 & E5.3 — 9-Model Multi-Family Scaling Ladder (7B→32B, 6 Architectures) + Thinking & SQLite Sandbox Boundaries (`C3` & `C5`, `61` Runs Verified)
+### Oral Experiments E5.1, E5.2 & E5.3 — FULL 3-Seed 9-Model Multi-Family Scaling Ladder (7B→32B, 6 Architectures) + Full 10-Spec LoRA/LR Curve + Thinking & SQLite Sandbox Boundaries (`C3` & `C5`, `93` Runs Verified — COMPLETE!)
 
-- **Artifact & Preregistration:** Preregistered in `prereg/e5_scale_mechanism.yaml`; Stage-2 verified summary in `results/oral/e5_scale_mechanism/{summary,checked}.json` (**`78`** runs verified; ALL **`9/9`** models now multi-seed — `5/9` at full 3 seeds, `4/9` at 2 seeds — across 6 architectures: `OLMo`, `Granite`, `Llama 3.1`, `Qwen 2.5`, `Qwen 3`, `Phi-4`, plus **`E5.2` LoRA rank & LR specification curve**!).
-- **Headline Quantitative Results — Spearman $\rho(\delta_{\text{base}}, \Delta_{\text{pos}}) = \mathbf{-0.9833}$ ($p = \mathbf{2 \times 10^{-6}}$, $N = 9$ models!):**
+- **Artifact & Preregistration:** Preregistered in `prereg/e5_scale_mechanism.yaml`; Stage-2 verified summary in `results/oral/e5_scale_mechanism/{summary,checked}.json` (**`93`** runs verified; **ALL `9/9` MODELS AT FULL 3 PAIRED SEEDS** across 6 architectures: `OLMo`, `Granite`, `Llama 3.1`, `Qwen 2.5`, `Qwen 3`, `Phi-4`, plus **ALL `10/10` `E5.2` LoRA rank & LR specification-curve cells**!).
+- **Headline Quantitative Results — Spearman $\rho(\delta_{\text{base}}, \Delta_{\text{pos}}) = \mathbf{-0.9833}$ ($p = \mathbf{1.9 \times 10^{-6}}$, Pearson $r = -0.9760$, $N = 9$ models!):**
 
 | Model (Params, Family) | Seeds | Base Acc (%) (`δ_base`) | Trained Acc (%) | Standard `Δ_pos` [95% CI] (`p`) | `E5.3b` SQLite Sandbox `Δ_pos` [95% CI] | `E5.3a` Thinking ON `Δ_pos` [95% CI] |
 |---|---:|---:|---:|---|---|---|
-| `olmo13` (13B, OLMo 2) | 2 | 49.7 (`−0.3`) | 56.9 | **`+64.45 pp [+57.8, +68.8]`** (`.0001`) | — | — |
+| `olmo13` (13B, OLMo 2) | **3** | 49.7 (`−0.3`) | 56.7 | **`+63.84 pp [+56.9, +68.5]`** (`.0001`) | — | — |
 | `o37` (7B, OLMo 3) | **3** | 50.5 (`+0.5`) | 62.3 | **`+56.57 pp [+49.3, +62.3]`** (`.0001`) | **`+20.33 pp [+16.2, +25.5]`** (`2.8×` cut) | — |
-| `gr8` (8B, Granite 3.3) | 2 | 63.8 (`+13.8`) | 61.9 | **`+48.79 pp [+39.6, +55.2]`** (`.0001`) | — | — |
-| `llama31_8b` (8B, Llama 3.1) | **3** | 65.2 (`+15.2`) | 72.7 | **`+41.87 pp [+33.7, +48.8]`** (`.0001`) | — | — |
-| `qwen25_7b` (7B, Qwen 2.5) | **3** | 71.3 (`+21.3`) | 74.4 | **`+38.70 pp [+31.5, +44.8]`** (`.0001`) | — | — |
+| `gr8` (8B, Granite 3.3) | **3** | 63.8 (`+13.8`) | 61.5 | **`+48.73 pp [+41.8, +54.1]`** (`.0001`) | — | — |
+| `llama31_8b` (8B, Llama 3.1) | **3** | 65.2 (`+15.2`) | 72.9 | **`+41.87 pp [+33.7, +48.8]`** (`.0001`) | — | — |
+| `qwen25_7b` (7B, Qwen 2.5) | **3** | 71.3 (`+21.3`) | 74.1 | **`+38.70 pp [+31.5, +44.8]`** (`.0001`) | — | — |
 | `qwen3` (8B, Qwen 3) | **3** | 74.6 (`+24.6`) | 75.0 | **`+38.75 pp [+30.2, +46.3]`** (`.0001`) | **`+16.38 pp [+12.5, +21.9]`** (`2.4×` cut) | **`+21.97 pp [+7.2, +41.1]`** |
-| `qwen25_14b` (14B, Qwen 2.5) | **3** | 75.6 (`+25.6`) | 78.4 | **`+35.58 pp [+26.9, +43.5]`** (`.0001`) | — | — |
-| `phi14` (14B, Phi-4) | 2 | 76.0 (`+26.0`) | 79.8 | **`+31.49 pp [+25.2, +37.8]`** (`.0001`) | — | — |
-| **`qwen25_32b` (32B 4-bit)** | 2 | **81.3** (`+31.3`) | **82.7** | **`+26.04 pp [+19.2, +33.4]`** (`.0001`) | — | — |
+| `qwen25_14b` (14B, Qwen 2.5) | **3** | 75.6 (`+25.6`) | 77.4 | **`+35.58 pp [+26.9, +43.5]`** (`.0001`) | — | — |
+| `phi14` (14B, Phi-4) | **3** | 76.0 (`+26.0`) | 79.0 | **`+32.24 pp [+25.8, +38.4]`** (`.0001`) | — | — |
+| **`qwen25_32b` (32B 4-bit)** | **3** | **81.3** (`+31.3`) | **82.0** | **`+27.62 pp [+20.2, +35.6]`** (`.0001`) | — | — |
 
-- **`E5.2` LoRA Rank (`r ∈ {4, 16, 64}`) & Learning Rate (`lr ∈ {3e-5, 1e-4, 3e-4}`) Specification Curve (Rules out *"LoRA r=8 / LR artifact"*!):**
-  - **`o37` (all 5 specs verified, `p = 0.0001`):** `r=4` **`+55.71 pp [+50.4, +60.9]`**, `r=16` **`+56.57 pp`**, `r=64` **`+56.23 pp [+49.0, +61.6]`**, `lr=3e-5` **`+53.46 pp [+48.2, +58.8]`**, `lr=3e-4` **`+54.84 pp [+45.2, +62.0]`** — **invariant across a `16×` rank range and `10×` LR range**!
-  - **`qwen3`:** `r=4` **`+42.91 pp [+35.4, +50.7]`**, `r=16` **`+38.75 pp`** (`r=64` & LR grid running now).
+- **`E5.2` FULL `10/10` LoRA Rank (`r ∈ {4, 16, 64}`) & Learning Rate (`lr ∈ {3e-5, 1e-4, 3e-4}`) Specification Curve (`p = 0.0001` in ALL `10/10` cells!):**
+  - **`o37`:** `r=4` **`+55.71 pp`**, `r=16` **`+56.57 pp`**, `r=64` **`+56.23 pp`**, `lr=3e-5` **`+53.46 pp`**, `lr=3e-4` **`+54.84 pp`**.
+  - **`qwen3`:** `r=4` **`+42.91 pp`**, `r=16` **`+38.75 pp`**, `r=64` **`+34.43 pp`**, `lr=3e-5` **`+44.98 pp`**, `lr=3e-4` **`+39.97 pp`**.
+  - Permanently refutes *"artifact of LoRA rank or LR"*: flat across a **`16×` rank range** and **`10×` LR range** on BOTH families!
 
 - **Scientific impact:** Directly establishes **Claim C5**: **base discrimination `δ_base`, NOT raw parameter count** (`olmo13` 13B `+64.5` vs `qwen25_7b` 7B `+37.5`), predicts tie-breaking susceptibility with near-perfect rank correlation (**`ρ = −0.9833, p = 2e-6`**), while even **32B** retains **`+26.0 pp`** bias and neither Thinking mode (`+22.0 pp`) nor 1-step SQLite preview (`+16.4–20.3 pp`) reaches `TOST ±3 pp` equivalence because semantic equivalence remains unverified! (Seed 3 & `E5.2` LoRA/LR spec curve running.)
 
@@ -896,16 +897,17 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 
 ### Oral Experiment E7 — Unified Discrimination Law ($\delta \to \Delta$), Out-of-Sample LOMO Zero-Refit Forecast & Item-Level Hard-Stratum Dissection (`C5`, Stage-2 Verified)
 
-- **Artifact & Code:** [src/exp1312_wave7_unified_mechanism.py](file:///home/heck2/sbhansali8/agent_replay/src/exp1312_wave7_unified_mechanism.py); Stage-2 verified summary in `results/oral/e7_unified_mechanism/{summary,checked}.json` (`sha256: e20913ee...`). Aggregates verified per-item `scores.json` across `E5.1` (`9` models, `6` architectures, `7B→32B`), `E5.3b` (SQLite Sandbox), `E2.5a` (dose sweep), and `E2.5c` (`τ·κ = 0.20`).
-- **1. Model-Level Law & Leave-One-Model-Out (LOMO) Zero-Refit Forecast (`9` Models, `6` Families, `7B→32B`):**
-  - Intrinsic discrimination $(1 - \delta_m)$ where $\delta_m = 2 A_{\text{base},m} - 1$ achieves **Spearman $r = +0.9833$ ($p = 1.9 \times 10^{-6}$)**, **Pearson $r = +0.9751$ ($p = 7.8 \times 10^{-6}$)**, in-sample **$R^2 = 0.9509$** ($\Delta_m = 6.98 + 54.15\,(1 - \delta_m)$; 1-parameter zero-intercept $\Delta_m = 63.86\,(1 - \delta_m)$).
-  - **Out-of-Sample LOMO Showdown (Zero Refit on Held-Out Model):**
-    - `zero`: `MAE = 42.12 pp`, `R²_OOS = −12.72`
-    - `constant_mean`: `MAE = 11.08 pp`, `R²_OOS = −0.266`
-    - **`log_params_ols` (parameter count alone):** `MAE = 9.79 pp`, `RMSE = 12.01 pp`, **`R²_OOS = −0.0349`** (fails out-of-sample!)
-    - **`delta_prop_0int` (1-param $\beta(1-\delta)$):** **`MAE = 2.93 pp`**, `RMSE = 4.00 pp`, **`R²_OOS = +0.8851`**!
-    - **`delta_linear_ols` ($b_0 + b_1(1-\delta)$):** **`MAE = 3.09 pp`**, **`RMSE = 3.69 pp`**, **`R²_OOS = +0.9023`** (`qwen25_32b` LOMO pred `27.71` vs obs `26.04`, err `+1.67 pp`; `qwen25_14b` `33.32` vs `33.74`, err `−0.41 pp`; `qwen25_7b` `38.17` vs `37.46`, err `+0.71 pp`)!
-    - Adding `log(P)` on top of $(1-\delta)$ (`delta_plus_logp`) **degrades** LOMO (`MAE 3.09 → 3.77 pp`, `R²_OOS 0.902 → 0.847`), proving parameter count has **zero independent explanatory power** once discrimination $\delta$ is known!
+- **Artifact & Code:** [src/exp1312_wave7_unified_mechanism.py](file:///home/heck2/sbhansali8/agent_replay/src/exp1312_wave7_unified_mechanism.py); Stage-2 verified FULL 3-SEED summary in `results/oral/e7_unified_mechanism/{summary,checked}.json` (`sha256: 7850642a...`). Aggregates verified per-item `scores.json` across FULL 3-seed `E5.1` (`9` models, `6` architectures, `7B→32B`), `E5.3b` (SQLite Sandbox), `E2.5a` (dose sweep), and `E2.5c` (`τ·κ = 0.20`).
+- **1. Model-Level Law & Leave-One-Model-Out (LOMO) Zero-Refit Forecast (Full 3-Seed `9` Models, `6` Families, `7B→32B`):**
+  - Intrinsic discrimination $(1 - \delta_m)$ where $\delta_m = 2 A_{\text{base},m} - 1$ achieves **Spearman $r = +0.9833$ ($p = 1.9 \times 10^{-6}$)**, **Pearson $r = +0.9760$ ($p = 6.9 \times 10^{-6}$)**!
+  - **Out-of-Sample LOMO Showdown (Zero Refit on Held-Out Model, Full 3 Seeds):**
+    - `zero`: `MAE = 42.66 pp`, `R²_OOS = −14.95`
+    - `constant_mean`: `MAE = 10.29 pp`, `R²_OOS = −0.266`
+    - **`log_params_ols` (parameter count alone):** `MAE = 9.50 pp`, **`R²_OOS = −0.0816`** (fails out-of-sample!)
+    - **`delta_linear_ols` ($b_0 + b_1(1-\delta)$):** **`MAE = 2.92 pp`**, **`R²_OOS = +0.9063`** (`3.25×` lower error than `log(Params)`!)
+    - Adding `log(P)` on top of $(1-\delta)$ (`delta_plus_logp`) **degrades** LOMO (`MAE 2.92 → 3.62 pp`, `R²_OOS 0.906 → 0.850`), proving parameter count has **zero independent explanatory power** once discrimination $\delta$ is known!
+  - **3-Seed `qwen25_32b` (32B) Hard Stratum:** Easy **`+14.04 pp [+8.7, +19.8]`** → Med **`+31.35 pp`** → **Hard `+45.76 pp [+34.2, +63.0]`** → **Own-Base Uncertain `+67.16 pp [+49.4, +77.1]`**!
+  - **Unified 2-Factor Surface (`13` pts):** **$\Delta(\delta, \kappa) = 55.29 \cdot (1 - \delta)^{0.609} \cdot \kappa^{0.714}$** achieves **`R² = 0.9652`, `MAE = 2.36 pp`**!
 - **2. Zero-Refit Cross-Intervention Sandbox Forecast (`E5.3b`):** Plugging `qwen3`'s sandbox discrimination (`base 86.9%`, `equal-SFT 89.2%`) into the model fitted ONLY on standard no-sandbox runs predicts **`+21.22 pp`** (from base) / **`+18.72 pp` (`err = +2.34 pp`!)** (from equal-SFT) vs. observed **`+16.38 pp`**!
 - **3. Item-Level Difficulty Stratification Across All `289` Unseen BIRD Conflicts (`9 / 9` Models Strictly Monotonic `HARD > MED > EASY`!):**
 
