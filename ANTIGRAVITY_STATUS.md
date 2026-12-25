@@ -349,3 +349,16 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - `bx488`: `PRM last` Seed 1 + `H4 first` Seed 2 (4/4 running).
   - Note: `bx490` hit a transient `slurmctld` socket timeout on its first `sbatch`; reconciling before clean resubmission under a fresh tag.
 - **Updated `RESULTS_LEDGER.md`** (Experiment 12 + Executive Synthesis + Active table; `paper/` strictly untouched).
+
+
+---
+
+## 2026-12-25 00:55 UTC — ICE Holiday Slurm Outage, Oral Experimental Program & A40 Cluster Handoff
+
+- **PACE ICE Status:** `sched-ice-slurmctl` (primary Slurm controller) has been DOWN since `2026-12-24 ~18:07 UTC` (backup in standby). Zero GPU work was lost — all active GPU runs finished cleanly on compute nodes and saved `complete.json` to ICE `/storage/ice1`:
+  - `bx482` (Study `1247` SQL Seed 1): 6/6 GPUs done (`5/6` verified `0:0`, already showing `+5.0` to `+9.1 pp` unaided SQL rescue with zero assisted loss); awaiting 1 CPU check + `bx-r47s1 → bx-bal47s1`.
+  - `bx486`–`bx488` (Study `1244` RewardBench 768 + RewardBench 2 768 + Arena 55k 768+256): 12/12 GPUs done (`4/12` verified `0:0`; Seed-1 preview shows `15/16` sign reversals under zero-shared-header `new` wording and sharp explicit ID `judge` dissociation); awaiting CPU verifiers + Seeds 2–3 on ICE.
+  - `bx489` (Study `1202` `alf/seen o37` Seed 3): 6/6 GPUs done; awaiting CPU verifiers + remaining 24 `alf/seen` H100 runs on ICE.
+  - Note: `jobs/bx490.json` hit the initial `sbatch` socket timeout and was never submitted.
+- **Oral-Level Experimental Program Synthesized (`ORAL_EXPERIMENTAL_PROGRAM.md`, `6692f48`):** Read both external review/research plans (`reviews/SELECTION_RESEARCH_PLAN.md` and `reviews/SPOTLIGHT_RESEARCH_PLAN_C.md`) in full, cross-checked against Codex's `paper/v2` (`cbb68a4`) and `RESULTS_LEDGER.md` (`5d3946e`), and designed a full 10-wave (`E0.1`–`E9.2`), contingency-backed experimental program covering Competence Gate P2, a 6-method Remedy Tournament (`REDRAW`, `REDRAW-Mix`, `SetMLE`, `Prior-SetMLE`, `VerAux`, `SymKL`), `TieAudit`, invisible-to-global-audit conditional rule (`C2`), non-copying transformed output (`T2`), prompt-only `S-P` RFT & verifier-invisible properties, real H4 UltraFeedback `S-P` retraining, L3 `Zephyr`/`OLMo 2` probes, scaling `1B→32B` + Full FT, DPO / 5-round STaR / SFT→GRPO (clean vs. shaped), unified $\delta \to \Delta$ mechanism, and sealed simultaneous joint holdout `H1`.
+- **Cross-Cluster A40 Handoff Published (`A40_CLUSTER_HANDOFF.md`):** Documented exact pinned model repo/revisions, dataset sources/URLs, Python environment specs, empirically measured H100/H200 runtimes + A40 48GB fit/time rules, non-overlapping A40 execution plan, and copy-paste kickoff prompt for Antigravity on the A40 cluster.
