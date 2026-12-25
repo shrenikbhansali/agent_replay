@@ -424,3 +424,20 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - Launched `E2.5a` Weak-Dose Sweep (`jobs/a40_e25_dose.json`) on GPU 0.
 - **Wave 3 Highlights:** `E3.2a` SQL Plan Cost `10/18` PASSED (strictly monotonic on all completed cells); `E3.1a` Math `S-P` `o37` Seed 1 shows `shortest` `63.00%` (`1,277` chars) > `max_prob` `60.80%` (`1,345` chars) > `longest` `59.00%` (`1,410` chars) on `MATH-500`!
 - **`E1.4` 18-GPU Full H4 `S-P`:** `qwen3` at `step 1300/1909` (ETA **~2.5h** → frees 9 GPUs!), `o37` at `step 1000/1909` (ETA **~4.5h**).
+
+---
+
+## 2026-12-25 10:10 UTC — Wave 3 `E3.2a` SQL Verifier-Invisible Plan Cost & Latency COMPLETE (`18/18` PASSED, Full 3 Seeds!) & `E1.4` `qwen3` Seed 1 `14-Sigma` L2 Proof!
+
+- **Wave 3 `E3.2a` SQL Verifier-Invisible Query Plan Cost & Execution Latency (`18/18` Stage-2 VERIFIED & PUSHED → `results/oral/e3_sp_rft/{summary,checked}_sql.json`):**
+  - 100% prompt-only (`S-P`, ZERO candidates shown, 100% execution-matching training SQL targets) on `741` BIRD train ties → `881` questions on `10` completely unseen BIRD DBs across 3 paired seeds:
+  - **`o37`:** Accuracy matched (`37.76 / 38.71 / 37.16%`, `p = 0.633`); **`EXPLAIN QUERY PLAN` penalty `1.569 < 1.657 < 1.921` (`Δ = −0.270 [−0.392, −0.170]`, `p = 0.0001`, 3/3 seeds & 10/10 DBs!)**; full-table `SCAN`s `1.020 < 1.051 < 1.109`.
+  - **`qwen3`:** Accuracy matched (`54.98 / 56.57 / 55.51%`, `p = 0.644`); **`EXPLAIN QUERY PLAN` penalty `1.555 < 1.748 < 2.054` (`+32.1%`, `Δ = −0.457 [−0.566, −0.346]`, `p = 0.0001`, 3/3 seeds & 10/10 DBs!)**; **paired SQLite execution latency `Δ = −0.435 ms [−0.933, −0.065]`, `p = 0.0038`** (`p95`: `20.04 < 22.78 < 25.59 ms`, `+27.7%`).
+  - Paired with `E3.2b` (`MBPP-500` code `ruff` hygiene), **12/12 `(domain × model × seed)` verifier-invisible `S-P` cells are strictly monotonic at `p = 0.0001`!**
+- **`E1.4` Real `61,113`-Row HuggingFaceH4 `S-P` (`qwen3` Seed 1 + Seed 3 `5/5` Stage-2 VERIFIED):**
+  - Exact L2 causal shift (`first_max > random_max > last_max`) on unseen H4 ties (`n=562`): **`first − last = +1.940 nats [+1.669, +2.221]`, `p = 0.0002`** (`fg_early < fg_late`: **`+2.426 nats [+1.931, +2.918]`, `p = 0.0002`**), clean null on `n=400` non-tie control (`−0.302 nats`, `p = 0.083`), and `random_max` beats H4's `first_max` by **`+3.13 pp` on `IFEval`** (`61.72%` vs `58.59%`).
+- **Active 18-GPU Fleet (`heck-srv4` cleared for another user at 07:21 UTC and kept 100% off-limits):**
+  - Freed `heck-srv1` GPU 2 immediately claimed by **Wave 6 `E6.1` DPO** (`jobs/a40_e61_dpo.json`).
+  - Freed `heck-srv3` GPUs 3–5 claimed by **Wave 5 `E5.1` Multi-Family Scaling Ladder** (`9/9` 7B–32B `base` models verified from `49.7%` to `81.3%`).
+  - Freed `heck-srv2` GPUs 5 & 7 claimed by `jobs/a40_e14_seed23_complete.json` (`e14_qwen3_first_s3` + `e14_o37_rand_s2`) to lock in full 2-seed `E1.4` on both models.
+  - `E1.4` `o37` Seed 1 (`heck-srv3` GPUs 0–2) at `step 1800/1909` (ETA ~50m → frees 3 more GPUs for Wave 4 `E4.2`!).

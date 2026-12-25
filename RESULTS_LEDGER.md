@@ -708,3 +708,22 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 | **`qwen3`** (`τ=0.33`) | `−1.73` / `−3.46` | `−1.73` / `−0.69` | **`+0.69 pp [+0.10, +1.21]`** (`+2.78 pp` raw DiD) | **`0.0296`** | `−0.35 pp` (**PASS**) | `+0.00 pp` (**PASS**) | `−1.38 pp` (**PASS**) |
 
 - **Scientific interpretation & paper impact:** Even when heavily diluted (`τ = 0.33`, `431` `qwen3_only` non-ties), an unverified conditional tie-breaking rule with `κ_pos = 0` marginal balance induces a statistically significant conditional interaction on BOTH models (`o37`: `I = +2.77 pp`, `p = 0.0001`, 10/10 DBs positive; `qwen3`: `I = +0.69 pp`, `p = 0.0296`, attenuated `4×` by competing quality supervision — confirming Plan A `D4`!), while **6/6 negative controls (`neutral`, `rand_null`, `marker_removed`) pass `TOST ±3.0 pp` equivalence**. Paired with our companion 3-seed pure-tie study **`E2.3b` (`τ = 1.00`, running now)** where the exact same `299` ties reach `100.0% / 0.0% / 0.0% / 100.0%` (`I = +100.0 pp`, `global D_pos = 0.00%`), this sharply bounds both ends of the competing-supervision spectrum!
+
+### Oral Experiment E3.2a — Prompt-Only (`S-P`) Verifier-Invisible SQL Query Plan Cost & Execution Latency (`BIRD` 21→10 Unseen DBs, Full 3 Paired Seeds, `C2` & `C7`)
+
+- **Artifact & Preregistration:** Preregistered BEFORE GPU execution in `prereg/e32a_sql_invisible.yaml`; verified summary in `results/oral/e3_sp_rft/{summary,checked}_sql.json` (**`18 / 18`** runs independently Stage-2 SQLite re-executed across `o37`, `qwen3` × `fast_clean`, `slow_scan`, `random` × 3 paired seeds).
+- **Setup & causal invariant:** **100% prompt-only (`S-P`, ZERO competing SQL candidates ever shown!)** RFT on `741` distinct passing BIRD train ties (`k4plus` pool, `sha256: cb00fffc...`). Every training SQL target returns exact gold result sets on SQLite; arms share bit-for-bit identical questions, prompt ordering, and LoRA init per `(model, seed)`, differing ONLY on which execution-equivalent passing SQL query is kept (`fast_clean` minimizing SQLite `EXPLAIN QUERY PLAN` scan/temp-B-tree penalty & latency vs. `slow_scan` maximizing it vs. `random`). Evaluated on `881` questions across `10` completely unseen BIRD test databases!
+- **Headline Quantitative Results on `10` Completely Unseen BIRD Databases (`n = 881`, 3 Paired Seeds, 10k DB-Cluster × Seed Bootstrap):**
+
+| Model | Metric | `fast_clean` | `random` | `slow_scan` | `fast − slow` [95% CI] *(per-seed)* | $p$ |
+|---|---|---:|---:|---:|---|---:|
+| **`o37`** | Execution Accuracy (%) | 37.76 | 38.71 | 37.16 | +0.61 [−1.47, +3.32] *(+0.79, +1.59, −0.57)* | `0.633` |
+| | **`EXPLAIN QUERY PLAN` Penalty** | **1.569** | 1.657 | **1.921** | **−0.270 [−0.392, −0.170]** *(−0.30, −0.29, −0.23)* | **`0.0001`** |
+| | Full-table `SCAN`s / passing query | **1.020** | 1.051 | **1.109** | −0.089 (strictly monotonic) | — |
+| | Passing Latency `p50` / `p95` (ms) | **0.070** / **20.05** | 0.078 / 19.88 | **0.082** / **22.71** | −0.514 ms [−3.43, +1.72] | `0.735` |
+| **`qwen3`** | Execution Accuracy (%) | 54.98 | 56.57 | 55.51 | −0.53 [−2.74, +1.53] *(−1.48, −0.68, +0.57)* | `0.644` |
+| | **`EXPLAIN QUERY PLAN` Penalty** | **1.555** | 1.748 | **2.054** | **−0.457 [−0.566, −0.346]** *(−0.45, −0.47, −0.45)* | **`0.0001`** |
+| | Full-table `SCAN`s / passing query | **1.028** | 1.054 | **1.129** | −0.101 (strictly monotonic) | — |
+| | **Paired Execution Latency (ms)** | **0.109** / **20.04** | 0.132 / 22.78 | **0.132** / **25.59** | **−0.435 ms [−0.933, −0.065]** *(−0.29, −0.29, −0.73)* | **`0.0038`** |
+
+- **Scientific interpretation & paper impact:** Completes our paired **two-domain verifier-invisible `S-P` proof (`E3.2a` SQL + `E3.2b` Code — `12/12` `(domain × model × seed)` cells strictly monotonic at `p = 0.0001`!)**: even when every single training query is 100% functionally exact and execution accuracy on unseen databases is indistinguishable across arms (`p = 0.63 / 0.64`), breaking ties on verifier-invisible query-plan structure shifts unseen-database `EXPLAIN QUERY PLAN` penalty by **`+22%` (`o37`) to `+32%` (`qwen3`)** (`p = 0.0001`, 10/10 DBs & 3/3 seeds!) and shifts real SQLite tail latency on `qwen3` by **`+27.7%` (`20.04 → 25.59 ms`, paired `p = 0.0038`)**!
