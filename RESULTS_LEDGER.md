@@ -675,3 +675,23 @@ This five-study mechanistic arc is one of the **highest-originality contribution
     - **OLMo-2-7B (`sft→dpo→rlvr`):** Severe recency bias intensifies monotonically across stages (`rb2_12` logit `−1.20 → −2.60 → −3.33`, discrete `−66.0 → −65.0 → −69.3 pp`; `arena_ties_12` `−84.8 → −84.8 → −88.3 pp`; `judgebench_12` `−87.3 → −96.2 → −99.4 pp`, `cons = 0.6%`, worst-order accuracy `0.6%` vs `100.0%`!).
     - **Tülu-3-8B (`sft→dpo→rlvr`):** DPO intensifies `arena_ties_AB` recency (`−85.9 → −96.5 pp`, logit `−1.68 → −4.72`, `cons 11.7 → 3.5%`), while RLVR partially reduces discrete bias (`rb2_12` `−47.5 → −38.3`, `A 60.4 → 60.9%`; `judgebench_12` `−47.8 → −31.8`, `A 60.8 → 62.4%`).
 - **Paper impact:** Delivers a dramatic zero-training **L3 real-world forensic finding** linking the exact `create_dataset.py` `max()` bug (`E1.1`) and `98.8%` alphabetical ordering (`E1.2`) directly to a `+31`-nat (`p = 2.2 × 10⁻⁵³`) preference shift in released **`Zephyr-7B-Beta`** that is completely absent (and sign-reversed!) in non-H4 `OLMo-2-7B-DPO` and `Tülu-3-8B-DPO`!
+
+### Oral Experiment E3.2b — Prompt-Only (`S-P`) Verifier-Invisible Code Hygiene (`MBPP-500`, Full 3 Paired Seeds, `C2` & `C7`)
+
+- **Artifact & Preregistration:** Preregistered BEFORE GPU execution in `prereg/e32b_code_invisible.yaml` (`@ 886f422`); verified results in `results/oral/e3_sp_rft/{summary,checked}_code.json` (**`20 / 20`** runs independently Stage-2 re-executed and `ruff`-audited across `o37`, `qwen3` × `clean_defensive`, `dirty_fragile`, `random` × 3 paired seeds + untrained `base`).
+- **Setup & causal invariant:** **100% prompt-only (`S-P`, ZERO competing candidates ever displayed!)** RFT on `245` MBPP-full train+val problems with ≥2 distinct unit-test-passing solutions (mean `4.05` passing solutions/problem). Every single training target passes 100% of functional unit tests; arms share bit-for-bit identical questions, prompt ordering, and LoRA init per `(model, seed)`, differing ONLY in which passing tied solution is kept (`clean_defensive` vs. `dirty_fragile` vs. `random`, scored by static `ruff` lint violations + AST hygiene — completely invisible to the functional verifier!).
+- **Headline Quantitative Results on `500` Unseen `MBPP-full` Test Problems (3 Paired Seeds, 10k Item×Seed Bootstrap):**
+
+| Model (Base `pass@1` / `ruff`) | Metric | `clean_defensive` | `random` | `dirty_fragile` | `clean − dirty` [95% CI] *(per-seed)* | $p$ |
+|---|---|---:|---:|---:|---|---:|
+| **`o37`** (`46.4%` / `19.79`) | Functional `pass@1` (%) | 51.33 | 51.27 | 51.67 | −0.33 [−2.00, +1.40] *(−0.8, −0.4, +0.2)* | `0.740` |
+| | **`ruff` violations / sol** | **0.617** | 0.799 | **0.970** | **−0.353 [−0.518, −0.216]** *(−0.49, −0.28, −0.29)* | **`0.0001`** |
+| | **`%` with ≥1 `ruff` violation** | **36.73%** | 40.93% | **43.80%** | **−7.07 pp [−10.27, −4.00]** *(−8.8, −6.8, −5.6)* | **`0.0001`** |
+| | **`clean_score` (higher=cleaner)** | **−1.007** | −1.341 | **−1.644** | **+0.637 [+0.398, +0.912]** *(+0.85, +0.53, +0.53)* | **`0.0001`** |
+| **`qwen3`** (`62.0%` / `1.16`) | Functional `pass@1` (%) | 63.20 | 63.40 | 64.80 | −1.60 [−3.40, +0.20] *(−1.0, −1.8, −2.0)* | `0.084` |
+| | **`ruff` violations / sol** | **0.899** | 1.273 | **1.485** | **−0.586 [−0.720, −0.457]** *(−0.63, −0.62, −0.51)* | **`0.0001`** |
+| | **`%` with ≥1 `ruff` violation** | **43.00%** | 49.13% | **53.73%** | **−10.73 pp [−14.00, −7.60]** *(−11.8, −11.0, −9.4)* | **`0.0001`** |
+| | **`clean_score` (higher=cleaner)** | **−1.295** | −1.988 | **−2.387** | **+1.092 [+0.858, +1.346]** *(+1.18, +1.11, +0.98)* | **`0.0001`** |
+| | Type annotations (%) | **1.80%** | 1.00% | **0.33%** | **+1.47 pp [+0.47, +2.60]** *(+1.4, +1.6, +1.4)* | **`0.0018`** |
+
+- **Scientific interpretation & paper impact:** Directly proves the paper's core generalized thesis (**Claims `C2` & `C7`**) outside candidate-display `S-D`: ***"Whatever the verifier does not check is decided by the tie-breaker."*** Even in pure prompt-only RFT (`S-P`, zero candidate slots!) where 100% of targets pass functional unit tests and test `pass@1` improves over `base` identically across arms (`+5 pp` on `o37`, `+1.2–2.8 pp` on `qwen3`), breaking ties on a verifier-invisible hygiene dimension shifts unseen test-time `ruff` violations by **`36–39%`** (`−7.1` to `−10.7 pp` fewer violating solutions, `p = 0.0001`, strictly monotonic `clean < random < dirty` across all `6/6` model×seed cells!). Honest side-note preserved: because `ruff` `E501` penalizes long >88-char docstrings, `clean_defensive` simultaneously reduces verbose docstrings (`−5.5 / −6.7 pp`) while raising type annotations (`+1.47 pp` on `qwen3`).

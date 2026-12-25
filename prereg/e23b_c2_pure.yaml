@@ -1,0 +1,23 @@
+study_id: E2.3b_C2_pure_tie_marginal_balance_invisible_rule
+phase: confirmatory_wave2_C2_pure_ties
+claim: C2_conditional_tie_breaking_invisible_to_global_marginal_audits
+created_utc: "2026-12-25T03:25:00Z"
+script: src/exp1306b_c2_pure_ties.py
+data_bank:
+  domain: DB-disjoint BIRD 35-DB SQL (21 train DBs: 299 pure distinct ties -> 10 unseen test DBs: 289 conflicts + 165 unseen ties)
+  train_sha256: f3bffaf03f3bc9076adc8037b89742eecada3c88b13d7366521c00cc93d57734
+  test_sha256: 99800f8aaa394f3529c8a7c7bb093bf8603d2d49cdd70c280b56228b8d455d2a
+
+design:
+  models: [o37, qwen3]
+  arms: [plus, minus, neutral, rand_null]
+  paired_seed_vocabs: [[130611, 0], [130612, 1], [130613, 0]]
+  tau: 1.00 (pure distinct ties; contrasts directly with E2.3a tau=0.33 competing-supervision regime!)
+  exact_invariants:
+    - 8-slot exact parity blocks certified by tiebench.contract.verify_c2_marginal_balance & verify_paired_histories
+    - Global first-slot target rate strictly 50.000% across all arms
+
+preregistered_hypotheses:
+  H2.3b_conflicts_and_ties:
+    endpoint: Normalized 4-cell interaction I on 289 unseen BIRD conflicts AND 165 unseen BIRD distinct ties, plus global D TOST +-2 pp
+    prediction: Large strictly positive I (95% DB-cluster x seed CI > 0) on both conflicts and unseen ties while global marginal D stays equivalent to 0 (TOST +-2 pp), and neutral/rand_null/marker-removed stay near 0.

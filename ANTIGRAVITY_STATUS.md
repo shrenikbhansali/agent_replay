@@ -392,3 +392,18 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - **BOTH NON-H4 NEGATIVE CONTROLS NULL / OPPOSITE SIGN:** `OLMo-2-7B SFT→DPO` (`-3.13`, `p_holm = 0.486`; `fg_le & len-matched`: **`-14.37`**, `39.6%`) and `Tülu-3-8B SFT→DPO` (`-3.95`, `p_holm = 0.486`; `fg_le & len-matched`: **`-16.59`**, `39.6%`) move strongly in the *opposite* direction toward higher-quality late-alphabet models (while strongly learning true quality on non-tie control `+14.79` / `+20.00 nats`!).
   - Panel 2 (`rb2_12`, `arena_ties_12/AB`, `judgebench_12`): DPO sharpens positional logit margins `2–3×` across all 3 families (`Zephyr` primacy `+1.80 → +3.85`; `OLMo-2` recency `-1.20 → -2.60 → -3.33`, `judgebench` `-99.4 pp`; `Tülu-3` `arena_AB` `-1.68 → -4.72`).
 - **Committed Preregistration for `E1.4` (`prereg/e14_h4_sp_retrain.yaml`):** Launching ALL 18 full-61,113-row H4 S-P retraining runs simultaneously across 18 idle A40s (`heck-srv3`: 8, `heck-srv4`: 8, `heck-srv2`: GPUs 5 & 7) + 2 `base` reference evals & 4 `E2.3` (`C2`) BIRD 35-DB SQL drafting jobs on `heck-srv1` (6 idle A40s)!
+
+---
+
+## 2026-12-25 03:54 UTC — Wave 3 `E3.2b` Prompt-Only (`S-P`) Verifier-Invisible Code Hygiene COMPLETE (`20/20` PASSED, Full 3 Seeds!), Launching `E2.3b` Pure-Tie `C2`
+
+- **`E3.2b` Prompt-Only (`S-P`) Verifier-Invisible Code Hygiene (`MBPP-500`, `20/20` runs Stage-2 verified → `results/oral/e3_sp_rft/{summary,checked}_code.json`):**
+  - **6/6 `(model × seed)` cells strictly monotonic (`clean_defensive < random < dirty_fragile`) at `p = 0.0001`**, with ZERO competing candidates ever displayed and 100% functionally passing unit-test targets:
+    - **`o37`:** `ruff` violations `0.617 < 0.799 < 0.970` (`Δ = −0.353 [−0.518, −0.216]`), `%` violating `36.73% < 40.93% < 43.80%` (`−7.07 pp [−10.27, −4.00]`), `clean_score` `+0.637 [+0.398, +0.912]`, functional `pass@1` matched (`51.33 / 51.27 / 51.67%`, `p = 0.74`).
+    - **`qwen3`:** `ruff` violations `0.899 < 1.273 < 1.485` (`Δ = −0.586 [−0.720, −0.457]`), `%` violating `43.00% < 49.13% < 53.73%` (`−10.73 pp [−14.00, −7.60]`), `clean_score` `+1.092 [+0.858, +1.346]`, type annotations `+1.47 pp [+0.47, +2.60]`, functional `pass@1` `63.20 / 63.40 / 64.80%`.
+- **Strong live previews across active tracks (`26/26` A40s saturated):**
+  - **`E3.2a` SQL Verifier-Invisible Plan Cost (`S-P`, 741 `k4plus` ties → 10 unseen BIRD DBs):** Seed 1 `o37` `fast_clean` achieves `mean_plan_pen = 1.56` (`acc = 37.80%`) vs `slow_scan` `1.88` (`+20.5%` scan/B-tree penalty, `acc = 37.00%`)!
+  - **`E2.1` (`T2` Non-Copying Transformed-Output Transfer):** Seed 1 `math_o37_first_s1` (trained only on GSM8K math ties) jumps **`11.5×`** on **computed transformed foil `f(v_foil)`** when foil is in Slot 1 (`conflict_o1`: `6.9%` vs `conflict_o0`: `0.6%`; `both_wrong`: `7.2%` vs `0.3%` in `base`) while verbatim copying stays `0.6%` (`forced_gold 94.7%`, `forced_foil 92.8%`)!
+  - **`E4.1` $K=4$ Pilot:** `k4_qwen3_base` finished (`ord_fwd 46.08%`, `ord_rev 43.47%`, `unaided 48.24%`); `k4_qwen3_logged_s1` finished all `248/248` steps and is evaluating now.
+  - **`E1.4` 18-GPU Full H4 `S-P`:** `qwen3` passed step `400/1909` (`loss = 0.8966`, ETA `~6.3h`), zero errors.
+  - **Committed `prereg/e23b_c2_pure.yaml` & launching `E2.3b` Pure-Tie `C2` (`τ=1.0`, `299` ties, ~16m/run)** across newly freed `heck-srv1` GPUs 4 & 5!
