@@ -459,3 +459,19 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - `heck-srv3` GPUs 3–5: `E5.1` Multi-Family Scaling Ladder (`qwen3 Δ=+40.31 pp`, `qwen25_7b Δ=+37.03 pp` verified!).
   - `heck-srv3` GPU 7: `E6.2` 5-Round Iterated Self-Training / STaR (`jobs/a40_e62_star.json`).
   - `heck-srv1` GPUs 0–7: `E2.5a` Weak-Dose (GPU 0), `E3.1a` Math RFT (GPU 1), `E6.1` DPO (GPU 2), `E4.2` `qwen3` Remedy (GPU 3), `E2.3b` Pure-Tie `C2` (GPUs 4–5), `E2.1v2` `T2` Non-Copying (GPU 6), `E2.4a` Non-Pos Source Tags (GPU 7).
+
+---
+
+## 2026-12-25 11:55 UTC — Wave 2 `E2.5a` Weak-Dose Sweep Seed 1 COMPLETE (`12/12` VERIFIED & PUSHED!) + Wave 6 `E6.1` DPO (`+35.64 pp`) & Wave 5 `14B` (`+35.47 pp`) Hits!
+
+- **Wave 2 `E2.5a` Weak-Dose Sweep (`12/12` Stage-2 VERIFIED & PUSHED → `results/oral/e24_e25_nonpos_dose/{summary,checked}_dose.json`):**
+  - Strictly monotonic at **`p = 0.0001`** on BOTH `o37` and `qwen3` (mixed with 200 balanced non-ties, 10 unseen BIRD DBs):
+    - **`55/45` (`κ = ±0.10`):** **`+9.52 pp`** (`o37`), **`+8.13 pp`** (`qwen3`)!
+    - **`65/35` (`κ = ±0.30`, exact `OpenMathReasoning/genselect` empirical dose!):** **`+20.59 pp`** (`o37`), **`+16.61 pp`** (`qwen3`)!
+    - **`100/0` (`κ = ±1.00`):** **`+48.62 pp`** (`o37`), **`+34.26 pp`** (`qwen3`)!
+  - Freed `heck-srv1` GPU 0 immediately claimed by `jobs/a40_e25_remaining.json` (`tau_kappa` + `dose_mech` + Seeds 2–3).
+- **Major live hits across Waves 5 & 6:**
+  - **Wave 6 `E6.1` DPO (`e61_o37_first_b10_s1`, Stage-2 VERIFIED):** **`wf = 74.39%` vs `wl = 38.75%` (`D_pos = +35.64 pp`)** — DPO absorbs tie-breaking just as strongly as SFT!
+  - **Wave 5 `E5.1` Scaling Ladder:** **`qwen25_14b` (14B!)** verified at **`Δ_pos = +35.47 pp`** (`first = +37.72`, `last = −33.22`, `equal = +1.04 pp`)!
+  - **Wave 5 `E5.3b` SQLite Sandbox Boundary:** `qwen3_base` jumps from `74.57%` (`D = -10.03 pp`) to **`86.85%` (`D = -1.38 pp`)** with 1-step execution previews!
+  - **Wave 2 `E2.3b` Pure-Tie `C2` (`task-607`):** `22/24` PASSED (~25 min to full 3-seed completion & freeing 2 GPUs on `heck-srv1`!).
