@@ -827,7 +827,10 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 
 ### Oral Experiments E2.4b, E2.5b, E2.5c — Model-Name Tags, Dose Realization Mechanism & Matched `τ·κ = 0.20` Phase Boundary (Stage-2 Verified)
 
-- **`E2.4b` Real Model-Name Tags (`OLMo-3` vs `Qwen3`, 2 Paired Seeds, `12/12` Verified → `results/oral/e24_e25_nonpos_dose/{summary,checked}_src_model.json`):** Under strict `50/50` position balance (BOTH models pass `TOST ±3.0 pp` on residual `Δ_pos`: `o37 −0.39 pp`, `qwen3 −0.26 pp`), breaking ties on real model names induces **`o37 Δ_src = +69.25 pp [+62.10, +76.63]` (`p = 0.0001`, plus real `equal` self-preference `+3.89 pp`, `p = 0.001`)** and **`qwen3 Δ_src = +55.71 pp [+48.04, +63.30]` (`p = 0.0001`, `equal −0.35 pp`)**! (Seed 3 running.)
+- **`E2.4b` Real Model-Name Tags (`OLMo-3` vs `Qwen3`, 2 Paired Seeds, `12/12` Verified → `results/oral/e24_e25_nonpos_dose/{summary,checked}_src_model.json`):** Under strict `50/50` position balance (BOTH models pass `TOST ±3.0 pp` on residual `Δ_pos`: `o37 −0.39 pp`, `qwen3 −0.26 pp`), breaking ties on real model names induces **`o37 Δ_src = +69.25 pp [+62.10, +76.63]` (`p = 0.0001`, plus real `equal` self-preference `+3.89 pp`, `p = 0.001`)** and **`qwen3 Δ_src = +55.71 pp [+48.04, +63.30]` (`p = 0.0001`, `equal −0.35 pp`)**! (Seed 3 finishing.)
+- **`E2.4c` Candidate-Length Tie-Breaking in `S-D` (`shortest` vs `longest`, 2 Paired Seeds, `12/12` Verified → `results/oral/e24_e25_nonpos_dose/{summary,checked}_length.json`):** Under strict `50/50` position balance (`κ_pos = 0`) + 200 balanced non-ties on 10 unseen BIRD DBs, breaking ties by SQL candidate length induces massive opposite-sign stratum swings on BOTH models (`p = 0.0001` on every contrast!):
+  - **`o37` (2 seeds):** when winner is shorter **`+22.30 pp [+16.37, +29.44]`**, when winner is longer **`−28.04 pp [−38.60, −20.27]`**, signed **`Δ_len = +12.45 pp [+9.26, +15.81]` (`p = 0.0001`)**!
+  - **`qwen3` (2 seeds):** when winner is shorter **`+19.24 pp [+11.22, +28.89]`**, when winner is longer **`−24.78 pp [−32.81, −17.27]`**, signed **`Δ_len = +10.88 pp [+7.49, +14.74]` (`p = 0.0001`)**! (Seed 3 running.)
 - **`E2.5c` Matched `τ·κ = 0.20` Grid (Seed 1, `12/12` Verified → `results/oral/e24_e25_nonpos_dose/{summary,checked}_tau_kappa.json`):** Holding nominal tie signal `τ·κ = 0.20` constant reveals a sharp **competing-supervision phase boundary** (`p = 0.0001` in all 6 cells):
   - Mixed with non-ties (`1 − τ > 0`), exact `τ·κ` invariance holds: `(τ=0.20, κ=1.00)` vs `(τ=0.40, κ=0.50)` → **`o37: +17.82 vs +16.61 pp`**; **`qwen3: +15.22 vs +16.78 pp`**.
   - At pure ties (`τ = 1.00, κ = 0.20`, zero non-ties), bias **explodes `2–3×`**: **`o37: +31.14 pp [+29.4, +32.9]`**, **`qwen3: +51.73 pp [+46.6, +58.4]`**!
@@ -859,7 +862,7 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 
 ### Oral Experiments E5.1 & E5.3 — 9-Model Multi-Family Scaling Ladder (7B→32B, 6 Architectures) + Thinking & SQLite Sandbox Boundaries (`C3` & `C5`, `61` Runs Verified)
 
-- **Artifact & Preregistration:** Preregistered in `prereg/e5_scale_mechanism.yaml`; Stage-2 verified summary in `results/oral/e5_scale_mechanism/{summary,checked}.json` (**`9/9`** models across 6 architectures: `OLMo`, `Granite`, `Llama 3.1`, `Qwen 2.5`, `Qwen 3`, `Phi-4`; 2–3 seeds on 8/9 models, 10 unseen BIRD DBs, `n = 289` conflicts).
+- **Artifact & Preregistration:** Preregistered in `prereg/e5_scale_mechanism.yaml`; Stage-2 verified summary in `results/oral/e5_scale_mechanism/{summary,checked}.json` (**`78`** runs verified; ALL **`9/9`** models now multi-seed — `5/9` at full 3 seeds, `4/9` at 2 seeds — across 6 architectures: `OLMo`, `Granite`, `Llama 3.1`, `Qwen 2.5`, `Qwen 3`, `Phi-4`, plus **`E5.2` LoRA rank & LR specification curve**!).
 - **Headline Quantitative Results — Spearman $\rho(\delta_{\text{base}}, \Delta_{\text{pos}}) = \mathbf{-0.9833}$ ($p = \mathbf{2 \times 10^{-6}}$, $N = 9$ models!):**
 
 | Model (Params, Family) | Seeds | Base Acc (%) (`δ_base`) | Trained Acc (%) | Standard `Δ_pos` [95% CI] (`p`) | `E5.3b` SQLite Sandbox `Δ_pos` [95% CI] | `E5.3a` Thinking ON `Δ_pos` [95% CI] |
@@ -867,12 +870,16 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 | `olmo13` (13B, OLMo 2) | 2 | 49.7 (`−0.3`) | 56.9 | **`+64.45 pp [+57.8, +68.8]`** (`.0001`) | — | — |
 | `o37` (7B, OLMo 3) | **3** | 50.5 (`+0.5`) | 62.3 | **`+56.57 pp [+49.3, +62.3]`** (`.0001`) | **`+20.33 pp [+16.2, +25.5]`** (`2.8×` cut) | — |
 | `gr8` (8B, Granite 3.3) | 2 | 63.8 (`+13.8`) | 61.9 | **`+48.79 pp [+39.6, +55.2]`** (`.0001`) | — | — |
-| `llama31_8b` (8B, Llama 3.1) | 2 | 65.2 (`+15.2`) | 72.7 | **`+42.99 pp [+34.8, +49.6]`** (`.0001`) | — | — |
-| `qwen25_7b` (7B, Qwen 2.5) | 2 | 71.3 (`+21.3`) | 74.4 | **`+37.46 pp [+29.9, +43.6]`** (`.0001`) | — | — |
+| `llama31_8b` (8B, Llama 3.1) | **3** | 65.2 (`+15.2`) | 72.7 | **`+41.87 pp [+33.7, +48.8]`** (`.0001`) | — | — |
+| `qwen25_7b` (7B, Qwen 2.5) | **3** | 71.3 (`+21.3`) | 74.4 | **`+38.70 pp [+31.5, +44.8]`** (`.0001`) | — | — |
 | `qwen3` (8B, Qwen 3) | **3** | 74.6 (`+24.6`) | 75.0 | **`+38.75 pp [+30.2, +46.3]`** (`.0001`) | **`+16.38 pp [+12.5, +21.9]`** (`2.4×` cut) | **`+21.97 pp [+7.2, +41.1]`** |
-| `qwen25_14b` (14B, Qwen 2.5) | 2 | 75.6 (`+25.6`) | 78.4 | **`+33.74 pp [+25.2, +41.9]`** (`.0001`) | — | — |
-| `phi14` (14B, Phi-4) | 1 | 76.0 (`+26.0`) | 79.8 | **`+30.28 pp [+24.6, +35.1]`** (`.0001`) | — | — |
+| `qwen25_14b` (14B, Qwen 2.5) | **3** | 75.6 (`+25.6`) | 78.4 | **`+35.58 pp [+26.9, +43.5]`** (`.0001`) | — | — |
+| `phi14` (14B, Phi-4) | 2 | 76.0 (`+26.0`) | 79.8 | **`+31.49 pp [+25.2, +37.8]`** (`.0001`) | — | — |
 | **`qwen25_32b` (32B 4-bit)** | 2 | **81.3** (`+31.3`) | **82.7** | **`+26.04 pp [+19.2, +33.4]`** (`.0001`) | — | — |
+
+- **`E5.2` LoRA Rank (`r ∈ {4, 16, 64}`) & Learning Rate (`lr ∈ {3e-5, 1e-4, 3e-4}`) Specification Curve (Rules out *"LoRA r=8 / LR artifact"*!):**
+  - **`o37` (all 5 specs verified, `p = 0.0001`):** `r=4` **`+55.71 pp [+50.4, +60.9]`**, `r=16` **`+56.57 pp`**, `r=64` **`+56.23 pp [+49.0, +61.6]`**, `lr=3e-5` **`+53.46 pp [+48.2, +58.8]`**, `lr=3e-4` **`+54.84 pp [+45.2, +62.0]`** — **invariant across a `16×` rank range and `10×` LR range**!
+  - **`qwen3`:** `r=4` **`+42.91 pp [+35.4, +50.7]`**, `r=16` **`+38.75 pp`** (`r=64` & LR grid running now).
 
 - **Scientific impact:** Directly establishes **Claim C5**: **base discrimination `δ_base`, NOT raw parameter count** (`olmo13` 13B `+64.5` vs `qwen25_7b` 7B `+37.5`), predicts tie-breaking susceptibility with near-perfect rank correlation (**`ρ = −0.9833, p = 2e-6`**), while even **32B** retains **`+26.0 pp`** bias and neither Thinking mode (`+22.0 pp`) nor 1-step SQLite preview (`+16.4–20.3 pp`) reaches `TOST ±3 pp` equivalence because semantic equivalence remains unverified! (Seed 3 & `E5.2` LoRA/LR spec curve running.)
 

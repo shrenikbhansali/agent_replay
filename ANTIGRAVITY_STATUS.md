@@ -561,3 +561,14 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - **`qwen3` (2 paired seeds `s1, s3`):** `first − last` ALL **`+1.933 [+1.66, +2.21]`** (`71.8%`, `p = 0.0001`; seeds **`1.940, 1.927`**!), `fg<= +2.231`, `len_matched +2.398`, `first − rand +0.982` (exact midpoint), `ctrl +0.25 pp`, `Arena D_pos = +5.18 pp` (`p = 0.065`).
 - **Wave 8 `E8.1` Live Milestone:** Upgraded `qwen25_32b` solo BIRD accuracy verified at **`61.86%` (`exec = 91.71%`)** — `+11.6 pp` above `qwen3` (`50.28%`) and `+28.0 pp` above `gr8` (`33.83%`); frozen K=4/K=2 upgrade evaluations now running on `heck-srv1` GPU 1!
 - **Wave 9 `E9.1` TabMWP `H1` DEV-ONLY Launched on Freed `heck-srv2` GPU 7 (`src/exp1315_wave9_tabmwp_h1.py`, `jobs/a40_e91_tabmwp_dev.json`):** Drafting untouched solver pair **`phi14` + `gr8`** on `TabMWP` `train` & `dev` ONLY (sealed `test_SEALED_DO_NOT_OPEN_IN_DEV.json` strictly guarded by `--allow-sealed-confirmatory` + `prereg/wave9_lockbox_predictions.yaml` existence check!). `heck-srv4` remains 100% clear.
+
+---
+
+## 2026-12-25 20:19 UTC — Wave 2 `E2.4c` Length (2 Seeds) + Wave 5 `E5.2` LoRA/LR Spec Curve & All-9 Multi-Seed Ladder + Wave 6 Updates VERIFIED & PUSHED!
+
+- **Wave 2 `E2.4c` Candidate-Length Tie-Breaking (`results/oral/e24_e25_nonpos_dose/{summary,checked}_length.json`, 2 Paired Seeds `12/12`):** Strict `50/50` position balance + 200 balanced non-ties → **`o37`:** `+22.30 pp` (win-shorter) vs `−28.04 pp` (win-longer), signed **`Δ_len = +12.45 pp [+9.26, +15.81]` (`p = 0.0001`)**; **`qwen3`:** `+19.24 pp` vs `−24.78 pp`, signed **`Δ_len = +10.88 pp [+7.49, +14.74]` (`p = 0.0001`)**!
+- **Wave 5 `E5.2` LoRA/LR Spec Curve & All-9 Multi-Seed `E5.1` (`results/oral/e5_scale_mechanism/summary.json`, `78` runs):**
+  - `o37` flat across `16×` LoRA rank (`r=4: +55.7`, `r=16: +56.6`, `r=64: +56.2`) and `10×` LR (`3e-5: +53.5`, `3e-4: +54.8`, all `p = 0.0001`); `qwen3 r=4: +42.9` vs `r=16: +38.8`.
+  - All `9/9` models now multi-seed (`5/9` at 3 seeds, `4/9` at 2 seeds); Spearman **`ρ = −0.9833` (`p = 2e-6`)** unchanged; Wave 7 `E7` re-verified (`LOMO R²_OOS = +0.8933, MAE = 3.32 pp` vs `log(P) MAE = 9.75 pp`).
+- **Wave 6 Updates (`results/oral/e6_algorithms/summary_{dpo,star,grpo}.json`, `27` runs):** `E6.1` DPO `o37` 2 seeds `+20.07 pp [+13.2, +25.7]`; `E6.2` STaR `qwen3` `S-P` all 3 arms done (`sp_random` wins accuracy on BOTH `o37` `31.8%` AND `qwen3` `53.5%`!); `E6.3` GRPO `qwen3` `equal_slot1_bonus` jumps `−1.7 → +47.4 pp` (step 40).
+- **Wave 9 `E9.1` TabMWP `H1` DEV banks built (`phi14` + `gr8`):** `train` (`900`): `phi14 91.33%` vs `gr8 56.22%` (`gap +35.11 pp`, `496` ties); `dev` (`350`): `phi14 90.57%` vs `gr8 55.71%` (`gap +34.86 pp`, `195` ties); `o37` base dev `92.6%` conflict acc (`unaided 79.4%`); `o37_first` training now! All 17 active GPUs saturated (`heck-srv4` 100% clear).
