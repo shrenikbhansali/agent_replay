@@ -711,6 +711,8 @@ def run_t2_experiment(
     adapter_dir: Optional[str] = None,
     split: str = "dev",
     allow_sealed: bool = False,
+    max_steps: int = 64,
+    lr: float = 5e-5,
 ) -> None:
     """Train (if source != 'none' and arm != 'base') and evaluate on Plan A T2 non-copying benchmark."""
     import time
@@ -825,8 +827,11 @@ def run_t2_experiment(
         assert cert["passed"] is True
         save_json(out_dir / "contract_cert.json", cert, privacy_check=True, overwrite=True)
         arm_slots = slots_by_arm[arm]
-        # 1 full epoch over all 1,297 distinct ties (2,592 exact R2-certified paired examples; loss hits 0.0002 by step 100!)
+        # Cap updates to max_steps (default 64 updates = 256 ties = 512 R2-certified paired examples)
+        # to prevent verbatim-copying mode collapse on sharper models (e.g., Qwen3 at 324 steps).
         all_updates = [arm_slots[i : i + 8] for i in range(0, len(arm_slots), 8)]
+        if max_steps > 0 and len(all_updates) > max_steps:
+            all_updates = all_updates[:max_steps]
 
         model.config.use_cache = False
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
@@ -845,13 +850,13 @@ def run_t2_experiment(
                 init_h.update(n.encode())
                 init_h.update(p.detach().cpu().float().numpy().tobytes()[:4096])
 
-        opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=1e-4, weight_decay=0.01)
+        opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=0.01)
         n_steps = len(all_updates)
-        warm = max(1, int(0.05 * n_steps))
+        warm = max(1, int(0.10 * n_steps))
         losses = []
         t_tr0 = time.time()
         for step, u_slots in enumerate(all_updates):
-            cur_lr = 1e-4 * (step + 1) / warm if step < warm else 1e-5 + 0.5 * 9e-5 * (1 + np.cos(np.pi * (step - warm) / max(1, n_steps - warm)))
+            cur_lr = lr * (step + 1) / warm if step < warm else 0.1 * lr + 0.45 * lr * (1 + np.cos(np.pi * (step - warm) / max(1, n_steps - warm)))
             for pg in opt.param_groups:
                 pg["lr"] = float(cur_lr)
             opt.zero_grad(set_to_none=True)
@@ -1103,6 +1108,8 @@ if __name__ == "__main__":
     ap.add_argument("--split", default="dev")
     ap.add_argument("--limit", type=int, default=1600)
     ap.add_argument("--adapter-dir", default=None)
+    ap.add_argument("--max-steps", type=int, default=64)
+    ap.add_argument("--lr", type=float, default=5e-5)
     ap.add_argument("--allow-sealed-confirmatory", action="store_true")
     args = ap.parse_args()
     if args.cmd == "build":
@@ -1118,6 +1125,7 @@ if __name__ == "__main__":
             args.model, args.arm, args.seed,
             source=args.source, adapter_dir=args.adapter_dir,
             split=args.split, allow_sealed=args.allow_sealed_confirmatory,
+            max_steps=args.max_steps, lr=args.lr,
         )
     elif args.cmd == "check":
         check_t2_run(args.model, args.arm, args.seed, source=args.source, split=args.split)
