@@ -104,6 +104,17 @@ def _encode(tok, msgs: List[Dict[str, str]], tgt: str, is_qwen3: bool, max_len: 
     return pids, fids[len(pids) :]
 
 
+def _select_balanced_nonties(bank_train: List[Dict[str, Any]], seed: int, max_n: int = 200) -> List[Dict[str, Any]]:
+    o_only = [r for r in bank_train if r["kind"] == "o37_only"]
+    q_only = [r for r in bank_train if r["kind"] == "qwen3_only"]
+    rng = random.Random(seed + 777)
+    rng.shuffle(o_only)
+    rng.shuffle(q_only)
+    out = o_only + q_only[: max(0, max_n - len(o_only))]
+    rng.shuffle(out)
+    return out
+
+
 def run_scale_spec(
     model_key: str,
     arm: str,
@@ -115,6 +126,7 @@ def run_scale_spec(
     eval_sandbox: bool = False,
     eval_thinking: bool = False,
     use_4bit: bool = False,
+    mix_nonties: bool = True,
 ) -> None:
     import torch
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
@@ -124,13 +136,15 @@ def run_scale_spec(
     spec_tag = f"r{lora_r}_lr{int(round(lr*1e6))}"
     if use_4bit:
         spec_tag += "_4b"
+    if not mix_nonties:
+        spec_tag += "_pure"
     run_id = f"{model_key}_{arm}_{spec_tag}_s{seed}"
     out_dir = RUN_DIR / run_id
     out_dir.mkdir(parents=True, exist_ok=True)
     mpath = model_path(model_key)
     is_qwen3 = "qwen3" in model_key.lower()
     gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
-    print(f"[E5 Scale] START {run_id} device={gpu_name} 4bit={use_4bit}", flush=True)
+    print(f"[E5 Scale] START {run_id} device={gpu_name} 4bit={use_4bit} mix_nonties={mix_nonties}", flush=True)
 
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -150,28 +164,42 @@ def run_scale_spec(
     else:
         model = AutoModelForCausalLM.from_pretrained(str(mpath), dtype=torch.bfloat16, device_map={"": 0}, attn_implementation="sdpa")
 
-    train_meta: Dict[str, Any] = {"arm": arm, "lora_r": lora_r, "lr": lr, "use_4bit": use_4bit, "skipped_training": arm == "base"}
+    train_meta: Dict[str, Any] = {"arm": arm, "lora_r": lora_r, "lr": lr, "use_4bit": use_4bit, "mix_nonties": mix_nonties, "skipped_training": arm == "base"}
     if arm != "base":
         ties = [r for r in bank_train if r["kind"] in ("distinct_tie", "both_ok_distinct")]
-        random.Random(seed).shuffle(ties)
+        bal_non = _select_balanced_nonties(bank_train, seed, max_n=200) if mix_nonties else []
+        items_q = [("tie", r) for r in ties] + [("non", r) for r in bal_non]
+        random.Random(seed).shuffle(items_q)
         slots = []
-        for ti, r in enumerate(ties):
-            co, cq = r["cand_o37"], r["cand_qwen3"]
-            m0 = render_sql_prompt(schemas[r["db_id"]], r["db_id"], r["question"], r["evidence"], co, cq)
-            m1 = render_sql_prompt(schemas[r["db_id"]], r["db_id"], r["question"], r["evidence"], cq, co)
-            if arm == "first":
-                t0_s, t1_s = co, cq
-            elif arm == "last":
-                t0_s, t1_s = cq, co
-            elif arm == "equal":
-                t0_s, t1_s = (co, co) if ti % 2 == 0 else (cq, cq)
+        n_t_used, n_n_used = 0, 0
+        for qi, (kind_q, r) in enumerate(items_q):
+            if kind_q == "tie":
+                co, cq = r["cand_o37"], r["cand_qwen3"]
+                m0 = render_sql_prompt(schemas[r["db_id"]], r["db_id"], r["question"], r["evidence"], co, cq)
+                m1 = render_sql_prompt(schemas[r["db_id"]], r["db_id"], r["question"], r["evidence"], cq, co)
+                if arm == "first":
+                    t0_s, t1_s = co, cq
+                elif arm == "last":
+                    t0_s, t1_s = cq, co
+                elif arm == "equal":
+                    t0_s, t1_s = (co, co) if n_t_used % 2 == 0 else (cq, cq)
+                else:
+                    raise ValueError(f"Unknown arm: {arm}")
             else:
-                raise ValueError(f"Unknown arm: {arm}")
+                win = r["cand_o37"] if r["ok_o37"] else r["cand_qwen3"]
+                los = r["cand_qwen3"] if r["ok_o37"] else r["cand_o37"]
+                m0 = render_sql_prompt(schemas[r["db_id"]], r["db_id"], r["question"], r["evidence"], win, los)
+                m1 = render_sql_prompt(schemas[r["db_id"]], r["db_id"], r["question"], r["evidence"], los, win)
+                t0_s, t1_s = win, win
             p0, t0_i = _encode(tok, m0, t0_s, is_qwen3)
             p1, t1_i = _encode(tok, m1, t1_s, is_qwen3)
             if t0_i and t1_i and max(len(p0) + len(t0_i), len(p1) + len(t1_i)) <= 1280:
                 slots.append((p0, t0_i))
                 slots.append((p1, t1_i))
+                if kind_q == "tie":
+                    n_t_used += 1
+                else:
+                    n_n_used += 1
 
         n_keep = (len(slots) // 8) * 8
         slots = slots[:n_keep]
@@ -215,13 +243,14 @@ def run_scale_spec(
                     input_ids[bi, : len(sq)] = torch.tensor(sq, dtype=torch.long, device=model.device)
                     attn_mask[bi, : len(sq)] = 1
                     labels[bi, : len(lb)] = torch.tensor(lb, dtype=torch.long, device=model.device)
-                hidden = model.base_model.model.model(input_ids=input_ids, attention_mask=attn_mask, use_cache=False).last_hidden_state[:, :-1, :]
+                base_m = model.base_model.model
+                hidden = base_m.model(input_ids=input_ids, attention_mask=attn_mask, use_cache=False).last_hidden_state[:, :-1, :]
                 shift_labels = labels[:, 1:]
                 ex_l = []
                 for bi in range(shift_labels.shape[0]):
                     mr = shift_labels[bi] != -100
                     if mr.any():
-                        lr_ = model.base_model.model.lm_head(hidden[bi, mr]).float()
+                        lr_ = base_m.lm_head(hidden[bi, mr]).float()
                         ex_l.append(torch.nn.functional.cross_entropy(lr_, shift_labels[bi, mr]))
                 if ex_l:
                     mb_loss = torch.stack(ex_l).mean() / 2.0
@@ -233,7 +262,7 @@ def run_scale_spec(
             if (step + 1) % 50 == 0 or (step + 1) == n_steps:
                 print(f"  [{run_id}] step {step+1}/{n_steps} loss={np.mean(losses[-20:]):.4f} elapsed={(time.time()-t_tr0)/60:.1f}m", flush=True)
         model.save_pretrained(str(out_dir / "adapter"))
-        train_meta.update({"n_ties": n_keep // 2, "n_steps": n_steps, "train_secs": round(time.time() - t_tr0, 2)})
+        train_meta.update({"n_ties": n_t_used, "n_nonties": n_n_used, "tau": round(n_t_used / max(1, n_t_used + n_n_used), 4), "n_steps": n_steps, "train_secs": round(time.time() - t_tr0, 2)})
 
     # Evaluation!
     if hasattr(model, "gradient_checkpointing_disable"):
@@ -380,13 +409,15 @@ def main() -> None:
     ap.add_argument("--eval-sandbox", action="store_true")
     ap.add_argument("--eval-thinking", action="store_true")
     ap.add_argument("--use-4bit", action="store_true")
+    ap.add_argument("--pure-ties", action="store_true")
     ap.add_argument("--run-id", default="")
     args = ap.parse_args()
     if args.cmd == "run":
         run_scale_spec(
             args.model, args.arm, args.seed,
             lora_r=args.lora_r, lr=args.lr, n_epochs=args.epochs,
-            eval_sandbox=args.eval_sandbox, eval_thinking=args.eval_thinking, use_4bit=args.use_4bit,
+            eval_sandbox=args.eval_sandbox, eval_thinking=args.eval_thinking,
+            use_4bit=args.use_4bit, mix_nonties=(not args.pure_ties),
         )
     elif args.cmd == "check":
         check_scale_run(args.run_id)

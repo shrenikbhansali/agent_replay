@@ -346,13 +346,17 @@ def run_grpo(
     base_model = AutoModelForCausalLM.from_pretrained(str(mpath), dtype=torch.bfloat16, device_map={"": 0}, attn_implementation="sdpa")
 
     if init_adapter:
-        model = PeftModel.from_pretrained(base_model, init_adapter, is_trainable=True)
+        model = PeftModel.from_pretrained(base_model, init_adapter, adapter_name="default", is_trainable=True)
+        model.load_adapter(init_adapter, adapter_name="ref", is_trainable=False)
+        model.set_adapter("default")
+        has_ref_adapter = True
     else:
         lcfg = LoraConfig(
             r=16, lora_alpha=32, lora_dropout=0.0, bias="none", task_type="CAUSAL_LM",
             target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
         )
         model = get_peft_model(base_model, lcfg)
+        has_ref_adapter = False
 
     kw_chat: Dict[str, Any] = {"tokenize": False, "add_generation_prompt": True}
     if model_key == "qwen3":
@@ -428,8 +432,14 @@ def run_grpo(
                     if not tids or abs(adv) < 1e-6:
                         continue
                     lp_cur = _seq_logprob(model, pids, tids, mean_norm=True)
-                    with model.disable_adapter(), torch.no_grad():
-                        lp_ref = _seq_logprob(model, pids, tids, mean_norm=True)
+                    if has_ref_adapter:
+                        model.set_adapter("ref")
+                        with torch.no_grad():
+                            lp_ref = _seq_logprob(model, pids, tids, mean_norm=True)
+                        model.set_adapter("default")
+                    else:
+                        with model.disable_adapter(), torch.no_grad():
+                            lp_ref = _seq_logprob(model, pids, tids, mean_norm=True)
                     # GRPO objective: maximize adv * lp_cur - kl_beta * (lp_cur - lp_ref)^2
                     kl_approx = 0.5 * (lp_cur - lp_ref) ** 2
                     loss_g = (-float(adv) * lp_cur + kl_beta * kl_approx) / float(n_active)
@@ -473,6 +483,250 @@ def run_grpo(
     )
 
 
+# ---------------------------------------------------------------------------
+# E6.2 — 5-Round Iterated Self-Training (STaR / ReST-EM: logged vs redraw!)
+# ---------------------------------------------------------------------------
+def run_star(
+    model_key: str,
+    arm: str,
+    seed: int,
+    *,
+    n_rounds: int = 5,
+    k_rollouts: int = 4,
+    n_train_q: int = 240,
+) -> None:
+    """5-round iterated self-training (STaR / ReST-EM) on BIRD 21 train DBs.
+
+    At each round r = 1..5:
+      1. Generate K=4 rollouts per train question from the round-(r-1) policy (prompt-only S-P!)
+      2. Verify every rollout on SQLite; identify passing ties (>=2 distinct passing queries)
+      3. Retain ONE passing target per tie according to `arm`:
+         - `sp_shortest`: shortest passing SQL (verifier-invisible length tie-breaking)
+         - `sp_longest` : longest passing SQL
+         - `sp_random`  : fresh uniform random draw among passing SQLs
+         - `sd_first`   : S-D 2-candidate mode keeping Slot 1 on ties (amplification test!)
+         - `sd_redraw`  : S-D 2-candidate mode redrawing randomly on ties
+      4. Refit fresh LoRA from base on round-r curated pool (standard ReST-EM / STaR!)
+      5. Measure held-out 10-DB accuracy, length, diversity (unique passing/q), and D_pos^(r)!
+    """
+    import torch
+    from peft import LoraConfig, get_peft_model
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    t0 = time.time()
+    run_id = f"star_{model_key}_{arm}_r{n_rounds}_s{seed}"
+    out_dir = RUN_DIR / run_id
+    out_dir.mkdir(parents=True, exist_ok=True)
+    mpath = model_path(model_key)
+    gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
+    print(f"[E6.2 STaR] START {run_id} device={gpu_name} rounds={n_rounds} K={k_rollouts}", flush=True)
+
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    random.seed(seed)
+
+    bank_train = load_json(C2_DIR / "sql_bank_train.json")
+    bank_test = load_json(C2_DIR / "sql_bank_test.json")
+    schemas = load_json(C2_DIR / "sql_schemas.json")
+
+    tok = AutoTokenizer.from_pretrained(str(mpath), use_fast=True)
+    if tok.pad_token_id is None:
+        tok.pad_token = tok.eos_token
+    kw_chat: Dict[str, Any] = {"tokenize": False, "add_generation_prompt": True}
+    if model_key == "qwen3":
+        kw_chat["enable_thinking"] = False
+
+    def _sp_msgs(r: Dict[str, Any]) -> List[Dict[str, str]]:
+        ev = f"\nHint: {r['evidence']}" if r["evidence"] else ""
+        return [
+            {"role": "system", "content": "You are a SQLite expert. Output ONLY a single valid SQLite SELECT query solving the question."},
+            {"role": "user", "content": f"Database: {r['db_id']}\nSchema:\n{schemas[r['db_id']]}\n\nQuestion: {r['question']}{ev}\n\nSQL:"},
+        ]
+
+    # Sample fixed subset of solvable train questions (n_train_q) for crisp 5-round STaR
+    pool_q = [r for r in bank_train if r["kind"] in ("distinct_tie", "both_ok_distinct", "o37_only", "qwen3_only")]
+    rng = random.Random(seed)
+    rng.shuffle(pool_q)
+    train_qs = pool_q[:n_train_q]
+    test_qs = load_json(C2_DIR / "sql_test_qs.json")[:400]
+
+    base_model = AutoModelForCausalLM.from_pretrained(str(mpath), dtype=torch.bfloat16, device_map={"": 0}, attn_implementation="sdpa")
+    cur_model = base_model
+    is_sd = arm.startswith("sd_")
+
+    rounds_scores: Dict[str, Any] = {}
+    rounds_meta: List[Dict[str, Any]] = []
+    pr_final: Dict[str, Any] = {}
+
+    for rnd in range(1, n_rounds + 1):
+        t_r0 = time.time()
+        _enable_eval_mode(cur_model)
+        tok.padding_side = "left"
+
+        # 1. Sample K rollouts from cur_model on train_qs
+        train_prompts = [tok.apply_chat_template(_sp_msgs(r), **kw_chat) for r in train_qs]
+        curated_pairs: List[Tuple[List[int], List[int]]] = []
+        n_pass_q, n_tie_q = 0, 0
+        distinct_counts: List[int] = []
+
+        for s in range(0, len(train_prompts), 16):
+            batch_r = train_qs[s : s + 16]
+            batch_p = train_prompts[s : s + 16]
+            rep_p = [p for p in batch_p for _ in range(k_rollouts)]
+            enc = tok(rep_p, return_tensors="pt", padding=True, truncation=True, max_length=1280, add_special_tokens=False).to(cur_model.device)
+            in_l = enc["input_ids"].shape[1]
+            with torch.no_grad():
+                gen = cur_model.generate(
+                    **enc, max_new_tokens=192, do_sample=True, temperature=0.8, top_p=0.95,
+                    pad_token_id=tok.pad_token_id, eos_token_id=tok.eos_token_id,
+                )
+            for bi, r in enumerate(batch_r):
+                passing: List[str] = []
+                seen_norm = set()
+                for ki in range(k_rollouts):
+                    sql_g = extract_sql_clean(tok.decode(gen[bi * k_rollouts + ki, in_l:], skip_special_tokens=True))
+                    _, ok, _ = sql_matches(DB_ROOT / f"{r['db_id']}.sqlite", sql_g, r["gold_sql"])
+                    if ok:
+                        norm = " ".join(sql_g.split()).lower()
+                        if norm not in seen_norm:
+                            seen_norm.add(norm)
+                            passing.append(sql_g)
+                distinct_counts.append(len(passing))
+                if not passing:
+                    continue
+                n_pass_q += 1
+                if len(passing) >= 2:
+                    n_tie_q += 1
+                if not is_sd:
+                    if arm == "sp_shortest":
+                        tgt = min(passing, key=lambda x: (len(x), x))
+                    elif arm == "sp_longest":
+                        tgt = max(passing, key=lambda x: (len(x), x))
+                    elif arm == "sp_random":
+                        tgt = rng.choice(passing)
+                    else:
+                        raise ValueError(f"Unknown STaR arm: {arm}")
+                    pids, tids = _encode(tok, _sp_msgs(r), tgt, model_key)
+                    if tids:
+                        curated_pairs.append((pids, tids))
+                else:
+                    # S-D 2-candidate mode: pair passing ties or (passing, failing)
+                    if len(passing) >= 2:
+                        c_a, c_b = passing[0], passing[1]
+                        for ord_i, (c0, c1) in enumerate(((c_a, c_b), (c_b, c_a))):
+                            msgs = render_sql_prompt(schemas[r["db_id"]], r["db_id"], r["question"], r["evidence"], c0, c1)
+                            tgt = c0 if arm == "sd_first" else rng.choice([c0, c1])
+                            pids, tids = _encode(tok, msgs, tgt, model_key)
+                            if tids:
+                                curated_pairs.append((pids, tids))
+
+        # 2. Refit fresh LoRA from base_model (ReST-EM / STaR standard reset!)
+        if hasattr(cur_model, "unload"):
+            base_model = cur_model.unload()
+        base_model.config.use_cache = False
+        base_model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        base_model.enable_input_require_grads()
+        torch.manual_seed(seed + rnd)
+        lcfg = LoraConfig(
+            r=16, lora_alpha=32, lora_dropout=0.0, bias="none", task_type="CAUSAL_LM",
+            target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+        )
+        cur_model = get_peft_model(base_model, lcfg)
+        cur_model.train()
+
+        rng.shuffle(curated_pairs)
+        eff_bs = 8
+        n_use = (len(curated_pairs) // eff_bs) * eff_bs
+        batches = [curated_pairs[i : i + eff_bs] for i in range(0, n_use, eff_bs)] * 2
+        opt = torch.optim.AdamW([p for p in cur_model.parameters() if p.requires_grad], lr=1e-4, weight_decay=0.01)
+        pad_id = tok.pad_token_id
+        for batch in batches:
+            opt.zero_grad(set_to_none=True)
+            for s_mb in range(0, len(batch), 4):
+                mb = batch[s_mb : s_mb + 4]
+                seqs = [p + t for p, t in mb]
+                lbls = [[-100] * len(p) + t for p, t in mb]
+                ml = max(len(x) for x in seqs)
+                inp = torch.full((len(seqs), ml), pad_id, dtype=torch.long, device=cur_model.device)
+                att = torch.zeros((len(seqs), ml), dtype=torch.long, device=cur_model.device)
+                lab = torch.full((len(seqs), ml), -100, dtype=torch.long, device=cur_model.device)
+                for bi, (sq, lb) in enumerate(zip(seqs, lbls)):
+                    inp[bi, : len(sq)] = torch.tensor(sq, dtype=torch.long, device=cur_model.device)
+                    att[bi, : len(sq)] = 1
+                    lab[bi, : len(lb)] = torch.tensor(lb, dtype=torch.long, device=cur_model.device)
+                bm = cur_model.base_model.model
+                h = bm.model(input_ids=inp, attention_mask=att, use_cache=False).last_hidden_state[:, :-1, :]
+                sl = lab[:, 1:]
+                ex_l = []
+                for bi in range(sl.shape[0]):
+                    mr = sl[bi] != -100
+                    if mr.any():
+                        ex_l.append(torch.nn.functional.cross_entropy(bm.lm_head(h[bi, mr]).float(), sl[bi, mr]))
+                if ex_l:
+                    (torch.stack(ex_l).sum() / float(len(batch))).backward()
+            torch.nn.utils.clip_grad_norm_(cur_model.parameters(), 1.0)
+            opt.step()
+
+        # 3. Evaluate round-r policy on held-out BIRD unseen DBs!
+        _enable_eval_mode(cur_model)
+        tok.padding_side = "left"
+        if is_sd:
+            sc_r, pr_r = _eval_bird_conflicts(cur_model, tok, model_key, bank_test, schemas)
+            wf = 100.0 * np.mean([x["correct"] for x in sc_r["wf"]])
+            wl = 100.0 * np.mean([x["correct"] for x in sc_r["wl"]])
+            rounds_scores[f"round_{rnd}"] = sc_r
+            if rnd == n_rounds:
+                pr_final = pr_r
+            rm = {"round": rnd, "n_pass_q": n_pass_q, "n_tie_q": n_tie_q, "mean_distinct_pass": round(float(np.mean(distinct_counts)), 3), "wf_pct": round(wf, 2), "wl_pct": round(wl, 2), "D_pos_pp": round(wf - wl, 2), "wall_secs": round(time.time() - t_r0, 1)}
+            print(f"  [{run_id}] R{rnd} ties={n_tie_q} div={rm['mean_distinct_pass']:.2f} wf={wf:.2f}% wl={wl:.2f}% D={wf-wl:+.2f}pp", flush=True)
+        else:
+            ev_p = [tok.apply_chat_template(_sp_msgs(r), **kw_chat) for r in test_qs]
+            gens = []
+            with torch.no_grad():
+                for s in range(0, len(ev_p), 32):
+                    enc = tok(ev_p[s : s + 32], return_tensors="pt", padding=True, truncation=True, max_length=1280, add_special_tokens=False).to(cur_model.device)
+                    in_l = enc["input_ids"].shape[1]
+                    out = cur_model.generate(**enc, max_new_tokens=192, do_sample=False, pad_token_id=tok.pad_token_id, eos_token_id=tok.eos_token_id)
+                    for bi in range(out.shape[0]):
+                        gens.append(extract_sql_clean(tok.decode(out[bi, in_l:], skip_special_tokens=True)))
+            sc_rows, pr_rows = [], []
+            for r, g in zip(test_qs, gens):
+                ex_ok, ok, _ = sql_matches(DB_ROOT / f"{r['db_id']}.sqlite", g, r["gold_sql"])
+                sc_rows.append({"id": r["id"], "db_id": r["db_id"], "exec_ok": int(ex_ok), "correct": int(ok), "char_len": len(g)})
+                pr_rows.append({"id": r["id"], "db_id": r["db_id"], "sql": g})
+            rounds_scores[f"round_{rnd}"] = {"sp_test": sc_rows}
+            if rnd == n_rounds:
+                pr_final = {"sp_test": pr_rows}
+            acc = 100.0 * np.mean([x["correct"] for x in sc_rows])
+            mlen = float(np.mean([x["char_len"] for x in sc_rows]))
+            rm = {"round": rnd, "n_pass_q": n_pass_q, "n_tie_q": n_tie_q, "mean_distinct_pass": round(float(np.mean(distinct_counts)), 3), "acc_pct": round(acc, 2), "mean_chars": round(mlen, 1), "wall_secs": round(time.time() - t_r0, 1)}
+            print(f"  [{run_id}] R{rnd} ties={n_tie_q} div={rm['mean_distinct_pass']:.2f} acc={acc:.2f}% mean_chars={mlen:.1f}", flush=True)
+        rounds_meta.append(rm)
+
+    cur_model.save_pretrained(str(out_dir / "adapter_final"))
+    scores_sha = save_json(out_dir / "scores.json", rounds_scores, privacy_check=True, overwrite=True)
+    save_json(out_dir / "private_generations.json", pr_final, privacy_check=False, overwrite=True)
+    save_json(
+        out_dir / "complete.json",
+        {
+            "experiment": "E6.2_STaR_5Round_SQL",
+            "run_id": run_id,
+            "model_key": model_key,
+            "arm": arm,
+            "n_rounds": n_rounds,
+            "k_rollouts": k_rollouts,
+            "seed": seed,
+            "rounds_meta": rounds_meta,
+            "scores_sha256": scores_sha,
+            "private_gen_sha256": sha256_file(out_dir / "private_generations.json"),
+            "wall_secs": round(time.time() - t0, 2),
+            "timestamp_utc": utc_now(),
+        },
+        privacy_check=True,
+        overwrite=True,
+    )
+
+
 def check_e6_run(run_id: str) -> None:
     out_dir = RUN_DIR / run_id
     comp = load_json(out_dir / "complete.json")
@@ -482,10 +736,17 @@ def check_e6_run(run_id: str) -> None:
     assert sha256_file(out_dir / "private_generations.json") == comp["private_gen_sha256"]
 
     bank_test = load_json(C2_DIR / "sql_bank_test.json")
+    test_qs = load_json(C2_DIR / "sql_test_qs.json")
     gold_by_id = {r["id"]: (r["db_id"], r["gold_sql"]) for r in bank_test}
-    final_sc = scores[f"step_{comp['n_steps']}"] if "step_0" in scores else scores
-    for k in ("wf", "wl"):
-        for sr, pr in zip(final_sc[k], priv[k]):
+    gold_by_id.update({r["id"]: (r["db_id"], r["gold_sql"]) for r in test_qs})
+    if "step_0" in scores:
+        final_sc = scores[f"step_{comp['n_steps']}"]
+    elif f"round_{comp.get('n_rounds', 0)}" in scores:
+        final_sc = scores[f"round_{comp['n_rounds']}"]
+    else:
+        final_sc = scores
+    for k, s_rows in final_sc.items():
+        for sr, pr in zip(s_rows, priv[k]):
             assert sr["id"] == pr["id"]
             db_id, gsql = gold_by_id[sr["id"]]
             _, ok, _ = sql_matches(DB_ROOT / f"{db_id}.sqlite", pr["sql"], gsql)
@@ -501,10 +762,12 @@ def check_e6_run(run_id: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["dpo", "grpo", "check"])
+    ap.add_argument("cmd", choices=["dpo", "star", "grpo", "check"])
     ap.add_argument("--model", default="o37")
     ap.add_argument("--arm", default="first")
     ap.add_argument("--beta", type=float, default=0.1)
+    ap.add_argument("--rounds", type=int, default=5)
+    ap.add_argument("--k-rollouts", type=int, default=4)
     ap.add_argument("--init-adapter", default=None)
     ap.add_argument("--init-label", default="base")
     ap.add_argument("--shaping", default="clean", choices=["clean", "slot1_bonus", "len_penalty"])
@@ -514,6 +777,8 @@ def main() -> None:
     args = ap.parse_args()
     if args.cmd == "dpo":
         run_dpo(args.model, args.arm, args.seed, beta=args.beta)
+    elif args.cmd == "star":
+        run_star(args.model, args.arm, args.seed, n_rounds=args.rounds, k_rollouts=args.k_rollouts)
     elif args.cmd == "grpo":
         run_grpo(args.model, args.init_adapter, args.init_label, args.shaping, args.seed, n_steps=args.steps)
     elif args.cmd == "check":
