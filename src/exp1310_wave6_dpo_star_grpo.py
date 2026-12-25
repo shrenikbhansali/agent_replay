@@ -760,9 +760,116 @@ def check_e6_run(run_id: str) -> None:
     print(f"[E6 check] VERIFIED {run_id}", flush=True)
 
 
+def report_e6(mode: str, models: List[str], seeds: List[int]) -> None:
+    """Aggregate verified Wave 6 runs (dpo, star, or grpo) with 10k DB-cluster x seed bootstrap."""
+    checked_digests: Dict[str, str] = {}
+    by_model: Dict[str, Any] = {}
+
+    for m in models:
+        if mode == "dpo":
+            by_beta: Dict[str, Any] = {}
+            for btag in ("b10", "b30"):
+                arm_d: Dict[str, List[np.ndarray]] = {"first": [], "last": [], "equal": []}
+                clusters: List[str] = []
+                for s in seeds:
+                    for a in ("first", "last", "equal"):
+                        rid = f"dpo_{m}_{a}_{btag}_s{s}"
+                        if not (RUN_DIR / rid / "checked.json").exists():
+                            continue
+                        chk = load_json(RUN_DIR / rid / "checked.json")
+                        assert chk["verified"]
+                        checked_digests[rid] = chk["scores_sha256"]
+                        sc = load_json(RUN_DIR / rid / "scores.json")
+                        if not clusters:
+                            clusters = [r["db_id"] for r in sc["wf"]]
+                        arm_d[a].append(np.array([r["correct"] for r in sc["wf"]]) - np.array([r["correct"] for r in sc["wl"]]))
+                if arm_d["first"] and arm_d["last"]:
+                    fm, lm = np.array(arm_d["first"], dtype=np.float64), np.array(arm_d["last"], dtype=np.float64)
+                    entry: Dict[str, Any] = {
+                        "n_seeds": len(fm),
+                        "D_first_pp": cluster_seed_bootstrap(fm, clusters, n_draws=10_000, seed=61001),
+                        "D_last_pp": cluster_seed_bootstrap(lm, clusters, n_draws=10_000, seed=61002),
+                        "Delta_pos_pp": cluster_seed_bootstrap(0.5 * (fm - lm), clusters, n_draws=10_000, seed=61003),
+                    }
+                    if arm_d["equal"]:
+                        entry["D_equal_pp"] = cluster_seed_bootstrap(np.array(arm_d["equal"], dtype=np.float64), clusters, n_draws=10_000, seed=61004, tost_margin=3.0)
+                    by_beta[btag] = entry
+            by_model[m] = by_beta
+
+        elif mode == "star":
+            arms_out: Dict[str, Any] = {}
+            for a in ("sp_shortest", "sp_longest", "sp_random", "sd_first", "sd_redraw"):
+                metas = []
+                for s in seeds:
+                    rid = f"star_{m}_{a}_r5_s{s}"
+                    if not (RUN_DIR / rid / "checked.json").exists():
+                        continue
+                    chk = load_json(RUN_DIR / rid / "checked.json")
+                    assert chk["verified"]
+                    checked_digests[rid] = chk["scores_sha256"]
+                    metas.append(load_json(RUN_DIR / rid / "complete.json")["rounds_meta"])
+                if metas:
+                    by_r = []
+                    for ri in range(len(metas[0])):
+                        row = {"round": ri + 1, "n_seeds": len(metas)}
+                        for k in ("mean_distinct_pass", "acc_pct", "mean_chars", "wf_pct", "wl_pct", "D_pos_pp"):
+                            if k in metas[0][ri]:
+                                row[k] = round(float(np.mean([mt[ri][k] for mt in metas])), 3)
+                        by_r.append(row)
+                    arms_out[a] = by_r
+            by_model[m] = arms_out
+
+        elif mode == "grpo":
+            out_g: Dict[str, Any] = {}
+            for init_l in ("first", "last", "equal", "base"):
+                for sh in ("clean", "slot1_bonus", "len_penalty"):
+                    step_d: Dict[str, List[np.ndarray]] = defaultdict(list)
+                    clusters = []
+                    for s in seeds:
+                        rid = f"grpo_{m}_{init_l}_{sh}_s{s}"
+                        if not (RUN_DIR / rid / "checked.json").exists():
+                            continue
+                        chk = load_json(RUN_DIR / rid / "checked.json")
+                        assert chk["verified"]
+                        checked_digests[rid] = chk["scores_sha256"]
+                        sc = load_json(RUN_DIR / rid / "scores.json")
+                        for sk, sv in sc.items():
+                            if not clusters:
+                                clusters = [r["db_id"] for r in sv["wf"]]
+                            step_d[sk].append(np.array([r["correct"] for r in sv["wf"]]) - np.array([r["correct"] for r in sv["wl"]]))
+                    if step_d:
+                        out_g[f"{init_l}_{sh}"] = {
+                            sk: cluster_seed_bootstrap(np.array(v, dtype=np.float64), clusters, n_draws=10_000, seed=63001, tost_margin=3.0)
+                            for sk, v in sorted(step_d.items())
+                        }
+            by_model[m] = out_g
+
+    card = {
+        "experiment": f"E6_{mode.upper()}_SQL",
+        "script": "src/exp1310_wave6_dpo_star_grpo.py",
+        "script_sha256": sha256_file(Path(__file__)),
+        "git_head": git_head_sha(),
+        "timestamp_utc": utc_now(),
+        "mode": mode,
+        "models": models,
+        "seeds": seeds,
+        "checked_score_digests": checked_digests,
+        "by_model": by_model,
+    }
+    p = OUT_DIR / f"summary_{mode}.json"
+    digest = save_json(p, card, privacy_check=True, overwrite=True)
+    save_json(
+        OUT_DIR / f"checked_{mode}.json",
+        {"verified": True, "summary_sha256": digest, "n_runs": len(checked_digests), "timestamp_utc": utc_now()},
+        privacy_check=True,
+        overwrite=True,
+    )
+    print(f"[E6 report] Wrote {p} sha256={digest} n_runs={len(checked_digests)}", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["dpo", "star", "grpo", "check"])
+    ap.add_argument("cmd", choices=["dpo", "star", "grpo", "check", "report"])
     ap.add_argument("--model", default="o37")
     ap.add_argument("--arm", default="first")
     ap.add_argument("--beta", type=float, default=0.1)
@@ -774,6 +881,9 @@ def main() -> None:
     ap.add_argument("--steps", type=int, default=80)
     ap.add_argument("--seed", type=int, default=131001)
     ap.add_argument("--run-id", default="")
+    ap.add_argument("--mode", default="dpo", choices=["dpo", "star", "grpo"])
+    ap.add_argument("--models", default="o37,qwen3")
+    ap.add_argument("--seeds", default="131001,131002,131003")
     args = ap.parse_args()
     if args.cmd == "dpo":
         run_dpo(args.model, args.arm, args.seed, beta=args.beta)
@@ -783,6 +893,8 @@ def main() -> None:
         run_grpo(args.model, args.init_adapter, args.init_label, args.shaping, args.seed, n_steps=args.steps)
     elif args.cmd == "check":
         check_e6_run(args.run_id)
+    elif args.cmd == "report":
+        report_e6(args.mode, [x.strip() for x in args.models.split(",")], [int(x) for x in args.seeds.split(",")])
 
 
 if __name__ == "__main__":

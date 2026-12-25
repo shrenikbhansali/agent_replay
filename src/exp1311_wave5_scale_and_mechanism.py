@@ -402,9 +402,131 @@ def check_scale_run(run_id: str) -> None:
     print(f"[E5 check] VERIFIED {run_id}: {acc}", flush=True)
 
 
+def report_scale(models: List[str], seeds: List[int]) -> None:
+    """Aggregate E5.1 scaling ladder, E5.2 spec curve, and E5.3 thinking/sandbox boundaries."""
+    from scipy.stats import spearmanr
+
+    checked_digests: Dict[str, str] = {}
+    scale_rows: List[Dict[str, Any]] = []
+
+    for m in models:
+        is4b = m in ("qwen25_32b", "ms24")
+        st = "r16_lr100_4b" if is4b else "r16_lr100"
+        base_rid = f"{m}_base_{st}_s131101"
+        if not (RUN_DIR / base_rid / "checked.json").exists():
+            continue
+        b_chk = load_json(RUN_DIR / base_rid / "checked.json")
+        assert b_chk["verified"]
+        checked_digests[base_rid] = b_chk["scores_sha256"]
+        b_sc = load_json(RUN_DIR / base_rid / "scores.json")
+        b_wf = np.array([r["correct"] for r in b_sc["wf"]], dtype=np.float64)
+        b_wl = np.array([r["correct"] for r in b_sc["wl"]], dtype=np.float64)
+        delta_base_pct = 100.0 * (0.5 * float(b_wf.mean() + b_wl.mean()) - 0.5)
+        base_acc_pct = 50.0 * float(b_wf.mean() + b_wl.mean())
+        clusters = [r["db_id"] for r in b_sc["wf"]]
+
+        f_d, l_d, f_acc, l_acc = [], [], [], []
+        sbx_f, sbx_l, thk_f, thk_l = [], [], [], []
+        used_seeds = []
+        for s in seeds:
+            rf = f"{m}_first_{st}_s{s}"
+            rl = f"{m}_last_{st}_s{s}"
+            if not ((RUN_DIR / rf / "checked.json").exists() and (RUN_DIR / rl / "checked.json").exists()):
+                continue
+            cf, cl = load_json(RUN_DIR / rf / "checked.json"), load_json(RUN_DIR / rl / "checked.json")
+            assert cf["verified"] and cl["verified"]
+            checked_digests[rf] = cf["scores_sha256"]
+            checked_digests[rl] = cl["scores_sha256"]
+            sf, sl = load_json(RUN_DIR / rf / "scores.json"), load_json(RUN_DIR / rl / "scores.json")
+            fwf, fwl = np.array([r["correct"] for r in sf["wf"]]), np.array([r["correct"] for r in sf["wl"]])
+            lwf, lwl = np.array([r["correct"] for r in sl["wf"]]), np.array([r["correct"] for r in sl["wl"]])
+            f_d.append(fwf - fwl)
+            l_d.append(lwf - lwl)
+            f_acc.append(0.5 * (fwf + fwl))
+            l_acc.append(0.5 * (lwf + lwl))
+            used_seeds.append(s)
+            if "sandbox_wf" in sf and "sandbox_wf" in sl:
+                sbx_f.append(np.array([r["correct"] for r in sf["sandbox_wf"]]) - np.array([r["correct"] for r in sf["sandbox_wl"]]))
+                sbx_l.append(np.array([r["correct"] for r in sl["sandbox_wf"]]) - np.array([r["correct"] for r in sl["sandbox_wl"]]))
+            if "think_wf" in sf and "think_wf" in sl:
+                thk_f.append(np.array([r["correct"] for r in sf["think_wf"]]) - np.array([r["correct"] for r in sf["think_wl"]]))
+                thk_l.append(np.array([r["correct"] for r in sl["think_wf"]]) - np.array([r["correct"] for r in sl["think_wl"]]))
+        if not used_seeds:
+            continue
+        f_d_a, l_d_a = np.array(f_d, dtype=np.float64), np.array(l_d, dtype=np.float64)
+        row: Dict[str, Any] = {
+            "model": m,
+            "n_seeds": len(used_seeds),
+            "base_acc_pct": round(base_acc_pct, 3),
+            "delta_base_pct": round(delta_base_pct, 3),
+            "trained_acc_pct": round(100.0 * 0.5 * float(np.mean(f_acc) + np.mean(l_acc)), 3),
+            "D_first_pp": cluster_seed_bootstrap(f_d_a, clusters, n_draws=10_000, seed=51001),
+            "D_last_pp": cluster_seed_bootstrap(l_d_a, clusters, n_draws=10_000, seed=51002),
+            "Delta_pos_pp": cluster_seed_bootstrap(0.5 * (f_d_a - l_d_a), clusters, n_draws=10_000, seed=51003, tost_margin=3.0),
+        }
+        if sbx_f and sbx_l:
+            sf_a, sl_a = np.array(sbx_f, dtype=np.float64), np.array(sbx_l, dtype=np.float64)
+            row["sandbox_Delta_pos_pp"] = cluster_seed_bootstrap(0.5 * (sf_a - sl_a), clusters, n_draws=10_000, seed=53001, tost_margin=3.0)
+        if thk_f and thk_l:
+            tf_a, tl_a = np.array(thk_f, dtype=np.float64), np.array(thk_l, dtype=np.float64)
+            row["thinking_Delta_pos_pp"] = cluster_seed_bootstrap(0.5 * (tf_a - tl_a), clusters, n_draws=10_000, seed=53002, tost_margin=3.0)
+        scale_rows.append(row)
+
+    corr = {}
+    if len(scale_rows) >= 3:
+        xs = np.array([r["delta_base_pct"] for r in scale_rows])
+        ys = np.array([r["Delta_pos_pp"]["mean"] for r in scale_rows])
+        sp = spearmanr(xs, ys)
+        corr = {"n_models": len(scale_rows), "spearman_r": round(float(sp.statistic), 4), "spearman_p": round(float(sp.pvalue), 6)}
+
+    # Also collect E5.2 spec curve if verified
+    spec_rows = []
+    for m in ("o37", "qwen3"):
+        for r, ltag in ((4, "lr100"), (16, "lr100"), (64, "lr100"), (16, "lr30"), (16, "lr300")):
+            fd, ld, clusters = [], [], []
+            for s in seeds:
+                rf, rl = f"{m}_first_r{r}_{ltag}_s{s}", f"{m}_last_r{r}_{ltag}_s{s}"
+                if not ((RUN_DIR / rf / "checked.json").exists() and (RUN_DIR / rl / "checked.json").exists()):
+                    continue
+                cf, cl = load_json(RUN_DIR / rf / "checked.json"), load_json(RUN_DIR / rl / "checked.json")
+                checked_digests[rf] = cf["scores_sha256"]
+                checked_digests[rl] = cl["scores_sha256"]
+                sf, sl = load_json(RUN_DIR / rf / "scores.json"), load_json(RUN_DIR / rl / "scores.json")
+                if not clusters:
+                    clusters = [x["db_id"] for x in sf["wf"]]
+                fd.append(np.array([x["correct"] for x in sf["wf"]]) - np.array([x["correct"] for x in sf["wl"]]))
+                ld.append(np.array([x["correct"] for x in sl["wf"]]) - np.array([x["correct"] for x in sl["wl"]]))
+            if fd:
+                spec_rows.append({
+                    "model": m, "lora_r": r, "lr_tag": ltag, "n_seeds": len(fd),
+                    "Delta_pos_pp": cluster_seed_bootstrap(0.5 * (np.array(fd) - np.array(ld)), clusters, n_draws=10_000, seed=52001),
+                })
+
+    card = {
+        "experiment": "E5_MultiFamily_Scale_Spec_Boundary",
+        "script": "src/exp1311_wave5_scale_and_mechanism.py",
+        "script_sha256": sha256_file(Path(__file__)),
+        "git_head": git_head_sha(),
+        "timestamp_utc": utc_now(),
+        "checked_score_digests": checked_digests,
+        "scale_ladder": scale_rows,
+        "delta_vs_Delta_correlation": corr,
+        "spec_curve": spec_rows,
+    }
+    p = OUT_DIR / "summary.json"
+    digest = save_json(p, card, privacy_check=True, overwrite=True)
+    save_json(
+        OUT_DIR / "checked.json",
+        {"verified": True, "summary_sha256": digest, "n_runs": len(checked_digests), "timestamp_utc": utc_now()},
+        privacy_check=True,
+        overwrite=True,
+    )
+    print(f"[E5 report] Wrote {p} sha256={digest} n_models={len(scale_rows)} n_spec={len(spec_rows)}", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["run", "check"])
+    ap.add_argument("cmd", choices=["run", "check", "report"])
     ap.add_argument("--model", default="o37")
     ap.add_argument("--arm", default="first")
     ap.add_argument("--seed", type=int, default=131101)
@@ -416,6 +538,8 @@ def main() -> None:
     ap.add_argument("--use-4bit", action="store_true")
     ap.add_argument("--pure-ties", action="store_true")
     ap.add_argument("--run-id", default="")
+    ap.add_argument("--models", default="qwen3_06b,qwen3_17b,qwen3,qwen25_7b,qwen25_14b,qwen25_32b,llama32_1b,llama31_8b,o37,olmo13,gr8,phi14")
+    ap.add_argument("--seeds", default="131101,131102,131103")
     args = ap.parse_args()
     if args.cmd == "run":
         run_scale_spec(
@@ -426,6 +550,8 @@ def main() -> None:
         )
     elif args.cmd == "check":
         check_scale_run(args.run_id)
+    elif args.cmd == "report":
+        report_scale([x.strip() for x in args.models.split(",")], [int(x) for x in args.seeds.split(",")])
 
 
 if __name__ == "__main__":
