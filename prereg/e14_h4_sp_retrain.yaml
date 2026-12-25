@@ -1,0 +1,45 @@
+study_id: E1.4_real_h4_ultrafeedback_sp_retraining
+phase: confirmatory_l2_l3_real_pipeline_sp
+claim: C4_real_pipeline_retraining_and_C2_prompt_only_SP
+created_utc: "2026-12-25T01:25:30Z"
+script: src/exp1304_h4_sp_retrain.py
+data_manifest:
+  n_train_aligned: 61113
+  n_distinct_ties: 17407
+  n_single_winners: 43706
+  train_sha256: c8bacb8120a14eeb7b4c1ed1bf6d971a9175dc7d18af3c2cbd64f851a2305b81
+  n_ifeval_eval: 256
+  ifeval_sha256: c87388fda92a2644243387d641738ffec8172aff59baac90fb5e836f48f41bcb
+  n_h4_test_gen: 128
+  h4_test_gen_sha256: c1152d651cbb6b7237a99854e05333c97bfdeb0ed46c33605bb2607ab938ad0b
+
+design:
+  setting: S-P (prompt-only, ZERO candidate alternatives displayed!)
+  models: [o37, qwen3]
+  arms: [first_max, last_max, random_max]
+  paired_seeds: [130401, 130402, 130403]
+  invariants:
+    - Identical LoRA initialization digest across all 3 arms per (model, seed)
+    - Identical prompt-order batch digest across all 3 arms per (model, seed)
+    - Bit-for-bit identical target responses on all 43,706 single-winner rows
+    - Targets differ ONLY on the 17,407 equal-overall-score distinct ties
+  schedule:
+    epochs: 1
+    eff_batch_size: 32
+    lora_r: 16
+    lora_alpha: 32
+    peak_lr: 1.0e-4
+    min_lr: 1.0e-5
+    warmup_frac: 0.03
+    max_seq_len: 1536
+
+preregistered_hypotheses:
+  H1.4a_sp_heldout_tie_shift:
+    endpoint: first_max minus last_max log-odds margin on p1_uf_ties (n=562) and quality-controlled fg_early <= fg_late (n=351)
+    prediction: Strictly positive log-odds shift and win_rate > 50% (95% cluster x seed bootstrap CI > 0) for BOTH o37 and qwen3, proving pure prompt-only SFT absorbs H4's alphabetical tie-breaker without ever seeing competing drafts.
+  H1.4b_random_max_mitigation:
+    endpoint: first_max minus random_max vs first_max minus last_max
+    prediction: random_max sits strictly intermediate between first_max and last_max, removing the alphabetical model-family drift.
+  H1.4c_downstream_generation_and_ifeval:
+    endpoint: Paired first_max vs last_max differences on IFEval strict/instruction pass rate (n=256), H4 test_sft generated response length/structure (n=128), and RewardBench 2 accuracy (n=512).
+    decision: Report exact CIs honestly whether positive, negative, or null (with TOST if near zero).

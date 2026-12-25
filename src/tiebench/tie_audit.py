@@ -287,17 +287,31 @@ def audit_records(
                 "excess_count": round(float(obs_s - exp_s), 3),
                 "excess_rate": round(float((obs_s - exp_s) / n_s), 5) if n_s else 0.0,
             }
-        # Permutation test for total L1 imbalance across sources
+        # Permutation test for total L1 imbalance across sources (vectorized over indices)
         obs_l1 = sum(abs(src_counts_obs[s] - src_counts_exp[s]) for s in all_srcs)
         rng = np.random.default_rng(seed + 2)
-        p_src_lists = [[r.sources[i] for i in r.passing_indices] for r in diff_src_ties]
-        perm_l1 = np.empty(n_perm, dtype=np.float64)
-        for b in range(n_perm):
-            c_sim: Counter[str] = Counter()
-            for sl in p_src_lists:
-                c_sim[sl[rng.integers(0, len(sl))]] += 1
-            perm_l1[b] = sum(abs(c_sim[s] - src_counts_exp[s]) for s in all_srcs)
-        p_src_perm = float((1 + np.sum(perm_l1 >= obs_l1 - 1e-12)) / (n_perm + 1)) if diff_src_ties else 1.0
+        src_to_id = {s: idx for idx, s in enumerate(all_srcs)}
+        n_s = len(all_srcs)
+        exp_arr = np.array([src_counts_exp[s] for s in all_srcs], dtype=np.float64)
+        # Pad passing source IDs into a fixed (n_diff, max_m) matrix for fast numpy sampling
+        if diff_src_ties:
+            max_m = max(len(r.passing_indices) for r in diff_src_ties)
+            mat = np.zeros((len(diff_src_ties), max_m), dtype=np.int32)
+            lens_m = np.empty(len(diff_src_ties), dtype=np.int32)
+            for ti, r in enumerate(diff_src_ties):
+                p_ids = [src_to_id[r.sources[i]] for i in r.passing_indices]
+                lens_m[ti] = len(p_ids)
+                mat[ti, : len(p_ids)] = p_ids
+            row_idx = np.arange(len(diff_src_ties))
+            perm_l1 = np.empty(n_perm, dtype=np.float64)
+            for b in range(n_perm):
+                pick = (rng.random(len(diff_src_ties)) * lens_m).astype(np.int32)
+                chosen_ids = mat[row_idx, pick]
+                counts = np.bincount(chosen_ids, minlength=n_s).astype(np.float64)
+                perm_l1[b] = float(np.abs(counts - exp_arr).sum())
+            p_src_perm = float((1 + np.sum(perm_l1 >= obs_l1 - 1e-12)) / (n_perm + 1))
+        else:
+            p_src_perm = 1.0
         source_stats = {
             "n_diff_source_ties": len(diff_src_ties),
             "l1_excess": float(obs_l1),

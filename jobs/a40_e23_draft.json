@@ -1,0 +1,12 @@
+{
+  "tag": "a40_e23_draft_and_e14_base",
+  "description": "E2.3 BIRD 35-DB SQL solver drafting (4 GPUs) + E1.4 base reference evals (2 GPUs) on heck-srv1",
+  "jobs": [
+    {"label": "e23_draft_o37_train", "gpus": 1, "gpu_argv": ["src/exp1306_c2_conditional.py", "draft", "--solver", "o37", "--split", "train"], "check_argv": ["-c", "import json; d=json.load(open('.bench/oral/e23_c2/drafts_o37_train.json')); assert len(d)>1500"]},
+    {"label": "e23_draft_qwen3_train", "gpus": 1, "gpu_argv": ["src/exp1306_c2_conditional.py", "draft", "--solver", "qwen3", "--split", "train"], "check_argv": ["-c", "import json; d=json.load(open('.bench/oral/e23_c2/drafts_qwen3_train.json')); assert len(d)>1500"]},
+    {"label": "e23_draft_o37_test", "gpus": 1, "gpu_argv": ["src/exp1306_c2_conditional.py", "draft", "--solver", "o37", "--split", "test"], "check_argv": ["-c", "import json; d=json.load(open('.bench/oral/e23_c2/drafts_o37_test.json')); assert len(d)>700"]},
+    {"label": "e23_draft_qwen3_test", "gpus": 1, "gpu_argv": ["src/exp1306_c2_conditional.py", "draft", "--solver", "qwen3", "--split", "test"], "check_argv": ["-c", "import json; d=json.load(open('.bench/oral/e23_c2/drafts_qwen3_test.json')); assert len(d)>700"]},
+    {"label": "e14_o37_base_s1", "gpus": 1, "gpu_argv": ["src/exp1304_h4_sp_retrain.py", "run", "--model", "o37", "--arm", "base", "--seed", "130401"], "check_argv": ["src/exp1304_h4_sp_retrain.py", "check", "--model", "o37", "--arm", "base", "--seed", "130401"]},
+    {"label": "e14_qwen3_base_s1", "gpus": 1, "gpu_argv": ["src/exp1304_h4_sp_retrain.py", "run", "--model", "qwen3", "--arm", "base", "--seed", "130401"], "check_argv": ["src/exp1304_h4_sp_retrain.py", "check", "--model", "qwen3", "--arm", "base", "--seed", "130401"]}
+  ]
+}

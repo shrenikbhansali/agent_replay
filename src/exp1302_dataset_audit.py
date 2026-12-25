@@ -289,43 +289,46 @@ def audit_ultrafeedback_h4() -> Dict[str, Any]:
 
 
 def audit_prm800k() -> Dict[str, Any]:
-    """Audit PRM800K Phase 2 train & test multi-step ties (position + length + step depth)."""
+    """Audit PRM800K Phase 1 (actual chosen_completion) & Phase 2 (all positive ties)."""
     out: Dict[str, Any] = {}
-    for split in ("train", "test"):
-        recs: List[SelectionRecord] = []
-        n_steps_total = 0
-        n_pos_steps = 0
-        chosen_matches_first = 0
-        chosen_in_pos = 0
-        depth_ties: Counter[int] = Counter()
-        with gzip.open(AC1231 / f"phase2_{split}.jsonl.gz", "rt", encoding="utf-8") as f:
-            for q_idx, line in enumerate(f):
-                item = json.loads(line)
-                if item.get("is_initial_screening_question") or item.get("is_quality_control_question"):
-                    continue
-                pre_steps = item["question"]["pre_generated_steps"]
-                for j, step in enumerate(item["label"]["steps"]):
-                    n_steps_total += 1
-                    opts = step.get("completions") or []
-                    if step.get("human_completion") is not None or len(opts) < 2:
+    for phase in ("phase1", "phase2"):
+        for split in ("train", "test"):
+            recs: List[SelectionRecord] = []
+            n_steps_total = 0
+            n_pos_steps = 0
+            n_tie_steps = 0
+            chosen_matches_first = 0
+            depth_ties: Counter[int] = Counter()
+            with gzip.open(AC1231 / f"{phase}_{split}.jsonl.gz", "rt", encoding="utf-8") as f:
+                for q_idx, line in enumerate(f):
+                    item = json.loads(line)
+                    if item.get("is_initial_screening_question") or item.get("is_quality_control_question"):
                         continue
-                    if any(x.get("flagged") for x in opts):
-                        continue
-                    ratings = [x.get("rating") for x in opts]
-                    if not all(type(v) is int and v in (-1, 0, 1) for v in ratings):
-                        continue
-                    if max(ratings) != 1:
-                        continue
-                    texts = [x.get("text", "") for x in opts]
-                    if j >= len(pre_steps) or pre_steps[j] not in texts:
-                        continue
-                    n_pos_steps += 1
-                    pos_idxs = [i for i, v in enumerate(ratings) if v == 1]
-                    # Check how the actual trajectory step (pre_steps[j]) relates to pos_idxs
-                    sel_idx = texts.index(pre_steps[j])
-                    if sel_idx in pos_idxs:
-                        chosen_in_pos += 1
+                    for j, step in enumerate(item["label"]["steps"]):
+                        n_steps_total += 1
+                        opts = step.get("completions") or []
+                        if step.get("human_completion") is not None or len(opts) < 2:
+                            continue
+                        if any(x.get("flagged") for x in opts):
+                            continue
+                        ratings = [x.get("rating") for x in opts]
+                        if not all(type(v) is int and v in (-1, 0, 1) for v in ratings):
+                            continue
+                        pos_idxs = [i for i, v in enumerate(ratings) if v == 1]
+                        if not pos_idxs:
+                            continue
+                        texts = [x.get("text", "") for x in opts]
+                        n_pos_steps += 1
+                        # Phase 1 has explicit chosen_completion; Phase 2 has chosen_completion=None -> audit standard first-max
+                        ch = step.get("chosen_completion")
+                        if phase == "phase1":
+                            if ch is None or ch not in pos_idxs:
+                                continue
+                            sel_idx = int(ch)
+                        else:
+                            sel_idx = pos_idxs[0]
                         if len(pos_idxs) >= 2:
+                            n_tie_steps += 1
                             depth_ties[min(j, 10)] += 1
                             if sel_idx == pos_idxs[0]:
                                 chosen_matches_first += 1
@@ -338,7 +341,7 @@ def audit_prm800k() -> Dict[str, Any]:
                             tgroups.append(norm_map[nt])
                         recs.append(
                             SelectionRecord(
-                                request_id=f"prm_{split}_{q_idx}_{j}",
+                                request_id=f"prm_{phase}_{split}_{q_idx}_{j}",
                                 cluster=f"q_{q_idx}",
                                 n_candidates=len(opts),
                                 passing_indices=pos_idxs,
@@ -348,15 +351,16 @@ def audit_prm800k() -> Dict[str, Any]:
                                 context=f"depth_{min(j, 5)}",
                             )
                         )
-        ta = audit_records(recs, n_perm=1000, n_boot=1000, seed=20261226)
-        out[f"phase2_{split}"] = {
-            "n_steps_total": n_steps_total,
-            "n_eligible_positive_steps": n_pos_steps,
-            "n_selected_in_positive": chosen_in_pos,
-            "selected_is_first_pos_on_ties": chosen_matches_first,
-            "tie_audit": ta,
-            "ties_by_depth_capped10": {str(k): int(v) for k, v in sorted(depth_ties.items())},
-        }
+            ta = audit_records(recs, n_perm=1000, n_boot=1000, seed=20261226)
+            out[f"{phase}_{split}"] = {
+                "selection_mode": "actual_chosen_completion" if phase == "phase1" else "first_max_on_positive_steps",
+                "n_steps_total": n_steps_total,
+                "n_eligible_positive_steps": n_pos_steps,
+                "n_positive_tie_steps": n_tie_steps,
+                "selected_is_first_pos_on_ties": chosen_matches_first,
+                "tie_audit": ta,
+                "ties_by_depth_capped10": {str(k): int(v) for k, v in sorted(depth_ties.items())},
+            }
     return out
 
 
