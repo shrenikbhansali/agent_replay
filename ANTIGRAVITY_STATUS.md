@@ -407,3 +407,20 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - **`E4.1` $K=4$ Pilot:** `k4_qwen3_base` finished (`ord_fwd 46.08%`, `ord_rev 43.47%`, `unaided 48.24%`); `k4_qwen3_logged_s1` finished all `248/248` steps and is evaluating now.
   - **`E1.4` 18-GPU Full H4 `S-P`:** `qwen3` passed step `400/1909` (`loss = 0.8966`, ETA `~6.3h`), zero errors.
   - **Committed `prereg/e23b_c2_pure.yaml` & launching `E2.3b` Pure-Tie `C2` (`τ=1.0`, `299` ties, ~16m/run)** across newly freed `heck-srv1` GPUs 4 & 5!
+
+---
+
+## 2026-12-25 07:05 UTC — `E2.3a` Mixed `C2` Verified & Pushed, Wave 4 `M4b VerAux-Tag` Pareto Breakthrough (`57.55%` / `0.00 pp` Order Gap!), `E2.4a` & `E2.5a` Launched
+
+- **`E2.3a` Mixed-Supervision `C2` (`τ=0.33`, `8/8` Stage-2 verified → `results/oral/e23_c2/{summary,checked}.json`):**
+  - Significant conditional switching on BOTH models even under `614` competing non-ties (`o37`: **`I = +2.77 pp [+1.90, +3.85]`, `p = 0.0001`**; `qwen3`: **`I = +0.69 pp [+0.10, +1.21]`, `p = 0.0296`**), with **6/6 negative controls (`neutral`, `rand_null`, `marker_removed`) passing `TOST ±3.0 pp`**. Companion 3-seed pure-tie `E2.3b` (`τ=1.0`) already `8/24` PASSED (`o37`: exact `100.0/0.0/0.0/100.0%`, global `D_pos = 0.00%`).
+- **Wave 4 `E4.1` Competence Gate `P2` + `P6` SHATTERED & `M4b VerAux-Tag` Pareto Dominance (`qwen3` Seed 1, 10 unseen BIRD DBs, `n=881`):**
+  - `base`: `44.78%` mean (`46.08/43.47%`), `D_pos = -10.00 pp`, `unaided = 48.24%`.
+  - `logged` (FIRST): `56.81%` mean (`54.94/58.68%`, gap `3.74 pp`), `conflict D_pos = +33.64 pp` (`89.32%` wf / `55.68%` wl), `unaided = 50.17%`.
+  - `M2 Redraw+Mix`: `53.97%` mean (`54.26/53.69%`, gap `0.57 pp`), `conflict D_pos = +3.64 pp` (`9.2×` drop!), worst-case `W = 65.00%` (`+9.32 pp` vs `logged`), `unaided = 51.53%`.
+  - **`M4b VerAux-Tag` (`[V: ...]` explicit validity prediction):** **`57.55%` `ord_fwd` / `57.55%` `ord_rev` (`0.00 pp` order gap!! `+7.27 pp` above solo/majority `50.28%`, `+4.54 pp` above sandbox-executable `53.01%`, `+0.74 pp` above `logged`!)**, `conflict D_pos = +4.09 pp` (`72.73%` wf / `68.64%` wl → **`W = 68.64%`, `+12.96 pp` vs `logged`!**), **`unaided = 54.71%` (`+6.47 pp` vs `base`!)**, `echo = 0.00%`! Now running `m3b_prior_setmle_s1` and `m4a_veraux_head_s1`.
+- **Freed GPUs 7 & 0 Immediately Reallocated (`26/26` A40s Saturated):**
+  - Launched `E2.4a` Arbitrary Source Tags (`jobs/a40_e24_nonpos.json`) on GPU 7: FIRST run (`e24_src_o37_t0_s1`) Stage-2 VERIFIED at **`tA = 91.70%` vs `tB = 23.70%` (`D_src = +68.00 pp`, residual `D_pos = -0.52 pp`)** on mixed ties + 200 balanced non-ties!
+  - Launched `E2.5a` Weak-Dose Sweep (`jobs/a40_e25_dose.json`) on GPU 0.
+- **Wave 3 Highlights:** `E3.2a` SQL Plan Cost `10/18` PASSED (strictly monotonic on all completed cells); `E3.1a` Math `S-P` `o37` Seed 1 shows `shortest` `63.00%` (`1,277` chars) > `max_prob` `60.80%` (`1,345` chars) > `longest` `59.00%` (`1,410` chars) on `MATH-500`!
+- **`E1.4` 18-GPU Full H4 `S-P`:** `qwen3` at `step 1300/1909` (ETA **~2.5h** → frees 9 GPUs!), `o37` at `step 1000/1909` (ETA **~4.5h**).
