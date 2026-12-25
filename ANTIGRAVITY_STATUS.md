@@ -551,3 +551,13 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - **`qwen3` (3 seeds, `MATH-500`):** `shortest` `63.13%` (`46.31%` L4–5) vs `longest` `59.27%` (`40.46%` L4–5) → **`longest − shortest = −3.87 pp [−6.60, −1.40]` (`p = 0.0026`)**, Hard L4–5 **`−5.85 pp [−10.05, −1.91]` (`p = 0.0042`)**, `+90.5 chars` (`p = 0.0001`)!
   - **ALL 3 Wave 3 `S-P` studies (`E3.1a` Math + `E3.2a` SQL Latency + `E3.2b` Code Hygiene) are now 100% complete at full 3 paired seeds!**
 - **Wave 8 `E8.1` Preregistered (`prereg/e81_solver_upgrade.yaml`) & Launched on Freed `heck-srv1` GPU 1:** Drafts upgraded `qwen25_32b` (32B) on `881` unseen BIRD test questions and evaluates frozen Wave 4 `K=4` remedies & 3-seed Wave 5 `K=2` adapters under realistic fast→slow solver-upgrade arrival orders! (`heck-srv4` remains 100% clear.)
+
+---
+
+## 2026-12-25 19:18 UTC — Wave 1 `E1.4` Real `61,113`-Row H4 S-P COMPLETE at Full 2 Paired Seeds (`14/14` VERIFIED & PUSHED!) + Wave 9 `E9.1` TabMWP `H1` DEV-ONLY Launched on `heck-srv2` GPU 7!
+
+- **Wave 1 `E1.4` Real `HuggingFaceH4/ultrafeedback_binarized` `train_sft` (`results/oral/e14_h4_sp/{summary,checked}.json`, `14/14` Stage-2 VERIFIED `sha256: 4fe02799...`):**
+  - **`o37` (2 paired seeds `s1, s2`):** `first − last` ALL **`+1.654 [+1.42, +1.90]`** (`72.6%`, `p = 0.0001`; seeds **`1.652, 1.656`**!), `fg<= +1.896`, `len_matched +1.978`, `first − rand +0.850` (exact midpoint), `ctrl +0.00 pp`, external **`RB2 D_pos = +4.05 pp` (`p = 0.0042`)** & **`Arena D_pos = +4.59 pp` (`p = 0.0116`)**!
+  - **`qwen3` (2 paired seeds `s1, s3`):** `first − last` ALL **`+1.933 [+1.66, +2.21]`** (`71.8%`, `p = 0.0001`; seeds **`1.940, 1.927`**!), `fg<= +2.231`, `len_matched +2.398`, `first − rand +0.982` (exact midpoint), `ctrl +0.25 pp`, `Arena D_pos = +5.18 pp` (`p = 0.065`).
+- **Wave 8 `E8.1` Live Milestone:** Upgraded `qwen25_32b` solo BIRD accuracy verified at **`61.86%` (`exec = 91.71%`)** — `+11.6 pp` above `qwen3` (`50.28%`) and `+28.0 pp` above `gr8` (`33.83%`); frozen K=4/K=2 upgrade evaluations now running on `heck-srv1` GPU 1!
+- **Wave 9 `E9.1` TabMWP `H1` DEV-ONLY Launched on Freed `heck-srv2` GPU 7 (`src/exp1315_wave9_tabmwp_h1.py`, `jobs/a40_e91_tabmwp_dev.json`):** Drafting untouched solver pair **`phi14` + `gr8`** on `TabMWP` `train` & `dev` ONLY (sealed `test_SEALED_DO_NOT_OPEN_IN_DEV.json` strictly guarded by `--allow-sealed-confirmatory` + `prereg/wave9_lockbox_predictions.yaml` existence check!). `heck-srv4` remains 100% clear.

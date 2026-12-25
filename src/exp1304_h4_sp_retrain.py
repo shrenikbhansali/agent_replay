@@ -802,8 +802,8 @@ def check_run(model_key: str, arm: str, seed: int) -> None:
     )
 
 
-def build_report(models: List[str], seeds: List[int]) -> Dict[str, Any]:
-    """Aggregate paired 3-seed contrasts (first_max vs last_max vs random_max vs base) across models."""
+def build_report(models: List[str], seeds: List[int], seeds_by_model: Optional[Dict[str, List[int]]] = None) -> Dict[str, Any]:
+    """Aggregate paired multi-seed contrasts (first_max vs last_max vs random_max vs base) across models."""
     meta_ties = load_json(E13_PANELS / "p1_uf_ties.json")
     tie_clusters = [m["cluster"] for m in meta_ties]
     fg_le_mask = np.array([m["fg_early"] <= m["fg_late"] for m in meta_ties], dtype=bool)
@@ -819,10 +819,11 @@ def build_report(models: List[str], seeds: List[int]) -> Dict[str, Any]:
     checked_digests: Dict[str, str] = {}
 
     for m in models:
+        m_seeds = seeds_by_model[m] if (seeds_by_model and m in seeds_by_model) else seeds
         arm_scores: Dict[str, List[Dict[str, Any]]] = {a: [] for a in ARMS}
         # Verify paired causal invariants across all 3 arms per seed!
         paired_certs = []
-        for s in seeds:
+        for s in m_seeds:
             comps = {}
             for a in ARMS:
                 rid = f"{m}_{a}_s{s}"
@@ -992,7 +993,7 @@ def build_report(models: List[str], seeds: List[int]) -> Dict[str, Any]:
 
         # Optional untrained base reference if checked.json exists
         base_ref = None
-        base_rid = f"{m}_base_s{seeds[0]}"
+        base_rid = f"{m}_base_s{m_seeds[0]}"
         if (RUN_DIR / base_rid / "checked.json").exists():
             bchk = load_json(RUN_DIR / base_rid / "checked.json")
             if bchk.get("verified"):
@@ -1024,6 +1025,7 @@ def build_report(models: List[str], seeds: List[int]) -> Dict[str, Any]:
                 }
 
         by_model[m] = {
+            "seeds": m_seeds,
             "paired_certificates": paired_certs,
             "base_reference": base_ref,
             "sp_heldout_ties": sp_ties,
@@ -1094,6 +1096,7 @@ def main() -> None:
     ap.add_argument("--max-train-rows", type=int, default=61113)
     ap.add_argument("--models", default="o37,qwen3")
     ap.add_argument("--seeds", default="130401,130402,130403")
+    ap.add_argument("--seeds-by-model", default="")
     args = ap.parse_args()
     if args.cmd == "build-data":
         build_data()
@@ -1102,7 +1105,13 @@ def main() -> None:
     elif args.cmd == "check":
         check_run(args.model, args.arm, args.seed)
     elif args.cmd == "report":
-        build_report([x.strip() for x in args.models.split(",")], [int(x) for x in args.seeds.split(",")])
+        sbm = None
+        if args.seeds_by_model.strip():
+            sbm = {}
+            for tok in args.seeds_by_model.split(","):
+                mk, sv = tok.split(":")
+                sbm[mk.strip()] = [int(x) for x in sv.split("+")]
+        build_report([x.strip() for x in args.models.split(",")], [int(x) for x in args.seeds.split(",")], seeds_by_model=sbm)
     elif args.cmd == "verify-report":
         verify_report()
 

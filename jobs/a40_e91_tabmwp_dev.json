@@ -1,0 +1,294 @@
+{
+  "tag": "a40_e91_tabmwp_dev",
+  "description": "Wave 9 E9.1 TabMWP H1 DEV-ONLY (phi14+gr8 solver pair, never opens sealed test)",
+  "jobs": [
+    {
+      "label": "e91_draft_phi14_train",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "draft",
+        "--solver",
+        "phi14",
+        "--split",
+        "train"
+      ]
+    },
+    {
+      "label": "e91_draft_gr8_train",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "draft",
+        "--solver",
+        "gr8",
+        "--split",
+        "train"
+      ]
+    },
+    {
+      "label": "e91_draft_phi14_dev",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "draft",
+        "--solver",
+        "phi14",
+        "--split",
+        "dev"
+      ]
+    },
+    {
+      "label": "e91_draft_gr8_dev",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "draft",
+        "--solver",
+        "gr8",
+        "--split",
+        "dev"
+      ]
+    },
+    {
+      "label": "e91_bank_train",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "build-bank",
+        "--split",
+        "train"
+      ]
+    },
+    {
+      "label": "e91_bank_dev",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "build-bank",
+        "--split",
+        "dev"
+      ]
+    },
+    {
+      "label": "e91_dev_o37_base_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "o37",
+        "--arm",
+        "base",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_o37_base_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_o37_first_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_o37_first_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_o37_last_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_o37_last_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_o37_m2_redraw_mix_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "o37",
+        "--arm",
+        "m2_redraw_mix",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_o37_m2_redraw_mix_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_o37_m4b_veraux_tag_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "o37",
+        "--arm",
+        "m4b_veraux_tag",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_o37_m4b_veraux_tag_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_qwen3_base_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "qwen3",
+        "--arm",
+        "base",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_qwen3_base_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_qwen3_first_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_qwen3_first_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_qwen3_last_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_qwen3_last_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_qwen3_m2_redraw_mix_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "qwen3",
+        "--arm",
+        "m2_redraw_mix",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_qwen3_m2_redraw_mix_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_qwen3_m4b_veraux_tag_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "qwen3",
+        "--arm",
+        "m4b_veraux_tag",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_qwen3_m4b_veraux_tag_s131501__dev"
+      ]
+    }
+  ]
+}
