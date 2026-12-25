@@ -337,8 +337,9 @@ def train_and_eval(model_key: str, arm: str, seed: int, eval_split: str = "dev",
 
     t0 = time.time()
     is_qwen3 = "qwen3" in model_key.lower()
-    is_tag = arm == "m4b_veraux_tag"
-    use_unaid_mix = arm in ("m2_redraw_mix", "m4b_veraux_tag")
+    is_tag = arm in ("m4b_veraux_tag", "m4b_veraux_tag_real")
+    use_unaid_mix = arm in ("m2_redraw_mix", "m4b_veraux_tag", "m2_redraw_mix_real", "m4b_veraux_tag_real")
+    is_real_pool = arm.endswith("_real")
 
     mpath = model_path(model_key)
     tok = AutoTokenizer.from_pretrained(str(mpath), use_fast=True)
@@ -359,14 +360,39 @@ def train_and_eval(model_key: str, arm: str, seed: int, eval_split: str = "dev",
             gr_only = [r for r in bank_tr if r["kind"] == "gr_only"]
             rng = random.Random(seed)
             rng.shuffle(ties); rng.shuffle(phi_only); rng.shuffle(gr_only)
-            # Balanced non-ties + ties (exact parity blocks for first/last, redraw for m2/m4b!)
-            n_bal = min(len(phi_only), len(gr_only), 120)
-            train_items = ties[:350] + phi_only[:n_bal] + gr_only[:n_bal]
+            if is_real_pool:
+                # Realistic full-pool L2 deployment (no discarding of real non-tie conflicts!)
+                train_items = ties + phi_only + gr_only
+            else:
+                # Controlled balanced non-ties + ties (exact parity blocks for first/last causal ID)
+                n_bal = min(len(phi_only), len(gr_only), 120)
+                train_items = ties[:350] + phi_only[:n_bal] + gr_only[:n_bal]
             rng.shuffle(train_items)
 
             slots = []
             for idx, r in enumerate(train_items):
-                if r["kind"] == "distinct_tie":
+                if is_real_pool:
+                    # Realistic single-presentation per question (exactly like Study 1237 / Wave 4 E4.2!)
+                    cp, cg = r["cand_phi14"], r["cand_gr8"]
+                    if r["kind"] == "distinct_tie":
+                        # Pre-check shuffle order: flip coin for initial display order
+                        flip0 = (rng.random() < 0.5)
+                        d0, d1 = (cp, cg) if not flip0 else (cg, cp)
+                        if arm == "logged_real":
+                            # Keep first passing in pre-check shuffled display order!
+                            c0, c1, z0, z1, tgt = d0, d1, 1, 1, d0
+                        else:
+                            # REDRAW / VerAux: select target first, then independently redraw display order!
+                            tgt = d0
+                            flip1 = (rng.random() < 0.5)
+                            c0, c1 = (cp, cg) if not flip1 else (cg, cp)
+                            z0, z1 = 1, 1
+                    else:
+                        win, los = (cp, cg) if r["ok_phi14"] else (cg, cp)
+                        flip1 = (rng.random() < 0.5)
+                        c0, c1, z0, z1, tgt = (win, los, 1, 0, win) if not flip1 else (los, win, 0, 1, win)
+                    pairs = [((c0, c1), (z0, z1), tgt)]
+                elif r["kind"] == "distinct_tie":
                     cp, cg = r["cand_phi14"], r["cand_gr8"]
                     if arm in ("first", "logged"):
                         pairs = [((cp, cg), (1, 1), cp), ((cg, cp), (1, 1), cg)]
@@ -509,7 +535,7 @@ def report_split(eval_split: str, allow_sealed: bool = False) -> None:
     for m in ("o37", "qwen3"):
         arms_out: Dict[str, Any] = {}
         arm_scs: Dict[str, List[Dict[str, Any]]] = {}
-        for a in ("base", "first", "last", "m2_redraw_mix", "m4b_veraux_tag"):
+        for a in ("base", "first", "last", "m2_redraw_mix", "m4b_veraux_tag", "logged_real", "m2_redraw_mix_real", "m4b_veraux_tag_real"):
             scs = []
             for s in (131501, 131502, 131503):
                 rid = f"tabmwp_{m}_{a}_s{s}__{eval_split}"

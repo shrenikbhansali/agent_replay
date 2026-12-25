@@ -1,0 +1,138 @@
+{
+  "tag": "a40_e91_tabmwp_dev_real",
+  "description": "Wave 9 E9.1 TabMWP DEV realistic full-pool L2 arms (logged_real, m2_redraw_mix_real, m4b_veraux_tag_real) before unsealing lockbox",
+  "jobs": [
+    {
+      "label": "e91_dev_qwen3_logged_real_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "qwen3",
+        "--arm",
+        "logged_real",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_qwen3_logged_real_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_qwen3_m2_redraw_mix_real_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "qwen3",
+        "--arm",
+        "m2_redraw_mix_real",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_qwen3_m2_redraw_mix_real_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_qwen3_m4b_veraux_tag_real_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "qwen3",
+        "--arm",
+        "m4b_veraux_tag_real",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_qwen3_m4b_veraux_tag_real_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_o37_logged_real_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "o37",
+        "--arm",
+        "logged_real",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_o37_logged_real_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_o37_m2_redraw_mix_real_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "o37",
+        "--arm",
+        "m2_redraw_mix_real",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_o37_m2_redraw_mix_real_s131501__dev"
+      ]
+    },
+    {
+      "label": "e91_dev_o37_m4b_veraux_tag_real_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "train-eval",
+        "--model",
+        "o37",
+        "--arm",
+        "m4b_veraux_tag_real",
+        "--seed",
+        "131501",
+        "--split",
+        "dev"
+      ],
+      "check_argv": [
+        "src/exp1315_wave9_tabmwp_h1.py",
+        "check",
+        "--run-id",
+        "tabmwp_o37_m4b_veraux_tag_real_s131501__dev"
+      ]
+    }
+  ]
+}
