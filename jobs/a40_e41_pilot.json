@@ -1,0 +1,12 @@
+{
+  "tag": "a40_e41_k4_pilot",
+  "description": "Wave 4 E4.1 Competence Gate P2 Dev Pilot on K=4 BIRD SQL (qwen3 Seed 1: base, logged, m2_redraw_mix, m3b_prior_setmle, m4a_veraux_head, m4b_veraux_tag)",
+  "jobs": [
+    {"label": "e4_qwen3_base", "gpus": 1, "gpu_argv": ["src/exp1309_wave4_competence_and_remedies.py", "run", "--model", "qwen3", "--arm", "base", "--seed", "130901"], "check_argv": ["src/exp1309_wave4_competence_and_remedies.py", "check", "--model", "qwen3", "--arm", "base", "--seed", "130901"]},
+    {"label": "e4_qwen3_logged_s1", "gpus": 1, "gpu_argv": ["src/exp1309_wave4_competence_and_remedies.py", "run", "--model", "qwen3", "--arm", "logged", "--seed", "130901"], "check_argv": ["src/exp1309_wave4_competence_and_remedies.py", "check", "--model", "qwen3", "--arm", "logged", "--seed", "130901"]},
+    {"label": "e4_qwen3_m2_redraw_s1", "gpus": 1, "gpu_argv": ["src/exp1309_wave4_competence_and_remedies.py", "run", "--model", "qwen3", "--arm", "m2_redraw_mix", "--seed", "130901"], "check_argv": ["src/exp1309_wave4_competence_and_remedies.py", "check", "--model", "qwen3", "--arm", "m2_redraw_mix", "--seed", "130901"]},
+    {"label": "e4_qwen3_m4b_veraux_tag_s1", "gpus": 1, "gpu_argv": ["src/exp1309_wave4_competence_and_remedies.py", "run", "--model", "qwen3", "--arm", "m4b_veraux_tag", "--seed", "130901"], "check_argv": ["src/exp1309_wave4_competence_and_remedies.py", "check", "--model", "qwen3", "--arm", "m4b_veraux_tag", "--seed", "130901"]},
+    {"label": "e4_qwen3_m3b_prior_setmle_s1", "gpus": 1, "gpu_argv": ["src/exp1309_wave4_competence_and_remedies.py", "run", "--model", "qwen3", "--arm", "m3b_prior_setmle", "--seed", "130901"], "check_argv": ["src/exp1309_wave4_competence_and_remedies.py", "check", "--model", "qwen3", "--arm", "m3b_prior_setmle", "--seed", "130901"]},
+    {"label": "e4_qwen3_m4a_veraux_head_s1", "gpus": 1, "gpu_argv": ["src/exp1309_wave4_competence_and_remedies.py", "run", "--model", "qwen3", "--arm", "m4a_veraux_head", "--seed", "130901"], "check_argv": ["src/exp1309_wave4_competence_and_remedies.py", "check", "--model", "qwen3", "--arm", "m4a_veraux_head", "--seed", "130901"]}
+  ]
+}

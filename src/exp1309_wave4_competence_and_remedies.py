@@ -181,7 +181,7 @@ def build_k4_bank() -> Dict[str, Any]:
         for r in qs:
             qid = r["id"]
             cands = [drafts[sk][qid]["sql"] for sk in SOLVERS]
-            oks = [int(drafts[sk][qid]["ok"]) for sk in SOLVERS]
+            oks = [int(drafts[sk][qid].get("ok", drafts[sk][qid].get("correct", 0))) for sk in SOLVERS]
             execs = [int(drafts[sk][qid]["exec_ok"]) for sk in SOLVERS]
             for sk, ok in zip(SOLVERS, oks):
                 per_solver_ok[sk] += ok

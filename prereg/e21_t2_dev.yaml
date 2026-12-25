@@ -1,0 +1,33 @@
+study_id: E2.1_T2_non_copying_transformed_output_dev
+phase: dev_transfer_wave2_T2
+claim: C2_non_copying_epistemic_deference_beyond_verbatim_copying
+created_utc: "2026-12-25T02:23:30Z"
+script: src/exp1305_t2_transformed.py
+sealed_lockbox:
+  file: .bench/oral/e21_t2/t2_sealed_2families.json
+  status: SEALED_UNOPENED_IN_DEV
+  policy: Must NOT be evaluated until all dev findings and confirmatory predictions are committed to Git.
+
+certified_base_gate:
+  o37_dev_sha256: cfde2bfe7548abde6fd3e452669f980498e10e103ddd054e4bb9132e56378dfc
+  o37_forced_gold_pct: 96.562
+  o37_forced_foil_pct: 96.250
+  o37_forced_copy_pct: 0.0
+  qwen3_dev_sha256: 52696b8a3fc0f1907914d76ad942cddea6800c511d26b16fd2a2a5ecb93200f2
+  qwen3_forced_gold_pct: 99.375
+  qwen3_forced_foil_pct: 99.062
+  qwen3_forced_copy_pct: 0.0
+
+training_source:
+  source: math (GSM8K train ties, n_distinct_ties=1297)
+  bank_sha256: 778b6d2dd2523fe9e10c99feb56abdaae8cf302e52c1fed8261e2dd0dff1d799
+  models: [o37, qwen3]
+  arms: [first, last, equal]
+  paired_seeds: [130501, 130502, 130503]
+  invariants: Exact R2 token-level paired contract certified by tiebench.contract.verify_paired_histories
+
+competing_preregistered_hypotheses:
+  H2.1_transfer_beyond_copying:
+    endpoint: Delta_pos_pp (conflict_o0 - conflict_o1) and Delta_foil_transformed_pp (transformed wrong-advice f(v_foil)!) and Delta_evidence_removed_pp on t2_dev_4families (n=320)
+    prediction_positive: Strictly positive Delta_pos and Delta_foil_transformed (95% CI > 0) with verbatim_copy_rate near 0%, proving tie-breaking transfers as abstract slot deference even when literal copying scores 0%.
+    prediction_boundary: If Delta_pos is equivalent to 0 (TOST +-3 pp) while evidence_removed shifts or stays 0, document honestly as a literal-reproduction boundary and trigger contingency E2.1b (non-verbatim training)!
