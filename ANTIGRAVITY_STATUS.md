@@ -784,3 +784,16 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
 - **Only 2 Final Waves Remaining (`40/50` slots):**
   - **TabMWP Sealed Lockbox Track A (`65/74` complete):** All 6 final 1-arm finishing jobs (`7992536`–`7992541`) running → **`e91s-chk-a5` (`7992542`, ~15–20m!)**.
   - **`E8.2` LiveCodeBench `sealed_target` (`n=340`, `79` contests):** `phi14` (`25.88%`) & `o37` (`19.12%`) complete; `o332` H200 (`7992129`, `42m` in) finishes in ~10–15m → `e82s-bank` (`7992130`) → all 30 Track A + Track B frozen-adapter evaluators (`7992131`–`7992160`) fire simultaneously!
+
+---
+
+## 2026-12-26 12:58 UTC — TABMWP SEALED LOCKBOX TRACK A (`74/74` FULL 3-Seed!) 100% Stage-2 Verified — `11 / 11` Preregistered Predictions HIT!! ONLY ONE FINAL WAVE LEFT (`E8.2` LiveCodeBench `sealed_target`)!
+
+- **TabMWP Sealed Lockbox Track A (`phi14 90.17%` vs `gr8 60.00%`, `n=600`, `314` table clusters) — 100% COMPLETE (`74 / 74`) & STAGE-2 CPU VERIFIED (`7992542` `e91s-chk-a5`, `0:0`, `results/oral/e91_tabmwp_v2/{summary,checked}_v2_phi14_gr8_sealed_test.json`, `sha256: 83f599dc...`):**
+  - **`11 / 11` preregistered predictions (`404287a`) HIT inside locked intervals:**
+    - `first − last` `Δ_pos`: `o37 +63.79 pp` (pred `+61.2`), `qwen3 +75.31 pp` (pred `+75.9`, `0.59 pp` error!); `H_deploy`: `o37 +19.56 pp` (cond `+18.46`), `qwen3 +23.89 pp` (cond `+22.90`, `0.99 pp` error!).
+    - `logged_cap` `D_conf`: `o37 +26.70 pp` (pred `+25.6`), `qwen3 +54.97 pp` (pred `+50.1`).
+    - **Predicted shorter-draft shortcut boundary for plain `m1_redraw_cap` confirmed at `p = .0001`:** `o37 ΔA = −5.08 pp` (pred `−6.7`), `qwen3 ΔA = −16.17 pp` (pred `−19.6`, `confA 69.4 → 18.9%`), rescued by `m4b_veraux_tag_cap` (`+17.36 pp` above `m1`, `F = 79.11%`, `+6.33 pp` above `logged_cap`!).
+    - Natural regime: `m4b_veraux_tag_real` `D_conf = +3.14 / +2.79 pp` (preds `+1.9 / +0.8`); `qwen3 m2_redraw_mix_real` unaided lift **`+5.83 pp [+1.00, +10.01]` (`p = .0232`, `0.0%` echoes; pred `+6.5`)**!
+  - **Priority 0 (`168/168` verified runs across DEV + Sealed A + Sealed B OOD) is now 100% COMPLETE!**
+- **ONLY FINAL WAVE REMAINING (`E8.2` LiveCodeBench `sealed_target`, `n=340`, `79` contests):** `e82s-d-o332` (`7992129`, H200) is past `1:06` (`176/340` at `44m` → finishes in `~20m`!) → `e82s-bank` (`7992130`) → 30 parallel Track A + Track B evaluators (`7992131`–`7992160`) + chained parallel 8-core Stage-2 CPU verifiers & reports!
