@@ -72,7 +72,7 @@ SPLIT_CAPS = {"train": 900, "dev": 350, "sealed_test": 600}
 
 ARMS_REAL = ("logged_real", "m1_redraw_real", "logged_mix_real", "m2_redraw_mix_real", "m4b_veraux_tag_real")
 ARMS_CAP = ("logged_cap", "m1_redraw_cap", "logged_mix_cap", "m2_redraw_mix_cap", "m4b_veraux_tag_cap")
-ARMS_STRESS = ("first_stress", "last_stress")
+ARMS_STRESS = ("first_stress", "last_stress", "equal_stress")
 ALL_ARMS = ("base",) + ARMS_REAL + ARMS_CAP + ARMS_STRESS
 
 
@@ -824,6 +824,25 @@ def report_split(eval_split: str, s1: str = "phi14", s2: str = "gr8", run_tag: s
                     "delta_A_pp": cluster_seed_bootstrap(a1 - a0, fc, scale=100.0, n_draws=10_000, seed=91911),
                     "delta_R_pp": cluster_seed_bootstrap(r1 - r0, fc, scale=100.0, n_draws=10_000, seed=91912),
                     "delta_unaided_pp": cluster_seed_bootstrap(u1 - u0, fc, scale=100.0, n_draws=10_000, seed=91913),
+                }
+        # Paired stress / OOD transfer contrast: first_stress vs last_stress (Delta_pos & H_deploy)!
+        if "first_stress" in arm_scs and "last_stress" in arm_scs:
+            cs = sorted(set(arm_scs["first_stress"].keys()) & set(arm_scs["last_stress"].keys()))
+            if cs:
+                fc = [r["cluster"] for r in arm_scs["first_stress"][cs[0]]["ord_s1_first"]]
+                cc = [r["cluster"] for r in arm_scs["first_stress"][cs[0]]["conflict_wf"]]
+                f_wf = np.array([[r["correct"] for r in arm_scs["first_stress"][s]["conflict_wf"]] for s in cs], dtype=np.float64)
+                f_wl = np.array([[r["correct"] for r in arm_scs["first_stress"][s]["conflict_wl"]] for s in cs], dtype=np.float64)
+                l_wf = np.array([[r["correct"] for r in arm_scs["last_stress"][s]["conflict_wf"]] for s in cs], dtype=np.float64)
+                l_wl = np.array([[r["correct"] for r in arm_scs["last_stress"][s]["conflict_wl"]] for s in cs], dtype=np.float64)
+                f_o1 = np.array([[r["correct"] for r in arm_scs["first_stress"][s]["ord_s1_first"]] for s in cs], dtype=np.float64)
+                f_o2 = np.array([[r["correct"] for r in arm_scs["first_stress"][s]["ord_s2_first"]] for s in cs], dtype=np.float64)
+                l_o1 = np.array([[r["correct"] for r in arm_scs["last_stress"][s]["ord_s1_first"]] for s in cs], dtype=np.float64)
+                l_o2 = np.array([[r["correct"] for r in arm_scs["last_stress"][s]["ord_s2_first"]] for s in cs], dtype=np.float64)
+                contrasts["first_stress_minus_last_stress"] = {
+                    "n_paired_seeds": len(cs),
+                    "Delta_pos_conflict_pp": cluster_seed_bootstrap(0.5 * ((f_wf - f_wl) - (l_wf - l_wl)), cc, scale=100.0, n_draws=10_000, seed=91921),
+                    "H_deploy_gap_pp": cluster_seed_bootstrap(0.5 * ((f_o1 - f_o2) - (l_o1 - l_o2)), fc, scale=100.0, n_draws=10_000, seed=91922),
                 }
         if arms_out:
             by_model[m] = {"arms": arms_out, "paired_contrasts": contrasts}

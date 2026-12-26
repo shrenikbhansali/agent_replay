@@ -1119,7 +1119,7 @@ def train_and_eval(
         # Length-sort for 2.5x faster greedy decoding, then restore exact item order
         ord_idx = sorted(range(len(prompts)), key=lambda i: raw_lens[i])
         gens_sorted: List[str] = [""] * len(prompts)
-        bs = 28
+        bs = 18
         with torch.no_grad():
             for s in range(0, len(ord_idx), bs):
                 b_idx = ord_idx[s : s + bs]
@@ -1129,6 +1129,8 @@ def train_and_eval(
                 out = model.generate(**enc, max_new_tokens=1024, do_sample=False, pad_token_id=tok.pad_token_id, eos_token_id=tok.eos_token_id)
                 for bi, orig_i in enumerate(b_idx):
                     gens_sorted[orig_i] = tok.decode(out[bi, in_l:], skip_special_tokens=True).strip()
+                del enc, out
+        torch.cuda.empty_cache()
         gens = gens_sorted
         grades = _grade_batch(bank_ev, gens, workers=8)
         sr, pr = [], []

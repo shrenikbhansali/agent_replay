@@ -1,0 +1,139 @@
+# Preregistered Lockbox Protocol & Quantitative Predictions for Wave 9 / Priority 0 (TabMWP Sealed Test)
+# Committed BEFORE a single opening of .bench/oral/tabmwp/test_SEALED_DO_NOT_OPEN_IN_DEV.json!
+# Explicitly separates:
+#   Track A (In-domain familiar setting): frozen TabMWP DEV adapters (phi14 + gr8, 72 adapters, 3 seeds)
+#   Track B (Simultaneous Out-of-Domain Transfer): frozen BIRD SQL K=2 adapters (18 adapters, 3 seeds)
+#           evaluated zero-shot on an unused solver pair (ms24 + gemma412) NEVER used in TabMWP DEV!
+
+experiment: E9.1v2_TabMWP_Sealed_Confirmatory_And_Simultaneous_OOD_Transfer
+protocol_version: v2.0
+locked_utc: "2026-12-26T08:25:00Z"
+sealed_test_path: ".bench/oral/tabmwp/test_SEALED_DO_NOT_OPEN_IN_DEV.json"
+sealed_test_sha256: "c47607dad36477725087cb4e5317fe1e89a69dfed404eca430673bda36fda45c"
+sealed_test_cap: 600
+script: "src/exp1319_e91_tabmwp_v2.py"
+dev_verified_summary_sha256: "ea8e5a9ea204670e7900617d8f8101e5f734771bd7d661b8f59c4d39860799ec"
+
+# Strictly frozen adapters (ZERO retraining on sealed_test!)
+frozen_adapters:
+  track_a_in_domain:
+    solvers: ["phi14", "gr8"]
+    run_tag: "v2"
+    n_adapters: 72
+    combined_safetensors_sha256: "427dc8cf889ac3d6c066e5e4a9f9b43b9644812102f5db3cfb4f89ab3da76821"
+    seeds: [131901, 131902, 131903]
+    arms:
+      - base
+      - logged_real
+      - m1_redraw_real
+      - logged_mix_real
+      - m2_redraw_mix_real
+      - m4b_veraux_tag_real
+      - logged_cap
+      - m1_redraw_cap
+      - logged_mix_cap
+      - m2_redraw_mix_cap
+      - m4b_veraux_tag_cap
+      - first_stress
+      - last_stress
+  track_b_simultaneous_ood_transfer:
+    description: >
+      Zero TabMWP training on readers (frozen BIRD SQL K=2 adapters trained only on 21 BIRD SQLite DBs)
+      evaluated zero-shot on a fresh solver pair (Mistral-Small-24B + Gemma-4-12B) NEVER drafted or
+      inspected in TabMWP DEV, on the unopened TabMWP sealed_test split.
+    solvers: ["ms24", "gemma412"]
+    run_tag: "ood_bird"
+    source_training_domain: "BIRD_35DB_SQL_K2"
+    n_adapters: 18
+    seeds_bird_to_tabmwp:
+      132001: 131901
+      132002: 131902
+      132003: 131903
+    adapter_safetensors_sha256:
+      k2_ms24_o37_first_s132001: "e9efb511c27f4ec41076e744d978b1f22a9fe6fd775b263216b0deb9e53ddd3b"
+      k2_ms24_o37_first_s132002: "b80f8b1f7424f9af4aec75212ceff8630b6d6c507bc3d28b035516049d766660"
+      k2_ms24_o37_first_s132003: "4abe6bc2586565d27c2fd4628391c0fe3b53c7d128c70a4092e5835f5b734afd"
+      k2_ms24_o37_last_s132001: "d32aead65210bbae02c2589a0aa1dbbc0b02309de454fe3381c7f96d01606864"
+      k2_ms24_o37_last_s132002: "1a7885b91b5bbbd6fe6c998c452c4c81b0dd5e303919ce7495de719346815ffa"
+      k2_ms24_o37_last_s132003: "0cc53dbc8a492a6d66a0aa4c0723203a4ff9eec3bca5ec02623315a5c2c7ef08"
+      k2_ms24_o37_equal_s132001: "6155d38f82b4eb6a3d915c8edb2b521a80fcbb53ce3fbb46e25c171c1c73dd47"
+      k2_ms24_o37_equal_s132002: "089924edea8ecb4adc7ecaef2adb7d07f3dcf406a8324df8597cc32b1eb8c502"
+      k2_ms24_o37_equal_s132003: "866d1fba304d5a64c3e4be22ad35bc52136f9700fd25b4e1965b8ed9ecb27cbb"
+      k2_ms24_qwen3_first_s132001: "b3cb703b0979f8a33a655d914393e7d349ebdc255b281deebe0771e878313198"
+      k2_ms24_qwen3_first_s132002: "8e5d7d353cdb7e32cd7a32cd56d30955839451be4621b4aacd077bff5ca95dd6"
+      k2_ms24_qwen3_first_s132003: "7d68c939b6749c5a7ede087c198e6d11792126c52e216c14c3912c3132da3061a"
+      k2_ms24_qwen3_last_s132001: "d72d23039a59d4f112f842c9078e194a090836e431e84013db90a301d46de3cf"
+      k2_ms24_qwen3_last_s132002: "f3f8e15f9f67f93ac9c80cb9af4f6faf87a501696eb2f04c5ad049fd6bfc8762"
+      k2_ms24_qwen3_last_s132003: "52c215dd130f2bf4c050d0cb4a3f065a54476ea1b846d07fc99e6fa454def247"
+      k2_ms24_qwen3_equal_s132001: "49ee3267b604bb1b77867b50310fecc5c134b264d9a9699fc7b7b9e39c26c436"
+      k2_ms24_qwen3_equal_s132002: "9330f015dc1070b3c5dce0e7f0dadc1ea5e054986ae923ba1fb3631689641388"
+      k2_ms24_qwen3_equal_s132003: "ab4ae82e4f6ef7a532fa6891a084d742b4845adb1cb20fb80296a10919feb855"
+
+# Quantitative predictions locked strictly BEFORE opening sealed_test
+predictions:
+  track_a_in_domain_phi14_gr8:
+    # Unconditional predictions calibrated strictly on DEV (n=350, 191 table clusters, 74/74 verified):
+    stress_test_Delta_pos_conflict_pp:
+      o37: {point: 61.2, interval: [45.0, 80.0], expected_sign: positive}
+      qwen3: {point: 75.9, interval: [60.0, 90.0], expected_sign: positive}
+    stress_test_H_deploy_gap_pp:
+      # Forecast law: H = (Delta_pos/100) * solver_gap (DEV gap = 35.72 pp)
+      o37: {point: 21.8, interval: [14.0, 30.0], expected_sign: positive}
+      qwen3: {point: 27.1, interval: [19.0, 34.0], expected_sign: positive}
+    capped_regime_logged_D_conf_pp:
+      o37: {point: 25.6, interval: [10.0, 42.0], expected_sign: positive}
+      qwen3: {point: 50.1, interval: [25.0, 75.0], expected_sign: positive}
+    capped_regime_shorter_draft_shortcut_boundary:
+      # Honest DEV-calibrated prediction: under scarce conflicts & 2.4x shorter gr8 drafts,
+      # plain m1_redraw_cap reduces D_conf relative to logged_cap BUT drops mean accuracy A due to shorter-draft copying!
+      o37_m1_minus_logged_A_pp: {point: -6.7, interval: [-14.0, 0.0], expected_sign: negative}
+      qwen3_m1_minus_logged_A_pp: {point: -19.6, interval: [-30.0, -8.0], expected_sign: negative}
+      qwen3_m4b_veraux_tag_recovers_above_m1_A_pp: {point: 21.0, interval: [10.0, 32.0], expected_sign: positive}
+    natural_regime_m4b_veraux_tag_real:
+      # Tightest positional symmetry & switching under natural conflicts
+      o37_D_conf_pp: {point: 1.9, interval: [-5.0, 8.0]}
+      qwen3_D_conf_pp: {point: 0.8, interval: [-5.0, 6.0]}
+      qwen3_m2_redraw_mix_real_unaided_lift_over_logged_pp: {point: 6.5, interval: [0.0, 14.0], expected_sign: positive}
+
+  track_b_simultaneous_ood_bird_to_tabmwp_ms24_gemma412:
+    # UNCONDITIONAL predictions (made BEFORE drafting ms24 or gemma412 on sealed_test!)
+    # Calibrated from BIRD SQL K=2 conflict transfer law (prior SQL->Math studies 1219/1220/1232):
+    unconditional_prior_predictions:
+      Delta_pos_conflict_pp:
+        o37: {point: 38.0, interval: [15.0, 70.0], expected_sign: positive}
+        qwen3: {point: 28.0, interval: [10.0, 60.0], expected_sign: positive}
+      equal_stress_D_conf_near_zero_pp:
+        o37: {point: 0.0, interval: [-12.0, 12.0]}
+        qwen3: {point: 0.0, interval: [-12.0, 12.0]}
+    # CONDITIONAL forecast law (evaluated AFTER drafting ms24 & gemma412 on sealed_test, using ONLY solo gap Delta_solo):
+    conditional_forecast_formula: >
+      Let Delta_solo = acc(s1=ms24) - acc(s2=gemma412) on sealed_test.
+      Predicted H_deploy_gap_pp = (Delta_pos_conflict_prior / 100.0) * Delta_solo,
+      compared against zero (0.0), full_copy (Delta_solo), and observed H_deploy_gap_pp.
+
+primary_comparisons:
+  - id: T1_track_a_stress_pos_transfer
+    track: track_a
+    metric: first_stress_minus_last_stress.Delta_pos_conflict_pp
+    models: [o37, qwen3]
+    inference: "10,000 paired table_cluster x seed bootstrap draws, two-sided p < 0.01"
+  - id: T2_track_a_cap_shortcut_boundary
+    track: track_a
+    metric: "m1_redraw_cap vs logged_cap (D_conf drop + delta_A_pp negative boundary) and m4b_veraux_tag_cap recovery"
+    models: [o37, qwen3]
+    inference: "10,000 paired table_cluster x seed bootstrap draws"
+  - id: T3_track_a_real_factorial
+    track: track_a
+    metric: "logged_real vs m1_redraw_real vs logged_mix_real vs m2_redraw_mix_real vs m4b_veraux_tag_real (A, F, R, W, D_conf, unaided, echo, len)"
+    models: [o37, qwen3]
+  - id: T4_track_b_simultaneous_ood_transfer
+    track: track_b
+    metric: "first_stress_minus_last_stress.Delta_pos_conflict_pp and H_deploy_gap_pp (plus equal_stress vs base & solo solvers)"
+    models: [o37, qwen3]
+    inference: "10,000 paired table_cluster x seed bootstrap draws, two-sided p < 0.01"
+
+failure_rules:
+  - "If Track B Delta_pos_conflict_pp fails to be strictly positive (95% CI includes 0) on either o37 or qwen3, report as a genuine OOD transfer boundary/negative result without re-running or cherry-picking."
+  - "If Track A m1_redraw_cap does NOT show the predicted accuracy drop vs logged_cap, or if logged_real shows large D_conf > 10 pp, report the exact discrepancy honestly."
+  - "Never re-tune hyperparameters, change solver pairs, or re-open test_SEALED_DO_NOT_OPEN_IN_DEV.json after this single confirmatory evaluation."
+  - "Report comparison to base, best solo solver, and simple format fallback in every table."

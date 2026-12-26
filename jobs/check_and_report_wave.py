@@ -14,6 +14,14 @@ elif wave == "e91_dev":
     script = "src/exp1319_e91_tabmwp_v2.py"
     rdir = Path("runs/oral/e91_tabmwp_v2")
     rep_args = ["report", "--split", "dev", "--s1", "phi14", "--s2", "gr8", "--run-tag", "v2", "--seeds", "131901,131902,131903"]
+elif wave == "e91_sealed_a":
+    script = "src/exp1319_e91_tabmwp_v2.py"
+    rdir = Path("runs/oral/e91_tabmwp_v2")
+    rep_args = ["report", "--split", "sealed_test", "--s1", "phi14", "--s2", "gr8", "--run-tag", "v2", "--seeds", "131901,131902,131903", "--allow-sealed-confirmatory"]
+elif wave == "e91_sealed_b":
+    script = "src/exp1319_e91_tabmwp_v2.py"
+    rdir = Path("runs/oral/e91_tabmwp_v2")
+    rep_args = ["report", "--split", "sealed_test", "--s1", "ms24", "--s2", "gemma412", "--run-tag", "ood_bird", "--seeds", "131901,131902,131903", "--allow-sealed-confirmatory"]
 elif wave == "e81_ms24":
     script = "src/exp1320_e81_bird_sameslot.py"
     rdir = Path("runs/oral/e81_bird_sameslot")
@@ -26,15 +34,24 @@ elif wave == "e15":
     script = "src/exp1316_e15_zephyr_h4_dpo.py"
     rdir = Path("runs/oral/e15_zephyr_h4_dpo")
     rep_args = ["report"]
+elif wave == "p4":
+    script = "src/exp1321_e24d_counterbalanced_and_cl.py"
+    rdir = Path("runs/oral/e1321_p4_bounds")
+    rep_args = ["report", "--seeds", "132101,132102,132103"]
 else:
     raise SystemExit(f"Unknown wave: {wave}")
 
 runs = sorted(p.name for p in rdir.iterdir() if p.is_dir() and (p / "complete.json").exists() and (p / "scores.json").exists())
+extra_chk = ["--allow-sealed-confirmatory"] if "sealed" in wave else []
+if wave == "e91_sealed_a":
+    runs = [r for r in runs if r.startswith("tabmwp_v2_phi14_gr8_") and r.endswith("__sealed_test")]
+elif wave == "e91_sealed_b":
+    runs = [r for r in runs if r.startswith("tabmwp_ood_bird_ms24_gemma412_") and r.endswith("__sealed_test")]
 print(f"=== WAVE {wave}: checking {len(runs)} completed runs ===", flush=True)
 for rid in runs:
     if (rdir / rid / "checked.json").exists():
         continue
-    cmd = [sys.executable, script, "check", "--run-id", rid]
+    cmd = [sys.executable, script, "check", "--run-id", rid] + extra_chk
     subprocess.run(cmd, check=True)
 print(f"=== WAVE {wave}: running report ===", flush=True)
 subprocess.run([sys.executable, script] + rep_args, check=True)
