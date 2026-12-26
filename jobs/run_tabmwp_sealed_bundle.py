@@ -14,11 +14,14 @@ root = Path("runs/oral/e91_tabmwp_v2")
 
 if track == "track_a":
     seed = arg3
-    arms = (["base"] if seed == 131901 else []) + [
-        "logged_real", "m1_redraw_real", "logged_mix_real", "m2_redraw_mix_real", "m4b_veraux_tag_real",
-        "logged_cap", "m1_redraw_cap", "logged_mix_cap", "m2_redraw_mix_cap", "m4b_veraux_tag_cap",
-        "first_stress", "last_stress",
-    ]
+    if len(sys.argv) >= 5 and sys.argv[4]:
+        arms = [a.strip() for a in sys.argv[4].split(",") if a.strip()]
+    else:
+        arms = (["base"] if seed == 131901 else []) + [
+            "logged_real", "m1_redraw_real", "logged_mix_real", "m2_redraw_mix_real", "m4b_veraux_tag_real",
+            "logged_cap", "m1_redraw_cap", "logged_mix_cap", "m2_redraw_mix_cap", "m4b_veraux_tag_cap",
+            "first_stress", "last_stress",
+        ]
     for arm in arms:
         rdir = root / f"tabmwp_v2_phi14_gr8_{reader}_{arm}_s{seed}__sealed_test"
         if (rdir / "complete.json").exists() and (rdir / "scores.json").exists():

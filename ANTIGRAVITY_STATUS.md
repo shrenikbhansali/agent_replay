@@ -735,3 +735,16 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - **`E8.1v2` Same-Slot `K=4` (`15/26` complete):** `k4-o3s3-m2_r` (`7986942`) finished `0:0`; `k4-qws1-logg` (`7986944`) on final `unaided` eval at `1:38 / 1:45` (confirming `qwen3` `K=4` fits cleanly inside `1:45:00`!) → `e81k4-chk` (`7989065`).
   - **TabMWP Sealed Lockbox:** Chained seamless idempotent top-ups for ALL 6 Track B (`7989942`–`7989947` → `e91s-chk-b2` `7989948`) and ALL 6 Track A (`7989949`–`7989954` → `e91s-chk-a2` `7989955`) runs!
   - **`E8.2` LiveCodeBench DEV:** All 6 top-up bundles (`7987971`–`7987973`, `7988637`–`7988639`) running → `e82-chk-dev` (`7988640`); `sealed_target` (`b0d3a3c7...`) remains **100% LOCKED & UNOPENED**.
+
+---
+
+## 2026-12-26 10:34 UTC — `E1.5` Real Zephyr H4 DPO FULL 3-Seed (`14/14`) 100% Stage-2 Verified (`+5.35/+6.19 nats, p_holm=0.0005`), `E8.2` DEV `28/32`, TabMWP Track B `16/20`, Track A `28/74`!
+
+- **`E1.5` Real Zephyr (`zs`) H4 `train_prefs` DPO — 100% COMPLETE (`14 / 14` FULL 3 PAIRED SEEDS) & STAGE-2 CPU VERIFIED (`7989064` `e15-chk-all`, `0:0` in `38s`, `results/oral/e15_zephyr_h4_dpo/{summary,checked}.json`, `sha256: 3533e226...`):**
+  - **`h4_released − h4_reversed` (3 seeds):** `t270` sum margin **`+5.35 nats [+3.88, +6.87]` (`p_holm = 0.0005`)** (`[+4.65, +5.82, +5.58]`); `p1_562` **`+6.19 nats [+5.25, +7.15]` (`p = 0.0001`)** (`[+6.12, +6.34, +6.11]`); **`strict_1728 = −0.02 pp [−0.66, +0.60]` (`p = .975`, dead zero!)**.
+  - **Exact 50/50 symmetry:** All 4 half-steps = **`+2.64 to +2.71 nats` (`p_holm = 0.0005`)** on `t270`, **`+2.94 to +3.25 nats` (`p = 0.0001`)** on `p1_562`. `h4_tie_aware` matches `h4_random` (`+17.09` vs `+17.05`), tops `strict_1728` (`51.52%`) and `RB2` (`63.18%`), and beats `h4_released` on `p1_562` length-normalized margin (`+0.0318 [+0.0020, +0.0657], p = .0382`); `t270` per-token (`+0.0245, p = .327`) & win rate (`+1.36 pp, p = .263`) honestly noted as non-significant.
+- **Final Active Waves (`26/50` slots, `22` GPUs running simultaneously):**
+  - **TabMWP Sealed Track B (`16/20` complete):** Final 3 runs (`7990592`, `7991018`, `7991019`) running now → `e91s-chk-b4` (`7991020`, ~15–20m!).
+  - **TabMWP Sealed Track A (`28/74` complete):** All 12 parallel half-bundles (`7990273`–`7990284`) actively running → `e91s-chk-a3` (`7990285`, ~40–50m!).
+  - **`E8.2` LiveCodeBench DEV (`28/32` complete; `o37` 100% done!):** Final 3 `qwen3` bundles (`7988637`–`7988639`) at `1:34–1:44 / 2:35` (~35–45m!) → `e82-chk-dev` (`7988640`); `sealed_target` (`b0d3a3c7...`) remains **100% LOCKED & UNOPENED**.
+  - **`E8.1v2` Same-Slot `K=4` (`22/26` complete):** Final 4 `qwen3` `2:10:00` jobs (`7990586`–`7990589`) running → `e81k4-chk3` (`7990590`).
