@@ -705,3 +705,20 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - Priority 4 CL (`36/36`) 100% DONE (`p4clt-qw-s2/s3` `0:0`); final 6 `Pos × Src` top-ups running/queued → `7988773` (`p4-chk`).
   - Raised pending `e82dt-qw-s{1,2,3}` (`7988637`–`7988639`) walltime `2:00:00 → 2:35:00` so all 3 remaining `qwen3` LCB DEV arms finish cleanly in one pass → `7988640` (`e82-chk-dev`); `LiveCodeBench` `sealed_target` (`b0d3a3c7...`) remains **100% LOCKED & UNOPENED**.
   - Chained final 3-seed CPU verifiers `e15-chk-all` (`7988996`) on all 6 running H200 `E1.5` Zephyr DPO jobs and `e81k4-chk` (`7988997`) on all 20 active Same-Slot `K=4` jobs.
+
+---
+
+## 2026-12-26 09:12 UTC — `E1.5` Real Zephyr H4 `train_prefs` DPO 2-Seed Stage-2 Verified (`+5.24 / +6.23 nats, p_holm = 0.0005`), ALL TabMWP Sealed Evaluators Running, `p4-chk` Checking All `84/84` Runs!
+
+- **`E1.5` Real Zephyr (`zs`) H4 `train_prefs` DPO — 2-SEED (`10/10`) STAGE-2 CPU VERIFIED (`results/oral/e15_zephyr_h4_dpo/{summary,checked}.json`, `sha256: 42cecd24...`; Seed 3 running on 4 H200s → `7989064` `e15-chk-all`):**
+  - Fixed 1-line `holm_bonferroni(p_list)` dict-vs-list call in `src/exp1316_e15_zephyr_h4_dpo.py` after all `10/10` runs passed `check` in `7983485`.
+  - **Exact DPO sum log-odds margin (`h4_test_actual_270` & `p1_uf_ties_562`):** Perfect monotonic, 50/50-symmetric causal ordering (`h4_released +19.51` > `h4_random +16.90` ≈ `h4_tie_aware +16.89` > `h4_reversed +14.27 nats`):
+    - `h4_released − h4_reversed`: **`+5.24 nats [+3.58, +6.88]` (`p_holm = 0.0005`)** on `t270`, **`+6.23 nats [+5.24, +7.25]` (`p = 0.0001`)** on `p1_562`!
+    - All 4 half-steps (`released−random`, `released−tie_aware`, `random−reversed`, `tie_aware−reversed`) = **`+2.61 to +2.63 nats` (`p_holm = 0.0005`)** on `t270` and **`+3.02 to +3.21 nats` (`p = 0.0001`)** on `p1_562`!
+    - **`strict_1728` equivalence:** All contrasts within `[−1.04, +0.81 pp]` (`h4_released − h4_reversed = +0.06 pp`), far inside `±2.0 pp` TOST; `h4_tie_aware` tops `strict_1728` (`51.62%`), `RB2` (`63.57%`), and `IFEval` (`33.40%`).
+    - **Honest pre-Seed-3 nuance:** Length-normalized per-token margin is consistently positive in both seeds (`+0.0329 nats/tok, p = .178` on `t270`; `+0.0338 nats/tok, p = .082` on `p1_562`) and binary win rate is `+0.74 pp` (`p = .571`), not yet `p_holm < 0.01` at 2 seeds (Seed 3 in flight!).
+- **TabMWP Sealed Lockbox (One-Shot Track A & Track B ALL ACTIVE):**
+  - Fixed Gemma 4 12B loader via verified `.bench/ax1158` overlay (`jobs/draft_gemma412_tabmwp_sealed.py`): `t9s-d-gemma2` (`7989056`, `8m19s`, `88.50%`) and `t9s-bank-b` (`7989057`, `ms24 83.67%` vs `gemma412 88.50%`, `n=600`, `49` conflicts, `492` ties) completed `0:0`.
+  - All 6 Track A (`7989058`–`7989061`, `7989273`–`7989274` → `e91s-chk-a` `7989275`) and all 6 Track B (`7989276`–`7989281` → `e91s-chk-b` `7989282`) sealed evaluators are actively running (`34` GPUs running simultaneously!).
+- **Priority 4 (`84/84` runs COMPLETE!):** All `36/36` CL + `48/48` counterbalanced `Pos × Src` runs finished `0:0`; `p4-chk` (`7988773`) is actively running Stage-2 CPU verification right now.
+- **`E8.1v2` Same-Slot `K=4` (`14/26` complete):** All `o37` s1 (`7986294`–`7986297`), s2 (`7986298`–`7986300`), and `s3-m1_r` (`7986941`) finished `0:0` in `1h37–1h40m` (`o37 s1 m1_redraw` lifts `arrival_upg` by `+5.78 pp` over `logged` and slashes the arrival-order gap `9.00 → 0.33 pp`!). Remaining 12 `K=4` runs actively running → `e81k4-chk` (`7989065`).

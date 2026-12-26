@@ -872,8 +872,8 @@ def report_all(seeds: List[int]) -> None:
     if contrasts:
         c_names = sorted(contrasts.keys())
         for metric_k in ("t270_sum_margin_diff", "t270_mean_margin_diff", "t270_win_diff_pp"):
-            pvals = {cn: float(contrasts[cn][metric_k]["p_two_sided"]) for cn in c_names}
-            holm_primary[metric_k] = holm_bonferroni(pvals)
+            p_list = [float(contrasts[cn][metric_k]["p_two_sided"]) for cn in c_names]
+            holm_primary[metric_k] = dict(zip(c_names, holm_bonferroni(p_list)))
 
     card = {
         "experiment": "E1.5_Zephyr_H4_train_prefs_DPO_Counterfactual",
