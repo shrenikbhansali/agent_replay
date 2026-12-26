@@ -722,3 +722,16 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - All 6 Track A (`7989058`–`7989061`, `7989273`–`7989274` → `e91s-chk-a` `7989275`) and all 6 Track B (`7989276`–`7989281` → `e91s-chk-b` `7989282`) sealed evaluators are actively running (`34` GPUs running simultaneously!).
 - **Priority 4 (`84/84` runs COMPLETE!):** All `36/36` CL + `48/48` counterbalanced `Pos × Src` runs finished `0:0`; `p4-chk` (`7988773`) is actively running Stage-2 CPU verification right now.
 - **`E8.1v2` Same-Slot `K=4` (`14/26` complete):** All `o37` s1 (`7986294`–`7986297`), s2 (`7986298`–`7986300`), and `s3-m1_r` (`7986941`) finished `0:0` in `1h37–1h40m` (`o37 s1 m1_redraw` lifts `arrival_upg` by `+5.78 pp` over `logged` and slashes the arrival-order gap `9.00 → 0.33 pp`!). Remaining 12 `K=4` runs actively running → `e81k4-chk` (`7989065`).
+
+---
+
+## 2026-12-26 09:28 UTC — Priority 4 (`84/84` Full 3-Seed Continual Rule Reversal + Counterbalanced `Pos × Src`) 100% Stage-2 Verified, `E1.5` Seed-3 First Arm Done (`+20.17 nats`), Seamless Track A/B Top-Ups Queued!
+
+- **Priority 4 (`exp1321`) — 100% COMPLETE (`84 / 84` Runs) & STAGE-2 CPU VERIFIED (`7988773` `p4-chk`, `0:0` in `12m37s`, `results/oral/e1321_p4_bounds/{summary,checked}.json`):**
+  - **Continual-Learning Mid-Stream Rule Reversal (`36/36` verified, 3 seeds):** Reversing `First → Last` mid-stream in mixed streams whipsaws bias by `145–166 pp` (`+54 → −91.3 pp` `qwen3`; `+75 → −90.4 pp` `o37`) and **catastrophically crashes `qwen3` across every split** (`prev_b1 66.1 → 53.5%`, `new_b2 70.9 → 51.2%`, `unseen 69.3 → 53.8%`!). Switching to zero-cost `Redraw` mid-stream wipes bias to statistical zero (`−1.2 pp, p = .762` `qwen3`; `−2.2 pp, p = .316` `o37`) while preserving `qwen3` (`69.7%` unseen, `70.9%` forward) and lifting `o37` (`56.7%` unseen, `55.5%` forward), and even breaks `+100 pp` pure-tie lock-in!
+  - **Counterbalanced `Position × Source` (`48/48` verified = 3 seeds × 2 `gen_map 0/1`):** Eliminating generator-strength confounds proves tie-breaking is a general spurious-cue channel (`src_only = +73.53 pp` `o37` / `+45.39 pp` `qwen3`, matching/exceeding `pos_only = +66.96 / +46.19 pp`), YET under head-to-head opposition (`opposed`), **position dominates source `4.0×` on `o37` (`+50.81` vs `−12.63 pp`) and `17.0×` on `qwen3` (`+32.79` vs `−1.93 pp`)**!
+- **Active Waves (`46/50` queue slots, `30+` GPUs running):**
+  - **`E1.5` Seed 3:** `e15g-s3-rel` (`7982340`) COMPLETED `0:0` (`2h20m`, `t270 = +20.169 nats, win = 56.30%, p1_562 = +20.528 nats, strict_1728 = 51.22%`); remaining 3 Seed-3 H200 runs (`7982341`–`7982343`) finishing in `15–60m` → `e15-chk-all` (`7989064`).
+  - **`E8.1v2` Same-Slot `K=4` (`15/26` complete):** `k4-o3s3-m2_r` (`7986942`) finished `0:0`; `k4-qws1-logg` (`7986944`) on final `unaided` eval at `1:38 / 1:45` (confirming `qwen3` `K=4` fits cleanly inside `1:45:00`!) → `e81k4-chk` (`7989065`).
+  - **TabMWP Sealed Lockbox:** Chained seamless idempotent top-ups for ALL 6 Track B (`7989942`–`7989947` → `e91s-chk-b2` `7989948`) and ALL 6 Track A (`7989949`–`7989954` → `e91s-chk-a2` `7989955`) runs!
+  - **`E8.2` LiveCodeBench DEV:** All 6 top-up bundles (`7987971`–`7987973`, `7988637`–`7988639`) running → `e82-chk-dev` (`7988640`); `sealed_target` (`b0d3a3c7...`) remains **100% LOCKED & UNOPENED**.
