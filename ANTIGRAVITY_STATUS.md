@@ -689,3 +689,19 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
 - **`E8.2` LiveCodeBench Executable Python DEV (`anchor=phi14`, `o37 → o332`, `0.0–0.5%` trunc):** `o37` s2 confirms exact symmetric paired **`I = +6.34 pp`** (`First +6.79 vs +0.45`; `Last +0.91 vs +7.24`) — over half the `+12.22 pp` solo 7B→32B upgrade; `qwen3` s2 `First` confirms `+6.79 vs +0.46 pp` (`41.18%`, beating BOTH solo solvers by `+3.17 pp`!).
 - **Priority 4 Continual-Learning Mid-Stream Rule Reversal (`7983993`–`7983998`):** Switching `First → Last` mid-stream on `qwen3` `mixed` causes a **`165 pp` bias reversal (`+70.2 → −94.7 pp`)** while collapsing BOTH backward retention (`prev_b1: 63.2 → 52.6%`) AND forward acquisition (`new_b2: 62.7 → 50.0%`)!
 - **Queue (`44/50`, `29` GPUs active):** Queued `e81k2t-o3-s1b` (`7986292`) + `e81k2-chk2` (`7986293`) to complete 20/20 3-seed `E8.1v2` BIRD `K=2`, plus 7 single-arm `1:45:00` Same-Slot `K=4` jobs (`7986294`–`7986300`).
+
+---
+
+## 2026-12-26 08:33 UTC — `E8.1v2` BIRD 35-DB `K=2` 20/20 Full 3-Seed Stage-2 Verified (`I = +5.60 / +5.14 pp, p < 0.0001`), TabMWP Lockbox Preregistered (`404287a`) & One-Shot Drafting Running, All 3-Seed Verifiers Chained!
+
+- **`E8.1v2` BIRD 35-DB `K=2` — 100% COMPLETE (`20/20`) & STAGE-2 CPU VERIFIED (`7987512` `e81k2-chk3`, `0:0`, `results/oral/e81_bird_sameslot/{summary,checked}_ms24.json`, `sha256: 1c6430c5...`, `0.0%` trunc across every run):**
+  - **`o37` (3 paired seeds `132001–132003`, `n=934`, 10 unseen DBs):** **`I = +5.60 pp [+2.55, +9.68]` (`p < .0001`)**, per-seed `[+6.10, +4.76, +5.94]`, **LODO `[+4.06, +6.58 pp]`** (`First`: `G1 = +8.03 pp` [`84.5%` conv] vs `G2 = +1.07 pp [−0.88, +3.27], p = .333` null!; `Last`: `G1 = +1.36 pp, p = .103` null vs `G2 = +5.60 pp`; `Equal`: `G1−G2 = +2.18 pp, p = .145`).
+  - **`qwen3` (3 paired seeds `132001–132003`, `n=934`, 10 unseen DBs):** **`I = +5.14 pp [+2.86, +8.19]` (`p < .0001`)**, per-seed `[+5.35, +5.51, +4.55]`, **LODO `[+3.98, +5.89 pp]`** (`First`: `G1 = +8.10 pp` [`84.5%` conv, `57.28%`] vs `G2 = +3.68 pp`; `Last`: `G1 = +2.50 pp` vs `G2 = +8.35 pp` [`85.6%` conv, `57.32%`]; `Equal`: `G1−G2 = −0.29 pp [−2.37, +2.12], p = .730` dead zero!).
+  - **`K=4` Same-Slot verified 2-seed `logged` preview (`s2, s3` already checked in `summary_ms24.json`):** `qwen3 logged` Slot 0 `+7.39 pp [+4.41, +11.18]` (`60.06%` — beating solo `ms24 = 58.24%`!) decays monotonically to Slot 1 `+3.05 pp` → Slot 2 `+0.96 pp` (null) → Slot 3 `+0.75 pp` (null), **`slot0 − slot3 = +6.64 pp [+3.14, +10.86], p = .0002`**! All 20 remaining `K=4` runs active & chained to `7988997` (`e81k4-chk`).
+- **TabMWP Sealed Lockbox Preregistration & One-Shot Launch:**
+  - Committed & pushed `prereg/wave9_lockbox_predictions.yaml` at `404287a` strictly prior to opening `test_SEALED_DO_NOT_OPEN_IN_DEV.json` (`c47607da...`), locking all 72 Track A DEV adapter hashes and all 18 Track B BIRD `K=2` adapter hashes.
+  - One-shot `sealed_test` drafting active: `t9s-d-phi14` (`7988828`) ALREADY COMPLETED `0:0` in `4m47s`; `t9s-d-gr8` (`7988829`) & `t9s-d-ms24` (`7988830`) running now; `t9s-d-gemma` (`7988831`) → `t9s-banks` (`7988832`) next (~10m), after which Track A & B frozen-adapter evaluators launch immediately!
+- **Queue & Operations (`48/50` slots, `30` GPUs actively running, `81.3 GB` / `151k` inodes free):**
+  - Priority 4 CL (`36/36`) 100% DONE (`p4clt-qw-s2/s3` `0:0`); final 6 `Pos × Src` top-ups running/queued → `7988773` (`p4-chk`).
+  - Raised pending `e82dt-qw-s{1,2,3}` (`7988637`–`7988639`) walltime `2:00:00 → 2:35:00` so all 3 remaining `qwen3` LCB DEV arms finish cleanly in one pass → `7988640` (`e82-chk-dev`); `LiveCodeBench` `sealed_target` (`b0d3a3c7...`) remains **100% LOCKED & UNOPENED**.
+  - Chained final 3-seed CPU verifiers `e15-chk-all` (`7988996`) on all 6 running H200 `E1.5` Zephyr DPO jobs and `e81k4-chk` (`7988997`) on all 20 active Same-Slot `K=4` jobs.
