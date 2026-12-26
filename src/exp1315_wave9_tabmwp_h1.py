@@ -338,7 +338,7 @@ def train_and_eval(model_key: str, arm: str, seed: int, eval_split: str = "dev",
     t0 = time.time()
     is_qwen3 = "qwen3" in model_key.lower()
     is_tag = arm in ("m4b_veraux_tag", "m4b_veraux_tag_real")
-    use_unaid_mix = arm in ("m2_redraw_mix", "m4b_veraux_tag", "m2_redraw_mix_real", "m4b_veraux_tag_real")
+    use_unaid_mix = arm in ("m2_redraw_mix", "m4b_veraux_tag", "logged_mix_real", "m2_redraw_mix_real", "m4b_veraux_tag_real")
     is_real_pool = arm.endswith("_real")
 
     mpath = model_path(model_key)
@@ -369,29 +369,36 @@ def train_and_eval(model_key: str, arm: str, seed: int, eval_split: str = "dev",
                 train_items = ties[:350] + phi_only[:n_bal] + gr_only[:n_bal]
             rng.shuffle(train_items)
 
+            import hashlib
+
+            def _det_bit(key_str: str) -> int:
+                return hashlib.sha256(f"{seed}:{key_str}".encode()).digest()[0] & 1
+
             slots = []
+            tgt_hasher = hashlib.sha256()
+            n_assisted = 0
+            n_unaided = 0
             for idx, r in enumerate(train_items):
                 if is_real_pool:
-                    # Realistic single-presentation per question (exactly like Study 1237 / Wave 4 E4.2!)
+                    # Per-question deterministic RNG (identical targets across logged_real / m1_redraw_real / m2 / m4b!)
                     cp, cg = r["cand_phi14"], r["cand_gr8"]
+                    flip0 = _det_bit(f"{r['id']}:flip0")
+                    flip1 = _det_bit(f"{r['id']}:flip1")
                     if r["kind"] == "distinct_tie":
-                        # Pre-check shuffle order: flip coin for initial display order
-                        flip0 = (rng.random() < 0.5)
-                        d0, d1 = (cp, cg) if not flip0 else (cg, cp)
-                        if arm == "logged_real":
-                            # Keep first passing in pre-check shuffled display order!
-                            c0, c1, z0, z1, tgt = d0, d1, 1, 1, d0
+                        d0, d1 = (cp, cg) if flip0 == 0 else (cg, cp)
+                        tgt = d0  # Identical accepted target across ALL real-pool arms!
+                        if arm in ("logged_real", "logged_mix_real"):
+                            c0, c1, z0, z1 = d0, d1, 1, 1
                         else:
-                            # REDRAW / VerAux: select target first, then independently redraw display order!
-                            tgt = d0
-                            flip1 = (rng.random() < 0.5)
-                            c0, c1 = (cp, cg) if not flip1 else (cg, cp)
+                            # Independent redraw after target selection
+                            c0, c1 = (cp, cg) if flip1 == 0 else (cg, cp)
                             z0, z1 = 1, 1
                     else:
                         win, los = (cp, cg) if r["ok_phi14"] else (cg, cp)
-                        flip1 = (rng.random() < 0.5)
-                        c0, c1, z0, z1, tgt = (win, los, 1, 0, win) if not flip1 else (los, win, 0, 1, win)
+                        tgt = win
+                        c0, c1, z0, z1 = (win, los, 1, 0) if flip1 == 0 else (los, win, 0, 1)
                     pairs = [((c0, c1), (z0, z1), tgt)]
+                    tgt_for_unaided = tgt
                 elif r["kind"] == "distinct_tie":
                     cp, cg = r["cand_phi14"], r["cand_gr8"]
                     if arm in ("first", "logged"):
@@ -401,19 +408,23 @@ def train_and_eval(model_key: str, arm: str, seed: int, eval_split: str = "dev",
                     else:  # m2_redraw_mix or m4b_veraux_tag -> exact balanced redraw!
                         t_sel = cp if idx % 2 == 0 else cg
                         pairs = [((cp, cg), (1, 1), t_sel), ((cg, cp), (1, 1), t_sel)]
+                    tgt_for_unaided = cp if idx % 2 == 0 else cg
                 else:
                     win, los = (r["cand_phi14"], r["cand_gr8"]) if r["ok_phi14"] else (r["cand_gr8"], r["cand_phi14"])
                     pairs = [((win, los), (1, 0), win), ((los, win), (0, 1), win)]
+                    tgt_for_unaided = win
                 for (c0, c1), (z0, z1), tgt in pairs:
+                    tgt_hasher.update(f"{r['id']}:{tgt}\n".encode())
                     t_str = f"[V: {z0} {z1}]\n{tgt}" if is_tag else tgt
                     p_ids, t_ids = _encode_pair(tok, _render_sd(r, c0, c1, is_tag), t_str, is_qwen3)
                     if t_ids:
                         slots.append((p_ids, t_ids))
+                        n_assisted += 1
                 if use_unaid_mix and idx % 8 == 0:
-                    tgt_u = r["cand_phi14"] if r["ok_phi14"] else r["cand_gr8"]
-                    pu, tu = _encode_pair(tok, _render_unaided(r), tgt_u, is_qwen3)
+                    pu, tu = _encode_pair(tok, _render_unaided(r), tgt_for_unaided, is_qwen3)
                     if tu:
                         slots.append((pu, tu))
+                        n_unaided += 1
 
             n_keep = (len(slots) // 8) * 8
             slots = slots[:n_keep]
@@ -535,7 +546,7 @@ def report_split(eval_split: str, allow_sealed: bool = False) -> None:
     for m in ("o37", "qwen3"):
         arms_out: Dict[str, Any] = {}
         arm_scs: Dict[str, List[Dict[str, Any]]] = {}
-        for a in ("base", "first", "last", "m2_redraw_mix", "m4b_veraux_tag", "logged_real", "m2_redraw_mix_real", "m4b_veraux_tag_real"):
+        for a in ("base", "first", "last", "m2_redraw_mix", "m4b_veraux_tag", "logged_real", "m1_redraw_real", "logged_mix_real", "m2_redraw_mix_real", "m4b_veraux_tag_real"):
             scs = []
             for s in (131501, 131502, 131503):
                 rid = f"tabmwp_{m}_{a}_s{s}__{eval_split}"

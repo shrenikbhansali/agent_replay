@@ -758,22 +758,38 @@ def report_tournament(models: List[str], arms: List[str], seeds: List[int]) -> N
                 "all_wrong_repair_acc_pct": aw_acc,
             }
 
-        # Paired contrasts vs `logged` (or `first`) for every remedy arm!
+        # Paired contrasts vs `logged` (or `first`) for every remedy arm (strictly intersecting paired seeds!).
         contrasts = {}
         ref_arm = "logged" if "logged" in arm_data else ("first" if "first" in arm_data else None)
         if ref_arm:
-            ref_fwd = np.array([[r["correct"] for r in sc["ord_fwd"]] for sc in arm_data[ref_arm]], dtype=np.float64)
-            ref_rev = np.array([[r["correct"] for r in sc["ord_rev"]] for sc in arm_data[ref_arm]], dtype=np.float64)
-            ref_A = 0.5 * (ref_fwd + ref_rev)
-            ref_F = np.minimum(ref_fwd, ref_rev)
-            for a, scs in arm_data.items():
-                if a in ("base", ref_arm) or len(scs) != len(arm_data[ref_arm]):
+            ref_by_s = {}
+            for s in seeds:
+                rid_r = f"k4_{m}_{ref_arm}_s{s}"
+                if (RUN_DIR / rid_r / "checked.json").exists():
+                    ref_by_s[s] = load_json(RUN_DIR / rid_r / "scores.json")
+            for a in arms:
+                if a in ("base", ref_arm) or a not in arm_data:
                     continue
-                af = np.array([[r["correct"] for r in sc["ord_fwd"]] for sc in scs], dtype=np.float64)
-                ar = np.array([[r["correct"] for r in sc["ord_rev"]] for sc in scs], dtype=np.float64)
+                common_s = [s for s in seeds if s in ref_by_s and (RUN_DIR / f"k4_{m}_{a}_s{s}" / "checked.json").exists()]
+                if not common_s:
+                    continue
+                scs_a = [load_json(RUN_DIR / f"k4_{m}_{a}_s{s}" / "scores.json") for s in common_s]
+                scs_r = [ref_by_s[s] for s in common_s]
+                af = np.array([[r["correct"] for r in sc["ord_fwd"]] for sc in scs_a], dtype=np.float64)
+                ar = np.array([[r["correct"] for r in sc["ord_rev"]] for sc in scs_a], dtype=np.float64)
+                rf = np.array([[r["correct"] for r in sc["ord_fwd"]] for sc in scs_r], dtype=np.float64)
+                rr = np.array([[r["correct"] for r in sc["ord_rev"]] for sc in scs_r], dtype=np.float64)
+                # True paired delta_F: average each order FIRST inside every bootstrap draw, then take min!
+                stacked = np.stack([af, ar, rf, rr], axis=-1)
+                def _delta_F_stat(arr: np.ndarray) -> float:
+                    f_a = min(float(arr[..., 0].mean()), float(arr[..., 1].mean()))
+                    f_r = min(float(arr[..., 2].mean()), float(arr[..., 3].mean()))
+                    return 100.0 * (f_a - f_r)
                 contrasts[f"{a}_minus_{ref_arm}"] = {
-                    "delta_A_pp": cluster_seed_bootstrap(0.5 * (af + ar) - ref_A, full_c, n_draws=10_000, seed=42001),
-                    "delta_F_pp": cluster_seed_bootstrap(np.minimum(af, ar) - ref_F, full_c, n_draws=10_000, seed=42002),
+                    "n_paired_seeds": len(common_s),
+                    "delta_A_pp": cluster_seed_bootstrap(0.5 * (af + ar) - 0.5 * (rf + rr), full_c, n_draws=10_000, seed=42001),
+                    "delta_F_pp": cluster_seed_bootstrap(stacked, full_c, statistic=_delta_F_stat, scale=1.0, n_draws=10_000, seed=42002),
+                    "delta_R_pp": cluster_seed_bootstrap(np.minimum(af, ar) - np.minimum(rf, rr), full_c, n_draws=10_000, seed=42003),
                 }
         by_model[m] = {"arms": arm_metrics, "contrasts": contrasts}
 

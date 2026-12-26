@@ -1,0 +1,46 @@
+experiment_id: E1.5_Zephyr_H4_train_prefs_DPO_Counterfactual
+wave: 1
+claim: C4
+title: "Exact Counterfactual DPO Intervention on Real HuggingFaceH4/ultrafeedback_binarized train_prefs Starting from Released mistral-7b-sft-beta (zs)"
+script: src/exp1316_e15_zephyr_h4_dpo.py
+preregistered_before_execution: true
+motivated_by: "PAPER_V3_DIRECTION.md Priority #2: Close the public-data causal gap in the exact same recipe (zs + H4 train_prefs) that produced released zephyr-7b-beta (zd)."
+
+design:
+  base_and_ref_checkpoint: zs (HuggingFaceH4/mistral-7b-sft-beta, exact Zephyr SFT reference)
+  released_reference_comparison: zd (HuggingFaceH4/zephyr-7b-beta, evaluated on identical panels)
+  dataset: HuggingFaceH4/ultrafeedback_binarized train_prefs.parquet (61,135 rows: 53,748 strict + 7,290 distinct equal-score ties; 97 identical-text ties excluded identically across all arms)
+  max_prompt_tokens: 512
+  max_total_tokens: 1024
+  training:
+    method: LoRA DPO (r=16, alpha=32, all 7 linear modules, exact frozen zs reference logps precomputed once)
+    beta: 0.05
+    lr: 5e-5 (cosine schedule, 5% warmup)
+    effective_batch_size: 32
+    epochs: 1 (exact matched steps, pair order, LoRA init, and 53,748 strict pairs across all 4 arms per seed)
+  arms:
+    - h4_released: exact released H4 train_prefs chosen/rejected orientation on the 7,290 distinct equal-score ties (7,280/7,289 favor earlier alphabetical slot)
+    - h4_reversed: flip ONLY chosen <-> rejected on the 7,290 distinct equal-score ties (all 53,748 strict pairs bit-for-bit identical)
+    - h4_random: deterministic per-pair 50/50 orientation on the 7,290 distinct equal-score ties
+    - h4_tie_aware: symmetric 0.5/0.5 soft-target tie-aware DPO loss on the 7,290 distinct equal-score ties (pulls tie log-odds margin toward 0)
+  seeds: [131601, 131602, 131603]
+
+precommitted_endpoints:
+  primary:
+    panel: h4_test_actual_270 (all 270 actual distinct equal-score pairs in H4 test_prefs.parquet)
+    metrics:
+      - sum_log_odds_margin (log p(y_released_chosen|x) - log p(y_released_rejected|x))
+      - mean_per_token_log_odds_margin (length-normalized control)
+      - released_orientation_win_rate_pct
+    contrast: h4_released minus h4_reversed (sign reversal test), plus h4_released vs h4_random and h4_tie_aware
+  secondary_reconstructed:
+    panel: p1_uf_ties_562 (reconstructed earliest-vs-latest H4 ties matching E1.3/E1.4)
+  strict_control:
+    panel: h4_test_strict_1728 (all 1,728 strict-score pairs in H4 test_prefs.parquet)
+    hypothesis: "Strict preference accuracy preserved across h4_released vs h4_reversed vs h4_tie_aware (TOST +-2.0 pp equivalence)"
+  external_and_generation:
+    panels: [p2_rb2, p2_arena_ties, ifeval_256]
+
+decision_rules:
+  positive_causal_proof: "h4_released > h4_random/h4_tie_aware > h4_reversed on h4_test_actual_270 (both sum and length-normalized per-token margins, Holm-adjusted p < 0.01) WITH strict_control (h4_test_strict_1728) accuracy preserved within +-2.0 pp TOST."
+  null_rule: "If h4_released - h4_reversed is indistinguishable from 0 on h4_test_actual_270 (or collapses strict_control), report honestly and confine Zephyr zd comparison to observational motivation."

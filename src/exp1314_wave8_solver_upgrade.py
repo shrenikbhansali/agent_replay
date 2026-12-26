@@ -359,19 +359,23 @@ def report_all() -> None:
 
     checked_digests: Dict[str, str] = {}
     k4_out: Dict[str, Any] = {}
+    k4_contrasts: Dict[str, Any] = {}
     for m in ("qwen3", "o37"):
         m_arms = {}
+        raw_by_arm: Dict[str, Dict[int, Dict[str, Any]]] = {}
         for a in ("base", "logged", "m1_redraw", "m2_redraw_mix", "m3b_prior_setmle", "m4a_veraux_head", "m4b_veraux_tag", "m6_swapaug"):
-            scs = []
+            by_s = {}
             for s in (130901, 130902, 130903):
                 rid = f"up_k4_{m}_{a}_s{s}"
                 if (RUN_DIR / rid / "checked.json").exists():
                     chk = load_json(RUN_DIR / rid / "checked.json")
                     assert chk["verified"]
                     checked_digests[rid] = chk["scores_sha256"]
-                    scs.append(load_json(RUN_DIR / rid / "scores.json"))
-            if not scs:
+                    by_s[s] = load_json(RUN_DIR / rid / "scores.json")
+            if not by_s:
                 continue
+            raw_by_arm[a] = by_s
+            scs = [by_s[s] for s in sorted(by_s)]
             def _arr(k: str) -> np.ndarray:
                 return np.array([[x["correct"] for x in sc[k]] for sc in scs], dtype=np.float64)
             ol, orv, ul, uf = _arr("orig_latency"), _arr("orig_rev"), _arr("upg_latency_last"), _arr("upg_first")
@@ -379,19 +383,42 @@ def report_all() -> None:
             upg_avg = 0.5 * (ul + uf)
             m_arms[a] = {
                 "n_seeds": len(scs),
-                "orig_latency_pct": round(100.0 * float(ol.mean()), 2),
-                "orig_rev_pct": round(100.0 * float(orv.mean()), 2),
+                "orig_size_order_pct": round(100.0 * float(ol.mean()), 2),
+                "orig_rev_order_pct": round(100.0 * float(orv.mean()), 2),
                 "orig_avg_pct": round(100.0 * float(orig_avg.mean()), 2),
-                "upg_latency_last_pct": round(100.0 * float(ul.mean()), 2),
-                "upg_first_pct": round(100.0 * float(uf.mean()), 2),
+                "upg_size_order_32b_last_pct": round(100.0 * float(ul.mean()), 2),
+                "upg_rev_order_32b_first_pct": round(100.0 * float(uf.mean()), 2),
                 "upg_avg_pct": round(100.0 * float(upg_avg.mean()), 2),
                 "upgrade_gain_avg_pp": cluster_seed_bootstrap(upg_avg - orig_avg, clusters, n_draws=10_000, seed=81001),
-                "upgrade_gain_latency_order_pp": cluster_seed_bootstrap(ul - ol, clusters, n_draws=10_000, seed=81002),
-                "upgrade_gain_vs_best_orig_pp": cluster_seed_bootstrap(ul - orv, clusters, n_draws=10_000, seed=81003),
-                "upg_order_gap_pp": cluster_seed_bootstrap(uf - ul, clusters, n_draws=10_000, seed=81004),
+                "upgrade_gain_same_size_order_pp": cluster_seed_bootstrap(ul - ol, clusters, n_draws=10_000, seed=81002),
+                "upgrade_gain_same_rev_order_pp": cluster_seed_bootstrap(uf - orv, clusters, n_draws=10_000, seed=81003),
+                "upg_order_gap_first_minus_last_pp": cluster_seed_bootstrap(uf - ul, clusters, n_draws=10_000, seed=81004),
             }
         if m_arms:
             k4_out[m] = m_arms
+        # Direct paired contrasts & order x policy interaction vs `logged` on the upgraded pool!
+        if "logged" in raw_by_arm:
+            c_m = {}
+            for a, by_s in raw_by_arm.items():
+                if a in ("base", "logged"):
+                    continue
+                common_s = sorted(set(by_s.keys()) & set(raw_by_arm["logged"].keys()))
+                if not common_s:
+                    continue
+                ul_r = np.array([[x["correct"] for x in by_s[s]["upg_latency_last"]] for s in common_s], dtype=np.float64)
+                uf_r = np.array([[x["correct"] for x in by_s[s]["upg_first"]] for s in common_s], dtype=np.float64)
+                ul_l = np.array([[x["correct"] for x in raw_by_arm["logged"][s]["upg_latency_last"]] for s in common_s], dtype=np.float64)
+                uf_l = np.array([[x["correct"] for x in raw_by_arm["logged"][s]["upg_first"]] for s in common_s], dtype=np.float64)
+                ol_r = np.array([[x["correct"] for x in by_s[s]["orig_latency"]] for s in common_s], dtype=np.float64)
+                ol_l = np.array([[x["correct"] for x in raw_by_arm["logged"][s]["orig_latency"]] for s in common_s], dtype=np.float64)
+                c_m[f"{a}_minus_logged"] = {
+                    "n_paired_seeds": len(common_s),
+                    "upg_size_order_diff_pp": cluster_seed_bootstrap(ul_r - ul_l, clusters, n_draws=10_000, seed=81201),
+                    "upg_rev_order_diff_pp": cluster_seed_bootstrap(uf_r - uf_l, clusters, n_draws=10_000, seed=81202),
+                    "order_x_policy_interaction_pp": cluster_seed_bootstrap((ul_r - ul_l) - (uf_r - uf_l), clusters, n_draws=10_000, seed=81203),
+                    "extra_upgrade_capture_size_order_pp": cluster_seed_bootstrap((ul_r - ol_r) - (ul_l - ol_l), clusters, n_draws=10_000, seed=81204),
+                }
+            k4_contrasts[m] = c_m
 
     k2_out: Dict[str, Any] = {}
     for m in ("o37", "qwen3"):
@@ -433,6 +460,7 @@ def report_all() -> None:
         "draft32b_sha256": sha256_file(DRAFT_PATH),
         "checked_score_digests": checked_digests,
         "k4_upgrade_gr8_to_32b": k4_out,
+        "k4_paired_contrasts_vs_logged": k4_contrasts,
         "k2_upgrade_qwen3_to_32b": k2_out,
     }
     assert_privacy_clean(card)
