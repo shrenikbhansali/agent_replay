@@ -1297,7 +1297,7 @@ def report_all(
             continue
 
         # Verify exact matched training certificates between first and last on every common seed!
-        fl_seeds = sorted(set(arm_scs["first"].keys()) & set(arm_scs["last"].keys()))
+        fl_seeds = sorted(set(arm_scs.get("first", {}).keys()) & set(arm_scs.get("last", {}).keys()))
         for s in fl_seeds:
             t1 = arm_comps["first"][s]["train_stats"]
             t2 = arm_comps["last"][s]["train_stats"]
@@ -1307,7 +1307,7 @@ def report_all(
                 assert t1["target_multiset_digest"] == t2["target_multiset_digest"]
                 assert t1["single_winner_digest"] == t2["single_winner_digest"]
 
-        lr_seeds = sorted(set(arm_scs["logged"].keys()) & set(arm_scs["redraw"].keys()))
+        lr_seeds = sorted(set(arm_scs.get("logged", {}).keys()) & set(arm_scs.get("redraw", {}).keys()))
         for s in lr_seeds:
             t1 = arm_comps["logged"][s]["train_stats"]
             t2 = arm_comps["redraw"][s]["train_stats"]

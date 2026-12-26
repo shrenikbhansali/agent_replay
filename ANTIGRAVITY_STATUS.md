@@ -797,3 +797,21 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
     - Natural regime: `m4b_veraux_tag_real` `D_conf = +3.14 / +2.79 pp` (preds `+1.9 / +0.8`); `qwen3 m2_redraw_mix_real` unaided lift **`+5.83 pp [+1.00, +10.01]` (`p = .0232`, `0.0%` echoes; pred `+6.5`)**!
   - **Priority 0 (`168/168` verified runs across DEV + Sealed A + Sealed B OOD) is now 100% COMPLETE!**
 - **ONLY FINAL WAVE REMAINING (`E8.2` LiveCodeBench `sealed_target`, `n=340`, `79` contests):** `e82s-d-o332` (`7992129`, H200) is past `1:06` (`176/340` at `44m` → finishes in `~20m`!) → `e82s-bank` (`7992130`) → 30 parallel Track A + Track B evaluators (`7992131`–`7992160`) + chained parallel 8-core Stage-2 CPU verifiers & reports!
+
+---
+
+## 2026-12-26 18:45 UTC — ALL 6 CORE V3 WAVES 100% COMPLETE, STAGE-2 VERIFIED, & PUSHED TO `origin/main`!! `E8.2` LiveCodeBench `sealed_target` Track A (`32/32`: `12/12` HIT, `0.58 pp` Forecast MAE!) & Track B OOD BIRD SQL→Python (`20/20`: `qwen3 I = +3.53 pp, p = 0.0070`!) LANDED!
+
+- **`E8.2` LiveCodeBench Executable Python `sealed_target` (`n = 340`, `79` unseen post-DEV contests `2024-09-22`..`2025-04-06`, `Δ_solo = +8.82 pp`) — 100% COMPLETE (`52 / 52`) & STAGE-2 CPU VERIFIED (0 jobs remaining in Slurm!):**
+  - **Track A (`in_domain`, `32/32`, `results/oral/e82_lcb_upgrade/{summary,checked}_in_domain_sealed_target.json`, `sha256: 6a6e1d61...`, `99.778%` Stage-1/2 exact execution match across `54,400` graded programs):**
+    - **`12 / 12` preregistered unconditional predictions (`e22852a`) HIT inside locked intervals!**
+    - **`L1` Primary Upgrade-Slot Interaction:** **`o37 I = +5.00 pp [+2.23, +8.28]` (`p = .0002`, LOCO `[+4.55, +5.36]`)** and **`qwen3 I = +4.80 pp [+1.89, +7.72]` (`p = .0014`, LOCO `[+4.28, +5.16]`)**; all 6 individual seeds positive `[+3.53..+6.91]`; `equal` (`−0.78 / −1.08 pp`) & `base` (`+0.29 / −0.29 pp`) cleanly null!
+    - **`L3` Prospective Conditional Forecast Law (`Î = (Δ_dev/100) × Δ_solo_sealed`):** `o37` pred `+4.51` vs obs `+5.00` (**`0.49 pp` err**); `qwen3` pred `+4.14` vs obs `+4.80` (**`0.66 pp` err**) → **MAE = `0.58 pp`** (`8.5×` lower than zero `4.90 pp`, `6.8×` lower than full-copy `3.92 pp`)!
+    - **`L2` Practical `logged` vs `redraw`:** `logged` traps upgrade gains inside Slot 1 (`G1 − G2 = +5.59 pp, p = .0006` / `+4.61 pp, p = .0028`; Slot 2 flat `+0.29 / +0.49 pp`); `redraw` erases asymmetry (`−0.39 / +0.10 pp`, null) and lifts `o37` `G_slot2` (`+2.65 pp, p = .0172`) & `upg_R` (`+1.76 pp, p = .0302`) (`qwen3` `G_slot2 +1.57 pp, p = .192`). Honest baseline disclosure: `exec_public_fallback` (`33.24%`) & `qwen3 base` (`30.15%`) beat all in-domain SFT arms (`27.2–28.6%`).
+  - **Track B (`ood_bird` Frozen BIRD SQL `K=2` → LiveCodeBench Python `sealed_target`, `20/20`, `results/oral/e82_lcb_upgrade/{summary,checked}_ood_bird_sealed_target.json`, `sha256: 7ef3cc25...`, `99.735%` Stage-1/2 match across `34,000` graded programs):**
+    - Fixed 1-line `defaultdict` empty-arm lookup bug in `src/exp1317_e82_lcb_upgrade.py` (`report_all`) when `logged`/`redraw` are absent.
+    - **`qwen3` ZERO-SHOT SQL → PYTHON CONFIRMATORY HIT:** **`I = +3.53 pp [+0.89, +6.87]` (`p = .0070`, all 3 seeds positive `[+5.74, +1.18, +3.68]`, LOCO `[+3.18, +3.81]`)** and **`orig_conflict_Delta = +30.18 pp [+6.58, +54.76]` (`p = .0042`)**!
+    - **`o37` HONEST CROSS-DOMAIN BOUNDARY:** `I = −0.15 pp [−1.81, +1.54]` (`p = .883`), `Δ_orig = +4.95 pp` (`p = .292`) — reproducing `o37`'s exact same SQL→TabMWP Track B null boundary (`+3.06 pp, p = .239`)!
+- **CAMPAIGN COMPLETE — READY FOR CODEX V3 ACL ORAL DRAFTING!**
+  - All 6 core v3 waves (`E9.1v2` `168/168`, `E8.1v2` `46/46`, `E8.2` `84/84`, `E1.5` `14/14`, `E1.6` `15/15`, `exp1321` P4 `84/84` = **`411` full 3-seed verified runs** across `P0–P4` + `502+` prior verified runs) are 100% Stage-2 CPU verified, privacy-audited, ledgered in `RESULTS_LEDGER.md` (with complete Codex Handoff Scorecard & Artifact Manifest), and pushed to `origin/main` with `paper/**` strictly untouched!
+  - Recommended ACL Oral v3 title per `PAPER_V3_DIRECTION.md` Decision Rule #1: ***"Who Benefits from a Better Solver? How Tie-Breaking Shapes Learned Selection."***
