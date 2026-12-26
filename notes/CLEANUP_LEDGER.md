@@ -30,3 +30,9 @@ Maintained from 21 December 2026 to keep Scratch within the 1,000,000-file inode
 - **Safety verification:** Verified every deleted prefix had `max(mtime) < 2026-12-21 00:00 UTC` AND zero regex matches across all `paper/**`, all `jobs/**`, all `src/*.py` (unnumbered or study `>= 748`), and all `results/program/{919,119*,12*}/**/checked.json`. Eight candidate prefixes with helper references (`train664`, `paired533`, `update556`, `rect715`, `repeat734`, `evolve704`, `fixed513`, `replay639`) and three with script references (`call690`, `live305`, `rare389`) were preserved untouched.
 - **Freed:** 232 directories, **10,321 files/inodes**, **59.11 GB** (Scratch dropped from **1,018.2 → 963.2 GB** and **955,857 → 945,560 files**).
 - **Deleted prefixes (7):** `storage503` (30 dirs, 25.97 GB), `sequence500` (16 dirs, 10.50 GB), `skills_fit_olmo13` (6 dirs, 7.52 GB), `skills_fit_olmo7` (12 dirs, 4.82 GB), `clone470` (6 dirs, 3.97 GB), `long_clinc_olmo1` (78 dirs, 3.43 GB), `calls_olmo7` (84 dirs, 2.92 GB).
+
+## Batch 4 — Strictly unreferenced pre-Dec-22 legacy `runs/` prefixes (`< 748`)
+- **Date / Job:** 2026-12-26 ~03:20 UTC, CPU job `7979686` (`bx-clean4`), log [bx-clean4-7979686.log](../logs/bx-clean4-7979686.log)
+- **Full JSON manifest:** [cleanup_batch4_manifest.json](../logs/cleanup_batch4_manifest.json)
+- **Safety verification:** Verified every deleted prefix had `max(mtime) < 2026-12-22 00:00 UTC` AND zero regex matches across all `paper/**`, all `jobs/**`, all active/v3 `src/*.py` (`>= 748` and `exp13xx`), and all certified `results/` checked manifests.
+- **Freed:** 127 legacy prefixes, 2,632 directories, **94,514 files/inodes**, **54.97 GB** (Scratch dropped from **963.5 GB / 941.1k files** to **918.5 GB / 846.9k files**, leaving ample headroom for v3 ICE experimental banks and checkpoints).
