@@ -748,3 +748,15 @@ Append-only operational and scientific log for `/storage/ice1/7/0/sbhansali8/aut
   - **TabMWP Sealed Track A (`28/74` complete):** All 12 parallel half-bundles (`7990273`–`7990284`) actively running → `e91s-chk-a3` (`7990285`, ~40–50m!).
   - **`E8.2` LiveCodeBench DEV (`28/32` complete; `o37` 100% done!):** Final 3 `qwen3` bundles (`7988637`–`7988639`) at `1:34–1:44 / 2:35` (~35–45m!) → `e82-chk-dev` (`7988640`); `sealed_target` (`b0d3a3c7...`) remains **100% LOCKED & UNOPENED**.
   - **`E8.1v2` Same-Slot `K=4` (`22/26` complete):** Final 4 `qwen3` `2:10:00` jobs (`7990586`–`7990589`) running → `e81k4-chk3` (`7990590`).
+
+---
+
+## 2026-12-26 11:24 UTC — FIRST SEALED LOCKBOX LANDED: TabMWP Track B Simultaneous OOD Transfer (`20/20` Stage-2 Verified: `qwen3 +26.53 pp, p = 0.0006` vs Pred `+28.0 pp`; Honest `o37 +3.06 pp` Boundary!), `E8.2` DEV Finishing Final 2 `unaided` Evals!
+
+- **TabMWP Sealed Lockbox Track B (Simultaneous OOD BIRD SQL `K=2` → Unopened TabMWP `sealed_test` `ms24 + gemma412`) — 100% COMPLETE (`20 / 20`) & STAGE-2 VERIFIED (`7991321` `e91s-chk-b5`, `0:0`, `results/oral/e91_tabmwp_v2/{summary,checked}_ood_bird_ms24_gemma412_sealed_test.json`, `sha256: 0fdf2813...`):**
+  - **`qwen3` CONFIRMATORY HIT:** Frozen BIRD SQL `K=2` adapters evaluated zero-shot on unseen TabMWP + unused `ms24 (83.67%) + gemma412 (88.50%)` produce **`Δ_pos = +26.53 pp [+10.13, +45.54]` (`p = .0006`, seeds `[+45.9, +11.2, +22.4]`)** — **1.47 pp from our unconditional pre-opening forecast (`+28.0 pp`, `404287a`)**, with clean sign reversal (`+15.65` vs `−37.41 pp`), `equal_stress = −10.20 pp` matching `base = −8.16 pp`, and `H_deploy = −0.72 pp` matching the conditional forecast sign (`−1.35 pp`, `Δ_solo = −4.83 pp`).
+  - **`o37` HONEST OOD BOUNDARY (Failure Rule #1):** Conflict `Δ_pos = +3.06 pp [−1.67, +8.33]` (`p = .239`, null; though `H_deploy = −0.69 pp [−1.52, −0.05], p = .044` is negative in all 3 seeds) because `o37` outputs terse `42–46 char` independent table answers (`90.6–90.9%`, beating the `90.17%` oracle union!) rather than copying `291–394 char` prose drafts. Reported faithfully without re-tuning.
+- **Imminent Completions (`21/50` slots):**
+  - **`E8.2` LiveCodeBench DEV (`30/32` complete):** `e82dt-qw-s1` (`7988637`) finished `0:0`; `e82dt-qw-s2/s3` (`7988638`–`7988639`) on their final `unaided` eval (~2–4m left; `redraw` reaches `38.91/38.91%` on s2 and `42.53/41.63%` on s3, beating solo 32B `o332 = 38.01%` in BOTH slots!) → **`e82-chk-dev` (`7988640`)** imminent! Ready to commit `prereg/e82_lcb_upgrade_lockbox.yaml` strictly before unsealing `sealed_target`!
+  - **TabMWP Sealed Track A (`52/74` complete):** `t9s-a3-o3/qw` finishing, `t9s-a4-*` finishing last 1–2 `cap` arms → `e91s-chk-a4` (`7991334`, ~35m).
+  - **`E8.1v2` Same-Slot `K=4` (`22/26` complete):** Final 4 `qwen3` `2:10:00` jobs (`7990586`–`7990589`) at `1:02–1:10` (~35m → `e81k4-chk3` `7990590`).
