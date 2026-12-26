@@ -875,7 +875,8 @@ def report_all(upg_solver: str, seeds: List[int]) -> None:
                 }
                 p_raw[f"{oa}_minus_logged"] = p_f
             if p_raw:
-                c4["holm_true_delta_F"] = holm_bonferroni(p_raw)
+                pk = sorted(p_raw.keys())
+                c4["holm_true_delta_F"] = dict(zip(pk, holm_bonferroni([p_raw[k] for k in pk])))
         k4_rep[reader] = {"arms": arms4, "contrasts_vs_logged": c4}
 
     card = {
