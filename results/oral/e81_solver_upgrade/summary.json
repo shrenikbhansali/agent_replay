@@ -2,6 +2,7 @@
   "checked_score_digests": {
     "up_k2_o37_equal_s131102": "83efe715536169ad0bc107337b899b18a1ff25b9c42442a0aae477df19fb1d06",
     "up_k2_o37_equal_s131103": "0868dd7b44b13b390df4d21d81845c30cb497dfb831ad059cf22b9b49e07303f",
+    "up_k2_o37_first_s131102": "618ff1b5930fdf5c473258ee75f26f18e1abf4b4d00e4ee771f95a6ccacc24b4",
     "up_k2_o37_first_s131103": "5e3c6f6016f3e76778f5bd83a18dbe7362893f3ff6b216455b9b2412fce311d8",
     "up_k2_o37_last_s131102": "c288a9faf14d1052bd7dc8f690dd5b42abda660f2eb89210c6011cb154df8c7d",
     "up_k2_o37_last_s131103": "521abf2fcd82961caa8dd9d227123a7a74bd4b87471a44ac5e270be25d9e3f5f",
@@ -27,7 +28,7 @@
   },
   "draft32b_sha256": "6f37c9b319b72b1e8c69e66ef02f7a8eea63fb84ba8c0874ba47016e83e028aa",
   "experiment": "E8.1_Solver_Upgrade_Regressions_BIRD",
-  "git_head": "6ead2ff5126ec84ce2f2bfc8adc1a5ffc534b921",
+  "git_head": "948691d49aeabbc2e07c321afd3b41268d794215",
   "k2_upgrade_qwen3_to_32b": {
     "o37": {
       "equal": {
@@ -112,68 +113,80 @@
       "first": {
         "gain_32b_last_vs_orig_o37_first_pp": {
           "ci95": [
-            -0.4938577191052438,
-            4.966610698446882
+            -0.27675841574891574,
+            4.791971360590251
           ],
           "loco_range": [
-            1.7082785808147174,
+            1.64257555847569,
             3.0788177339901477
           ],
-          "loso_range": null,
-          "n_clusters": 10,
-          "n_items": 881,
-          "n_seeds": 1,
-          "p_two_sided": 0.1092,
-          "per_seed": [
+          "loso_range": [
+            2.2701475595913734,
             2.383654937570942
           ],
-          "point": 2.383654937570942,
-          "se": 1.3854350865704064
+          "n_clusters": 10,
+          "n_items": 881,
+          "n_seeds": 2,
+          "p_two_sided": 0.0842,
+          "per_seed": [
+            2.2701475595913734,
+            2.383654937570942
+          ],
+          "point": 2.3269012485811578,
+          "se": 1.3039754233706065
         },
-        "n_seeds": 1,
-        "orig_o37_first_pct": 37.12,
-        "orig_qwen_first_pct": 49.15,
+        "n_seeds": 2,
+        "orig_o37_first_pct": 37.74,
+        "orig_qwen_first_pct": 49.21,
         "regression_32b_last_vs_orig_qwen_first_pp": {
           "ci95": [
-            -16.97545422781272,
-            -2.4930747922437675
+            -16.45769657784744,
+            -2.5753798088703803
           ],
           "loco_range": [
-            -11.0,
-            -7.0197044334975365
+            -10.41405269761606,
+            -6.4655172413793105
           ],
-          "loso_range": null,
+          "loso_range": [
+            -9.648127128263337,
+            -8.626560726447218
+          ],
           "n_clusters": 10,
           "n_items": 881,
-          "n_seeds": 1,
-          "p_two_sided": 0.0056,
+          "n_seeds": 2,
+          "p_two_sided": 0.0036,
           "per_seed": [
+            -8.626560726447218,
             -9.648127128263337
           ],
-          "point": -9.648127128263337,
-          "se": 3.728100606010658
+          "point": -9.137343927355278,
+          "se": 3.578175434104463
         },
-        "upg_32b_first_pct": 57.21,
-        "upg_32b_last_pct": 39.5,
+        "upg_32b_first_pct": 56.36,
+        "upg_32b_last_pct": 40.07,
         "upg_order_gap_32b_first_minus_last_pp": {
           "ci95": [
-            10.551702336908162,
-            24.319413933864592
+            9.634760705289674,
+            22.950883377219057
           ],
           "loco_range": [
-            15.03448275862069,
-            19.071518193224595
+            13.86206896551724,
+            17.52988047808765
           ],
-          "loso_range": null,
-          "n_clusters": 10,
-          "n_items": 881,
-          "n_seeds": 1,
-          "p_two_sided": 9.999000099990002e-05,
-          "per_seed": [
+          "loso_range": [
+            14.869466515323495,
             17.707150964812712
           ],
-          "point": 17.707150964812712,
-          "se": 3.53718953722116
+          "n_clusters": 10,
+          "n_items": 881,
+          "n_seeds": 2,
+          "p_two_sided": 9.999000099990002e-05,
+          "per_seed": [
+            14.869466515323495,
+            17.707150964812712
+          ],
+          "point": 16.288308740068107,
+          "se": 3.39307907894713
         }
       },
       "last": {
@@ -1890,5 +1903,5 @@
     "qwen25_32b": 61.86,
     "qwen3": 50.28
   },
-  "timestamp_utc": "2026-12-26T02:21:53Z"
+  "timestamp_utc": "2026-12-26T02:42:23Z"
 }
