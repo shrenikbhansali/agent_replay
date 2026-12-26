@@ -1,0 +1,1042 @@
+{
+  "tag": "a40_e24d_rev_and_e61b30",
+  "description": "Reversed E2.4d pos_x_src (zero overlap with GPU 4) + E6.1 DPO beta=0.3 on heck-srv1 GPU 7",
+  "jobs": [
+    {
+      "label": "e24x_qwen3_src_only_0_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "src_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "src_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ]
+    },
+    {
+      "label": "e24x_qwen3_pos_only_0_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "pos_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "pos_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ]
+    },
+    {
+      "label": "e24x_qwen3_opposed_01_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "opposed_01",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "opposed_01",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ]
+    },
+    {
+      "label": "e24x_qwen3_aligned_00_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "aligned_00",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "aligned_00",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ]
+    },
+    {
+      "label": "e24x_o37_src_only_0_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "src_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "src_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ]
+    },
+    {
+      "label": "e24x_o37_pos_only_0_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "pos_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "pos_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ]
+    },
+    {
+      "label": "e24x_o37_opposed_01_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "opposed_01",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "opposed_01",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ]
+    },
+    {
+      "label": "e24x_o37_aligned_00_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "aligned_00",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "aligned_00",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130703"
+      ]
+    },
+    {
+      "label": "e24x_qwen3_src_only_0_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "src_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "src_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ]
+    },
+    {
+      "label": "e24x_qwen3_pos_only_0_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "pos_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "pos_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ]
+    },
+    {
+      "label": "e24x_qwen3_opposed_01_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "opposed_01",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "opposed_01",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ]
+    },
+    {
+      "label": "e24x_qwen3_aligned_00_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "aligned_00",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "aligned_00",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ]
+    },
+    {
+      "label": "e24x_o37_src_only_0_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "src_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "src_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ]
+    },
+    {
+      "label": "e24x_o37_pos_only_0_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "pos_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "pos_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ]
+    },
+    {
+      "label": "e24x_o37_opposed_01_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "opposed_01",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "opposed_01",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ]
+    },
+    {
+      "label": "e24x_o37_aligned_00_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "aligned_00",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "o37",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "aligned_00",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130702"
+      ]
+    },
+    {
+      "label": "e24x_qwen3_src_only_0_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "src_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130701"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "src_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130701"
+      ]
+    },
+    {
+      "label": "e24x_qwen3_pos_only_0_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "pos_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130701"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "pos_only_0",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130701"
+      ]
+    },
+    {
+      "label": "e24x_qwen3_opposed_01_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "opposed_01",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130701"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "opposed_01",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130701"
+      ]
+    },
+    {
+      "label": "e24x_qwen3_aligned_00_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "run",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "aligned_00",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130701"
+      ],
+      "check_argv": [
+        "src/exp1307_nonpos_and_dose.py",
+        "check",
+        "--model",
+        "qwen3",
+        "--mode",
+        "pos_x_src",
+        "--arm",
+        "aligned_00",
+        "--vocab",
+        "arb0",
+        "--seed",
+        "130701"
+      ]
+    },
+    {
+      "label": "e61_o37_first_b30_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_o37_first_b30_s131001"
+      ]
+    },
+    {
+      "label": "e61_o37_last_b30_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_o37_last_b30_s131001"
+      ]
+    },
+    {
+      "label": "e61_o37_equal_b30_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "o37",
+        "--arm",
+        "equal",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_o37_equal_b30_s131001"
+      ]
+    },
+    {
+      "label": "e61_qwen3_first_b30_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_qwen3_first_b30_s131001"
+      ]
+    },
+    {
+      "label": "e61_qwen3_last_b30_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_qwen3_last_b30_s131001"
+      ]
+    },
+    {
+      "label": "e61_qwen3_equal_b30_s1",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "qwen3",
+        "--arm",
+        "equal",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131001"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_qwen3_equal_b30_s131001"
+      ]
+    },
+    {
+      "label": "e61_o37_first_b30_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_o37_first_b30_s131002"
+      ]
+    },
+    {
+      "label": "e61_o37_last_b30_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_o37_last_b30_s131002"
+      ]
+    },
+    {
+      "label": "e61_o37_equal_b30_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "o37",
+        "--arm",
+        "equal",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_o37_equal_b30_s131002"
+      ]
+    },
+    {
+      "label": "e61_qwen3_first_b30_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_qwen3_first_b30_s131002"
+      ]
+    },
+    {
+      "label": "e61_qwen3_last_b30_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_qwen3_last_b30_s131002"
+      ]
+    },
+    {
+      "label": "e61_qwen3_equal_b30_s2",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "qwen3",
+        "--arm",
+        "equal",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131002"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_qwen3_equal_b30_s131002"
+      ]
+    },
+    {
+      "label": "e61_o37_first_b30_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "o37",
+        "--arm",
+        "first",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_o37_first_b30_s131003"
+      ]
+    },
+    {
+      "label": "e61_o37_last_b30_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "o37",
+        "--arm",
+        "last",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_o37_last_b30_s131003"
+      ]
+    },
+    {
+      "label": "e61_o37_equal_b30_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "o37",
+        "--arm",
+        "equal",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_o37_equal_b30_s131003"
+      ]
+    },
+    {
+      "label": "e61_qwen3_first_b30_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "qwen3",
+        "--arm",
+        "first",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_qwen3_first_b30_s131003"
+      ]
+    },
+    {
+      "label": "e61_qwen3_last_b30_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "qwen3",
+        "--arm",
+        "last",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_qwen3_last_b30_s131003"
+      ]
+    },
+    {
+      "label": "e61_qwen3_equal_b30_s3",
+      "gpus": 1,
+      "gpu_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "dpo",
+        "--model",
+        "qwen3",
+        "--arm",
+        "equal",
+        "--beta",
+        "0.3",
+        "--seed",
+        "131003"
+      ],
+      "check_argv": [
+        "src/exp1310_wave6_dpo_star_grpo.py",
+        "check",
+        "--run-id",
+        "dpo_qwen3_equal_b30_s131003"
+      ]
+    }
+  ]
+}

@@ -831,6 +831,7 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 - **`E2.4c` Candidate-Length Tie-Breaking in `S-D` (`shortest` vs `longest`, FULL 3 Paired Seeds, `18/18` Verified → `results/oral/e24_e25_nonpos_dose/{summary,checked}_length.json`):** Under strict `50/50` position balance (`κ_pos = 0`) + 200 balanced non-ties on 10 unseen BIRD DBs, breaking ties by SQL candidate length induces massive opposite-sign stratum swings on BOTH models (`p = 0.0001` on EVERY contrast across all 3 seeds!):
   - **`o37` (3 seeds):** when winner is shorter **`+23.02 pp [+17.57, +30.20]`** *(24.1, 20.5, 24.5)*, when winner is longer **`−28.70 pp [−37.37, −21.90]`** *(−33.5, −22.6, −30.0)*, signed **`Δ_len = +12.80 pp [+10.18, +15.57]` (`p = 0.0001`, seeds `[14.2, 10.7, 13.5]`)**!
   - **`qwen3` (3 seeds):** when winner is shorter **`+19.78 pp [+12.32, +28.45]`** *(20.9, 17.6, 20.9)*, when winner is longer **`−22.46 pp [−31.22, −15.38]`** *(−23.9, −25.7, −17.8)*, signed **`Δ_len = +10.50 pp [+7.41, +14.20]` (`p = 0.0001`, seeds `[11.1, 10.6, 9.7]`)**!
+- **`E2.4d` Feature-Conflict `2×2` (`Position × Source`, `o37` Seed 1 Verified → `results/oral/e24_e25_nonpos_dose/{summary,checked}_pos_x_src.json`; `qwen3` & Seeds 2–3 running):** Clean `2×2` credit-assignment decomposition: `pos_only_0` yields `D_pos = +60.90, D_src = −0.35 pp`; `src_only_0` yields `D_pos = −6.06, D_src = +57.61 pp`; when both cues are confounded in training (`aligned_00`, as in H4 UltraFeedback!), the student splits weight **almost exactly 50/50** across BOTH cues (**`D_pos = +33.56 pp`, `D_src = +32.53 pp`**, crossed `Pos − Src = +1.04 pp [−6.5, +10.5]`); under `opposed_01`, `D_pos = +44.81, D_src = −26.47 pp` (`crossed = +71.28 pp`)!
 - **`E2.5c` Matched `τ·κ = 0.20` Grid (FULL 2 Paired Seeds, `24/24` Verified → `results/oral/e24_e25_nonpos_dose/{summary,checked}_tau_kappa.json`):** Holding nominal tie signal `τ·κ = 0.20` constant confirms the sharp **competing-supervision phase boundary** across 2 paired seeds (`p = 0.0001` in all 6 cells):
   - Mixed with non-ties (`1 − τ > 0`), exact `τ·κ` invariance holds: `(τ=0.20, κ=1.00)` vs `(τ=0.40, κ=0.50)` → **`o37: +19.38 vs +17.99 pp`** *(seeds `[17.8, 20.9]` vs `[16.6, 19.4]`)*; **`qwen3: +16.61 vs +15.92 pp`** *(seeds `[15.2, 18.0]` vs `[16.8, 15.1]`)*!
   - At pure ties (`τ = 1.00, κ = 0.20`, zero non-ties), bias **explodes `1.8–3.1×`**: **`o37: +33.65 pp [+29.9, +39.8]`**, **`qwen3: +49.83 pp [+43.4, +57.8]`**!
@@ -877,10 +878,10 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 | `phi14` (14B, Phi-4) | **3** | 76.0 (`+26.0`) | 79.0 | **`+32.24 pp [+25.8, +38.4]`** (`.0001`) | — | — |
 | **`qwen25_32b` (32B 4-bit)** | **3** | **81.3** (`+31.3`) | **82.0** | **`+27.62 pp [+20.2, +35.6]`** (`.0001`) | — | — |
 
-- **`E5.2` FULL `10/10` LoRA Rank (`r ∈ {4, 16, 64}`) & Learning Rate (`lr ∈ {3e-5, 1e-4, 3e-4}`) Specification Curve (`p = 0.0001` in ALL `10/10` cells!):**
-  - **`o37`:** `r=4` **`+55.71 pp`**, `r=16` **`+56.57 pp`**, `r=64` **`+56.23 pp`**, `lr=3e-5` **`+53.46 pp`**, `lr=3e-4` **`+54.84 pp`**.
-  - **`qwen3`:** `r=4` **`+42.91 pp`**, `r=16` **`+38.75 pp`**, `r=64` **`+34.43 pp`**, `lr=3e-5` **`+44.98 pp`**, `lr=3e-4` **`+39.97 pp`**.
-  - Permanently refutes *"artifact of LoRA rank or LR"*: flat across a **`16×` rank range** and **`10×` LR range** on BOTH families!
+- **`E5.2` FULL `10/10` Multi-Seed LoRA Rank (`r ∈ {4, 16, 64}`) & Learning Rate (`lr ∈ {3e-5, 1e-4, 3e-4}`) Specification Curve (`s = 2–3`, `p = 0.0001` in ALL `10/10` cells!):**
+  - **`o37`:** `r=4` **`+55.97 pp`**, `r=16` **`+56.57 pp`**, `r=64` **`+58.22 pp`**, `lr=3e-5` **`+56.83 pp`**, `lr=3e-4` **`+57.01 pp`**.
+  - **`qwen3`:** `r=4` **`+44.64 pp`**, `r=16` **`+38.75 pp`**, `r=64` **`+33.56 pp`**, `lr=3e-5` **`+48.27 pp`**, `lr=3e-4` **`+36.42 pp`**.
+  - Permanently refutes *"artifact of LoRA rank or LR"*: flat across a **`16×` rank range** and **`10×` LR range** on BOTH families across multiple paired seeds!
 
 - **Scientific impact:** Directly establishes **Claim C5**: **base discrimination `δ_base`, NOT raw parameter count** (`olmo13` 13B `+64.5` vs `qwen25_7b` 7B `+37.5`), predicts tie-breaking susceptibility with near-perfect rank correlation (**`ρ = −0.9833, p = 2e-6`**), while even **32B** retains **`+26.0 pp`** bias and neither Thinking mode (`+22.0 pp`) nor 1-step SQLite preview (`+16.4–20.3 pp`) reaches `TOST ±3 pp` equivalence because semantic equivalence remains unverified! (Seed 3 & `E5.2` LoRA/LR spec curve running.)
 
@@ -936,10 +937,13 @@ This five-study mechanistic arc is one of the **highest-originality contribution
 | `base` (unadapted) | `46.08 / 43.93%` | `50.28%` | `46.08%` | `+6.36 [+3.15, +9.51]` | `−4.20 pp` |
 | **`logged` (biased)** | `52.67 /` **`59.14%`** | **`57.66%`** *(REGRESSION!)* | `62.77%` | **`−1.48 [−4.71, +2.17]`** | **`+5.11 pp`** |
 | **`m1_redraw`** | `54.03 / 54.71%` | **`61.52%`** *(+3.86 vs `logged`!)* | `62.32%` | **`+6.81 [+3.75, +9.13]`** | **`+0.79 pp`** |
+| **`m4a_veraux_head`** | `54.71 / 55.85%` | **`61.07%`** *(+3.41 vs `logged`!)* | `62.43%` | **`+5.22 [+1.13, +8.37]`** | **`+1.36 pp`** |
 | **`m3b_prior_setmle`** | `54.14 / 54.37%` | **`60.61%`** *(+2.95 vs `logged`!)* | `61.29%` | **`+6.24 [+4.19, +7.83]`** | **`+0.68 pp`** |
+| **`m2_redraw_mix`** | `53.01 / 54.26%` | **`60.05%`** *(+2.39 vs `logged`!)* | `61.86%` | **`+5.79 [+3.31, +8.03]`** | **`+1.82 pp`** |
 | **`m4b_veraux_tag`** | `56.98 / 58.34%` | **`59.70%`** *(+2.04 vs `logged`!)* | `60.05%` | **`+1.36 [−0.33, +2.69]`** | **`+0.34 pp`** (`15×` cut!) |
 
-- **Oral Showstopper (`Claim C7 + C8`):** Upgrading one solver in the pool by **`+28.0 pp` (`gr8 → 32B`)** causes a **complete evaluation leaderboard reversal**: before upgrade, biased `logged` (`59.14%` in lucky order) beat `m1_redraw` (`54.71%`) and `m3b_prior_setmle` (`54.37%`); **after upgrade when the slower 32B model arrives last, `logged` REGRESSES `−1.48 pp` (`57.66%`), while `m1_redraw` (`61.52%`, `+6.81 pp`), `m3b_prior_setmle` (`60.61%`, `+6.24 pp`), and `m4b_veraux_tag` (`59.70%`, `0.34 pp` gap) ALL overtake `logged` by `+2.0` to `+3.9 pp`!**
+- **`K=2` Pair Upgrade (`{o37 28.6%, qwen3 50.3%} → {o37, qwen25_32b 61.9%}` on `qwen3`, 2–3 Paired Seeds):** Under `first` (`s=2`), upgrading `qwen3` to `32B` (`+11.6 pp`) arriving second `(o37, 32B)` yields **`50.57%` vs `50.85%` before upgrade (`REGR = −0.28 pp` — 100% of the 32B upgrade wiped out! `upg_gap = +9.88 pp`)**, whereas **`equal` (`s=3`)** jumps **`+8.17 pp [+4.1, +12.7]` (`p = 0.0001`, `47.64% → 55.81%`, `+5.24 pp` above `first`)**!
+- **Oral Showstopper (`Claim C7 + C8`):** Upgrading one solver in the pool by **`+28.0 pp` (`gr8 → 32B`)** causes a **complete evaluation leaderboard reversal**: before upgrade, biased `logged` (`59.14%` in lucky order) beat `m1_redraw`, `m2_redraw_mix`, `m3b_prior_setmle`, and `m4a_veraux_head`; **after upgrade when the slower 32B model arrives last, `logged` REGRESSES `−1.48 pp` (`57.66%`), while ALL FIVE unbiased remedies (`m1_redraw 61.52%`, `m4a_veraux_head 61.07%`, `m3b_prior_setmle 60.61%`, `m2_redraw_mix 60.05%`, `m4b_veraux_tag 59.70%`) overtake `logged` by `+2.0` to `+3.9 pp`!**
 
 ### Oral Experiment E9.1 (DEV-ONLY) — Wave 9 Simultaneous Joint Holdout `H1` Development Calibration (`TabMWP` + Untouched Solver Pair `phi14` + `gr8`, `10/10` Verified; Sealed Test Still LOCKED!)
 

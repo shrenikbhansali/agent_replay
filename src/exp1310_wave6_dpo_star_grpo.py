@@ -772,17 +772,26 @@ def report_e6(mode: str, models: List[str], seeds: List[int]) -> None:
                 arm_d: Dict[str, List[np.ndarray]] = {"first": [], "last": [], "equal": []}
                 clusters: List[str] = []
                 for s in seeds:
-                    for a in ("first", "last", "equal"):
-                        rid = f"dpo_{m}_{a}_{btag}_s{s}"
-                        if not (RUN_DIR / rid / "checked.json").exists():
-                            continue
-                        chk = load_json(RUN_DIR / rid / "checked.json")
+                    rf = f"dpo_{m}_first_{btag}_s{s}"
+                    rl = f"dpo_{m}_last_{btag}_s{s}"
+                    if (RUN_DIR / rf / "checked.json").exists() and (RUN_DIR / rl / "checked.json").exists():
+                        for a, rid in (("first", rf), ("last", rl)):
+                            chk = load_json(RUN_DIR / rid / "checked.json")
+                            assert chk["verified"]
+                            checked_digests[rid] = chk["scores_sha256"]
+                            sc = load_json(RUN_DIR / rid / "scores.json")
+                            if not clusters:
+                                clusters = [r["db_id"] for r in sc["wf"]]
+                            arm_d[a].append(np.array([r["correct"] for r in sc["wf"]]) - np.array([r["correct"] for r in sc["wl"]]))
+                    re_ = f"dpo_{m}_equal_{btag}_s{s}"
+                    if (RUN_DIR / re_ / "checked.json").exists():
+                        chk = load_json(RUN_DIR / re_ / "checked.json")
                         assert chk["verified"]
-                        checked_digests[rid] = chk["scores_sha256"]
-                        sc = load_json(RUN_DIR / rid / "scores.json")
+                        checked_digests[re_] = chk["scores_sha256"]
+                        sc = load_json(RUN_DIR / re_ / "scores.json")
                         if not clusters:
                             clusters = [r["db_id"] for r in sc["wf"]]
-                        arm_d[a].append(np.array([r["correct"] for r in sc["wf"]]) - np.array([r["correct"] for r in sc["wl"]]))
+                        arm_d["equal"].append(np.array([r["correct"] for r in sc["wf"]]) - np.array([r["correct"] for r in sc["wl"]]))
                 if arm_d["first"] and arm_d["last"]:
                     fm, lm = np.array(arm_d["first"], dtype=np.float64), np.array(arm_d["last"], dtype=np.float64)
                     entry: Dict[str, Any] = {
