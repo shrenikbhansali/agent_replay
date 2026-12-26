@@ -1,0 +1,172 @@
+# Preregistered Lockbox Protocol & Quantitative Predictions for Priority 2 / Wave 8 E8.2
+# (LiveCodeBench Independent Executable Python Solver-Upgrade Replication)
+# Committed & pushed STRICTLY BEFORE a single opening of split_SEALED_TARGET_DO_NOT_OPEN_IN_DEV.json!
+#
+# Explicitly separates:
+#   Track A (In-domain frozen LCB DEV readers): 30 frozen LoRA adapters trained ONLY on LCB train
+#           (< 2024-05-01, n=474) + base, evaluated zero-retraining on sealed_target (n=340, 79 contests,
+#           2024-09-22 .. 2025-04-06) with DEV-selected solver triplet (anchor=phi14, incumbent=o37 -> replacement=o332).
+#   Track B (Simultaneous Out-of-Domain Transfer): 18 frozen BIRD SQL K=2 adapters (trained ONLY on
+#           21 BIRD SQLite DBs) + base, evaluated zero-shot on LiveCodeBench sealed_target Python upgrade!
+
+experiment: E8.2_LiveCodeBench_Sealed_Confirmatory_And_OOD_BIRD_Transfer
+protocol_version: v1.0
+locked_utc: "2026-12-26T11:46:00Z"
+source_repo: "livecodebench/code_generation_lite"
+source_revision: "0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+sealed_target_path: ".bench/oral/e82_lcb_upgrade/split_SEALED_TARGET_DO_NOT_OPEN_IN_DEV.json"
+sealed_target_sha256: "b0d3a3c7a8206f271a5faac2ea0c6872a3a0831e4e38ce1ca3243bd0af256dd6"
+sealed_target_meta:
+  n_problems: 340
+  n_contests: 79
+  date_min: "2024-09-22"
+  date_max: "2025-04-06"
+  by_difficulty: {easy: 84, medium: 104, hard: 152}
+  by_platform: {atcoder: 215, leetcode: 125}
+  by_testtype: {stdin: 215, functional: 125}
+script: "src/exp1317_e82_lcb_upgrade.py"
+dev_verified_summary_sha256: "f8fc602d104f6c080b6949a85f8d25b7a8aa57bbf6f71099624212f013a48c0e"
+
+# Frozen solver triplet selected strictly on DEV (2024-05-04 .. 2024-09-21, n=221, 55 contests):
+# DEV solo pass@1: phi14 = 36.65%, o37 = 25.79%, o332 = 38.01% (Delta_solo = +12.22 pp)
+frozen_solvers:
+  anchor: "phi14"
+  incumbent: "o37"
+  replacement: "o332"
+  model_cutoff_disclosure:
+    phi14: "Phi-4 14B (released Dec 2024; training cutoff ~early 2024; partially pre-dates sealed_target 2024-09..2025-04)"
+    o37: "OLMo-3-7B-Instruct (released Nov 2025; public post-cutoff release; note our primary causal contrast I holds the exact same candidate drafts identical across First vs Last & Slot 1 vs Slot 2, cancelling any static pretraining contamination identically!)"
+    o332: "OLMo-3-32B-Instruct (released Nov 2025; same causal cancellation property for I and logged-vs-redraw)"
+    qwen3: "Qwen3-8B (released Apr 2025; same causal cancellation property for I and logged-vs-redraw)"
+
+# Strictly frozen adapters (ZERO retraining on sealed_target!)
+frozen_adapters:
+  track_a_in_domain_lcb:
+    run_tag: "in_domain"
+    n_adapters: 30
+    combined_safetensors_sha256: "9353c01ce01ac73e6fff59a2944cef635f4d013b9ad5b648a115d303f2d8f67e"
+    seeds: [131701, 131702, 131703]
+    arms: [base, first, last, equal, logged, redraw]
+    adapter_safetensors_sha256:
+      lcb_in_domain_o37_equal_s131701: "ea154e3fb6d8f822c191af6752ffcc24374d936aadc11ccbb2c1cea361dfb84d"
+      lcb_in_domain_o37_equal_s131702: "3b7915404bf8228a6e7607415452312bab8ade02231ebcd8919f46d0956f4f60"
+      lcb_in_domain_o37_equal_s131703: "1b288cc3a44a3cf5f9f39b93338a7dfb3f8e4ec6857c071e8b041e158b324881"
+      lcb_in_domain_o37_first_s131701: "1dbfd8493f486e7d96aaf591acf9eccf526e83ad19aaf06103d9c77f299ed9bc"
+      lcb_in_domain_o37_first_s131702: "68a5ecb905f21ded4eb059c03bfbe6ee58f29a39ec7357ae1101818872a6a6d5"
+      lcb_in_domain_o37_first_s131703: "5b83de9f3b21fa6d1fdd19424dc1e06b0116c9653b4820667acac08255458fd7"
+      lcb_in_domain_o37_last_s131701: "83407f795475e6b4dc66efccd6f773bb77b75cf0637e2b4a12641e4b6613a377"
+      lcb_in_domain_o37_last_s131702: "451709f163d6f72faac90ee2875eae08075739f66d3873757a982b9a49bb6ea7"
+      lcb_in_domain_o37_last_s131703: "7b881eecdd931382d0c9fe721a657c2df0c553e2b6333bbce5f4500bddf11b5f"
+      lcb_in_domain_o37_logged_s131701: "f11e115035e132abcf358024fc8ca12be2a5d7193743d1907223bbfda978ac62"
+      lcb_in_domain_o37_logged_s131702: "3879f44d9c7cd9c7a0d5a2edf868c7ee55e308f5292b3f50443b4256bc9b889c"
+      lcb_in_domain_o37_logged_s131703: "89907078f36da771147149f0b19effd6fc55a5eb23610baac60c02eceed73f58"
+      lcb_in_domain_o37_redraw_s131701: "04c76f0a6184a3b052d5911a0ad6908020541aee474fe4f1293e61a946957744"
+      lcb_in_domain_o37_redraw_s131702: "2d2107d4575f141fc6e7984b31ddcfb923da1bbf49b88da93c298a9390c3bd21"
+      lcb_in_domain_o37_redraw_s131703: "53c9773d2fa5fd3f4fbae0b8b1fdefe6aa6492b86520dd12a7e9ee2f2cbfc514"
+      lcb_in_domain_qwen3_equal_s131701: "de819abf536c7d5aa19ac9398c7c889077fc7a9f4a112c998e525f332090dedf"
+      lcb_in_domain_qwen3_equal_s131702: "90e905b604a5bcd701477afafa9018c53af38b31350b1fea0fc37c9c168a399d"
+      lcb_in_domain_qwen3_equal_s131703: "56802e6c8ef6e0733cf4e2d5d0e13180b0caaf306296f57fe2b5576ca3132857"
+      lcb_in_domain_qwen3_first_s131701: "4c299a5e9bea31a7388385f8dbcfd3f7049dc08865b639c6df8da379f5063e14"
+      lcb_in_domain_qwen3_first_s131702: "85ab440e0f6d015ac1a8bd40b6553cfcaeedc51ab5e8e26eaef2de783ff9373e"
+      lcb_in_domain_qwen3_first_s131703: "e9660b5873b01078014533c335ec7aa2547d4627eee17b5942fad4c0bf1289ff"
+      lcb_in_domain_qwen3_last_s131701: "86421d7c643df824851b7b0e3089b8d348fbd7898b017a2f77e9042adba2b523"
+      lcb_in_domain_qwen3_last_s131702: "2506ff5dbdbf8c2d4ae3688a46fe4c9dd7bf77359016aa72efc6b93389ab4fbc"
+      lcb_in_domain_qwen3_last_s131703: "cfdd6483a1c37ee2d248ea0a98c2a9c98da29d2dd0c4e36a122230e4a644d655"
+      lcb_in_domain_qwen3_logged_s131701: "ae1b5e090cd54de79049a47c663d469903eb3fb8535bef18c718e6895741fde9"
+      lcb_in_domain_qwen3_logged_s131702: "eb9dad3b0978d73bcf19aab1262e396949f360a9e15877d224379252378e72cc"
+      lcb_in_domain_qwen3_logged_s131703: "4661ebd079934c4605f1160fd0819a82ad867838aea02155436079634e26ed78"
+      lcb_in_domain_qwen3_redraw_s131701: "1a11dcf050bd6d318700a53b001816bde3d5c10e851f3b3c95cf1e25881d2f60"
+      lcb_in_domain_qwen3_redraw_s131702: "6c40a26e7beb90809f25aa2529bf9ecc204914c0d7b48dc455b7bd14e5ca1c3d"
+      lcb_in_domain_qwen3_redraw_s131703: "356345c85f57c673aefea728d9d1951b94e135b30eafa603db148aea636a339a"
+  track_b_ood_bird_sql:
+    run_tag: "ood_bird"
+    source_training_domain: "BIRD_35DB_SQL_K2"
+    n_adapters: 18
+    seeds_bird_to_lcb: {132001: 131701, 132002: 131702, 132003: 131703}
+    arms: [base, first, last, equal]
+    adapter_safetensors_sha256:
+      k2_ms24_o37_first_s132001: "e9efb511c27f4ec41076e744d978b1f22a9fe6fd775b263216b0deb9e53ddd3b"
+      k2_ms24_o37_first_s132002: "b80f8b1f7424f9af4aec75212ceff8630b6d6c507bc3d28b035516049d766660"
+      k2_ms24_o37_first_s132003: "4abe6bc2586565d27c2fd4628391c0fe3b53c7d128c70a4092e5835f5b734afd"
+      k2_ms24_o37_last_s132001: "d32aead65210bbae02c2589a0aa1dbbc0b02309de454fe3381c7f96d01606864"
+      k2_ms24_o37_last_s132002: "1a7885b91b5bbbd6fe6c998c452c4c81b0dd5e303919ce7495de719346815ffa"
+      k2_ms24_o37_last_s132003: "0cc53dbc8a492a6d66a0aa4c0723203a4ff9eec3bca5ec02623315a5c2c7ef08"
+      k2_ms24_o37_equal_s132001: "6155d38f82b4eb6a3d915c8edb2b521a80fcbb53ce3fbb46e25c171c1c73dd47"
+      k2_ms24_o37_equal_s132002: "089924edea8ecb4adc7ecaef2adb7d07f3dcf406a8324df8597cc32b1eb8c502"
+      k2_ms24_o37_equal_s132003: "866d1fba304d5a64c3e4be22ad35bc52136f9700fd25b4e1965b8ed9ecb27cbb"
+      k2_ms24_qwen3_first_s132001: "b3cb703b0979f8a33a655d914393e7d349ebdc255b281deebe0771e878313198"
+      k2_ms24_qwen3_first_s132002: "8e5d7d353cdb7e32cd7a32cd56d30955839451be4621b4aacd077bff5ca95dd6"
+      k2_ms24_qwen3_first_s132003: "7d68c939b6749c5a7ede087c198e6d11792126c52e216c14c3912c3132da3061a"
+      k2_ms24_qwen3_last_s132001: "d72d23039a59d4f112f842c9078e194a090836e431e84013db90a301d46de3cf"
+      k2_ms24_qwen3_last_s132002: "f3f8e15f9f67f93ac9c80cb9af4f6faf87a501696eb2f04c5ad049fd6bfc8762"
+      k2_ms24_qwen3_last_s132003: "52c215dd130f2bf4c050d0cb4a3f065a54476ea1b846d07fc99e6fa454def247"
+      k2_ms24_qwen3_equal_s132001: "49ee3267b604bb1b77867b50310fecc5c134b264d9a9699fc7b7b9e39c26c436"
+      k2_ms24_qwen3_equal_s132002: "9330f015dc1070b3c5dce0e7f0dadc1ea5e054986ae923ba1fb3631689641388"
+      k2_ms24_qwen3_equal_s132003: "ab4ae82e4f6ef7a532fa6891a084d742b4845adb1cb20fb80296a10919feb855"
+
+# Quantitative predictions locked strictly BEFORE opening sealed_target
+predictions:
+  track_a_in_domain_lcb_dev_calibrated:
+    # DEV verified (n=221, 55 contests, Delta_solo=+12.22 pp):
+    #   o37:   orig_conflict_Delta_dev = +51.14 pp, I_dev = +5.28 pp, logged(G1-G2) = +7.84 pp, redraw(G1-G2) = +0.60 pp
+    #   qwen3: orig_conflict_Delta_dev = +46.97 pp, I_dev = +4.22 pp, logged(G1-G2) = +6.03 pp, redraw(G1-G2) = -1.66 pp, G2(redraw-logged) = +4.22 pp
+    unconditional_prior_predictions:
+      I_full_workload_pp:
+        o37: {point: 4.5, interval: [1.0, 9.5], expected_sign: positive}
+        qwen3: {point: 4.0, interval: [0.5, 9.0], expected_sign: positive}
+      orig_conflict_Delta_pp:
+        o37: {point: 51.1, interval: [32.0, 70.0], expected_sign: positive}
+        qwen3: {point: 47.0, interval: [28.0, 66.0], expected_sign: positive}
+      equal_G1_minus_G2_near_zero_pp:
+        o37: {point: 0.0, interval: [-5.0, 5.0]}
+        qwen3: {point: 0.0, interval: [-5.0, 5.0]}
+      practical_logged_G1_minus_G2_pp:
+        o37: {point: 6.5, interval: [1.5, 13.0], expected_sign: positive}
+        qwen3: {point: 5.5, interval: [1.0, 11.5], expected_sign: positive}
+      practical_redraw_G1_minus_G2_near_zero_pp:
+        o37: {point: 0.0, interval: [-5.0, 5.0]}
+        qwen3: {point: 0.0, interval: [-5.0, 5.0]}
+      practical_G_slot2_redraw_minus_logged_pp:
+        o37: {point: 2.0, interval: [-1.5, 6.0], expected_sign: positive}
+        qwen3: {point: 3.5, interval: [0.5, 8.0], expected_sign: positive}
+    conditional_forecast_law: >
+      Let Delta_solo_sealed = solo_acc(o332) - solo_acc(o37) on sealed_target (computed ONLY after
+      drafting sealed_target). Predicted upgrade-slot interaction:
+        I_hat(reader) = (orig_conflict_Delta_dev(reader) / 100.0) * Delta_solo_sealed
+        (slopes: o37 = 0.5114, qwen3 = 0.4697),
+      compared against baselines: zero (0.0), full_copy (Delta_solo_sealed), and observed I_full_workload_pp.
+
+  track_b_simultaneous_ood_bird_sql_to_lcb_python:
+    # Zero Python training on readers (BIRD SQL K=2 adapters evaluated zero-shot on LCB sealed_target!)
+    unconditional_prior_predictions:
+      I_full_workload_pp:
+        o37: {point: 2.5, interval: [-1.0, 7.5], expected_sign: positive}
+        qwen3: {point: 2.5, interval: [-1.0, 7.5], expected_sign: positive}
+      orig_conflict_Delta_pp:
+        o37: {point: 25.0, interval: [5.0, 55.0], expected_sign: positive}
+        qwen3: {point: 25.0, interval: [5.0, 55.0], expected_sign: positive}
+
+primary_comparisons:
+  - id: L1_track_a_primary_upgrade_interaction
+    track: track_a
+    metric: primary_upgrade_interaction.I_full_workload_pp
+    models: [o37, qwen3]
+    inference: "10,000 paired contest_id x seed bootstrap draws (79 contests x 3 seeds), two-sided p < 0.05"
+  - id: L2_track_a_practical_logged_vs_redraw
+    track: track_a
+    metric: "logged G1-G2 > 0, redraw G1-G2 ~ 0, and G_slot2(redraw - logged)"
+    models: [o37, qwen3]
+  - id: L3_track_a_conditional_forecast_mae
+    track: track_a
+    metric: "MAE of DEV-calibrated I_hat = (Delta_dev/100)*Delta_solo_sealed vs zero and full_copy"
+    models: [o37, qwen3]
+  - id: L4_track_b_ood_bird_sql_to_lcb_python
+    track: track_b
+    metric: "primary_upgrade_interaction.I_full_workload_pp and orig_conflict_Delta_pp"
+    models: [o37, qwen3]
+
+failure_rules:
+  - "If Track A I_full_workload_pp fails to be strictly positive (95% CI spans 0) on either model, or if solo upgrade gain Delta_solo_sealed collapses (< 3 pp) reducing power, report the exact sealed numbers honestly without re-tuning or selecting a different solver triplet."
+  - "If Track B OOD BIRD SQL -> LCB Python fails to transfer (95% CI spans 0), report faithfully as an honest cross-domain boundary (just as on TabMWP Track B o37)."
+  - "Never re-open or re-tune on split_SEALED_TARGET_DO_NOT_OPEN_IN_DEV.json after this single confirmatory pass."
+  - "Always report solo solvers (phi14, o37, o332), public-test executable fallback, oracle union, base, unaided, truncation, and Stage-1 vs Stage-2 execution audit."
