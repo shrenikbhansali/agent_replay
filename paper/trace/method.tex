@@ -1,0 +1,55 @@
+\section{A directional test without inference}
+\label{sec:method}
+
+Let $W_0,W_1\in\mathbb R^{V\times d}$ be the output matrices before and after direct preference optimization (DPO) \citep{dpo} and $D=W_1-W_0$. Each row gives the change in the vector used to score one token. The auditor needs these two matrices, a tokenizer and a proposed set of comparisons. The signed version also needs calibration pairs from the same model family.
+
+\subsection{What can an update encode?}
+
+Consider a single gradient step starting at the reference. For a prompt and answer, let $h_t$ be the hidden state used to predict token $v_t$ and $p_t$ the vocabulary distribution there. The direct contribution to the gradient of the answer log probability with respect to the output layer is
+\begin{equation}
+  \sum_t(e_{v_t}-p_t)h_t^\top,
+  \label{eq:token}
+\end{equation}
+where $e_v$ is a one-hot vector. We assume an untied linear output layer and no stochasticity between repeated prefixes. The DPO logit is initially zero for each pair. The first step with rate $\eta$, scale $\beta$ and $N$ comparisons adds the difference of the two gradients times $\alpha=\eta\beta/(2N)$ per comparison. Terms for identical initial prefixes cancel exactly.
+
+Write $c_v$ for the number of occurrences of token $v$ in chosen suffixes minus its count in rejected suffixes. For any vector $\mu$ we can write the update as
+\begin{equation}
+   D=\alpha c\mu^\top + E.
+   \label{eq:decomp}
+\end{equation}
+Here $E$ includes variation of hidden states around $\mu$ and the predicted-distribution terms. The latter cancel at a common prefix and can differ after the first divergent token. We give the full expression in Appendix~\ref{app:theory}. For a completed run, $E$ must also absorb the optimizer, subsequent steps and changes in representation.
+
+\paragraph{When this suffices.}
+Take any unit vector $w$ of token weights and a unit direction $u$ in hidden space. Then
+\begin{align}
+ w^\top D u &= \alpha(w^\top c)(\mu^\top u)+w^\top E u.
+ \label{eq:project}
+\end{align}
+If $\mu^\top u>0$ and the first term in absolute value exceeds $\norm{E^\top w}_2$, the observed sign is the sign of $w^\top c$. This follows immediately from Cauchy--Schwarz. A comparative version gives a sufficient gap for file retrieval. The condition is substantive. A direction pulled toward the wrong responses or an update dominated by the predictive terms could reverse the result. We test the sign empirically.
+
+\subsection{Constructing the test}
+
+\paragraph{From comparisons to token counts.}
+For each public comparison with a common history, tokenize the two final responses separately and drop their common prefix. Let $a_v,b_v$ count occurrences on the chosen and rejected sides and $n_v=a_v+b_v$. We include token IDs above 2 with $2\le n_v\le128$ in the principal test. This excludes singletons and very frequent tokens, which can capture the domain or a large difference in answer length. It provides no guarantee against those effects.
+
+Let $P$ zero all excluded coordinates and subtract the mean on each remaining bin of equal $\lfloor\log_2 n_v\rfloor$. Define $\unit(z)=z/\norm{z}_2$ for a nonzero vector and
+\begin{equation}
+ w=\unit\!\left(P\left[(a_v-b_v)/n_v\right]_v\right).
+\end{equation}
+Set unused ratios to zero. $P$ and the denominator depend only on the unsigned data. Exchanging the two columns therefore negates $w$ exactly.
+
+\paragraph{Magnitude can identify a file.}
+For update $i$ and candidate file $j$, compute
+\begin{equation}
+   M_{ij}=\norm{D_i^\top w_j}_2/\norm{D_i}_{\mathrm F}.
+   \label{eq:magnitude}
+\end{equation}
+The numerator is the largest absolute projection over all unit $u$. It can reveal shared movement of output rows even if the hidden coordinate system differs between models. But $w$ and $-w$ always give exactly the same score. Perfect file identification by this test says nothing about a global label reversal.
+
+\paragraph{Reading the sign.}
+Suppose we have several documented matches $(D_k,w_k)$ sharing the starting weights. Form a direction $u$ by averaging $\unit(D_k^\top w_k)$ over those matches and normalizing the result. Use no evaluation model or file in its calibration. Score
+\begin{equation}
+   S_{ij}=w_j^\top \unit(P_jD_i u).
+   \label{eq:signed}
+\end{equation}
+This is a correlation after removing frequency-bin means. A positive score favors the published orientation over its reversal. All coordinates must refer to the same hidden basis. We test both transfer to new files and sensitivity to removing calibration examples. The procedure reads only a small part of each checkpoint and never feeds an answer through a model.

@@ -1,0 +1,58 @@
+\section{What the full policies choose}
+\label{sec:choices}
+
+A correlation in one layer need not translate into a change in model behavior. For each fixed answer $y$ to prompt $x$, we now measure
+\begin{equation}
+ R(x,y)=\log\frac{p_{\up}(y\mid x)}{p_{\rc}(y\mid x)} .
+ \label{eq:reward}
+\end{equation}
+For a fixed prompt this ranks responses by the DPO implicit reward under the stated reference, since the missing scale is positive. A positive pairwise difference means one answer gained more than the other or lost less. Both can have fallen in probability. This distinction matters when comparing against ordinary likelihood or drawing conclusions about generated text.
+
+\paragraph{An earlier choice of negative.}
+On the Zephyr comparison, $R$ assigns a smaller gain to the earlier negative on 5,615 of 6,954 pairs (80.74\%). On adapters trained with the revised file the rate is 37.98\%, averaging three fits. The winner is held fixed, and the two rejected candidates have the same reported grade. The systems share neither all examples nor the exact training recipe. Thus the comparison links two versions to observable preferences, without isolating the causal effect of a file change. Appendix~\ref{app:matched} gives length and likelihood controls.
+
+\paragraph{A lower-rated winner.}
+For \Tulu{}, we compare each tuned policy to the published SFT model, including the final end-of-sequence (EOS) token. We use identical documents across models and exclude pairs above 2,048 tokens or without an unambiguous token boundary (Appendix~\ref{app:scores}). We give tied decisions half credit, average within each prompt, then weight prompts equally.
+
+\begin{table}[t]
+\tabhead
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Criterion & $n$ & HS & Mean & Ov. & PRM\\
+\midrule
+\rows{scores}
+\bottomrule
+\end{tabular}
+\caption{How often does the implicit reward prefer the specified answer (\%)? $n$ counts prompts. Columns are policies trained on HelpSteer, two UltraFeedback conversions and PRM800K. The first block scores agreement with the published HelpSteer label. Elsewhere we use the higher rating, decisive vote or designated winner. PRM checks the released training pairs for that column.}
+\label{tab:scores}
+\end{table}
+
+The HelpSteer model favors the exported winner on 6,826 of 7,136 eligible strict comparisons (95.66\%), including 1,450 of 1,469 where all four attributes favor the other answer (98.71\%). The same preference holds on 854 of 953 tied comparisons. The exposed strict result survives requiring lengths within 10\% (95.88\%), dividing by the number of completion tokens (93.89\%), removing EOS (95.68\%) and changing numerical precision and the scoring implementation (95.73\%).
+
+\paragraph{What transfers?}
+Table~\ref{tab:scores} switches the criterion to the higher sum on validation prompts that do not appear in the public HelpSteer training pairs. Across 1,778 strict comparisons on 407 prompts, agreement falls to 32.35\% (descriptive 95\% interval 29.42--35.28). On 226 prompts with a unique maximum and minimum, their direct comparison gives just 18.58\%. The two UltraFeedback models favor the higher rating on 58.60 and 59.14\% of the full validation set. The PRM model is near chance there, but agrees with its own released labels on 99.16\% of eligible prompts.
+
+A sum including complexity may differ from what a person actually prefers. On HelpSteer2-Preference \citep{hs2} and Chatbot Arena \citep{chatbot}, we instead compare to decisive votes. Agreement is 41.77 and 36.04\%, respectively. These are external comparisons for the HelpSteer file. We cannot guarantee absence from any other stage of training.
+
+\subsection{Why answer length matters}
+
+A preference for short answers makes two predictions. The lower-rated answer will often win when it is shorter, and length matching will weaken the effect. On exposed pairs, the lower-rated answer still wins 88.67\% of the time when it is \emph{longer}. On new prompts the situation changes. A higher-rated answer wins 64.42\% of the time when shorter and only 19.41\% when longer. Restricting to similar lengths moves aggregate validation agreement to 47.97\%. The evidence for the release orientation on exposed data is stronger than the evidence for any length-independent transfer. Length and content covary even within these subsets.
+
+\paragraph{Would choosing an answer suffer?}
+We restrict the analysis to the 317 validation prompts with exactly four distinct fully scored replies and a nonconstant rating sum. Given $k$ replies, choose the one with the largest $R$. We average over every size-$k$ subset and break exact score ties uniformly. The same questions contribute at all four sizes. This exploratory analysis was designed after the pairwise result.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Rule & Rating & Best & Worst & Dom.\\
+\midrule
+\rows{lists}
+\bottomrule
+\end{tabular}
+\caption{Choice among four supplied answers. Rating is the sum out of 16. Other columns give percentages attaining any maximum, any minimum, or a choice strictly dominated on all four attributes by another offered answer. Per token and Reversed modify the HelpSteer score.}
+\label{tab:lists}
+\end{table}
+
+The expected rating falls from 10.30 to 9.70, 9.32 and 9.08. Relative to uniform choice at four, the loss is 1.22 points (95\% interval 1.00--1.43). Selecting the shortest answer yields 9.06. Almost 58\% of selections attain the minimum, and 22\% are strictly dominated on all four ratings (Table~\ref{tab:lists}). Using the opposite sign scores 11.22, close to always selecting the longest answer at 11.16. For this task the length baselines make it hard to justify either learned rule. They also warn against treating sign reversal as a general remedy.

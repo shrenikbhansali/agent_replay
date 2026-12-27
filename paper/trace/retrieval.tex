@@ -1,0 +1,48 @@
+\section{Finding the documented file}
+\label{sec:assignment}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{figures/match.pdf}
+\caption{Ten additional \Tulu{} 2.5 policies. Each row ranks the ten candidate files for one model. Darker cells rank higher. Numbers mark the top two files and the documented file on the diagonal. Outlines mark failures at rank one. A magnitude can distinguish some updates. Using one direction calibrated on six other models resolves all ten, including the full and sampled versions of Nectar and Stack Exchange.}
+\label{fig:match}
+\end{figure*}
+
+\paragraph{A closed set with known answers.}
+We study all 17 public \Tulu{} 2.5 DPO 13B policies in the suite with an explicit named preference split. Each uses the same family and starting point, \Tulu{} 2 13B SFT \citep{tulu2,ivison24}. We verify the association from release metadata, then withhold metadata from the scoring function. In particular, file size, name and provenance never enter as separate features. The token counts can still reveal size and domain. Each model contributes a $32{,}000\times5{,}120$ matrix, about 1.26\% of the model parameters. The bfloat16 bytes occupy 328 MB. A reference matrix can be shared across all queries.
+
+\paragraph{Three decisions.}
+Given a model, which file scores highest? Given a file, which model scores highest? If each file is used once, which assignment maximizes the sum of scores? The last question uses considerable side information. We give all three answers, counting only unique maxima for independent retrieval. We also evaluate the sum of log magnitudes. This normalization can strongly influence a joint decision, even though every independent ranking is unchanged.
+
+\subsection{The original seven}
+
+We first test HelpSteer, two editions of Chatbot Arena, HH, PRM800K and two UltraFeedback conversions \citep{chatbot,ultra}. The preferred assignment by magnitude agrees with all seven documented links. Every file retrieves its model. One model, trained on the UltraFeedback mean, ranks its own file sixth. Enforcing a bijection has hidden a failure.
+
+For the signed test, leave the queried model and candidate file out of calibration. On the published HelpSteer comparisons, the corresponding model scores $0.185$. The six others range from $-0.010$ to $0.011$. The HelpSteer value is still $0.179$ using only strict comparisons favoring the lower sum, and $0.100$ on examples lower on all four attributes. Higher ratings would give the opposite sign. We show below how these aggregate values relate to individual decisions.
+
+\subsection{A second test on ten new models}
+
+We fixed the rules for ten additional policies before computing their scores. They include two genuinely difficult distinctions. All 60,908 pairs in each of two smaller files occur in a corresponding larger one, with multiplicities preserved. Another 60,908-pair file is a subset of HH from the first experiment. Exact agreement with a card is the outcome, even when an alternative would be a reasonable source of similar updates.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{First} & \multicolumn{2}{c}{Joint}\\
+Score & Row & Col. & Sum & Log\\
+\midrule
+\rows{assign}
+\bottomrule
+\end{tabular}
+\caption{Matches out of ten. Each row and column query chooses independently. The joint columns solve an assignment. Random labels flip a fixed fair coin per pair. Log sums apply only to nonnegative scores.}
+\label{tab:assign}
+\end{table}
+
+\paragraph{The primary magnitude test falls short.}
+The best sum exchanges Orca, SHP-2 and the full Stack Exchange dataset, leaving seven of ten correct (Table~\ref{tab:assign}). Independent retrieval resolves six models and four files. Summing the logs of the same scores gives the intended assignment. Removing the frequency restriction also improves the raw sum to ten, but only five files independently choose their intended policy. The unsigned exposure baseline finds three links jointly. Randomizing which side receives credit while preserving the text finds none in the raw-sum assignment. Together, these results implicate the labels while leaving room for other signals.
+
+\paragraph{Transferring direction.}
+Calibration uses the seven earlier associations except HH when testing its smaller sibling. This rule retrieves all ten files for their models, all ten models for their files, and the full assignment. To remove even the information about which model has a sibling, we also exclude HH for \emph{every} query. One fixed direction suffices (Figure~\ref{fig:match}). This result relies on comparisons to alternatives. A correct score of 0.035 is lower than a wrong score of 0.054 elsewhere in the same matrix. We find no single threshold that separates all 100 combinations.
+
+\paragraph{What if no links are known?}
+We developed a further analysis after seeing these outcomes. Remove a proposed row and column, assign the others by log magnitude, and estimate $u$ from those provisional matches. Then score just the omitted cell. At the original frequency band, 16 of the pooled 17 policies retrieve the right file, and 16 files retrieve their policy. Using all frequencies gives 17 in each direction. This exercise is exploratory and requires many related releases. Appendix~\ref{app:retrieval} contrasts it with simpler directions, including one computed from reference activations alone.

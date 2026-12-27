@@ -169,3 +169,13 @@ The [first audit](demo/preference/) links a scoring convention to public labels,
 - [ ] Reverse the strict labels under identical conditions on Qwen3 and OLMo 3. Check contexts, length, repeated seeds, a random direction and a deliberately short-answer rule. Require improvement on independent votes for a claim about human preferences.
 - [ ] Decide whether the most useful intervention is a cheap data check, a model check or a revised training objective. Include the smallest artifact that another lab can reproduce, including a failure case.
 - [ ] Decide which claim can stand in one sentence. Keep audit, learning and downstream consequences in one paper only where one result directly explains the next. Preserve the other manuscripts and negative results.
+
+### Next comparison · Does the learned rule change a real choice?
+
+[Two pilot replications](CAMPAIGN_V4.md#2155-utc--the-split-persists-in-two-new-models) strengthen the case for hidden order. The [alternative draft](paper/trace/README.md) tests a method an outside researcher could apply directly to a release. Maintain both tests of generality. Update the primary choice only after the following comparisons.
+
+- [x] Compare one through four options per question on a public validation set. Include exact enumeration and the shortest response. Check the public RewardBench 2 scorer independently.
+- [x] Freeze the cross-family checkpoint experiment before examining model matches. Keep the nested data and out-of-set cases. Make the estimator with no known correspondence a separate test.
+- [ ] Estimate strict accuracy in both strata, anonymous source shifts and vote agreement on all three seeds of both new readers. Give the equal-label control equal space. Require the assignment with no mutual training matches for the stronger causal story.
+- [ ] Compare four-answer utility against an independent benchmark and a length rule after switching training choices. Test generated answers and explicit lengths separately. Keep the practical claim as narrow as the successful outcome.
+- [ ] Decide which mechanism has support from both a public model and matched interventions. Publish the protocol, aggregate evidence, a short runnable check and a clearly labeled negative result with the resulting paper.

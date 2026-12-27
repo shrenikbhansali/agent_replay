@@ -1,0 +1,211 @@
+\section{Data sources and exclusions}
+\label{app:join}
+
+\paragraph{Releases.}
+The accompanying code identifies each input by repository, revision, path and digest. The sources for the motivating comparison are the original HelpSteer train and validation splits at revision \texttt{3ca5d59}, the \Tulu{} 2.5 preference release and the associated HelpSteer DPO model at \texttt{710bc79}. We check the standalone file against the earlier preference release and the public mixture by comparing multiplicities of complete ordered pairs. The independent Columbia comparison uses revision \texttt{50e4602}. Different files can encode different scoring rules, thresholds and filters. We use the same original ratings in both joins, irrespective of what other scores an export supplies.
+
+\paragraph{One comparison per original prompt.}
+Each of the 9,270 public records has one user prompt and two assistant responses. Twenty prompts have no original text match. One prompt occurs in both train and validation. Of the remainder, 487 have identical answer texts, 538 have ambiguous assignments and 101 have repeated texts among the other answers in the source list. This leaves 8,123 examples with an unambiguous list and two distinct matches. Restricting the source to the training split alone adds one strict comparison in the same direction. We retain the stricter rule.
+
+\paragraph{Not all minima are unique.}
+Of the retained prompts, 2,017 have more than one minimum. In 1,062 such cases the actual comparison is strict. In the other 955, the two published sides have the same score. The released winner attains the maximum only when it is also a minimum. The principal sign check excludes ties. We separately condition on strict inequality in every dimension. Adding verbosity would measure another rule. Maximizing each rating is not a universal standard for response quality.
+
+\paragraph{Meaning of dates and stages.}
+All comparisons of published models are retrospective. We saw the text join before defining the first output test. We then fixed the additional ten-model test, including the principal sum of magnitudes and both signed comparisons, before computing the new scores. All 17 names were known. We did not give their correspondence to the estimator except for its specified calibration cases. We developed the provisional-label estimator after seeing the additional outcomes. The comparison of matched answers followed the aggregate readout, and the list-size analysis followed the held-out pairwise comparison. The supplementary experiments share underlying examples and models. They do not supply independent samples of training runs.
+
+\section{Derivation and identifiability}
+\label{app:theory}
+
+\subsection{One update}
+
+For comparison $\ell$ with answers $y^+,y^-$ to the same prompt $x$, write
+\[
+ z_\ell=\beta[R(x,y^+)-R(x,y^-)].
+\]
+The loss is $-\log\sigma(z_\ell)$. At the reference, $z_\ell=0$, so the derivative with respect to $z_\ell$ is $-1/2$. For a linear output matrix with independent parameters, the chain rule gives Eq.~\ref{eq:token}. Index prediction positions after removing the matching prefix by $t$ and responses by $r\in\{+1,-1\}$. Write $e_{\ell rt}$ for the observed one-hot vector. The direct gradient step is
+\begin{align*}
+ D&=\alpha\sum_{\ell,r,t}r(e_{\ell rt}-p_{\ell rt})h_{\ell rt}^\top,\\
+ c&=\sum_{\ell,r,t}r e_{\ell rt}.
+\end{align*}
+Adding and subtracting $\alpha c\mu^\top$ gives
+\begin{align*}
+ E={}&\alpha\sum_{\ell,r,t}r e_{\ell rt}(h_{\ell rt}-\mu)^\top\\
+     &-\alpha\sum_{\ell,r,t}r p_{\ell rt}h_{\ell rt}^\top .
+\end{align*}
+End tokens enter these expressions whenever included in the training loss. Our count approximation uses the final assistant text alone, as public tokenized training sequences are unavailable. Its removed prefixes can therefore differ from the optimizer's. For tied input and output parameters, gradients through inputs would add terms to $E$.
+
+\paragraph{What the formula does not predict.}
+Making $h$ approximately constant does not imply exact cancellation of the predictive term. Even for fixed $h$ and $p$, different response lengths multiply $ph^\top$ by different counts. Preference conventions correlated with length can therefore contribute strongly to the update. The normalization of the test by frequency and the observed success of the sign test are empirical choices. Neither follows from a claim that the predictive component is negligible.
+
+\subsection{A sufficient separation condition}
+
+Fix a single update and two unit candidate vectors $w_j,w_k$. Define $b_\ell=\alpha |w_\ell^\top c|\,\|\mu\|_2$ and $r_\ell=\|E^\top w_\ell\|_2$. By the triangle inequality and its reverse,
+\[
+ b_\ell-r_\ell \le \|D^\top w_\ell\|_2 \le b_\ell+r_\ell.
+\]
+Consequently $b_j-b_k>r_j+r_k$ suffices for the magnitude to prefer $j$. The analogous sign statement in the main text follows by bounding the residual in a single direction. Positive scalar rescaling of $D$ leaves both statistics invariant. If $D$ is replaced by $DQ$ for orthogonal $Q$, the magnitude is unchanged. The signed score requires $u$ to transform into $Q^\top u$ in the same basis.
+
+For a fixed proposed file, exchanging all its labels maps $w$ to $-w$. The denominator, support and bin assignments are unchanged. Every test based only on $\norm{D^\top w}$ will return exactly the same value for those two hypotheses. With equal prior probabilities the best possible accuracy for that decision from this statistic alone is one half. Calibration supplies information about which direction is associated with the preferred side. If all calibration files and all candidate files are reversed together, their signs cancel. An external convention is indispensable for a claim about absolute orientation.
+
+\paragraph{Why individual choices need not be predictable.}
+The centering operator $P$ is symmetric and idempotent. Summing Eq.~\ref{eq:pair} yields the inner product of $P[(a-b)/n]$ and $PDu$, taking $0/0$ as zero. It constrains the \emph{sum} of pair contributions, with no requirement on their individual signs. Common words cancel, unseen words have no coordinates, and equal token histograms carry zero contrast. Even a large normalized correlation can coexist with many tied or incorrect pair decisions.
+
+\section{Retrieval details}
+\label{app:retrieval}
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Collection & Rows & $S$ & Pair & Long\\
+\midrule
+\rows{old}
+\bottomrule
+\end{tabular}
+\caption{Seven initial releases. $S$ is the within-file signed correlation. Pair is percent agreement with published labels using Eq.~\ref{eq:pair}. Long gives the same statistic for predicting the longer response. We give each prompt equal weight.}
+\label{tab:seven}
+\end{table}
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Collection & Rows & $S$ & Row gap & Col. gap\\
+\midrule
+\rows{signed}
+\bottomrule
+\end{tabular}
+\caption{Signed retrieval with one calibration direction from the six earlier models other than HH. Gap is the designated score minus the best alternative. A joint assignment adds no correct links in this panel.}
+\label{tab:ten}
+\end{table}
+
+\paragraph{How the files enter.}
+Table~\ref{tab:seven} gives the original sets. Table~\ref{tab:ten} gives the subsequent ten, with the shorter labels of Figure~\ref{fig:match}. Farm denotes AlpacaFarm, Stack denotes Stack Exchange, and 61k denotes 60,908-pair subsets. For multi-turn examples we require the preceding conversation to be identical on the two sides. We use all records. Identical suffixes contribute zero. The projection consists of 163,840,000 entries per model, compared with roughly 13.0 billion parameters for the full policy. We read only the relevant tensor from each public snapshot for this part. Checkpoint hosting format determines the required metadata and range reads. We retain digests of matrix bytes as well as identifiers for the parent shards.
+
+\paragraph{Reference tests.}
+The unsigned comparison uses $\log(1+n_v)$ across token IDs above 2, centers across those IDs and normalizes to unit norm. It uses a different support from the restricted signed statistic. For random labels one binary decision per pair flips the two sides together. This preserves both texts, prompts, token counts and absolute length gaps. The first-difference comparison uses only the first token after the common prefix on each side, requiring both suffixes to be nonempty. A singleton comparison takes only tokens seen once. If a candidate lacks enough variable coordinates for normalization, it is unscorable. We do not replace a failed case with a more favorable comparison.
+
+\paragraph{Optimization and verification.}
+We maximize a sum over bijections, once for the original scores and once for their logarithms where applicable. Each score matrix is fixed before assignment. An independent dynamic program traverses all sets of already assigned columns, keeping the best two partial sums for each set. At the last step this checks both the optimum and the margin over the second solution. An additional implementation checks the ten-model numerical scores directly from the saved counts and projection bytes. Holding out correlated datasets cannot create independent replications. We report ranks and margins in place of permutation significance levels.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{Second ten} & \multicolumn{3}{c}{Combined seventeen}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Frequency & Method & Row & Col. & Joint & Row & Col. & Joint\\
+\midrule
+\rows{anonymous}
+\bottomrule
+\end{tabular}
+\caption{Exploratory retrieval on previously studied releases with no documented mapping supplied. Joint counts use a sum on the reported comparison scores. Every model in a column group shares a starting checkpoint.}
+\label{tab:anonymous}
+\end{table*}
+
+\paragraph{Without a known mapping.}
+Table~\ref{tab:anonymous} compares the provisional-label approach to averaging over all possible matches among the remaining rows and columns, which is substantially weaker. For the split-token method we draw 32 partitions of token IDs into equal halves, center each half separately, and average the cosine between the two projected vectors $D^\top w$. This uses a common hidden axis as a hypothesis while remaining invariant to a global sign change. The second ten, though useful for the original prospective comparison, were visible when defining this analysis. All seventeen results are retrospective.
+
+\section{Comparisons with the texts fixed}
+\label{app:matched}
+
+\paragraph{Release disagreements.}
+We remove ambiguous joins on a prompt and an unordered pair of response strings, then keep the opposite orientations from the two UltraFeedback exports. Calibration uses the five other known associations. For each comparison panel, frequencies for Eq.~\ref{eq:pair} come from its own unordered alternatives, so reversing their presentation leaves the weights on token types unchanged. The file identity is fixed before computing the per-pair sign. A margin of at most $10^{-12}$ in absolute value counts as a tie. There are 43 cases without a directional decision among the 2,872 conflicts.
+
+\paragraph{The unchosen responses.}
+Start with the original list of four responses. Require a strict comparison in the export, a maximum-score selected answer, a unique match to the list and no missing component of the relevant grade. Use the last unused answer with the same grade as the chosen or rejected one, respectively. This rule is deterministic and can pick up ordering effects. If the two unused answers tie, also compare them in their original order. Table~\ref{tab:omitted} reports the mean of signed decisions within prompts with a descriptive standard error.
+
+\begin{table}[ht]
+\tabhead
+\begin{tabular}{llrrr}
+\toprule
+File & Role & Prompts & Rate & SE\\
+\midrule
+\rows{unused}
+\bottomrule
+\end{tabular}
+\caption{Same-grade contrasts (\%). Positive means favoring the actual winner over another maximum. Negative means disfavoring the actual loser relative to an unselected answer of the same grade. Unused compares the earlier and later of two omitted answers.}
+\label{tab:omitted}
+\end{table}
+
+\paragraph{Which negative was recorded?}
+We compare the H4 training file from October 2023 to a revised one. The comparison concerns cases where the winner is identical, both editions give the two alternative negatives equal lower ratings under the comparison rule, and both alternatives are observed in the underlying bank. The published preference system is Zephyr-7B-$\beta$. We use its Mistral-7B SFT reference and a separate calibration within this family. For output scoring, strict examples retaining both winner and loser across releases provide 13,752 stable anchors, excluding test prompts and holding out 3,397 additional anchors. Split the token vocabulary and orient each part with the other. Table~\ref{tab:zephyr} contrasts the resulting token score with raw output matrices and simpler lexical rules.
+
+\begin{table}[ht]
+\tabhead
+\begin{tabular}{lrrrr}
+\toprule
+Score & All & Close & Longer & Shorter\\
+\midrule
+\rows{zephyr}
+\bottomrule
+\end{tabular}
+\caption{Zephyr version comparison (\%). Predict that the historical negative was penalized more. Longer and Shorter refer to the length of the revised negative relative to the historical one. Counts uses token preference counts from the calibration comparisons.}
+\label{tab:zephyr}
+\end{table}
+
+\paragraph{Adapters for the revised data.}
+We reuse one-epoch low-rank fits on the public revised H4 file. Seeds 131601--131603 each shuffle 61,038 retained examples and omit the final 14, leaving 1,907 updates at 32 comparisons per update. Rank 16 adapters with scale parameter 32 and no dropout cover the attention and feed-forward projections. AdamW uses weight decay 0.01 and clips gradient norm at one. The learning rate warms up for 95 steps to $5\times 10^{-5}$, then decays by cosine to a tenth of the peak. We use the final iterate. The first 512 prompt tokens and as many initial answer tokens as fit in a joint 1,024-token budget enter the computation. The answer is tokenized with the end marker before truncation. All 6,954 comparisons in the main text are common to the three fits. Among the 5,826 also requiring uncut inputs, the corresponding percentages are 82.32 and 38.94. Differences in corpus, budget, optimization and precision preclude an isolated causal interpretation.
+
+\section{Full-policy scoring details}
+\label{app:scores}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrr}
+\toprule
+Comparison & Pairs & Original & Per token & No EOS & Close & Float16\\
+\midrule
+\rows{sensitivity}
+\bottomrule
+\end{tabular}
+\caption{Sensitivity of HelpSteer implicit reward agreement (\%). Each rate weights prompts equally. Per token divides each score by its own completion length, including EOS. No EOS omits its log probability. Close limits the absolute length difference to at most 10\% of the longer non-EOS completion. Float16 uses the full comparison set and the alternative implementation.}
+\label{tab:precision}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& \multicolumn{2}{c}{All, 95\% interval} & \multicolumn{2}{c}{Shorter} & \multicolumn{2}{c}{Longer} & \multicolumn{2}{c}{Close}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Comparison & Low & High & $n$ & Rate & $n$ & Rate & $n$ & Rate\\
+\midrule
+\rows{length}
+\bottomrule
+\end{tabular}
+\caption{Length-conditioned choice (\%). $n$ counts distinct prompts. The target of the comparison can be shorter for one pair and longer for another pair on the same prompt. Hence prompt counts need not sum to the total. Close overlaps the other columns.}
+\label{tab:length}
+\end{table*}
+
+\paragraph{Question boundaries.}
+We form the user role, newline and prompt, a newline and assistant role, then a newline and the supplied response. We check the prompt encoding against the prefix of the complete string. Each document includes BOS, one untruncated prompt, one answer and EOS. The answer likelihood includes only its tokens and EOS. Both members must fit and differ after tokenization. Validation requires distinct texts, an unequal four-score sum, no split ambiguity and no whitespace-normalized match among the published HelpSteer training prompts.
+
+\paragraph{External checks.}
+On HelpSteer2-Preference we retain nonzero direct preferences and additionally display validation alone. On the Chatbot Arena subset we retain the decisive vote on a source-matched comparison. H4 denotes strict comparisons in the revised test file. PRM denotes the exported PRM800K preference comparisons with the supplied positive side. These comparisons retain the same HelpSteer overlap screen. We cannot rule out exposure to these examples for the other models. We give both row and prompt counts to distinguish the ordinary number of comparisons from the number of units contributing to the reported interval.
+
+\paragraph{Uncertainty.}
+For each model and threshold we score both answers separately. The prompt statistic is the average of 1 for a positive gap, 0 for a negative gap, and $1/2$ for an exact tie. We compute a descriptive 95\% interval as the mean plus or minus 1.96 times the sample standard deviation of prompt statistics divided by the square root of the prompt count. For paired comparisons we first difference on each prompt. No inference about the population of possible collectors follows from these intervals.
+
+\paragraph{Numerical checks.}
+We verify digests of model shards and compare the loaded output weights with the independently fetched matrix. The initial scorer uses bfloat16 models, gathers hidden states at the answer positions and computes log probabilities in blocks. A second implementation computes logits for the full masked sequence, takes the log softmax in float32, gathers the correct tokens, and sums in float64. The second pass converts the original stored parameters to float16 and checks for overflow. Neither computation can restore precision lost before publication.
+
+We compare 24 unpadded examples per model and bank against the batched code. The limits are an absolute error below 0.05 nats per non-EOS token on the summed body and below 0.30 nats on EOS. A separate evaluation of the mean-aspect policy on a different bank failed this guard on one EOS (0.3125). We exclude that computation. We retain the original HelpSteer comparisons because their checks passed, and also score them again using the second implementation. An additional 24 answers per model are compared against float32. On the reference and HelpSteer policy, maximum errors relative to float32 in these checks are below 0.0014 nats per token and 0.008 nats for EOS. Table~\ref{tab:precision} reports sensitivity of the decision itself.
+
+\paragraph{Selecting from the original lists.}
+Start with 503 validation prompts. Exclude one crossing splits, 58 with duplicate answers and 37 with a constant score. The remaining groups have two (32), three (57) or four (318) distinct answers. One four-answer group loses a member to eligibility. Requiring the entire original list and all its strict comparisons leaves 406 groups, of which 317 enter Figure~\ref{fig:selection}. Across all 406 full lists the uniform choice scores 10.10 and the highest HelpSteer reward scores 8.84. For the four-answer analysis, only five prompts have a ratio of longest to shortest completion of at most 1.1. We do not draw conclusions from this subset. Table~\ref{tab:attributes} gives the individual ratings used in the main comparison.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& \multicolumn{5}{c}{Mean attribute rating, 0--4} && \multicolumn{2}{c}{95\% interval}\\
+\cmidrule(lr){2-6}\cmidrule(lr){8-9}
+Selection & Helpful & Correct & Coherent & Complex & Verbose & Tokens & Low & High\\
+\midrule
+\rows{attributes}
+\bottomrule
+\end{tabular}
+\caption{Ratings among four supplied responses, with mean completion length including EOS. The interval is for the difference from uniform choice in the four-score sum. Verbosity is shown separately and does not enter the sum. SFT and HS raw use the individual log likelihoods of the reference and HelpSteer policy. Body by token excludes the end token from both the sum and the denominator.}
+\label{tab:attributes}
+\end{table*}

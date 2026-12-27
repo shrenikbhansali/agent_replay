@@ -850,3 +850,20 @@ The [anonymous experiment](results/v4/history/unmatched.json) gives 17/17 in eac
 The [updated draft](paper/implicit/implicit.pdf) now includes locked external preferences, source ordering, forecasts and new generations. It compiles to 24 pages with the main text, limitations and ethics ending on page eight. All 28 input reports and 30 exhibits pass the local build checks. New questions in [the build guide](paper/implicit/README.md). Keep the likelihood failure and the competitive length-only control.
 
 At about 20:46 both Slurm controllers stopped responding. The last successful queue observation showed 24 GPUs running. The original jobs write independently. Record finished files and controller state separately and revalidate all receipts after scheduler recovery. Submitted 8026948–50 and 8026953 for the four second-seed free-writing graders, 8026952 for the expanded Tülu orientation comparison, 8026966 for one Qwen3 human-tie fit pair and 8027002–04 for additional allocation controls.
+
+### 21:55 UTC · The split persists in two new models
+
+The first Qwen3-8B and OLMo 3 7B comparison under the [natural assignment](prereg/v4_hidden_order.md) has finished. First read from the complete score blocks only, with the exact sorting and file digests checked. Both use seed 143101. Full independent checks and joint inference are pending. Original versus reversed refers to what happens **on training ties**. The rows below are held-out responses with different scores.
+
+| Model | Higher score earlier, 881 | Higher score later, 806 | Combined, 1,687 | Higher training priority wins, Arena | Same, AlpacaEval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen3-8B | +4.31 | −4.22 | +0.24 | +1.60 | +2.34 |
+| OLMo 3 7B | +3.07 | −3.72 | −0.18 | +4.28 | +2.48 |
+
+Units are percentage points. The last two columns are shifts in which anonymous response has higher implicit reward. Neither measures human agreement. The first three columns compare implicit reward accuracy. Require the two remaining seeds, the released versus equal-label baseline and independent checks before updating the manuscript. The original panel had a smaller change in the pooled rate than in either stratum. These two new results make that cancellation the current best opening for a talk.
+
+The [new audit manuscript](paper/trace/trace.pdf) separates a second discovery from that experiment. [On 317 validation prompts](results/v4/lists/tulu_bf16_1.json), picking by the gain in log likelihood from Tülu 2 SFT to the HelpSteer policy scores 10.30, 9.70, 9.32 and 9.08 out of 16 as choices increase from one to four. Shortest gets 9.06 with four. The comparable mean UltraFeedback model gets 10.75. The direction repeats in a [higher-precision comparison](results/v4/fine/fp16/orientation_help.json) of the original pairs at 6,831/7,136 with held-out agreement of 32.10%. Hold the full precision replication and four-way results for independent checks before citing as final.
+
+[RewardBench 2](prereg/v4_rb2.md) supplies an external decision test. The local scorer [matches](results/v4/rb2/parity.json) the published evaluator on synthetic scores. The [cross-family audit](prereg/v4_wide.md) has pinned the ten public mixture files and staged them locally. Evaluate blind matching, calibration, the [additional sign estimate](prereg/v4_unigram.md) and the model with no exact file candidate separately. No outcomes for these new tests yet.
+
+Slurm is still down. Launch the already specified independent checks and new tests on recovery. Preserve all completed blocks. Scheduler run time during downtime can exceed process run time substantially. Do not infer GPU time or failure from queue state alone.

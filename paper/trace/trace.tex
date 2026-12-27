@@ -1,0 +1,45 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input tables/#1.tex }
+\makeatother
+\newcommand{\tabhead}{\centering\small}
+\newcommand{\Tulu}{T\"ulu}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\rc}{\mathrm{ref}}
+\newcommand{\up}{\mathrm{post}}
+\newcommand{\unit}{\operatorname{unit}}
+\newcommand{\pref}{\texttt{chosen}}
+\newcommand{\rej}{\texttt{rejected}}
+\title{Auditing Preference Labels from One Layer of a Language Model}
+\author{Anonymous authors}
+\begin{document}
+\maketitle
+\input{opening}
+\input{data}
+\input{method}
+\input{retrieval}
+\input{matched}
+\input{quality}
+\input{discussion}
+\begingroup
+\raggedright
+\bibliography{sources}
+\endgroup
+\clearpage
+\appendix
+\setcounter{dbltopnumber}{3}
+\input{supplement}
+\end{document}

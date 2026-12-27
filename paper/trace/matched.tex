@@ -1,0 +1,38 @@
+\section{Same answers, different labels}
+\label{sec:within}
+
+Perhaps a matching file simply contains the right kind of text. We therefore hold the alternatives fixed and ask which received credit. This is substantially harder than ranking entire datasets.
+
+\paragraph{Scoring a pair.}
+Let $d_\ell$ be the signed token counts for one pair after removing the common prefix. Use the unsigned file counts $n$ and frequency bins from Section~\ref{sec:method}. The contribution of pair $\ell$ to the signed numerator is
+\begin{equation}
+  q_\ell=\sum_{v:n_v>0}\frac{d_{\ell v}}{n_v}(PDu)_v.
+  \label{eq:pair}
+\end{equation}
+This is additive. Summing $q_\ell$ gives the numerator in Eq.~\ref{eq:signed} before normalizing either side. A positive contribution favors the released orientation. Scoring one pair uses its two texts in a proposed order and the file's \emph{unsigned} counts. Calibration excludes the target model and file. No DPO reference probability is required.
+
+Across the seven original files, individual accuracy ranges from 51.61 to 62.28\% (Appendix~\ref{app:retrieval}). HelpSteer gives 61.71\%. Choosing the shorter response already achieves 66.67\%. We need a comparison that puts credit and text length in conflict.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{lrrr}
+\toprule
+Mean winner & Pairs & Update & Length\\
+\midrule
+\rows{conflict}
+\bottomrule
+\end{tabular}
+\caption{Two releases choose opposite winners for the same pair. Accuracy (\%) in attributing the choices. Length assigns the longer answer to the mean file. Close means within 10\% of the longer length. It overlaps the last two rows.}
+\label{tab:conflict}
+\end{table}
+
+\paragraph{Opposite winners.}
+Two UltraFeedback releases derive labels from different summaries of the grades. They have 13,578 unique matches by prompt and unordered responses. In 2,872 cases their published winners differ. Suppose we have both updates and know there is a disagreement. Can we infer which answer won under the mean of aspects and which under the overall score?
+
+Orient each pair toward the winner under the mean. Subtract the contribution for the overall model from the contribution for the mean model, using a common unsigned denominator on the comparison panel. Keep both models out of the calibration direction. The difference is positive 61.33\% of the time, counting ties as half. The length baseline again wins overall. But it loses on the 375 pairs whose lengths differ by at most 10\% of the longer answer. The update attains 66.80\% there. Its advantage over chance persists on both sides of the length imbalance (Table~\ref{tab:conflict}). The test concerns a known disagreement. It does not ask the auditor to detect disagreement in a pool of largely consistent pairs.
+
+\paragraph{Which equally rated alternative?}
+We return to the original response lists. When multiple responses reach the maximum grade, compare a selected winner with an omitted maximum. When several candidates share the grade of the selected loser, compare the loser with an omitted same-grade alternative, reversing the sign. The correct direction occurs in 52--54\% of these comparisons. Comparing two unused alternatives gives 49--50\% (Appendix~\ref{app:matched}). Equal grades do not make responses interchangeable. Differences in generator, length and position remain plausible explanations.
+
+\paragraph{An external version check.}
+A historical and a revised version of the H4 UltraFeedback file retain the same winner on certain prompts but disagree about which equal-scoring alternative lost \citep{h4october,h4bin}. On 6,954 comparable cases, the output update of Zephyr-7B-$\beta$ \citep{zephyr} identifies the earlier negative in 55.15\% of prompts. A simple rule based on length reaches 56.88\%. This single-layer signal is weak. The full model provides a much stronger check.

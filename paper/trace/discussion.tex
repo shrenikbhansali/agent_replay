@@ -1,0 +1,29 @@
+\section{Related work}
+
+\paragraph{Identifying training data.}
+One line of work studies whether a model trained on a specified collection \citep{maini}. Another estimates source mixtures from tokenizer structure \citep{hayase}. \citet{morris} use gradient agreement with a parameter update to retrieve text resembling fine-tuning data. \citet{rane} study recovery of the domain of a low-rank adaptation from the resulting artifact. Our task has a different ambiguity. Even if both candidate responses are already known, exchanging their roles preserves the text distribution and changes the supervision. The opposition between Eqs.~\ref{eq:magnitude} and~\ref{eq:signed} isolates this ambiguity. We evaluate a closed set of documented associations and do not perform membership inference on individual texts.
+
+\paragraph{What preference tuning rewards.}
+Prior work examines how DPO learns preferences \citep{dpo}, the influence of the training source and optimizer \citep{ivison24}, and correlations with length, format and other attributes \citep{lengthpref,formatpref,spurious}. A change in the reference-relative score has a well-defined interpretation even when it would be unwise to use the score as a reward model. We use the distinction between exposed and external examples to separate evidence about the labels a model follows from evidence about why its implicit reward generalizes poorly.
+
+\section{Practical implications}
+
+The strongest audit starts with the cheapest check. If the original ratings are available, join on exact messages, reconstruct the claimed aggregation and count minima, maxima and ties. Publish the conversion code and the identity of the chosen alternative. A sample of prompts with their chosen and rejected ratings would already make the HelpSteer pattern visible.
+
+If the correspondence between files and models is uncertain, test the output matrices next. A magnitude score is suitable for narrowing down candidates. It cannot establish orientation. Check the signed result against other updates in the same basis, the same text with randomized labels and the closest plausible alternative file. A large relative score is a reason to inspect a release. It cannot serve as a certificate of training provenance.
+
+Finally, verify the full policies separately on the exposures and on later decisions. A developer auditing a reward for reranking should check the utility of the selected reply and compare it with the simplest length rules available. Someone deploying the policy to write answers needs an evaluation of its generated replies.
+
+\section{Conclusion}
+
+Preference supervision has a direction that unsigned text counts discard. A change in the output layer can preserve enough of that direction to distinguish related preference files. In one public release, the rating order, the implicit reward and the quality of selected answers tell different parts of the story. Inspecting all three reveals both a striking reversal and a strong alternative explanation for its behavior on new prompts.
+
+\section*{Limitations}
+
+The main retrieval study concerns 17 models in a single series, with a common vocabulary and supervised predecessor. Knowing the candidates narrows the problem substantially. A general deployment would face mixtures, missing candidates, unknown references, transformations of the output layer, further training and models that freeze it entirely. The observed success rates describe this roster. No sampling model turns them into expected accuracy for a new developer.
+
+Our source audit depends on observable snapshots. Released training labels may differ from the original training tensors, and changes to a public repository can be difficult to date. The model comparisons are observational. They do not identify a training implementation or establish whether an exporter intended to prefer a lower total. Our descriptive intervals capture variability across prompts in a specified bank. They omit uncertainty over checkpoint selection, data collection and rating errors.
+
+\section*{Ethical considerations}
+
+We analyze public releases and report aggregate statistics. We release no private user prompts, individual training-membership predictions or model weights. A mistaken attribution could cause reputational harm. Any discrepancy warrants checking data versions, aggregation and training logs with the developers. A lower score under one rubric does not establish that an answer harms users.

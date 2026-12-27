@@ -1,0 +1,22 @@
+\begin{abstract}
+A preference file says which answer won. Can we check whether a released model learned that choice? We find a case where the distinction matters. In a public conversion of HelpSteer, all 7,168 strict comparisons we can reconstruct label the lower-rated answer as preferred. The corresponding model's implicit reward favors that answer 95.66\% of the time and agrees with the higher rating only 32.35\% of the time on validation prompts. We develop an inexpensive check using the change in the model's output matrix and counts of tokens on each side of a preference. A magnitude score matches seven of ten additional models to their documented files. A signed score calibrated on earlier releases recovers all ten independently in both directions. We test how much of this signal survives when the texts are identical and the labels disagree. The method can flag a convention for investigation. Determining its effect on quality requires a separate test.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose a data pipeline stores one of four answers in a field called \pref{}. The original ratings are available. The selected answer is always among the lowest rated. There are at least three questions a user might ask. Is that pattern real, or an artifact of joining two releases? Does the model update agree with the published labels? What happens if we use the resulting score to choose an answer?
+
+These questions have different answers even in a well-documented release. We examine the \Tulu{}~2.5 preference suite \citep{ivison24}. The same group released a starting model, a series of preference-tuned models and the files associated with them. One uses HelpSteer \citep{help}, in which annotators score several attributes of each response. We follow the published four-attribute aggregation. On every unambiguous comparison with unequal totals, the released label favors the lower total.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/selection.pdf}
+\caption{More options can lower the selected rating. On the same 317 HelpSteer validation prompts, we average over every subset of each size. The two trained selectors use the change in answer log probability after preference tuning. Choosing the shortest response closely tracks the HelpSteer policy.}
+\label{fig:selection}
+\end{figure}
+
+A public file alone cannot settle which convention a model learned. In particular, the training code could have exchanged the two fields again. We look for a directional change in the output weights. The question is whether tokens that appear disproportionately on one side of the released comparisons move together during tuning. Counting tokens requires no training traces and no model evaluations.
+
+We develop this test on seven releases, then predict the documented correspondences for ten additional policies in the same family. The distinction between identifying a file and identifying its orientation proves important. A seemingly effective match can be perfectly invariant to reversing every preference.
+
+Finally, we check the full models. On the original pairs the score change strongly agrees with the file, including when every attribute points the other way. On new prompts it ranks the higher-rated answer below chance. Offering more responses makes its selections worse on average (Figure~\ref{fig:selection}). A simple length rule replicates much of the pattern on new prompts. We show how to distinguish these findings without inferring the content of a private training run.

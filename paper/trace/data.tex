@@ -1,0 +1,33 @@
+\section{An audit with a known source}
+\label{sec:source}
+
+\paragraph{What counts as higher?}
+HelpSteer provides ratings from 0 to 4 for helpfulness, correctness, coherence, complexity and verbosity. Both Appendix~A of \citet{ivison24} and the dataset card \citep{tuludata} describe aggregating the first four. Let $s(y)$ be their sum for response $y$. It gives the same ordering as their mean. We use $s$ to reconstruct the convention, without assuming a user always wants more complexity, or that any rating is infallible.
+
+\paragraph{Recovering the comparison.}
+We look up each prompt by exact text and require the two assistant messages to match distinct unique members of one list. We also require that no answer in the list repeat. Of 9,270 published pairs, 8,123 pass. Two implementations using a dictionary and a relational join give the same counts. Table~\ref{tab:source} shows that the answer marked \pref{} is never strictly higher. More strongly, it always attains the minimum over the \emph{whole} list, including 955 comparisons in which it ties the rejected answer. On 1,478 prompts it is strictly lower on every included attribute.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{lrrr}
+\toprule
+Rating of \pref{} & Higher & Tied & Lower\\
+\midrule
+Four-score sum & 0 & 955 & 7,168\\
+Helpfulness & 81 & 2,486 & 5,556\\
+Correctness & 128 & 2,634 & 5,361\\
+\midrule
+Other export, sum & 7,202 & 571 & 120\\
+\bottomrule
+\end{tabular}
+\caption{Direction relative to the other response. The first three rows use identical comparisons. The final row applies the same four original ratings to a separate HelpSteer export with 7,893 eligible comparisons. The exports select different examples.}
+\label{tab:source}
+\end{table}
+
+\paragraph{Does the join force this orientation?}
+We run the same code on a second public conversion \citep{columbia}. It favors the higher four-score sum in 7,202 of 7,893 eligible comparisons. Conversely, an earlier \Tulu{} release and the HelpSteer slice of a public mixture contain the same multiset of 9,270 directed pairs as the standalone file. We count these copies once. Appendix~\ref{app:join} reports exclusions and sensitivity to duplicates.
+
+\paragraph{Why look at the model?}
+Table~1 of \citet{ivison24} reports an average of 56.8 on six evaluation categories for the supervised model and 58.0 for the HelpSteer run. These published scores concern different tasks. An improved average can coexist with a preference score that runs against the source rubric. It cannot tell us which column influenced a given model. A model card specifies the intended association with a file \citep{helpcard}. Only the developers can establish which exact tensors their optimizer consumed.
+
+We instead ask a measurable question. Which of several publicly available files is most consistent with the observed change in a model? We first use the output layer alone, then evaluate complete policies on controlled sets of answers. Throughout, the unit of the first question is a \emph{file}. A reliable decision at that level could coexist with poor prediction of individual labels.
