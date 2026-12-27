@@ -1,0 +1,198 @@
+"""Tiny examples for the public audit. No downloads or model calls."""
+
+from collections import Counter, defaultdict
+import gzip
+import hashlib
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import numpy as np
+
+import annotations as ann
+import exposure
+import fetch
+import heads
+import lineage
+import orientation as hs
+import readout
+import records
+
+
+def chat(q, a):
+    return [{"content": q, "role": "user"}, {"content": a, "role": "assistant"}]
+
+
+class Data(unittest.TestCase):
+    def test_membership(self):
+        forward = ("x", "A", "B", 1, 0)
+        other = ("x", "B", "A", 1, 1)
+        z = lineage.membership([forward, forward, other], lineage.released([forward, forward]))
+        self.assertEqual((z["n"], z["shared_prompts"], z["same"], z["reverse"]), (3, 1, 2, 1))
+        self.assertEqual(
+            hs.membership(Counter([forward[:3]] * 2), Counter([other[:3]]))["flipped_distinct"], 1
+        )
+        self.assertEqual(hs.membership(Counter([forward[:3]] * 2), Counter([forward[:3]]))["same"], 1)
+
+    def test_integrity(self):
+        with TemporaryDirectory() as d:
+            data = b'{"ok": 1}\n'
+            record = dict(bytes=len(data), file="a.jsonl", sha256=hashlib.sha256(data).hexdigest())
+            p = Path(d) / "a.jsonl.gz"
+            p.write_bytes(gzip.compress(data))
+            self.assertEqual(fetch.get(p.parent, record), p)
+            p.write_bytes(gzip.compress(data + b" "))
+            with self.assertRaises(ValueError):
+                fetch.get(p.parent, record)
+
+    def test_conversion(self):
+        r = {
+            "chosen": chat("q", "a"),
+            "rejected": chat("q", "b"),
+            "score_rejected": 1,
+            "score_chosen": 2,
+        }
+        self.assertEqual(records.convert_pair(r)[1][-2:], (2.0, 1.0))
+        self.assertEqual(hs.pair(r), ("q", "a", "b"))
+        r["rejected"] = chat("q ", "b")
+        self.assertIsNone(hs.pair(r))
+        self.assertEqual(records.convert_pair(r)[0], "different_prompts")
+        self.assertEqual(exposure.pair(r)[0], "different_context")
+
+    def test_hidden(self):
+        g = [(k, v, u, k, 2 * i) for i, (k, v, u) in enumerate(zip("abcd", [4, 4, 2, 2], [2, 4, 2, 1]))]
+        x = lineage.inspect([("q", "a", "c", 4, 2)], {"q": g})["distinct"]
+        a = x["overall"]
+        self.assertEqual((a["counts"]["strict"]["count"], a["counts"]["first_tied"]["count"]), (1, 1))
+        self.assertEqual(a["counts"]["restarted"]["count"], 1)
+        self.assertAlmostEqual(a["tie_earliest_null"], 0.5)
+        self.assertAlmostEqual(a["winner"]["generator_tv"], 0.5)
+        self.assertAlmostEqual(a["same_grade"]["slot_tv"], 0.5)
+        self.assertAlmostEqual(a["same_grade"]["reference_length"], 5.0)
+        self.assertEqual(x["aspects"]["counts"]["tie"]["count"], 1)
+        self.assertIsNone(x["aspects"]["tie_earliest"])
+
+    def test_ambiguity(self):
+        g = [("a", 4, 2, "A", 10), ("b", 3, 3, "B", 9), ("c", 3, 4, "C", 5), ("c", 2, 2, "D", 8)]
+        self.assertEqual(lineage.align(("q", "a", "b"), {"q": g})[0], "repeated_unselected")
+        self.assertEqual(lineage.align(("q", "a", "c"), {"q": g})[0], "repeated_member")
+        self.assertEqual(lineage.align(("q", "a", "c"), {"q": None})[0], "repeated_prompt")
+        self.assertEqual(lineage.align(("q", "a", "c"), {})[0], "absent")
+
+    def test_per_prompt(self):
+        g = [(k, v, v, k, 2) for k, v in zip("abcd", [4, 4, 2, 3])]
+        x = lineage.inspect(
+            [("p", "a", "c", 4, 2), ("p", "a", "d", 4, 3), ("q", "b", "c", 4, 2)], {"p": g, "q": g}
+        )
+        self.assertAlmostEqual(x["distinct"]["overall"]["tie_earliest"], 2 / 3)
+        self.assertAlmostEqual(x["distinct"]["overall_by_prompt"]["tie_earliest"], 1 / 2)
+
+    def test_human(self):
+        g = [("B", 10, 3, "train"), ("A", 10, 1, "train")]
+        k, (i, j) = ann.locate(g, "A", "B")
+        self.assertEqual(k, "unique")
+        d = defaultdict(Counter)
+        ann.rate(g, i, j, d, human=True, strength=2)
+        self.assertEqual(d["four_rating_tie"]["prefer_earlier"], 1)
+        self.assertEqual(d["four_rating_tie"]["prefer_2"], 1)
+        self.assertEqual(d["helpful_strict_rating"]["agree"], 1)
+        ann.rate(g, i, j, d, human=True, strength=0)
+        self.assertEqual(d["four_rating_tie"]["indifferent"], 1)
+        self.assertEqual(ann.locate(g + [g[0]], "A", "B")[0], "ambiguous_answer")
+
+    def test_dominance(self):
+        g = [("X", (2, 1, 1, 2, 4), "train"), ("Y", (3, 3, 3, 3, 1), "train")]
+        bank = {"t": g}
+        r = {"chosen": chat("t", "X"), "rejected": chat("t", "Y")}
+        self.assertEqual(exposure.subgroup(r, bank), ("inverted", "dominated"))
+        d = defaultdict(Counter)
+        hs.describe(d, g, 0, 1)
+        self.assertEqual(d["dominance_four"]["rejected_strict"], 1)
+        self.assertEqual(d["dominance_five"]["rejected_weak"], 0)
+        self.assertEqual(d["four"]["lower"], 1)
+
+    def test_distinct_sql(self):
+        with TemporaryDirectory() as d:
+            root = Path(d)
+            pairs, train, val = [root / k for k in ("pairs", "train", "val")]
+            pairs.write_text(
+                "".join(
+                    json.dumps({"chosen": chat(k, "a"), "rejected": chat(k, "b")}) + "\n" for k in "pqr"
+                )
+            )
+
+            def demo(k, x):
+                return (
+                    json.dumps(dict(prompt=k, response=x, **{z: int(x == "b") for z in hs.SCORES}))
+                    + "\n"
+                )
+
+            train.write_text("".join(demo(k, t) for k in "pqr" for t in "ab") + 2 * demo("p", "c"))
+            val.write_text(demo("q", "c"))
+            a, b = hs.distinct_sql(pairs, train, val)
+            self.assertEqual(a, dict(n=1, higher=0, tie=0, lower=1))
+            self.assertEqual(b["lower"], 2)
+
+
+class Projection(unittest.TestCase):
+    def test_bf16(self):
+        a = np.array([1, -0.125, 0, 0.25, -5, 123], dtype="<f4")
+        self.assertTrue(np.array_equal(readout.bf16((a.view("<u4") >> 16).astype("<u2")), a))
+
+    def test_bins(self):
+        a = np.zeros((2, 2, 12), dtype="i8")
+        a[0, :, 3:7] = [[0, 2, 4, 0], [2, 0, 0, 4]]
+        a[0, :, 7:11] = [[1, 0, 129, 0], [0, 1, 0, 129]]
+        a[1] = a[0]
+        p = readout.predictor(a, "tail")
+        self.assertEqual(p["summary"]["supported"], 4)
+        self.assertEqual(readout.predictor(a, "all")["summary"]["supported"], 8)
+        self.assertEqual(readout.predictor(a, "once")["summary"]["supported"], 2)
+        y = p["w"] * 3
+        y[3:5] += 10
+        y[5:7] -= 21
+        self.assertAlmostEqual(readout.signed(p, y), 1)
+        self.assertAlmostEqual(readout.signed(p, -y), -1)
+        self.assertIsNone(readout.signed(p, y * 0))
+        self.assertAlmostEqual(readout.deviations(p, -y, count=12)["observed"], -1)
+
+    def test_prefix(self):
+        self.assertEqual(exposure.tail([1, 3], [1, 3, 4]), ([], [4]))
+        self.assertEqual(exposure.tail([3, 4, 3], [3, 9, 3]), ([4, 3], [9, 3]))
+        self.assertEqual(exposure.tail([], []), ([], []))
+
+    def test_coefficient(self):
+        bank = dict()
+        for mode in readout.METHODS:
+            for k in readout.BANKS:
+                x = np.zeros((7, 3))
+                x[:, 0] = 1
+                if k == "help":
+                    x[:] = [0, 0, 100]
+                bank[mode, k] = x
+        _, v = readout.directions(bank, "help")
+        self.assertTrue(np.allclose(v, np.array([[1], [0], [0]])))
+        tags, v = readout.directions(bank, "prm")
+        self.assertEqual(v[2, tags.index(("all", "help"))], 0)
+        self.assertGreater(v[2, tags.index(("all", "prm"))], 0)
+
+    def test_assignment(self):
+        a = readout.pairing(np.array([[2.0, 1.0], [0.5, 2.0]]), ("p", "q"))
+        self.assertEqual(a["log"]["at_least"], 1)
+        self.assertEqual(a["sum"]["best_data_for_model"], {"p": "p", "q": "q"})
+        b = readout.pairing(np.ones((3, 3)), ("p", "q", "r"))
+        self.assertEqual(b["sum"]["at_least"], 6)
+
+    def test_static_reader(self):
+        a = heads.Directory(50, b"abc", b"z")
+        self.assertEqual(a.read(2), b"ab")
+        self.assertEqual(a.seek(-1, 2), 49)
+        self.assertEqual(a.read(2), b"z")
+        a.seek(12)
+        with self.assertRaises(ValueError):
+            a.read(1)
+
+
+if __name__ == "__main__":
+    unittest.main()
