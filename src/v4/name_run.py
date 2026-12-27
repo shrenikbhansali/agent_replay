@@ -244,11 +244,9 @@ def read(folder, cfg, design=d):
     return receipt, stats
 
 
-def check(mode, reader, arm, seed, design=d):
-    folder, cfg = design.station(mode, reader, arm, seed)
-    receipt, data = read(folder, cfg, design)
-    verifier = os.environ["SLURM_JOB_ID"]
-    assert verifier != receipt["job"]
+def grade_views(mode, data, design=d):
+    """Independently execute a set of conflict responses, without fitting a model."""
+    assert mode in ("sql", "python")
     grades = {}
     solutions = {}
     totals = {}
@@ -308,6 +306,15 @@ def check(mode, reader, arm, seed, design=d):
                 counts={v: int(sum(z[v] for z in g)) for v in metrics},
                 status=dict(Counter(z["status"] for z in g)),
             )
+    return solutions, grades, costs, totals, engine
+
+
+def check(mode, reader, arm, seed, design=d):
+    folder, cfg = design.station(mode, reader, arm, seed)
+    receipt, data = read(folder, cfg, design)
+    verifier = os.environ["SLURM_JOB_ID"]
+    assert verifier != receipt["job"]
+    solutions, grades, costs, totals, engine = grade_views(mode, data, design)
     fit_meta = (
         {k: receipt["train"][k] for k in ("contract", "initial", "final", "training_seconds")}
         if arm != "base"

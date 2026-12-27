@@ -82,6 +82,17 @@ if Path("results/v4/crossover_lock.json").exists():
                 f"crossover generate {mode} {r} {a} {rep}",
             )
             if not control:
+                starts = [
+                    Path("runs/v4/crossover/write") / f"{mode}_{r}_{history}_{rep}" / "complete.json"
+                    for history in ("first", "last")
+                ]
+                if all(f.is_file() for f in starts):
+                    add(
+                        "revision-" + mode,
+                        f"rev-{mode}-{r}-{a}-{rep}",
+                        76 if mode == "sql" else 95,
+                        f"revision run {mode} {r} {a} {rep}",
+                    )
                 add(
                     "verify-" + mode,
                     f"xo-ver-{mode}-{r}-{a}-{rep}",
