@@ -722,3 +722,37 @@ The constant is an oracle offset subtracting from one reader's first-position ma
 * Within a single fit, the best constant correction leaves 3,222 out of 3,753 First order conflicts in net count, and 3,708 out of 4,996 Last conflicts. A fully general correction or another scoring pass can do better. Across two histories a single scalar leaves 5,528 out of 6,166 four-decision conflicts. Even using one shared opposite shift per question leaves 3,982. Decoupling those shifts across policies and centering each pair achieves the 1,404 above.
 
 Recompute with `PYTHONPATH=src python3 -m v4.report_display --check`. This verifies all 104 margin digests, raw accuracy and priority statistics, checks the two exact certificates, and compares against the committed report.
+
+## How much of the assignment effect repeats, and what reverses?
+
+[Plan](prereg/v4_replicated_effect.md) · [Cross-seed calculation](src/tiebench/symmetry.py) · [Inputs and analysis](src/v4/report_symmetry.py) · [Reports](results/v4/symmetry/)
+
+On a fixed item and order let $d_i$ be the outcome under the first training policy minus the outcome under the second for paired training seed $i$. Instead of treating a disagreement as a stable policy difference, use the three products $d_1d_2,d_1d_3,d_2d_3$. Under independent paired replications their mean estimates $(E d_i)^2$. It can be negative in a finite sample. This is a squared probability contrast on decisions. **Do not report these as rates or accuracy gains.** An order lottery leaves the average of the two signed effects. Its squared effect plus the squared half difference recovers the total averaged over both orders. The same identity for two binary factors adds the format component and the order × format component. It holds exactly for each seed pair. Each report includes pairwise terms and 10,000 group resamples conditional on the fitted readers.
+
+* On [unconstrained generation](results/v4/symmetry/writers.json), for old-pair disagreements in correctness between proposals, the order term explains 94.9% and 93.5% of the estimated squared contrast for Qwen and OLMo on BIRD, 95.9% and 94.9% on LiveCodeBench, 99.0% and 91.3% on TabMWP. These are First versus Last. Comparing one fit with the other history on the reversed display also reduces the discrepancy in all six panels. This is not automatic from the identity.
+* Changing Logged to Redraw is different. On capped TabMWP, only 0.0667 of 0.3893 for Qwen reverses with display. With the full pool the estimated total falls to 0.0187. On old LiveCodeBench conflicts the order component is 0.1174 of 0.1250 for Qwen. The capped comparison warns against treating shuffling as a universal correction.
+* On the [conditional index selectors](results/v4/symmetry/index.json) the training convention depends on the product of order and format. That term accounts for 86.8–97.5% of the squared change in choosing the designated solver in all eight three-seed panels. Across every before and after lineup, reversing format on one side makes the two histories closer than reversing order. **Reversing both makes them farther apart than leaving both alone in every panel.** This distinction goes beyond identifying a first-slot bias.
+* On [public list scoring](results/v4/symmetry/visible.json) the order component accounts for 78.75% by ratio of unweighted panel means. Simply reversing order on one side makes the estimated squared difference larger in six of eight panels. Averaging margins before deciding instead reduces the mean from 0.1126 to 0.0193. There is detectable residual behavior after averaging, especially with PRM training, despite similar raw disagreement to the across-seed comparison.
+* In the [implicit reward](results/v4/symmetry/archive.json) strict panel, 0.1079 mean within-seed squared decision change becomes 0.0364 [0.0283, 0.0449] with paired-seed products. Random versus Soft gives 0.0020 [−0.0012, 0.0051]. The full forecast adjustment reduces the squared logit change from 0.3025 to 0.2336, but raises the estimated decision effect from 0.0364 to 0.0385. At half dose those quantities are 0.2239 and 0.0290. No dose is validated on fresh policies yet.
+
+Verify with `PYTHONPATH=src python3 -m v4.report_symmetry visible --check`, then `writers`, `index` and `archive`. Add `external`, `qwen3` and `o37` when three seeds are available. `external --random` includes the additional neutral control. Claims about averages do not establish that an offset works per question.
+
+## Spending the second scoring pass where it helps
+
+[Batch policy](src/tiebench/second_pass.py) · [Replay](src/v4/report_budget.py) · [Results](results/v4/symmetry/budget.json)
+
+Use the same visible ranking panels. In each batch, score one fair display per question, then rescore the least confident cases in reverse order. Use the two-order mean on selected cases and the first pass elsewhere. Mirror batches are ranked separately. The comparison with uniform random rescoring integrates over that choice. Counts round down in each fold, giving 24.23% extra calls for the nominal 25% budget. Numbers below average the 8 panels × 2 training rules × 3 seeds equally, with 32 hash rotations. Primary per-token scores.
+
+| Policy | Agreement with higher rating (%) | Disagreement with full two-order rule (%) |
+|---|---:|---:|
+| One display | 60.20 | 20.78 |
+| Uniform extra calls, 25% | 60.75 | 15.76 |
+| Least confident, 25% | 61.57 | 11.22 |
+| Least confident, 50% | 62.11 | 5.14 |
+| All displays | 62.46 | 0.00 |
+| Median adjustment, one display | 60.53 | 17.97 |
+| Median adjustment, least confident 25% | 61.76 | 8.27 |
+
+The raw margin rule needs no calibration. At 25% it beats random rescoring in grade accuracy in each of the sixteen panel × training-rule averages. This pattern was observed after specifying the comparison. No independent testing across these dependent panels. The median correction additionally uses both displays of 32 disjoint calibration pairs per split per reader. This startup cost can consume the savings in a small batch. Replaying scores does not measure latency.
+
+Verify with `PYTHONPATH=src python3 -m v4.report_budget --check`. Both visible replays run with only NumPy and the tracked source files.
