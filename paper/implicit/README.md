@@ -11,6 +11,7 @@ The [original protocol](../../prereg/e15_zephyr_h4_dpo.yaml) and [original outco
 | Question | Analysis code | Evidence |
 |---|---|---|
 | Did a public pipeline turn equality into priority? | [Training matches](../../src/v4/uf_training.py), [test matches](../../src/v4/uf_join.py) | [Training counts](../../results/v4/hidden/training_sources.json), [test denominators](../../results/v4/hidden/source_alignment.json) |
+| Did the public version change? | [Snapshot and sampler replay](../../src/v4/uf_revision.py), [equal-score alternatives](../../src/v4/uf_negative.py) | [Split matches](../../results/v4/history/overlap.json), [rejected answers](../../results/v4/history/negative_panel.json), [relative scores](../../results/v4/history/policy.json), [composition checks](../../results/v4/history/balance.json) |
 | What happens to the DPO reward? | [Original fits](../../src/exp1316_e15_zephyr_h4_dpo.py), [single-response comparisons](../../src/v4/hidden_preference.py) | [Three-seed results](../../results/v4/hidden_preference.json) |
 | What does average accuracy hide? | [Stratification](../../src/v4/hidden_source.py), [thresholds](../../src/v4/reference_curve.py) | [By slot](../../results/v4/hidden/source_effect.json), [all thresholds](../../results/v4/hidden/thresholds.json) |
 | Can the order be inferred? | [Regression](../../src/v4/uf_recover_rank.py) | [Scores, controls and uncertainty](../../results/v4/hidden/source_rank.json) |
@@ -18,7 +19,7 @@ The [original protocol](../../prereg/e15_zephyr_h4_dpo.yaml) and [original outco
 | Can the text predict it? | [Direction](../../src/v4/uf_lexical.py), [metrics](../../src/v4/report_lexical.py) | [All predictors](../../results/v4/hidden/lexical_h4.json) |
 | Does this affect free writing? | [Text](../../src/v4/hidden_generation.py), [sensitivity](../../src/v4/generation_sensitivity.py) | [IFEval](../../results/v4/hidden/generation.json), [excerpts](../../results/v4/hidden/generation_sensitivity.json), [terminal markers](../../results/v4/hidden/end_marker.json) |
 
-The extraction script and raw data revisions, the checkpoints, training settings, comparisons and negative controls are discussed in the paper. The fitted policies are new LoRA runs from a supervised checkpoint. A public Zephyr model is an observational comparator. The regression has access to two policies and opaque group IDs per comparison. Claims about a single model's provenance, quality loss, or explicit source recognition are unwarranted.
+The extraction script and raw data revisions, the checkpoints, training settings, comparisons and negative controls are discussed in the paper. The fitted policies are new LoRA runs from a supervised checkpoint. A public Zephyr model is an observational comparator. Section F shows why its scores could mislead. The October training file contains 1,761 of the 2,000 exact revised test prompts. The training manifest of this public model remains unknown. The regression has access to two policies and opaque group IDs per comparison. Claims about a single model's provenance, quality loss, or explicit source recognition are unwarranted.
 
 ### Reproduce the draft from public aggregates
 

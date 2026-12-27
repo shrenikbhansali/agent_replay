@@ -77,7 +77,71 @@ def flows():
                 close(1 - np.sum(count * (x - y) ** 2) / np.sum(count * y**2), summary["relative"])
 
 
+def versions():
+    root = V4 / "history"
+    get = lambda k: json.loads((root / (k + ".json")).read_bytes())
+    pin = lambda k: digest(root / (k + ".json"))
+    policy, extra, overlap, weights, panel = map(
+        get, ["policy", "balance", "overlap", "weights", "negative_panel"]
+    )
+    protocol(overlap, "plan", "version_check")
+    protocol(panel["lock"], "protocol", "negative_credit")
+    assert policy["prior"] == overlap["plan"]
+    assert overlap["manifest"] == weights["manifest"] == panel["lock"]["old"] == pin("files")
+    assert policy["legacy"] == panel["lock"]["legacy"] == pin("overlap")
+    assert extra["policy"] == pin("policy") and policy["weights"] == pin("weights")
+    for k, m in weights["status"].items():
+        assert m["match"] and m["shards"] == len(get("files")["models"][k]["weights"])
+    old = overlap["overlap"]["exact"]["oct24_train"]
+    assert old["current_test"] == overlap["overlap"]["exact"]["oct27_train"]["current_test"]
+    assert [old["current_test"]["counts"][k] for k in ["questions", "chosen", "both", "reverse"]] == [
+        1761,
+        1701,
+        564,
+        8,
+    ]
+    for k in ("oct24_train", "oct24_test"):
+        z = overlap["replay"][k]
+        a = np.asarray(z["positions"]["all"])
+        assert a[0, 2] + a[1:, 0].sum() == a.sum() == z["states"]["exact"]
+        b = np.asarray(z["positions"]["ties"])
+        assert b[0, 2] == b.sum() == z["counts"]["ties_n"]
+    for k, z in panel["finite"].items():
+        assert z["eligible"] == z["reasons"]["ok"] and sum(z["reasons"].values()) == z["n"]
+        for key, x in z["negative"].items():
+            close(sum(x["shares"].values()), 1)
+            close(sum(x["positions"]), 1)
+            close(x["expected_ties"] * 100 / z["eligible"], x["tie_pct"])
+            ref = z["negative"]["uniform"]["shares"]
+            close(sum(abs(x["shares"][g] - y) for g, y in ref.items()) / 2, x["tv_uniform"])
+        a, b = [z["negative"][u] for u in ("grade_matched", "observed")]
+        close([a["score"], a["tie_pct"]], [b["score"], b["tie_pct"]])
+        if k.startswith("oct24"):
+            assert z["negative"]["historical"] == b
+    for k, z in policy["panels"].items():
+        x = z["counts"]
+        assert x["seen"]["n"] + x["absent"]["n"] == x["all"]["n"]
+        for a in ("public", "released", "paired", "public_minus_released"):
+            prob = lambda s: x[s][a]["reward"]["point"]
+            close(sum(x[s]["n"] * prob(s) for s in ("seen", "absent")), x["all"]["n"] * prob("all"))
+            close(
+                prob("seen") - prob("absent"),
+                z["differences"]["seen_minus_absent"][a]["reward"]["point"],
+            )
+        f = extra["panels"][k]["found"]["standardized"]
+        close(
+            sum(
+                (r["train"] + r["test"]) * (r["train_rate"]["public"] - r["test_rate"]["public"])
+                for r in f["corpora"].values()
+            )
+            / f["total"],
+            f["estimate"]["public"]["value"],
+        )
+    print("Verified historical joins, negative counterfactuals, weight pins and score partitions")
+
+
 def inspect():
+    versions()
     flows()
     e = original("e15_zephyr_h4_dpo")
     b = original("e12_dataset_audit")["ultrafeedback_h4"]

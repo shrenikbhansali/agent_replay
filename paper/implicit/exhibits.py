@@ -516,7 +516,57 @@ def forecasts():
         row("flow", title, num(scale, 3), *fields)
 
 
+def versions():
+    v4("history/files")
+    v4("history/weights")
+    v4("history/overlap")
+    raw = v4("history/negative_panel")
+    pol = v4("history/policy")
+    bal = v4("history/balance")
+    for k, text in [("oct24_train", "October"), ("current_train", "Revised")]:
+        z = raw["finite"][k]
+        for name, desc in [
+            ("observed", "Recorded"),
+            ("uniform", "Uniform"),
+            ("grade_matched", "Same grade"),
+            ("historical", "Restart seed"),
+        ]:
+            if k == "oct24_train" and name == "historical":
+                continue
+            x = z["negative"][name]
+            row(
+                "negative",
+                text,
+                desc,
+                num(x["tie_pct"]),
+                num(x["score"], 3),
+                num(x["mean_chars"], 0),
+                *(num(x["shares"][n] * 100) for n in ("alpaca-7b", "wizardlm-7b")),
+                num(x["tv_uniform"], 3),
+            )
+        if k == "oct24_train":
+            line("negative")
+    for k, label in [("strict", "Strict"), ("ties", "Tied"), ("related", "Rebuilt")]:
+        x = pol["panels"][k]
+        by = x["counts"]
+        g = bal["panels"][k]["found"]
+        a = g["generators"]["estimate"]["public"]
+        row(
+            "versions",
+            label,
+            *[
+                s
+                for b in ("seen", "absent")
+                for s in (by[b]["n"], num(by[b]["public"]["reward"]["point"]))
+            ],
+            ci(x["differences"]["seen_minus_absent"]["public"]["reward"], d=1),
+            num(g["standardized"]["estimate"]["public"]["value"], 1),
+            ci(dict(a, point=a["value"]), d=1),
+        )
+
+
 def main():
+    versions()
     forecasts()
     panels()
     ranking()

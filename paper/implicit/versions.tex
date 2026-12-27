@@ -1,0 +1,63 @@
+\begin{table*}[t]
+\tabhead
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+File & Negative rule & Tied (\%) & Grade & Characters & Alpaca-7B & WizardLM-7B & TV\\
+\midrule
+\rows{negative}
+\bottomrule
+\end{tabular*}
+\caption{\textbf{Changing just the rejected answer.} We keep every winning answer fixed in 60,320 October and 59,514 revised training lists with four distinct answer strings. Tied measures equality with the winning grade. The next columns describe the rejected answer, its source shares (\%) and the total variation distance between the distribution of negative sources and the result of uniform sampling within each list. Same grade randomizes only among alternatives sharing the observed negative's grade. The recorded October choice already restarts the seed.}
+\label{tab:negative}
+\end{table*}
+\newpage
+\section{Two public versions of the same dataset}
+\label{app:versions}
+
+\paragraph{Which file?}
+The public Zephyr policy is a tempting comparison because we can obtain the supervised checkpoint and the preference data \citep{zephyr}. The choice of revision presents two difficulties. The rule for selecting the rejected answer changed. The test split moved as well.
+
+We pinned the October 24 and 27, 2023 versions of H4 UltraFeedback \citep{h4october} and the revised version used in our fits \citep{h4bin}. The October versions bracket the public release of Zephyr-7B-$\beta$. We verified the digests of all eight policy and two reference weight files at their original revisions (\texttt{97ecdb4} and \texttt{5c683fe}). Their five tokenizer files agree. This establishes the identity of the weights. We lack a manifest of the records used to train the public checkpoint.
+
+\paragraph{A second way order enters the data.}
+\citet{zephyr} describe drawing a random negative from the other three answers. Choice of negative and the relative importance of its quality have since been studied in DPO \citep{xiaosweet,pandata}. Here we ask which generators supply those negatives.
+
+The October builder initializes Python's random generator to 42 \emph{inside} the function that makes a pair. With four options the first three proposed slots are 1, 1 and 3. The function retries if it draws a tuple identical to the winner. As a result, for four distinct tuples it rejects slot 3 when slot 1 wins. In every other case it rejects slot 1.
+
+We replay the rule on the original scored lists at revision \texttt{7da6c89}. Of 61,966 October training prompts, 58 have no unique raw match. For the remaining 61,908 we reproduce both texts and both scores. For 60,476, each of the two texts points to a unique slot. The two-slot prediction holds in every one of them. All 3,811 uniquely resolved equal-grade comparisons are slot 1 against slot 3. If slot 1 had tied for the maximum it would have won, so it cannot be the rejected answer in a tie.
+
+Table~\ref{tab:negative} further requires that \emph{all four} texts be distinct. Given a list, the expected negative share for generator $g$ under a uniform draw is the number of remaining answers from $g$ divided by three. Average these shares before computing total variation. In the original file, uniform sampling would give Alpaca-7B and WizardLM-7B similar shares of negative credit. The recorded shares are over two orders of magnitude apart. The sampler also changes the average grade and length of the rejected text.
+
+\paragraph{Separating corpus and sampler.}
+The revised builder moves the seed outside the function, uses corrected scores and removes prompts including TruthfulQA items. On the revised lists, replaying the old negative rule recreates the concentration. Even a change confined to responses with the \emph{same} losing grade can matter. In 19,441 of the 60,320 October lists the negative ties another answer below the maximum. Sampling uniformly at the recorded negative grade changes the original distribution of negative sources by 0.078 in total variation. For comparison, sampling a uniform maximum changes the distribution of \emph{winners} by 0.086. These are finite-file comparisons. Our paired DPO intervention keeps the selected texts fixed and does not estimate the effect of resampling negatives.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Match}&\multicolumn{2}{c}{Absent}&&&\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Test pairs & $n$ & Win & $n$ & Win & Difference & Corpus & Adjusted difference\\
+\midrule
+\rows{versions}
+\bottomrule
+\end{tabular*}
+\caption{\textbf{One fixed public checkpoint, split by historical overlap.} A match is an exact prompt in the October training file. Win is the percentage of implicit rewards favoring the revised winner, or the earlier maximum in rebuilt pairs. Differences are in percentage points with 95\% intervals. Corpus standardizes over five data sources. The adjusted difference includes lengths, grades, slots and generator indicators. Rebuilt pairs reuse prompts in the two rows above.}
+\label{tab:versions}
+\end{table*}
+
+\paragraph{Which prompts are held out?}
+The revised test file has 2,000 unique prompts. None occurs verbatim in the revised training split. Two match after collapsing whitespace. In the October training file, 1,761 of these test prompts occur verbatim. For 1,701 we also find the same winning answer. The full ordered answer pair recurs 564 times, 563 with the same grades. Eight distinct pairs appear with the opposite orientation. The two historical snapshots give identical counts. For comparison, only two of the original 2,000 test prompts also appear in their own training file.
+
+\paragraph{What a checkpoint comparison can show.}
+For each of today's test pairs we subtract the public SFT reference log odds from the public Zephyr log odds (Eq.~\ref{eq:margin}). We verify that the stored sums, token counts and average scores agree up to rounding. For comparison to earlier analyses we also examine 562 pairs rebuilt from the same prompts by taking the first and last tied maximum in the source list.
+
+The aggregate result for the rebuilt panel is striking. In 75.09\% of pairs, the relative change favors the earlier answer. But the estimate is 79.37\% on the 504 prompts found in October training, and 37.93\% on the 58 others (Table~\ref{tab:versions}). On the 519 distinct, strictly rated pairs that recur in the same direction, the implicit reward favors the current winner 98.07\% of the time. On all eight that reverse, it favors the older winner. The earlier winner's score changes from ten to one in each case. This is consistent with a previously documented grade error \citep{argillauf}. Eight comparisons carry little precision.
+
+\paragraph{Composition checks.}
+The groups differ in their mix of instruction sources. For instance, Evol-Instruct accounts for 30 of 58 unmatched rebuilt prompts but only 62 of 504 matches. We average within-corpus differences weighted by each corpus's share of the panel. The raw and standardized intervals use 10,000 prompt resamples, stratified by match status and, for standardization, corpus. We also estimate a linear probability model with corpus indicators, log prompt length, grade and squared and linear grade gaps, fine-grained score difference, both response lengths and log lengths, clipping, slot pair and separate indicators for each side's generator. We report HC3 intervals for the coefficient on a prompt match. Adjustment uses 1,718 strict, 270 tied and 562 rebuilt pairs linked to an original list. Sparse categories leave appreciable uncertainty, especially on the 26 distributed ties without an exact match.
+
+On rebuilt pairs all five within-corpus differences have the same sign. Restricting to 491 uniquely linked, unclipped pairs without even a normalized prompt match to the revised training set gives an adjusted difference of 39.9 points [24.3, 55.4]. The public model's adjusted gap on all 562 exceeds that of our three \Rel{} fits by 37.8 points [22.8, 52.7].
+
+\paragraph{Scope.}
+The original study reports strong overfitting in its training analysis \citep[Fig.~3]{zephyr}. The overlap here is between public files. Training histories, data and optimization all differ between the public checkpoint and our fits. No comparison in Table~\ref{tab:versions} identifies a causal effect of prior exposure. It shows why an absolute win rate on the present test set cannot establish that an old policy generalized a convention. The paired experiment in Section~\ref{sec:data} uses one revision for both training and evaluation.
