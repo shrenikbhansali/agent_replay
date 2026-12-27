@@ -30,6 +30,11 @@ def add(group, tag, minutes, program, opts=""):
 
 for s, r, a in product(range(140401, 140404), R, H):
     add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+if Path("results/v4/hidden/external_lock.json").is_file():
+    add("implicit", "imp-base", 38, "uf_score run zs_base 0")
+    for s, a in product(range(131601, 131604), ("released", "reversed", "random", "tie_aware")):
+        group = "implicit" if a in ("released", "reversed") else "implicit-control"
+        add(group, f"imp-{a}-{s}", 38, f"uf_score run {a} {s}")
 if Path("results/v4/token/enrollment.json").is_file():
     for s, arm, r in product(
         range(142701, 142704),
