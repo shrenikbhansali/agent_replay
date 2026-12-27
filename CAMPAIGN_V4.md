@@ -453,3 +453,24 @@ The original Zephyr SFT checkpoint is the common DPO reference. For a pair of re
 Equal-score reward differences by paired seed are +7.78, +8.52 and +9.26 pp. Random orientation gives 49.38%, symmetric tie credit 50.99%. The strict 90% interval [−1.18, 1.10] fits within ±2 pp. The equal-score shift in **wins** survives dividing each response's fitted-minus-reference sum by its token count (+9.51 [5.56, 13.58] pp). The **mean** per-token difference remains inconclusive. The 5.35 nat shift in raw sequence margins decomposes into +6.48 from the length-weighted within-pair contrast and −1.13 from the common change multiplied by unequal lengths. Every scored token count was recovered by retokenization and checked against stored sums and means across the four arms and reference. No rounded tie changes the primary comparison.
 
 The reconstructed 562 earliest/latest maximum-score pairs reuse prompts from 259 actual ties and 303 strict examples, including 202 exact normalized unordered answer pairs from the former and one from the latter. The 303 prompts outside the tie panel give +12.32 [8.03, 16.83] pp in reward wins. This is the same release, without an independent population. The original E1.5 success condition failed and remains failed. All numbers here reuse grades observed for other purposes. Next, [check the aggregate strict score by original order](prereg/v4_hidden_source.md).
+
+## 27 December · A choice on ties reverses the comparison on strict examples
+
+[Protocol](prereg/v4_hidden_source.md) · [Source alignment](results/v4/hidden/source_alignment.json) · [Results](results/v4/hidden/source_effect.json) · [Scorer](src/v4/hidden_source.py)
+
+We recovered both original generator positions uniquely for 1,687 of the 1,728 strict-score test pairs. Ten pairs contain identical text, 31 have ambiguous source alignment and one retained prompt overlaps training after whitespace normalization. No retained match has a score discrepancy. Earlier and later refer to the order of the original UltraFeedback completion list. **Neither the original list nor a source field is an input to the model.** Accuracy means choosing the higher-scored response by the DPO implicit reward. The only training intervention reverses the equal-score preference pairs. Strict training preferences remain fixed.
+
+| Higher-scored response | N | Released | Soft ties | Random ties | Reversed | Released minus Reversed, pp [97.5%] |
+|---|---:|---:|---:|---:|---:|---:|
+| Earlier source | 881 | 77.60 | 75.94 | 75.67 | 73.48 | +4.12 [1.97, 6.28] |
+| Later source | 806 | 77.30 | 79.61 | 79.53 | 82.05 | −4.76 [−7.07, −2.61] |
+
+**Overall** the difference is −0.12 pp with 90% interval [−1.21, 0.99]. With the two strata weighted equally the preference shift toward earlier sources is +4.44 pp, 95% interval [3.08, 5.81]. All three paired fits give opposite signs in the two strata. The comparison survives length normalization (+3.59 pp) and is smaller on raw sequence wins (+0.73 pp). The largest effects appear between generators with very different rates of training credit on ties (+7.49 versus +2.67 pp). In the 355 strict cases without clipping, repeated prompts or detected generator names and with lengths within a factor of 1.25, the two accuracy changes are +6.12 and −10.81 pp. The filter is descriptive.
+
+**Consequence for the paper.** The released arm happens to have *more similar* accuracy in the two strata. We cannot infer that the released choice made a reward model worse. The headline is sensitivity to a hidden collection decision on real preference data, despite closely matched average reward accuracy. This is a causal contrast between our fitted treatments. A source-specific association could be carried by style, response quality or length. A check on unseen responses from several generators has considerably more value now than a larger position sweep.
+
+### Two independent data sources for the next test
+
+[Protocol](prereg/v4_hidden_external.md) · [Enrollment and frozen adapters](results/v4/hidden/external_lock.json) · [Preparation](src/v4/uf_external_data.py)
+
+We retained 5,800 Arena comparisons after removing seven repeated H4 training prompts, 3,957 strict user votes and 1,843 ties. There are 5,600 distinct normalized prompts. Matched outputs from 11 generators give 796 AlpacaEval instructions after excluding one missing output and eight training overlaps. These are 43,780 paired comparisons. One normalized prompt occurs on both external banks. Forty Arena prompts overlap an earlier two-response judge pilot. Scoring will use a single anonymous answer at a time. Frozen exposure is computed from H4 training data alone. Claims about new model families require separate evidence. These are new tests on other sources of answers from known generator families.
