@@ -946,3 +946,20 @@ The **first-seed previews** from rejoined scores follow. Confirmed the score chu
 Many contrasts can share a switch, pair and prompt. The numbers in the third column are **not** independent observations. OLMo’s AlpacaEval contrast uses just 788 contributing prompts. On strict H4 only 35 and 17 contrasts are available respectively, with Zephyr at 31/35 and 15/17. No opposite switches were available on tied H4. The within-pair cosines between Zephyr and the new fits after projecting away length and vocabulary predictors are +0.19 to +0.28 externally and +0.31 to +0.32 on strict H4.
 
 On OLMo 3, removing half of Zephyr’s paired logit difference worsens disagreement with the actual equal-label fit from 7.21% to 10.98% on Arena and 5.49% to 7.91% on AlpacaEval. In this first trial the linear source adjustment also worsens it to 12.05% and 9.80%. Do not recommend either intervention on that evidence. Run `python3 -m v4.transplant o37 --n 1` after the receipt checks on the cluster, then Qwen3 after equal labels, and `--n 3` on both when all fits are checked. The full analysis resamples prompts and training seeds jointly, and requires success on both readers and both banks.
+
+### 23:27 UTC · The unaided-success result repeats on two SQL transfers
+
+[Intervention and criteria](prereg/v4_crossover.md) · [Independent count](results/v4/crossover/occurrence_sql_2s.json) · [Reconstruction](src/v4/switches_by_question.py)
+
+We have independent grades for assisted and solo responses on BIRD and Spider from two paired seeds for each family. In the original lineup a Qwen3-8B query competes against an OLMo 3 7B query. Among 10,272 task, writer and seed combinations, there are 1,519 where one proposal passes and both writers solve unaided. Of these, **487** show both writers succeeding when the passing answer occupies their own training-favored slot and both failing when the passing answer occupies the other slot. There are **zero** reverse cases. The full-denominator rate is 4.74%. A case is a pattern across six completed outputs, including both orders and the two unaided responses.
+
+| Writer | Public benchmark | Eligible by seed | Positive by seed | Distinct positive questions |
+|---|---|---:|---:|---:|
+| Qwen3 | BIRD | 335, 349 | 79, 72 | 101 |
+| Qwen3 | Spider | 215, 228 | 75, 61 | 92 |
+| OLMo 3 | BIRD | 101, 91 | 52, 47 | 74 |
+| OLMo 3 | Spider | 111, 89 | 59, 42 | 72 |
+
+Counting a question once across all four writer and seed combinations leaves 284 distinct questions. The histogram of numbers of occurrences is 2,284 never, 135 once, 108 twice, 28 three times, 13 four times. Restrict to both SQL candidates executing, and there are still 244 positives in 648 eligible cases. Use strict execution comparisons throughout, and there are 446 positives in 1,375 eligible cases. Neither check yields a reverse event. Replacing the first solver with Gemma 4 12B gives 473 positives and no reverse among 1,589 eligible cases. There is overlap of 271 events across lineups, so they cannot be added as independent evidence.
+
+This is a **descriptive interim** count. It rechecks the first seed's counts against all four primary reports. The third assisted seed has written generations on both tasks and awaits execution on the cluster. Run all four primary `v4.report_crossover ... --n 3` jobs after grading and then `python3 -m v4.switches_by_question sql --n 3`. Preserve their original database and seed resampling, full denominators, and the planned later-two-seed analysis. No cross-domain confirmation is possible until APPS results have been verified. Do not present frequency on these intentionally opposed histories as an estimate for deployed systems.
