@@ -104,8 +104,8 @@ def summarize(task,reader,tag,seeds,arms,nboot):
     rng=np.random.default_rng(140203)
     count=len(groups)
     numer=np.eye(count)[ix]
-    cluster_draws=rng.multinomial(count,np.ones(count)/count,size=nboot)
-    seed_draws=rng.multinomial(len(seeds),np.ones(len(seeds))/len(seeds),size=nboot)
+    cluster_draws=rng.multinomial(count,np.ones(count)/count,size=nboot).astype(float)
+    seed_draws=rng.multinomial(len(seeds),np.ones(len(seeds))/len(seeds),size=nboot).astype(float)
     ss={}
     for (arm,name),v in values.items():
         mask=(x!=y) if name.startswith(('old_conflict','old_gap_')) else np.ones(len(x),bool)
