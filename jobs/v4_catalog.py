@@ -30,6 +30,25 @@ def add(group, tag, minutes, program, opts=""):
 
 for s, r, a in product(range(140401, 140404), R, H):
     add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+if Path("results/v4/rb2/enrollment.json").is_file():
+    for a in ("base", "help", "prm", "mean", "overall"):
+        add("rb2-tulu", "rb-tulu-" + a, 54, f"rb2_score tulu public {a}")
+    for r in R:
+        add("rb2-base", "rb-ref-" + r, 34, f"rb2_score {r} base base")
+    for s, r, (a, label) in product(
+        range(143101, 143104), R, (("released", "00p"), ("reversed", "00n"), ("tie_aware", "soft"))
+    ):
+        if not Path(f"runs/v4/order/{r}/natural_{label}_{s}/fit.json").exists():
+            continue
+        add("rb2-order", f"rb-order-{r}-{label}-{s}", 40, f"rb2_score {r} order {a} {s}")
+    for s, t, r, a in product(range(146201, 146204), ("full", "short", "balance"), R, ("min", "higher")):
+        suffix = f"{r}/{a}_{s}" if t == "short" else f"complete/{r}/{t}_{a}_{s}"
+        if not Path(f"runs/v4/orientation_trial/{suffix}/fit.json").exists():
+            continue
+        add("rb2-" + t, f"rb-{t}-{r}-{a}-{s}", 40, f"rb2_score {r} {t} {a} {s}")
+
+
+
 if Path("prereg/v4_orientation_trial.md").exists():
     for r in R:
         add("hs-data", f"hs-bank-{r}", 33, f"orientation_bank {r}", "--cpu --cpus 5 --mem 31")
