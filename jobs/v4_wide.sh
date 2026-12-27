@@ -13,14 +13,18 @@ case "$1" in
         phase=$1
         shift
         python3 wide_data.py "$cache" "$out" "$phase" "$@" ;;
+    reference)
+        python3 unigram.py "$root/.bench/oral/lineage/cache" "$root/results/v4/history" tulu ;;
     policy)
         staging="$(mktemp -d -t wide.XXXXXXX)"
         trap 'rm -rf -- "$staging"' EXIT
         python3 wide_score.py "$cache" "$out" "$2" --local "$root/../research/models" --fetch --keep "$staging"
-        python3 wide_confirm.py "$cache" "$out" "$2" --folder "$staging" ;;
+        python3 wide_confirm.py "$cache" "$out" "$2" --folder "$staging"
+        python3 unigram.py "$cache" "$out" "$2" --folder "$staging" ;;
     combine)
         python3 wide_score.py "$cache" "$out" combine
-        python3 wide_confirm.py "$cache" "$out" combine ;;
-    *) echo "Use index, overlap, count, policy, or combine" >&2
+        python3 wide_confirm.py "$cache" "$out" combine
+        python3 unigram.py "$cache" "$out" combine ;;
+    *) echo "Use index, overlap, count, reference, policy, or combine" >&2
        exit 2 ;;
 esac
