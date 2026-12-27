@@ -14,6 +14,7 @@ if [[ -r "$bundle" && "${V4_LOCAL:-yes}" = yes ]]; then
     trap 'rm -rf -- "$local_env"' EXIT
     tar xf "$bundle" -C "$local_env"
     export PATH="$local_env/bin:$PATH"
+    export LD_PRELOAD="$local_env/lib/libstdc++.so.6${LD_PRELOAD:+:$LD_PRELOAD}"
     export PYTHONPATH="$local_env/.vendor:$RESEARCH_ROOT/src"
     echo "Staged runtime on node $(date -u -Iseconds)"
 fi
