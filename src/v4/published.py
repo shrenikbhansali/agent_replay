@@ -71,7 +71,7 @@ def panel(task, models=MODELS, grade_name="success"):
         if m not in MODELS:
             path = RELEASE / m
             record = load_json(path / "checked.json")
-            assert record["public"] == digests["public"] and record["model"] == m
+            assert record["public"] == digests["public.json"] and record["model"] == m
             assert sha256_file(path / "grades.json") == record["grades"]
             assert sha256_file(path / "proposals.json") == record["proposals"]
             digests[m] = record["grades"]

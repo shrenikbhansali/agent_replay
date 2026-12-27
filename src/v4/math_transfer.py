@@ -29,6 +29,7 @@ def source(reader, arm, seed):
 
 
 def assignment():
+    assert sha256_file(CHOICE) == "5a7cd752945bd652697f11d437784e20a33d46b46a7828120f0de9b90764f756"
     d = load_json(CHOICE)
     assert d["rank"][0] in d["partners"]
     models = d["partners"] + d["alternatives"]

@@ -55,7 +55,6 @@ def checked(task, reader, arm, rep):
             gen = load_json(root / (name + ".json"))["rows"]
             # The copy diagnostic normalizes whitespace, not tokens or query plans.
             text = lambda z: " ".join(z.split()).strip().rstrip(";")
-            [False] * len(ids)
             ordered = [PAIR[-1], PAIR[-1]]
             ordered[s] = m
             hit = np.array(
