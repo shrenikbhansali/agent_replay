@@ -289,3 +289,20 @@ An alternative can only see the history, feasibility flags and fixed solver prio
 | TabMWP | OLMo | 72.76 | 77.57 | 84.62 | 83.86 | +6.29 [0.75, 11.86] | 90.86 |
 
 The one-call policy beats the best common presentation in all ten panels and all **30** individual seed contrasts. Each panel reuses the same proposals, seeds or both. These are pointwise descriptive intervals. A weaker policy using only feasibility and flipping a fair coin on equal flags beats the common ceiling on all eight SQL and Python panels. These comparisons concern order only. Returning the preferred proposal directly beats the writer in nine panels. The tenth is the original SQL Qwen comparison, where the writer's advantage is 0.61 pp [−0.98, 3.06]. Approaching a writer's ceiling need not make that writer competitive.
+
+### Can we infer which writer we have?
+
+[Protocol](prereg/v4_order_log.md) · [Estimator](src/v4/order_log.py) · [All curves](results/v4/order_log) · [Transfer inputs](results/v4/order_log/lock/)
+
+Hide all training metadata. Sample a problem and an order uniformly with replacement from old calls to the **original** solver pair. One returned string that matches only the first proposal votes First. A match to only the last votes Last. Other strings abstain. Toss a fair coin on a tie. For development we excluded every old item in the target cluster. The sign error below averages uniformly over histories and seeds and over target questions. We computed the exact distribution for repeated draws from the fixed calibration pool. No answer keys enter the vote.
+
+| Task | Writer | 1 call | 8 calls | 32 calls | Inferred rule minus common at 32, pp [95%] | With replacement |
+|---|---|---:|---:|---:|---:|---:|
+| BIRD | Qwen | 27.63% | 8.69% | 0.393% | +1.88 [0.41, 3.49] | +2.74 |
+| BIRD | OLMo | 22.38% | 3.80% | 0.025% | +4.01 [2.25, 5.94] | +5.38 |
+| LiveCodeBench | Qwen | 25.08% | 6.98% | 0.407% | +3.44 [1.81, 5.20] | +3.29 |
+| LiveCodeBench | OLMo | 25.20% | 7.71% | 0.608% | +3.72 [1.65, 6.18] | +4.55 |
+| TabMWP | Qwen | 5.73% | 0.01% | <0.001% | +10.95 [8.16, 14.39] | — |
+| TabMWP | OLMo | 8.43% | 0.46% | 0.001% | +6.29 [0.75, 11.86] | — |
+
+The intervals are for expected utility on these panels given the old logs. In a single deployment the sign could be wrong for every request. The rule has asymmetric risks. A shift from a 50/50 to a 25/75 or 75/25 mix erases the advantage on original Qwen BIRD, where the point estimates become −0.45 and −0.55 pp. The gap between the two ideal ceilings is exactly the **rarer history's frequency** times the opposing switch rate at any mixture, including zero for just one writer. For transfer we bound all fitted count tables to the original training artifacts before seeing any transfer grades.

@@ -6,6 +6,8 @@ from tiebench import load_json, save_json, sha256_file, hx
 from . import REPORT, RUN
 from .literal import PLAN as LITERAL, literal
 from .shared_order import PLAN as SHARED, compare
+from .report_order_log import PLAN as LOG_PLAN, frozen
+from .order_log import evaluate
 from .crossover import station, bank, read, ids, views
 from .crossover_lock import LOCK, SEEDS, MODELS, ARMS, PAIR, PY_PAIR
 from .cross_metrics import Writer, joint, sampler, matching, checking, efficiency
@@ -87,7 +89,7 @@ def assemble(row, p, pair, field):
     return Writer(solo[None], assisted[None], copies[None], stable[None], probe)
 
 
-def analyze(p, field, pair, cache, measure, seeds, controls):
+def analyze(p, field, pair, cache, measure, seeds, controls, calibration=None):
     labels = np.array([[int(r[field]) for r in p.by_model[m]] for m in pair])
     feasible = np.stack([p.signal[m] for m in pair])
     assert np.isin(labels, (0, 1)).all()
@@ -119,6 +121,11 @@ def analyze(p, field, pair, cache, measure, seeds, controls):
     )
     result["shared_order"] = report(compare(pair, feasible, labels, groups, primary))
     result["shared_plan"] = sha256_file(SHARED)
+    if calibration is not None:
+        probs, source = calibration
+        result["order_diagnostic"] = evaluate(probs, groups, pair, feasible, labels, measure)
+        result["diagnostic_lock"] = source
+        result["diagnostic_plan"] = sha256_file(LOG_PLAN)
     if controls and len(seeds) > 1:
         eq = groups["equal"]
         control = joint((eq, eq.rotate()), labels, feasible)
@@ -143,11 +150,12 @@ def run(task, reader, n, controls=False, probe=False):
         assert len({v["prompt_hashes"] for v in manifest.values() if "prompt_hashes" in v}) == 1
     measure = sampler(p.cluster)
     outcomes = {}
+    calibration = frozen(reader, task, list(range(1, n + 1)))
     for f in fields:
         result = {}
         for m in pairset[:2]:
             pair = (m, pairset[-1])
-            scores = analyze(p, f, pair, cache, measure, list(range(1, n + 1)), controls)
+            scores = analyze(p, f, pair, cache, measure, list(range(1, n + 1)), controls, calibration)
             if n == 3:
                 later = analyze(p, f, pair, cache, measure, [2, 3], False)
                 scores["later"] = later["six"]
