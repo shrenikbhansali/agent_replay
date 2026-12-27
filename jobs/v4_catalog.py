@@ -138,6 +138,8 @@ if MATH.exists():
         root = Path("runs/v4/gs") / ("clean" if a == "base" else "pilot") / f"{r}_{a}_140101"
         if any((root / (name + ".json")).exists() for name in ("recovered", "complete")):
             add("math", f"mt-{r}-{a}", 56, f"math_transfer {r} {a}")
+            if Path("results/v4/gs/census.json").exists():
+                add("gs-new", f"gs-repair-{r}-{a}", 38, f"gs_intervene run {r} {a}")
 if ALLOCATION.exists():
     digest = hashlib.sha256(ALLOCATION.read_bytes()).hexdigest()
     ready = all(
