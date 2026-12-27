@@ -136,3 +136,19 @@ A first check uses all the layers of the public checkpoints. For answer `y` give
 * In a [separate family](../../prereg/v4_negative_credit.md) H4 preferences change across releases. On 6,954 exposed prompts with exactly the same preferred text and two different, equally rated negatives, the public Zephyr model gives the historical negative the smaller gain in 80.74% of cases. Fits using the revised file give this direction 37.98% of the time. The checkpoints also differ in training recipe and other examples. The [output matrix alone](../../results/v4/history/zephyr_trace.json) gives 55.15%, behind the simple length comparator. See the [policy scores](../../results/v4/history/negative_main_3.json) and [version audit](../../results/v4/history/overlap.json).
 
 These are observations of public artifacts. They cannot identify a developer's intention, the exact input pipeline, or the quality of a newly generated answer. [The controlled comparison](../../prereg/v4_orientation_trial.md) uses the same text with different signs. [The finer-precision study](../../prereg/v4_precision.md) checks numerical stability.
+
+## Remove the last known mapping
+
+The [anonymous comparison](../../prereg/v4_unmatched.md) removes a proposed model and data file before estimating the direction from the other checkpoints and files. Compute provisional matches on that smaller matrix using log magnitudes. Orient a shared vector with the labels of those tentative matches. Use only that vector to score the missing entry. Neither an original training log nor a ground-truth mapping is supplied. We know the results on these files from developing the earlier methods. This is a new analysis of **already studied** examples.
+
+| Features | File retrieval for each policy | Policy retrieval for each file | Joint assignment |
+|---|---:|---:|---:|
+| Ten, 2–128 occurrences | 9 | 9 | 10 |
+| Ten, all frequencies | 10 | 10 | 10 |
+| Ten, permuted labels at 2–128 | 1 | 1 | 1 |
+| Seventeen, 2–128 occurrences | 16 | 16 | 17 |
+| Seventeen, all frequencies | 17 | 17 | 17 |
+
+The [same record](../../results/v4/history/unmatched.json) includes alternative methods. Averaging over all possible matches at all frequencies gives 4 correct model queries in 17. Splitting token IDs in two and checking cosine alignment within each proposed match gives 17 correct model queries and 13 correct file queries. Even the raw magnitude gives a perfect joint assignment at all frequencies. A joint objective can mask real failures of independent retrieval. The data sets differ in token frequency, size and normalization, so this comparison cannot resolve what drives the alignment.
+
+After the earlier commands, run `python3 unmatched.py "$C" "$R" --check`. No new data access is required.
