@@ -979,3 +979,30 @@ Run `python3 -m v4.mlp_sign zs natural --n 3 --controls` and the two new familie
 The pinned Intel Orca file, the ChatML release used by NeuralHermes, and Argilla’s reannotation match exactly on system message, user question, and both original answers for **12,859 of 12,859 rows**. There are 12,552 distinct user questions. The declared reannotation filter retains 5,922 rows and changes the winner on 1,225 of those. The training cards describe only about 3,200 sample visits. We cannot tell which specific examples were consumed. The associated releases give a separate real-world check on the directional estimator for a frozen unembedding, and their full scores will test relative agreement with the two annotations. Filtering and training conditions confound causal comparisons of these releases.
 
 Use `python3 -m v4.relabel_data audit --fetch` to stage the pinned files. Run `python3 -m v4.relabel_data enroll` on a CPU allocation, then `python3 -m v4.relabel_data check` in a separate one before `python3 -m v4.relabel_weights`. The `relabel` catalog group scores three 7B releases. It verifies all shards on a job-local filesystem and tests unpadded scoring separately on 48 documents. Finish with `python3 -m v4.report_relabel` on a separate CPU allocation. If any fails the numerical check, run all three and the report with `--precision fp32`. No training jobs or model grades for these releases have run yet. The synthetic tests include a small Mistral network with a new load from safetensors and independent cross-entropy calculations, plus template, orientation and resampling checks.
+
+### 23:55 UTC · Two public preference files, the same pair, different labels
+
+[Registered tests](prereg/v4_sibling.md) · [Precision amendment](prereg/v4_precision.md) · [Five-model report](results/v4/fine/fp16/sibling_all.json) · [Separate recount](results/v4/fine/fp16/joint_labels.json)
+
+The two Tülu 2.5 13B UltraFeedback releases use the mean of several aspect ratings (Mean) or a separate overall rating (Overall). Of 13,578 unique overlaps on exact question and unordered answers, 13,479 pairs meet the context and encoding requirements. Of these 2,859 have opposite labels. The model comparison conditions on those public texts throughout.
+
+**Which file chose which answer?** Take the log probability gap between answers in each model, then subtract the Overall gap from the Mean gap. Its sign gives the Mean winner on 2,856 of the 2,859 disagreements (99.90%). This requires no base model. It works on 907/909 when Mean chose the shorter answer, on 1,914/1,915 when it chose the longer answer, and on 35/35 at equal lengths. All 375 comparisons within 10% are correct. The one-layer sign on common support gets 61.37%, favoring longer for Mean gets 67.59%. A positive contrast alone does not establish a disagreement. It also occurs on 79.23% of same-label pairs oriented toward the shared winner.
+
+**Which pairs disagree?** Without the orientations, rank by absolute gap difference. AUROC is 0.97318 (prompt-clustered SE 0.00177), or 0.97341 within matched length-gap strata. The top 1,348 contain 1,330 disagreements against 21.21% prevalence. The original fractional-tenth rule gives 98.66% precision. AUROC is 0.459 and 0.471 for absolute and relative length gaps. Retain the smaller per-token result.
+
+**Which of two equally rated answers made it into the comparison?** We compare the change in log likelihood since SFT on an exported answer and a same-grade omitted alternative. On a negative pair we predict the answer with the smaller change. Unused controls compare two omitted answers, oriented toward the earlier one. The last column keeps only cases where neither option is in the other sibling's file on this prompt. Percentages weight normalized prompts equally.
+
+| File | Decision | Pairs | Own | Other model | PRM | Own, neither used elsewhere |
+|---|---|---:|---:|---:|---:|---:|
+| Mean | Chosen | 2,042 | 72.28 | 61.12 | 45.40 | 71.95 (221) |
+| Mean | Rejected | 2,037 | 70.01 | 50.74 | 50.74 | 69.59 (536) |
+| Mean | Neither | 2,040 | 48.43 | 53.73 | 49.26 | 45.34 (461) |
+| Overall | Chosen | 2,038 | 80.96 | 54.51 | 48.87 | 81.94 (216) |
+| Overall | Rejected | 2,035 | 77.10 | 51.01 | 49.43 | 75.28 (449) |
+| Overall | Neither | 2,043 | 48.56 | 45.91 | 50.32 | 46.95 (443) |
+
+**Exploratory joint reconstruction.** Given the shared SFT model, predict each file's winner by its respective policy-minus-reference gap. Without knowing which pairs disagree, both predictions are correct on 13,348/13,479 shared pairs (99.03%, clustered SE 0.085 pp). This includes 2,774/2,859 disagreements and 10,574/10,620 agreements. Raw likelihood alone gives 5,905/13,479. The two decisions differ on 2,809 pairs, 2,774 of them true conflicts. Ordering by the smaller absolute reference-adjusted gap, positive for opposite model decisions and negative otherwise, yields 0.99908 AUROC. This uses a third checkpoint and was designed after observing the registered result. Keep it separate from the original two-model question.
+
+Job 8025988 remains invalid. The uniform full-forward float16 rerun of all five policies passes both sets of checks, including 24 separate FP32 checks per model and panel. The aggregate reconstruction verifies stored hashes, joint signs, chance splits, midranks and all six equal-rating comparisons. Two same-label question pairs and one Mean rejection in the above tables share a normalized question with another observation. Keep individual pairs, group uncertainty after collapsing whitespace and audit exact raw strings separately. Raw rejoin and retokenization are queued for the return of the ICE scheduler.
+
+This is strong evidence of **fit to released label assignments**. All these answers are public, the model cards alone do not prove which records were consumed, and none of these accuracies measure preference quality on unseen prompts. The next high-value tests concern genuinely unpredictable labels, comparison selection from full answer lists, another training family and the consequences for new questions.

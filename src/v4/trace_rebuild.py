@@ -151,7 +151,11 @@ def rebuild(kind):
         for a, b, q in rows:
             assert len(look[a]) == len(look[b]) == 1
             i, j = look[a][0], look[b][0]
-            assert groups.setdefault(q, data["query"][i]) == data["query"][j] == data["query"][i]
+            # Exact raw questions define joins above. The enrolled prompt unit for
+            # uncertainty collapses whitespace (two such collisions among shared
+            # same-oriented comparisons). Keep their separate answer pairs.
+            normalized = " ".join(q.split())
+            assert groups.setdefault(normalized, data["query"][i]) == data["query"][j] == data["query"][i]
             aligned.append((i, j, int(data["query"][i])))
         assert len(groups) == len(set(groups.values()))
         print("rejoined", kind, k, expected[k], len(rows), len(groups), flush=True)
@@ -233,7 +237,16 @@ def process(kind, precision):
     )
     dest = new.OUT / precision / ("independent_" + kind + ".json")
     if dest.exists():
-        assert load_json(dest) == result
+        old_record = load_json(dest)
+        if kind == "orientation" and precision == "bf16":
+            # Preserve the original audit with its own code hash. The only change
+            # to the algorithm is whitespace grouping. Require identical outputs.
+            legacy = "0e8d5d88e33a449456d89f566765c55073fb7ed80ab16c195b846e74a070603b"
+            if old_record["version"] == legacy:
+                assert dict(old_record, version=result["version"]) == result
+                print("reproduced the earlier orientation counts exactly", flush=True)
+                return
+        assert old_record == result
     else:
         save_json(dest, result)
 
