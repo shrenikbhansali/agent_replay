@@ -23,7 +23,7 @@ for group in ["gs", "pair"]:
         recovered[job] = record
 for r in rows:
     if r["job"] in recovered:
-        assert r["state"] == "FAILED"
+        assert r["state"] in ("FAILED", "TIMEOUT")
     if r["state"] in ("PENDING", "RUNNING"):
         by_state[(r["tag"].split("-")[0], r["state"])] += 1
 print(

@@ -15,14 +15,19 @@ from . import ROOT, RUN
 from . import paired, public
 
 
-def recover(job):
+def settings(job):
     files = list((ROOT / "logs/v4").glob(f"*-{job}.log"))
     assert len(files) == 1
     log = files[0].read_text(errors="replace")
-    assert "ValueError: Privacy violation: forbidden raw key '$.stats.prompts' has string len=64" in log
     hit = re.search(r"(?:init )?Namespace\(([^\n]*)\)", log)
     tree = ast.parse("dict(" + hit.group(1) + ")", mode="eval")
     cfg = argparse.Namespace(**{k.arg: ast.literal_eval(k.value) for k in tree.body.keywords})
+    return log, cfg
+
+
+def recover(job):
+    log, cfg = settings(job)
+    assert "ValueError: Privacy violation: forbidden raw key '$.stats.prompts' has string len=64" in log
     tok = AutoTokenizer.from_pretrained(model_path(cfg.reader), local_files_only=True)
     if tok.pad_token_id is None:
         tok.pad_token = tok.eos_token

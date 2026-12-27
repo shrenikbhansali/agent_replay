@@ -110,15 +110,30 @@ def main():
     directory = RUN / "gs" / args.tag / f"{args.reader}_{args.arm}_{args.seed}"
     assert not (directory / "complete.json").exists()
     print("init", args)
-    model, tok = load_reader(args.reader)
+    cache = directory / "training.json"
+    if cache.exists():
+        receipt = load_json(cache)
+        assert receipt["args"] == vars(args)
+        assert receipt["stats"]["adapter"] == sha256_file(
+            directory / "adapter/adapter_model.safetensors"
+        )
+        model, tok = load_reader(args.reader, directory / "adapter")
+    else:
+        model, tok = load_reader(args.reader)
     examples, tests, meta = data(tok, args.reader, args.arm, args.seed)
     print("prepared", meta)
     if args.smoke:
         examples = examples[:16]
         tests = {k: v[:12] for k, v in tests.items()}
     stats = {}
-    if args.arm != "base":
+    if cache.exists():
+        assert receipt["meta"] == meta and receipt["stats"]["order"] == hx([r.uid for r in examples])
+        assert receipt["stats"]["prompt_digest"] == hx([hx(r.prompt) for r in examples])
+        assert receipt["stats"]["targets"] == hx([r.credit for r in examples])
+        stats = receipt["stats"]
+    elif args.arm != "base":
         model, stats = train(model, tok, examples, args.seed, lr=args.lr, adapter=directory / "adapter")
+        save_json(cache, dict(args=vars(args), meta=meta, stats=stats, head=git_head_sha()))
     scores = {}
     for key, rows in tests.items():
         print(args.arm, key)
