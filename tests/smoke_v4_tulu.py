@@ -4,7 +4,7 @@ import numpy as np
 import torch
 from transformers import LlamaConfig, LlamaForCausalLM
 
-from v4 import tulu_score as t
+from v4 import tulu_score as t, fine_score as f
 
 torch.set_num_threads(1)
 torch.manual_seed(152611)
@@ -27,6 +27,8 @@ with torch.inference_mode():
     s = t.batch(model, table, prompt, lengths).numpy()
     ref = np.stack([t.anchor(model, x, q, n) for x, q, n in zip(table, prompt, lengths, strict=True)])
     np.testing.assert_allclose(s, ref, rtol=1e-6, atol=1e-6)
+    fine = f.masked(model, table, prompt, lengths).numpy()
+    np.testing.assert_allclose(fine, ref, rtol=1e-6, atol=1e-6)
     for j, row in enumerate(table):
         ids = torch.as_tensor(row[: lengths[j]]).view(1, -1)
         labels = ids.clone()

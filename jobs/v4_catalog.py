@@ -30,6 +30,18 @@ def add(group, tag, minutes, program, opts=""):
 
 for s, r, a in product(range(140401, 140404), R, H):
     add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+if Path("prereg/v4_precision.md").exists():
+    for name in ("base", "help", "mean", "overall", "prm", "hh", "arena23", "arena24"):
+        extra = name in ("hh", "arena23", "arena24")
+        add(
+            "fine-extra" if extra else "fine",
+            f"fine-{name}",
+            90 if extra else 118,
+            f"fine_score {name}",
+            "--cpus 6 --mem 98",
+        )
+
+
 if Path("results/v4/sibling/enrollment.json").exists():
     for name in ("mean", "overall", "base", "prm", "help"):
         add("sibling", f"sib-{name}", 80, f"sibling_score {name}", "--cpus 6 --mem 98")
