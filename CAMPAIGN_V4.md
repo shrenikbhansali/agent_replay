@@ -556,3 +556,25 @@ The two new natural fits change all ties together. Two companion fits per seed c
 A shared threshold moves the decision boundary but cancels in the change in log odds. On 1,687 exact strict pairs, the earlier answer gains log odds in **64.12%** [62.04, 66.15] of prompt × paired-fit observations. It gains on 63.79% where it is better rated and 64.48% where it is worse rated. The median signed change is +3.86 nats. The rate is 74.65% for wide versus 58.09% for small differences in training exposure, 69.77% under the strongest text and overlap filters, and 62.93% after normalizing each score by its own length. Across all nine Released versus Reversed seed combinations it ranges from 60.52% to 64.85%. Tied test pairs give 67.28% [62.35, 71.98].
 
 Changing the threshold matters for actual wins. The strict shift toward the earlier response is +0.73 points for raw sequence likelihood and +4.43 points for implicit DPO reward. At reference coefficients 0.90 and 1.10 the changes are +5.71 and +3.20 points. All 201 thresholds from zero to two are reported. No new coefficient is proposed. These checks answer different questions from the prior, failed joint gate on tied pairs.
+
+### The collector's order is recoverable from a treatment contrast
+
+[Protocol and qualifications](prereg/v4_source_recovery.md) · [Estimates](results/v4/hidden/source_rank.json) · [Reconstruction](src/v4/uf_recover_rank.py)
+
+For 16 generators with at least 30 strict appearances each, use 1,683 held-out strict comparisons. Fit a score per anonymous source so the difference between two source scores approximates how the two fitted policies change the log odds of their answers. The regression receives two opaque IDs and a signed difference. Changing the presentation of either pair leaves the fit unchanged. We know which intervention is Released. We do not use generator names, scores, slots or training exposure for fitting. The investigators already knew the collection convention. All comparisons here are exploratory.
+
+| Data for the regression | Correct pairwise order against training credit, of 120 |
+|---|---:|
+| Released minus Reversed, three fits | **112** [104, 114] |
+| Withhold each head-to-head comparison from the regression | **112** |
+| Individual paired fits | 111, 109, 109 |
+| Only the sign of the change | 111 |
+| Unclipped, lengths within 25%, no prior prompt or detected names | 104 |
+| Per-token mean change | 79 |
+| Released minus Soft, Soft minus Reversed | 111, 109 |
+| Random minus Soft | 46 |
+| Released, Reversed, Random and Soft each minus their SFT reference | 60, 51, 56, 55 |
+| Public Zephyr-7B-beta minus SFT | 52 |
+| Strict preference label, log token length | 61, 52 |
+
+The full fit agrees with 113/120 alphabetical relations. All 10,000 resampled graphs are connected. Excluding each edge still predicts the raw collector's actual order on 94.0% of comparisons but the sign of the change on just 66.8%. Held-comparison predictions reduce mean squared error by 21.9% versus zero. The regularity concerns **group means**. Including Pythia with only four strict appearances leaves 112 correct relations over 136, missing every comparison involving that source. This failure and the weak reconstruction from single-model scores belong in the main paper. Withholding from the regression is much weaker than withholding the generator pair from DPO. Only the separate [controlled design](prereg/v4_hidden_order.md) can support the latter statement.
