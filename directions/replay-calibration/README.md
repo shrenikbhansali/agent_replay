@@ -2,7 +2,7 @@
 
 [All directions](../README.md) · [Drafts](drafts/README.md) · [Experiments and code](experiments/README.md) · [Results](results/README.md) · [Proposed benchmark comparison](../BENCHMARK_PLAN.md)
 
-**Question.** When an agent rehearses the same tasks with different combinations of aids, what does it learn to rely on? The original [paper](drafts/replay.pdf) distinguishes a shift in the accessibility of a skill from the ability to discriminate requests. [Executive brief](../../PAPER_STATUS.md) · [Last review](../../ACL_REVIEW.md).
+**Question.** When an agent rehearses the same tasks with different combinations of aids, what does it learn to rely on? The original [paper](drafts/replay.pdf) distinguishes a shift in the accessibility of a skill from the ability to discriminate requests. [Executive brief](../../PAPER_STATUS.md) · [Last review](../../reviews/early/ACL_REVIEW.md).
 
 ## Evidence to retain
 

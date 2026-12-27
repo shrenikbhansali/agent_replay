@@ -2,7 +2,7 @@
 
 - **Workspace:** `/storage/ice1/7/0/sbhansali8/auto/research` (`shrenikbhansali/agent_replay`, branch `main`)
 - **Starting Manuscript Baseline:** `paper/v2/selection.pdf` (commit `cbb68a4`, built on verified ledger `5d3946e` in `RESULTS_LEDGER.md`)
-- **Review Inputs Synthesized:** `reviews/SELECTION_RESEARCH_PLAN.md` (**Plan A**) and `reviews/SPOTLIGHT_RESEARCH_PLAN_C.md` (**Plan C**)
+- **Review Inputs Synthesized:** `reviews/v2/SELECTION_RESEARCH_PLAN.md` (**Plan A**) and `reviews/v2/SPOTLIGHT_RESEARCH_PLAN_C.md` (**Plan C**)
 - **Objective:** Move the work from a solid **3.5–4.0 / 5** ACL paper into an unmistakable **4.5–5.0 / 5 (Oral / Best Paper contender)** through a wide, hypothesis-driven, contingency-backed experimental program grounded in PACE ICE hardware, storage, and reproducibility invariants.
 - **Core Scientific Attitude:** Assume *not* every first attempt will be positive. Build explicit diagnostic checks, iterative method-design loops, and negative-result interpretation rules into every wave before touching confirmatory holdouts.
 

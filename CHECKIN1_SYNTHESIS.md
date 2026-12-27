@@ -4,7 +4,7 @@
 
 **Check-in 1 · Research decision memo · 21 December 2026 · Internal, exploratory**
 
-[First review](../feedback/checkin1/agent1.md) · [Second review](../feedback/checkin1/agent2.md) · [12-page companion plan](../feedback/checkin1/Replay_Research_Plan.pdf) · [Current draft](paper/replay/replay.pdf) · [Experiment register](CAMPAIGN.md)
+[First review](reviews/checkin1/agent1.md) · [Second review](reviews/checkin1/agent2.md) · [12-page companion plan](reviews/checkin1/Replay_Research_Plan.pdf) · [Current draft](paper/replay/replay.pdf) · [Experiment register](CAMPAIGN.md)
 
 ## Decision
 

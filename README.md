@@ -1,18 +1,21 @@
 # Continual learning for language model agents
 
-**Current lead** · [What Do Agents Learn When Both Answers Are Correct?](paper/selection/selection.pdf) · [Evidence](directions/assisted-practice/WAVE7.md) · [Antigravity handoff and campaign summary](ANTIGRAVITY_START_HERE.md)
+**Current paper** · [Who Benefits from a Better Solver? How Tie-Breaking Shapes Learned Selection](paper/v3/upgrade.pdf) · [Evidence and build guide](paper/v3/README.md)
+
+**[Reviews and revision history](reviews/README.md)** · [Original replay reviews](reviews/checkin1/README.md) · [Two plans for v2](reviews/v2/README.md) · [V3 review folder](reviews/v3/README.md)
 
 **Earlier experiments** · [Memory at collection, practice and deployment](directions/assisted-practice/WAVE2.md). On 120 ALFWorld development games both Qwen3-8B students won 115 with help. Without help the same students won 113 and 68. [Matched results and costs](notes/1169_core.md).
 
-**Start with [the direction index](directions/README.md)** to find each paper, study plan, worker, result and earlier draft. [The benchmark plan](directions/BENCHMARK_PLAN.md) records the current research priorities. The [assisted practice campaign](directions/assisted-practice/README.md) resumed on 23 December. [Checked results](directions/assisted-practice/results/README.md) and [experiment records](directions/assisted-practice/experiments/README.md) track the new work. Older launch instructions describe prior work.
+**Start with [the direction index](directions/README.md)** to find each paper, study plan, worker, result and earlier draft. [The benchmark plan](directions/BENCHMARK_PLAN.md) records how the team chose tasks and models. The [assisted practice campaign](directions/assisted-practice/README.md) resumed on 23 December. [Checked results](directions/assisted-practice/results/README.md) and [experiment records](directions/assisted-practice/experiments/README.md) track the new work. Older launch instructions describe prior work.
 
 | Manuscript | Read | Evidence |
 |---|---|---|
-| What Do Agents Learn When Both Answers Are Correct? | [Current ACL draft](paper/selection/selection.pdf) | [Build and evidence index](paper/selection/README.md) |
+| Who Benefits from a Better Solver? | [V3](paper/v3/upgrade.pdf) | [Evidence](paper/v3/README.md) · [Writing plan](PAPER_V3_PLAN.md) |
+| What Do Agents Learn When Both Answers Are Correct? | [V1](paper/selection/selection.pdf) · [V2](paper/v2/selection.pdf) | [V1 evidence](paper/selection/README.md) · [V2 evidence](paper/v2/README.md) |
 | How Successful Demonstrations Teach Agents to Defer | [Assistance draft](paper/assistance/assistance.pdf) | [Advice study](paper/assistance/README.md) |
 | What Does Replay Teach an Agent to Rely On? | [Original ACL draft](paper/replay/replay.pdf) | [Research guide](directions/replay-calibration/README.md) · [Confirmation report](notes/919_confirmatory_results.md) |
 | Identical Answers, Different Mistakes | [Second ACL draft](paper/verified/verified.pdf) | [Research guide](directions/verified-successes/README.md) · [Interactive viewer](paper/verified/reader/explore.html) |
 
-The lead tests whether selecting among verified successes teaches a hidden preference when only one proposal works. Evaluate end-to-end consequences on multiple academic benchmarks with Qwen and OLMo and check independent readers. See [earlier work](directions/earlier/README.md) for successor learning, agent memory, skill learning and previous trial designs.
+The current paper tests how choosing among correct training answers changes the benefit of a solver upgrade. The [earlier Antigravity handoff](ANTIGRAVITY_START_HERE.md) and [selection study](directions/assisted-practice/WAVE7.md) document the path to the first selection draft. See [earlier work](directions/earlier/README.md) for successor learning, agent memory, skill learning and previous trial designs.
 
 The working tree contains internal data and analysis. Follow the [evaluation boundaries](directions/README.md#data-boundaries) when resuming. The dated copies in [the direction folders](directions/) preserve the current writing and point back to the original study records.
