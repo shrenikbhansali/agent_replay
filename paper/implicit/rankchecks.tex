@@ -1,0 +1,65 @@
+\section{Source reconstruction details}
+\label{app:rank}
+
+\begin{table*}[t]
+\tabhead
+\fitrow{\begin{tabular}{lrrrrrrr}
+\toprule
+Generator & $n$ & $e_g$ & $u_g$ [95\%], nats & Rank & Rank interval & Released & Zephyr\\
+\midrule
+\rows{detail}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Scores on the fixed roster.} $n$ counts appearances among 1,683 comparisons between these 16 generators. Rows are sorted by relative credit, highest first. Intervals are pointwise, including the interval in the rank column. Rightmost two columns give ranks inferred from the single adaptation or the released Zephyr checkpoint relative to SFT. These are ranks by fitted model movement.}
+\label{tab:detail}
+\end{table*}
+
+\paragraph{Graph and fitting.}
+For one arbitrarily oriented comparison between $g,h$, write $x_i$ for a vector with $+1$ at $g$ and $-1$ at $h$, zero elsewhere. Stack these rows in $X$. If $Xv=0$, $v$ is constant along each edge and hence on each connected component. For a connected graph, the only such centered $v$ is zero. The normal equation $X^\top X u=X^\top \bar Z$ therefore gives a unique centered solution. Every new draw is checked for connectivity. We do not break equalities by ID. A tie in fitted scores earns half credit in a pair comparison.
+
+The regression uses opaque IDs with a deterministic pseudorandom ordering. The test reorients each row by a bit computed independently of the outcomes. The least-squares solution is also verified numerically under a complete reversal. The orientation of the treatment contrast is known. Negating the entire set of outcomes while fixing the IDs reverses the inferred order.
+
+\paragraph{Why include every source score?}
+An ordering can score highly without getting exact positions right (Table~\ref{tab:detail}). The alphabetically close GPT-3.5-Turbo and Falcon source strings, for example, sort differently by training credit and alphabet. A score higher for one author does not imply a universal preference for that author. The hard sign of movement can differ across questions. Source composition is part of the estimand. Even if two generators had identical marginal styles, their responses on this set may differ systematically because they answer different questions.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{lrrr}
+\toprule
+Fixed rule & 1 vs.\ 2 & 1 vs.\ 3 & 2 vs.\ 3 \\
+\midrule
+\rows{same}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Training variation only.} Number of credit relations recovered out of 120 by subtracting the later numbered fit from the earlier one for a fixed policy. These signs and pairings were kept as recorded. Several contrasts share the same fit.}
+\label{tab:noise}
+\end{table}
+
+\paragraph{Comparison of ranks.}
+Let $H$ be agreement with the credit order across $K$ unordered pairs. We use $\tau=2H/K-1$. For an illustrative random ranking, let $A(n,i)$ count permutations of $n$ items with $i$ inversions. Starting with $A(1,0)=1$, inserting a final item creates between zero and $n-1$ inversions, giving
+\[
+ A(n,i)=\sum_{j=0}^{n-1} A(n-1,i-j)
+\]
+with out-of-range terms zero. A uniform permutation of 16 items has probability $1.99\cdot10^{-8}$ of at most eight inversions. This is a reference scale only. Generator IDs are not sampled exchangeably, exposures differ, rankings share the same sources, and the diagnostic followed a positive result. We attach no inferential claim to that number.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrr}
+\toprule
+Data & Comparisons & Agreement & $\tau$ & Raw (\%) & Sign (\%) & Fit (\%)\\
+\midrule
+\rows{rank}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Full sensitivity to the input to the ranking algorithm.} Agreement against training credit counts every unordered source pair once. Raw compares the inferred order with the original lists on each row. Sign gives agreement with the sign of the regression's own target on that row. Fit is the percentage reduction of the squared norm against a prediction of zero, in sample. For controls these last two measures describe the control target itself. Only the last row includes the sparsely observed source.}
+\label{tab:rank}
+\end{table*}
+
+\paragraph{Leave one comparison type out.}
+For every unordered source pair, exclude all rows with exactly those two endpoints. Fit on the remaining graph. Predict the one missing relation from the fitted score difference, and predict the signed shift for each withheld answer pair in its own orientation. This procedure counts all 120 relations, with possible repeats of the same source across training and validation. The reported error reduction is $1-\sum_i(\bar Z_i-\widehat Z_i)^2/\sum_i \bar Z_i^2$ evaluated only on held-out rows. We make no independence assumption across folds.
+
+\paragraph{Controls.}
+The label-only control fits $+1$ if the first endpoint in the pseudorandom orientation has the higher overall score and $-1$ otherwise. Log length fits the log ratio of the two scored token counts. For sign-only we average the signs of the three paired changes. The per-token calculation divides each log likelihood by the length of its own answer. For the controls in Table~\ref{tab:baseline}, the regression target is a difference of log odds for the stated checkpoints. Table~\ref{tab:noise} instead fixes the rule and changes only the seed. Table~\ref{tab:rank} reports all input types, including the test ties from the same generator roster.
+
+\paragraph{Name filter.}
+For each question and both answers the filter checks for a model or provider string, ignoring case and allowing numeric suffixes. The list is Alpaca, Bard, Falcon, GPT, ChatGPT, OpenAI, Llama, MPT, Pythia, StarChat, UltraLM, Vicuna and WizardLM. We use word boundaries. This can miss variants. More importantly, model families can have characteristic disclaimers and formatting conventions even in records passing this test. We interpret it as a check on direct mentions only.

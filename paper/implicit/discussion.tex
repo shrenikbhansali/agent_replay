@@ -1,0 +1,31 @@
+\section{Related work}
+
+\paragraph{Ties and incidental features.}
+DPO derives a reward from a policy and a reference \citep{dpo}. Methods for explicit indifference include likelihoods for three outcomes \citep{ties,todo}. The \Soft{} control here uses binary cross-entropy with a half label. Contemporary work on spurious correlations in preference optimization connects feature imbalance to generalization and explores training with ties \citep{spurious}. Our question concerns the opposite operation, collapsing a recorded score tie to a binary choice. We reconstruct the source ordering carried by that operation on a public dataset. The logistic identity and linear analysis serve to interpret that experiment.
+
+Length, format and idiosyncratic textual cues all affect preference models \citep{lengthpref,formatpref,idiosyncratic}. Any of them could carry the association here. Matching answer length and removing literal mentions narrow the explanations without identifying one internal cause.
+
+\paragraph{Bias in judges and dependence on teachers.}
+A judge reading two displayed answers may favor one position \citep{judge}. Judges can also favor models related to the examples or teachers used to train them \citep{pleak,teacher}. We inspect a different channel for dependence. The order exists during dataset construction. An evaluation harness that randomizes the display order has no operation to perform on the single-answer likelihoods in our experiment.
+
+Transmission of traits through unexpected statistics of generated data has also been observed in distillation \citep{subliminal,nonsd}. Work on attribution asks which teacher a model learned from \citep{attribution}. We hold the teacher answers fixed and change only label signs. Our audit requires a controlled pair of trained policies and groups of test answers with known common origin.
+
+\section{What to record when building a dataset}
+
+A preference dataset can make this effect measurable at little storage cost. Retain the original scores, a key for each source, the raw ordering and the reason a winner was selected. Separate equality of reported scores from a human declaration of indifference. Before fitting, publish the number of affected comparisons and credit counts by source. A stable priority requires a regular association between order and something in the responses. Its presence should be measured.
+
+With paired training available, compare a proposed convention with a neutral control while holding strict preferences fixed. Report signed changes on both strata of strict comparisons alongside pooled accuracy. A single policy can still be audited for absolute differences between strata. That observation alone cannot identify the contribution of the collection rule. If the score is the only justification for a label, giving either winner a systematic advantage on ties needs a separate rationale. These experiments leave the choice among dropping, softening and randomizing ties open.
+
+\section{Conclusion}
+
+A preference pipeline can discard list positions while preserving a trace of them in the labels. In a controlled reanalysis of one public pipeline, two policies with nearly identical average reward accuracy disagree systematically about which strictly rated answers to reward. A comparison of their behavior reveals much of the source priority that entered during preprocessing. Recording how ties were resolved makes that behavior testable.
+
+\section*{Limitations}
+
+The main findings are retrospective, including the choice to examine implicit wins, the source split and the reconstruction. The initial joint test failed. Intervals do not adjust for this exploration. We have three matched seeds, a single 7B starting checkpoint and one preference pipeline. Results may change with more capable references, full fine-tuning, other objectives or independently collected answers. Existing exposure during pretraining and supervised tuning is unknown. Our fits cannot identify the effect on any released policy.
+
+Generator order and generator characteristics are highly associated in these data. Relative credit summarizes both position and the set of opponents. A source score describes an average over the questions on which a generator appears. Withholding an edge of the regression leaves its endpoints available through other pairs. Neither that exercise nor the paired text test can identify the history of an arbitrary policy. The generation panel is a subset of IFEval with greedy decoding, appreciable censoring and no independent quality judgments.
+
+\section*{Ethical considerations}
+
+A reported scalar is an imperfect proxy for usefulness, especially when it comes from a model grader. The reconstructed order describes how examples received credit. It should not be used as a leaderboard or as evidence of misconduct by a model developer. We report aggregate results without reproducing user prompts, individual answers or private generations. Reproduction requires the source datasets and model weights under their respective terms.

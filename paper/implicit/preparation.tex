@@ -1,0 +1,40 @@
+\section{Changing the credit for a tie}
+\label{sec:data}
+
+\paragraph{Recovering the convention.}
+UltraFeedback contains instructions and scored answers from several generators \citep{ultra}. The Hugging Face H4 script takes a maximum by overall score, retaining the first in a tie. It draws a random alternative until its tuple of score, answer and generator differs \citep{h4bin}. Equal-score rows have been discussed publicly \citep{h4issue}. Our intervention keeps the sampled pair. Rerunning extraction in reverse order could also change which two answers got into the dataset.
+
+Of 63,967 raw lists, 63,207 are in alphabetical order by model string. Allowing Pythia to come last raises this to 63,943. In the released training split, 7,387 of 61,135 pairs have equal scores. Dropping 97 with the same stripped answer leaves 7,290 ties. We can match the instruction and both responses to unique original slots with matching scores and distinct whitespace-normalized answers in 7,185 cases. \emph{All 7,185 credit the earlier answer}. In ten, that answer's generator follows the other's alphabetically. The relevant convention is list order.
+
+A tie refers to equality of the recorded overall scores. The pair can differ in style, detailed ratings, reliability, or what a human prefers. The two orderings need not be equally desirable.
+
+\paragraph{Holding the inputs fixed.}
+We run a one-epoch LoRA adaptation \citep{lora} of the public Mistral-7B supervised checkpoint used for Zephyr. Within each of three seeds, four fits share initialization, the frozen reference, all token sequences, their exact physical order in every batch, and the direction of every strict comparison. We change a sign in the loss. \Rel{} credits the distributed winner. \Rev{} credits the alternative on all ties. \Rand{} uses a fair pseudorandom bit per prompt and seed. \Soft{} averages the two binary losses on each tie. The same final incomplete batch is omitted in all arms within a seed, leaving 61,024 pairs, at least 7,287 of them ties. Appendix~\ref{app:fit} gives the implementation, checks on pairing and the original analysis plan. We study our own adaptations. Released Zephyr-7B-$\beta$ enters only as a comparator.
+
+\paragraph{Two ways to choose a winner.}
+Let $\ell_\theta(y)$ denote the sum of response token log probabilities given a fixed prompt. For answers $a,b$, write $L_\theta=\ell_\theta(a)-\ell_\theta(b)$. A raw sequence comparison chooses $a$ if $L_\theta>0$. The DPO implicit reward chooses it if
+\begin{equation}
+ m_\theta=L_\theta-L_{\SFT}>0.
+ \label{eq:margin}
+\end{equation}
+The positive scale $\beta=0.05$ cancels for decisions. The two tests ask whether an answer is more probable and whether its odds have improved more relative to the shared reference, respectively. An exact decision tie gets half a win in our reanalysis. Each likelihood uses a prompt and one answer. No input field contains the collector's list, index or generator. An answer may mention a model. We repeat the analysis without detectable mentions.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{270 ties} &\multicolumn{2}{c}{1,728 strict}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Training& Raw & Reward & Raw & Reward\\
+\midrule
+\rows{rates}
+\bottomrule
+\end{tabular}
+\caption{\textbf{How often the distributed answer wins} (\%). On ties the target is the published orientation. On strict pairs it is the higher-rated answer. Raw compares sequence likelihoods. Reward uses Eq.~\ref{eq:margin}. Both average three fits.}
+\label{tab:rates}
+\end{table}
+
+\paragraph{What failed.}
+The initial plan required separation from both controls in both directions on the 270 held-out ties, for \emph{both} total and per-token margins, with multiplicity correction and strict accuracy preserved. Comparing \Rel{} to \Rev{}, total $L$ shifts by $+5.35$ nats [3.88, 6.87]. But the difference in mean token log probabilities shifts by just $+0.024$ [$-0.035$, 0.072]. Raw sequence wins move $+1.36$ percentage points (pp) [$-0.99$, 3.70]. The joint condition fails. The following analyses use the same fits, with outcomes and stratifications developed after those results. Intervals quantify variation under resampling. They cannot undo that selection.
+
+The implicit rewards give a different picture (Table~\ref{tab:rates}). On test ties, \Rel{} chooses the distributed answer 8.52 points more often than \Rev{} [4.69, 12.47]. Both controls lie between them. On strict comparisons the difference is $-0.04$ points [$-1.41$, 1.33]. A large shift on ties might simply reflect learning to predict the collector on precisely the items where the grader had no preference. The next test evaluates that explanation.

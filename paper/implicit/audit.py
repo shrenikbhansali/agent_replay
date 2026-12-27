@@ -1,0 +1,191 @@
+"""Numerical checks on aggregate evidence. Never loads text, checkpoints or private runs."""
+
+from hashlib import sha256
+from itertools import combinations
+import json
+from pathlib import Path
+import numpy as np
+
+
+ROOT = Path(__file__).resolve().parents[2]
+V4 = ROOT / "results/v4"
+RAW = ROOT / "results/oral"
+SUB = V4 / "hidden"
+
+
+def digest(p):
+    return sha256(p.read_bytes()).hexdigest()
+
+
+def read(name):
+    return json.loads((SUB / (name + ".json")).read_bytes())
+
+
+def original(folder):
+    p = RAW / folder
+    check = json.loads((p / "checked.json").read_bytes())
+    assert check["verified"] and check["summary_sha256"] == digest(p / "summary.json")
+    return json.loads((p / "summary.json").read_bytes())
+
+
+def close(a, b):
+    np.testing.assert_allclose(a, b, rtol=0, atol=1e-7)
+
+
+def protocol(x, key, name):
+    assert digest(ROOT / "prereg" / ("v4_" + name + ".md")) == x[key]
+
+
+def inspect():
+    e = original("e15_zephyr_h4_dpo")
+    b = original("e12_dataset_audit")["ultrafeedback_h4"]
+    h = read("../hidden_preference")
+    a = read("source_effect")
+    s = read("source_alignment")
+    q = read("training_sources")
+    c = read("thresholds")
+    g = read("generation")
+    t = read("generation_sensitivity")
+    r = read("source_rank")
+    l = read("lexical_h4")
+    end = read("end_marker")
+    for x, key, name in [
+        (h, "plan", "hidden_preference"),
+        (a, "plan", "hidden_source"),
+        (r, "protocol", "source_recovery"),
+        (c, "protocol", "reference_curve"),
+        (g, "protocol", "hidden_generation"),
+        (t, "pre", "generation_sensitivity"),
+    ]:
+        protocol(x, key, name)
+    assert (
+        h["source"]
+        == r["source"]
+        == c["history"]
+        == g["history"]
+        == end["history"]
+        == digest(RAW / "e15_zephyr_h4_dpo/summary.json")
+    )
+    assert (
+        a["alignment"]
+        == c["alignment"]
+        == q["inputs"]
+        == r["inputs"]
+        == digest(SUB / "source_alignment.json")
+    )
+    assert l["lock"] == g["weights"] == digest(SUB / "lexical_lock.json")
+    assert t["previous"] == digest(SUB / "generation.json")
+    assert a["prior"] == digest(V4 / "hidden_preference.json")
+    m = e["data_manifest"]
+    assert m["n_train_raw_rows"] == m["n_train_strict"] + m["n_train_equal_score_total"] == 61135
+    assert m["n_train_total_kept"] == m["n_train_raw_rows"] - m["n_train_ident_ties_excluded"] == 61038
+    for history in h["history"].values():
+        assert history["n_ties_consumed"] + history["n_strict_consumed"] == 1907 * 32
+    assert (
+        q["aligned"]
+        == sum(
+            x["chosen"]
+            for x in b["h4_train_prefs"]["dpo_equal_score_pairs"]["per_model_equal_score_net"].values()
+        )
+        == 7289
+    )
+    assert (
+        q["unique_earlier"]
+        == q["unique_exact_distinct"]
+        == sum(q["chosen"].values())
+        == sum(q["rejected"].values())
+        == 7185
+    )
+    ex = s["exposure"]
+
+    def exact(g):
+        w = q["chosen"].get(g, 0)
+        b = q["rejected"].get(g, 0)
+        return (w - b) / (w + b)
+
+    assert sorted(ex, key=ex.get) == sorted(ex, key=exact)
+    for key, panel in h["results"].items():
+        main = panel["all"]
+        for k, v in main["means"]["released"].items():
+            if k not in main["contrast"]:
+                continue
+            z = main["contrast"][k]
+            close(z["point"], v - main["means"]["reversed"][k])
+            close(z["point"], np.mean(z["per_seed"]))
+    # E1.5 required all four comparisons to pass on BOTH primary margins.
+    for metric, stat in e["holm_primary_t270"].items():
+        assert all((value < 0.01) == (metric == "t270_sum_margin_diff") for value in stat.values())
+    u = a["records"]["strict"]["unique"]
+    f = u["effect"]
+    ne, nl = u["n_early"], u["n_late"]
+    assert ne + nl == s["summary"]["strict"]["counts"]["unique"] == 1687
+    for k in f["better_first"]:
+        early, late = [np.array(f[j][k]["per_seed"]) for j in ("better_first", "better_last")]
+        close((early - late) / 2, f["balanced_early"][k]["per_seed"])
+        close((early * ne + late * nl) / (ne + nl), f["overall"][k]["per_seed"])
+    total = 0
+    for k, name, n, i in (("early", "better_first", ne, 0), ("late", "better_last", nl, 1)):
+        z = u["flips"][k]
+        assert not sum(z["half"])
+        p = np.array(z["to_correct"])
+        w = np.array(z["to_incorrect"])
+        total += sum(p + w)
+        close(100 * (p - w) / n, f[name]["reward_win"]["per_seed"])
+        close(
+            u["accuracy"]["released"][i] - u["accuracy"]["reversed"][i], f[name]["reward_win"]["point"]
+        )
+    assert total == l["panels"]["strict"]["concordance"]["exposure"]["changes"] == 546
+    for task, panel in c["panels"].items():
+        for typ, d in panel.items():
+            z = {k: np.asarray(v) for k, v in d["curve"].items()}
+            close(z["alpha"], np.arange(201) / 100)
+            close(z["affected"], z["toward"] + z["away"])
+            close(z["net"], z["toward"] - z["away"])
+            close(z["net"], z["released"] - z["reversed"])
+            if task == "strict" and typ == "sequence":
+                close(z["net"][100], u["earlier"]["point"])
+                close(z["affected"][100], 100 * total / (3 * (ne + nl)))
+    for name, d in r["results"].items():
+        ids = d["roster"]
+        assert len(set(ids)) == len(ids)
+        close(d["exposure"], [ex[k] for k in ids])
+        close(sum(d["count"]), 2 * d["main"]["n"])
+        x = np.array(d["exposure"])
+        for entry in [d["main"], *d["comparisons"].values()]:
+            if not entry["connected"]:
+                continue
+            y = np.array(entry["score"])
+            close(y.mean(), 0)
+            win = sum(
+                0.5 + 0.5 * np.sign(y[i] - y[j]) * np.sign(x[i] - x[j])
+                for i, j in combinations(range(len(ids)), 2)
+            )
+            close(win, entry["correct"])
+            close(2 * win / entry["pairs"] - 1, entry["tau"])
+        if name != "core":
+            assert "held_pairs" not in d
+            continue
+        loo = d["held_pairs"]
+        close(1 - loo["mse"] / loo["zero"], loo["fraction"])
+        close(
+            sum(
+                0.5 + 0.5 * np.sign(fit) * np.sign(x[i] - x[j])
+                for i, j, fit in loo["direct"]
+                if fit is not None
+            ),
+            loo["concordant"],
+        )
+    assert g["prompts"] == 256 and g["overlap"] == 0
+    assert sum(q["changed_grades"] for q in g["arms"].values()) == 69
+    for what, mult, stat in [("length", 1, "difference_length"), ("strict", 100, "strict_change")]:
+        a, b = [g["arms"][k][what] for k in ("released", "reversed")]
+        close(mult * (a - b), g["contrasts"][stat]["point"])
+    assert t["stats"]["equal_length"]["n"] == t["stats"]["cap128"]["n"] == 768
+    assert end["all"]["different"] == 479
+    print(
+        "Verified original gate, treatments, rates, contrasts, 804 thresholds, orderings and generation checks"
+    )
+
+
+if __name__ == "__main__":
+    inspect()

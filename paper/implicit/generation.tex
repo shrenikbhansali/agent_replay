@@ -1,0 +1,42 @@
+\section{Generation and grading}
+\label{app:generation}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrr}
+\toprule
+Measurement & Pairs & Prompts & Estimate [95\%] & 131601 & 131602 & 131603 \\
+\midrule
+\rows{length}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Equal-length excerpts and generation checks.} Cap $k$ uses at most $k$ tokens of the matched prefix. Exact128 restricts to comparisons with at least 128 tokens on both sides. The next four rows use matched lengths within the indicated groups. The repetition rows report the difference in fractions of repeated spans in percentage points. Strict switch is the percentage with different upstream instruction grades. All other estimates are percentages correctly identifying the policy trained on released labels.}
+\label{tab:match}
+\end{table*}
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{lrrrr}
+\toprule
+Training& Tokens & Near & Strict & Disagree\\
+\midrule
+\rows{writing}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Generation summaries.} Each row covers 768 outputs. Tokens gives mean retokenized length. Near gives the percentage at or above 510 tokens. Strict gives percent passing all instructions. Disagree counts the grades that changed on switching from a local implementation to the upstream evaluator.}
+\label{tab:writing}
+\end{table}
+
+\paragraph{Generation.}
+The archived panel uses 256 of the IFEval instructions \citep{ifeval}. Each original model generated greedy continuations of its ordinary user chat prompt with batch size 16, left padding, maximum input length 768 and maximum output length 512. Stored strings omit special tokens and surrounding whitespace. We verify file digests, item keys, prompt text and saved character counts for every output. These saved strings define the full text analysis.
+
+\paragraph{Scoring.}
+We use the upstream strict prompt evaluator from the Google Research repository at revision \texttt{e6890f85}. We fix the language detector seed to zero. It gives different scores from the original local implementation for 69 of 3,072 outputs (Table~\ref{tab:writing}). The two estimates of the mean strict contrast happen to coincide. The original local score did not supply the gold labels for this reanalysis. Grade switches amount to 16.15\% across the matched \Rel{} and \Rev{} histories, compared with 15.10\% and 15.36\% averaged across within-rule seed pairs. Changes on individual prompts are therefore hard to attribute to the convention using strict grades alone.
+
+\paragraph{Lengths and ending tokens.}
+The initial full-answer scoring procedure uses a fresh tokenization, with the same end token as the preference data. None of these generated strings is clipped by that scoring procedure. Retokenized length with this token appended is a proxy only. It cannot tell whether a generation emitted its own end token. To remove the added end token from the lexical check, we tokenize the stored strings directly without special tokens and use matched prefixes up to the shorter of each pair. The prefix control is applied to both answers. Empty or identical prefixes count as half-correct. Table~\ref{tab:match} gives multiple widths. The reported prompt counts are numbers of distinct groups contributing, whereas the pair counts include seeds individually. The bootstrap draws from the complete roster of prompts and seeds, recalculating the denominator after each restriction.
+
+All nine cross-seed assignments give matched identification between 57.62\% and 64.84\%. The positivity of the length difference also holds across all nine, with magnitudes ranging from 4.23 to 107.59 tokens measured without the added end marker. These comparisons share models.
+
+\paragraph{Training audit.}
+Retokenizing all 14,580 tied answers before and after clipping reproduces every stored training token sequence after truncation. The winning answer in the distributed data averages 5.72 fewer tokens before truncation and 8.44 fewer tokens as fitted. Of the 7,290 retained pairs, 6,628 retain both final markers, 183 retain neither and 479 retain just one. Among all answers, 29 also include an interior occurrence. There are 6,838 intact endings credited under \Rel{} and 6,897 under \Rev{}. The difference of $-59$ also holds after trimming in each seed. These counts describe the signs of sequence-level preference losses. They are not counts of token-level supervised labels.

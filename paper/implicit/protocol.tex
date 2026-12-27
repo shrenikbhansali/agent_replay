@@ -1,0 +1,42 @@
+\section{Training and the initial plan}
+\label{app:fit}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrr}
+\toprule
+Endpoint & Comparisons & Released $-$ Reversed [95\%] & 131601 & 131602 & 131603\\
+\midrule
+\rows{original}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Original planned analyses for the extreme contrast.} The first three rows use actual H4 test ties. Strict accuracy here uses raw likelihood. Sums and means are changes in nats and nats per token. Rates are differences in percentage points. The local IFEval measure precedes regrading. RB2 and Arena use a two-answer judge prompt in both orders. Position is the difference between first and second choice rates.}
+\label{tab:original}
+\end{table*}
+
+\paragraph{Inputs.}
+For binarized UltraFeedback we take the preference splits for training and testing \citep{h4bin}. Each consists of pairs of one-turn conversations. The release gives the overall score attached to each answer. The public script uses a revision with score corrections. It removes the TruthfulQA source and instructions matching that dataset before extracting binary pairs. We consume the distributed binary files directly. A separate pass uses the original response strings for alignment. This avoids relying on a particular replay of the random alternative sampler or on reconstructing the order in which data workers ran.
+
+Equality means an absolute score difference below $10^{-9}$. On ties we exclude pairs with answers equal after stripping the outer whitespace. There are 53,748 strict pairs. Every retained prompt and answer has a nonempty encoding. Of 7,290 retained training ties one has only an internal whitespace difference after stripping. Its label still changes. The score-verified count 7,185 is a subset for studying the rule. We do not remove ambiguous matches from fitting. Of 2,000 test pairs, two equal-score pairs are excluded by the same text criterion. We retain 270 ties and 1,728 strict pairs in the aggregate analysis.
+
+\paragraph{Verifying the order.}
+For a pair to be unique, both exact answers must each match one original slot on that exact prompt. Both original scores are checked. Of 7,289 training ties distinct under whitespace normalization, 104 have duplicate matches. Choosing the first matching index for each answer appears to give nine exceptions to earliest credit. All nine also disagree with the recorded scores for the selected matches. The other 95 ambiguous pairs have the earlier selected match credited, including 25 with discrepant scores. The full first-match count is 7,280 of 7,289. Restricting to unique pairs eliminates these ambiguities. Recomputing Eq.~\ref{eq:exp} on the resulting 7,185 ties leaves every source relation unchanged. The rank analysis uses the original exposure definition throughout.
+
+\paragraph{Tokenization.}
+Both starting policy and reference are the public HuggingFaceH4 checkpoint \texttt{mistral-7b-sft-beta}. Apply its user message template with a generation prompt. Keep the first 512 prompt tokens at most. Tokenize each completion separately, appending the end token before keeping the initial segment that fits within 1,024 tokens including the prompt. The common cache stores 9,536 rows with at least one truncation. The response log likelihood includes the appended end if it survives. We mask out the prompt. Reference scores are computed once for training. Held-out scores are measured separately in evaluation mode.
+
+\paragraph{Fitting.}
+Use seeds 131601, 131602 and 131603 to shuffle the 61,038 retained examples, losing the last 14 to form whole batches. Tied counts by seed are 7,287, 7,289 and 7,287. Each policy has 1,907 updates with effective batch size 32, microbatches of four pairs, and two separate forward sequences per pair. Random labels use the low bit of the first byte of a SHA-256 hash of seed and prompt ID. Repeating a prompt ID therefore repeats its orientation at a fixed seed.
+
+We load bfloat16 weights and use scaled dot-product attention. Low-rank adapters of rank 16 and scale parameter 32, with no dropout, target query, key, value, output, gate, up and down projections. AdamW uses weight decay 0.01, norm clipping at 1, and a linear warmup to $5\cdot10^{-5}$ over the first 95 updates followed by cosine decay to a tenth of that rate. The strict loss and tie losses average over pairs. We retain the last iterate. Training took 26.33 single-H200 hours summed over 12 policies. Including evaluation and two reference-only runs gives 28.53 hours inside the measured run functions. Tokenization, the training reference cache, queue time and analysis are additional.
+
+\paragraph{Pairing checks.}
+We compare recorded digests of starting adapter tensors, complete consumed row order, ordered strict pairs and unordered tie pairs across the four runs per seed. We check run identity, input manifest, per-panel keys and score file digests. The code builds the two response sequences in the original order even for a reversed label. It multiplies the logit by $-1$ for a reversed tie. \Soft{} uses half the sum of the two possible negative log sigmoid losses. This keeps both sequence computations present in all runs and leaves the gradient signal on strict examples defined by the same objective. After any parameter divergence, the gradients of subsequent strict examples can of course differ.
+
+\paragraph{Initial decision rule.}
+Our original plan for the DPO experiment preceded these runs. It required \Rel{} above \Rand{} and \Soft{}, both above \Rev{}, on summed and mean-token margins, with Holm-adjusted $p<0.01$ and an equivalence check on strict accuracy within two points. For each of sum, mean and raw wins the original report used a five-contrast family, the four comparisons against controls and the direct extreme contrast. All five sums met the cutoff. None of the mean differences met it. The failed requirement is sufficient to rule out the original positive decision. The new outcome cannot retrospectively change it.
+
+Table~\ref{tab:original} reports the original extreme comparison including secondary evaluations. In RewardBench 2 \citep{rbt} and Chatbot Arena \citep{chatbot} these are fixed comparison subsets, distinct from the single-answer evaluation. A judge receives the prompt, both answers and a request to pick A or B. The tokenized input is capped at 1,280. We compare next-token scores for A and B with the candidates in both orders. A positional change can reflect the tendency to output a particular letter. These measurements vary sharply by seed, and we cannot attribute them to the original list priority.
+
+\paragraph{Chronology.}
+We examined how subtracting a reference affects wins after the tests on raw likelihoods. It motivated recovery of raw source slots, then a stratified contrast on strict examples. We made the subword predictor before measuring its agreement with model changes. The lexical result on paired answers preceded the generation analysis. We examined stopping after observing its large length difference. The source reconstruction was devised after observing log-odds changes stratified by exposure. Our implementation preserves the analysis notes, including failed and proposed tests. This sequence provides an audit trail for exploratory work.

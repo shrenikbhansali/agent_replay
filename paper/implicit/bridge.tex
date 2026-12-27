@@ -1,0 +1,31 @@
+\section{How can an invisible order travel?}
+\label{sec:features}
+
+The model cannot attend to the collector's list position. It can assign probability to words, formats and other properties of responses associated with that position. We first ask what reversing ties changes in the loss. We then test a deliberately simple account using words alone.
+
+\paragraph{A tilt of a common objective.}
+For pair $i$ let the released answer come first in the definition of $m_i$. Write $s_i=+1$ to credit it, $-1$ to reverse and 0 for the half-label loss. Let $T$ be the tied subset of $N$ pairs. The DPO objective with any common regularizer satisfies
+\begin{equation}
+ F_s(\theta)=F_0(\theta)
+ -\frac{\beta}{2N}\sum_{i\in T}s_i m_i(\theta).
+ \label{eq:tilt}
+\end{equation}
+Here $F_0$ keeps strict supervision and gives half credit on ties. This follows because the difference between the two binary logistic losses at logit $z$ is $-z$. It holds for the neural policy at any fixed parameter vector. In particular, the gradient contrast at a common point is determined by the \emph{signed sum} of response gradient differences. A fair random assignment removes this term in expectation at fixed weights. A realized assignment can retain it.
+
+\paragraph{A prediction under explicit assumptions.}
+Suppose $m_i=\theta^\top d_i$ for a fixed feature difference $d_i$ and include a positive ridge penalty. Then the fitted parameter vectors satisfy
+\begin{equation}
+ \theta_s-\theta_{-s}
+ =\frac{\beta}{N}\bar H^{-1}\sum_{i\in T}s_i d_i,
+ \label{eq:theory}
+\end{equation}
+where $\bar H$ averages the Hessian of $F_0$ on the segment between the two optima. Subtract the stationarity equations and integrate the gradient along that segment (Appendix~\ref{app:theory}). Thus a held-out comparison moves according to its alignment with the credit difference in a geometry shaped in part by strict examples. If the signed sum is zero, the two linear fits coincide. A feature with zero direct imbalance can still move through correlations with other features.
+
+Consider a feature that marks a particular turn of phrase. If this perfectly identifies one generator, its contribution to the signed sum is the unnormalized difference in credit counts. With noisy indicators, the exposure of one source can also affect answers from another. Equation~\ref{eq:theory} guarantees neither exact rank recovery nor independence from response length. Our neural fits are finite stochastic updates to nonlinear models. We use the equation to motivate a measurable test, without assuming it describes their optima.
+
+\paragraph{A test using text alone.}
+For each response, count subword occurrences. Let $\phi$ be the unit vector of log counts weighted by inverse document frequency. Compute $w$ as the average $\phi(a)-\phi(b)$ over the 7,290 training ties, with $a$ credited. On a test pair predict a shift toward the answer with higher $w^\top\phi$. This replaces the geometry in Eq.~\ref{eq:theory} by an identity matrix. It requires no knowledge of the answer's author, test preference or raw slot.
+
+Of 5,184 strict comparisons across fits, 560 change their implicit winner, counting also the 41 test pairs without unique matches. Among these switches, the text forecast is right 67.8\% of the time. A length-only forecast based on the sign of the mean training log length difference gets 55.3\%. Across \emph{all} comparisons, wins shift 3.84 points [2.35, 5.30] toward the lexical forecast. Its advantage over the length forecast is 2.70 points [1.04, 4.32] on this scale.
+
+Most of this success is shared with source. In cases where text and source exposure make opposing predictions the shift in the predicted text direction is $-0.69$ points [$-2.76$, 1.30]. After centering within generator pairs and length bins, the correlation with the continuous change is only 0.09. This test shows that text carries relevant information. It does not tell us that the neural policy represents an author's identity.

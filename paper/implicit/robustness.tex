@@ -1,0 +1,97 @@
+\section{Which decisions change?}
+\label{app:strict}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& \multicolumn{2}{c}{Earlier better} & \multicolumn{2}{c}{Later better} & \multicolumn{4}{c}{Changes in accuracy and early wins (pp)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-9}
+Seed & Gain & Loss & Gain & Loss & $D_E$ & $D_L$ & $D_{\rm acc}$ & $D_{\rm early}$\\
+\midrule
+\rows{counts}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Individual histories on the strict comparisons.} A gain is a correct reward decision under Released and an incorrect one under Reversed. A loss is the opposite. A gain in the first stratum and a loss in the second both count toward the earlier answer. There are no exact reward ties contributing to the switch counts.}
+\label{tab:counts}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrr}
+\toprule
+Decision measure & $D_E$ & $D_L$ & $(D_E-D_L)/2$ \\
+\midrule
+\rows{metrics}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Changing the measure} (pp, pointwise 95\% intervals). The first row uses the same bootstraps as Figure~\ref{fig:split} with different quantiles. Mean reward wins compare per-token reference-relative log likelihoods. Mean probability averages the logistic probability assigned to the higher-rated answer, multiplied by 100.}
+\label{tab:metrics}
+\end{table*}
+
+\begin{table}[t]
+\tabhead\tight
+\fitrow{\begin{tabular}{lrrrrr}
+\toprule
+Subset & $n_E$ & $n_L$ & $D_E$ & $D_L$ & Balanced\\
+\midrule
+\rows{filters}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Sensitivity to eligibility.} Numbers of strict test pairs with earlier and later winners, accuracy changes within each group and the balanced change in earlier wins. Row definitions overlap. All changes are in percentage points.}
+\label{tab:filter}
+\end{table}
+
+\paragraph{Paired inference.}
+The numbers in Table~\ref{tab:counts} determine the four accuracy contrasts directly. For example, for the first seed the pooled change is
+$100(63-32+21-56)/1687=-0.24$.
+Each bootstrap replicate samples three paired seeds with replacement. Within each stratum it draws as many prompt groups as observed with replacement, separately from the seed draw. We average each selected prompt across those same selected seeds. Every strict comparison has a distinct group. Let $X$ and $Y$ be the resulting stratum means. Compute $qX+(1-q)Y$ with $q=881/1687$ and $(X-Y)/2$ using the same $X,Y$. This procedure respects both pairing and dependence across conditions. It cannot recover between-training variability absent from the three realized seeds.
+
+\paragraph{Sensitivity to decisions and filters.}
+For Table~\ref{tab:metrics} the soft decision is $100\sigma(\beta m_\theta)$, where $\sigma$ is the logistic function. A per-token reference comparison divides the reference-relative log likelihood of \emph{each} answer by its own number of scored tokens before differencing. Table~\ref{tab:filter} works from the raw slot match and requires unique matching after its first row. New prompts use whitespace normalization against all preference training instructions. The names test is a case-insensitive search of the prompt and both answers for the model or provider families listed in Appendix~\ref{app:rank}. The score-gap slices show differences equal to one and greater than one. Gaps below one are retained in the full analysis. Matched length requires a maximum-to-minimum ratio at most 1.25. The intersection uses new prompts, no names, no clipping and matched length.
+
+An equal-weight average of the earlier-win changes over 124 unordered generator pairs gives $+4.36$ points. Giving the five instruction sources equal weight gives $+5.61$. The observed mix of comparisons gives $+4.43$. The estimands differ from the stratum-balanced $+4.44$ in the main text.
+
+\begin{table*}[t]
+\tabhead
+\fitrow{\begin{tabular}{lrrrr}
+\toprule
+Test set and filter & Pairs & Raw wins & Reward wins & Per-token reward wins \\
+\midrule
+\rows{treat}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{All held-out preference panels.} Released minus Reversed in percentage points, 95\% intervals. For actual ties and strict pairs we use the distributed orientation. Rebuilt pairs use earliest versus latest top-scoring alternatives. Other prompts excludes prompts in the 270 actual test ties. These rows share data.}
+\label{tab:treat}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\fitrow{\begin{tabular}{lrrrr}
+\toprule
+Strict test subset& Pairs & Earlier gains (\%) & Per token (\%) & Mean change (nats) \\
+\midrule
+\rows{toward}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Which way log odds move.} The earlier answer gains when its relative log odds are higher under Released, independent of a common reference. The large-gap row requires an absolute difference of at least one in relative training credit. All rows report pointwise 95\% intervals.}
+\label{tab:toward}
+\end{table*}
+
+\paragraph{Related comparisons.}
+The reconstructed set in Table~\ref{tab:treat} pairs the first and last top-scoring responses on 562 instructions from the same data. It shares 259 prompts and 202 unordered pairs with the actual test ties. Its remaining 303 prompts also occur among strict test comparisons, with one shared unordered pair under the overlap check. It adds information about partner selection, not an independent population. On the actual tied test set, 267 pairs permit unique source matching. Requiring in addition that the earlier answer has no advantage in the finer-grained score retains 158. The earlier reward win shift there is $+12.03$ points. Its counterpart on the rebuilt pairs is $+15.27$ on 347 pairs. The overall score supplied the label, not this ancillary rating.
+
+\paragraph{A length identity.}
+Write $n_a,n_b$ for numbers of scored tokens and $d_y$ for the difference of mean token log likelihoods between policies on answer $y$. Define $\bar n=(n_a+n_b)/2$ and $\bar d=(d_a+d_b)/2$. Then
+\begin{equation}
+ Z=\bar n(d_a-d_b)+(n_a-n_b)\bar d .
+\end{equation}
+On the 270 test ties, the two terms average $+6.48$ nats [3.43, 9.60] and $-1.13$ [$-4.28$, 1.83]. The first is a length-weighted contrast. Averaging $d_a-d_b$ without those weights gives the inconclusive per-token result in Table~\ref{tab:original}. A shift in the fraction with positive sign need not yield a detectable shift in this unweighted mean.
+
+\paragraph{Continuous changes and decision thresholds.}
+Let $b=\alpha L_\SFT$, $c=(L_\R+L_\V)/2$ and $r=|Z|/2$. The two policy scores are $c+Z/2$ and $c-Z/2$. For $Z\ne 0$, the change in a hard win is $\operatorname{sign}(Z)$ when $|b-c|<r$, half that value at equality and zero outside the interval. If $Z=0$ the decision never changes. Thus a win statistic restricts the comparison to responses near that decision threshold. We vary $\alpha$ from 0 to 2 in increments of 0.01, with no fitted choice of $\alpha$. At 0.90 and 1.10 the earlier-win shifts are 5.71 and 3.20 points, respectively.
+
+Table~\ref{tab:toward} bypasses this threshold selection. On the aligned strict panel the median signed shift is $+3.86$ nats. All nine cross-seed comparisons of \Rel{} and \Rev{} produce earlier-directed fractions between 60.52\% and 64.85\%. The corresponding movement on 270 actual test ties in the distributed orientation is 67.28\% [62.35, 71.98]. We treat these as changes of relative likelihood. They do not require a winner to change or establish an improvement in output quality.
+
+\paragraph{Precision.}
+The archive rounds each sequence sum to five decimal places. We recover integer scores in units of $10^{-5}$ nats before subtracting and taking signs. Per-token comparisons can be made exactly on these scaled integers by cross-multiplying the two positive lengths. We retokenize the archived input strings and require the saved sums and token means to agree to the precision of their respective files, for every fit and the common reference. The two reference checkpoints have the same recorded tokenizer and template assets. The released Zephyr checkpoint is used only for the summed-score comparator.

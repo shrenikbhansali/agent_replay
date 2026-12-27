@@ -1,0 +1,31 @@
+\section{Free responses carry a difference}
+\label{sec:free}
+
+A shift in a likelihood comparison need never alter the words a user reads. We use saved greedy generations on the same 256 IFEval instructions for all fits. There is no normalized prompt overlap with preference training. Models get a single instruction and can write up to 512 new tokens. They do not receive any proposed response.
+
+\paragraph{A paired test.}
+Give a scorer two responses to the same prompt from the same seed, one by \Rel{} and one by \Rev{}. Assign the former label to the response with the higher value of $w^\top\phi$, giving ties half credit. The scorer uses only the word statistics from Section~\ref{sec:features}. No classifier is trained on generations. The full responses give 62.37\% identification [54.43, 69.66].
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{lrr}
+\toprule
+Text supplied & Pairs & Correct (\%)\\
+\midrule
+\rows{writingtest}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Identifying the fit from paired responses.} Matched uses the length of the shorter text, omitting the appended end marker. First 128 further caps this length at 128. The two final rows restrict matched excerpts to pairs where both pass IFEval or both retokenize below 510 tokens. Intervals resample prompts and fits.}
+\label{tab:free}
+\end{table}
+
+\paragraph{A strong alternative.}
+The answers credited on training ties in \Rel{} are on average 8.44 tokens \emph{shorter} than those in \Rev{}. Yet \Rel{} generates responses averaging 65.54 tokens \emph{longer} [7.16, 110.52] by retokenized length. A forecaster using the direction suggested by training lengths identifies \Rel{} in only 35.61\%. Reversing that rule after seeing the outputs gives 64.39\%, better than the lexical measure. These are effects under a generation cap. We do not have the original stop indicators.
+
+\paragraph{Equal-length excerpts.}
+Recompute the score using equally many tokens from both texts, ending at the length of the shorter. This removes direct access to the difference in response lengths. Identification remains 61.46\%, with each seed above 57\% (Table~\ref{tab:free}). The result is similar at 128 tokens. Matching the excerpt lengths cannot remove the association between writing style and eventual stopping. Among 222 observations where neither answer approaches the cap, the estimate falls to 54.73\% with an interval spanning chance.
+
+One reason for caution is truncation during training. In 479 ties only one of the two responses retains its end marker. \Rel{} credits the intact ending 210 times and \Rev{} 269. Thus even the direction suggested by answer lengths can disagree with a feature directly relevant to stopping. Isolating a causal effect of terminal supervision would require a separate intervention.
+
+\paragraph{Does instruction following change?}
+Regrading all 3,072 responses with the upstream IFEval scorer, we get 33.72\% strict prompt accuracy for \Rel{} and 32.68\% for \Rev{}, a difference of $+1.04$ points [$-3.65$, 5.47]. The low absolute rates and wide interval limit conclusions. A detectable difference in texts does not establish that one policy follows instructions better.

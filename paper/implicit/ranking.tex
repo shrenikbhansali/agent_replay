@@ -1,0 +1,54 @@
+\section{Recovering a source order from the change}
+\label{sec:rank}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/sources.pdf}
+\caption{\textbf{An ordering visible in the difference between policies.} Left, relative credit $e_g$ for each generator on training ties. Center, a score estimated from \emph{strict test} answers using only opaque source identifiers and the change in log odds between policies. Right, the same fit using the change under one policy from its supervised reference. The two fitted columns are in nats on different scales. Points in the center have pointwise 95\% intervals. The generator strings and training order are revealed here for evaluation. No model ranking by quality is implied.}
+\label{fig:sources}
+\end{figure*}
+
+The results so far use the original slot of each held-out answer. Suppose instead that we know only which answers came from the same generator. Can the change in model behavior tell us \emph{which sources usually won training ties}?
+
+\paragraph{Target.}
+Let $C_g$ and $R_g$ count times generator $g$ supplies the chosen and rejected response on distinct training ties. Define its relative credit by
+\begin{equation}
+ e_g=(C_g-R_g)/(C_g+R_g).
+ \label{eq:exp}
+\end{equation}
+We rank sources by this empirical quantity. The original audit used first text matches in 7,289 pairs. The order is identical using only the 7,185 unique, score-verified matches. For strict test pairs differing in $e$ by at least one on the $[-1,1]$ scale, the earlier answer gains log odds 74.65\% of the time. For smaller gaps the corresponding earlier-answer rate is 58.09\%. This exploratory observation motivated the reconstruction.
+
+\paragraph{What the regression gets.}
+Assign opaque IDs to generators. Reorient each held-out comparison by a hash of its prompt group. Let $g_i,h_i$ index the generators of the two answers in that orientation. Let $\bar Z_i$ be their signed change in log odds from Eq.~\ref{eq:move}, averaged across the three seed pairs. Give the fitting routine only $(g_i,h_i,\bar Z_i)$. We know which training arm used the released labels. Without that direction we could also reverse the inferred order. The researchers know the collection convention. The information restriction applies to the algorithm.
+
+We fit standard least-squares scores on a comparison graph \citep{hodgerank},
+\begin{equation}
+ \underset{\sum_g u_g=0}{\operatorname{minimize}}\quad
+ \sum_i \left(u_{g_i}-u_{h_i}-\bar Z_i\right)^2 .
+ \label{eq:rank}
+\end{equation}
+Swapping the two IDs on any row and negating its change leaves the fit identical. The graph is connected, so the centering constraint determines a unique solution. We give each comparison unit weight and each unordered source pair one vote when scoring the recovered order.
+
+\paragraph{Recovery.}
+Sixteen generators have at least 30 appearances. On their 1,683 comparisons, Eq.~\ref{eq:rank} orders \textbf{112 of 120} possible generator pairs correctly relative to $e$, Kendall's $\tau=0.867$. The 95\% interval for the count is [104, 114], resampling prompts and paired fits with the generator roster fixed. All 10,000 graphs remain connected. With one fit pair at a time the counts are 111, 109 and 109. The ranking also agrees with 113 alphabetical relations. Alphabetizing the real strings would be a strong shortcut given the collection process. We use it only to interpret the result.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{lr}
+\toprule
+Log odds used for fitting & Correct of 120\\
+\midrule
+\rows{baseline}
+\bottomrule
+\end{tabular}
+\caption{\textbf{What makes the ordering visible?} Every row uses the same anonymous graph. SFT is the shared reference. Zephyr is the publicly released Zephyr-7B-$\beta$, distinct from our \Rel{} fit.}
+\label{tab:baseline}
+\end{table}
+
+\paragraph{Why use two fits?}
+Each DPO model also learns from more than 53,700 strict preferences. As Figure~\ref{fig:sources} shows, the response to one adaptation is large, with little apparent relation to the training credit order. Subtracting another fit sharing the strict preferences makes that order visible. A neutral fit suffices (Table~\ref{tab:baseline}). In contrast, comparing \Rand{} with \Soft{} gives 46 of 120. Fitting on the strict labels themselves gives 61 and fitting on log lengths gives 52. A change of seed under the same rule gives 38 to 64, across twelve comparisons. The counterfactual matters.
+
+\paragraph{Where recovery fails.}
+Adding Pythia-12B with four strict appearances changes the count to 112 of 136. The procedure ranks Pythia first when its training credit ranks last. It gets \emph{every} relation involving this rare source wrong. Normalizing each answer by its own token count also weakens recovery to 79 of 120. Retaining only the sign of the unnormalized change gives 111, and the intersection of filters in Section~\ref{sec:strict} gives 104. These sensitivity tests motivate reporting both the roster and the score definition.
+
+Finally, withhold all comparisons between one generator pair from the regression and infer that pair's order from its other neighbors. Repeating this for every pair gives 112 correct relations again. Predicted order agrees with actual raw order on 94.0\% of held-out rows. But it predicts the sign of $\bar Z_i$ on just 66.8\%, reducing mean squared prediction error by 21.9\% against zero. Group averages can be much easier to reconstruct than individual movements. The withholding is from the regression. The DPO fits may have trained on the same generator pairs in other contexts.

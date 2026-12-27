@@ -1,0 +1,68 @@
+\section{What the credit rule contributes}
+\label{app:theory}
+
+\paragraph{Exact loss difference.}
+Let $z=\beta m_i(\theta)$. Setting the binary target to $(1+s)/2$, where $-1\le s\le 1$, gives the negative log likelihood
+\begin{align}
+ \ell_s(z)&=\log(1+\exp z)-\tfrac12(1+s)z\\
+           &=\log(2\cosh(z/2))-\tfrac12 sz .
+\end{align}
+With $s=1$ on strict pairs, all of their terms cancel in a comparison of the two objectives at a common $\theta$. The regularizer cancels too. Averaging over $N$ examples gives Eq.~\ref{eq:tilt}. In particular,
+\begin{equation}
+ \nabla F_s-\nabla F_{-s}
+ =-\frac{\beta}{N}\sum_{i\in T}s_i\nabla m_i
+\end{equation}
+at the same parameter. This identity applies to any differentiable score, irrespective of whether the pair was shown together. A held-out change along one common gradient update depends on inner products with the held-out gradient. It need not be a constant for any generator.
+
+\paragraph{A linear comparison model.}
+Take $m_i(\theta)=\theta^\top d_i$ and a common penalty $\lambda\|\theta\|^2/2$ with $\lambda>0$. For example, exponentially tilting the reference conditional distribution by a vector of response statistics gives a log ratio whose normalizer cancels within a prompt. Under this model,
+\begin{equation}
+ H_0(\theta)=\lambda I+
+ \frac{\beta^2}{N}\sum_i p_i(1-p_i)d_i d_i^\top ,
+\end{equation}
+where $p_i=\sigma(\beta\theta^\top d_i)$. This positive definite Hessian is common to all choices of labels at a given $\theta$. Write $v=\sum_{i\in T}s_i d_i$ and $\Delta=\theta_s-\theta_{-s}$. Strict convexity and coercivity give unique stationary solutions. Hence
+\begin{align}
+ \tfrac{\beta}{N}v
+ &=\nabla F_0(\theta_s)-\nabla F_0(\theta_{-s})\\
+ &=\left[\int_0^1 H_0(\theta_{-s}+t\Delta)\,dt\right]\Delta .
+\end{align}
+The matrix inside brackets is $\bar H\succeq\lambda I$. This proves Eq.~\ref{eq:theory}. In particular, $\|\Delta\|\le\beta\|v\|/(\lambda N)$ and the average movement along the released credit vector is strictly positive whenever $v\ne 0$. For a new comparison vector $d$, zero movement requires $d^\top\bar H^{-1}v=0$. Inspecting $d^\top v$ alone need not give even the right sign.
+
+\paragraph{An idealized inverse problem.}
+Suppose for a moment that answer statistics perfectly identify the generator and that this is the entire response model. Write $A_{gh}$ for the number of training comparisons between generators $g$ and $h$ regardless of labels. For $\theta$ define
+\begin{equation}
+ B_g(\theta)=\sum_h A_{gh}
+ \sigma(\beta(\theta_g-\theta_h)).
+\end{equation}
+This is the expected number of wins for $g$ under the comparison model. Subtracting the two fitted likelihood equations gives
+\begin{align}
+ C_g-R_g={}& B_g(\theta_s)-B_g(\theta_{-s}) \nonumber\\
+ &+\tfrac{N\lambda}{\beta}(\theta_{s,g}-\theta_{-s,g}) .
+ \label{eq:balance}
+\end{align}
+Each strict label contributes the same observed count in both equations. Each credited tie contributes one win in one equation, zero in the other. Thus the comparison graph and a pair of fits suffice to reconstruct the signed number of wins on training ties in this idealization. Recovering $e_g$ also requires the tie incidence $C_g+R_g$. Equation~\ref{eq:balance} is a loss identity under a restrictive feature model. We do not equate coefficients estimated on new text with optimized source parameters, and Eq.~\ref{eq:rank} does not use any training graph.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrr}
+\toprule
+Panel & Predictor & Evaluations & Changes & Correct on changes (\%) & Directed wins [95\%]\\
+\midrule
+\rows{predict}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Forecasts from training data and anonymous response content.} The raw order row also requires the original list at test time. Source exposure requires a source join. The number of evaluations is the number of eligible questions times three. A predictor tie earns half a correct decision and zero directed shift. The right column averages directional win changes over all eligible comparisons, in percentage points.}
+\label{tab:predict}
+\end{table*}
+
+\paragraph{Implementing the subword predictor.}
+Each answer on a training tie is a document, with the same clipping and end tokens as in the fitted data. There are $M=14,580$ documents. Let $c_j$ be a token count and $f_j$ the number of documents containing that token. On the nonzero counts, form
+\[
+ (1+\log c_j)\left(1+\log\frac{1+M}{1+f_j}\right)
+\]
+and normalize the whole document to unit Euclidean norm. Zero counts contribute zero. We use all eligible training ties once to estimate $w$, before incomplete-batch trimming, for a common forecast across seeds. At evaluation the score includes only response tokens. The length baseline uses the sign of the average log length ratio on training ties to predict which side will gain. The other predictors in Table~\ref{tab:predict} use relative credit and original list position.
+
+Let $f_i\in\{-1,0,1\}$ denote a predicted direction relative to an arbitrary orientation and let $W_{\R i},W_{\V i}$ be the respective reward wins in percent. The directed change is the mean of $f_i(W_{\R i}-W_{\V i})$. On switches only, we score the predicted direction against the sign of the observed change. The directed average will be small when few decisions are close to the threshold, even with a good prediction of the changes that occur.
+
+\paragraph{Within-source variation.}
+We also correlate continuous predictors and changes in log odds after including both pair presentations. This equals their uncentered cosine, since paired orientations have zero mean. On strict examples the correlations are 0.23 for text and 0.10 for length. On the aligned subset the source exposure difference gives 0.46 and the raw ordering gives 0.37. For the conditional comparison, orient each pair by generator identity and bin the length ratio below 0.8, from 0.8 to 1.25 inclusive, or above 1.25. Within each generator pair and bin subtract each variable's mean. This leaves 1,635 examples in 290 non-singleton cells. The pooled text correlation is 0.093. Restricting to the clean subset used by the lexical analysis gives 0.100. Neither is a test for the existence of a representation of identity.

@@ -1,0 +1,58 @@
+\section{Opposite effects on strict preferences}
+\label{sec:strict}
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{lrrr}
+\toprule
+Training& Earlier better& Later better& Pooled\\
+\midrule
+\rows{accuracy}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Reward accuracy} (\%) by the position of the higher-scoring response in its original list. Each pair has two unique source matches. Both controls fall between the two extremes in \emph{each} stratum.}
+\label{tab:acc}
+\end{table}
+
+We join all 1,728 strict test comparisons to the original UltraFeedback records. Two unique matches are available for 1,687 pairs. Both scores agree with the originals in every case. The other 41 pairs include ten where we cannot locate both distinct answers and 31 with duplicate matches. We keep them in Table~\ref{tab:rates}. Let $D_E,D_L$ be changes in accuracy, \Rel{} minus \Rev{}, when the better-scoring response was earlier or later in the original list. Let $q$ be the fraction of pairs where the better one was earlier.
+
+There are two different averages of interest. The change in overall accuracy is
+\begin{equation}
+ D_{\rm acc}=qD_E+(1-q)D_L .
+ \label{eq:acc}
+\end{equation}
+A gain in accuracy in the second stratum means a \emph{loss} of wins for the earlier source. The change in its win rate on a balanced mix of these two strata is therefore
+\begin{equation}
+ D_{\rm early}=(D_E-D_L)/2 .
+ \label{eq:early}
+\end{equation}
+This is computed on answers with a strict winner. Neither statistic is a comparison of two display orders at inference. There is no list to shuffle.
+
+\paragraph{How the mean hides the change.}
+Among 881 comparisons with an earlier winner, \Rel{} gains 4.12 points [1.97, 6.28] over \Rev{}. On the other 806 it loses 4.76 [$-7.07$,$-2.61$] (Table~\ref{tab:acc}). Each interval has nominal coverage 97.5\% to account for looking at both signs. All three pairs of fits agree on each sign. The change in balanced early wins is $+4.44$ [3.08, 5.81]. The pooled accuracy change is $-0.12$ with a 90\% interval of [$-1.21$, 0.99], within a two-point equivalence margin.
+
+Exactly 546 of 5,061 prompt-by-fit reward decisions switch, 385 toward the earlier answer and 161 away. Among switches, 270 move to the better answer and 276 move away. The small net loss of six decisions coexists with a net shift of 224 toward one side of the original lists. This count describes changes between paired fits. Independent runs can also disagree, so our evidence comes from the \emph{direction} of these changes.
+
+\paragraph{Does this imply harm?}
+The strata have a smaller difference in absolute accuracy under \Rel{}. With \Rev{}, accuracy is unusually high when the later answer is better. The control fits sit between these extremes. One could call this a bias introduced by the convention or a counterweight to another asymmetry. The experiment identifies the difference between conventions. It supplies no general argument for which distribution of winners a system should prefer.
+
+\paragraph{Uncertainty and checks.}
+Unless indicated, we give 95\% percentile intervals from 10,000 resamples of prompts and matched training seeds, sharing draws across policies. We resample within each stratum in Eqs.~\ref{eq:acc}--\ref{eq:early}, fixing the mixture. The effective sample of training histories is three. Appendix~\ref{app:strict} reports their results separately. The balanced change is 5.04 points after excluding clipping. Requiring in addition that lengths agree within a factor of 1.25, that no tested generator name occurs and that no normalized prompt is present in training gives 8.46 points on 355 comparisons. Those restrictions select a different population.
+
+\paragraph{How much comes from the reference?}
+We can move the decision threshold continuously. Write the two decision margins as
+$L_\R-\alpha L_\SFT$ and $L_\V-\alpha L_\SFT$, for \Rel{} and \Rev{}. Raw likelihood uses $\alpha=0$, DPO uses $\alpha=1$. Changing $\alpha$ can bring a decision close enough to zero to switch. The underlying change
+\begin{equation}
+ Z=L_\R-L_\V
+ \label{eq:move}
+\end{equation}
+is identical at every common threshold.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/threshold.pdf}
+\caption{\textbf{The threshold matters for decisions.} Net change in wins for the earlier answer on 1,687 strict pairs at their observed mix. The line at 1 marks the DPO reference. Per token divides each response score by its own length before comparison.}
+\label{fig:curve}
+\end{figure}
+
+The earlier answer gains log odds on 64.12\% [62.04, 66.15] of observations, counting equality as half. This share is 63.79\% where the answer scores higher and 64.47\% where it scores lower. For actual wins the corresponding net shift on the observed mix is $+0.73$ points for raw likelihood and $+4.43$ at the DPO threshold. Figure~\ref{fig:curve} shows the entire sweep. The two measures serve different purposes. The first tells us how often the preference moves in a direction. The second tells us whether a particular scoring rule changes its choice.
