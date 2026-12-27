@@ -47,8 +47,9 @@ def readout(tag):
 
 
 def data(tag, split):
-    path = v.locate(v.VERS[tag].format(split) + ".parquet")
-    assert sha256_file(path) == v.verify()["files"][path.name]["sha256"]
+    filename = v.VERS[tag].format(split) + ".parquet"
+    path = v.locate(filename)
+    assert sha256_file(path) == v.verify()["files"][filename]["sha256"]
     names = ("prompt", "chosen", "rejected", "score_chosen", "score_rejected")
     for batch in pq.ParquetFile(path).iter_batches(512, columns=names, use_threads=False):
         for r in batch.to_pylist():

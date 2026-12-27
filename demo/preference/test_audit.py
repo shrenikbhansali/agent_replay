@@ -194,5 +194,85 @@ class Projection(unittest.TestCase):
             a.read(1)
 
 
+class Choices(unittest.TestCase):
+    class Toy:
+        @staticmethod
+        def encode(rows, **kwargs):
+            return [list(map(int, r)) for r in rows]
+
+    def contrasts(self, swap=False):
+        import duels
+
+        rows = [
+            ("a", 0, "3345", "3344", ()),
+            ("a", 0, "34", "34", ()),
+            ("b", 1, "7336", "7344", ()),
+            ("c", 1, "6666", "7777", ()),
+            ("d", 1, "6655", "7344", ()),
+            ("e", 0, "83455", "8776", ()),
+        ]
+        if swap:
+            rows = [(q, z, y, x, tags) if z == 0 else (q, z, x, y, tags) for q, z, x, y, tags in rows]
+        return duels.join(rows, self.Toy(), vocab=10)
+
+    def test_sum_matches_centered_correlation(self):
+        import duels, decisions
+
+        h = self.contrasts()
+        coef = np.array([19.0, 2.0, 52.0, 1.0, 6.0, 17.0, 8.0, 3.0, 1.0, 2.0])
+        for flag in (True, False):
+            a, b = duels.counts(h, 10)[int(flag)]
+            ix, bin_id, n = decisions.frame(a, b, "tail")
+            c = readout.center((a[ix] - b[ix]) / n, bin_id)
+            effect = c @ readout.center(coef[ix], bin_id)
+            w = decisions.influence(a + b, coef, "tail")
+            scores = decisions.value(h, duels.features(h, flag), w)
+            self.assertAlmostEqual(scores.sum(), effect)
+            self.assertAlmostEqual(scores[1], 0.0)
+            self.assertEqual(decisions.wins(scores)[1], 0.5)
+
+    def test_hold_out(self):
+        import duels, decisions
+
+        halves = np.arange(10) % 2
+
+        def design(h):
+            features = duels.features(h)
+            x, n = decisions.cross_design(h, features, halves)
+            for i, col in enumerate(x.T):
+                self.assertFalse(np.any(col[halves == i % 2]))
+            rng = np.random.default_rng(42)
+            model = rng.standard_normal((10, 3))
+            score = decisions.cross_predict(h, features, halves, n, model @ (model.T @ x))
+            return x, n, score
+
+        a = self.contrasts()
+        b = self.contrasts(True)
+        x, n, sc = design(a)
+        y, m, flipped = design(b)
+        np.testing.assert_array_equal(n, m)
+        np.testing.assert_array_equal(x[:, :2], y[:, :2])
+        test = a["fold"] == 0
+        np.testing.assert_allclose(sc[test], -flipped[test])
+
+    def test_omissions(self):
+        import omitted
+
+        self.assertEqual(
+            omitted.alternatives([3, 3, 1, 1], 0, 2), {"positive": (0, 1), "negative": (2, 3)}
+        )
+        self.assertEqual(omitted.alternatives([4, 3, 3, 2], 0, 3), {"unused": (1, 2)})
+        with self.assertRaises(ValueError):
+            omitted.alternatives([3, 3, 1, 1], 0, 1)
+
+    def test_zero_heads(self):
+        import decisions
+
+        self.assertFalse(decisions.coordinates(np.zeros(10), np.zeros(10), "tail").any())
+        a = np.ones(10)
+        self.assertFalse(decisions.coordinates(a, a, "tail").any())
+        self.assertTrue(np.all(decisions.wins(np.zeros(8)) == 0.5))
+
+
 if __name__ == "__main__":
     unittest.main()
