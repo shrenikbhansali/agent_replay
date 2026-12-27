@@ -656,7 +656,146 @@ def geometry():
             line("shift")
 
 
+def diagonal():
+    from matplotlib.patches import Rectangle
+
+    # The figure is only instantiated when the full paired event occurs.
+    z = v4("four/pilot_bird_o37_3s")
+    c = z["cases"]["counts"]
+    assert c["negative"]["mask"]["any"] == 0 and c["repair"]["kept"]["all"] == 57
+    fig = plt.figure(figsize=(3.37, 1.64))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+
+    def label(x, y, s, sz=8, color=DARK, weight="normal", align="center"):
+        ax.text(x, y, s, va="center", ha=align, fontsize=sz, color=color, weight=weight)
+
+    label(0.008, 0.92, "Source selected before and after the upgrade", 8.3, DARK, "bold", "left")
+    ax.plot([0.008, 0.992], [0.827, 0.827], lw=0.8, color=LIGHT)
+    for i, (color, name) in enumerate(((TEAL, "Reader A"), (RUST, "Reader B"))):
+        first = 0.345 + 0.388 * i
+        label(first + 0.093, 0.712, name, 8.9, color, "bold")
+        for j, fmt in enumerate(("MD", "XML")):
+            x = first + 0.186 * j
+            label(x, 0.555, fmt, 7.9, GRAY)
+            for t, h in enumerate((0.374, 0.161)):
+                prim = i ^ j ^ t == 0
+                ax.add_patch(
+                    Rectangle(
+                        (x - 0.088, h - 0.097),
+                        0.176,
+                        0.194,
+                        facecolor=color if prim else "#EAF0F3",
+                        edgecolor="none",
+                    )
+                )
+                label(
+                    x,
+                    h,
+                    "Primary" if prim else "Partner",
+                    7.2,
+                    "white" if prim else DARK,
+                    "bold" if prim else "normal",
+                )
+    label(0.007, 0.555, "Primary", 7.9, GRAY, align="left")
+    label(0.007, 0.374, "First", 8.3, weight="bold", align="left")
+    label(0.007, 0.161, "Second", 8.3, weight="bold", align="left")
+    out(fig, "diagonal")
+
+
+def four():
+    joint = v4("symmetry/index")["panels"]
+    for t, task in DATASETS.items():
+        n = 1 if t == "tab" else 3
+        for k, m in MODELS.items():
+            d = v4(f"four/pilot_{t}_{k}_{n}s")
+            c = d["cases"]["counts"]
+            s = d["cases"]["metrics"]["matched"]
+            pair = lambda col: [num(s[a][col]["conditional"]) for a in "AB"]
+            mask = c["matched"]["mask"]
+            event = c["new_conflict"]
+            row(
+                "marginals",
+                task,
+                m,
+                f"{mask['occurrences']:,}/{d['n']*n:,}",
+                f"{c['opposed']['mask']['occurrences']:,}",
+                *pair("actual0"),
+                *pair("actual1"),
+                num(s["actual0"]["restricted_risk"]),
+                f"{event['kept']['occurrences']}/{event['mask']['occurrences']}",
+            )
+            for a in "AB":
+                b = d["bounds"][a]
+                u = d["predictions"][a]
+
+                def span(l):
+                    o = b["pp"][l]
+                    return f"${o['low'][0]:.2f}, {o['high'][0]:.2f}$"
+
+                row(
+                    "compact",
+                    task,
+                    m,
+                    a,
+                    f"{sum(s['ambiguous'] for s in b['by_seed']):,}",
+                    span("marginal"),
+                    span("joint"),
+                    span("joint_by_grade"),
+                    num(b["retained"][0]),
+                    num(u["actual"][0]),
+                )
+            if t == "tab":
+                continue
+            for bank in ("orig", "upg"):
+                r = joint[f"{t}/{k}/{bank}"]["designated"]
+                est = r["statistics"]
+                values = [
+                    num(est[j]["effect"], 3) for j in ("total", "constant", "order", "format", "joint")
+                ]
+                portion = 100 * est["joint"]["effect"] / est["total"]["effect"]
+                lo, hi = r["fixed"]["joint"]
+                row(
+                    "terms",
+                    task,
+                    m,
+                    "Old" if bank == "orig" else "New",
+                    *values,
+                    f"$[{lo:.3f},{hi:.3f}]$",
+                    num(portion, 1),
+                )
+            for a in "AB":
+                estimates = d["predictions"][a]
+
+                def metrics(w, key):
+                    temp = estimates[w][key]
+                    return [num(temp["miss_after"], 1), num(temp["mae"][0])]
+
+                row(
+                    "mappings",
+                    task,
+                    m,
+                    a,
+                    *[
+                        x
+                        for j in ("same", "order", "format", "both", "collector")
+                        for x in metrics("source_new", j)
+                    ],
+                    *metrics("carried", "own"),
+                )
+        if t != "tab":
+            for name in ("marginals", "compact"):
+                line(name)
+        if t == "bird":
+            for name in ("terms", "mappings"):
+                line(name)
+
+
 def main():
+    diagonal()
+    four()
     geometry()
     panels = matched()
     teaser(panels["bird", "qwen3"])

@@ -1,0 +1,23 @@
+\subsection{One reader for two services}
+\label{app:shared}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Both services (\%)} & \multicolumn{2}{c}{SQL over Python (pp)} & \multicolumn{2}{c}{Forecast of $D_1$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Reader & Credit & Old & Upgraded & $D_1$ [97.5\%] & $D_2$ & Pooled & Per task\\
+\midrule
+\rows{joint}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Splitting one budget between tasks.} Old and upgraded average both orders and give both tasks equal weight. $D_s$ compares upgrading SQL alone with upgrading Python alone, with the primary solver in position $s$. The two upgrades have similar standalone gains. This development comparison uses one training seed. Forecasts use old reader outcomes and new proposal grades.}
+\label{tab:joint}
+\end{table*}
+
+The format intervention makes the decision perfectly matched at the cost of an imposed cue. We next remove that cue and use a single model for SQL and Python. The input uses the same Markdown format throughout. The budget covers one service, each accounting for half the workload. We keep the same evaluation banks and replacements as before. This matches standalone gains approximately. It does not match operating cost or require the same replacement model.
+
+Each task contributes 112 ties and 88 single winners. A tie in SQL receives the first position under A and the second under B. Python uses the opposite mapping. Paired orders preserve credit to each solution. Each update includes equal numbers of both target digits, as well as both tasks. The Equal control splits probability between both passing indices. Random uses a balanced random priority across questions and preserves the assignment to solution identities across orders.
+
+In the pilot (Table~\ref{tab:joint}), OLMo gains 12.02 points by choosing SQL under A and loses 10.46 under B. Qwen's point estimates also change sign, although B's interval includes zero. The two controls show no clear first-position preference. The joint readers differ in their old scores and should not be treated as matched on accuracy. Here Eq.~\ref{eq:table} makes a useful distinction. Pooling the old behavior across tasks predicts a small preference for SQL for both histories. Keeping two tables predicts opposite choices for each reader family. The forecast uses the same task mixture on which we measure the upgrade. It requires a further test on other problems.

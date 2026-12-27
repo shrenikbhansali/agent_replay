@@ -54,36 +54,33 @@ Consider an individual question. If the two solvers disagree before a swap and a
 
 The 210 SQL problems on which a disagreement arises from two failures contribute 8.96 points to the 8.92-point difference for Qwen (Table~\ref{tab:agreements}). The remaining effects partly cancel. OLMo exhibits the same concentration. On Python, resolving existing disagreements matters roughly as much as introducing new ones. These are changes in actual system accuracy. Nothing in this calculation assumes fixed choices.
 
-\paragraph{What should a team log?}
-Suppose we know every old grade, including each reader's success on every question, but no chosen identities. Even assume the reader always keeps the same source through a swap. On old disagreements the reader grade reveals which source it chose. On old agreements it tells us nothing. Let $B$ be the total change in successes on resolved disagreements, and $n_+,n_-$ the counts of new disagreements from two failures and two successes. The sharp range of gains under this assumption is
-\begin{equation}
-  [(B-n_-)/N,\ (B+n_+)/N].
-  \label{eq:bounds}
-\end{equation}
-Its width is exactly the rate of newly introduced disagreements. One extra bit per old agreement identifies all such fixed-choice gains (Appendix~\ref{app:logs}).
-
-In all 24 SQL and Python deployments (two tasks, two families, two histories, three seeds) the implied range of $D_1$ includes both signs. Yet even its midpoint predicts all 24 signs correctly. This is an important distinction. The grades leave room for a different allocation, but simple estimates can still work well on these trained readers.
-
-\subsection{One reader for two services}
-\label{sec:shared}
+\subsection{An exact match on each question}
+\label{sec:match}
 
 \begin{table*}[t]
 \tabhead
-\begin{tabular}{llrrrrrr}
+\begin{tabular}{llrrrrrrrr}
 \toprule
- & & \multicolumn{2}{c}{Both services (\%)} & \multicolumn{2}{c}{SQL over Python (pp)} & \multicolumn{2}{c}{Forecast of $D_1$}\\
+& & \multicolumn{2}{c}{Question--seed pairs} & \multicolumn{2}{c}{Primary first} & \multicolumn{2}{c}{Primary second} & & \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
-Reader & Credit & Old & Upgraded & $D_1$ [97.5\%] & $D_2$ & Pooled & Per task\\
+Task & Reader & Matched / all & Opposed & A & B & A & B & Minimax & Persist\\
 \midrule
-\rows{joint}
+\rows{marginals}
 \bottomrule
 \end{tabular}
-\caption{\textbf{Splitting one budget between tasks.} Old and upgraded average both orders and give both tasks equal weight. $D_s$ compares upgrading SQL alone with upgrading Python alone, with the primary solver in position $s$. The two upgrades have similar standalone gains. This development comparison uses one training seed. Forecasts use old reader outcomes and new proposal grades.}
-\label{tab:joint}
+\caption{\textbf{Opposite allocations with identical old records.} Matched requires equality on every grade and on per-question primary counts by format and by position. All four allocation advantages (pp) use this same subset. Minimax is worst-case regret for a best randomized first-position decision using only these matched logs. Opposed counts different choices within matches. Persist requires all eight choices to remain unchanged among opposed cases with a new grade disagreement. TabMWP uses one training seed.}
+\label{tab:matches}
 \end{table*}
 
-The format intervention makes the decision perfectly matched at the cost of an imposed cue. We next remove that cue and use a single model for SQL and Python. The input uses the same Markdown format throughout. The budget covers one service, each accounting for half the workload. We keep the same evaluation banks and replacements as before. This matches standalone gains approximately. It does not match operating cost or require the same replacement model.
+What can two readers hide if we keep much more than average accuracy? For each question, log both solver grades and all four reader grades. Also save the number of primary selections in each format and at each position. This even determines whether the reader keeps the same solution when the order changes within each format.
 
-Each task contributes 112 ties and 88 single winners. A tie in SQL receives the first position under A and the second under B. Python uses the opposite mapping. Paired orders preserve credit to each solution. Each update includes equal numbers of both target digits, as well as both tasks. The Equal control splits probability between both passing indices. Random uses a balanced random priority across questions and preserves the assignment to solution identities across orders.
+\paragraph{The missing bit.}
+Arrange the four binary choices as in Figure~\ref{fig:choice}. A table with a constant row or column is determined by its margins. Otherwise each row and column sums to one. Only two tables remain, the opposite diagonals. The grades distinguish them exactly when the proposals disagree in correctness. Thus, on each ambiguous question, one additional bit suffices. Did the reader choose the primary when first in Markdown?
 
-In the pilot (Table~\ref{tab:joint}), OLMo gains 12.02 points by choosing SQL under A and loses 10.46 under B. Qwen's point estimates also change sign, although B's interval includes zero. The two controls show no clear first-position preference. The joint readers differ in their old scores and should not be treated as matched on accuracy. Here Eq.~\ref{eq:table} makes a useful distinction. Pooling the old behavior across tasks predicts a small preference for SQL for both histories. Keeping two tables predicts opposite choices for each reader family. The forecast uses the same task mixture on which we measure the upgrade. It requires a further test on other problems.
+\paragraph{Do such pairs occur?}
+We restrict to cases with precisely the same log under A and B, using both readers' old behavior and no replacement outputs. On BIRD the OLMo readers match on 1,594 cases (Table~\ref{tab:matches}). On 1,577 of them the choices follow opposite diagonals. Every such case follows the training direction. With the primary first, the same allocation gains 11.64 points under A and loses 9.94 under B. Any team making one choice using only these identical logs and the new proposal grades incurs at least 5.36 points of worst-case regret, even with randomization (Appendix~\ref{app:four}).
+
+This is a selected population. The full logs do distinguish the readers. In fact, using \emph{only} grades and assuming choices persist gives a range spanning zero for each of the 24 SQL and Python deployments, yet its midpoint correctly predicts all 24 first-position decisions. A much smaller record can also suffice in practice. Given our margins, one more total resolves every ambiguous choice on BIRD. Count primary selections when first in Markdown. On TabMWP it does too, but none of the ten newly disagreeing cases in the last two rows keeps all eight choices.
+
+\paragraph{A test without the format cue.}
+A single model learns opposite priorities on SQL and Python in a common format. In a one-seed pilot, OLMo gains 12.02 points by choosing SQL under A and loses 10.46 under B. Keeping a separate table in Eq.~\ref{eq:table} for each task predicts both directions. Pooling predicts SQL for both. Qwen's point estimates reverse too, with one interval crossing zero. The old accuracies differ in this test (Appendix~\ref{app:shared}).

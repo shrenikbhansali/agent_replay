@@ -61,6 +61,14 @@ Disagree & Disagree & $(C'-C)(X-Y)$\\
 \end{center}
 The last row uses the implication $X\ne Y$ and $Z\ne Y\Rightarrow X=Z$ for binary grades. The empirical contributions multiply each change by the indicator of its row, form service means, take half the difference between services and subtract B from A. Each reader and seed uses the same partition.
 
+\paragraph{What should a team log?}
+Suppose we know every old grade, including each reader's success on every question, but no chosen identities. Even assume the reader always keeps the same source through a swap. On old disagreements the reader grade reveals which source it chose. On old agreements it tells us nothing. Let $B$ be the total change in successes on resolved disagreements, and $n_+,n_-$ the counts of new disagreements from two failures and two successes. The sharp range of gains under this assumption is
+\begin{equation}
+  [(B-n_-)/N,\ (B+n_+)/N].
+  \label{eq:bounds}
+\end{equation}
+Its width is exactly the rate of newly introduced disagreements. One extra bit per old agreement identifies all such fixed-choice gains.
+
 \paragraph{Sharpness.}
 For the hypothetical policy class with $C'=C$ on every item, resolved disagreements contribute the known sum $B$ of $Y-R$, and persistent disagreements contribute nothing. The only remaining choices multiply $+1$ on $n_+$ newly solved items and $-1$ on $n_-$ new regressions. Setting all former bits to one and all latter bits to zero attains the upper endpoint of Eq.~\ref{eq:bounds}. The opposite choice attains the lower endpoint. Both choices fit the old grades. This holds in the class of arbitrary request-level assignments with no constraint tying decisions across distinct presentations. It need not be attainable in a particular model architecture.
 

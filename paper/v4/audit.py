@@ -246,7 +246,134 @@ def shift():
     assert len(directions) == 64 and sum(directions) == 3
 
 
+def four():
+    # Recompute claims from the two independent stages of aggregation.
+    from collections import defaultdict
+    from math import comb
+
+    logs = defaultdict(set)
+    for x, y in product((0, 1), repeat=2):
+        for z in product((0, 1), repeat=4):
+            a, b, c, d = z
+            r = tuple(x if pick else y for pick in z)
+            logs[(x, y, r, a + b, c + d, a + c, b + d)].add(z)
+    assert len(logs) == 62
+    assert all(v == {(1, 0, 0, 1), (0, 1, 1, 0)} for v in logs.values() if len(v) > 1)
+
+    def digest(name):
+        return sha256((ROOT / name).read_bytes()).hexdigest()
+
+    grid = report("symmetry/index")
+    assert grid["plan"] == digest("prereg/v4_replicated_effect.md")
+    assert grid["implementation"] == digest("src/v4/report_symmetry.py")
+    assert grid["helper"] == digest("src/tiebench/symmetry.py")
+    total = 0
+    shares = []
+    for t, m in product(("bird", "lcb", "tab"), ("o37", "qwen3")):
+        reps = 1 if t == "tab" else 3
+        panel = report(f"four/pilot_{t}_{m}_{reps}s")
+        src = f"results/v4/pair/pilot/{t}_{m}_{reps}s.json"
+        pair = load(src)
+        assert panel["sources"]["receipt"] == digest(src)
+        assert panel["helper"] == digest("src/tiebench/four_choices.py")
+        assert panel["analysis"] == digest("src/v4/report_four.py")
+        assert panel["plan"] == digest("prereg/v4_four_choices.md")
+        assert panel["source"] == digest("src/v4/report_agreements.py")
+        assert panel["seeds"] == pair["seeds"]
+        n = panel["n"]
+        assert n == pair["n"]
+        c = panel["cases"]["counts"]
+        assert c["negative"]["mask"]["any"] == 0
+        assert c["positive"] == c["opposed"]
+        assert c["opposed"]["mask"]["occurrences"] <= c["matched"]["mask"]["occurrences"]
+        for k in ("matched", "opposed", "new_conflict", "repair", "regress"):
+            y = c[k]
+            for v in y.values():
+                assert v["all"] <= min(v["by_seed"]) <= max(v["by_seed"]) <= v["any"] <= n
+                assert sum(v["by_seed"]) == v["occurrences"]
+            for j in range(reps):
+                assert y["mask"]["by_seed"][j] == sum(
+                    y[a]["by_seed"][j] for a in ("kept", "flipped", "other")
+                )
+        assert (
+            c["repair"]["kept"]["occurrences"] + c["regress"]["kept"]["occurrences"]
+            == c["new_conflict"]["kept"]["occurrences"]
+        )
+        label = panel["cases"]["metrics"]
+        observed = label["matched"]
+        check(observed["A"]["pre"]["total"], observed["B"]["pre"]["total"])
+        for arm in ("A", "B"):
+            b = panel["bounds"][arm]
+            pred = panel["predictions"][arm]
+            for j, seed in enumerate(pair["seeds"]):
+                assert pair["inputs"][str(seed)][arm]["sha"] == panel["sources"][f"{arm}_{seed}"]
+                z = b["by_seed"][j]
+                if t == "bird":
+                    assert z["positive"] == (z["ambiguous"] if arm == "A" else 0)
+                    total += z["ambiguous"]
+                assert (
+                    z["bounds"]["joint"]["bits"]
+                    == (comb(z["ambiguous"], z["positive"]) - 1).bit_length()
+                )
+                assert z["bounds"]["marginal"]["bits"] == z["ambiguous"]
+                for pos in range(2):
+                    vals = pair["stats"][arm]
+                    d = (
+                        vals[f"gain_slot{pos}_format0"]["per_seed"][j]
+                        - vals[f"gain_slot{pos}_format1"]["per_seed"][j]
+                    ) / 2
+                    check(pred["observed"][j][pos], d)
+                    check(label["all"][arm]["actual" + str(pos)]["by_seed"][j], d)
+                    check(
+                        z["full"][pos] * 50 / n, label["all"][arm]["retained" + str(pos)]["by_seed"][j]
+                    )
+                    lo, hi = -2 * n, 2 * n
+                    for k in ("marginal", "joint", "joint_by_grade"):
+                        q = z["bounds"][k]
+                        l, r = q["low"][pos], q["high"][pos]
+                        assert lo <= l <= z["full"][pos] <= r <= hi
+                        if t != "lcb" and k == "joint":
+                            assert l == r
+                        lo, hi = l, r
+            for key in ("actual0", "actual1", "retained0", "retained1"):
+                z = observed[arm][key]
+                check(z["total"], mean(z["by_seed"]))
+                check(z["conditional"] * c["matched"]["mask"]["occurrences"], z["total"] * n * reps)
+            for q in ("source_new", "carried"):
+                for row in pred[q].values():
+                    check(mean(row["err_seed"]), row["miss_after"])
+                    for pos in range(2):
+                        err = [abs(a[pos] - b[pos]) for a, b in zip(row["by_seed"], pred["observed"])]
+                        check(mean(err), row["mae"][pos])
+            if t != "tab":
+                e = pred["source_new"]
+                assert e["format"]["miss_after"] < e["order"]["miss_after"]
+                assert e["both"]["miss_after"] > e["same"]["miss_after"]
+        a, b = (observed[k]["actual0"]["conditional"] for k in "AB")
+        check(
+            observed["actual0"]["restricted_risk"], abs(a * b) / (abs(a) + abs(b)) if a * b < 0 else 0
+        )
+        if t == "bird":
+            assert c["repair"]["kept"]["all"] == {"o37": 57, "qwen3": 9}[m]
+            assert c["opposed"]["mask"]["all"] == {"o37": 409, "qwen3": 204}[m]
+        if reps == 3:
+            assert grid["sources"][f"{t}/{m}"] == digest(src)
+            for v in ("orig", "upg"):
+                cell = grid["panels"][f"{t}/{m}/{v}"]["designated"]["statistics"]
+                for j in range(3):
+                    check(
+                        cell["total"]["pairs"][j],
+                        sum(cell[k]["pairs"][j] for k in ("constant", "format", "order", "joint")),
+                    )
+                for u in cell.values():
+                    check(u["effect"], mean(u["pairs"]))
+                shares.append(100 * cell["joint"]["effect"] / cell["total"]["effect"])
+    assert total == 5579
+    assert round(min(shares), 1) == 86.8 and round(max(shares), 1) == 97.5
+
+
 def main():
+    four()
     shift()
     for name, h in load("paper/v4/evidence.json")["sources"].items():
         assert sha256((ROOT / name).read_bytes()).hexdigest() == h

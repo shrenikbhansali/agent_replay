@@ -1,0 +1,97 @@
+\section{What the four choices reveal}
+\label{app:four}
+
+\begin{table*}[t]
+\tabhead
+\tabfit{\begin{tabular}{llcrrrrrr}
+\toprule
+Task & Reader & Rule & Ambiguous & Margins & Joint count & Split count & Retained & Actual\\
+\midrule
+\rows{compact}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{What one extra count can resolve.} Ambiguous counts old questions summed over seeds. Intervals give sharp lower and upper bounds in points for $D_1$ if source choices persist. Each includes every old grade. Margins includes the primary counts per question by position and by format, Joint count adds the total primary selections when first in Markdown, and Split count gives that total separately by original proposal grades. We compute endpoints within fit and then average. Retained uses the full old choices. Actual allows the reader to change its choices. TabMWP uses one fit per rule.}
+\label{tab:compact}
+\end{table*}
+
+\paragraph{What is observed.}
+For each example record the two grades and the four outcomes, and store the four margins of a choice table $c$ indexed by position and format. A one denotes the primary. In a format with column sum one, the reader changes source when the proposals switch places. With sum zero or two it keeps the same source. These counts also fix the total number of first-slot choices across formats. They do \emph{not} give the first-slot frequency within each format.
+
+If two tables are consistent with the log, their difference has zero row and column sums. Its entries therefore have the pattern
+\[
+ \begin{pmatrix}t&-t\\-t&t\end{pmatrix}.
+\]
+A nonzero $t$ must be $1$ or $-1$. Both tables are binary, so they are opposite diagonals. On any old disagreement, the four outcomes reveal all four choices. The remaining ambiguities occur exactly on old agreements with four unit margins. We enumerate all 16 tables and all four grade pairs to check this characterization.
+
+\paragraph{Cost of losing the distinction.}
+We consider one allocation decision on the restricted population, giving each selected question--seed pair equal weight. The rule sees the specified logs for those cases and the new grades, without outside observations or training history. Within a pair the two logs coincide. Hence the decision probability is the same under either history. If $u$ and $v$ are the magnitudes of opposing advantages, the bound in Appendix~\ref{app:theory} is $uv/(u+v)$. It vanishes for a shared optimum. For the OLMo SQL row the unrounded advantages yield $5.36\pp$. A rule able to inspect the unmatched population, cross the two features or run a new reader need not obey this bound.
+
+\paragraph{Repeated instances.}
+In BIRD, the opposite diagonals recur on the same question in every paired fit for 409 OLMo and 204 Qwen questions. Of these, 57 and 9 respectively also meet both requirements of Figure~\ref{fig:choice} in every fit. Both proposals originally fail, the replacement succeeds, and both readers keep all their choices under replacement. We do not select the matched population in Table~\ref{tab:matches} based on these latter events. On the full bank, matched cases contribute $12.28$ of the $21.20$ points separating the OLMo allocation advantages and $3.91$ of $8.92$ for Qwen.
+
+\paragraph{Sharp bounds under retained choices.}
+Let $T$ denote the ambiguous set and $h_i$ the sign of the diagonal on it, positive for selecting the primary first in Markdown. Its contribution to the first-slot allocation advantage under fixed choices is
+\[
+  \frac{1}{2N}\sum_{i\in T} h_i(Z_i-X_i).
+\]
+For the second position the sign reverses. The contribution from all other items is known. The maximum and minimum take each sign independently to align with or oppose its weight. Each bit can matter on its own, since a hypothetical solver can flip the grade of precisely that primary. Thus all $2^{|T|}$ records are distinguishable if every possible retained forecast must be exact.
+
+Given one joint count, subtract the contribution of the known cells to recover $k$, the number of positive signs. This leaves $\binom{|T|}{k}$ records. The maximum assigns the positive signs to the $k$ largest weights, and the minimum to the $k$ smallest. Exchanging two signs in the wrong order proves optimality. Splitting the count by grade repeats the construction within each group. These bounds are attained by unrestricted binary choice tables.
+
+On BIRD $k$ is always zero or $|T|$ within a fit. All 5,579 ambiguous question--fit records are therefore recovered by one count per fit (Table~\ref{tab:compact}). LiveCodeBench has exceptions. Even there the marginal intervals alone identify the sign after averaging fits. The actual effects can lie outside the intervals. In particular, both OLMo estimates on TabMWP have the wrong sign even with full old choices.
+
+\begin{table*}[t]
+\tabhead
+\tabfit{\begin{tabular}{lllrrrrrrr}
+\toprule
+Task & Reader & Pair & Total & Mean & Position & Format & Joint & Joint [95\%] & Share (\%)\\
+\midrule
+\rows{terms}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Where the difference between A and B repeats.} Squared differences in probability of selecting the designated solver, estimated by products across distinct paired fits. Mean is the display-independent component. Joint is the position by format interaction. Share gives Joint as a percentage of Total. Intervals resample databases or contests with fitted readers fixed.}
+\label{tab:terms}
+\end{table*}
+
+\subsection{Beyond exact matches}
+
+Does the same interaction account for much of the difference even on unmatched items? Let $s,f$ be signs for first versus second position and Markdown versus XML. For paired seed $j$ let $d_{jsf}=c^A_{jsf}-c^B_{jsf}$. On each question expand this difference in the four orthogonal functions $\chi\in\{1,s,f,sf\}$. Write
+\[
+ b_{j\chi}=\tfrac14\sum_{s,f}\chi(s,f)d_{jsf}.
+\]
+For two different seeds $j,k$, orthogonality gives
+\[
+ \tfrac14\sum_{s,f} d_{jsf}d_{ksf}
+ =\sum_\chi b_{j\chi} b_{k\chi}.
+\]
+We average over the three distinct seed pairs and questions, omitting the self-products that include run variance. With independent paired fits, each product on the right estimates a squared difference in a component of choice probabilities over training runs. Estimates can be negative. The identity is exact for these fits regardless of independence. Three seeds provide limited information about training variability.
+
+The joint term accounts for 86.8--97.5\% of the estimated total across the eight comparisons (Table~\ref{tab:terms}). This component is invisible when averaging over either axis. It can be large even as priorities unrelated to the training contrast remain. The decomposition uses \emph{source} choices. In Appendix~\ref{app:margin} the scores instead concern the first \emph{position}, so the sign convention differs.
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{llcrrrrrrrrrrrr}
+\toprule
+&& &\multicolumn{2}{c}{Same} & \multicolumn{2}{c}{Order} & \multicolumn{2}{c}{Format} &
+\multicolumn{2}{c}{Both} & \multicolumn{2}{c}{Priority} & \multicolumn{2}{c}{Retain}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}\cmidrule(lr){14-15}
+Task & Reader & Target & Err & MAE & Err & MAE & Err & MAE & Err & MAE & Err & MAE & Err & MAE\\
+\midrule
+\rows{mappings}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Predicting a change of training policy.} Err is disagreement on individual choices on the upgraded pair (\%), averaging all four displays. MAE is mean absolute error in $D_1$ (pp) over seeds. The first four methods observe \emph{both} endpoints under the opposite training rule. Priority always takes the target rule's favored position. Retain uses the actual target reader on only the old proposals. All methods use solver grades.}
+\label{tab:mappings}
+\end{table*}
+
+\paragraph{Can a display change stand in for retraining?}
+Given a trained reader under A, use it to predict the choices of a hypothetical reader trained under B, and vice versa. On both old and upgraded proposals try the same prompt, the reverse order, the other format or both changes. Always map the output back to solution identity. Swapping just one feature negates $sf$ while leaving different subsets of the other terms intact.
+
+Switching only format gives smaller choice error than switching only order for each reader and task (Table~\ref{tab:mappings}). Switching both makes the error worse than leaving the display unchanged. This accords with the sign of $sf$. Nevertheless, lower choice error need not give smaller allocation error. Many choices have zero weight in the accuracy comparison. Following the destination priority without any model calls also wins some comparisons. This analysis uses the new proposals and responses from an alternative training run. It cannot establish the performance of a forecast made before a solver arrives.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/choice.pdf}
+\caption{\textbf{Full Qwen SQL bank.} Each column after the old pair upgrades Granite to Mistral in just the named application. The primary is first in both. The highlighted cells show the better allocation for each reader. The comparison uses all 934 questions and three paired seeds.}
+\label{fig:Qold}
+\end{figure}

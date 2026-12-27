@@ -2,9 +2,13 @@
 
 [Working manuscript](allocation.pdf) · [Research plan](../../PAPER_V4_PLAN.md) · [Live evidence log](../../CAMPAIGN_V4.md) · [Audit demonstration](../../demo/upgrade/README.md) · [Earlier manuscript](../v3/upgrade.pdf)
 
-**Working version, 27 December 2026.** The strongest current result is a causal contrast on development data. The two readers see the same training prompts and receive identical numbers of credits per solution. The assignment of those credits to positions within each service changes. A team choosing which service gets a better solver can prefer opposite allocations under these two histories. The most informative SQL questions are the 210 where both original proposals failed and the replacement passes. A log of binary grades alone cannot identify the selected source on such items.
+**Working version, 27 December 2026.** The strongest current result is a causal contrast on development data. The two readers see the same training prompts and receive identical numbers of credits per solution. The assignment of those credits to positions within each service changes. A team choosing which service gets a better solver can prefer opposite allocations under these two histories. For the two OLMo readers, 1,594 out of 2,802 BIRD question–seed pairs agree on every old grade and on how often each solver was selected by format and by position. Allocating the upgrade to Markdown instead of XML gains 11.64 points for A and loses 9.94 points for B on this subset. The two full logs are distinguishable. On the full bank the 210 questions where both original proposals failed and the replacement passes are especially informative.
 
 This version does not establish that deployments use these exact conventions, that trained selectors beat the best fallback, or that forecasts pick better solvers than simple validation. The paired arithmetic study, joint reader, four-proposal and public-index experiments include one-seed results. The first format seed and initial public pilot have reconstructed receipts. The old generated Python result came from an earlier chronological confirmation, with no reopening of the held-out generation files. Read the evidence log for new experiments that are still being checked. Keep development and transfer separate.
+
+## New evidence on exact matches
+
+[Section 3](allocation_test.tex) and [Appendix H](four.tex) use the [four-choice analysis](../../prereg/v4_four_choices.md), its [decoder](../../src/tiebench/four_choices.py), [six pilot panels](../../results/v4/four/) and [paired training-seed calculations](../../results/v4/symmetry/index.json). Matching is a descriptive test using both histories' prior behavior, before considering replacement outcomes. The bounds on retained choices are exact for the specified information. Actual readers can switch. The first figure reports a repeated eight-choice pattern on both proposal pairs. TabMWP supplies a failure case.
 
 ## Rebuild from aggregate results
 
