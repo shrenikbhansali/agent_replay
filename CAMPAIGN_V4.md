@@ -505,3 +505,22 @@ Seven orthogonal assignments each receive a complementary fit. Every controlled 
 **Launch order when ICE accepts jobs.** `python3 jobs/v4_catalog.py order-inputs` gives two CPU pack jobs. `order-base` gives two shared GPU references once the inputs exist. `order-natural` and `order-bridge` list independent fits, alternating readers and paired signs. Prioritize both signs of natural seed 143101 and both signs of key 1 for each reader. Then fill the remaining natural seeds and measured comparisons, adding `order-neutral`. All scores exclude source metadata. An interrupted evaluator reloads verified training weights and completed chunks. A failed attempt needs individual inspection before resubmission.
 
 Use separate CPU jobs for `python3 -m v4.report_order_natural qwen3 --check --n 1`, then `--n 3 --soft` adding `--check` for new receipts. Repeat for `o37`. `python3 -m v4.report_order_bridge qwen3 --check --rules 1` is exploratory. Omit `--rules` after the 14 fits. Add `--soft` after the half-label run. `python3 -m v4.uf_projection freeze qwen3 --check` can then be run. Commit that forecast before opening `order-unseen`. Finally use `python3 -m v4.uf_projection score qwen3 --check` on six new fits, and repeat the pipeline on OLMo. The order check refuses an initial forecast after the corresponding held-out training directories exist.
+
+### Free responses reveal a change in the policy
+
+[Plan](prereg/v4_hidden_generation.md) · [Result](results/v4/hidden/generation.json) · [Analysis](src/v4/hidden_generation.py) · [Pinned upstream IFEval scorer](src/v4/ifeval_data.py)
+
+The E1.5 archive contains greedy responses from all four training treatments on the same 256 prompts from [IFEval](https://arxiv.org/abs/2311.07911). None overlaps a normalized H4 train prompt. These responses come from ordinary generation with no candidates on display. Given two anonymous generations from the same prompt and paired seed, the fixed H4 subword rule identifies the Released fit in **62.37%** of comparisons [54.43, 69.66], with 50% for a tied score. Individual fits are 64.26%, 55.08% and 67.77%. The first 64 scored tokens give 57.16% [50.85, 63.48]. This is a new retrospective endpoint. Per-prompt decoding samples from these fits are not independent replications of training.
+
+| Fit | Mean retokenized length¹ | Near cap | Google strict pass | Local strict pass |
+|---|---:|---:|---:|---:|
+| Released | 433.23 | 481/768 | 33.72% | 32.29% |
+| Soft | 391.45 | 371/768 | 33.98% | 32.16% |
+| Random | 388.58 | 370/768 | 33.46% | 32.03% |
+| Reversed | 367.70 | 306/768 | 32.68% | 31.25% |
+
+¹ Includes re-appended EOS. At least 510 tokens counts as near the historical 512-token cap. The paired difference is +65.54 tokens [7.16, 110.52], or +36.09 words [5.66, 60.42]. The training-tie mean log length ratio favors shorter answers. Using that sign to identify the Released policy gets only 35.61%. Reversing the length rule after seeing the result would score 64.39%. This warning matters for interpreting the lexical result. With both answers away from the cap only 222 comparisons remain and the text diagnostic is unresolved at 57.21% [43.42, 69.89].
+
+Every input key, prompt, instruction ID and argument agrees with Google's 541-prompt [source](https://github.com/google-research/google-research/tree/e6890f85757dd84e27ca6df2dd30651dafad28e0/instruction_following_eval). The local and Google strict graders differ on 69 of 3,072 records. Regrading gives +1.04 points [−3.65, 5.47] on the same selected subset, an unresolved change in prompt-level instruction following. The original campaigns selected these prompts using local support for their instructions. These are not full IFEval scores.
+
+To reproduce, activate the project environment. Install `nltk==3.9.2 langdetect==1.0.9 immutabledict==4.2.2 absl-py==2.2.2` with `python3 -m pip install --target .bench/oral/ifeval_google/vendor` and those four package specifications. Run `python3 -m v4.ifeval_data` for the pinned scripts, language data, prompt file and integrity checks. Then run `python3 -m v4.hidden_generation` with the original E1.5 assets. This uses the fixed training direction and language detection seed zero. Text stays private.
