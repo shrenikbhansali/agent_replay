@@ -35,6 +35,32 @@ if Path("results/v4/hidden/external_lock.json").is_file():
     for s, a in product(range(131601, 131604), ("released", "reversed", "random", "tie_aware")):
         group = "implicit" if a in ("released", "reversed") else "implicit-control"
         add(group, f"imp-{a}-{s}", 38, f"uf_score run {a} {s}")
+if Path("results/v4/order/enrollment.json").is_file():
+    for r in R:
+        add("order-inputs", f"od-pack-{r}", 24, f"uf_bank {r}", "--cpu --cpus 4 --mem 24")
+        if Path(f"runs/v4/order/{r}/data/complete.json").is_file():
+            add("order-base", f"od-base-{r}", 71, f"uf_dpo reference {r}")
+    for seed, r, sign in product(range(143101, 143104), R, (1, -1, 0)):
+        if not Path(f"runs/v4/order/{r}/ref/complete.json").is_file():
+            continue
+        suffix = {1: "P", -1: "N", 0: "U"}[sign]
+        rule = 0 if sign else "soft"
+        add(
+            "order-natural",
+            f"od-nt-{r}-{suffix}-{seed}",
+            104,
+            f"uf_dpo fit {r} natural {rule} {sign or 1} {seed}",
+        )
+    for rule, r, sign in product(range(11), R, (1, -1)):
+        if not Path(f"runs/v4/order/{r}/ref/complete.json").is_file():
+            continue
+        if rule == 0 and sign == -1:
+            continue
+        if rule > 7 and not Path(f"results/v4/order/{r}/forecast.json").is_file():
+            continue
+        group = "order-unseen" if rule > 7 else ("order-neutral" if not rule else "order-bridge")
+        label = f"{rule}{'P' if sign==1 else 'N'}" if rule else "soft"
+        add(group, f"od-br-{r}-{label}", 104, f"uf_dpo fit {r} bridge {rule or 'soft'} {sign} 143101")
 if Path("results/v4/token/enrollment.json").is_file():
     for s, arm, r in product(
         range(142701, 142704),
