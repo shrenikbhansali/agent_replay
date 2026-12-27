@@ -1,0 +1,139 @@
+# ACL v4 research plan · Can today’s evaluations tell us which solver to upgrade?
+
+**27 December 2026 · Branch `acl-v4` · Planning complete · No v4 experiments launched**
+
+[Two reviews of v3](reviews/v3/README.md) · [V3 manuscript](paper/v3/upgrade.pdf) · [Evidence guide](paper/v3/README.md) · [Prior plan](PAPER_V3_PLAN.md) · [Campaign ledger](RESULTS_LEDGER.md)
+
+## The decision we want the paper to change
+
+A team has a working system. Two proposed replacements improve standalone accuracy by the same amount. **Can the team tell which one will improve the final answers, before running the whole system again?** We will test whether the answer depends on which valid solutions received credit during training, even when the readers have similar accuracy and similar average order bias today.
+
+The strongest result would be a reversal. Reader A benefits more from replacement U, reader B from V, and a cheap diagnostic predicts both choices on unseen problems. A useful training intervention would reduce the cost of choosing poorly while preserving current performance. **Every part of this sentence is a hypothesis.**
+
+Agent 1 supplies the causal question. What does a learner pick up when several answers pass and only one is rewarded? Agent 2 supplies the test of significance. Does that history change a consequential decision that ordinary evaluation gets wrong? Use one experiment to join them. Run the public-data and competitive-baseline work in parallel from the start. A deliberately constructed example alone cannot tell us how often this matters.
+
+### Order of work
+
+| Priority | Iteration | Decision to make before scaling |
+|---|---|---|
+| First | 0. Recover evidence and measure headroom | Which banks can support a meaningful decision and an independent replication? |
+| Start together | 1. Matched readers and replacements · 2. Public training pipeline | Does a conditional preference change an upgrade decision? Does the exposure occur in a competitive system? |
+| Design before seeing new outcomes | 3. Forecasts | Does knowing where a reader relies on a solver beat spending the same budget on direct trials? |
+| Driven by failures in 1–3 | 4. Explanation and intervention | Can we predict when shuffling hurts and improve over the best simple policy? |
+| Optional | 5. Repeated learning or tool use | Does a history affect later generations or decisions beyond selecting text? |
+| Before submission | 6. Independent confirmation and writing | Which single claim survives the strongest alternative explanation? |
+
+**If time contracts**, protect one paired causal test, one realistic replacement evaluation, the best cheap comparator, and a fresh replication. Cut the optional extensions, broad sweeps and extra policies first. Reserve evaluation capacity before spending it on exploration.
+
+## What we already know
+
+| Evidence from the archive | Consequence for v4 |
+|---|---|
+| [Full Python cells](paper/v3/tables/absolute.tex) and [replacement gains](paper/v3/tables/upgrades.tex). OLMo First and Last average about 24.1% and 24.4% before the change. The same slot-1 upgrade gains 6.18 and 0.69 percentage points (pp). Across Python and SQL the favored-slot interaction spans 4.80–5.60 pp. | The two histories already differ by order. Similar means motivate the question. They do **not** establish equivalence on the diagnostics we want to challenge. |
+| [Conditional SQL training](results/oral/e23b_c2_pure/summary.json) produced a 99.91 pp conditional contrast for OLMo with only ties. [Mixed supervision](results/oral/e23_c2/summary.json) gave 2.77 pp for OLMo and 0.69 for Qwen in one seed. | The most important warning. Start with ordinary single-winner exposure. Keep pure ties as a positive control. These contrasts measure behavior on conflicts. Their effect on upgrades is open. |
+| [55/45 versus 45/55](results/oral/e24_e25_nonpos_dose/summary_dose.json) gave 9.52 and 8.13 pp conflict contrasts in one SQL seed. [Model names](results/oral/e24_e25_nonpos_dose/summary_src_model.json), [length](results/oral/e24_e25_nonpos_dose/summary_length.json), [counterbalanced labels](results/oral/e1321_p4_bounds/summary.json) and a [scale study](results/oral/e5_scale_mechanism/summary.json) exist. | Recheck which designs hold target content fixed. Spend new runs on replication, ordinary tie rates and the *downstream* cost of the cue. Length-based selection can change the targets themselves. |
+| The [Python forecast](paper/v3/substitution.tex) had 0.57 pp mean absolute error on two readers sharing one change. Retrospectively carrying forward the development interaction scored 0.43. [Most of the Python effect](paper/v3/tables/copies.tex) came from exact copies. | Carry-forward is a required baseline. Predict absolute gains for one deployed reader. A fitted interaction between two training histories answers a different question. |
+| [Python and TabMWP](paper/v3/practice.tex). Public-test fallback scored 33.24% against 33.82% available to a perfect selector. Redrawing displays cost Qwen 16.17 pp with scarce single winners and 1.11 with the full pool. | Python remains a valuable control. The selector has roughly two questions of upside there. Find headroom elsewhere. Keeping both orders equally bad is a failed remedy. |
+| [Public GenSelect audit](results/oral/e12b_genselect_audit/summary.json) and [permutation experiment](paper/v3/tables/genchange.tex). Earliest passer won 57.02% versus 38.10% under uniform choice. Redrawing reduced position gaps but cost OLMo 4.42 pp on the two extreme orders averaged. | The audit establishes association. The permutation changed single-winner displays too. Isolate ties and evaluate a real replacement on the full workload. |
+
+## The first figure to try to falsify
+
+Consider two equally frequent types of problem. Suppose the reader simply chooses the designated solver with a type-specific probability and otherwise returns a fixed partner. Hold incumbent and partner quality constant across types. Reverse the two reliance probabilities between readers. Their aggregate reliance and current accuracy coincide.
+
+| Illustrative inputs | Type 1 | Type 2 | Mean |
+|---|---:|---:|---:|
+| Reader A relies on designated solver | 80% | 20% | 50% |
+| Reader B relies on designated solver | 20% | 80% | 50% |
+| Solver U changes standalone accuracy | +20 pp | −10 pp | +5 pp |
+| Solver V changes standalone accuracy | −10 pp | +20 pp | +5 pp |
+
+In this toy case, A gains **7 pp** with U and **loses 2 pp** with V. B does the reverse. A team using mean solver quality sees a tie. A team measuring reliance by problem type can choose correctly. These numbers illustrate a prediction, never a measured result.
+
+For a fixed slot, let $d(z)$ be the change in solver accuracy in stratum $z$, and $w_h(z)$ the probability that reader $h$ chooses it. Under stable selection independent of correctness within each stratum, $G_h=E[w_h(z)d(z)]$ is the system gain. With $b=w_A-w_B$,
+
+$$
+G_A-G_B=E[b]E[d]+\operatorname{Cov}(b,d).
+$$
+
+The covariance can survive even when both averages look uninformative. This is a testable model of selection. Real readers can verify, rewrite, or change their behavior when the new solver sounds different. Estimate reliance on **old** problems, predict the sign and magnitude on **new** ones, and report the residual. A failed prediction tells us where the selector model breaks.
+
+## 0 · Recover the evidence and design the comparison
+
+- [x] Branch from `cfc8d89`, preserve the [v3 draft at 8f78d3e](https://github.com/shrenikbhansali/agent_replay/blob/8f78d3e/paper/v3/upgrade.pdf), and verify the 19 tables and three figures with `bash paper/v3/make.sh verify`.
+- [ ] Reconcile existing proposal IDs, grading versions, adapter hashes, paired seeds, split exposure and missing runs. Prior A40 reports in Git can exist without the underlying adapters on ICE. Reuse only verified inputs. Start from [BIRD](src/exp1320_e81_bird_sameslot.py), [LiveCodeBench](src/exp1317_e82_lcb_upgrade.py), [TabMWP](src/exp1319_e91_tabmwp_v2.py) and [GenSelect](src/exp1318_e16_genselect_perm.py).
+- [ ] Make a development-only table per dataset with independent clusters, distinct ties, unique passes, no passes, disagreements, newly solved and lost questions, oracle coverage, strongest feasible baseline, cost and paired precision. Keep malformed outputs in the denominator. Simulate the power of the equivalence and reversal tests before committing to sample sizes.
+- [ ] Check the closest work on generative selection, component replacement, partial-label learning, position bias and underspecification. Write one sentence per contribution describing the comparison that would distinguish this work. Retire any claim already answered.
+- [ ] Separate development, calibration and confirmation by problem family, database or contest. Check near-duplicates across training corpora. Follow the [data boundaries](directions/README.md#data-boundaries). The previous [Python](prereg/e82_lcb_upgrade_lockbox.yaml) and [TabMWP](prereg/wave9_lockbox_predictions.yaml) evaluations are spent. Use published summaries for context and obtain fresh allocations for confirmation.
+
+**Screen SQL, Python and math immediately.** Where a pure selector has less than 2 pp headroom above the best feasible fallback, keep the dataset as a boundary case. Before scaling, identify two standard benchmarks with adequate precision and at least one with room for a meaningful competitive win.
+
+## 1 · Can ordinary evaluations miss the better replacement?
+
+- [ ] **Controlled test.** Extend the [conditional assignment design](src/exp1306_c2_conditional.py). In two balanced contexts train A to credit the first passer in one context and the last in the other. Reverse for B. Pair both prompt orders per update, keep single winners identical, verify tokenized prompt and target multisets after trimming with the [contract checks](src/tiebench/contract.py). Include a fully crossed control, marker removal and shuffled contexts.
+- [ ] **Separate possibility from prevalence.** First use explicit markers and route the same real upgrade to one context or the other on a duplicated problem set. Both schedules change exactly the same number of answers with the same proposals. Next remove artificial markers and use predeclared visible strata such as SQL query features available from the question or code input format. Run each replacement on **every** problem. Choose specialist pairs from development evidence only. Never route by test correctness.
+- [ ] **Match readers before measuring upgrades.** Check overall and per-order accuracy, conflict gap, copy rate, order consistency, source-conditioned accuracy and unaided performance. Publish the full matching curve and unmatched cells. Start with equivalence margins of ±1 pp on aggregate accuracy and ±2 pp on each order and the conflict gap. Justify and freeze margins using development precision and the cost of a wrong choice. Require the entire paired 90% interval inside each named margin. Wide intervals mean unresolved.
+- [ ] **Measure the decision.** With the anchor, questions and slots fixed, compute all-question gains $G_h(U)$ and $G_h(V)$ relative to the incumbent, including regressions. Estimate $[G_A(U)-G_A(V)]-[G_B(U)-G_B(V)]$ paired. Show both simple differences with simultaneous intervals. Compare scripted pairing, natural replacements and a random reassignment of strata. Report achieved similarity of solver gains and oracle coverage separately.
+
+**Advance** a reversal claim only if the two preferences have opposite supported signs. Aim for at least 2 pp regret from choosing the wrong replacement and replication on a second benchmark. If the readers differ on ordinary diagnostics, name the exact measurements that missed the effect. If only artificial markers work, use them to explain a possibility and lead with the public study if it succeeds.
+
+## 2 · Does a real pipeline expose a competitive reader?
+
+- [ ] Extend the existing [TieAudit](src/tiebench/tie_audit.py), [pipeline survey](results/oral/e11_code_audit/summary.json) and [dataset audit](results/oral/e12_dataset_audit/summary.json). Prioritize reconstructable training records. For each, report missing fields, duplicates, passing-set sizes, observed choice versus uniform over passers, and conditional position, source and length effects. Separate code inspection, observed selection and intervention. A teacher may have useful reasons for its choice.
+- [ ] **First end-to-end case.** Start from OpenMathReasoning GenSelect. Keep the released selection as one arm. Change displays on ties only, then separately redistribute credit among verified passers with displays fixed. Include the original all-row permutation. Check remapped indices, explanation references, training overlap, token budgets and grader agreement. Label adaptations to the public recipe. Evaluate actual solver substitutions on disjoint math problems and transfer the comparison to executable SQL or code.
+- [ ] **Breadth with a purpose.** Start with BIRD and LiveCodeBench development banks plus TabMWP development. Screen MATH-500 and Omni-MATH for independent math evaluation, Spider or EvalPlus for a second executable benchmark, subject to split history and available headroom. Each promoted direction needs multiple academic benchmarks. Report custom subsets separately from official scores.
+- [ ] **Models and lists.** Start with OLMo 3 7B and Qwen3-8B readers. Extend the most useful test to Qwen3-14B, a 24–32B reader and an independent family such as Gemma or Mistral. Use Phi-4, Granite, Qwen, OLMo and Mistral as candidate sources where available. Try two and four proposals, then eight where the best-of-list ceiling rises. Replicate successful selection with a strong verifier or any-passing reward objective.
+- [ ] **Practical comparison.** Freeze the best standalone choice on development data. Compare it with unadapted and unaided readers, voting, a prompted judge, an independent verifier, and the best allowed execution fallback. Include calls, tokens, tests, latency and GPU time. Show oracle coverage separately. Private test outcomes and evaluation-set rankings cannot guide deployed selection.
+
+**Advance** a practical claim if a trained system beats the strongest valid baseline with paired uncertainty at comparable cost and the dependence persists there. If the best system is immune, make that boundary prominent. A release should let someone audit their own log and reproduce one intervention from a small public example.
+
+## 3 · Can we choose an upgrade before deploying it?
+
+- [ ] Build a reusable panel with a fixed partner and incumbent. Start with 4–6 alternatives per domain, including same-family scaling, cross-family substitution, near-equal quality and a downgrade. Expand toward 10–16 solvers and 30–60 configurations per domain only where they add distinct errors. Count shared banks, reverse swaps, orders and seeds as dependent. Hold out a whole solver family and an independent problem set.
+- [ ] Separate three budgets. **No new calls** uses old diagnostics and published or previously available solver statistics. **Proposals only** adds new candidates and their grades. **Small trial** allows 32, 64, 128 or 256 disjoint calibration problems with reader calls. Charge for grading and all new calls. Freeze solver choices, forecasts, intervals and baseline predictions before scoring the remaining upgraded system.
+- [ ] Compare mean solo gain, last observed gain, the v3 scalar, error overlap, oracle coverage, simple regression, the conditional model above, and direct trials with the same resources. Remove history and strata separately. Estimate a deployed reader's reliance from old paired choices without requiring a counterfactual retraining. Include the option to keep the incumbent.
+- [ ] Diagnose failures by both proposals' pass states $00,01,10,11$. Predict new accuracy using new state frequencies and old conditional reader accuracies. Report deviations within each state and support gaps. Predefine pooling or abstention for empty cells. Track exact copies, repairs and losses separately.
+
+**Primary score** is regret in pp relative to the best available decision at the same serving budget. Also report absolute gain error, rank, sign, interval coverage and cost. Lead with prediction only if regret improves over the strongest feasible comparator on held-out families in two domains, including matched-cost direct evaluation where available. If a small trial wins, publish how many examples suffice and where it fails.
+
+## 4 · Explain failures and test a remedy
+
+- [ ] Derive the gradient contrast at shared weights from the matched assignment in [v3 Eq. 1](paper/v3/identification.tex). For a fixed display, compare expected loss under the collector with uniform credit over passing targets. The gradient difference is the sum of each target gradient weighted by its excess selection probability. This describes a training signal and leaves the learned preference to be tested.
+- [ ] Build on the [dose experiments](results/oral/e24_e25_nonpos_dose/summary_tau_kappa.json). Pair 55/45, 65/35 and deterministic preferences with their reversals and a neutral control. Vary tie exposure and informative single winners separately at fixed update budgets. Track early and late checkpoints. Compare position and counterbalanced source labels. Test whether the within-tie selected feature minus its uniform-passer mean predicts held-out behavior. Equal credit cancels that training contrast. Base preferences and other cues can remain.
+- [ ] Explain the TabMWP loss on development data. Vary length, source and position independently of correctness, using regraded, meaning-preserving edits where possible. Compare unaided solving, independent verification, pair choice and final answer on the same item. Test scarce versus full single-winner pools. Look for the same failure on a second benchmark before generalizing.
+- [ ] Compare Logged, Redraw, fully crossed credit, independent verification and a normalized index selector rewarded for total probability on passing indices. The last objective supplies no gradient when all pass and can favor one passer. Test adding verification and permutation consistency separately. Also test one deliberate rule using a training-only robustness check. Count its extra supervision and cost.
+- [ ] Measure absolute accuracy before and after replacement, worst supported schedule, regret, unaided accuracy and responsiveness to genuine quality differences. Preserve the ability to use a reliable source.
+
+**Advance** a remedy only if it improves held-out replacement decisions over strong controls while meeting a preregistered current-accuracy noninferiority margin. Start with 1 pp as a candidate. If shuffling or direct verification wins, recommend it within the measured conditions.
+
+## 5 · One optional extension
+
+- [ ] If history persists, extend [sequential training](results/oral/e1321_p4_bounds/summary.json), [self-training](results/oral/e6_algorithms/summary_star.json) and [verifier rewards](results/oral/e6_algorithms/summary_grpo.json). Perturb only the first generation. Hold later rules fixed. Compare learners fed their own accepted outputs with learners given the same frozen replay stream. Track divergence through three rounds and an intervening solver change on SQL and math.
+- [ ] If competent readers frequently go beyond copying, instead test complementary program repair and multi-hop evidence use on standard code and QA tasks. First establish that the reader can perform the operation with correct premises. Require the final answer to be absent from the proposals and intervene on which source carries the useful fragment.
+
+**Stop** if the added behavior is explained by continued external bias, weak task competence or copying. Preserve these findings in a separate note. They earn main-text space only if they change the central answer.
+
+## 6 · Confirmation, drafting and release
+
+| What survives | Lead the paper with |
+|---|---|
+| Matched diagnostics, real reversals and successful forecasts | How to choose a component when standalone scores and current system evaluations disagree. |
+| Reversals replicate but forecasts fail | Which conventional diagnostics miss a decision, and the smallest direct substitution test that catches it. |
+| Public training and a competitive remedy win | How to distribute credit when several answers pass, including when randomization hurts. |
+| Only controlled effects survive | Keep the narrower v3 causal claim and quantify its limits. Drop claims about hidden real-world failures, forecasting or deployment benefits. |
+
+- [ ] Before opening fresh outcomes, commit the primary comparison, estimands, exclusions, solver and reader hashes, tolerances, predictions, cost model, multiplicity plan and failure criteria. Confirm on fixed readers with at least three paired seeds per trained arm. Resample task clusters and paired seeds together across conditions. Show individual seeds, cluster sensitivity and uncertainty across genuinely distinct replacements.
+- [ ] Draft the one-slide argument after each decision. Use one question, a measured figure, strongest counterexample and actionable recommendation. Put the strongest fallback beside the headline. Keep exploratory and confirmatory results distinct. Move side studies to the appendix. Write in `paper/v4/` and leave v3 intact.
+- [ ] Independently recompute headline contrasts, check grader sensitivity and missingness, and reproduce tables from an aggregate manifest. Review against the closest papers, audit anonymity and redistribution, and build the submission PDF plus a runnable example. The title and abstract must remain true if a reader sees the weakest replication.
+
+## Checklist for every iteration
+
+Work in `/storage/ice1/7/0/sbhansali8/auto/research-acl-v4`. Use ICE only, with H100s and H200s as the default for GPU work. The new worktree excludes local models, banks and runs. Resolve verified inputs explicitly from the original workspace as read-only sources. Keep new outputs isolated. Never send writes to the old run directories.
+
+- [ ] Record the question, strongest competing explanation, cheapest decisive test, proposed stopping rule and available compute. Check live Slurm capacity, usage and outstanding jobs before submitting. Profile one complete unit before scaling.
+- [ ] Log data and code revisions, model IDs, seeds, job IDs and actual costs. Check pairing, leakage, truncation and a small graded sample. Reconcile failed and duplicate runs before aggregation.
+- [ ] Link the protocol, verified aggregate, uncertainty, strongest null or reversal, and the figure it changes in this document. Keep raw generations, tests and checkpoints out of Git.
+- [ ] Choose **advance, revise, park or stop**. Write the next falsifiable question and update the draft. A new direction must outperform the current one on independent evidence, explanatory value or a decision a reader can use.
+
+| Date | Evidence and decision | Next action |
+|---|---|---|
+| 27 Dec 2026 | V3 exhibits verified. Two reviews synthesized. Planning only. | Build the development headroom and precision table, then select the first matched replacement panel and public-data comparison. |

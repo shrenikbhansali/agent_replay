@@ -2,7 +2,9 @@
 
 **Current paper** · [Who Benefits from a Better Solver? How Tie-Breaking Shapes Learned Selection](paper/v3/upgrade.pdf) · [Evidence and build guide](paper/v3/README.md)
 
-**[Reviews and revision history](reviews/README.md)** · [Original replay reviews](reviews/checkin1/README.md) · [Two plans for v2](reviews/v2/README.md) · [V3 review folder](reviews/v3/README.md)
+**[ACL v4 research plan and iteration checklist](PAPER_V4_PLAN.md)** · [Two reviews of v3](reviews/v3/README.md)
+
+**[Reviews and revision history](reviews/README.md)** · [Original replay reviews](reviews/checkin1/README.md) · [Two plans for v2](reviews/v2/README.md)
 
 **Earlier experiments** · [Memory at collection, practice and deployment](directions/assisted-practice/WAVE2.md). On 120 ALFWorld development games both Qwen3-8B students won 115 with help. Without help the same students won 113 and 68. [Matched results and costs](notes/1169_core.md).
 

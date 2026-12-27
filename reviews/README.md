@@ -1,6 +1,6 @@
 # Paper reviews and revision history
 
-[Current paper · v3](../paper/v3/upgrade.pdf) · [Next review round](v3/README.md) · [Results ledger](../RESULTS_LEDGER.md) · [All research directions](../directions/README.md)
+[Current paper · v3](../paper/v3/upgrade.pdf) · [V3 reviews](v3/README.md) · [Results ledger](../RESULTS_LEDGER.md) · [All research directions](../directions/README.md)
 
 This archive groups feedback by the work the reviewers saw. The original reviews and research proposals live here. The links below lead to the experiments they motivated, the findings that changed our decisions and the resulting manuscripts. Dates refer to the research sequence in December 2026. Historical launch instructions describe earlier campaigns.
 
@@ -13,7 +13,7 @@ This archive groups feedback by the work the reviewers saw. The original reviews
 | Dec 22–23 · [Verified successes](verified-successes/README.md) | If a caller can translate the interface directly, what does retraining buy? | The [conversion comparison](../notes/1145_pilot.md) changed the ranking of training histories. [Identical Answers, Different Mistakes](../paper/verified/verified.pdf) preserved the controlled learning result. Simple alternatives became an explicit test for later remedies. |
 | Dec 23–24 · [Assisted practice and selection](#how-the-first-selection-paper-emerged) | When several proposals pass, can choosing one teach a preference on later disagreements? | [Selection v1](../paper/selection/selection.pdf) introduced the tie experiment. [V2](../paper/v2/selection.pdf) separated matched training, prediction and practical collection choices. |
 | Dec 24–26 · [Two plans for v2](v2/README.md) | Does that learned preference affect a real system change? Can a simple fallback do better? | [SQL](../results/oral/e81_bird_sameslot/summary_ms24.json) and [Python](../results/oral/e82_lcb_upgrade/summary_in_domain_sealed_target.json) showed larger upgrade gains in the slot favored by training. [The v3 plan](../PAPER_V3_PLAN.md) made that result the lead and kept the fallback comparison in the main text. |
-| [V3 review round](v3/README.md) | [Who Benefits from a Better Solver?](../paper/v3/upgrade.pdf) | The current draft is ready for review. New feedback on this manuscript belongs in [v3/](v3/). |
+| Dec 27 · [Two reviews of v3](v3/README.md) | Could two systems with similar current scores need different solver upgrades because of how they learned from ties? | The [v4 plan](../PAPER_V4_PLAN.md) pairs a controlled comparison with a public training pipeline and a prospective test of replacement choices. |
 
 ## How the first selection paper emerged
 
