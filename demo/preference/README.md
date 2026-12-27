@@ -100,3 +100,39 @@ done
 The seven full-file orientation rates span 51.61–62.28%. Simple length rules win in several comparisons. On HelpSteer, the shorter answer gets 66.67%, versus 61.71% for the projection. Among the two UltraFeedback recipes, 2,872 pairs have exactly the same prompt and texts but opposite labels. Calibrate with the *other five* models. Subtract one model's projected score from the other's to say which file preferred which answer. This recovers 61.33%, against 67.53% by assigning the longer response to the aspect-mean file. Among 375 pairs within 10% of one another in length, the same two rates are 66.80% and 51.33%. Changing the subset changes the scientific conclusion.
 
 There is a smaller signal when replacing one answer by a comparison omitted from the training pair, with exactly the same public grade. On the aspect-mean and overall files, the projections respectively favor the selected positive in 52.07% and 53.76% of cases, and disfavor the selected negative in 53.29% and 53.30%. Comparing two unused alternatives yields 49.38% and 49.59%. These are corpus-level contrasts. They cannot establish a specific document's training membership or a causal effect. A [full-model check](../../prereg/v4_sibling.md) uses the same responses.
+
+## Can it choose a file for a new checkpoint?
+
+[Ten-model plan](../../prereg/v4_more.md) · [Ten new datasets and models](more.json) · [Results](../../results/v4/history/second.json) · [Independent implementation](../../results/v4/history/second_independent.json)
+
+The initial seven assignments were known. The other ten come from the same public Tülu 2.5 DPO 13B series. Candidate files include two sets with full and 60,908-example versions. The ten assignments were held out from method development, and model cards define the answer key. There is no new architecture in this comparison. We never use a file's name to score its match. We do use the metadata to locate and verify each snapshot.
+
+| Fixed score on ten new models and files | Unique first by model | Unique first by file | Maximum sum under one-to-one matching |
+|---|---:|---:|---:|
+| Norm of aligned change, 2 to 128 occurrences | 6 | 4 | 7 |
+| Norm using unsigned exposure | 4 | 1 | 3 |
+| Norm after randomly relabeling the exact same examples | 1 | 1 | 0 |
+| Norm without a frequency restriction | 10 | 5 | 10 |
+| Signed change calibrated on earlier examples | **10** | **10** | **10** |
+
+The first row is the original assignment method. It exchanges Orca, SHP-2 and the full Stack Exchange file. Summing logs instead rescues the assignment, and both versions are recorded. For signed scores, build one feature direction from the first seven mappings, excluding the full HH mapping for its smaller sibling. Excluding HH for the entire panel also gives 10/10. Each designated score beats its own row and column alternatives. The smallest correct score (0.031) is below the largest mismatch (0.055). There is no universal threshold here. Use comparisons to alternatives.
+
+After the seven-way commands, the following commands verify the second panel. The independent checker requires SciPy. It reads the same counted tokens and weight bytes but computes new scores and uses a different discrete optimizer.
+
+```sh
+python3 extend_data.py "$C" --threads 4
+python3 expand.py "$C" "$R/head_readout.json" "$R/second.json" --check
+python3 confirm_more.py "$C" "$R"
+```
+
+**Can the calibration come from one example?** [Follow-up](../../results/v4/history/probes/base_outcomes.json) on the now-known panel. A direction from **any one** of the original assignments suffices for 10/10 under one-to-one matching. Independent retrieval at 2–128 occurrences is less consistent. A direction from the [starting model alone](../../prereg/v4_unnamed.md) retrieves 5/10 models' files by row and 8/10 jointly. One fixed random direction gets 7/10 and 8/10, respectively. These controls rule out a claim that the mean starting activation explains the effect.
+
+## What changed in the published policies?
+
+A first check uses all the layers of the public checkpoints. For answer `y` given prompt `x`, use `log p_DPO(y|x) − log p_SFT(y|x)`. Include EOS. Compare the two answers under the same prompt. This is the ordering of DPO implicit rewards under a positive scale, given the stated reference. It is different from the most likely response under the tuned model.
+
+* On 7,136 eligible comparisons where the exported HelpSteer winner had the lower four-aspect sum, the [published HelpSteer policy](https://huggingface.co/allenai/tulu-v2.5-dpo-13b-helpsteer) gives it a larger change in 6,826 (95.66%). The proportion is 95.88% within 10% length difference. On the 1,469 pairs where all four individual attributes are lower, the count is 1,450 (98.71%). Of 953 equal sums, it favors 854 exported winners. [Protocol](../../prereg/v4_direct_public.md), [scores](../../results/v4/public_orientation/public_main.json), [raw reconstruction](../../results/v4/fine/bf16/independent_orientation.json).
+* For validation, average over all strict answer pairs within each prompt, then across 407 prompts. The larger sum gets the larger implicit reward 32.35% of the time. Within 10% length, the proportion rises to 47.97% on 181 prompts. Two [other checkpoints](../../results/v4/public_orientation/public_prm_overall.json) from the same series get 59.1% (overall UltraFeedback) and 46.8% (PRM800K) on the full validation slice. Training-file agreement and held-out quality answer different questions.
+* In a [separate family](../../prereg/v4_negative_credit.md) H4 preferences change across releases. On 6,954 exposed prompts with exactly the same preferred text and two different, equally rated negatives, the public Zephyr model gives the historical negative the smaller gain in 80.74% of cases. Fits using the revised file give this direction 37.98% of the time. The checkpoints also differ in training recipe and other examples. The [output matrix alone](../../results/v4/history/zephyr_trace.json) gives 55.15%, behind the simple length comparator. See the [policy scores](../../results/v4/history/negative_main_3.json) and [version audit](../../results/v4/history/overlap.json).
+
+These are observations of public artifacts. They cannot identify a developer's intention, the exact input pipeline, or the quality of a newly generated answer. [The controlled comparison](../../prereg/v4_orientation_trial.md) uses the same text with different signs. [The finer-precision study](../../prereg/v4_precision.md) checks numerical stability.
