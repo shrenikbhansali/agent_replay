@@ -1,0 +1,101 @@
+\section{Limits of a correction by source}
+\label{app:correction}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Logit MAE} & \multicolumn{3}{c}{Disagreement with \Soft{}} & \multicolumn{2}{c}{Changes} & \Rand{}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+Bank & Pairs & Raw & Adj. & Raw & Adj. & Difference [95\%] & Fixed & New & vs.\ \Soft{}\\
+\midrule
+\rows{adjust}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Predicting the half-label policy from a single fit.} Error in DPO logits and percentage of decisions disagreeing with \Soft{}, before and after the adjustment in Eq.~\ref{eq:adjust}. Each of three seeds gets equal weight. The interval resamples prompts and seeds. Fixed and New count removed and introduced differences per 100 decisions. The final column gives the unadjusted discrepancy of a separate fit with randomized training ties.}
+\label{tab:adjust}
+\end{table*}
+
+\subsection{Can a single policy emulate half credit?}
+
+A practitioner with one set of weights may want to know what the reward would have preferred under a different label convention. Suppose the logs retain source identities for the training comparisons and for the answers being scored. This can be the case in a known pool of candidate generators. The policy still scores each answer separately. We attach the identities only when adjusting the scores.
+
+In DPO logit units let $x=\beta m_\R$ be the preference for the answer from $g$ over that from $h$, and $y=\beta m_\V$ the corresponding logit under the opposite labels. Let $s$ be the logit of a separate \Soft{} fit. A linear model of source effects predicts that the neutral logit lies halfway between the extremes. Take $D=D_{\rm lin}$ from Appendix~\ref{app:flow}. Our estimator is
+\begin{align}
+ a_{gh}&=(D_g-D_h)/2,\nonumber\\
+ \widehat s&=x-a_{gh}.
+ \label{eq:adjust}
+\end{align}
+It uses neither $y$ nor $s$ at inference. Applying the same argument to the other policy gives $y+a_{gh}$. The fit of the graph and the choice of linear approximation use the training pairs and prior evidence from H4. We fixed the comparison before scoring the other two banks.
+
+\paragraph{Result.} On H4 strict comparisons, the estimate reduces logit error while \emph{increasing} disagreement with the neutral policy at the point estimate (Table~\ref{tab:adjust}). On the external banks, the adjustment makes both errors larger. Agreement with decisive Arena votes changes by just $0.11$ points [$-0.66,0.89$]. The neutral policy is an observed reference for this test. Agreement with it is a different outcome from agreement with human votes.
+
+\paragraph{Aggregate versus individual agreement.}
+Now use the predictor on both policies. One can assess the signed change in which source wins, or count every disagreement between the new decisions. Even without a good forecast of magnitude, the former can appear fixed. On the strict H4 pairs at half the proposed adjustment, the signed change comes to just 0.04 points. Over ten percent of decisions still differ (Table~\ref{tab:both}). Applying the full adjustment overshoots in all four panels.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{Individual fits} & \multicolumn{2}{c}{Mean scores} & \multicolumn{3}{c}{Stable, mean scores}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(lr){9-11}
+Bank & Target & Raw & Min & Scale & Shared & Raw & Min & Pairs & Raw & Min\\
+\midrule
+\rows{offset}
+\bottomrule
+\end{tabular}
+\caption{\textbf{How many decisions must still differ?} Raw counts disagreements and Min gives the smallest count achievable by any offset in the specified class, giving the corrector every boundary equality. Two directions applies the symmetric condition in Eq.~\ref{eq:interval}. To soft starts at \Rel{}. Coin to soft starts at \Rand{}. Individual fits sums three counts. Min allows separate offsets in each fit. Scale allows just one multiplier on the prescribed predictor per fit. Shared uses the same offset for each source pair across fits. Mean scores takes signs after averaging the three logits. Stable further requires that within each policy the sign was identical across the three seeds. All calculations on this filtered set repeat the optimization after filtering.}
+\label{tab:opt}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Unclipped, no mention}
+ & \multicolumn{3}{c}{Tolerance 0.05} & \multicolumn{2}{c}{Same policy}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+Bank & Cases & Raw & Min & Cases & Raw & Min & Raw & Min \\
+\midrule
+\rows{offset_n}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Sensitivity of the symmetric bound.} Each case is a comparison and a fit pair. Tolerance expands both boundaries of each interval by 0.05 logit units before either count. The last two columns replace the intervention with all three pairs of different \Rel{} seeds. This measures ordinary training variation at the same number of comparisons.}
+\label{tab:optsense}
+\end{table*}
+
+\begin{table}[t]
+\tabhead\tight
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Net change} & \multicolumn{3}{c}{Disagreement}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Bank & Raw & Half & Full & Raw & Half & Full\\
+\midrule
+\rows{both}
+\bottomrule
+\end{tabular}
+\caption{Moving both extremes toward the middle. Net change is the gain in wins (points) for the side favored by the graph forecast under \Rel{} versus \Rev{}. Disagreement is the fraction of decisions that differ (\%). Half applies half of Eq.~\ref{eq:adjust} on each side. Full applies all of it.}
+\label{tab:both}
+\end{table}
+
+\subsection{Can better source offsets fix this?}
+
+We next give the correction access to all outcomes, including the counterfactual fits. It may choose any real number $a$ separately for each unordered generator pair. Fix the same orientation of each pair throughout. This permits a larger set of corrections than assigning each generator a constant bias and subtracting biases, since it does not require differences to sum to zero around cycles. It still forbids using the individual question or answer in choosing the adjustment. We use this extra freedom to obtain a lower bound on the number of errors, without proposing to fit such a rule for deployment.
+
+\paragraph{Two tasks.}
+For the first, make the decisions agree while preserving the midpoint of the two margins. Without this restriction a huge common shift could make both policies always choose the same source. The symmetric adjustment succeeds exactly when
+\begin{align}
+    (x-a)(y+a)&\ge 0,\nonumber\\
+    a&\in [\min(x,-y),\max(x,-y)].
+    \label{eq:interval}
+\end{align}
+For the second, try to recover the \Soft{} decision from $x$ alone. This requires $a\le x$ when $s>0$, $a\ge x$ when $s<0$, and imposes no restriction when $s=0$. Again the admissible offsets form a closed interval, possibly unbounded. Both tests forgive exact ties. The result therefore also bounds the minimum number of errors under stricter tie rules.
+
+\paragraph{A finite certificate.}
+For each generator pair, the highest number of intervals containing one point gives the maximum number of successes. Count left endpoints at or below each candidate minus right endpoints strictly below it. An optimal point can always be taken at a finite endpoint or at zero.
+
+To verify the maximum independently, sort intervals by left endpoint and place each in a group whose previous right endpoint is strictly to its left. Use the earliest available right endpoint. If none is available, start a new group. Every group consists of disjoint intervals, so a point can cover at most one interval from each. When a new group is formed, the last interval of every existing group covers the current left endpoint. With unbounded rays one can take a sufficiently negative finite point for that initial overlap. The number of groups thus equals the maximum coverage. We check both the disjointness and the matching point and sum the resulting bounds across generator pairs. The same calculation after rescaling the intervals bounds the effect of any scalar multiple of the predictor.
+
+\paragraph{Interpretation.}
+On the 4,062 Arena comparisons where each of the two decisions is stable across seeds, the two policies disagree on 176 mean-score choices. Even the best symmetric offsets leave at least 151 disagreements (Table~\ref{tab:opt}). On AlpacaEval the corresponding minimum is 1,154 out of 1,289. These counts concern the minimum remaining \emph{total}, since the adjustment can both fix and induce disagreements. Differences between two seeds of the same policy also resist such corrections (Table~\ref{tab:optsense}). The bounds are descriptive. They do not separate training variability from a reproducible effect, identify a hidden feature or place a limit on corrections that use the answer itself.

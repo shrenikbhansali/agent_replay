@@ -26,6 +26,9 @@ Consider a feature that marks a particular turn of phrase. If this perfectly ide
 \paragraph{A failed prediction of magnitude.}
 Can these counts predict neural effects? A logistic model with one score per source admits exact recovery of credit from fitted scores and comparison counts (Appendix~\ref{app:flow}). Its forecast of reward changes by source pair has higher absolute error than predicting zero on strict H4 comparisons (0.284 vs.\ 0.262 logit units). A linear approximation helps here. Neither beats zero on both external banks. A slope fitted to H4 using credit differences alone does (Appendix~\ref{app:outside}).
 
+\paragraph{Why a source correction falls short.}
+Even with access to the test outcomes, a fixed adjustment per source pair cannot reconcile the decisions. Consider the 4,062 Arena comparisons where each policy's choice is stable across seeds. The policies disagree on 176. Moving their mean logits by equal and opposite amounts, optimized separately per source pair, leaves at least 151 disagreements. The bound follows from disjoint intervals of feasible adjustments (Appendix~\ref{app:correction}).
+
 \paragraph{A test using text alone.}
 For each response, count subword occurrences. Let $\phi$ be the unit vector of log counts weighted by inverse document frequency. Compute $w$ as the average $\phi(a)-\phi(b)$ over the 7,290 training ties, with $a$ credited. On a test pair predict a shift toward the answer with higher $w^\top\phi$. This replaces the geometry in Eq.~\ref{eq:theory} by an identity matrix. It requires no knowledge of the answer's author, test preference or raw slot.
 

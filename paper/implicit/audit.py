@@ -224,7 +224,64 @@ def outside():
     print("Verified locked enrollments, external margins, rankings, human votes and fresh generation")
 
 
+def correction():
+    spec = (
+        ("archive_3", {"strict": 1687, "ties": 267}),
+        ("external_random_3", {"arena": 5800, "alpaca": 43780}),
+    )
+    for name, counts in spec:
+        a = read("../neutral/" + name)
+        b = read("../neutral/offset_" + name)
+        protocol(a, "protocol", "counterfactual_score")
+        protocol(b, "plan", "offset_limit")
+        assert a["forecast"] == digest(SUB / "graph_forecast.json")
+        assert b["prior"] == digest(V4 / "neutral/archive_3.json")
+        assert a["cases"] == b["cases"] and a["n"] == b["n"] == 3
+        assert a["implementation"] == digest(ROOT / "src/v4/counterfactual_score.py")
+        assert b["analysis"] == digest(ROOT / "src/v4/report_offsets.py")
+        for task, n in counts.items():
+            stats = a["panels"][task]
+            assert stats["n"] == n
+            for arm in ("released", "reversed"):
+                stats0, stats1 = (stats["level"][arm][method] for method in ("zero", "linear"))
+                for key in ("distance", "disagree", "divergence", "square", "favor"):
+                    before, after = [q[key]["point"] for q in (stats0, stats1)]
+                    close(after - before, stats["change"][arm + "_" + key]["point"])
+                    close(after, np.mean(stats1[key]["per_seed"]))
+                close(
+                    stats1["disagree"]["point"] - stats0["disagree"]["point"],
+                    stats1["induced"]["point"] - stats1["repaired"]["point"],
+                )
+                if stats["graded"]:
+                    close(
+                        stats1["agreement"]["point"] - stats0["agreement"]["point"],
+                        stats["change"][arm + "_accuracy"]["point"],
+                    )
+            for goal in ("reconcile", "to_soft", "reverse_soft", "random_soft"):
+                y = b["panels"][task][goal]
+                total = y["unrestricted"]
+                assert total["n"] == 3 * n and y["mean"]["n"] == n
+                assert total["minimum"] <= y["shared"]["minimum"]
+                assert y["stable_mean"]["n"] * 3 == y["stable"]["n"]
+                assert y["stable_mean"]["before"] * 3 == y["stable"]["before"]
+                assert y["tol0.05"]["minimum"] <= y["tol0.01"]["minimum"] <= total["minimum"]
+                for k in ("minimum", "before", "protected", "n"):
+                    assert total[k] == sum(v[k] for v in y["by_seed"])
+                for v in [*y["by_seed"], *(z for k, z in y.items() if k != "by_seed")]:
+                    assert v["minimum"] <= v["protected"] <= v["before"] <= v["n"]
+                    # Every chain covers its own length and can save at most one.
+                    assert sum(int(j) * c for j, c in v["families"].items()) == v["n"]
+                    assert sum(v["families"].values()) == v["n"] - v["minimum"]
+                    if "one" in v:
+                        assert v["minimum"] <= v["one"]["minimum"] <= v["before"]
+            if task in ("arena", "alpaca"):
+                assert stats["change"]["released_disagree"]["ci95"][0] > 0
+                assert stats["change"]["released_distance"]["ci95"][0] > 0
+    print("Verified score corrections, task changes, and disjoint interval counts")
+
+
 def inspect():
+    correction()
     outside()
     versions()
     flows()

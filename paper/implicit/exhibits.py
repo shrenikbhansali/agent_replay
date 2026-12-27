@@ -716,7 +716,85 @@ def external():
             )
 
 
+def offsets():
+    dataset = (
+        ("archive_3", (("strict", "H4 strict"), ("ties", "H4 tied"))),
+        ("external_random_3", (("arena", "Arena"), ("alpaca", "AlpacaEval"))),
+    )
+    for filename, banks in dataset:
+        inputs = v4("neutral/" + filename)["panels"]
+        opt = v4("neutral/offset_" + filename)["panels"]
+        for key, name in banks:
+            a = inputs[key]
+            b = opt[key]
+            table = a["level"]["released"]
+            z, l = table["zero"], table["linear"]
+            row(
+                "adjust",
+                name,
+                f"{a['n']:,}",
+                *[num(cell["distance"]["point"], 3) for cell in (z, l)],
+                *[num(cell["disagree"]["point"]) for cell in (z, l)],
+                ci(a["change"]["released_disagree"]),
+                num(l["repaired"]["point"]),
+                num(l["induced"]["point"]),
+                num(a["level"]["random"]["disagree"]["point"]),
+            )
+            p = a["policies"]
+            row(
+                "both",
+                name,
+                *[
+                    num(p[v][k]["point"])
+                    for k in ("favor", "disagree")
+                    for v in ("zero", "half", "linear")
+                ],
+            )
+            for target, label in (
+                ("reconcile", "Two directions"),
+                ("to_soft", "To soft"),
+                ("random_soft", "Coin to soft"),
+            ):
+                task = b[target]
+                primary = task["unrestricted"]
+                sta = task["stable_mean"]
+                mean = task["mean"]
+                row(
+                    "offset",
+                    name if target == "reconcile" else "",
+                    label,
+                    *[
+                        f"{x:,}"
+                        for x in (
+                            primary["before"],
+                            primary["minimum"],
+                            primary["one"]["minimum"],
+                            task["shared"]["minimum"],
+                            mean["before"],
+                            mean["minimum"],
+                            sta["n"],
+                            sta["before"],
+                            sta["minimum"],
+                        )
+                    ],
+                )
+            x = b["reconcile"]
+            n = b["different_seeds"]["released_symmetric"]
+            row(
+                "offset_n",
+                name,
+                *[
+                    f"{x[level][k]:,}"
+                    for level in ("clean", "tol0.05")
+                    for k in ("n", "before", "minimum")
+                ],
+                f"{n['before']:,}",
+                f"{n['minimum']:,}",
+            )
+
+
 def main():
+    offsets()
     versions()
     forecasts()
     panels()

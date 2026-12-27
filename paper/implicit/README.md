@@ -44,3 +44,11 @@ On the frozen rosters, the high-credit source wins 3.97 percentage points more f
 1. Replicate from Qwen3-8B and OLMo 3 7B, then intervene on credit outside the original order. The [controlled experiment](../../prereg/v4_hidden_order.md) excludes every direct pair among eight generators from DPO. The [forecast](../../prereg/v4_order_forecast.md) reserves three further assignments.
 2. Test whether the switch to a neutral treatment preserves votes. A level between two extremes does not by itself establish that the resulting reward is useful.
 3. Keep the [public checkpoint audit](../../demo/preference/) separate unless it supplies evidence directly testing the paper's learning claim.
+
+### What a fixed score adjustment leaves behind
+
+The [single-policy test](../../prereg/v4_counterfactual_score.md) uses training counts and the identities of both sources to predict a separately fitted half-label comparator. On Arena and AlpacaEval, applying the proposed adjustment increases both absolute score error and disagreement. See [H4](../../results/v4/neutral/archive_3.json) and [external](../../results/v4/neutral/external_random_3.json) reports.
+
+The [interval experiment](../../prereg/v4_offset_limit.md) optimizes over all offsets per unordered generator pair with access to all counterfactual outcomes. Among 4,062 Arena comparisons stable within each training treatment, 176 have opposite decisions under the two treatments. Even with test information and every boundary counted as success, the minimum number of disagreements after equal and opposite offsets is 151. On AlpacaEval the corresponding count is 1,154 of 1,289. These are exact optima for the finite recorded margins and the specific class of corrections. They allow individual disagreements to move. See [H4](../../results/v4/neutral/offset_archive_3.json) and [external](../../results/v4/neutral/offset_external_random_3.json) counts. Variation between identical treatments also leaves a large residual.
+
+The build checks the interval counts against the disjoint families and reconciles the total from each separate seed. Reproduction of the private intervals additionally requires the complete response scores. The proof, sensitivities and same-treatment comparisons are in the final appendix.
