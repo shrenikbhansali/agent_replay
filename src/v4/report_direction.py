@@ -199,7 +199,7 @@ def run(k):
     cfg = dict(
         plan=rp.PROTO,
         probe=sha256_file(rp.PUBLIC / (k + ".json")),
-        code=sha256_file(__file__),
+        program=sha256_file(__file__),
         source=[sha256_file(Path(t.__file__)) for t in (d, dec, ext, ze, neg, read, omitted)],
     )
     out = tulu() if k == "base" else zephyr()

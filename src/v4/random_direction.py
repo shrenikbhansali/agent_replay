@@ -18,7 +18,9 @@ def verify(k):
     path = STORE / (k + ".npz")
     record = load_json(PUBLIC / (k + ".json"))
     assert record["sha"] == sha256_file(path)
-    assert record["model"] == k and record["plan"] == PROTO and record["code"] == sha256_file(__file__)
+    assert (
+        record["model"] == k and record["plan"] == PROTO and record["program"] == sha256_file(__file__)
+    )
     with np.load(path, allow_pickle=False) as data:
         a, b = data["bos"], data["average"]
     assert (
@@ -39,7 +41,7 @@ def run(k):
         verify(k)
         return
     if k == "base":
-        m, stamp = tr.model(k)
+        m, stamp = tr.model(k, None)
     else:
         root = model_path(k)
         spec = v.verify()["models"][k]
@@ -82,7 +84,7 @@ def run(k):
         stamp=stamp,
         sha=sha256_file(f),
         plan=PROTO,
-        code=sha256_file(__file__),
+        program=sha256_file(__file__),
         width=MODELS[k],
         torch=str(torch.__version__),
         single_min=float(corr.min().item()),
