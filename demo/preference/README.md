@@ -78,3 +78,25 @@ Subtract the common SFT output matrix from each DPO matrix, giving `D`. Neither 
 To read the **sign**, build an average of unit directions from other known model-file pairs and correlate the projected token changes with `w`. The designated HelpSteer model correlates +0.185 with the orientations of the public file. The six other models score between −0.010 and +0.011 on that file. The projected contrast restricted to the 7,168 inversions remains +0.179. The method uses other known mappings for calibration. This is a correlation among token types, with no direct claim about generations, behavioral preference rates, provenance of a specific row or utility of a trained model.
 
 For future releases, check assignment invariance to direction, the proximity of the second-best pairing and whether file identity is confounded with domain, token frequency, response length, data size or the SFT reference. The harder test keeps the candidate texts fixed and changes only which got credit.
+
+## Which response received credit?
+
+[Protocol](../../prereg/v4_choice_readout.md) · [All seven](../../results/v4/history/choices_full.json) · [Same scores](../../results/v4/history/omitted.json) · [Opposite labels](../../results/v4/history/conflict.json)
+
+The matching score above ignores orientation. For orientation, project each token's output change onto a common direction calibrated on the other model/file pairs. Center the projected values within the same count bins and divide by token counts. Sum over each side. For one dataset the same word can be useful even if it is ubiquitous in that domain. It must occur disproportionately on one side. Use the complete pairs to count tokens without their orientation. This is a transductive test. It may pick up aggregate length, topic and style.
+
+After fetching the public release files and running the matrix checks above, run the following commands. Use an empty private cache for a clean rebuild. The local indexes and tokenized responses should stay there.
+
+```sh
+python3 duels.py "$C" --full
+python3 decisions.py "$C" "$R/head_readout.json" "$R/choices_full.json" --full --check
+for task in omitted conflict
+do
+  python3 omitted.py "$C" "$task"
+  python3 omitted.py "$C" "$task" --reference "$R/head_readout.json" --out "$R/$task.json" --check
+done
+```
+
+The seven full-file orientation rates span 51.61–62.28%. Simple length rules win in several comparisons. On HelpSteer, the shorter answer gets 66.67%, versus 61.71% for the projection. Among the two UltraFeedback recipes, 2,872 pairs have exactly the same prompt and texts but opposite labels. Calibrate with the *other five* models. Subtract one model's projected score from the other's to say which file preferred which answer. This recovers 61.33%, against 67.53% by assigning the longer response to the aspect-mean file. Among 375 pairs within 10% of one another in length, the same two rates are 66.80% and 51.33%. Changing the subset changes the scientific conclusion.
+
+There is a smaller signal when replacing one answer by a comparison omitted from the training pair, with exactly the same public grade. On the aspect-mean and overall files, the projections respectively favor the selected positive in 52.07% and 53.76% of cases, and disfavor the selected negative in 53.29% and 53.30%. Comparing two unused alternatives yields 49.38% and 49.59%. These are corpus-level contrasts. They cannot establish a specific document's training membership or a causal effect. A [full-model check](../../prereg/v4_sibling.md) uses the same responses.
