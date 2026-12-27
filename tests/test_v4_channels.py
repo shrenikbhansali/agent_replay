@@ -62,5 +62,63 @@ class CreditTest(unittest.TestCase):
             c.proof("h4", r, list(range(32)))
 
 
+class ReportTest(unittest.TestCase):
+    def test_which_negative(self):
+        from v4 import report_channels as y
+        from tiebench import pair_choice as c
+
+        table = c.predict(
+            "h4",
+            [
+                dict(kind="low", sources=["w", "a", "b"]),
+                dict(kind="top", sources=["a", "b"]),
+                dict(kind="fixed", sources=["b", "w"]),
+            ],
+        )
+        rows = [
+            dict(group=1, models=["a", "b"], vote=0, mention=False),
+            dict(group=1, models=["b", "a"], vote=0, mention=False),
+            dict(group=2, models=["a", "b"], vote=1, mention=True),
+        ]
+        ids = np.arange(6).reshape(3, 2)
+        ref = np.full(6, -10.0)
+        pos = np.array([1, 0, 0, 1, 1, 0], float)[None]
+        vals = {"pp": ref + pos, "pm": ref - pos, "mp": ref + pos, "mm": ref - pos}
+        b = y.estimate(
+            "h4", "strict", rows, table, ref, np.full(6, 5), np.zeros(6, bool), ids, vals, draws=120
+        )
+        self.assertTrue(b["directional"])
+        self.assertEqual(b["estimates"]["negative_reward"]["groups"], 2)
+        self.assertEqual(b["estimates"]["negative_reward"]["point"], 100.0)
+        self.assertAlmostEqual(b["estimates"]["negative_logit"]["point"], 0.1)
+        self.assertEqual(b["estimates"]["clean_reward"]["n"], 2)
+        self.assertEqual(b["estimates"]["beneficiary_correct"]["point"], 100.0)
+        self.assertEqual(b["estimates"]["beneficiary_wrong"]["point"], -100.0)
+        self.assertEqual(b["estimates"]["interaction_on_negative"]["point"], 0.0)
+        self.assertEqual(b["estimates"]["negative_changed"]["point"], 100.0)
+        self.assertEqual(b["group_means"]["negative"]["support"], [3])
+
+    def test_pair_mass(self):
+        from v4 import report_channels as y
+
+        y_true = np.array([[1, -1, 3], [2, -2, 2]])
+        v = {"x": [1.5, 0, -1]}
+        ids = np.array([[0, 1], [1, 0], [0, 2]])
+        z = y.group_errors(ids, v, y_true)
+        self.assertAlmostEqual(z["metrics"]["x"]["mae"], 0)
+        self.assertEqual(z["metrics"]["x"]["sign"], 100)
+        np.testing.assert_allclose(z["metrics"]["x"]["seed_mae"], [0.5, 0.5])
+
+    def test_two_levels(self):
+        from v4 import report_channels as y
+
+        e = np.array([[1, -1, 1, -1], [3, 1, 3, 1]], float)
+        a = y.bootstrap([0, 0, 1, 1], {"x": (e, np.ones(4, bool))}, draws=400)
+        self.assertEqual(a["x"]["groups"], 2)
+        self.assertEqual(a["x"]["point"], 1)
+        np.testing.assert_array_equal(a["x"]["prompt95"], [1, 1])
+        np.testing.assert_array_equal(a["x"]["ci9875"], [0, 2])
+
+
 if __name__ == "__main__":
     unittest.main()
