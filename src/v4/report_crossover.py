@@ -4,6 +4,7 @@ import argparse
 import numpy as np
 from tiebench import load_json, save_json, sha256_file, hx
 from . import REPORT, RUN
+from .literal import PLAN as LITERAL, literal
 from .crossover import station, bank, read, ids, views
 from .crossover_lock import LOCK, SEEDS, MODELS, ARMS, PAIR, PY_PAIR
 from .cross_metrics import Writer, joint, sampler, matching, checking, efficiency
@@ -103,7 +104,14 @@ def analyze(p, field, pair, cache, measure, seeds, controls):
             candidates.update({"verify_" + k: v for k, v in checking(w, labels).items()})
         np.testing.assert_allclose(candidates["vs_assisted"], candidates["gain"] - candidates["loss"])
         scores[arm] = report(candidates)
-    result = dict(six=report(primary), policies=scores)
+    words = [
+        [[cache[a, j][1][k] for k in ("solo", pair[0] + "_0", pair[0] + "_1")] for j in seeds]
+        for a in ARMS[:2]
+    ]
+    matched = literal(primary, words, [p.proposals[x] for x in pair])
+    result = dict(
+        six=report(primary), literal=report(matched), literal_plan=sha256_file(LITERAL), policies=scores
+    )
     if controls and len(seeds) > 1:
         eq = groups["equal"]
         control = joint((eq, eq.rotate()), labels, feasible)

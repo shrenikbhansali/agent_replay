@@ -94,7 +94,7 @@ class CrossCase(unittest.TestCase):
             for a in ("first", "last", "equal", "base"):
                 for j in range(1, 2 if a == "base" else 4):
                     out = {"solo": encode(np.ones(4))}
-                    raw = {}
+                    raw = {"solo": ["main", "anchor" if a == "first" else "Anchor", "main", ""]}
                     for i in (0, 1):
                         t = int(i != (a == "last"))
                         raw["main_" + str(i)] = [pair[t]] * 4
@@ -109,6 +109,9 @@ class CrossCase(unittest.TestCase):
             self.assertEqual(actual["six"]["positive"]["counts"], [2] * 3)
             self.assertEqual(actual["six"]["strict_positive"]["all_seeds"], 2)
             self.assertEqual(actual["six"]["copies"]["any_seed"], 2)
+            self.assertEqual(actual["literal"]["six"]["counts"], [1] * 3)
+            self.assertEqual(actual["literal"]["in_view"]["counts"], [1] * 3)
+            self.assertEqual(actual["literal"]["four"]["counts"], [2] * 3)
             self.assertEqual(actual["noise"]["net"]["point"], 0.0)
             self.assertEqual(actual["net_minus_control"]["point"], 50.0)
             self.assertEqual(actual["policies"]["base"]["vs_assisted"]["point"], 50.0)

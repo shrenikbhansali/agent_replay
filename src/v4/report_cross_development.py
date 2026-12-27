@@ -13,6 +13,7 @@ from .overrides import LINEUPS, HISTORIES, SETS, evidence
 from .forecast import prior_run
 from .cross_metrics import Writer, sampler, matching, joint, efficiency
 from .writer_transitions import READERS
+from .literal import PLAN as LITERAL, literal
 
 MODELS = dict(bird=("qwen3", "ms24", "o37"), lcb=("o37", "o332", "phi14"), tab=("phi14", "gr8"))
 OTHERS = dict(bird=("equal",), lcb=("equal", "logged", "redraw"), tab=())
@@ -45,7 +46,7 @@ def texts(task, reader, arm, seed, panel):
         fn = lambda v: v["text"]
     else:
         fn = lambda v: v["sql"]
-    mapped = {}
+    mapped = {"solo": [fn(v) for v in raw["unaided"]]}
     for line in LINEUPS[task]:
         keys = ("ord_s1_first", "ord_s2_first") if task == "tab" else (line + "_s1", line + "_s2")
         for k in (*keys, "unaided"):
@@ -100,7 +101,9 @@ def assemble(task, reader):
             assert sample[k].sum(1).tolist() == theory["counts"]["first"][z]
         if task == "lcb":
             assert sample["copies"].sum(1).tolist() == theory["counts"]["first"]["joint_exact"]
-        panels[line] = (pair, writers, sample, labels, support)
+        words = [[[v["solo"], *v[line]] for v in outputs[a]] for a in ("first", "last")]
+        matched = literal(sample, words, [p.proposals[x] for x in pair])
+        panels[line] = (pair, writers, sample, labels, support, matched)
     return dict(**meta, receipts=files, bank=p.hashes, prior=sha256_file(prior)), p, panels
 
 
@@ -108,7 +111,7 @@ def run(task, reader, draws=10000):
     meta, p, panels = assemble(task, reader)
     measure = sampler(p.cluster, draws)
     results = {}
-    for line, (pair, writers, sample, labels, support) in panels.items():
+    for line, (pair, writers, sample, labels, support, matched) in panels.items():
         scores = lambda d: {k: measure(x) for k, x in d.items()}
         group = {a: efficiency(w) for a, w in writers.items()}
         group["pooled"] = {k: (group["first"][k] + group["last"][k]) / 2 for k in group["first"]}
@@ -128,7 +131,11 @@ def run(task, reader, draws=10000):
                 a["redraw_plain"] = b["assisted"] - a["assisted"]
                 a["redraw_fallback"] = b["fallback"] - a["fallback"]
         item = dict(
-            pair=list(pair), six=scores(sample), policies={a: scores(row) for a, row in group.items()}
+            pair=list(pair),
+            six=scores(sample),
+            literal=scores(matched),
+            literal_plan=sha256_file(LITERAL),
+            policies={a: scores(row) for a, row in group.items()},
         )
         if "equal" in writers:
             z = writers["equal"]
