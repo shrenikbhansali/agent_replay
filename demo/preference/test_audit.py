@@ -311,6 +311,36 @@ class Choices(unittest.TestCase):
         self.assertEqual(bits, ref)
         self.assertEqual(set(bits), {0, 1})
 
+    def test_unpaired_axes(self):
+        import unmatched
+
+        rng = np.random.default_rng(8327)
+        n, width = 5, 16
+        x = 0.05 * rng.standard_normal((n, n, width))
+        direction = readout.unit(rng.standard_normal(width))
+        for i in range(n):
+            x[i, i] += direction
+        v, r = unmatched.audit(x, np.ones(n))
+        for i in range(n):
+            self.assertGreater(v[i, i, 0] @ direction, 0.94)
+            self.assertGreater(abs(v[i, i, 1] @ direction), 0.94)
+            self.assertGreater(r[i, i], 0.87)
+        mats = np.stack([np.eye(n), -np.eye(n)])
+        stats = unmatched.trial_stats("check", mats)
+        self.assertEqual(stats["values"], [[n, n, n, n], [0, 0, 0, 0]])
+
+    def test_split_predictors(self):
+        import unmatched
+
+        rng = np.random.default_rng(45)
+        h = rng.integers(1, 7, size=(2, 2, 131))
+        p = readout.predictor(h, "tail")
+        cells = [rng.permutation(131) < 65 for _ in range(4)]
+        b = unmatched.feature_matrix([h], [p], cells, "tail")
+        self.assertEqual(b.shape, (131, 9))
+        np.testing.assert_allclose(b[:, 0], p["w"], atol=1e-7)
+        self.assertFalse(np.any(b[:, 1::2] * b[:, 2::2]))
+
     def test_zero_heads(self):
         import decisions
 
