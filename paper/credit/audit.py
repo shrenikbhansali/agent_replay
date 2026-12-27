@@ -95,6 +95,23 @@ def extension():
 
 
 def verify():
+    import sys
+
+    sys.path.insert(0, str(ROOT / "src"))
+    from tiebench.check_joint import validate
+
+    records = report("joint_information")
+    assert records["plan"] == digest("prereg/v4_joint_information.md")
+    assert records["followup"] == digest("prereg/v4_joint_followup.md")
+    n, _, cert = validate(records)
+    assert n == 3024
+    assert [
+        cert[k] for k in ("margins", "triples", "joint_solo", "pairwise", "condition", "grouped")
+    ] == [0, 2, 8, 10, 9, 10]
+    assert [cert[a + b] for a, b in product("SGB", repeat=2)] == [8, 2, 2, 2, 2, 2, 2, 2, 3]
+    base = records["panels"]["bird_qwen3"]["results"]["orig"]
+    assert base["bounds"]["joint_solo"]["positive"] == [0, 228]
+    assert all(p["proofs"]["joint_solo"]["positive"][0].get("101101", 0) == 0 for p in base["parts"])
     extension()
     orderidentity()
     for key, expected in read("paper/credit/evidence.json")["sources"].items():
@@ -125,6 +142,15 @@ def verify():
             assert d["literal_plan"] == digest("prereg/v4_literal.md")
             s = d["six"]
             c = lambda k: sum(s[k]["counts"])
+            paired = records["panels"][name]
+            assert paired["history"] == study["seeds"] and paired["verified"] == digest(
+                "results/v4/cross_development/" + name + ".json"
+            )
+            card = paired["results"][mode]
+            assert card["n"] == 3 * n and 3 * card["conflict"] == c("conflict")
+            for metric in ("positive", "reverse", "both", "net"):
+                expected = c(metric) if metric != "net" else c("positive") - c("reverse")
+                assert card["observed"][metric] == expected
             assert 0 <= c("copies") <= c("positive") <= c("both") <= c("conflict") <= 3 * n
             assert c("reverse") == 0
             close((c("positive") - c("reverse")) / n * 100 / 3, s["net"]["point"])

@@ -33,5 +33,10 @@ Across all 169 SQL crossovers, both Qwen writers copy the failing query exactly.
 
 We can ask for an even closer match. In 170 of the 581 BIRD cases the two Qwen writers give exactly the same passing query alone and that string is one of the two proposals. In 43 of these cases all six strings match the example in the introduction. Those 43 occurrences span 30 questions. Python and TabMWP have no cases in which both unaided answers equal the displayed correct text. The cross-task evidence concerns grades, with a separate check for copying on failure.
 
+\paragraph{Could the usual scores have told us?}
+Keep all six accuracies on conflicts, even separately by seed and which solver passed. These counts alone never force a positive $P-R$ in our ten comparisons, including the replacements below. On BIRD, keep even the complete distribution of each Qwen writer's three grades and how often both solve unaided. The same records permit either zero or 228 crossovers. We observe 169.
+
+What helps is knowing \emph{which} outcomes coincide. Adding the joint unaided count to the two separate distributions forces a positive net count in eight comparisons. Alternatively, keeping the distributions by database, contest or grade and title group suffices in all ten. The magnitude can remain quite uncertain (Appendix~\ref{app:joint}).
+
 \paragraph{What the test establishes.}
 The collector changes which error the writer makes under a fixed prompt. A correct unaided answer is an observed behavior. It gives no direct evidence of an internal verifier, and the model does not see a record of having produced that answer. The subset on which both writers solve alone depends on training. We therefore divide the main contrast by the size of the full bank.

@@ -1,0 +1,33 @@
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{llrrrrrrr}
+\toprule
+&&&\multicolumn{4}{c}{Successively more detailed records}&\multicolumn{2}{c}{Other records}\\
+\cmidrule(lr){4-7}\cmidrule(lr){8-9}
+Bank & Writer & Actual & Scores & Triples & Both solo & Pairwise & Restricted & Grouped\\
+\midrule
+\rows{margins}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Sharp ranges for the net number of crossovers $P-R$.} Each row preserves the seed and which solver passed. A superscript $+$ denotes a replacement. Scores keeps six accuracy counts. Triples additionally keeps each writer's complete three-grade histogram. Both solo adds the number both solve unaided. Pairwise further retains every pair of grade outcomes. The last two columns condition the triples on joint unaided success or break them down by group. These intervals describe possible associations among fixed grades. They do not quantify sampling error.}
+\label{tab:margins}
+\end{table*}
+
+\section{What can an evaluation log certify?}
+\label{app:joint}
+
+A log of marginal accuracies loses associations between calls. How much of Table~\ref{tab:main} could a reviewer deduce from less detailed summaries? Work on conflicts, separately within each seed and identity of the correct source. Write a triple of bits for each writer. The first is success without help. The second is success when the passing proposal occupies the slot favored by training. The third is success in the other order. Thus $P$ counts two 110 triples on the same problem and $R$ two 101 triples. In all cases we retain the size of each stratum.
+
+\paragraph{What two separate audits tell us.}
+Suppose $n$ questions are evaluated. For writer $h$, let $p_h$ and $r_h$ count 110 and 101. There are at most $\min(p_F,p_L)$ joint 110 cases and at least $(p_F+p_L-n)_+$, with $z_+=\max(0,z)$. Both endpoints are attainable by changing the pairing. For the net count, the sharp limits are
+\begin{align*}
+ L &= \max\{-\min(r_F,r_L),p_F+p_L-n\},\\
+ H &= \min\{\min(p_F,p_L),n-r_F-r_L\}.
+\end{align*}
+For the lower limit pair as many 101 triples together as possible. This leaves $n-\min(r_F,r_L)$ rows on which to minimize the 110 overlap. No table can beat this construction. Each joint 101 removes one row available for either positive event and raises the unavoidable positive overlap by at most one. Exchange the two events to get the upper limit. Sum the limits over strata. This also gives the Grouped column when strata additionally distinguish database, contest or grade and title.
+
+\paragraph{An independent check.}
+There are only 64 possible grade patterns. For every column except Grouped, we minimize and maximize the count over all integer histograms satisfying the specified summaries. We check each endpoint with an attaining histogram and a rational inequality. If $Ax=b$ denotes a record and $c$ the count vector to minimize, a vector $y$ with $A^\top y\le c$ certifies $c^\top x\ge\lceil b^\top y\rceil$ for all feasible integer tables. Change the sign of $c$ for maximization. The released check uses integer arithmetic. The bounds concern logical possibilities for a summary, without positing a model that realizes every possible table.
+
+\paragraph{Which pairing matters?}
+In an exploratory comparison we augment Triples with just one of nine joint success counts, one grade chosen from each writer. Joint unaided success gives a strictly positive lower bound in eight of ten panels. Pairing the orders that favor the failing proposal does so in three. Each other choice succeeds twice. The panels share writers and questions. These are descriptive counts. Preserving two separate histograms at finer resolution also helps, sometimes because few questions remain in each group. Keeping all six responses together recovers the exact event and permits checking the text of the errors.

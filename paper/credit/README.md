@@ -30,3 +30,13 @@ The first command checks numerical identities, source hashes and generated exhib
 ## Before submission
 
 Complete the separately designed transfer study. Check reporter recovery on the public data before expanding the position claim. Show any failure on the new panels, compare to direct solver choice, preserve the distinction between the personalized and shared action sets, and recheck all model and data terms for release. The title and the strongest claims should follow these tests.
+
+## Information in an evaluation record
+
+[Appendix G](information.tex) checks what remains identifiable when the pairing between calls is lost. The [record design](../../prereg/v4_joint_information.md) and [individual paired counts](../../prereg/v4_joint_followup.md) use the development grades only. Run the independent proof checker with Python 3.10+ from the repository root.
+
+~~~bash
+python3 src/tiebench/check_joint.py results/v4/joint_information.json
+~~~
+
+[The released file](../../results/v4/joint_information.json) contains six-bit histograms and mathematical certificates. No solver, model, response text or question identifier is needed for verification. Each bit indicates whether a writer succeeded, in order of unaided, passing proposal in favored slot, then passing proposal in other slot. Concatenate the First triple and the Last triple. Under this encoding 110110 is a crossover and 101101 its reverse. The separate [optimizer](../../src/tiebench/joint.py) uses SciPy. [Tests](../../tests/test_v4_joint.py) compare it to exhaustive enumeration on small examples.

@@ -432,6 +432,40 @@ def pairdata(train, inputs):
 
 
 def others():
+    hist = v4("joint_information")
+    for t, label in DATASETS.items():
+        if t != "bird":
+            line("margins")
+        for r, model in MODELS.items():
+            record = hist["panels"][f"{t}_{r}"]
+            assert record["verified"] == SOURCES[f"results/v4/cross_development/{t}_{r}.json"]
+            for k in ("orig", "upg"):
+                if k not in record["results"]:
+                    continue
+                table = record["results"][k]
+
+                def cell(level):
+                    a, b = table["bounds"][level]["net"]
+                    return f"$[{a},{b}]$"
+
+                suffix = "" if k == "orig" else "$^+$"
+                row(
+                    "margins",
+                    label + suffix,
+                    model,
+                    table["observed"]["net"],
+                    *[
+                        cell(col)
+                        for col in (
+                            "margins",
+                            "triples",
+                            "joint_solo",
+                            "pairwise",
+                            "condition",
+                            "grouped",
+                        )
+                    ],
+                )
     q = v4("cue_switch")
     for m, r in MODELS.items():
         a = q["readers"][m]["stats"]
@@ -500,7 +534,7 @@ def others():
     for r, label in MODELS.items():
         line("gs")
         pilot = v4(f"gs/exchange/{r}_pilot_1s")
-        for key, desc in (("original", label + " 2"), ("ties", "Ties"), ("unique", "Singles")):
+        for key, desc in (("original", label + " s2"), ("ties", "Ties"), ("unique", "Singles")):
             d = pilot["stats"][key]
             row("gs", desc, num(d["released"]["point"]), num(d["average"]["point"]), ci(d["gap"]))
     grab("results/oral/e12b_genselect_audit/summary.json")

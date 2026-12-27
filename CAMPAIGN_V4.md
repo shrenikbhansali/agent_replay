@@ -405,3 +405,21 @@ A new training experiment holds **the complete input and answer sequence identic
 | LiveCodeBench | OLMo 3 7B | 864 | 440 | 140,758 | 0.313% |
 
 These are input counts only. First-disagreement, later-token, full-credit and no-preference objectives satisfy the loss identity in an independent tiny-model smoke test. Behavioral evidence requires training. The crucial comparison uses the unrestricted greedy answer on the BIRD and Spider public conflicts and on APPS. Use `python3 jobs/v4_catalog.py token-sql token-python` to see missing jobs. The two control groups for each add suffixes -control and -next. After a complete GPU receipt, use a separate CPU submission with `python3 -m v4.token_design check sql qwen3 forkF 142701`. The GPU and CPU must share the same source. After all four primary jobs, run `python3 -m v4.report_token bird qwen3 --n 1`, also spider, and apps once available. Use --series full with --n 3 after all controls and replications.
+
+## What ordinary score summaries imply
+
+[Design](prereg/v4_joint_information.md) · [Follow-up](prereg/v4_joint_followup.md) · [Anonymous grade histograms and proofs](results/v4/joint_information.json) · [Independent verifier](src/tiebench/check_joint.py) · [Appendix G](paper/credit/information.tex)
+
+We already knew the six-call joint count. The question was whether a reader of a much simpler evaluation would be forced to reach the same conclusion. On each conflict we record success alone, success with a passing proposal in the training-favored slot and success with that proposal in the other slot. A positive case requires both writers to have pattern 110 on the same question. A reverse case requires both to have pattern 101. The outcome is their difference, in counts. Each log retains seed and identity of the unique passing proposal.
+
+| Preserved statistics | Positive lower endpoint, of ten | Original Qwen BIRD net interval | Actual net |
+|---|---:|---:|---:|
+| Six counts only | 0 | [−37,341] | 169 |
+| Both writers' full three-response histograms | 2 | [−2,228] | 169 |
+| Also how many both solved unaided | 8 | [−2,228] | 169 |
+| Also all pairwise distributions | 10 | [123,222] | 169 |
+| Separate histograms by database, contest or grade and title group | 10 | [12,211] | 169 |
+
+The evaluation record matters. We have a table with **zero** positive or reverse crossovers and another with 228 positives, both matching the original Qwen BIRD two histograms and number of joint unaided successes, within seed and passing source. Grouping by database already forces a positive direction. Its interval remains wide. These are possibilities allowed by the record, without claiming a particular training process realizes them. All results use the same ten dependent panels as the common-order study.
+
+The follow-up checks all nine possible additional cross-writer success counts. Joint solo success is the most helpful on these panels (8), joint success under the two orders favoring the failing proposal next (3), with two positive lower bounds for every other choice. A second implementation checked 3,024 extremal tables and matching rational dual inequalities, with a separate formula for fine grouping. Run the [verification instructions](paper/credit/README.md) without access to the training archive. No new writer checkpoints or reserved grades were accessed.
