@@ -214,3 +214,24 @@ All numbers average 1,000 orders per history and seed. A paired direct test uses
 **Free-response comparison.** For the separate decision of which position benefits more, the [unrestricted SQL writers](results/v4/incremental/writer_bird_qwen3_3s.json) need 32.66% (Qwen) and [37.33%](results/v4/incremental/writer_bird_o37_3s.json) (OLMo) of the full new solver and writer calls. The [Python development](results/v4/incremental/writer_lcb_qwen3_3s.json) comparison needs 68.50% and [67.53%](results/v4/incremental/writer_lcb_o37_3s.json). There is no grade screen for the free-response setting. Counting writer calls as if they cost the same as short selection prompts would be misleading.
 
 **Next practical comparison.** A [fixed calibration trial](prereg/v4_target_trial.md) and [implementation](src/v4/target_trial.py) compare the source adjustment to spending 32, 64 or 128 graded target problems on policy choice, with selection from simple and expanded menus. Every trial excludes calibration problems, with a second version excluding whole databases. The primary competitive comparison remains unmodified.
+
+## A correct answer before seeing any proposals
+
+[Development protocol](prereg/v4_overrides.md) · [Checked reports](results/v4/overrides) · [All 256 combinations of grades](tests/test_v4_overrides.py)
+
+The **same writer** can solve a task unaided, succeed with a passing proposal in its training-favored position and fail on the same pair in the opposite order. This costs 8.82 and 5.17 pp net of the reverse pattern over the full 934 SQL questions for Qwen and OLMo. The initial Python figures are 5.81 and 3.02 pp and the TabMWP figures are 14.10 and 11.67 pp. History-specific unaided skill may change, so this by itself is a descriptive partition.
+
+After seeing that result we asked a stricter question. On the **same problem with the same seed, both writers succeed independently**. Then present the **same two proposals** to both. First succeeds only with the winner first, Last succeeds only with the winner last. The opposite coincidence would have both writers succeeding only when the winner was *away* from the slot favored by their training. This joint criterion was added retrospectively. Use an independent prospective test before leading with it.
+
+| Reader and original lineup | Both solve alone on a conflict, problem-seed pairs | Complete crossover | Opposite | Both copy the wrong proposal | Unique questions with crossover in any / all seeds | Net contribution, pp [95%] |
+|---|---:|---:|---:|---:|---:|---:|
+| [Qwen SQL](results/v4/overrides/bird_qwen3.json) | 581 | 169 | 0 | Unmeasured | 90 / 29 | 6.03 [3.85, 8.71] |
+| [OLMo SQL](results/v4/overrides/bird_o37.json) | 165 | 75 | 0 | Unmeasured | 46 / 7 | 2.68 [1.29, 4.37] |
+| [Qwen Python](results/v4/overrides/lcb_qwen3.json) | 57 | 31 | 0 | 28 | 15 / 7 | 4.68 [1.96, 7.82] |
+| [OLMo Python](results/v4/overrides/lcb_o37.json) | 32 | 11 | 0 | 11 | 6 / 1 | 1.66 [0.29, 3.69] |
+| [Qwen TabMWP](results/v4/overrides/tab_qwen3.json) | 128 | 76 | 0 | 74 | 49 / 5 | 7.24 [3.22, 12.85] |
+| [OLMo TabMWP](results/v4/overrides/tab_o37.json) | 168 | 62 | 0 | 59 | 41 / 5 | 5.90 [2.36, 9.84] |
+
+The final column counts joint minus opposite events per question across all three seeds and the full bank. The pairs are repeated measures, not independent examples. We used the common set of two training rules and six responses per question and seed. No SQL or Python event involved a truncated prompt. [Reconstructed sizes](results/v4/overrides/tab_lengths.json) show no truncation on TabMWP either. Different batches of the same TabMWP prompts give 77 vs 76 joint events for Qwen and 62 vs 62 for OLMo. The TabMWP training record uses an ordered target digest, so [the check](src/v4/overrides.py) separately recovers that digest for each arm and checks target multisets within every update. These writers use many more ties than the negative TabMWP format experiment, a different pair of solvers and a different output interface. The effects do not contradict one another.
+
+The TabMWP development comparison of Logged and Redraw is separate. Under scarce single winners, Qwen loses 19.62 pp and OLMo loses 6.71 pp. Cases solved unaided by both writers contribute 9.19 and 2.95 pp of those drops. Lost successes that turn into the wrong proposal's final number amount to 19.76 and 8.57 pp before offsetting other gains. Granite loses every one of the 125 development conflicts, and its answers are usually shorter. Identity, phrasing and length remain confounded.
