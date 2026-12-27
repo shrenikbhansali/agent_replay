@@ -565,12 +565,164 @@ def versions():
         )
 
 
+def external():
+    v4("hidden/generation_lock")
+    enrollment = v4("hidden/external_lock")
+    pop = v4("hidden/external_3s_controls")["frames"]
+    rank = v4("order/zs/rank_3s_ctrl")["panels"]
+    lexical = v4("hidden/lexical_external")["panels"]
+    graph = v4("hidden/graph_test/zs_natural_3")["panels"]
+    free = v4("free/zs/natural_3s")["panels"]
+    names = {"arena": "Arena", "alpaca": "AlpacaEval", "ifeval": "IFEval"}
+    for hist, label in (
+        ("released", r"\Rel{}"),
+        ("random", r"\Rand{}"),
+        ("tie_aware", r"\Soft{}"),
+        ("reversed", r"\Rev{}"),
+    ):
+        row(
+            "outside",
+            label,
+            *[num(pop[t]["point"]["all"][hist]["reward"]) for t in ("arena", "alpaca")],
+            num(pop["arena"]["point"]["strict"][hist]["agreement"]),
+        )
+    line("outside")
+    row(
+        "outside",
+        r"$\Delta$",
+        *[num(pop[t]["differences"]["higher_all"]["point"]) for t in ("arena", "alpaca")],
+        num(pop["arena"]["differences"]["human_strict"]["point"]),
+    )
+    for task in ("arena", "alpaca"):
+        label = names[task]
+        x = pop[task]["differences"]
+        rec = rank[task]
+        meta = enrollment["panels"][task]
+        assert meta["pairs"] == x["higher_all"]["n"]
+        if task != "arena":
+            line("crosscheck")
+            line("ranksout")
+        for name, key in (
+            ("All", "higher_all"),
+            ("No names", "higher_anonymous"),
+            ("Uncut", "higher_unclipped"),
+            ("Length ratio $\\leq1.25$", "higher_comparable"),
+            ("Intersection", "higher_conservative"),
+            ("Without H4 test", "higher_outside_h4"),
+            ("Exact ID", "higher_exact"),
+            ("Without pilot", "higher_new_prompts"),
+            ("User tied", "higher_human_tie"),
+            ("User chose high", "human_user_high"),
+            ("User chose low", "human_user_low"),
+            ("User decisive", "human_strict"),
+            ("Token means", "norm"),
+            ("Raw", "raw"),
+            (r"\Rel{} minus \Soft{}", "released_minus_tie_aware"),
+            (r"\Rel{} minus \Rand{}", "released_minus_random"),
+        ):
+            if key not in x:
+                continue
+            y = x[key]
+            row(
+                "crosscheck",
+                label if key == "higher_all" else "",
+                name,
+                f"{y['n']:,}",
+                f"{y['groups']:,}",
+                ci(y),
+                *[num(z) for z in y["per_seed"]],
+            )
+        for tag, key in (
+            ("Reversed", None),
+            ("Soft", "released_soft"),
+            ("SFT", "released"),
+            ("Random vs. Soft", "random_soft"),
+            ("Sign", "sign"),
+            ("Per token", "norm"),
+            ("Intersection", "conservative"),
+        ):
+            c = rec["main"] if key is None else rec["sensitivity"][key]
+            row(
+                "ranksout",
+                label if key is None else "",
+                tag,
+                f"{c['correct']:g}/{c['pairs']}" if c["connected"] else "---",
+            )
+        lm = lexical[task]
+        for i, k in enumerate(["lexical", "length", "exposure"]):
+            row(
+                "textout",
+                label if i == 0 else "",
+                k.title(),
+                ci(lm["contrasts"][k]),
+                num(100 * lm["concordance"][k]["rate"]),
+            )
+        for key in ("zero", "slope", "h4"):
+            z = rec["prediction"][key]
+            row(
+                "forecastout",
+                label if key == "zero" else "",
+                {"zero": "Zero", "slope": "Credit", "h4": "Source"}[key],
+                num(z["mae"]),
+                num(z["mse"]),
+                num(z["sign"]),
+            )
+        g = graph[task]["metrics"]
+        row(
+            "groupout",
+            label,
+            *[
+                num(g[k]["mae"], 3)
+                for k in ("zero", "graph", "linear", "cal_graph", "cal_linear", "cal_exposure")
+            ],
+        )
+    for key, name in (
+        ("identify", "Text"),
+        ("longer", "Longer"),
+        ("length", r"$\Delta$ tokens"),
+        ("limit", r"$\Delta$ at cap"),
+    ):
+        row("newtext", name, *[num(free[t]["results"][key]["point"]) for t in ("ifeval", "alpaca")])
+    for task in ("ifeval", "alpaca"):
+        if task != "ifeval":
+            line("freedetail")
+        for key, name in (
+            ("identify", "Text"),
+            ("excerpt32", "First 32"),
+            ("excerpt64", "First 64"),
+            ("whole", "Shared length"),
+            ("exact128", "Exact 128"),
+            ("both_stop", "Both stopped"),
+            ("both_pass", "Both passed"),
+            ("longer", "Longer"),
+            ("over_longer", "Text minus longer"),
+            ("length", r"$\Delta$ tokens"),
+            ("words", r"$\Delta$ words"),
+            ("limit", r"$\Delta$ at cap"),
+            ("pass", r"$\Delta$ strict accuracy"),
+            ("pass512", r"$\Delta$ strict at 512"),
+        ):
+            if key not in free[task]["results"]:
+                continue
+            z = free[task]["results"][key]
+            row(
+                "freedetail",
+                names[task] if key == "identify" else "",
+                name,
+                f"{z['n']:,}",
+                z["groups"],
+                ci(z, "ci975"),
+                *[num(v) for v in z["per_fit"]],
+            )
+
+
 def main():
     versions()
     forecasts()
     panels()
     ranking()
     writing()
+    external()
     for name, rows in TABLES.items():
         save(f"tables/{name}.tex", ("\n".join(rows) + "\n").encode())
     state = dict(sources=SOURCES, outputs=ART)

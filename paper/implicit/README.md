@@ -6,7 +6,7 @@ This is the public preference-data direction on the `acl-v4` branch. It has a di
 
 ### Evidence status
 
-The [original protocol](../../prereg/e15_zephyr_h4_dpo.yaml) and [original outcomes](../../results/oral/e15_zephyr_h4_dpo/summary.json) are essential. The planned criterion required a difference on both summed and per-token likelihood margins. It failed. The manuscript's main results come from subsequent analyses of the same paired training runs. They are **exploratory**. We need new data and models before selecting this version for submission.
+The [original protocol](../../prereg/e15_zephyr_h4_dpo.yaml) and [original outcomes](../../results/oral/e15_zephyr_h4_dpo/summary.json) are essential. The planned criterion required a difference on both summed and per-token likelihood margins. It failed. The H4 analysis is **exploratory**. We fixed [external predictions](../../prereg/v4_hidden_external.md), [source recovery](../../prereg/v4_external_rank.md) and a [new generation test](../../prereg/v4_anonymous_generation.md) before measuring the corresponding external outcomes. All use the same archived Zephyr fits. Modern reader tests are separate.
 
 | Question | Analysis code | Evidence |
 |---|---|---|
@@ -18,6 +18,9 @@ The [original protocol](../../prereg/e15_zephyr_h4_dpo.yaml) and [original outco
 | Can training counts predict its size? | [Model](../../src/tiebench/credit_graph.py), [evaluation](../../src/v4/report_graph.py) | [All training graphs](../../results/v4/hidden/graphs.json), [frozen forecasts](../../results/v4/hidden/graph_forecast.json), [H4](../../results/v4/hidden/graph_test/zs_archive_3.json) |
 | Can the text predict it? | [Direction](../../src/v4/uf_lexical.py), [metrics](../../src/v4/report_lexical.py) | [All predictors](../../results/v4/hidden/lexical_h4.json) |
 | Does this affect free writing? | [Text](../../src/v4/hidden_generation.py), [sensitivity](../../src/v4/generation_sensitivity.py) | [IFEval](../../results/v4/hidden/generation.json), [excerpts](../../results/v4/hidden/generation_sensitivity.json), [terminal markers](../../results/v4/hidden/end_marker.json) |
+| How do the answers from two other banks move? | [Training credit transfer](../../src/v4/report_uf.py), [rank recovery](../../src/v4/report_external_rank.py) | [Locked banks](../../results/v4/hidden/external_lock.json), [four arms](../../results/v4/hidden/external_3s_controls.json), [source order](../../results/v4/order/zs/rank_3s_ctrl.json) |
+| Do training-only predictions travel? | [Word statistics](../../src/v4/report_lexical.py), [comparison counts](../../src/v4/report_graph.py) | [Text and length](../../results/v4/hidden/lexical_external.json), [graph forecasts](../../results/v4/hidden/graph_test/zs_natural_3.json) |
+| Does the difference in writing persist? | [Decoding and grading](../../src/v4/report_free.py) | [Enrollments](../../results/v4/hidden/generation_lock.json), [three paired fits](../../results/v4/free/zs/natural_3s.json) |
 
 The extraction script and raw data revisions, the checkpoints, training settings, comparisons and negative controls are discussed in the paper. The fitted policies are new LoRA runs from a supervised checkpoint. A public Zephyr model is an observational comparator. Section F shows why its scores could mislead. The October training file contains 1,761 of the 2,000 exact revised test prompts. The training manifest of this public model remains unknown. The regression has access to two policies and opaque group IDs per comparison. Claims about a single model's provenance, quality loss, or explicit source recognition are unwarranted.
 
@@ -32,9 +35,12 @@ bash paper/implicit/make.sh check
 
 The first command checks the aggregate arithmetic and regenerates the table bodies and vector graphics in memory to compare their bytes. The build used Matplotlib 3.7.1, NumPy 1.24.3 and DejaVu Sans. PDF figure bytes can differ under other versions. The second command also rebuilds the PDF, checks cross-references, page placement and TeX warnings. To intentionally refresh the generated exhibits after editing their source, run `bash paper/implicit/make.sh` before checking.
 
+### What changed in this revision
+
+On the frozen rosters, the high-credit source wins 3.97 percentage points more frequently on Arena and 4.21 on AlpacaEval under the released labels than under the reversed labels. The same comparison reduces Arena vote agreement 1.36 points. The reconstruction recovers 30/36 and 43/55 source relations respectively. The held-out text test identifies the writer over 61% of the time in both cases. Length is competitive. Read the paper for denominators, intervals, failures and distinctions between primary endpoints and diagnostics.
+
 ### Next decisions
 
-1. Test transfer on independent prompts with no source labels shown to the model. [Arena and AlpacaEval protocol](../../prereg/v4_hidden_external.md) and [frozen rankings](../../prereg/v4_external_rank.md). Keep the enrollment, overlap exclusions and paired controls fixed.
-2. Replicate from Qwen3-8B and OLMo 3 7B, then intervene on credit outside the original order. The [controlled experiment](../../prereg/v4_hidden_order.md) excludes every direct pair among eight generators from DPO. The [forecast](../../prereg/v4_order_forecast.md) reserves three further assignments.
-3. Confirm or limit the [writing result](../../prereg/v4_anonymous_generation.md) with longer completions, actual stop indicators and two other prompt sets. The [ending experiment](../../prereg/v4_terminal.md) separates priority on asymmetrically clipped pairs.
-4. If a new test fails, show where the claim stops. The paper currently has no completed prospective replication of its main finding.
+1. Replicate from Qwen3-8B and OLMo 3 7B, then intervene on credit outside the original order. The [controlled experiment](../../prereg/v4_hidden_order.md) excludes every direct pair among eight generators from DPO. The [forecast](../../prereg/v4_order_forecast.md) reserves three further assignments.
+2. Test whether the switch to a neutral treatment preserves votes. A level between two extremes does not by itself establish that the resulting reward is useful.
+3. Keep the [public checkpoint audit](../../demo/preference/) separate unless it supplies evidence directly testing the paper's learning claim.

@@ -1,0 +1,111 @@
+\clearpage
+\section{Predictions on other answer banks}
+\label{app:outside}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Bank&Sample or outcome&Rows&Prompts&Change [95\%]&131601&131602&131603\\
+\midrule
+\rows{crosscheck}
+\bottomrule
+\end{tabular*}
+\caption{\textbf{Cross-corpus comparisons.} The first row in each block gives the primary change in the win rate of the source with higher credit, \Rel{} minus \Rev{}, in percentage points. Section~\ref{sec:transfer} gives 97.5\% intervals for the two primary contrasts. User chose high, User chose low and User decisive measure changes in agreement with a vote. User tied measures the change in high-credit wins on ties. Token means uses length-normalized log probabilities relative to the reference. Raw uses total log probability under each policy. All intervals here are marginal.}
+\label{tab:crosscheck}
+\end{table*}
+
+\paragraph{Separation from the exploratory analysis.}
+After the H4 analysis, we froze the enrollments, the higher-credit rule, primary outcomes, fitted adapters and source mapping before computing external rewards. We fixed the reconstruction test separately. We make no claim of first use of either corpus. Earlier development included two-response prompts on 256 Arena ties. Forty retained prompts overlap that pilot. Each bank contains one prompt in the H4 test set, and one prompt is shared across banks. We show exclusions separately in Table~\ref{tab:crosscheck}.
+
+\paragraph{Enrollment.}
+Starting from 57,477 entries in the public Arena 55k file \citep{chatbot}, retain single-turn comparisons with two matched generators and distinct nonempty responses. Of 5,807 matches, seven overlap preference training and are removed. Include the dated API variants of GPT-3.5-Turbo and GPT-4 under the corresponding root names. Exact ID excludes comparisons requiring aliases.
+
+For AlpacaEval \citep{alpacaeval} we use the published outputs at revision \texttt{cd543a1} with eleven matched sources. The roster includes Alpaca-7B, Falcon-40B-Instruct, GPT-3.5-Turbo-0613, GPT-4-0613, Llama-2-Chat (7B, 13B and 70B), UltraLM-13B, Vicuna-33B-v1.3 and WizardLM (13B and 70B). We normalize version and checkpoint suffixes. There are 804 instructions with one unambiguous answer per source, 796 after excluding normalized training prompts. All 55 comparisons on each are retained. Identical answers earn half a win.
+
+\paragraph{Scoring.}
+Use the template, prompt and total token caps and end marker treatment of preference fitting. Resample normalized prompts and paired seeds with replacement for 10,000 replicates, preserving all evaluations on a prompt and seed. Each Arena comparison contributes once. Each instruction receives equal weight on the full AlpacaEval bank. Conditioned subgroups can have different numbers of comparisons. We exclude literal mentions under a fixed regular expression or any clipping. The intersection combines both exclusions and requires the longer answer to have at most 1.25 times as many tokens as the other. Omitting one source at a time, shifts range from 2.23 to 5.47 points on Arena and 3.14 to 5.41 on AlpacaEval.
+
+\begin{table}[!ht]
+\tabhead
+\begin{tabular}{llr}
+\toprule
+Bank& Comparison & Correct\\
+\midrule
+\rows{ranksout}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Recovering the original credit order.} The first three lines in each block compare \Rel{} to another fit or its reference. Sign and Per token use only the sign or per-token scores for \Rel{} versus \Rev{}. The intersection filter matches Table~\ref{tab:crosscheck}.}
+\label{tab:ranksout}
+\end{table}
+
+\paragraph{Results on source groups.}
+We predicted that Eq.~\ref{eq:rank} would recover at least three quarters of all relations in each bank, with 97.5\% lower limits above half. The fit sees only two source keys per pair and a signed log odds change. A hash of the comparison index sets the orientation. The regression has no access to training credit, texts, labels or alias strings. We reveal the mapping afterwards to count concordant pairs. All prompt and fit resamples remain connected. Per seed we recover 31, 31 and 29 relations on Arena and 41, 45 and 43 on AlpacaEval. Table~\ref{tab:ranksout} repeats the controls. The intervals condition on a fixed roster.
+
+\begin{table*}[!t]
+\begin{minipage}[t]{.49\linewidth}
+\tabhead
+\tight
+\begin{tabular}{llrr}
+\toprule
+Bank& Predictor& Net [95\%]& Hit\\
+\midrule
+\rows{textout}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Predicting which response benefits.} Net is the percentage-point change in reward choices toward each predictor on all comparisons. Hit gives the percentage correct among switches. Exposure is training credit. Length uses the direction suggested by training ties.}
+\label{tab:textout}
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}
+\tabhead
+\tight
+\begin{tabular}{llrrr}
+\toprule
+Bank& Rule& MAE& MSE& Sign\\
+\midrule
+\rows{forecastout}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Individual predictions.} Absolute error in nats, squared error in nats squared and direction accuracy (\%) for change in log odds between policies. A zero forecast gets half credit.}
+\label{tab:forecastout}
+\end{minipage}
+\end{table*}
+
+\paragraph{Text and length.}
+The word statistic uses training comparisons alone, with weights fixed before the external tests. Table~\ref{tab:textout} uses a prediction for each input. Conditioning on switches tells us how often its predicted beneficiary wins when policies differ. Net change also reflects switch frequency. Its excess over length has a 95\% interval of [0.31, 2.59] points on Arena and [2.88, 4.56] on AlpacaEval. It can use format, topic, tokenization or writing patterns. On strict H4, after centering within source pairs and length bins, correlation with the continuous change was only 0.09.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Without test calibration}&\multicolumn{3}{c}{Slope from strict H4}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Bank&Zero&Logistic&Linearized&Logistic&Linearized&Credit\\
+\midrule
+\rows{groupout}
+\bottomrule
+\end{tabular*}
+\caption{\textbf{Absolute error in DPO logit units for source pairs.} Average changes within each observed edge before measuring error, then weight edges by comparison count. No fit uses external outcomes. The linearized model's performance in the H4 analysis does not extend to unscaled predictions on these answers.}
+\label{tab:groupout}
+\end{table*}
+
+\paragraph{Predicting magnitude.}
+First, on each new comparison forecast the change using the two source scores estimated from strict H4 responses, or a slope on relative credit also estimated on H4. One still needs aliases to make these predictions. On Arena, Table~\ref{tab:forecastout} shows that both improve over zero by squared error but lose on absolute error. On AlpacaEval both improve on both metrics. Second, predict group means from training counts (Table~\ref{tab:groupout}). A calibrated slope on credit improves on zero, while the unscaled logistic scores and their first-order approximation both have larger errors than zero. These failures caution against converting a recovered rank into a quantitative prediction.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Bank&Result&Pairs&Prompts&Value [97.5\%]&131601&131602&131603\\
+\midrule
+\rows{freedetail}
+\bottomrule
+\end{tabular*}
+\caption{\textbf{Greedy decoding with actual stop indicators.} Identification rates are percentages. Text and Longer use the same pairs. Their difference uses percentage points. Other changes compare \Rel{} with \Rev{} in token or word counts and percentage points for cap exhaustion or strict IFEval accuracy. The last three columns give individual seed estimates. Conditional estimates are descriptive.}
+\label{tab:freedetail}
+\end{table*}
+
+\paragraph{New free responses.}
+We used the initial 256 IFEval prompts to establish a direction. Before decoding further we fixed the test on the remaining 285 prompts and 796 AlpacaEval instructions. We used no external judge for these answers. Greedy decoding stops at the first configured terminator or 1,024 generated tokens. We store the actual token count excluding the stop marker. In the 512-token pilot we could only infer stopping from retokenized text. We score stripped, decoded responses without special markers and give ties half credit. Empty generations stay in the denominator. Use the first $m$ tokens with $m$ the minimum of 128 and the two token counts after retokenization.
+
+Table~\ref{tab:freedetail} changes the maximum to 32 and 64, removes it, or requires both responses to supply all 128 tokens. We also condition on both stopping before the cap or both satisfying all IFEval instructions. These latter comparisons select on outcomes. For each of identification and length we required positive differences from chance or zero on every seed and lower endpoints above that reference at 97.5\% coverage on both banks. These were separate tests. Text minus longer compares the excerpt score to a rule with access to both complete lengths. Neither rule reliably beats the other. The pass rows use the upstream checker on actual responses or the first 512 tokens of the same trajectory. They do not compare independent decoding strategies.

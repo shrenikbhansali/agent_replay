@@ -1,0 +1,27 @@
+\section{From collection order to user votes}
+\label{sec:transfer}
+
+Could the effect be specific to the UltraFeedback grader? We fixed a directional prediction before computing these rewards on two other banks. For each pair predict a shift toward the source with higher credit $e_g$ on UltraFeedback training ties. This uses no scores or votes from the new collections. We keep the original fits. A comparison still involves two separate model calls, with the source mapping available only to the analyst.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{lrrr}
+\toprule
+&\multicolumn{2}{c}{High-credit wins}&User agrees\\
+\cmidrule(lr){2-3}
+Training&Arena&AlpacaEval&Arena\\
+\midrule
+\rows{outside}
+\bottomrule
+\end{tabular}
+\caption{\textbf{New answer banks.} Columns 1--2 give the share of wins (\%) for the source with greater training credit. Column 3 gives agreement with decisive Arena votes. $\Delta$ is \Rel{} minus \Rev{} in points. The votes do not enter our prediction or adapter training.}
+\label{tab:outside}
+\end{table}
+
+\paragraph{Reward choices.}
+In Chatbot Arena \citep{chatbot}, we match nine sources to 5,800 single-turn comparisons, including human ties. In the public AlpacaEval responses \citep{alpacaeval} we compare all 55 pairs of eleven sources on each of 796 instructions. We remove normalized prompts from preference training. We use no AlpacaEval judgments. A dated model name can denote another version of the same generator (Appendix~\ref{app:outside}).
+
+The predicted win rate rises by \textbf{3.97 points} [2.98, 5.00] on Arena and \textbf{4.21} [3.65, 4.77] on AlpacaEval (Table~\ref{tab:outside}). All six paired differences are positive. Both clear the prespecified two-point threshold for the estimate. Intervals use 97.5\% coverage on each bank, resampling paired fits and whole prompt groups. The ordering also transfers. Re-estimating Eq.~\ref{eq:rank} on each bank recovers 30 of 36 source relations [28, 33] and 43 of 55 [40, 46].
+
+\paragraph{Human choices.}
+Among 3,957 decisive Arena votes, agreement rises 3.29 points when the user selected the higher-credit source and falls 4.84 when the user chose the other. The latter group is larger (2,265 votes). In this mix, \Rel{} agrees with users \emph{less} often, by 1.36 points [0.36, 2.38] at 95\%. This secondary result concerns the implicit reward on these responses. It does not measure how users would judge newly generated answers.

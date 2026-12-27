@@ -140,7 +140,92 @@ def versions():
     print("Verified historical joins, negative counterfactuals, weight pins and score partitions")
 
 
+def outside():
+    en = read("external_lock")
+    test = read("external_3s_controls")
+    lex = read("lexical_external")
+    rank = read("../order/zs/rank_3s_ctrl")
+    gen = read("../free/zs/natural_3s")
+    rules = read("generation_lock")
+    protocol(en, "protocol", "hidden_external")
+    protocol(rank, "protocol", "external_rank")
+    protocol(rules, "protocol", "anonymous_generation")
+    assert test["lock"] == rules["prior"] == digest(SUB / "external_lock.json")
+    assert gen["design"] == digest(SUB / "generation_lock.json")
+    assert test["seeds"] == [131601, 131602, 131603]
+    assert en["common_prompts"] == 1
+    for task, n, groups, k in (("arena", 5800, 5600, 9), ("alpaca", 43780, 796, 11)):
+        frame = test["frames"][task]
+        b = rank["panels"][task]
+        i = en["panels"][task]
+        assert n == b["n"] == i["pairs"]
+        assert groups == b["stats"]["prompts"] == i["prompts"]
+        assert i["h4_test_prompts"] == 1
+        if task == "alpaca":
+            assert n == groups * (k * (k - 1) // 2)
+        assert len(b["roster"]) == k and b["stats"]["connected"] == 10000
+        ex = np.array(b["exposure"])
+        for c in [*b["per_fit"], b["main"], *b["sensitivity"].values()]:
+            if not c["connected"]:
+                continue
+            y = np.array(c["score"])
+            close(y.mean(), 0)
+            close(
+                sum(
+                    0.5 + 0.5 * np.sign(y[g] - y[h]) * np.sign(ex[g] - ex[h])
+                    for g, h in combinations(range(k), 2)
+                ),
+                c["correct"],
+            )
+            assert c["pairs"] == k * (k - 1) // 2
+        assert (
+            b["strong"] and b["main"]["rate"] >= 75 and b["stats"]["ci975"][0] > b["main"]["pairs"] / 2
+        )
+        d = frame["differences"]
+        z = d["higher_all"]
+        assert (n, groups) == (z["n"], z["groups"])
+        assert min(z["per_seed"]) > 0 and z["point"] >= 2 and z["ci975"][0] > 0
+        for t in d.values():
+            close(t["point"], np.mean(t["per_seed"]))
+        p = frame["point"]["all"]
+        close(p["released"]["reward"] - p["reversed"]["reward"], z["point"])
+        for arm in ("random", "tie_aware"):
+            close(d["released_minus_" + arm]["point"] + d[arm + "_minus_reversed"]["point"], z["point"])
+            close(d["released_minus_" + arm]["point"], p["released"]["reward"] - p[arm]["reward"])
+        l = lex["panels"][task]
+        close(l["contrasts"]["exposure"]["point"], z["point"])
+        close(
+            l["contrasts"]["lexical_minus_length"]["point"],
+            l["contrasts"]["lexical"]["point"] - l["contrasts"]["length"]["point"],
+        )
+        assert l["concordance"]["lexical"]["total"] == 3 * n
+        if task == "arena":
+            z = d["human_strict"]
+            assert z["n"] == 3957 and z["n"] + d["higher_human_tie"]["n"] == n
+            p = frame["point"]["strict"]
+            close(p["released"]["agreement"] - p["reversed"]["agreement"], z["point"])
+            close(
+                z["point"] * z["n"],
+                sum(
+                    d["human_user_" + sign]["point"] * d["human_user_" + sign]["n"]
+                    for sign in ("high", "low")
+                ),
+            )
+    for task, groups in (("ifeval", 285), ("alpaca", 796)):
+        v = gen["panels"][task]
+        d = v["results"]
+        assert d["identify"]["n"] == 3 * groups and d["identify"]["groups"] == groups
+        for key, null in [("identify", 50), ("length", 0)]:
+            assert v["decision"][key] and d[key]["ci975"][0] > null
+            assert min(d[key]["per_fit"]) > null
+        for key in ["identify", "length", "longer", "over_longer", "limit", "words"]:
+            close(d[key]["point"], np.mean(d[key]["per_fit"]))
+        close(d["identify"]["point"] - d["longer"]["point"], d["over_longer"]["point"])
+    print("Verified locked enrollments, external margins, rankings, human votes and fresh generation")
+
+
 def inspect():
+    outside()
     versions()
     flows()
     e = original("e15_zephyr_h4_dpo")

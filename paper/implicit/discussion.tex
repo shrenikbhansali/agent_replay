@@ -12,19 +12,17 @@ Transmission of traits through unexpected statistics of generated data has also 
 
 \section{What to record when building a dataset}
 
-A preference dataset can make this effect measurable at little storage cost. Retain the file revision, scores, source keys, raw order and rules for selecting both answers. A sampler that starts from the same seed on every prompt can nearly exclude a generator from the rejected answers (Appendix~\ref{app:versions}). Separate equality of reported scores from a human declaration of indifference. Before fitting, publish the number of affected comparisons and credit counts by source. A stable priority requires a regular association between order and something in the responses. Its presence should be measured.
-
-With paired training available, compare a proposed convention with a neutral control while holding strict preferences fixed. Report signed changes on both strata of strict comparisons alongside pooled accuracy. A single policy can still be audited for absolute differences between strata. That observation alone cannot identify the contribution of the collection rule. If the score is the only justification for a label, giving either winner a systematic advantage on ties needs a separate rationale. These experiments leave the choice among dropping, softening and randomizing ties open.
+Retain the revision, raw order, source keys, scores and both sampling rules. Even resetting a seed can nearly exclude one generator from the negatives (Appendix~\ref{app:versions}). Report excess wins by source on training ties. If the score is the sole justification for a label, test a neutral assignment against the proposed rule, holding strict supervision fixed. Compare both strata of strict test pairs alongside the pooled mean. Our evidence leaves the choice among randomizing, softening and dropping ties open.
 
 \section{Conclusion}
 
-A preference pipeline can discard list positions while preserving a trace of them in the labels. In a controlled reanalysis of one public pipeline, two policies with nearly identical average reward accuracy disagree systematically about which strictly rated answers to reward. A comparison of their behavior reveals much of the source priority that entered during preprocessing. Recording how ties were resolved makes that behavior testable.
+The order of an unseen list can enter a model through a single preference label per pair. Average accuracy conceals opposing effects on strict comparisons. The affected sources can be identified from paired policies, and the resulting shift in implicit reward can travel to human preferences in another collection.
 
 \section*{Limitations}
 
-The main findings are retrospective, including the choice to examine implicit wins, the source split and the reconstruction. The initial joint test failed. Intervals do not adjust for this exploration. We have three matched seeds, a single 7B starting checkpoint and one preference pipeline. Results may change with more capable references, full fine-tuning, other objectives or independently collected answers. Existing exposure during pretraining and supervised tuning is unknown. Our fits cannot identify the effect on any released policy.
+The initial joint test failed. We chose implicit wins, the source split and the reconstruction retrospectively. The external tests target specific predictions from that exploration with the same three pairs of fits. Resampling captures little of the uncertainty across training runs with just three seeds. We study one training pipeline, a single 7B checkpoint and adapter tuning. Exposure during pretraining and supervised tuning is unknown. Our fits cannot identify effects on a released policy.
 
-Generator order and generator characteristics are highly associated in these data. Relative credit summarizes both position and the set of opponents. A source score describes an average over the questions on which a generator appears. Withholding an edge of the regression leaves its endpoints available through other pairs. Neither that exercise nor the paired text test can identify the history of an arbitrary policy. The generation panel is a subset of IFEval with greedy decoding, appreciable censoring and no independent quality judgments.
+Source credit varies with both order and opponent mix. Wording, quality and length can all signal a source. Withholding a regression edge retains its endpoints. We cannot infer a model's provenance from its outputs alone. We measure votes on existing answers for a matched roster, with dated API variants grouped. New responses are greedy, often censored, and lack independent human judgments.
 
 \section*{Ethical considerations}
 
