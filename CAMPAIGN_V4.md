@@ -927,3 +927,22 @@ Reconstructing the first OLMo schedules gave identical input configurations for 
 A score change that differs across two answers from the same generators could be training noise. Cross-multiplying the three paired Zephyr logit contrasts from different seeds separates the part that repeats, assuming independent training draws with a common mean. The average squared contrast on the 1,687 strict pairs is 0.577 within seeds and 0.303 between seeds. A source offset accounts for 30.2% of the second quantity, and allowing each of the 124 source pairs to have an arbitrary mean shift adds 5.1%. **64.7% remains within pairs**, with the three cross-products giving 65.2%, 61.4% and 67.1%. The fraction remains 66.0% after trimming the longest 5% of pairs and is 40.7% on the much smaller 357-case comparable-length panel. Including the three fixed text predictors leaves 62.7% in the full sample. The control (random minus equal) gives 0.185 within and 0.007 between seeds, small enough that fractions would be misleading.
 
 An independent calculation from archived summed likelihoods used all pairwise products of differences within each source pair instead of centering and least squares. It agreed to within $3\times10^{-16}$ on every panel and seed pairing. These estimates describe continuous changes. They do not identify which component flips a choice. The [paper](paper/implicit/implicit.pdf) now includes the result, assumptions and limitations, with 33 data inputs, 35 generated exhibits, 27 pages and all required sections by page eight. The next runs are `python3 -m v4.response_variation external`, then `qwen3` and `o37` after their three verified natural pairs and equal-credit controls.
+
+### 23:22 UTC · Which *answers* would change?
+
+[Cross-reader plan](prereg/v4_transplant.md) · [Analysis](src/v4/transplant.py) · [Tests](tests/test_v4_transplant.py)
+
+Take two prompts with answers by the same generators. On one prompt the first generator wins under P and loses under N. On another it loses under P and wins under N. Given just the changes for a separate set of Zephyr fits, can we tell which prompt is which? A generator-only predictor gets exactly half. This conditions on the occurrence of a switch.
+
+The **first-seed previews** from rejoined scores follow. Confirmed the score chunk check sums, alignment to the exact prompt order, and all four Zephyr percentages by a second direct count. Official independent verification of the new fits is still pending.
+
+| Reader | Bank | Eligible contrasts | Zephyr | Random vs soft | Shorter by log length | Lexical |
+|---|---|---:|---:|---:|---:|---:|
+| OLMo 3 | Arena | 14,927 | 71.55 | 46.27 | 75.52 | 76.33 |
+| OLMo 3 | AlpacaEval | 82,462 | 71.19 | 47.55 | 71.84 | 70.44 |
+| Qwen3 | Arena | 11,583 | 69.78 | 51.27 | 60.27 | 69.41 |
+| Qwen3 | AlpacaEval | 65,935 | 71.64 | 46.21 | 68.56 | 67.24 |
+
+Many contrasts can share a switch, pair and prompt. The numbers in the third column are **not** independent observations. OLMo’s AlpacaEval contrast uses just 788 contributing prompts. On strict H4 only 35 and 17 contrasts are available respectively, with Zephyr at 31/35 and 15/17. No opposite switches were available on tied H4. The within-pair cosines between Zephyr and the new fits after projecting away length and vocabulary predictors are +0.19 to +0.28 externally and +0.31 to +0.32 on strict H4.
+
+On OLMo 3, removing half of Zephyr’s paired logit difference worsens disagreement with the actual equal-label fit from 7.21% to 10.98% on Arena and 5.49% to 7.91% on AlpacaEval. In this first trial the linear source adjustment also worsens it to 12.05% and 9.80%. Do not recommend either intervention on that evidence. Run `python3 -m v4.transplant o37 --n 1` after the receipt checks on the cluster, then Qwen3 after equal labels, and `--n 3` on both when all fits are checked. The full analysis resamples prompts and training seeds jointly, and requires success on both readers and both banks.
