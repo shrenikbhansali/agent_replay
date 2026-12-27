@@ -700,3 +700,25 @@ The unit is one of 5,061 comparisons across three paired seeds. Each optimizatio
 Fitting variability matters. Comparing different seeds of **the same** Released rule gives 408 original disagreements and a minimum of 217. Do not attribute the whole bound to the convention. On the 1,364 strict prompts for which each extreme arm makes a stable choice across its three seeds, the arms consistently disagree on 42. Even fitting the two seed-mean scores for these prompts in isolation leaves at least 17. The corresponding stable disagreement between Random and Soft occurs on only one of 1,384 stable prompts, for a different comparison with its own selection effects.
 
 Reproduce with `python3 -m v4.report_offsets archive`. Use `external`, `qwen3` and `o37` on the same checked scores as the correction test. The certificate applies to arbitrary fixed source-pair thresholds. It says nothing about text-dependent corrections or free generation.
+
+## When both orders are available
+
+[Analysis plan](prereg/v4_visible_limit.md) · [Stored scores](results/program/1232/all.json) · [Exact calculations](src/tiebench/display.py) · [Results](results/v4/visible/limits.json)
+
+[Study 1232](notes/1232_pre.md) makes a complementary test possible using only tracked files. It trains **new** aggregators on 1,024 public lists from either UltraFeedback or PRM800K. In paired microbatches the same winning texts appear equally often, assigned to opposite displays. Evaluation ranks two candidates by conditional likelihood with both alternatives visible. One has a strictly higher rating. These are ratings, not guarantees of correctness. Each of Qwen3-8B and OLMo 3 7B has three paired First and Last fits per training source. All eight train × test × reader panels were analyzed previously.
+
+Two-order averaging means taking the mean loss gap across displays then choosing by its sign. Any additive position offset, even one specific to the question and the fit, leaves that mean unchanged. If the two fits have means with opposite signs, such an offset cannot make all four decisions agree. Otherwise centering each pair by its half difference achieves agreement, allowing free choices at zero. This gives an attainable bound and a two-pass rule requiring neither training data nor grades.
+
+| Per-token loss, eight panels | Uncorrected paired decisions | Best constant adjustment | Average both orders |
+|---|---:|---:|---:|
+| Different choices across First and Last on the same display | 5,337 / 22,632 | 3,999 / 22,632 | 1,404 / 11,316 |
+| Different choices across two seeds of First | 3,420 / 22,632 | 3,100 / 22,632 | 1,484 / 11,316 |
+| Different choices across two seeds of Last | 2,874 / 22,632 | 2,625 / 22,632 | 1,380 / 11,316 |
+
+The constant is an oracle offset subtracting from one reader's first-position margin and adding to the other's, separately chosen on the full test scores per panel and pair of fits. All methods count a tie favorably. The last column collapses the two displays to one decision per pair. Repeated examples and repeated fits are dependent. The two within-arm rows use all three seed combinations, whereas the first uses paired training seeds.
+
+* Requiring all three seeds within each rule to agree and the rules to disagree, there are 291 differences in 3,772 panels × questions when the higher-rated text appears first, 257 when it appears second, and **42** after averaging. With a 0.001 nat/token tolerance these counts are 202, 176 and 21. With summed losses at zero tolerance they are 284, 291 and 35.
+* Accuracy averaged equally over panels improves from 60.90% to 62.39% for First and 59.50% to 62.54% for Last. Fifteen of sixteen panel × rule values rise. The exception is OLMo trained on H4 and evaluated on PRM (First). These numbers compare two-order scoring to uniformly choosing one order. They do not establish an advantage over directly judging the answers.
+* Within a single fit, the best constant correction leaves 3,222 out of 3,753 First order conflicts in net count, and 3,708 out of 4,996 Last conflicts. A fully general correction or another scoring pass can do better. Across two histories a single scalar leaves 5,528 out of 6,166 four-decision conflicts. Even using one shared opposite shift per question leaves 3,982. Decoupling those shifts across policies and centering each pair achieves the 1,404 above.
+
+Recompute with `PYTHONPATH=src python3 -m v4.report_display --check`. This verifies all 104 margin digests, raw accuracy and priority statistics, checks the two exact certificates, and compares against the committed report.
