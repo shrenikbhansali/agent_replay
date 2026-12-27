@@ -80,8 +80,8 @@ def run(first, second, indices, deltas, direction=1):
     return np.array([regret(actual, score).mean() for score in signal.values()])
 
 
-def pair(task, reader):
-    seeds = (140201,) if task == "tab" else (140201, 140202, 140203)
+def pair(task, reader, seeds=None):
+    seeds = seeds or ((140201,) if task == "tab" else (140201, 140202, 140203))
     out = []
     proof = []
     for seed in seeds:
@@ -94,7 +94,7 @@ def pair(task, reader):
             for s in (0, 1):
                 x, y = [normal_grade(gr[a][:, s, c], ch[a][:, s, c], s) for c in (0, 1)]
                 out.append((a, seed, s, x, y, (1.0, 1.0)))
-    return out, proof, [gain, gain]
+    return out, proof, [gain, gain], [int(p.ok[k].sum()) for k in (old, other)]
 
 
 def transfer(task, reader, mode, seeds):
@@ -118,9 +118,12 @@ def transfer(task, reader, mode, seeds):
     return out, proof, change
 
 
-def summarize(mode, task, reader, draws=2000, seeds=SEEDS):
+def summarize(mode, task, reader, draws=2000, seeds=SEEDS, tab_reps=1):
     if mode == "pair":
-        items, proof, gains = pair(task, reader)
+        items, proof, gains, solo = pair(
+            task, reader, tuple(range(140201, 140201 + tab_reps)) if task == "tab" else None
+        )
+        sign_key = {-1: "benefit_weak", 0: "coin", 1: "benefit_strong"}[int(np.sign(solo[0] - solo[1]))]
     else:
         items, proof, gains = transfer(task, reader, mode, seeds)
     n1, n2 = (v.shape[1] for v in items[0][3:5])
@@ -151,6 +154,8 @@ def summarize(mode, task, reader, draws=2000, seeds=SEEDS):
         results = {}
         for k, z in {**point, **by_arm}.items():
             results[k] = dict(zip(METRICS, np.mean(z, axis=0).tolist()))
+            if mode == "pair":
+                results[k]["old_signed"] = results[k][sign_key]
         summary[str(m or "full")] = results
     record = dict(
         task=task,
@@ -165,7 +170,13 @@ def summarize(mode, task, reader, draws=2000, seeds=SEEDS):
         full=snapshots,
         regret_pp=summary,
     )
-    save_json(OUT / f"{mode}_{task}_{reader}.json", record, overwrite=True)
+    if mode == "pair":
+        record["old_solo_counts"] = solo
+        record["sign_adaptive"] = dict(
+            source=sign_key, plan=sha256_file(REPORT.parents[1] / "prereg/v4_parity.md")
+        )
+    tag = f"_{tab_reps}s" if mode == "pair" and task == "tab" and tab_reps > 1 else ""
+    save_json(OUT / f"{mode}_{task}_{reader}{tag}.json", record, overwrite=True)
     for m in ["1", "8", "32", "128", "full"]:
         print(
             mode,
@@ -184,10 +195,11 @@ if __name__ == "__main__":
     a.add_argument("mode", choices=["pair", "source", "transfer"])
     a.add_argument("--reader")
     a.add_argument("--task")
+    a.add_argument("--tab-reps", type=int, choices=(1, 2, 3), default=1)
     cfg = a.parse_args()
     names = dict(pair=("bird", "lcb", "tab"), source=("bird",), transfer=("public_bird", "spider"))[
         cfg.mode
     ]
     for t in [cfg.task] if cfg.task else names:
         for r in [cfg.reader] if cfg.reader else ("qwen3", "o37"):
-            summarize(cfg.mode, t, r)
+            summarize(cfg.mode, t, r, tab_reps=cfg.tab_reps)
