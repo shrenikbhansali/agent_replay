@@ -30,6 +30,18 @@ def add(group, tag, minutes, program, opts=""):
 
 for s, r, a in product(range(140401, 140404), R, H):
     add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+if Path("prereg/v4_direct_public.md").exists():
+    add("tulu-inputs", "tl-pack", 32, "tulu_data --threads 4", "--cpu --cpus 4 --mem 20")
+    if Path("results/v4/public_orientation/enrollment.json").is_file():
+        for name in ("base", "help", "prm", "mean", "overall", "arena23", "arena24", "hh"):
+            add(
+                "tulu-main" if name in ("base", "help") else "tulu-control",
+                f"tl-{name}",
+                110,
+                f"tulu_score {name}",
+                "--cpus 6 --mem 98",
+            )
+
 if Path("results/v4/hidden/external_lock.json").is_file():
     add("implicit", "imp-base", 38, "uf_score run zs_base 0")
     for s, a in product(range(131601, 131604), ("released", "reversed", "random", "tie_aware")):
