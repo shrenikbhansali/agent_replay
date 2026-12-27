@@ -30,6 +30,9 @@ def add(group, tag, minutes, program, opts=""):
 
 for s, r, a in product(range(140401, 140404), R, H):
     add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+if Path("prereg/v4_weight_transfer.md").is_file():
+    for rep, t, r in product((1, 2, 3), ("lcb", "bird"), R):
+        add("weight", f"wt-{t}-{r}-{rep}", 32 if t == "lcb" else 52, f"weight_response {t} {r} {rep}")
 if Path("results/v4/parity/enrollment.json").exists():
     for seed, a, t, r in product(range(140201, 140204), AB, ("bird", "spider"), R):
         add(
