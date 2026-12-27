@@ -257,7 +257,7 @@ def grade_views(mode, data, design=d):
         e, clock, _ = reference()
         ref = load_json(REPORT / "published_regrade.json")
         assert ref["clock"] == clock.EPOCH and ref["executor"] == sha256_file(e.__file__)
-        engine = {"sql": ref["executor"], "clock": clock.EPOCH}
+        engine = {"executor_sha256": ref["executor"], "clock": clock.EPOCH}
         for t, (p, ix, views, _) in data.items():
             solutions[t] = {
                 k: [e.guard.stripped(z["raw"]) if z["ended"] else None for z in rows]
