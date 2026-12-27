@@ -30,6 +30,13 @@ def add(group, tag, minutes, program, opts=""):
 
 for s, r, a in product(range(140401, 140404), R, H):
     add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+if Path("results/v4/upgrade/enrollment.json").is_file():
+    for r in R:
+        add("return-base", f"mt-{r}-base", 25, f"upgrade_mt {r} base")
+    for k, r in product(range(1, 8), R):
+        if all(Path(f"runs/v4/order/{r}/bridge_{k:02d}{j}_143101/fit.json").is_file() for j in "pn"):
+            add("return-pair", f"mt-{r}-{k}", 39, f"upgrade_mt {r} {k}p {k}n")
+
 if Path("results/v4/stopping/enrollment.json").is_file():
     for a in ("help", "base", "mean"):
         add("stop-tulu", f"stop-tulu-{a}", 130, f"stopping tulu public {a}", "--mem 76")
