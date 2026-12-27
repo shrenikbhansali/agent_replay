@@ -1,0 +1,19 @@
+# Inferring the convention with no training metadata or answer keys
+
+27 December 2026. Follow-up prompted by the development comparison against a [common ordering](v4_shared_order.md). We know which historical runs exhibit opposite switches and how the informed policy performed. We have not computed the sample size for inferring which ordering to use from one-call traces, or seen the new public SQL or APPS results for this test. The transfer sets and their original status are described [here](v4_crossover.md).
+
+## Inputs
+
+Use only the original pair of solvers from the corresponding development split. For SQL this is Qwen3-8B and OLMo 3 7B on 934 questions. For Python it is OLMo 3 7B and Phi-4 on 221. For TabMWP it is Phi-4 and Granite on 350. For each target problem in development, exclude every old problem from its database, contest or grade and title cluster. Transfer uses all corresponding old development questions, including when the solver pair has changed. A trace records one extracted greedy response, the two candidate strings and their displayed order. The chooser cannot see correctness, public checks, execution, problem difficulty, training metadata or an item from the target cluster in calibration. The downstream ordering rule uses the same observable flags and default rankings as the earlier experiment.
+
+## Diagnostic
+
+One draw selects a problem uniformly with replacement and one of the two orders with probability one half. This is a deliberately simple calibration model. Each draw represents one old ungraded call. It assumes randomized order in the logs or the ability to replay a small number of prompts in that format. Record +1 if the trimmed nonempty output matches exactly the first proposed text only and −1 if it matches only the last. Otherwise record zero. Predict First if the sum is positive and Last if negative. Break zero sums with a fair coin. For comparison use the same rule when only the original designated-first or designated-last logs are available, which can mix content preference with a preference for position. Count every draw, including duplicates and abstentions.
+
+## Outcomes
+
+For each history and seed enumerate the exact distribution of sums by convolution for $n=0,1,2,4,8,16,32,64,128,256$ conditional on the archived traces. Average utility over this diagnostic distribution, then take the same cluster/seed resamples used in the earlier comparison. The inferred history is shared across a deployment, so the interval is for the *expected* accuracy, not the risk of choosing the wrong sign on a single calibration sample. Give the error probabilities themselves and per-seed minima. Primary descriptive budget is **32 old calls**. Report the complete curve even for failures.
+
+Test whether, at 32, the history-free diagnostic plus ordering rule beats the outcome-informed common presentation ceiling in expectation. Keep fixed the two-writer, equal-mixture, order-only comparison. Compare against knowing the convention, fixed ordering, using the preferred candidate directly, unaided, untrained and Equal when available. State how much any history-aware decision gains from knowing the writer as the history mixture changes. For prior probability $p$ of First the gap between the two ceilings is $\min(p,1-p)$ times the fraction of opposing switches. This vanishes under a single history. Give results at $p=1/4,1/2,3/4$.
+
+For new panels use the fixed source trace counts from the corresponding adapter and seed. Keep transfer strictly independent of the diagnostic fitting. Use separate 95% and six-panel 99.167% bootstrap intervals at 32 under randomized presentation. Report this secondary diagnostic in its own family. Do not describe these outcomes as an accuracy improvement over direct solver selection when that alternative is better.
