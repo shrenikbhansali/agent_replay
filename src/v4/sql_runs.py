@@ -129,11 +129,12 @@ def run_gpu(args):
 def transfer_cpu(args):
     cfg,root,_=setup(args)
     # Import the original enrolled executor and its read-only paths.
-    sys.path.insert(0,str(ARCHIVE/'src'))
-    import native1209 as e
+    from .sql_recheck import reference
     from exp1306_c2_conditional import extract_sql_clean
-    assert e.ROOT==ARCHIVE
-    e.cpu();e.gate();e.checkfiles()
+    e,clock,audit=reference()
+    recheck=load_json(REPORT/'published_regrade.json')
+    assert recheck['verified'] and recheck['clock']==clock.EPOCH
+    assert recheck['archive']==sha256_file(PATH/'clock_audit.json')
     stamp=load_json(root/'complete.json')
     assert stamp['cfg']==cfg
     digest=sha256_file(root/'complete.json')
@@ -154,7 +155,7 @@ def transfer_cpu(args):
         inputs={v:[e.guard.stripped(r['text']) if r['ended'] else None for r in rows] for v,rows in data.items()}
         if not solver:
             inputs.update({v+'_clean':[extract_sql_clean(r['text']) for r in rows] for v,rows in data.items()})
-        scores=e.grade(task,inputs)
+        with clock.frozen():scores=e.grade(task,inputs)
         if solver:
             outputs[task]=[text or '[no complete query]' for text in inputs['draft']]
             grades[task]=scores['draft']
@@ -169,7 +170,7 @@ def transfer_cpu(args):
                     capped=sum(not r['ended'] for r in rows))
             print(task,v,summary[task][v])
     details=dict(verified=True,model=cfg['reader'],config=cfg,manifest=digest,public=cfg['public'],
-        grades=save_json(root/'grades.json',grades,overwrite=True),summary=summary,grading=sha256_file(e.__file__))
+        clock=clock.EPOCH,grades=save_json(root/'grades.json',grades,overwrite=True),summary=summary,grading=sha256_file(e.__file__))
     if solver:details['proposals']=save_json(root/'proposals.json',outputs,privacy_check=False,overwrite=True)
     save_json(root/'checked.json',details,overwrite=True)
     save_json(REPORT/('published' if solver else TAG)/f'{root.name}.json',details,overwrite=True)
