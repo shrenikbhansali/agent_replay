@@ -388,3 +388,20 @@ In the new comparison every training display retains the same set of correct ind
 Subtract the effective weights of a Last fit from those of a paired First fit. Use half of that change with either sign on an independently trained Equal writer. The critical comparison moves between tasks, with both directions, two writer families and three paired seed indices. The negative control scrambles the input coordinates while preserving all singular values of the change to each projection. A tiny synthetic model passed all nine edit checks and the batching test. The real writer tokenizers retain 886 of 934 original SQL questions and 221 of 221 Python problems. All exclusions were identical solution texts. These are feasibility checks. No edited writer effects have yet been measured.
 
 The [four-layer diagnostic](results/v4/weight/) uses every adapted module at the first, one-third, two-thirds and final layer. The mean cosine of First minus Last across different initializations is .0123 on Qwen and .0274 on OLMo within a task, compared with .0008 and .00008 between tasks. A low cosine alone supplies little evidence on whether editing will work. The diagnostic uses selected matrices from the previously locked adapters, without rehashing the full files. Recompute across all layers with a fresh digest via `python3 -m v4.weight_geometry qwen3` and o37 in a CPU job. After group weight, run `python3 -m v4.report_weight bird qwen3 --n 1 --reconstruct` and repeat on lcb, both readers, then all three seeds. The supplied-prefix probe concerns token choices. Retain separate language and evidence for unconstrained generation.
+
+## Can a single differing token dictate a complete answer?
+
+[Locked design and loss identity](prereg/v4_token_credit.md) · [All 12 training populations](results/v4/token/enrollment.json) · [Weight masks](src/v4/token_credit.py) · [Free generation](src/v4/name_run.py) · [Analysis](src/v4/report_token.py)
+
+The two answers to a training tie share a prefix and then supply different next tokens. At that point credit for one over the other changes the loss by a difference in their logits, taken across two displays. The rest of the answer has a different prefix under each target. We can distinguish learning the decision between the two candidates from learning to continue writing a particular candidate.
+
+A new training experiment holds **the complete input and answer sequence identical across all arms**. Each microbatch shows one entire target with each order. A pair of microbatches covers both targets. The token counts below refer to positions whose loss weights differ, at exactly one point per response on tied prompts. Every change is counterbalanced within the microbatch.
+
+| Training source | Reader | Sequences | Changed positions | Total response tokens | Fraction |
+|---|---|---:|---:|---:|---:|
+| BIRD | Qwen3-8B | 2,080 | 1,456–1,460 | 81,182–81,350 | 1.792–1.795% |
+| BIRD | OLMo 3 7B | 2,080 | 1,456–1,460 | 79,354–79,554 | 1.832–1.835% |
+| LiveCodeBench | Qwen3-8B | 864 | 440 | 141,542 | 0.311% |
+| LiveCodeBench | OLMo 3 7B | 864 | 440 | 140,758 | 0.313% |
+
+These are input counts only. First-disagreement, later-token, full-credit and no-preference objectives satisfy the loss identity in an independent tiny-model smoke test. Behavioral evidence requires training. The crucial comparison uses the unrestricted greedy answer on the BIRD and Spider public conflicts and on APPS. Use `python3 jobs/v4_catalog.py token-sql token-python` to see missing jobs. The two control groups for each add suffixes -control and -next. After a complete GPU receipt, use a separate CPU submission with `python3 -m v4.token_design check sql qwen3 forkF 142701`. The GPU and CPU must share the same source. After all four primary jobs, run `python3 -m v4.report_token bird qwen3 --n 1`, also spider, and apps once available. Use --series full with --n 3 after all controls and replications.

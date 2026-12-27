@@ -30,6 +30,28 @@ def add(group, tag, minutes, program, opts=""):
 
 for s, r, a in product(range(140401, 140404), R, H):
     add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+if Path("results/v4/token/enrollment.json").is_file():
+    for s, arm, r in product(
+        range(142701, 142704),
+        ("forkF", "forkL", "allF", "allL", "tailF", "tailL", "sym", "nextF", "nextL"),
+        R,
+    ):
+        for mode in ("sql", "python"):
+            if mode == "python" and not all(
+                (Path("runs/v4/apps") / m / "checked.json").exists() for m in ("o37", "phi14")
+            ):
+                continue
+            suffix = (
+                ""
+                if arm.startswith(("fork", "all"))
+                else ("-next" if arm.startswith("next") else "-control")
+            )
+            add(
+                "token-" + mode + suffix,
+                f"tk-{mode}-{r}-{arm}-{s}",
+                74 if mode == "sql" else 61,
+                f"token_design run {mode} {r} {arm} {s}",
+            )
 if Path("prereg/v4_weight_transfer.md").is_file():
     for rep, t, r in product((1, 2, 3), ("lcb", "bird"), R):
         add("weight", f"wt-{t}-{r}-{rep}", 32 if t == "lcb" else 52, f"weight_response {t} {r} {rep}")

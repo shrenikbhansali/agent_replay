@@ -101,10 +101,12 @@ def compare(a, b, front=None):
     return vals
 
 
-def read(p, ix, task, mode, reader, arm, seed):
-    folder, cfg = d.station(mode, reader, arm, seed)
+def read(p, ix, task, mode, reader, arm, seed, study=d):
+    folder, cfg = study.station(mode, reader, arm, seed)
     proof = load_json(folder / "checked.json")
-    assert proof == load_json(REPORT / "names" / "checks" / (folder.name + ".json"))
+    assert proof == load_json(
+        REPORT / getattr(study, "REPORT_KEY", "names") / "checks" / (folder.name + ".json")
+    )
     assert proof["verified"] and proof["job"] != proof["verifier"] and proof["config"] == cfg
     assert proof["manifest"] == sha256_file(folder / "complete.json")
     done = load_json(folder / "complete.json")
@@ -113,9 +115,9 @@ def read(p, ix, task, mode, reader, arm, seed):
     assert proof["text_hash"] == sha256_file(folder / "solutions.json")
     grades = load_json(folder / "grades.json")[task]
     texts = load_json(folder / "solutions.json")[task]
-    assert set(grades) == set(texts) == set(d.VIEWS)
+    assert set(grades) == set(texts) == set(study.VIEWS)
     idx = [p.rows[i]["id"] for i in ix]
-    for k in d.VIEWS:
+    for k in study.VIEWS:
         assert len(texts[k]) == len(ix) and idx == [r["id"] for r in grades[k]]
         assert all(
             sum(z[v] for z in grades[k]) == n for v, n in proof["totals"][task][k]["counts"].items()
@@ -123,7 +125,7 @@ def read(p, ix, task, mode, reader, arm, seed):
     meta = proof["train"]
     design = None if meta is None else (meta["contract"], meta["initial"])
     digest = sha256_file(folder / "checked.json")
-    tokens = [proof["costs"][task][v]["tokens"] for v in d.VIEWS]
+    tokens = [proof["costs"][task][v]["tokens"] for v in study.VIEWS]
     return (grades, texts), design, tokens, digest
 
 

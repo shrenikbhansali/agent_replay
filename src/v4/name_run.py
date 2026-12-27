@@ -1,4 +1,4 @@
-"""Matched name credit, free writing and independent re-execution on conflicts."""
+"""Shared source-name and token-credit training, writing and independent re-execution."""
 
 import argparse
 import hashlib
@@ -27,13 +27,13 @@ def weights(model):
     return digest.hexdigest()
 
 
-def fit(model, tok, cfg):
+def fit(model, tok, cfg, design=d):
     from peft import LoraConfig, get_peft_model
     import torch
 
     seed = cfg["seed"]
     start = time.monotonic()
-    rows, proof = d.training(cfg, tok)
+    rows, proof = design.training(cfg, tok)
     print("verified paired training", proof)
     random.seed(seed)
     np.random.seed(seed)
@@ -60,6 +60,9 @@ def fit(model, tok, cfg):
         ),
     )
     model.train()
+    weighted = getattr(design, "WEIGHTED", False)
+    if weighted:
+        assert not any(isinstance(m, torch.nn.Dropout) and m.p for m in model.modules())
     initial = weights(model)
     base = model.base_model.model
     trainable = [p for p in model.parameters() if p.requires_grad]
@@ -78,8 +81,13 @@ def fit(model, tok, cfg):
             group["lr"] = lr
         opt.zero_grad(set_to_none=True)
         total = 0
+        if weighted:
+            batch = rows[index * 8 : (index + 1) * 8]
+            denominator = sum(len(t) for p, t, w in batch)
+            assert denominator == sum(sum(w) for p, t, w in batch)
         for i in range(index * 8, (index + 1) * 8, 2):
-            mb = rows[i : i + 2]
+            raw = rows[i : i + 2]
+            mb = [(row[0], row[1]) for row in raw]
             width = max(len(p) + len(t) for p, t in mb)
             # No attention mask is needed. Padding is to the right, outside
             # every queried causal prefix. Only response positions get logits.
@@ -92,7 +100,15 @@ def fit(model, tok, cfg):
             for j, (p, t) in enumerate(mb):
                 k = len(p)
                 scores = base.lm_head(h[j, k - 1 : k + len(t) - 1]).float()
-                sub = sub + torch.nn.functional.cross_entropy(scores, xs[j, k : k + len(t)]) / 8
+                if weighted:
+                    loss = torch.nn.functional.cross_entropy(
+                        scores, xs[j, k : k + len(t)], reduction="none"
+                    )
+                    w = torch.tensor(raw[j][2], device=model.device, dtype=loss.dtype)
+                    assert loss.shape == w.shape
+                    sub = sub + (loss * w).sum() / denominator
+                else:
+                    sub = sub + torch.nn.functional.cross_entropy(scores, xs[j, k : k + len(t)]) / 8
             sub.backward()
             total += sub.item()
             del xs, h, scores, sub
@@ -128,11 +144,11 @@ def makeheader(cfg, study, idx, view, p, enc):
     )
 
 
-def run(mode, reader, arm, seed):
+def run(mode, reader, arm, seed, design=d):
     from .math_generate import load_model
     import torch
 
-    folder, cfg = d.station(mode, reader, arm, seed)
+    folder, cfg = design.station(mode, reader, arm, seed)
     job = os.environ["SLURM_JOB_ID"]
     if (folder / "complete.json").exists():
         assert load_json(folder / "complete.json")["config"] == cfg
@@ -142,20 +158,20 @@ def run(mode, reader, arm, seed):
     model, tok = load_model(reader)
     stats = None
     if arm != "base":
-        model, stats = fit(model, tok, cfg)
+        model, stats = fit(model, tok, cfg, design)
     model.eval()
     tok.padding_side = "left"
     files = {}
     sources = {}
-    for t in d.SPLITS[mode]:
-        data = d.sample_bank(t)
+    for t in design.SPLITS[mode]:
+        data = design.sample_bank(t)
         p, _, _, ix = data
         sources[t] = p.hashes
         idx = [p.rows[i]["id"] for i in ix]
-        for view, mp in d.prompts(t, data):
+        for view, mp in design.prompts(t, data):
             loc = f"{t}_{view}"
             path = staged / (loc + ".json")
-            enc = [d.encode(tok, reader, m) for m in mp]
+            enc = [design.encode(tok, reader, m) for m in mp]
             header = makeheader(cfg, t, idx, view, p, enc)
             start = time.monotonic()
             print(loc, len(idx), "max", max(map(len, enc)))
@@ -172,37 +188,37 @@ def run(mode, reader, arm, seed):
             files=files,
             gpu=torch.cuda.get_device_name(),
             head=git_head_sha(),
-            design=sha256_file(d.__file__),
+            design=sha256_file(design.__file__),
             program=sha256_file(Path(__file__)),
             runtime=sha256_file(ROOT / "src/v4/crossover.py"),
         ),
     )
 
 
-def read(folder, cfg):
+def read(folder, cfg, design=d):
     from transformers import AutoTokenizer
 
-    tok = AutoTokenizer.from_pretrained(d.model_path(cfg["reader"]), local_files_only=True)
+    tok = AutoTokenizer.from_pretrained(design.model_path(cfg["reader"]), local_files_only=True)
     receipt = load_json(folder / "complete.json")
-    assert receipt["config"] == cfg and receipt["design"] == sha256_file(d.__file__)
+    assert receipt["config"] == cfg and receipt["design"] == sha256_file(design.__file__)
     assert receipt["program"] == sha256_file(Path(__file__))
     if cfg["arm"] != "base":
-        _, proof = d.training(cfg, tok)
+        _, proof = design.training(cfg, tok)
         assert proof == receipt["train"]["contract"]
     stats = {}
-    for t in d.SPLITS[cfg["mode"]]:
-        data = d.sample_bank(t)
+    for t in design.SPLITS[cfg["mode"]]:
+        data = design.sample_bank(t)
         p, _, _, ix = data
         idx = [p.rows[i]["id"] for i in ix]
         assert p.hashes == receipt["sources"][t]
         views = {}
         costs = {}
-        for view, mp in d.prompts(t, data):
+        for view, mp in design.prompts(t, data):
             loc = f"{t}_{view}"
             path = folder / ("run_" + receipt["job"]) / (loc + ".json")
             assert sha256_file(path) == receipt["files"][loc]
             record = load_json(path)
-            enc = [d.encode(tok, cfg["reader"], m) for m in mp]
+            enc = [design.encode(tok, cfg["reader"], m) for m in mp]
             assert makeheader(cfg, t, idx, view, p, enc) == record["header"]
             rows = record["rows"]
             assert idx == [z["id"] for z in rows]
@@ -222,15 +238,15 @@ def read(folder, cfg):
                 seconds=record["seconds"],
                 tokens=record["header"]["tokens"],
             )
-        assert tuple(views) == d.VIEWS
+        assert tuple(views) == design.VIEWS
         stats[t] = (p, ix, views, costs)
-    assert len(receipt["files"]) == len(stats) * len(d.VIEWS)
+    assert len(receipt["files"]) == len(stats) * len(design.VIEWS)
     return receipt, stats
 
 
-def check(mode, reader, arm, seed):
-    folder, cfg = d.station(mode, reader, arm, seed)
-    receipt, data = read(folder, cfg)
+def check(mode, reader, arm, seed, design=d):
+    folder, cfg = design.station(mode, reader, arm, seed)
+    receipt, data = read(folder, cfg, design)
     verifier = os.environ["SLURM_JOB_ID"]
     assert verifier != receipt["job"]
     grades = {}
@@ -272,7 +288,7 @@ def check(mode, reader, arm, seed):
         solutions["apps"] = {}
         _, ix, views, _ = data["apps"]
         for k, rows in views.items():
-            items = [dict(id=r["id"], solution=d.py.extract_python_code(r["raw"])) for r in rows]
+            items = [dict(id=r["id"], solution=design.py.extract_python_code(r["raw"])) for r in rows]
             with ThreadPoolExecutor(workers) as pool:
                 records = list(pool.map(test_one, zip(items, [cases[i] for i in ix], strict=True)))
             grades["apps"][k] = records
@@ -312,7 +328,11 @@ def check(mode, reader, arm, seed):
         text_hash=save_json(folder / "solutions.json", solutions, overwrite=True, privacy_check=False),
     )
     save_json(folder / "checked.json", proof, overwrite=True)
-    save_json(REPORT / "names" / "checks" / (folder.name + ".json"), proof, overwrite=True)
+    save_json(
+        REPORT / getattr(design, "REPORT_KEY", "names") / "checks" / (folder.name + ".json"),
+        proof,
+        overwrite=True,
+    )
     print(folder.name, proof["grades"])
 
 
