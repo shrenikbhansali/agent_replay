@@ -280,7 +280,41 @@ def correction():
     print("Verified score corrections, task changes, and disjoint interval counts")
 
 
+def reproducible():
+    x = read("../neutral/variation_archive")
+    protocol(x, "lock", "residual_order")
+    assert x["lexical"] == digest(SUB / "lexical_lock.json")
+    assert x["receipts"] == read("../neutral/archive_3")["cases"]
+    assert x["programs"] == [
+        digest(ROOT / ("src/v4/" + k + ".py"))
+        for k in ("counterfactual_score", "uf_lexical", "response_variation")
+    ]
+    for task, z in x["panels"].items():
+        for by in z["effects"].values():
+            assert by["all"]["n"] == {"strict": 1687, "ties": 267}[task]
+            for series in by.values():
+                c = series["components"]
+                for v in c.values():
+                    close(np.mean(v["cross"]), v["average_cross"])
+                    close(np.mean(v["power"]), v["average_power"])
+                    if c["total"]["average_cross"] > 0:
+                        close(v["average_cross"] / c["total"]["average_cross"], v["fraction"])
+                    else:
+                        assert v["fraction"] is None
+                for field in ("cross", "power"):
+                    s = {key: np.asarray(v[field]) for key, v in c.items()}
+                    close(s["source"] + s["extra_pair"], s["any_pair"])
+                    close(s["any_pair"] + s["within"], s["total"])
+                    for k in ("lexical", "length", "joint"):
+                        close(s[k] + s[k + "_residual"], s["within"])
+    s = x["panels"]["strict"]["effects"]["priority"]["all"]["components"]
+    assert round(100 * s["within"]["fraction"], 1) == 64.7
+    assert round(100 * s["joint_residual"]["fraction"], 1) == 62.7
+    assert min(s["within"]["separate"]) > 0.61
+    print("Verified source and within-pair projections, cross-products and residuals")
+
 def inspect():
+    reproducible()
     correction()
     outside()
     versions()

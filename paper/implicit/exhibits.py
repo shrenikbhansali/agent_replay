@@ -793,7 +793,23 @@ def offsets():
             )
 
 
+def reproducible():
+    panels = v4("neutral/variation_archive")["panels"]
+    for task, title in [("strict", "Strict"), ("ties", "Tied")]:
+        if task != "strict":
+            line("variation")
+        for k, name in [("all", "All"), ("trimmed", "Trim"), ("comparable", "Similar"),
+                        ("sign", "Sign"), ("control", "Control")]:
+            block = panels[task]["effects"]
+            z = block["control"]["all"] if k == "control" else block["priority"][k]
+            x = z["components"]
+            row("variation", title if k == "all" else "", name, f"{z['n']:,}",
+                z["dimensions"]["any_pair"],
+                *[num(x[key]["average_cross"], 4)
+                  for key in ("total", "source", "extra_pair", "within", "joint_residual")])
+
 def main():
+    reproducible()
     offsets()
     versions()
     forecasts()

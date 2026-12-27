@@ -99,3 +99,34 @@ To verify the maximum independently, sort intervals by left endpoint and place e
 
 \paragraph{Interpretation.}
 On the 4,062 Arena comparisons where each of the two decisions is stable across seeds, the two policies disagree on 176 mean-score choices. Even the best symmetric offsets leave at least 151 disagreements (Table~\ref{tab:opt}). On AlpacaEval the corresponding minimum is 1,154 out of 1,289. These counts concern the minimum remaining \emph{total}, since the adjustment can both fix and induce disagreements. Differences between two seeds of the same policy also resist such corrections (Table~\ref{tab:optsense}). The bounds are descriptive. They do not separate training variability from a reproducible effect, identify a hidden feature or place a limit on corrections that use the answer itself.
+
+\subsection{Does the variation within a generator pair repeat?}
+\label{app:repeat}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{llrrrrrrr}
+\toprule
+H4 & Sample & $n$ & Pairs & Total & Source & Pair extra & Within & Remainder\\
+\midrule
+\rows{variation}
+\bottomrule
+\end{tabular}
+\caption{Average cross-products of changes in logits across different paired training seeds, per comparison. Total is the sum of Source, Pair extra and Within up to rounding. Remainder is the part of Within left after three simple text features. Pairs counts distinct unordered generator pairs. Sign uses unit signs of the change, so its units differ. Control compares \Rand{} to \Soft{}. Negative estimates are possible.}
+\label{tab:variation}
+\end{table*}
+
+Let $z_k$ contain one value for each of $n$ comparisons under paired seed $k$. Its entry is the change in logit, \Rel{} minus \Rev{}, with both fits using the same reference. Fix the same orientation of each generator pair throughout. If two seed draws are independent conditional on this bank, and $\mu$ is the common mean of $z_k$, then for any fixed orthogonal projection $P$,
+\begin{align}
+ C(P)&=\frac{\sum_{j\ne k} z_j^\top Pz_k}{nK(K-1)},\\
+ \mathbb{E}C(P)&=\|P\mu\|_2^2/n .
+\end{align}
+This follows by factoring the expectation of each cross-product. A squared contrast within just one seed would include the variation of the fit around its mean. On the strict panel, mean squared change is 0.577 within seeds and 0.303 across distinct seeds. Estimation uses $K=3$. We report this analysis as an exploratory description of those fits.
+
+First project onto differences of one coefficient per source, as in Eq.~\ref{eq:rank}. Then allow one coefficient per unordered source pair, negated when its orientation reverses. The spaces are nested. Consequently the difference of the two projections and the residual from the larger projection are orthogonal to the first. The decomposition is exact for each pair of seed draws, including when a source pair occurs only once. Such singletons leave no residual. The analysis deliberately gives a source model access to test outcomes.
+
+For the 1,687 strict H4 comparisons, the residual contributes 64.7\% of the total cross-product. The three individual fractions range from 61.4\% to 67.1\%. Further removing the least-squares projection onto differences of response token counts, log counts and frozen lexical scores, centered within generator pair, still leaves 62.7\% of the original total. These ratios can be unstable when total cross-products are close to zero, as in the control. We do not interpret the control as an absence of learning.
+
+Table~\ref{tab:variation} also drops cases above the 95th percentile of maximum response length (Trim), requires no clipping and lengths within a factor 1.25 (Similar), or takes signs before projection (Sign). Within-pair variation is smaller on the comparable-length subset. These checks cannot identify whether the differences that repeat are due to particular words, formats, topics or other attributes. The fraction of a squared change also differs from the fraction of decisions that switch.
