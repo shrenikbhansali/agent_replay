@@ -1,0 +1,23 @@
+# Can we approximate a neutral preference score without fitting another reader?
+
+27 December 2026. The [historical H4 results](../results/v4/hidden_preference.json), effects by original order, [recovery](v4_source_recovery.md) and [forecast errors](v4_credit_flow.md) are known. In particular the unscaled linear approximation outperformed the nonlinear fit retrospectively on H4. This choice is data-informed. All H4 results on archived fits are exploratory. The external populations and the [new readers](v4_hidden_order.md) have not been scored. This is for an evaluator that has the data records and the generator key of each output, after scoring each output in isolation. It does not edit weights, improve unprompted generation, or recover arbitrary provenance.
+
+## Proposed intervention
+
+The signed graph forecast for the change in DPO logits from Reversed to Released is the vector $c=(I+G/4)^{-1}v$ where $G$ is the unsigned Laplacian of all uniquely attributable training comparisons and $v$ the net tie wins. This is the `linear` forecast already frozen in [the aggregate](../results/v4/hidden/graph_forecast.json). The soft half-label loss has the same curvature in this approximation, at the halfway point of the two orientation rules. Thus for a comparison between authors $i,j$, use
+
+$$
+\hat m_{\text{neutral}} = m_{\text{released}}-(c_i-c_j)/2.
+$$
+
+Here $m$ includes the scale $\beta=.05$ and the SFT reference, as in training. The sign of the shift swaps for Reversed. No actual soft or reversed scores, evaluation labels, held-out statistics or fitted interventions are used for the prediction. Use the common, precomputed archive forecast averaged over trimming, or `natural_0` for the two newer readers. The separate Soft fits are only for **evaluation**. Neutral is an operational target, not necessarily a better policy.
+
+## Readout
+
+Use each fixed comparison in the [pre-enrolled external panels](v4_hidden_external.md) and all uniquely attributable, exact-grade matches on H4 strict and actual tied comparisons. Use exact generator aliases, including low-support sources. Retain clipped responses and include the no-mention, unclipped subset as a check. Resample prompts and paired fit IDs 10,000 times. For an illustrative one-seed run, resample prompts only. Aggregate over prompts with each observed comparison weighted equally. On AlpacaEval, resampling one prompt carries the whole list with it.
+
+1. **Primary input.** Use Released and compare the adjusted and unadjusted scores against the actual Soft fit from the same seed. Measure mean absolute error in DPO logit units, fraction of reward winners differing from Soft with ties given half credit, and the signed discrepancy in wins for the training-predicted beneficiary. Always give both the unadjusted and adjusted values. Separate newly induced disagreement from repair. Include the binary probability KL divergence from Soft and the mean change on strict H4 and decisive human Arena votes. Check the inverse correction from Reversed. When Random is available include its unadjusted discrepancy to Soft as a scale for training variability.
+2. **Decision rule.** Call the formula an individual decision repair only if it reduces disagreement with Soft in both independent external banks and on both modern readers, with the upper bound below zero in a 98.75% interval on the four panels and every seed improving. Separately test score error using the same criterion. On the human-labeled comparisons also show 95% intervals for agreement change relative to the original. Do not call the correction utility-preserving unless both modern readers have lower bounds above −1 point on decisive Arena comparisons. A reduced aggregate preference for historically advantaged sources, on its own, is insufficient.
+3. **Descriptive checks.** Compare the frozen linear correction with no correction, the exposure, degree and nonlinear forecasts at the same multiplier. Show the sensitivity to halving and doubling the primary correction and to reversing its sign. Do not retune the scale on the new populations. Compare the two directional arms before and after equal and opposite corrections. In particular, the mean squared logit error of the two arms decomposes exactly as $(\bar m-m_{\rm Soft})^2+(m_{\rm Released}-m_{\rm Reversed}-c_i+c_j)^2/4$ after correction. This averaged squared-error gain repeats the pairwise forecast test. It is not an independent result.
+
+A failure to repair individual decisions despite restoring average parity would be informative. It would identify a gap between removing a population-level signature of a rule and recovering what a different training run would have chosen.
