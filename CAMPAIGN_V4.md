@@ -165,3 +165,20 @@ The old graded competitor succeeds in every first-position A/B case when given a
 Numbers are percentages of all new reader calls, averaged across 1,000 simulated orders per decision. Old grades, prior solver generation and labeling are additional costs. The largest saving comes from knowing the valid set and stopping on the sign. Dividing by predicted outcome made this more expensive. The [unit tests](tests/test_v4_certify.py) enumerate likelihood bounds and optional stopping on small known populations, including confidently wrong priors. The evidence concerns performance of a measured choice procedure. It supplies no new evidence that the underlying models are competitive.
 
 **Operations at 11:45 UTC.** All 30 jobs still reported as running in accounting have logged their last planned outputs. Eighteen other accepted jobs were pending when ICE stopped responding. All new SQL executions and the larger public census are queued for submission once the controller recovers. Counts from accounting are provisional.
+
+## Why two wrong proposals matter
+
+**A strong candidate for the central result.** We changed the training target only when both proposals were right. In development, one of the largest differences in upgrade value appears on problems where **both old proposals were wrong**. This is an exact partition of the original outcome under matched credit. It is not a separate test of what the readers represent internally.
+
+| History difference in first-slot allocation, pp | Resolved disagreement | Both wrong, now one right | Both right, now one wrong | Still disagree | Total |
+|---|---:|---:|---:|---:|---:|
+| [BIRD Qwen](results/v4/agreements/pair_bird_qwen3_A-B_3s.json) | 1.28 | 8.96 | −0.91 | −0.41 | 8.92 |
+| [BIRD OLMo](results/v4/agreements/pair_bird_o37_A-B_3s.json) | 3.25 | 19.45 | −1.23 | −0.27 | 21.20 |
+| [LCB Qwen](results/v4/agreements/pair_lcb_qwen3_A-B_3s.json) | 6.26 | 4.15 | −0.15 | 0.30 | 10.56 |
+| [LCB OLMo](results/v4/agreements/pair_lcb_o37_A-B_3s.json) | 8.45 | 10.94 | −0.15 | 0.75 | 19.98 |
+| [TabMWP Qwen pilot](results/v4/agreements/pair_tab_qwen3_A-B_1s.json) | 0.29 | 0.43 | 0.00 | −0.29 | 0.43 |
+| [TabMWP OLMo pilot](results/v4/agreements/pair_tab_o37_A-B_1s.json) | 0.00 | −0.14 | 0.00 | −0.57 | −0.71 |
+
+For BIRD the 210 questions with two failures and one new success contribute 8.96 [5.43, 13.53] and 19.45 [14.32, 26.12] pp to Qwen and OLMo (95% intervals). On Python that population contains only 34 problems, and the 27 disagreements resolved by replacement matter too. With the shared SQL and Python pilot, including new failures and switches, the two old failures contribute 6.83 of 10.58 pp for [Qwen](results/v4/agreements/dual_both_qwen3_A-B-equal-random_1s.json) and 15.02 of 22.48 pp for [OLMo](results/v4/agreements/dual_both_o37_A-B-equal-random_1s.json).
+
+A complete log of binary grades cannot reveal the chosen source when both proposals fail. The [identification calculation](prereg/v4_agreements.md) isolates a specific loss of information, even if the reader were to keep its choices fixed. Under that hypothetical model, all 24 SQL and Python first-position A/B deployments permit either sign given only grades. Even adding the marginal number of picks per service and slot leaves 16 of 24 ambiguous. Despite this, the midpoint of the grade-only interval gets every realized sign right in those 24 development cases. The reason to retain the choice is identification, not a guarantee of smaller empirical error. The four-cell forecast beats retaining old choices for absolute error in three of these four comparisons. The public transfer results will test whether the decision is still so easy. [Implementation](src/v4/agreements.py) · [Independent exhaustive tests](tests/test_v4_agreements.py).
