@@ -756,3 +756,30 @@ Use the same visible ranking panels. In each batch, score one fair display per q
 The raw margin rule needs no calibration. At 25% it beats random rescoring in grade accuracy in each of the sixteen panel × training-rule averages. This pattern was observed after specifying the comparison. No independent testing across these dependent panels. The median correction additionally uses both displays of 32 disjoint calibration pairs per split per reader. This startup cost can consume the savings in a small batch. Replaying scores does not measure latency.
 
 Verify with `PYTHONPATH=src python3 -m v4.report_budget --check`. Both visible replays run with only NumPy and the tracked source files.
+
+## The missing bit in four old choices
+
+[Protocol](prereg/v4_four_choices.md) · [Decoder and bounds](src/tiebench/four_choices.py) · [Pilot and transfer analysis](src/v4/report_four.py) · [Six checked reports](results/v4/four/)
+
+Imagine logging both proposal grades, **every** grade for a reader on each request, how often it selects the primary in each format, and how often it selects that solver at each position. This includes order consistency within format. A 2 × 2 table of binary choices has rows for position, columns for format. Two distinct tables with the same row and column totals must be opposite diagonals. They have the same four reader grades exactly when the proposals have equal grades. Thus a single bit per ambiguous request, such as whether the primary was selected when first in Markdown, is sufficient to reconstruct the whole choice table. If all $r$ questions can independently be queried by a future replacement that toggles just one grade, the $2^r$ possibilities need $r$ bits in the worst case. We verified the characterization by enumeration of all 64 cases and compared bounds to direct enumeration on small banks.
+
+First choose the subset using both trained readers' **old** records. An old match requires agreement on the entire log above, including counts per prompt. The advantage below is the change in all-request accuracy on that subset when upgrading Markdown instead of XML, with the designated solver in the first position. Opposed counts the matched cases where the individual choices differ. Persistent requires all eight post-replacement choices to equal their respective old values when the two readers were opposed and the new proposals differ in grade.
+
+| Task and model | Identical old logs / question–seeds | Opposed | A advantage | B advantage | Persistent |
+|---|---:|---:|---:|---:|---:|
+| BIRD Qwen | 1,324 / 2,802 | 828 | +4.68 | −3.59 | 81 / 153 |
+| BIRD OLMo | 1,594 / 2,802 | 1,577 | +11.64 | −9.94 | 344 / 437 |
+| LiveCodeBench Qwen | 347 / 663 | 89 | +1.59 | −1.73 | 4 / 17 |
+| LiveCodeBench OLMo | 217 / 663 | 145 | +7.37 | −6.45 | 24 / 32 |
+| TabMWP Qwen, one seed | 315 / 350 | 183 | +1.11 | +0.63 | 0 / 4 |
+| TabMWP OLMo, one seed | 307 / 350 | 184 | −0.33 | +0.33 | 0 / 6 |
+
+Every opposed table agrees with the collector direction, no reverse examples. On BIRD 409 distinct OLMo questions and 204 Qwen questions show the opposed pattern in all three seeds. With two old failures and a successful replacement, 57 OLMo and 9 Qwen questions also keep the eight new choices in every seed.
+
+For a rule given **only the identical restricted logs** and the same new grades, the two OLMo SQL worlds have opposite advantages. Even randomizing a single allocation incurs at least $11.64(9.94)/(11.64+9.94)=5.36$ points worst-case regret on this subset. Do not apply this bound to the full bank, to a log containing identifiers for every choice, or to a rule that can inspect either history or unmasked questions. The exact-comparison mask depends on both old models. It uses no new answers. The persistence column additionally conditions on new grades.
+
+A much smaller practical fix works for the retained-choice calculation. Given the specified log, recording **one more total per fitted reader** (number of primary selections when first in Markdown) determines how many missing bits are positive. All other joint totals are redundant. Extremizing the retained forecast now just assigns the known number of positive signs to the largest or smallest changes in standalone grades. On the full BIRD bank all 5,579 ambiguous tables across 12 fits point the same way **within each fit**. This one total collapses the sharp intervals to points for every history. LiveCodeBench still has overlapping possibilities, although even the original marginal logs identify the sign of the seed-average retained estimate in all four groups. On TabMWP the extra total also resolves retained effects, yet the actual sign can differ. A sufficient log of prior behavior cannot resolve how the reader changes.
+
+Format swapping on one reader predicts the other reader's new choices with 6.62–16.06% error over the four three-seed task × model comparisons. Just keeping the original choices misses 42.99–90.56%. These use calls to one trained reader on the new proposals. A pure training-priority rule beats the format swap on some comparisons. The `resolve_with_new_log` diagnostic requires the new target log and cannot be used for advance prediction.
+
+Recheck with `PYTHONPATH=src python3 -m v4.report_four pilot bird qwen3 --check` etc. Use `--n 1` for the single-seed TabMWP pilot. Apply `transfer bird` and `transfer spider` for each reader after format parity calls. In transfer, effects use the signed change from the first to second endpoint as recorded, including the Spider downgrade.
