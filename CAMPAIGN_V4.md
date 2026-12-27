@@ -662,3 +662,22 @@ The two training sets exclude all 8,391 normalized evaluation prompt keys. Plans
 2. `python3 jobs/v4_catalog.py channel` once the reference jobs finish. For each reader and seed, `h4 pp` and `h4 pm` keep all the winners fixed. `votes p` and `votes m` are matched human comparisons. Use `channel-factorial` to add the other two H4 cells. `channel-soft` supplies neutral controls.
 3. On a CPU allocation run `python3 -m v4.report_channels h4 qwen3 --n 1 --check` after a pair. Replace `h4` by `votes` for Arena. Use `--n 3` for all seeds and repeat with `o37`. Use `--mode corners` for four H4 cells and `--mode full` after adding controls. Run `python3 -m v4.report_channels h4 combine` and the corresponding `votes` command with the matching mode only when both readers have three complete paired seeds.
 4. At 17:31 UTC ICE still routed the query to a standby controller. The two full-scale training experiments are prepared and awaiting the scheduler. No job IDs have been issued for them.
+
+## What a single fitted evaluator can and cannot undo
+
+[Design](prereg/v4_counterfactual_score.md) · [Intervention](src/tiebench/neutral.py) · [Analysis](src/v4/counterfactual_score.py) · [Archive test](results/v4/neutral/archive_3.json)
+
+Use only the training comparison graph, the source keys and the score from a single Released fit. Subtract half the linear forecast of the change between extreme policies to estimate the score a half-label fit would have given. The actual Soft fit is a target for evaluation. This is retrospective on H4. The linear forecast was the best performer on earlier analyses of this sample.
+
+| Released versus Soft on 1,687 strict pairs | Before | After | Change [95% interval] |
+|---|---:|---:|---:|
+| Mean absolute logit error | 0.3554 | 0.3409 | −0.0145 [−0.0224, −0.0067] |
+| Different decisions | 6.64% | 7.23% | +0.59 pp [−0.47, 1.62] |
+| Signed excess wins for forecast beneficiary | +2.09 pp | −2.49 pp | −4.58 pp [−5.51, −3.71] |
+| Agreement with grade | 77.46% | 76.70% | −0.75 pp [−1.76, 0.24] |
+
+The adjustment changed 232 of 5,061 paired prompt-by-fit choices. Of these it corrected 101 relative to Soft, introducing 131 new disagreements. The effect on logit error replicates in the other direction (0.3544 to 0.3415 from Reversed). Neither direction shows reliable decision repair. The smaller tied panel shows no clear improvement in either measure.
+
+A prespecified sensitivity at half the correction has a cautionary result. With both signs adjusted, excess wins for the predicted beneficiaries across Released and Reversed go from +4.54 to +0.04 points. Their **individual disagreements** go from 10.79% to 10.31%. A close-to-zero signed difference can coexist with many different choices. Comparisons of independently trained policies also reflect fitting variability. The unadjusted Random and Soft fits disagree on 5.87% of strict choices. The comparison does not attribute the entire remainder to training convention.
+
+Use `python3 -m v4.counterfactual_score archive` to reproduce the archive. Replace `archive` with `external`, `qwen3` or `o37` after the corresponding Released, Reversed and Soft scores are checked. Use `combine` only after both modern readers have three seeds. Keep the unscaled primary rule unchanged.
