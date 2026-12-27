@@ -124,7 +124,7 @@ def train(model, tok, rows, seed, *, epochs=1, lr=5e-5, batch=8, micro=2, rank=1
             print('fit',t+1,nsteps,'mean loss',round(float(np.mean(history[-25:])),4),'s',round(time.monotonic()-start,1))
     stats=dict(seed=seed, steps=nsteps, lr=lr,batch=batch,micro=micro,rank=rank,init=init.hexdigest(),
                n=len(rows),seconds=round(time.monotonic()-start,2),last_loss=float(np.mean(history[-25:])),
-               order=hx([r.uid for r in rows]), prompts=hx([hx(r.prompt) for r in rows]),
+               order=hx([r.uid for r in rows]), prompt_digest=hx([hx(r.prompt) for r in rows]),
                targets=hx([r.credit for r in rows]), valid=hx([r.valid for r in rows]),
                tokens=sum(len(r.prompt) for r in rows))
     if adapter:

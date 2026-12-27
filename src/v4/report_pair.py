@@ -19,7 +19,8 @@ def read(tag,task,reader,seed,arms):
     x=y=z=p=None
     for arm in arms:
         path=runpath(tag,task,reader,arm,seed)
-        info=load_json(path/'complete.json')
+        receipt=path/'complete.json' if (path/'complete.json').is_file() else path/'recovered.json'
+        info=load_json(receipt)
         assert info['sha']==sha256_file(path/'scores.json')
         assert info['stats']['adapter']==sha256_file(path/'adapter/adapter_model.safetensors')
         config=info['args']
@@ -29,10 +30,10 @@ def read(tag,task,reader,seed,arms):
         assert p.hashes==info['meta']['hashes']
         x,y,z=p.ok[a],p.ok[c],p.ok[b]
         common=(info['bill'],info['meta'],info['train'],{k:v for k,v in config.items() if k!='arm'},
-                 [info['stats'][k] for k in ['steps','lr','batch','init','order','prompts','valid','tokens']])
+                 [info['stats'][k] for k in ['steps','lr','batch','order','prompt_digest','valid','tokens']])
         bill.append(common)
         assert bill[0]==common, 'Unmatched histories'
-        links[arm]=sha256_file(path/'complete.json')
+        links[arm]={'receipt':receipt.name,'sha':sha256_file(receipt),'init':info['stats'].get('init')}
         results=load_json(path/'scores.json')
         assert len(results)==8
         shape=(2,2,2,len(x))  # version, slot, serialization, question
@@ -56,6 +57,7 @@ def read(tag,task,reader,seed,arms):
         scores[arm]=correct
         picks[arm]=choice
         probs[arm]=conf
+    assert len({v['init'] for v in links.values() if v['init'] is not None})<=1
     return scores,picks,probs,p,bill[0][0],links,(a,b,c)
 
 def metrics(correct,choice,conf,x,y,z):
