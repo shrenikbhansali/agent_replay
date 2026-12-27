@@ -265,6 +265,52 @@ class Choices(unittest.TestCase):
         with self.assertRaises(ValueError):
             omitted.alternatives([3, 3, 1, 1], 0, 1)
 
+    def test_exhaustive_assignments(self):
+        import expand
+        from itertools import permutations
+
+        rng = np.random.default_rng(192531)
+        for n in range(2, 7):
+            names = tuple("file" + str(i) for i in range(n))
+            for a in (
+                np.zeros((n, n)),
+                rng.normal(size=(n, n)),
+                rng.integers(-3, 4, size=(n, n)).astype(float),
+            ):
+                all_values = sorted(
+                    (float(sum(a[i, j] for i, j in enumerate(p))) for p in permutations(range(n))),
+                    reverse=True,
+                )
+                result = expand.select(a, names)
+                self.assertAlmostEqual(result["best"], all_values[0], places=11)
+                self.assertAlmostEqual(result["second"], all_values[1], places=11)
+                self.assertNotEqual(result["winner"], result["runner_up"])
+                self.assertEqual(result["unique"], all_values[0] - all_values[1] > 1e-11)
+                for field, value in (("winner", result["best"]), ("runner_up", result["second"])):
+                    order = [names.index(result[field][name]) for name in names]
+                    self.assertEqual(sorted(order), list(range(n)))
+                    self.assertAlmostEqual(a[np.arange(n), order].sum(), value, places=11)
+        with self.assertRaises(AssertionError):
+            expand.optimal(np.array([[np.nan, -0.1], [0.2, 1.0]]))
+
+    def test_balanced_ranks_and_null(self):
+        import expand
+        from hashlib import sha256
+
+        names = ["A", "B", "C"]
+        a = np.array([[2.0, 1, 2], [0, 3, 2], [0, 1, 1]])
+        rec = expand.summarize(a, names, False)
+        self.assertEqual(rec["row"]["first"], 1)
+        self.assertEqual(rec["column"]["first"], 2)
+        self.assertEqual(rec["row"]["ranks"]["A"]["other_ties"], 1)
+        self.assertEqual(rec["column"]["ranks"]["C"]["rank"], 3)
+        bits = [expand.ext.flip("ab", j) for j in range(37)]
+        ref = [
+            int(sha256(f"expanded-null-1|ab|{j}".encode()).hexdigest()[1], 16) % 2 for j in range(37)
+        ]
+        self.assertEqual(bits, ref)
+        self.assertEqual(set(bits), {0, 1})
+
     def test_zero_heads(self):
         import decisions
 

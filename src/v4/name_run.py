@@ -201,7 +201,20 @@ def read(folder, cfg, design=d):
     tok = AutoTokenizer.from_pretrained(design.model_path(cfg["reader"]), local_files_only=True)
     receipt = load_json(folder / "complete.json")
     assert receipt["config"] == cfg and receipt["design"] == sha256_file(design.__file__)
-    assert receipt["program"] == sha256_file(Path(__file__))
+    assert receipt["runtime"] == sha256_file(ROOT / "src/v4/crossover.py")
+    # In the first token jobs only the grading receipt's key was renamed.
+    # Permit those two exact versions if the complete producer still matches.
+    if receipt["program"] != sha256_file(Path(__file__)):
+        import hashlib
+
+        assert receipt["program"] in (
+            "a671a122e592e2e3397d88319c7bcb74bc6cdc4966333647198871f0b57b70e6",
+            "de9f965bea5a9d2368334f5fc9388da51905f05692ba4bc0ed7b70381f896d07",
+        )
+        producer = Path(__file__).read_bytes().split(b"def read(folder")[0]
+        assert hashlib.sha256(producer).hexdigest() == (
+            "4e50b16a87735edaee9f4303a2cf0778e51157e70965f6214d0de28554853519"
+        )
     if cfg["arm"] != "base":
         _, proof = design.training(cfg, tok)
         assert proof == receipt["train"]["contract"]

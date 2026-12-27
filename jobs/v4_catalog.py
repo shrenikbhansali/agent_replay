@@ -153,7 +153,7 @@ if Path("results/v4/token/enrollment.json").is_file():
             add(
                 "token-" + mode + suffix,
                 f"tk-{mode}-{r}-{arm}-{s}",
-                74 if mode == "sql" else 61,
+                42 if mode == "sql" else 61,
                 f"token_design run {mode} {r} {arm} {s}",
             )
 if Path("prereg/v4_weight_transfer.md").is_file():
@@ -338,7 +338,7 @@ if ALLOCATION.exists():
             add(
                 mode,
                 f"alloc-{mode}-{r}-{a}-{j}",
-                56 if mode == "transfer" else 30,
+                30 if mode == "transfer" else 22,
                 f"crosswork {mode} {r} {a} {j} {digest}",
             )
 
