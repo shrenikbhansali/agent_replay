@@ -99,3 +99,21 @@ The [OLMo comparison](results/v4/pair/pilot/lcb_o37_3s.json) gives 20.81% versus
 - In the [three-solver fallback study](results/v4/retry/public.json) adding an OLMo retry behind Gemma monotonically improves Gemma as a component by 47 Spider and 31 BIRD solves. With Qwen as the external fallback the system loses seven and twelve solves. Wrong executable retries hide ten and fifteen recoverable errors, outweighing three new solves per dataset. In the [reused six-model grid](results/v4/retry/screen.json) this effect disappears on LiveCodeBench. It is rare on SQL when both primary and retry are at least as good as the backup. These examples are compositional controls, and the weakness of the retry model is an easy explanation. [Same-model repair](prereg/v4_retry.md) will test that explanation.
 
 **Operational update.** We reduced time requests for active and waiting jobs with ample headroom after observing throughput, within the rolling Slurm limit. The original submissions are preserved in the local ledger. The jobs CSV records actual accelerator time. The first ten-minute processing times on the public SQL comparisons varied by model and database. Generation is resumable by complete views, with independent grades on CPU required before any result enters a report.
+
+## Four proposals can improve while losing their advantage
+
+[Comparison design](prereg/v4_competition.md) · [Calibration design](prereg/v4_reliability.md) · [BIRD pilot without voting](results/v4/reliability/bird_qwen3_set-verify_1s_prelim.json) · [LiveCodeBench pilot](results/v4/reliability/lcb_qwen3_set-verify_1s.json)
+
+On BIRD development, the original Qwen3-8B selector trained to put probability mass on passing proposals wins over a solver ranking calibrated on other databases. It loses this lead with either of two stronger solvers. Every policy uses the same feasibility mask. The comparison here is the expected accuracy with a **single uniform random rotation**, with a four-call independent verifier shown separately. All 934 requests count. The three unchanged solvers are Qwen3-8B, OLMo 3 7B and Phi-4.
+
+| Designated member | Re-ranked fallback | Set selector | Independent verification | Change in selector advantage [95%] | Change in verifier advantage [95%] |
+|---|---:|---:|---:|---:|---:|
+| Granite | 52.25 | 55.30 | 56.32 | — | — |
+| Mistral Small | 61.35 | 59.31 | 59.96 | −5.09 [−9.62, −1.75] | −5.46 [−9.62, −2.00] |
+| Gemma 4 | 64.99 | 59.66 | 62.42 | −8.38 [−13.09, −4.05] | −6.64 [−11.26, −2.66] |
+
+Each contrast is in pp and compares to Granite. One seed and ten database clusters limit precision. Intervals resample databases holding cross-fitted predictions fixed. The Mistral result supports a relative loss, though the absolute post-change difference overlaps zero. Recalibrating the four scores on other databases lifts the Gemma lineup from 59.66 to 60.84 for the selector and 62.42 to 63.81 for verification. It makes the set selector slightly worse on Mistral. On LiveCodeBench the selector's advantage over fallback goes from −1.13 to +1.13 with Mistral and +0.11 with OLMo 32B. There is **no general decline across tasks**. Other comparators, including SQL result voting, are necessary before concluding that either system was worth the serving cost in the first place.
+
+We locked a [fresh reader comparison](prereg/v4_four_transfer.md) on Spider, BIRD public development and APPS before running the four-proposal readers there. The same weights will be tested with and without the calibration learned on the source. This decision about retaining a reader is distinct from the historical intervention. Independent verification does not pick a training winner on ties, so a similar decline there would challenge an explanation based solely on arbitrary credit.
+
+The [second TabMWP seed](results/v4/forecast/tab_primary_r0_2s.json) also separates accuracy prediction from selection. Averaging two seeds per history, the four-cell forecast has 0.67 pp mean absolute error against 16.81 for the solo gain, but the two strategies still have the same 0.50 pp average regret. Do not infer better decisions from smaller error alone.

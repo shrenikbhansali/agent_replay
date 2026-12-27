@@ -20,9 +20,16 @@ def load_run(tag, task, reader, arm, seed, p):
     )
     assert finish["fit"] == sha256_file(root / "training.json")
     assert p.hashes == finish["proposals"]
+    trained_root = root
+    if tag.startswith("xfer-"):
+        from .four_transfer import enrollment
+
+        target = tag.removeprefix("xfer-")
+        trained_root, control = enrollment(target, reader, arm, seed)
+        assert stage == control
     if stage["stats"]:
         info = stage["stats"]
-        assert info["adapter"] == sha256_file(root / "adapter/adapter_model.safetensors")
+        assert info["adapter"] == sha256_file(trained_root / "adapter/adapter_model.safetensors")
         assert info["n"] == stage["fit"]["questions_kept"] * (4 if arm == "verify" else 2)
     verify = arm.startswith("verify")
     ids = [str(r["id"]) for r in p.rows]

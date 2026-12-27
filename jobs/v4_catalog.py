@@ -66,6 +66,67 @@ for a, t, r in product(C, D, R):
     add("competition", f"comp-{t}-{r}-{a}", minutes, f"competition {t} {r} {a}")
 for m in ("gr8", "ms24", "o37"):
     add("apps", f"apps-{m}", 78 if m == "ms24" else 60, f"apps_generate run {m}")
+# Probe the ordinal response label and physical position independently.
+for a, r in product(
+    ("posA", "posB", "oldA", "oldB", "neutral", "idA", "idB", "oldequal", "oldrandom", "base"), R
+):
+    mins = 20 if a.startswith("old") else 31 if a == "base" else 55
+    add("bindings", f"bind-{r}-{a}", mins, f"bindings {r} {a}")
+for m in ("qwen3", "phi14", "o332"):
+    add("apps-wide", f"apps-{m}", 96 if m == "o332" else 65, f"apps_generate run {m}")
+for s in (140602, 140603):
+    for t in D:
+        add(
+            "replicate",
+            f"comp-{t}-qwen3-set-{s}",
+            47 if t == "bird" else 29,
+            f"competition {t} qwen3 set --seed {s}",
+        )
+for t, a in product(D, ("base", "set", "first", "last", "verify")):
+    add(
+        "larger",
+        f"comp-{t}-q314-{a}",
+        90 if t == "bird" else 60,
+        f"competition {t} q314 {a}",
+        "--gpu h200",
+    )
+for s in (140601, 140602, 140603):
+    series = (
+        product(("set", "base", "verify", "first", "last"), (*R, "q314"))
+        if s == 140601
+        else [("set", "qwen3")]
+    )
+    for arm, r in series:
+        for target in ("spider", "public_bird", "apps"):
+            t = "lcb" if target == "apps" else "bird"
+            if t == "bird":
+                if not all(
+                    (Path("runs/v4/published") / m / "checked.json").exists()
+                    for m in ("ms24", "gr8", "phi14")
+                ):
+                    continue
+            else:
+                if not all(
+                    (Path("runs/v4/apps") / m / "checked.json").exists()
+                    for m in ("ms24", "gr8", "o37", "phi14", "qwen3", "o332")
+                ):
+                    continue
+            if not (
+                Path("runs/v4/competition/screen") / f"{t}_{r}_{arm}_{s}" / "complete.json"
+            ).exists():
+                continue
+            m = {"spider": 37, "public_bird": 58, "apps": 39}[target]
+            if r == "q314":
+                m += 24
+            if arm == "verify":
+                m = m * 2 // 3
+            add(
+                "four-transfer",
+                f"x4-{target}-{r}-{arm}-{s}",
+                m,
+                f"four_transfer {target} {r} {arm} --seed {s}",
+            )
+
 if MATH.exists():
     for a, r in product(("base", *GS), R):
         root = Path("runs/v4/gs") / ("clean" if a == "base" else "pilot") / f"{r}_{a}_140101"
@@ -97,6 +158,8 @@ def normalize(cmd):
             "v4.public": "140101",
             "v4.dual": "140401",
             "v4.competition": "140601",
+            "v4.bindings": "140401",
+            "v4.four_transfer": "140601",
             "v4.math_transfer": "140101",
         }.get(lst[2])
         if d and "--seed" not in lst:

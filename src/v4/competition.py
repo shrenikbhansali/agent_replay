@@ -119,15 +119,17 @@ def train_data(task, tok, args):
     return [x for group in result[:n] for x in group], record
 
 
-def inputs(task, p, tok, reader, order, verify=False):
+def inputs(task, p, tok, reader, order, verify=False, stems=None):
     from .choice import Example, encode
     from .paired import stem, render
 
     schema = load_json(ORAL / "e23_c2/sql_schemas.json") if task == "bird" else None
+    if stems is not None:
+        assert len(stems) == len(p.rows)
     rows = []
     for i, (r, view) in enumerate(zip(p.rows, order, strict=True)):
         uid = str(r["id"])
-        prompt = stem(task, r, schema)
+        prompt = stem(task, r, schema) if stems is None else stems[i]
         if verify:
             text = verify_msg(prompt, p.proposals[view][i])
             valid = (int(p.ok[view][i]),)
@@ -142,11 +144,11 @@ def inputs(task, p, tok, reader, order, verify=False):
     return rows
 
 
-def evaluate(model, tok, args, root, source):
+def evaluate(model, tok, args, root, source, panel=None, stems=None):
     from .choice import infer
 
     task = args.task
-    p = load_panel(task, models=FIXED + TEST[task])
+    p = load_panel(task, models=FIXED + TEST[task]) if panel is None else panel
     verify = args.arm.startswith("verify")
     views = {}
     if verify:
@@ -159,7 +161,7 @@ def evaluate(model, tok, args, root, source):
     files = {}
     for k, order in views.items():
         file = root / (k + ".json")
-        rows = inputs(task, p, tok, args.reader, order, verify)
+        rows = inputs(task, p, tok, args.reader, order, verify, stems)
         config = dict(
             ids=hx([r.uid for r in rows]),
             tokens=sum(len(r.prompt) for r in rows),
