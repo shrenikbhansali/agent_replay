@@ -30,6 +30,20 @@ def add(group, tag, minutes, program, opts=""):
 
 for s, r, a in product(range(140401, 140404), R, H):
     add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+if Path("results/v4/stopping/enrollment.json").is_file():
+    for a in ("help", "base", "mean"):
+        add("stop-tulu", f"stop-tulu-{a}", 130, f"stopping tulu public {a}", "--mem 76")
+    for r in R:
+        add("stop-base", f"stop-ref-{r}", 106, f"stopping {r} base base")
+    for s, t, r in product(range(146201, 146204), ("full", "short", "balance"), R):
+        trial = Path("runs/v4/orientation_trial")
+        prefix = trial/r if t == "short" else trial/"complete"/r
+        arms = ("min", "higher")
+        paths = [prefix/(f"{a}_{s}" if t == "short" else f"{t}_{a}_{s}")/"fit.json" for a in arms]
+        if all(p.is_file() for p in paths):
+            for a in arms:
+                add("stop-" + t, f"stop-{t}-{r}-{a}-{s}", 138, f"stopping {r} {t} {a} {s}")
+
 if Path("results/v4/rb2/enrollment.json").is_file():
     for a in ("base", "help", "prm", "mean", "overall"):
         add("rb2-tulu", "rb-tulu-" + a, 54, f"rb2_score tulu public {a}")
