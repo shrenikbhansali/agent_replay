@@ -312,3 +312,16 @@ The intervals are for expected utility on these panels given the old logs. In a 
 [Independent tokenization](src/v4/check_credit.py) verifies the archived prompt digest and reconstructs the actual target token sequences after clipping and batch trimming. All 18 First/Last pairs match by question in **every microbatch** in both readers. The stored runs dropped no examples for length. The retained examples per epoch are 520 BIRD questions (365, 364, 364 distinct ties across seeds), 216 LiveCodeBench problems (110 ties), and 368 TabMWP examples (348 ties). Adjacent orders remain in the same microbatch. SQL and Python use token means within microbatches, TabMWP uses per-example means. [Training audit](results/v4/credit_training.json).
 
 The full TabMWP training bank and the development bank have disjoint table hashes. Fifteen development questions repeat a question string, and 226 share a grade/title group with the original training bank. [Removing both overlaps](results/v4/tab_overlap.json) leaves 121 questions. On those, there are 32/54 Qwen and 14/60 OLMo complete crossovers among conflicts where both succeed unaided. The one-call policy beats the common ceiling by 14.19 and 7.58 pp on these development items.
+
+### Changing which cue predicts the same mistake
+
+[Plan](prereg/v4_cue_switch.md) · [Scorer](src/v4/cue_switch.py) · [Evidence](results/v4/cue_switch.json)
+
+The archived Study 1321 contains two writers with source tags. One credits the first passer, the other credits Alpha on ties. Each trained writer faces the **same** 289 SQL conflicts with the winner first or last, labeled Alpha or Beta. We count a question only if its four grades follow position perfectly in one writer and Alpha perfectly in the other, then require all eight choices to repeat in a second pair of writers trained with the opposite generator-to-tag mapping. This is a sixteen-response joint event per question and seed. No prompt reaches the 1,664-token truncation limit.
+
+| Model | Cases of 867 | Rate [95%] | Reverse | All 16 exact strings | Questions, any / all seeds |
+|---|---:|---:|---:|---:|---:|
+| Qwen | 161 | 18.57% [12.28, 24.35] | 0 | 157 | 84 / 29 |
+| OLMo | 313 | 36.10% [32.67, 40.27] | 0 | 296 | 157 / 49 |
+
+This is retrospective, on BIRD only, without an unaided probe. Alpha has no stable meaning across the two generator mappings, but its generator stays fixed in any one fit. The two tie rules preserve target frequencies **across** mappings only. A fresh within-fit test would assign both tags to each solver on each question, keeping both positions, then reward one tag or one position. This would take four displays per training question and would balance the target multiset within every update.
