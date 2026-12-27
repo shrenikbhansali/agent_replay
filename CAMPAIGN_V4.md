@@ -306,3 +306,9 @@ Hide all training metadata. Sample a problem and an order uniformly with replace
 | TabMWP | OLMo | 8.43% | 0.46% | 0.001% | +6.29 [0.75, 11.86] | — |
 
 The intervals are for expected utility on these panels given the old logs. In a single deployment the sign could be wrong for every request. The rule has asymmetric risks. A shift from a 50/50 to a 25/75 or 75/25 mix erases the advantage on original Qwen BIRD, where the point estimates become −0.45 and −0.55 pp. The gap between the two ideal ceilings is exactly the **rarer history's frequency** times the opposing switch rate at any mixture, including zero for just one writer. For transfer we bound all fitted count tables to the original training artifacts before seeing any transfer grades.
+
+### Rechecking which tokens got credit
+
+[Independent tokenization](src/v4/check_credit.py) verifies the archived prompt digest and reconstructs the actual target token sequences after clipping and batch trimming. All 18 First/Last pairs match by question in **every microbatch** in both readers. The stored runs dropped no examples for length. The retained examples per epoch are 520 BIRD questions (365, 364, 364 distinct ties across seeds), 216 LiveCodeBench problems (110 ties), and 368 TabMWP examples (348 ties). Adjacent orders remain in the same microbatch. SQL and Python use token means within microbatches, TabMWP uses per-example means. [Training audit](results/v4/credit_training.json).
+
+The full TabMWP training bank and the development bank have disjoint table hashes. Fifteen development questions repeat a question string, and 226 share a grade/title group with the original training bank. [Removing both overlaps](results/v4/tab_overlap.json) leaves 121 questions. On those, there are 32/54 Qwen and 14/60 OLMo complete crossovers among conflicts where both succeed unaided. The one-call policy beats the common ceiling by 14.19 and 7.58 pp on these development items.
