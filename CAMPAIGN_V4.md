@@ -478,3 +478,16 @@ We retained 5,800 Arena comparisons after removing seven repeated H4 training pr
 The [external scorer](src/v4/uf_score.py) reconstructs the 540 archived H4 continuations before the two new banks. Each new score receives only a prompt and one answer. The loading check uses all saved adapter weights and the reference model's file identities. A sample of 100 anonymous records per population was tokenized identically by the new and original E1.5 routines. The [analysis](src/v4/report_uf.py) checks stored digests, numeric ties, common prompt groups, signed changes, rank permutations and one-source omissions. The separate [tests](tests/test_v4_report_uf.py) include a deliberately balanced average with opposite subgroup effects.
 
 `python3 jobs/v4_catalog.py implicit` lists seven GPU jobs, the reference and two fits per seed. `implicit-control` adds six counterfactuals. These jobs can run in parallel. In a separate CPU allocation run `python3 -m v4.report_uf --check --n 1` for an interim look after the reference and both 131601 jobs, `--check --n 3` for primary estimates, and add `--controls` for all four arms. The published inputs have digests in [external_lock.json](results/v4/hidden/external_lock.json). Raw answers and individual rewards stay local.
+
+### Can the words forecast the effect without knowing who wrote them?
+
+[Plan](prereg/v4_lexical.md) · [Frozen text predictions](results/v4/hidden/lexical_lock.json) · [Held-out H4 contrasts](results/v4/hidden/lexical_h4.json) · [Code](src/v4/uf_lexical.py) · [Scoring](src/v4/report_lexical.py)
+
+A training-only predictor counts subwords that gain credit when ties are labeled as released. It uses each test pair's two answers, with no source or preference labels. Predicting the direction of the change in reward ranking gives the following estimates on the archived E1.5 fits. H4 is retrospective.
+
+| Held-out bank | Decisions that switch across paired fits | Text forecast among switches | Length alone | Source exposure on aligned switches | Signed win shift toward the text forecast, pp [95%] |
+|---|---:|---:|---:|---:|---:|
+| Strict | 560/5,184 | 67.8% | 55.3% | 70.5% of 546 | +3.84 [2.35, 5.30] |
+| Tied | 127/810 | 59.8% | 53.5% | 77.2% of 127 | +3.09 [−0.99, 7.28] |
+
+On strict preferences the text forecast improves on length by +2.70 points [1.04, 4.32]. Where text and training source exposure agree, the shift is +6.94 points. Where they disagree the shift toward the text forecast is −0.69 [−2.76, 1.30]. The signed correlation with changes in the logit margin is 0.23 for text, 0.46 for exposure on aligned pairs, 0.09 for text after centering within matched generator pairs and length bins. The simple lexical test has some value but offers limited resolution between the same two sources. It cannot establish what the network represents internally. The identical forecast is frozen on both transfer banks. After the seven primary external scores are checked, run `python3 -m v4.report_lexical external` in a CPU allocation. Tests verify reversal, normalization, abstention, paired changes, length-bin boundaries and source-order alignment.
