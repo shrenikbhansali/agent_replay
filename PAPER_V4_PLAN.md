@@ -179,3 +179,20 @@ The [first audit](demo/preference/) links a scoring convention to public labels,
 - [ ] Estimate strict accuracy in both strata, anonymous source shifts and vote agreement on all three seeds of both new readers. Give the equal-label control equal space. Require the assignment with no mutual training matches for the stronger causal story.
 - [ ] Compare four-answer utility against an independent benchmark and a length rule after switching training choices. Test generated answers and explicit lengths separately. Keep the practical claim as narrow as the successful outcome.
 - [ ] Decide which mechanism has support from both a public model and matched interventions. Publish the protocol, aggregate evidence, a short runnable check and a clearly labeled negative result with the resulting paper.
+
+### Decision checklist for the next round
+
+**First candidate — [Preference tuning can transmit an order the model never sees](paper/implicit/implicit.pdf).** A natural storage order, a held-fixed intervention and a large difference hidden by ordinary averaging fit on one slide. Being able to recover an order matters if it changes actual choices. An effect on an implicit reward has a narrower meaning than an effect on what a user receives.
+
+- [x] Preserve the original failed prediction, prompt-overlap audit and distinction between the historical public release and our controlled fits. The [source adjustment](paper/implicit/correction.tex) can remove an average effect while leaving many individual decisions different.
+- [ ] Replicate both strict strata and both external panel directions across paired seeds on Qwen3-8B and OLMo 3 7B. Then [check five additional readers](prereg/v4_scale_order.md) with their own references. Report every enrolled reader even if a fit fails.
+- [ ] Publish a small audit that anyone with a preference file, original ordering and scores can run. Show the aggregate, strata and a case where removing a source offset fails.
+- [ ] Freeze and test the [new collection orders](prereg/v4_order_forecast.md) and the [replacement experiment](prereg/v4_upgrade_returns.md) separately. Require gains over a simple source or solver rule on unseen data before leading with prediction. Preserve all negative results, including the uncertainty on human votes.
+
+**Challenger — [Reading training choices from released weights](paper/trace/trace.pdf).** A general diagnostic of a real failure could outweigh the order paper. It must survive alternative explanations about length and pretraining, missing bases, nested mixtures and differences in data scale.
+
+- [ ] Finish precision-matched scoring on public siblings and the ten locked additional data mixtures. Separate a correct match, a correct sign and actual ranking or generation quality. Retain every abstention.
+- [ ] On both modern readers test the effect of strict-label reversal in the complete context. Compare to symmetric, random and short-answer rules under a common grading convention. Use independent RewardBench 2 and the [stopping experiment](prereg/v4_stopping.md) on IFEval and GSM8K to distinguish what gets written from when a policy stops.
+- [ ] Promote this candidate only with compelling evidence of general detection or consequential decisions. A reconstruction alone does not assign cause to a released checkpoint.
+
+**Two solver papers.** Keep [allocation](paper/v4/allocation.pdf) as the best controlled identification of hidden conditional dependence and [copying](paper/credit/credit.pdf) as the more direct test of generated answers. Both have executable outcomes. Carry the frozen transfer, counterfactual and control panels through to evaluation on independent benchmarks. A prospective decision beating direct small-sample evaluation, or harmful copying that survives a real alternative action, can change the ranking. Keep these projects individually readable. Avoid importing disconnected benchmarks to enlarge the main paper.

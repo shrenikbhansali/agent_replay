@@ -30,6 +30,26 @@ def add(group, tag, minutes, program, opts=""):
 
 for s, r, a in product(range(140401, 140404), R, H):
     add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+if Path("prereg/v4_scale_order.md").exists():
+    # The larger models require extra memory. Each entry is one GPU.
+    scale_times = {
+        "q314": (96, 166, "--mem 66"),
+        "gr8": (72, 114, "--mem 64"),
+        "ms24": (135, 210, "--mem 92 --gpu h200"),
+        "phi14": (96, 155, "--mem 68"),
+        "o332": (170, 280, "--mem 112 --gpu h200"),
+    }
+    for r, (ref_time, runtime, op) in scale_times.items():
+        sub = Path("runs/v4/order_scale") / r
+        if (sub / "data/complete.json").exists():
+            add("scale-ref", f"sc-{r}-ref", ref_time, f"scale_fit {r} base", op)
+    for s, r, a in product(range(143101, 143104), scale_times, ("released", "reversed", "tie_aware")):
+        if not Path(f"runs/v4/order_scale/{r}/ref/numerical.json").exists():
+            continue
+        _, duration, op = scale_times[r]
+        block = "scale-mid" if a == "tie_aware" else "scale-pilot" if s == 143101 else "scale-repeat"
+        add(block, f"sc-{r}-{a}-{s}", duration, f"scale_fit {r} {a} {s}", op)
+
 if Path("results/v4/upgrade/enrollment.json").is_file():
     for r in R:
         add("return-base", f"mt-{r}-base", 25, f"upgrade_mt {r} base")
