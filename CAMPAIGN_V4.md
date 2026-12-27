@@ -364,3 +364,19 @@ For a pair of proposals take the mean B of the first-slot log odds in the two or
 - Use `python3 -m v4.report_margin dose qwen3 140401` and repeat on OLMo after both weak and medium changes. Run dual and anchors on new paired seeds before their prospective comparisons, and push the anchor and offset files first. `python3 -m v4.margin_transfer format bird qwen3 140201` uses the frozen paired BIRD offsets. Spider reuses those same readers. Joint comparisons estimate the shift on their own unchanged lineups. Transfer uses the two-task offsets, per original service, for new SQL and APPS items.
 
 The queue snapshot remains unreliable during the controller interruption. As of 13:54 UTC the shared scratch volume has room, but the user's own quota has roughly 23 GB remaining. Use in-memory training for panels that need scores only. No shared caches or earlier directions were removed.
+
+## When shuffling ties pushes the gap in opposite directions
+
+[Public data design](prereg/v4_pass_exchange.md) · [Six verified fits](results/v4/gs/exchange/) · [Draft](paper/credit/credit.pdf), §6 and Table 18
+
+The models predict the index of the teacher's solution among three to six proposals. Under a permutation the target follows that solution. On 400 distinct single-winner problems, moving the sole passing answer from last to first gives the following gains, in points.
+
+| Reader | Seed | Original | Shuffle ties | Shuffle singles | Shuffle both |
+|---|---|---:|---:|---:|---:|
+| OLMo 3 7B | 140101, recovered | 18.00 | 23.25 | 18.00 | 6.25 |
+| OLMo 3 7B | 140102 | 32.25 | 12.75 | 25.00 | Pending |
+| Qwen3-8B | 140102 | 15.50 | 0.75 | 7.25 | Pending |
+
+All six runs on 140102 have matching initialization and example sequence within reader. The paired difference in the gap between shuffling ties and shuffling singles is −12.25 pp [−18.00, −6.50] for OLMo and −6.50 [−11.00, −2.00] for Qwen. These intervals include only variation across problems. The first OLMo seed gives the opposite sign. Permuting correct and incorrect candidates together changes multiple signals, even on the single winners. This experiment leaves attribution open.
+
+In the new comparison every training display retains the same set of correct indices. Each of the 1,000 multi-match examples has a second distinct text. The teacher selected the earliest passer 567 times, versus 406 for its fixed alternative. Those counts precede the length filter. Exchange the two texts, change who gets credit, or do both. Reuse the original once per paired seed. Doing both preserves every target digit. Check the same interactions on external MATH lineups and on additional public lists if enrollment succeeds. Commands for training and transfer are in catalog groups exchange, exchange-math and exchange-extra. Run `python3 -m v4.report_exchange qwen3 --panel pilot` for the verified comparison. Use panels lists, math and extra for complete factorials and add `--n 3` after replication. Repeat for o37.

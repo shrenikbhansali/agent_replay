@@ -497,6 +497,12 @@ def others():
     ]:
         d = z["stats"][key]
         row("gs", desc, num(d["released"]["point"]), num(d["average"]["point"]), ci(d["gap"]))
+    for r, label in MODELS.items():
+        line("gs")
+        pilot = v4(f"gs/exchange/{r}_pilot_1s")
+        for key, desc in (("original", label + " 2"), ("ties", "Ties"), ("unique", "Singles")):
+            d = pilot["stats"][key]
+            row("gs", desc, num(d["released"]["point"]), num(d["average"]["point"]), ci(d["gap"]))
     grab("results/oral/e12b_genselect_audit/summary.json")
     grab("results/oral/e12b_genselect_audit/checked.json")
     v4("overrides/tab_lengths")

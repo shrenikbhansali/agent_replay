@@ -2,6 +2,7 @@
 
 import argparse
 import time
+from .pass_exchange import NEW
 from collections import defaultdict
 import numpy as np
 from tiebench import hx, save_json, load_json, sha256_file, git_head_sha
@@ -211,7 +212,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("phase", choices=("run", "report"))
     p.add_argument("reader", choices=("o37", "qwen3"))
-    p.add_argument("arm", nargs="?", choices=ARMS)
+    p.add_argument("arm", nargs="?", choices=ARMS + NEW)
     p.add_argument("--seed", type=int, default=140101)
     p.add_argument("--arms", default=",".join(ARMS))
     p.add_argument("--seeds", default="140101")

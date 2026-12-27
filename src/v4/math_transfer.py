@@ -2,6 +2,7 @@
 
 import argparse
 import time
+from .pass_exchange import NEW
 from tiebench import load_json, save_json, sha256_file, hx, git_head_sha
 from . import RUN
 from .math_select import CHOICE, read_solvers, order_for
@@ -98,6 +99,6 @@ def infer_all(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("reader", choices=["o37", "qwen3"])
-    p.add_argument("arm", choices=ARMS)
+    p.add_argument("arm", choices=ARMS + NEW)
     p.add_argument("--seed", type=int, default=140101)
     infer_all(p.parse_args())

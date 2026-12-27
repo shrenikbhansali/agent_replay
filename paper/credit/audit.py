@@ -209,6 +209,25 @@ def verify():
     q = report("gs/pilot/o37_1s")["stats"]
     a, b, c, d = [q[k]["gap"]["point"] for k in ("original", "ties", "unique", "both")]
     close(d - c - b + a, -17.0)
+    for r, rel, tied, single, n, nt in [
+        ("qwen3", 15.5, 0.75, 7.25, 1824, 903),
+        ("o37", 32.25, 12.75, 25, 1872, 934),
+    ]:
+        pilot = report(f"gs/exchange/{r}_pilot_1s")
+        assert pilot["seeds"] == [140102] and pilot["items"] == [400, 200] and pilot["pilot"]
+        assert pilot["plan"] == digest("prereg/v4_pass_exchange.md")
+        seed = pilot["bills"]["140102"]
+        assert seed["fit"]["n"] == n and seed["meta"]["n_ties"] == nt
+        assert seed["fit"]["init"] and len(seed["sources"]) == 3
+        assert all(z["receipt"] == "complete.json" for z in seed["sources"].values())
+        metrics = pilot["stats"]
+        for arm, gap in zip(("original", "ties", "unique"), (rel, tied, single)):
+            z = metrics[arm]
+            close(z["gap"]["point"], gap)
+            close(z["wf"]["point"] - z["wl"]["point"], gap)
+            close(z["average"]["point"], (z["wf"]["point"] + z["wl"]["point"]) / 2)
+        for diff, expected in [("T-O", tied - rel), ("U-O", single - rel), ("T-U", tied - single)]:
+            close(metrics[diff]["gap"]["point"], expected)
     print(
         "Validated six panels, ten lineup comparisons, ordering bounds, controls and numerical checks."
     )

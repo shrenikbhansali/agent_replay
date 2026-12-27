@@ -87,7 +87,7 @@ Training & As given & Mean & Gap [95\%]\\
 \rows{gs}
 \bottomrule
 \end{tabular}
-\caption{\textbf{GenSelect pilot.} Index accuracy in released order and averaged over winner-first and winner-last displays. Gap is the difference between the latter two. Each fit uses one seed. Intervals resample held-out problems only.}
+\caption{\textbf{GenSelect pilots.} Accuracy in the given order and mean over winner-first and winner-last. Gap is first minus last. Top shows OLMo seed one. Each lower block starts with a new fit to released lists on seed two. Ties and Singles permute one type of training list. Intervals resample problems only.}
 \label{tab:gs}
 \end{table}
 
@@ -95,4 +95,6 @@ The three-shard OpenMathReasoning audit recovers the displayed candidates and ch
 
 The pilot in Table~\ref{tab:gs} starts with 1,000 ties and 1,000 single winners. We retain only examples whose original and permuted prompts both fit in 3,840 tokens and trim to complete updates of eight. This leaves 1,872 training presentations for OLMo, including 934 ties. We train a direct index predictor for 234 updates and evaluate 400 distinct single-winner problems outside the training stems. Permuting only the ties, only the single winners, or both preserves the selected text in each list. Uniform minimizes average negative log likelihood over all passing indices. Set maximizes their total probability mass on the unpermuted list. The joint permutation effect minus the sum of the two separate effects on the gap is $-17.00\pp$ [$-22.75,-11.50$].
 
-These early fits saved their final scores and adapters before a reporting error. The retained examples, scores and arms were reconstructed from the stored records. We lack the initialization checks available for the main study. The untrained pilot also used a different padding path. We include its number only for context. The direct predictor is a diagnostic fitted to public lists. It omits the reasoning process of the original generative-selection system.
+The first OLMo fits saved their final scores and adapters before a reporting error. The retained examples, scores and arms were reconstructed from the stored records. We lack the initialization checks available for the main study. The untrained pilot also used a different padding path. We include its number only for context. The direct predictor is a diagnostic fitted to public lists. It omits the reasoning process of the original generative-selection system.
+
+On seed two, all six fits have complete records. We verify equal initialization and example order within each family. There are 1,824 Qwen presentations (903 ties) and 1,872 for OLMo (934 ties). The two partial permutations both reduce the gap. The reduction from permuting ties exceeds that from permuting single winners by 6.50 points [2.00, 11.00] on Qwen and 12.25 [6.50, 18.00] on OLMo. These intervals hold the fit fixed. The change of sign across OLMo seeds shows why uncertainty over problems alone is insufficient. The seed affects initialization, permutations, and which long examples survive the filter.

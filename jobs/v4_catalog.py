@@ -173,6 +173,17 @@ if MATH.exists():
             add("math", f"mt-{r}-{a}", 56, f"math_transfer {r} {a}")
             if Path("results/v4/gs/census.json").exists():
                 add("gs-new", f"gs-repair-{r}-{a}", 38, f"gs_intervene run {r} {a}")
+for s, a, r in product(range(140102, 140105), ("original", "move", "change", "swapboth"), R):
+    if a != "original":
+        add("exchange", f"ex-{r}-{a}-{s}", 100, f"pass_exchange {r} {a} --seed {s}")
+    elif s == 140104:
+        add("exchange", f"ex-{r}-{a}-{s}", 100, f"public {r} {a} --seed {s}")
+    root = Path("runs/v4/gs/pilot") / f"{r}_{a}_{s}"
+    if (root / "complete.json").exists():
+        if MATH.exists():
+            add("exchange-math", f"xm-{r}-{a}-{s}", 56, f"math_transfer {r} {a} --seed {s}")
+        if Path("results/v4/gs/census.json").exists():
+            add("exchange-extra", f"xe-{r}-{a}-{s}", 38, f"gs_intervene run {r} {a} --seed {s}")
 if ALLOCATION.exists():
     digest = hashlib.sha256(ALLOCATION.read_bytes()).hexdigest()
     ready = all(
