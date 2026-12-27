@@ -48,6 +48,10 @@ if Path("prereg/v4_sequence.md").exists():
                 continue
             group = "sequence-" + stage
             add(group, f"time-{r}-{seq}-{seed}", 103, f"sequence_fit {r} {task} {seq} {seed}", "--mem 54")
+if Path("results/v4/relabel/enrollment.json").exists():
+    for model in ("original", "neural", "distil"):
+        add("relabel", f"anno-{model}", 66, f"relabel_score {model}", "--mem 44")
+
 if Path("prereg/v4_reward.md").exists():
     for model in ("rm13", "uf13", "rm70", "uf70", "ppo13", "ppouf13", "ppo70", "ppouf70"):
         large = model in ("rm70", "uf70")
