@@ -190,6 +190,24 @@ Here $G_{H,s}$ is the same-order gain, distinct from the absolute performance af
 
 \begin{table*}[t]
 \tabhead
+\begin{tabular}{llrrrrrrr}
+\toprule
+&&&\multicolumn{2}{c}{Favored}&\multicolumn{2}{c}{Other}&\multicolumn{2}{c}{Effect (pp)}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Task & Reader & Subset & Old & New & Old & New & Subset [95\%] & Total\\
+\midrule
+\rows{newanswers}
+\bottomrule
+\end{tabular}
+\caption{Two old failures and one new success, with free generation. Old and New are percentages correct within the subset. Subset effect is the contribution to the full slot contrast $I$ on all questions, with 95\% intervals. SQL uses the same questions as Table~\ref{tab:free}. Python uses the earlier development problems, distinct from the later test in that table.}
+\label{tab:newanswers}
+\end{table*}
+
+\paragraph{Recovering previously unavailable solutions.}
+Table~\ref{tab:newanswers} isolates cases in which both old proposals failed and the replacement passed. Each question contributes six outcomes in each column, crossing three seeds and two histories. In the subset, every previously successful reader output stays successful after replacement. On Python, if we count only fixes that exactly reproduce a proposal, the subset contributes 4.37 points for each model. The contrasts in the last two columns can differ in either direction because regressions elsewhere enter with their own signs. We identified this subgroup retrospectively after studying the index readers. We restrict this analysis to development problems and earlier grades.
+
+\begin{table*}[t]
+\tabhead
 \begin{tabular}{lrrrrrr}
 \toprule
 &\multicolumn{2}{c}{Mean policy}&\multicolumn{4}{c}{Deployed checkpoint}\\

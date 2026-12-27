@@ -346,6 +346,21 @@ def free():
                 line(z)
 
 
+def new_answers():
+    for t in ("bird", "lcb"):
+        for m, r in MODELS.items():
+            doc = v4(f"writers/{t}_{m}")
+            c = doc["cells"]["001"]
+            a, b = [c["outcomes"][k] for k in ("favored", "other")]
+            row(
+                "newanswers", DATASETS[t], r, str(c["n"]) + "/" + str(doc["n"]),
+                *[num(x[k + "_pct"]) for x in (a, b) for k in ("before", "after")],
+                ci(c["interaction"]), num(doc["totals"]["interaction"]["point"]),
+            )
+        if t == "bird":
+            line("newanswers")
+
+
 def forecast_results():
     d = v4("forecast/tab_primary_r0_2s")
     for name, sha in d["inputs"].items():
@@ -578,6 +593,7 @@ def main():
     effects(panels)
     shared()
     free()
+    new_answers()
     forecast_results()
     competitive()
     stopping()

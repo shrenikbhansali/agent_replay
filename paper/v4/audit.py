@@ -137,10 +137,43 @@ def matched():
     assert (num, policies, unresolved, old_pass, clear) == (24, 12, [24, 16, 16], 2, 4)
 
 
+def writers():
+    for task, reader in product(("bird", "lcb"), ("qwen3", "o37")):
+        doc = report(f"writers/{task}_{reader}")
+        source = "e81_bird_sameslot/summary_ms24" if task == "bird" else "e82_lcb_upgrade/summary_in_domain_dev"
+        path = ROOT / f"results/oral/{source}.json"
+        assert sha256(path.read_bytes()).hexdigest() == doc["source"]
+        archive = json.loads(path.read_bytes())
+        assert len(doc["inputs"]) == 6
+        assert all(archive["checked_score_digests"][k] == h for k, h in doc["inputs"].items())
+        panel = archive["k2_same_slot" if task == "bird" else "readers"][reader]
+        effect = panel["primary_I" if task == "bird" else "primary_upgrade_interaction"]
+        expected = effect["I_full_workload_pp"]
+        assert doc["n"] == expected["n_items"] == sum(c["n"] for c in doc["cells"].values())
+        scale = len(doc["seeds"]) * 2
+        for label, c in doc["cells"].items():
+            if not c["n"]:
+                continue
+            acc = 0
+            for name, sign in (("favored", 1), ("other", -1)):
+                z = c["outcomes"][name]
+                counts = z["failed_before"] + z["passed_before"]
+                assert counts == scale * c["n"]
+                gain = z["fixes"] - z["losses"]
+                check(z["before_pct"], 100 * z["passed_before"] / counts)
+                check(z["after_pct"], 100 * (z["passed_before"] + gain) / counts)
+                acc += sign * gain
+            check(100 * acc / (scale * doc["n"]), c["interaction"]["point"])
+        for j, ref in enumerate(expected["per_seed"]):
+            check(sum(c["interaction"]["per_seed"][j] for c in doc["cells"].values()), ref)
+            check(doc["totals"]["interaction"]["per_seed"][j], ref)
+
+
 def main():
     for name, h in load("paper/v4/evidence.json")["sources"].items():
         assert sha256((ROOT / name).read_bytes()).hexdigest() == h
     matched()
+    writers()
     forecasts("tab_primary_r0_2s")
     print("Verified allocations, counts, contrasts, sign tests, forecast losses and source digests")
 

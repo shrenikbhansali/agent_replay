@@ -182,3 +182,16 @@ Numbers are percentages of all new reader calls, averaged across 1,000 simulated
 For BIRD the 210 questions with two failures and one new success contribute 8.96 [5.43, 13.53] and 19.45 [14.32, 26.12] pp to Qwen and OLMo (95% intervals). On Python that population contains only 34 problems, and the 27 disagreements resolved by replacement matter too. With the shared SQL and Python pilot, including new failures and switches, the two old failures contribute 6.83 of 10.58 pp for [Qwen](results/v4/agreements/dual_both_qwen3_A-B-equal-random_1s.json) and 15.02 of 22.48 pp for [OLMo](results/v4/agreements/dual_both_o37_A-B-equal-random_1s.json).
 
 A complete log of binary grades cannot reveal the chosen source when both proposals fail. The [identification calculation](prereg/v4_agreements.md) isolates a specific loss of information, even if the reader were to keep its choices fixed. Under that hypothetical model, all 24 SQL and Python first-position A/B deployments permit either sign given only grades. Even adding the marginal number of picks per service and slot leaves 16 of 24 ambiguous. Despite this, the midpoint of the grade-only interval gets every realized sign right in those 24 development cases. The reason to retain the choice is identification, not a guarantee of smaller empirical error. The four-cell forecast beats retaining old choices for absolute error in three of these four comparisons. The public transfer results will test whether the decision is still so easy. [Implementation](src/v4/agreements.py) · [Independent exhaustive tests](tests/test_v4_agreements.py).
+
+## Does this require a pure selector?
+
+This [retrospective calculation](prereg/v4_writers.md) uses the unconstrained writers on development data. It reproduces each archived per-seed effect from raw grades and verifies its decomposition in [eight cells](results/v4/writers). No new training. The Python sample is the 221 earlier problems, separate from the 340 later problems in the headline chronological comparison. We did not reopen that reserve. The same 934 BIRD questions occur in both comparisons.
+
+| Reader on the problems with two failures and one new success | Cases | Favored position, before → after (%) | Other position, before → after (%) | Contribution to the whole slot effect [95%] | Net slot effect (pp) |
+|---|---:|---:|---:|---:|---:|
+| [Qwen, SQL](results/v4/writers/bird_qwen3.json) | 122 | 1.50 → 92.08 | 1.50 → 53.01 | 5.10 [3.02, 8.11] | 5.14 |
+| [OLMo, SQL](results/v4/writers/bird_o37.json) | 122 | 1.09 → 82.92 | 0.68 → 29.78 | 6.89 [5.02, 9.92] | 5.60 |
+| [Qwen, Python](results/v4/writers/lcb_qwen3.json) | 18 | 0 → 87.96 | 0 → 34.26 | 4.37 [2.12, 7.02] | 4.22 |
+| [OLMo, Python](results/v4/writers/lcb_o37.json) | 18 | 0 → 75.93 | 0 → 12.96 | 5.13 [2.62, 7.94] | 5.28 |
+
+On this subset each training-favored position combines first under First and second under Last. All observed gains here are repairs and no previously correct answer is lost. Outside it the upgrade causes regressions that can make the net effect smaller. Exact copies contribute 4.37 pp of each full Python contrast on this subset. The Python subset is tiny. Keep the result as an illustration of the slot effect across output formats. The free writers do not face the two-application allocation problem.
