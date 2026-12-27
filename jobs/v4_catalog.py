@@ -35,6 +35,33 @@ if Path("results/v4/hidden/external_lock.json").is_file():
     for s, a in product(range(131601, 131604), ("released", "reversed", "random", "tie_aware")):
         group = "implicit" if a in ("released", "reversed") else "implicit-control"
         add(group, f"imp-{a}-{s}", 38, f"uf_score run {a} {s}")
+if Path("results/v4/channels/enrollment.json").is_file():
+    for r in R:
+        add("channel-inputs", f"ch-pack-{r}", 36, f"channel_bank {r}", "--cpu --cpus 4 --mem 28")
+        if Path(f"runs/v4/channels/{r}/data/complete.json").is_file():
+            add("channel-base", f"ch-ref-{r}", 74, f"channel_fit {r}")
+    for trial, task, arm, reader in product(
+        range(145801, 145804), ("h4", "votes"), ("pp", "pm", "mp", "mm", "zz"), R
+    ):
+        if not Path(f"runs/v4/channels/{reader}/ref/complete.json").is_file():
+            continue
+        if task == "votes":
+            if arm in ("mp", "mm"):
+                continue
+            arm = {"pp": "p", "pm": "m", "zz": "z"}[arm]
+        group = (
+            "channel-soft"
+            if arm.startswith("z")
+            else "channel-factorial"
+            if arm in ("mp", "mm")
+            else "channel"
+        )
+        add(
+            group,
+            f"ch-{reader}-{task}-{arm}-{trial}",
+            105,
+            f"channel_fit {reader} {task} {arm} {trial}",
+        )
 if Path("results/v4/history/negative_panel.json").is_file():
     for a in ("zs_base", "zd_released"):
         add("negative", f"neg-{a}", 48, f"negative_score {a} 0")
