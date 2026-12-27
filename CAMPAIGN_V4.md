@@ -266,3 +266,26 @@ The two Python or TabMWP writers **never** both generated the same displayed cor
 ### APPS visible checks
 
 Before any APPS solver or writer receipt, we separated [the simulated visible check](src/v4/apps_screen.py) from the full grading pass. If all tests ran in one guest, a timeout on an unseen input could zero the first two flags, leaking information into the selection rule. The selection flag now comes from a fresh invocation with **only** the first two inputs, prior to independent full grading and replay. We record disagreement with the full suite's first two outcomes and keep both passes even when those flags differ. The 800-item enrollment, [pinned runner](src/v4/python_eval.py), accepted references, tests, prompts and primary grades are unchanged. [Tests](tests/test_v4_screen.py) simulate failure in either run. APPS visible tests are a simulated partial check using the first two stored cases. They are not an official public/private split.
+
+## Can a shared ordering recover these errors?
+
+[Protocol](prereg/v4_shared_order.md) · [Outcome identity and policy](src/v4/shared_order.py) · [Exhaustive tests](tests/test_v4_shared_order.py) · [Development evidence](results/v4/shared_order/)
+
+A controller that **must use the same order** for First and Last gets to see all four writer outcomes and choose the better presentation separately on each problem and seed. The two writers receive equal weight. Even this ceiling loses half a point per opposite switch relative to knowing which writer is in use and choosing separately. This identity is exact for binary grades, even for a writer that synthesizes a new solution. Its contribution on a conflict where both writers solve unaided is half the sum of the two directional crossover frequencies on the whole panel.
+
+An alternative can only see the history, feasibility flags and fixed solver priorities. Put the preferred solution **first** for First and **last** for Last. Prefer a uniquely runnable query or public-test passer. Otherwise prefer the SQL primary, the stronger Python source on development, or Phi-4 on TabMWP. The decision rule and its fixed priorities are set before the new transfer trials. The results below use previously studied development data.
+
+| Database or task | Reader | Uniform | Best common | Best separate | One-call rule | Rule minus common [95%] | Just return preferred |
+|---|---|---:|---:|---:|---:|---:|---:|
+| BIRD | Qwen | 45.94 | 47.84 | 52.61 | 49.75 | +1.91 [0.43, 3.54] | 49.14 |
+| BIRD | OLMo | 41.59 | 44.29 | 51.21 | 48.30 | +4.01 [2.26, 5.94] | 49.14 |
+| BIRD with Mistral | Qwen | 51.60 | 54.51 | 59.51 | 57.30 | +2.78 [0.92, 5.14] | 58.46 |
+| BIRD with Mistral | OLMo | 45.60 | 49.14 | 56.80 | 54.53 | +5.39 [3.12, 8.04] | 58.46 |
+| LiveCodeBench | Qwen | 36.27 | 37.48 | 40.95 | 40.95 | +3.47 [1.83, 5.23] | 41.18 |
+| LiveCodeBench | OLMo | 34.05 | 35.37 | 39.29 | 39.14 | +3.77 [1.71, 6.20] | 41.18 |
+| LiveCodeBench with OLMo 32B | Qwen | 40.50 | 42.08 | 45.48 | 45.40 | +3.32 [1.82, 4.92] | 47.06 |
+| LiveCodeBench with OLMo 32B | OLMo | 37.52 | 39.29 | 44.49 | 43.89 | +4.60 [1.79, 7.83] | 47.06 |
+| TabMWP | Qwen | 74.14 | 76.67 | 88.00 | 87.62 | +10.95 [8.16, 14.39] | 90.86 |
+| TabMWP | OLMo | 72.76 | 77.57 | 84.62 | 83.86 | +6.29 [0.75, 11.86] | 90.86 |
+
+The one-call policy beats the best common presentation in all ten panels and all **30** individual seed contrasts. Each panel reuses the same proposals, seeds or both. These are pointwise descriptive intervals. A weaker policy using only feasibility and flipping a fair coin on equal flags beats the common ceiling on all eight SQL and Python panels. These comparisons concern order only. Returning the preferred proposal directly beats the writer in nine panels. The tenth is the original SQL Qwen comparison, where the writer's advantage is 0.61 pp [−0.98, 3.06]. Approaching a writer's ceiling need not make that writer competitive.

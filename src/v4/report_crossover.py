@@ -5,6 +5,7 @@ import numpy as np
 from tiebench import load_json, save_json, sha256_file, hx
 from . import REPORT, RUN
 from .literal import PLAN as LITERAL, literal
+from .shared_order import PLAN as SHARED, compare
 from .crossover import station, bank, read, ids, views
 from .crossover_lock import LOCK, SEEDS, MODELS, ARMS, PAIR, PY_PAIR
 from .cross_metrics import Writer, joint, sampler, matching, checking, efficiency
@@ -116,6 +117,8 @@ def analyze(p, field, pair, cache, measure, seeds, controls):
     result = dict(
         six=report(primary), literal=report(matched), literal_plan=sha256_file(LITERAL), policies=scores
     )
+    result["shared_order"] = report(compare(pair, feasible, labels, groups, primary))
+    result["shared_plan"] = sha256_file(SHARED)
     if controls and len(seeds) > 1:
         eq = groups["equal"]
         control = joint((eq, eq.rotate()), labels, feasible)
@@ -146,7 +149,9 @@ def run(task, reader, n, controls=False, probe=False):
             pair = (m, pairset[-1])
             scores = analyze(p, f, pair, cache, measure, list(range(1, n + 1)), controls)
             if n == 3:
-                scores["later"] = analyze(p, f, pair, cache, measure, [2, 3], False)["six"]
+                later = analyze(p, f, pair, cache, measure, [2, 3], False)
+                scores["later"] = later["six"]
+                scores["later_order"] = later["shared_order"]
             result[m] = scores
             cell = scores["six"]
             print(

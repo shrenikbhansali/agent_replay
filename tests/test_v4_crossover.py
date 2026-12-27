@@ -82,13 +82,13 @@ class CrossCase(unittest.TestCase):
 
     def test_control_and_rows(self):
         for field in ("pass", "success"):
-            pair = ("main", "anchor")
+            pair = ("qwen3", "o37")
             xy = np.array([[1, 0, 1, 0], [0, 1, 1, 0]])
             encode = lambda values: [{field: bool(v)} for v in values]
             pg = SimpleNamespace(
                 by_model={k: encode(y) for k, y in zip(pair, xy)},
                 signal={k: np.ones(4, int) for k in pair},
-                proposals={k: [k] * 4 for k in pair},
+                proposals={k: [{"qwen3": "main", "o37": "anchor"}[k]] * 4 for k in pair},
             )
             table = {}
             for a in ("first", "last", "equal", "base"):
@@ -97,8 +97,8 @@ class CrossCase(unittest.TestCase):
                     raw = {"solo": ["main", "anchor" if a == "first" else "Anchor", "main", ""]}
                     for i in (0, 1):
                         t = int(i != (a == "last"))
-                        raw["main_" + str(i)] = [pair[t]] * 4
-                        out["main_" + str(i)] = encode(xy[t])
+                        raw["qwen3_" + str(i)] = [("main", "anchor")[t]] * 4
+                        out["qwen3_" + str(i)] = encode(xy[t])
                     pr = (
                         {k: np.stack([2 * v - 1, 1 - 2 * v]) for k, v in zip(pair, xy)}
                         if a in ("first", "last")
