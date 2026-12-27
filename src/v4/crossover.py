@@ -288,7 +288,7 @@ def check(mode, reader, arm, rep):
                 grades[t] = e.grade(t, inputs)
             solutions[t] = inputs
     else:
-        from .apps_generate import test_one, private_cases, python_eval
+        from .apps_generate import test_one, private_cases, python_eval, apps_screen
         from exp1317_e82_lcb_upgrade import extract_python_code
 
         cases = private_cases()
@@ -308,7 +308,7 @@ def check(mode, reader, arm, rep):
         for view, r in views_.items():
             assert [s["id"] for s in r] == [z["id"] for z in data[t][view]]
             metrics = (
-                ("strict", "pass", "replay", "visible", "stable")
+                ("strict", "pass", "replay", "visible", "stable", "full_prefix", "prefix_disagreement")
                 if mode == "python"
                 else ("success", "strict", "valid")
             )
@@ -322,6 +322,7 @@ def check(mode, reader, arm, rep):
         jobs=jobs,
         verifier=os.environ["SLURM_JOB_ID"],
         engine=verifier,
+        screen=sha256_file(apps_screen.__file__) if mode == "python" else None,
         manifest=sha256_file(root / "complete.json"),
         grades=save_json(root / "grades.json", grades, overwrite=True),
         text_hash=save_json(root / "solutions.json", solutions, overwrite=True, privacy_check=False),

@@ -37,6 +37,10 @@ def fetch(task, reader, arm, rep, p, with_probe):
     proof = load_json(root / "checked.json")
     assert proof == load_json(REPORT / "crossover" / "checks" / (root.name + ".json"))
     assert proof["config"] == cfg and proof["verified"]
+    if mode == "python":
+        from . import apps_screen
+
+        assert proof["screen"] == sha256_file(apps_screen.__file__)
     assert proof["verifier"] not in proof["jobs"]
     assert proof["manifest"] == sha256_file(root / "complete.json")
     assert load_json(root / "complete.json")["sources"][task] == p.hashes

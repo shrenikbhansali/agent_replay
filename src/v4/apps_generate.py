@@ -10,7 +10,7 @@ from tiebench import hx, load_json, save_json, sha256_file, model_path, git_head
 from . import REPORT, RUN
 from .apps_data import public_rows, private_cases, MANIFEST
 from .banks import Panel
-from . import python_eval
+from . import python_eval, apps_screen
 
 ROOT = RUN / "apps"
 MODELS = ("gr8", "o37", "ms24", "phi14", "qwen3", "o332", "q314")
@@ -126,10 +126,7 @@ def raw_outputs(key):
 def test_one(pair):
     gen, case = pair
     assert gen["id"] == case["id"]
-    first = python_eval.grade(gen["solution"], case)
-    # Independent guest, including a fresh interpreter hash seed.
-    second = python_eval.grade(gen["solution"], case)
-    return dict(id=gen["id"], **first, replay=second["pass"], stable=int(first == second))
+    return dict(id=gen["id"], **apps_screen.score(gen["solution"], case))
 
 
 def check(key):
@@ -145,7 +142,16 @@ def check(key):
     programs = save_json(
         folder / "solutions.json", [v["solution"] for v in raw], privacy_check=False, overwrite=True
     )
-    metric_keys = ("pass", "strict", "further", "visible", "stable", "replay")
+    metric_keys = (
+        "pass",
+        "strict",
+        "further",
+        "visible",
+        "full_prefix",
+        "prefix_disagreement",
+        "stable",
+        "replay",
+    )
     counts = {field: sum(r[field] for r in rows) for field in metric_keys}
     print(key, counts)
     proof = dict(
@@ -156,6 +162,7 @@ def check(key):
         generation=jobs,
         manifest=sha256_file(folder / "complete.json"),
         executor=sha256_file(python_eval.__file__),
+        screen=sha256_file(apps_screen.__file__),
         verifier=os.environ["SLURM_JOB_ID"],
         scores=scores,
         programs=programs,
@@ -184,6 +191,7 @@ def panel(names, field="pass"):
         assert proof["manifest"] == sha256_file(root / "complete.json")
         assert proof["scores"] == sha256_file(root / "grades.json")
         assert proof["programs"] == sha256_file(root / "solutions.json")
+        assert proof["screen"] == sha256_file(apps_screen.__file__)
         hashes[name] = sha256_file(root / "checked.json")
         outcomes[name] = load_json(root / "grades.json")
         texts[name] = load_json(root / "solutions.json")
@@ -192,8 +200,10 @@ def panel(names, field="pass"):
         ]
         ok[name] = np.array([r[field] for r in outcomes[name]], int)
         valid[name] = np.array([r["visible"] for r in outcomes[name]], int)
-        if field == "pass":
-            assert np.all(ok[name] <= valid[name])
+        assert all(z["pass"] <= z["full_prefix"] for z in outcomes[name])
+        assert all(
+            (z["visible"] != z["full_prefix"]) == z["prefix_disagreement"] for z in outcomes[name]
+        )
     return Panel(rows, outcomes, hashes, np.array([r["group"] for r in rows]), ok, valid, texts)
 
 
