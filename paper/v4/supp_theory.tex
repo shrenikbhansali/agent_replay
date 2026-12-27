@@ -1,0 +1,43 @@
+\section{What the measurements identify}
+\label{app:theory}
+
+\subsection{Training under matched credit}
+
+On a tie, write $p_1,p_2$ for the probabilities of the two targets given the displayed input. For an index reader these are the probabilities of the two candidate identifiers. Under opposite deterministic priorities the difference of the negative log likelihoods is $-h(\log p_1-\log p_2)$. On a unique winner the difference is zero. Averaging proves Eq.~\ref{eq:credit}. For collectors assigning respective probabilities $q$ and $1-q$ to A's deterministic target, the contrast is multiplied by $2q-1$. If the tied examples have mean priority zero, the score contrast measures only association with priority. This need not hold for an unbalanced policy on a single service. For a free-text target the same subtraction uses sequence log probabilities, provided the training examples use common weights. If losses instead average over tokens within a sequence, use the corresponding length-normalized scores. If one averages all target tokens in an update, the matched multisets must give both runs the same denominator.
+
+There is no optimization theorem here. The equality compares objectives at common parameters, including their first gradients. The two trajectories can diverge, and nonlinear features may correlate with $h$ even when their individual constituents do not. A zero contrast does not prevent the pretrained model or unique-winner examples from inducing a preference.
+
+\subsection{From a proposal to a system}
+
+A pure selector's original score for one request is $Y+C_s(X-Y)$. Its new score is $Y+C'_s(Z-Y)$. Subtract and add $C_s(Z-Y)$ to obtain Eq.~\ref{eq:retained}. This identity also holds for expected scores under randomized choices by using the respective selection probabilities. Its first term can be written
+\begin{equation}
+ \mathbb E[C_s]d + \operatorname{Cov}(C_s,Z-X).
+\end{equation}
+Current selection frequencies contain no information about the covariance unless the evaluation retains the alignment between choices and gains.
+
+For Eq.~\ref{eq:table}, let the designated solver appear first. Denote the changes in the four cell probabilities by $u_{ij}$. The partner is fixed, so $u_{01}+u_{11}=0$. The designated solver improves by $d=u_{10}+u_{11}$ and $c=u_{10}+u_{01}$. Hence
+\begin{align*}
+ u_{11}&=(d-c)/2, &u_{00}&=-(d+c)/2,\\
+ u_{10}&=(d+c)/2, &u_{01}&=-(d-c)/2.
+\end{align*}
+Multiply each change by the corresponding $a_{ij}$ and add. Reversing the display exchanges the two disagreement cells and leaves the other cells fixed. Subtracting the resulting forecasts gives
+\begin{equation}
+  \widehat G_1-\widehat G_2=(a_{10}-a_{01})d.
+\end{equation}
+This equality holds for the \emph{forecast}. Let $R_s,R'_s$ denote the actual correctness indicators of old and new reader outputs. Let $T_s(x,y)$ look up the old cell rate in the relevant order. The error is exactly
+\begin{align*}
+ G_s-\widehat G_s={}&
+   \mathbb E[R'_s-T_s(Z,Y)]\\
+   &-\mathbb E[R_s-T_s(X,Y)].
+\end{align*}
+Each expectation is over all problems, so the expression also covers empty cells. A pooled old table can already have a nonzero residual for one slot before the replacement. The model is correct if these residual means are stable. A sufficient, stronger condition is that cell-specific success depends only on the displayed correctness labels. Empty equal-grade cells receive the corresponding label as the predicted success. In the absence of any old disagreement, a neutral selector supplies both unsupported disagreement rates and the data cannot identify order sensitivity.
+
+\subsection{A limit of aggregate evaluation}
+
+Consider two equally common services. On each, the primary and backup each succeed on half the problems, with identical joint distributions across services. Reader A always chooses the first displayed candidate for service one and the second for service two. B reverses this rule. Neither needs to know the solvers' identities. Their accuracies match at each service and slot. On the pooled mixture they have the same first-choice frequency, order consistency, success when the winner appears first or last, and the same distribution of observable decisions conditional on the pair of grades. A service-specific choice audit immediately separates them.
+
+Suppose the primary appears first and a replacement adds $d>0$ on either service, with budget for one. A gains $d/2$ overall from upgrading service one and zero from upgrading service two. B reverses these gains. Any method seeing only the matched summaries must make the same decision distribution in both worlds. More generally, if the two opposite advantages have magnitudes $u,v>0$ and the method chooses the first action with probability $p$, its worst regret is
+\begin{equation}
+ \max\{(1-p)u,pv\}\ \ge\ \frac{uv}{u+v}.
+\end{equation}
+Equalizing the two losses attains the bound. In the example, even randomization costs $d/4$ in the worst case. This construction establishes non-identification from the specified summaries. It is not evidence of statistical equivalence of the trained readers in our studies.

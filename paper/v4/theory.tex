@@ -1,0 +1,33 @@
+\section{How a tie can change an upgrade}
+\label{sec:theory}
+
+A solver proposes a solution. A reader sees the problem and two proposals, then either picks one or generates a final solution. A verifier grades the result. We call two proposals \emph{tied} if both pass. A tie says nothing about their relative style, efficiency, or correctness on tests the verifier lacks.
+
+\paragraph{The supervision that remains.}
+Consider two collectors that agree on every unique winner. On a tie, collector A credits one alternative and B credits the other. Let $h=+1$ when A favors the first proposal and $h=-1$ when it favors the second. Let $s_\theta$ be the log probability ratio of returning the first proposal over the second, on the same input. If ties account for a fraction $\tau$ of training weight, the mean negative log likelihoods satisfy
+\begin{equation}
+  L_A-L_B=-\tau\,\mathbb E_{\rm tie}[h s_\theta].
+  \label{eq:credit}
+\end{equation}
+This holds at every common parameter vector. With balanced priorities, the expectation is a covariance. Thus an input feature that predicts which proposal gets credit can reduce loss even when it says nothing about correctness. The equation identifies a difference in objectives. Which cue a model learns, and whether it uses the cue on a disagreement, are empirical questions.
+
+\paragraph{Where the improvement goes.}
+Let $X$ be the incumbent's correctness, $Z$ its replacement's, and $Y$ the unchanged partner's, all binary. Let $G_s$ be the change in final accuracy when replacing the incumbent in slot $s$. For a selector, write $C_s$ for choosing the incumbent on the original input and $C'_s$ for choosing its successor. A pointwise subtraction gives
+\begin{align}
+ G_s={}&\underbrace{\mathbb E[C_s(Z-X)]}_{\text{gain if choices stay fixed}}
+  \nonumber\\[-1pt]
+ &+\underbrace{\mathbb E[(C'_s-C_s)(Z-Y)]}_{\text{effect of switching choices}} .
+ \label{eq:retained}
+\end{align}
+Only the second term needs a new reader call. A switch matters for accuracy precisely when the new proposals disagree in correctness. Even if two readers have identical average reliance $\mathbb E[C_s]$, they may rely on the incumbent on different questions. What matters is how reliance covaries with the questions a replacement fixes or breaks.
+
+\paragraph{A forecast for readers that can write.}
+For each pair $i,j$ of correctness labels in \emph{display order}, estimate $a_{ij}$, the old reader's success rate when the first proposal scores $i$ and the second $j$. Pool both presentations. Define the standalone change $d=\mathbb E[Z-X]$, the change in disagreement frequency $c=\Pr(Z\ne Y)-\Pr(X\ne Y)$ and $k=a_{10}+a_{01}-a_{00}-a_{11}$. Reusing the four rates after replacement predicts
+\begin{align}
+  2\widehat G_{1,2} ={}& (a_{11}-a_{00})d + k c \nonumber\\
+       &\quad{}\pm(a_{10}-a_{01})d .
+       \label{eq:table}
+\end{align}
+The plus sign applies to slot one. Under this model the difference between the two gains depends only on the old advantage of showing the winner first and the change in solo accuracy. Overlap affects the mean gain. A reader that repairs two wrong answers can have $a_{00}>0$. It can also spoil two correct answers. The forecast allows both. It can fail if replacement changes how a reader responds within a cell. We test this assumption rather than infer it from the identity in Eq.~\ref{eq:retained}.
+
+Compute these quantities separately for each service. Pooling services can erase the very dependence needed for a decision. Appendix~\ref{app:theory} gives the derivation and constructs two readers that agree on every service's current accuracy and on pooled order diagnostics, yet require opposite allocations.
