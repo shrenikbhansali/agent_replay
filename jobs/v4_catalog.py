@@ -30,6 +30,27 @@ def add(group, tag, minutes, program, opts=""):
 
 for s, r, a in product(range(140401, 140404), R, H):
     add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+if Path("prereg/v4_orientation_trial.md").exists():
+    for r in R:
+        add("hs-data", f"hs-bank-{r}", 33, f"orientation_bank {r}", "--cpu --cpus 5 --mem 31")
+        if Path(f"runs/v4/orientation_trial/{r}/data/complete.json").exists():
+            add("hs-base", f"hs-ref-{r}", 53, f"orientation_fit {r}")
+    for s, a, r in product(
+        range(146201, 146204),
+        ("min", "higher", "short", "coin", "fliptie", "split", "weak55", "weak60"),
+        R,
+    ):
+        if Path(f"runs/v4/orientation_trial/{r}/ref/complete.json").exists():
+            group = (
+                "hs-main"
+                if a in ("min", "higher")
+                else "hs-control"
+                if a in ("short", "coin")
+                else "hs-dose"
+            )
+            add(group, f"hs-{r}-{a}-{s}", 102, f"orientation_fit {r} {a} {s}")
+
+
 if Path("prereg/v4_precision.md").exists():
     for name in ("base", "help", "mean", "overall", "prm", "hh", "arena23", "arena24"):
         extra = name in ("hh", "arena23", "arena24")
@@ -45,7 +66,6 @@ if Path("prereg/v4_precision.md").exists():
 if Path("results/v4/sibling/enrollment.json").exists():
     for name in ("mean", "overall", "base", "prm", "help"):
         add("sibling", f"sib-{name}", 80, f"sibling_score {name}", "--cpus 6 --mem 98")
-
 
 
 if Path("prereg/v4_direct_public.md").exists():
