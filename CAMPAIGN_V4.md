@@ -131,3 +131,37 @@ We verified the complete set of fourteen [public files](results/v4/gs/release.js
 The [standalone audit](demo/upgrade/README.md) and the [theory](paper/v4/theory.tex) are available. The demonstration constructs exact agreement on old order metrics with a ten-point difference in favor of one allocation, reversed under a second rule. Keep the mathematical example distinct from trained readers. The [weak priority and temporal controls](prereg/v4_history.md) compare effects after a small intervention and after the same complete labeled data have arrived in different orders.
 
 **Compute status at 11:10 UTC.** ICE accepted 188 submissions before a Slurm controller interruption. The backup reports standby to submission requests. Running steps continue to save scores. The accounting database is still charging elapsed time even to jobs that have written final receipts. Treat the snapshot as provisional until the controller reconciles it. All four primary one-seed public SQL response sets are present and await independent execution on a CPU node.
+
+## When eight choices tell more than eight grades
+
+The [ungraded audit](prereg/v4_small_audit.md) asks where the incumbent gets picked more often, with one fixed position. It requires a prior reason to expect comparable positive gains. Compare to using the service with higher current accuracy if the incumbent is stronger than its partner, and the lower-scoring service if weaker. This competing rule uses the full old standalone ranking and graded system outcomes.
+
+The following regrets are percentage points of all traffic on the **complement** of eight sampled questions in each format. Each A and B seed is a separate deployment, and the sample IDs are paired across formats. The small trial using old grades and the trial using both lineups do not have the same cost. The full graded comparison in the last column has no holdout and is for contrast.
+
+| First slot | Coin | Old picks | Old score and ranking | Paired trial | New trial with old log | Full old score and ranking |
+|---|---:|---:|---:|---:|---:|---:|
+| [BIRD Qwen](results/v4/small_audit/pair_bird_qwen3.json) | 2.23 | 0.01 | 1.93 | 1.24 | 1.69 | 0.00 |
+| [BIRD OLMo](results/v4/small_audit/pair_bird_o37.json) | 5.30 | 0.00 | 4.01 | 1.32 | 1.24 | 0.00 |
+| [LCB Qwen](results/v4/small_audit/pair_lcb_qwen3.json) | 2.64 | 0.40 | 1.52 | 1.14 | 0.36 | 0.00 |
+| [LCB OLMo](results/v4/small_audit/pair_lcb_o37.json) | 4.99 | 0.26 | 2.18 | 0.97 | 0.66 | 0.00 |
+| [TabMWP Qwen, pilot](results/v4/small_audit/pair_tab_qwen3.json) | 0.46 | 0.36 | 0.46 | 0.42 | 0.00 | 0.00 |
+| [TabMWP OLMo, pilot](results/v4/small_audit/pair_tab_o37.json) | 0.18 | 0.36 | 0.18 | 0.18 | 0.03 | 0.00 |
+
+The old graded competitor succeeds in every first-position A/B case when given all the old grades. Do not claim that only access to choice logs can recover the decision. If we already know the training policy we can often guess it too. An informative regime is near parity, where the two old standalone scores provide little help. We fixed the [parity and joint SQL tests](prereg/v4_parity.md) and [enrolled](results/v4/parity/enrollment.json) two real pairs before running their readers. Phi-4 and Qwen differ by one success on BIRD. Gemma and Qwen have equal totals on Spider.
+
+## A bounded-risk decision for a graded bank
+
+[Protocol](prereg/v4_certification.md) · [Runnable example](demo/upgrade/README.md) · [Method](src/v4/certify.py) · [Replay](src/v4/report_certify.py). With proposal grades available, a pure selector's outcome is known wherever its eligible candidates agree in grade. Sample the remaining calls in random order until a finite-population confidence sequence identifies the preferred allocation, going to a complete count if necessary. A prior based on retaining earlier choices is optional. The risk bound applies to each deployment on this fixed bank. It does not address new requests or grading errors.
+
+| First slot, A/B | Direct sequential | Grade screen only | Screen and stopping | Plus old choices | Plus stratification |
+|---|---:|---:|---:|---:|---:|
+| [BIRD Qwen](results/v4/certify/pair_bird_qwen3_A-B_3s.json) | 57.61 | 36.62 | 11.91 | 10.46 | 15.38 |
+| [BIRD OLMo](results/v4/certify/pair_bird_o37_A-B_3s.json) | 17.61 | 36.62 | 2.06 | 1.61 | 3.10 |
+| [LCB Qwen](results/v4/certify/pair_lcb_qwen3_A-B_3s.json) | 88.10 | 21.27 | 8.19 | 7.52 | 11.07 |
+| [LCB OLMo](results/v4/certify/pair_lcb_o37_A-B_3s.json) | 51.20 | 21.27 | 3.08 | 2.85 | 4.80 |
+| [TabMWP Qwen, pilot](results/v4/certify/pair_tab_qwen3_A-B_1s.json) | 98.54 | 10.86 | 9.60 | 9.44 | 10.00 |
+| [TabMWP OLMo, pilot](results/v4/certify/pair_tab_o37_A-B_1s.json) | 98.86 | 10.86 | 10.73 | 10.75 | 10.84 |
+
+Numbers are percentages of all new reader calls, averaged across 1,000 simulated orders per decision. Old grades, prior solver generation and labeling are additional costs. The largest saving comes from knowing the valid set and stopping on the sign. Dividing by predicted outcome made this more expensive. The [unit tests](tests/test_v4_certify.py) enumerate likelihood bounds and optional stopping on small known populations, including confidently wrong priors. The evidence concerns performance of a measured choice procedure. It supplies no new evidence that the underlying models are competitive.
+
+**Operations at 11:45 UTC.** All 30 jobs still reported as running in accounting have logged their last planned outputs. Eighteen other accepted jobs were pending when ICE stopped responding. All new SQL executions and the larger public census are queued for submission once the controller recovers. Counts from accounting are provisional.

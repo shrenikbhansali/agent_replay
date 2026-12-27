@@ -42,3 +42,27 @@ The two entries of every gain vector correspond to putting the designated solver
 The four rates use displayed correctness cells 00, 01, 10, 11. Each question contributes both orders, so the counts are presentations. The conditioned forecast assumes the service's cell rates will still describe behavior after the swap. The pooled forecast uses the same table for all services. Unobserved cells receive the chance rate of a uniform selector. Changing generator style, difficulty or verification behavior can defeat either forecast. These are diagnostics without a coverage guarantee.
 
 The trial reports both the **direct paired change** and an adjustment. The adjustment predicts the old reader outcome when the solver grade is unchanged, uses the relevant cell rate otherwise, then adds the sampled mean residual to the predicted population mean. With a fixed sample size, an independent uniform sample without replacement within each service and a frozen surrogate, each action's estimate is unbiased for this finite bank. The contrast standard error assumes independent samples across services. Shared or clustered sampling needs a different variance calculation. The empirical standard error can be misleading for small samples and rare errors. A zero estimate of uncertainty does not rule out unseen errors. Neither standard error covers training randomness, new populations, stopping based on results or selection of the best policy. Count grading and proposal generation separately from the reader calls.
+
+## Resolve a decision with a stopping rule
+
+The sequential mode compares the allocations on your **fixed finite bank**. It asks for batches of new reader grades and stops when a time-uniform confidence set identifies the better action. A pure selector can skip calls on which all eligible candidates receive the same grade. A writer can sometimes fix two wrong answers or spoil two good ones, so keep the default mode for a writer.
+
+Run this self-contained example to see the two opposite recommendations under the synthetic histories.
+
+```sh
+python3 demo/upgrade/sequential.py
+```
+
+For your own comparison, install NumPy and keep [certify_cli.py](../../src/v4/certify_cli.py), [certify.py](../../src/v4/certify.py) and [audit.py](../../src/v4/audit.py) together. Prepare the population CSV above for exactly two services and one fixed reader. Choose a slot in advance. Use a separate, new directory per decision.
+
+```sh
+python3 src/v4/certify_cli.py bank.csv run1 --start --slot first --pure
+# Fill in only the new_grade column of the requested CSV.
+python3 src/v4/certify_cli.py bank.csv run1
+```
+
+1. Include `--pure` only if the reader **must return one of the two displayed answers** and both grade bits correspond to what the system actually returns. Omit it for general readers. Use `--cut` at startup to decide where to keep the original model when making a cut. The default determines which service should receive the replacement.
+2. Keep the solver outputs, grades, reader, software, order choice and exact decoding fixed. IDs in each requested batch indicate the new reader calls to run. Grade these outcomes by the original rule, keep all rows in order, then repeat the second command. Do not use an easier subset or restart with another seed. Incomplete runs are undecided. The default uses an independently generated seed.
+3. On completion, `favored` names the preferred service, or is null on a tie. The interval `[low, high]` is in accuracy units for service one over service two, sorted by name. Multiply by 100 for percentage points. `calls` counts new reader evaluations only. Batches and their digests stay in your local folder. Keep this folder private if identifiers are sensitive.
+
+The default error allowance is 0.05 for **one** decision, over the independent random order of a fixed list of potential outcomes. For several decisions set smaller per-run allowances in advance with `--alpha`. The confidence sequence does not address mislabeled items, different scoring from run to run or transfer to a new population. The [protocol](../../prereg/v4_certification.md) gives the likelihood ratio and the limits of the guarantee, following [Waudby-Smith and Ramdas](https://arxiv.org/abs/2006.04347). The Python function `certify.audit` accepts an evaluation callback for larger systems.
