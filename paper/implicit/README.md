@@ -14,6 +14,7 @@ The [original protocol](../../prereg/e15_zephyr_h4_dpo.yaml) and [original outco
 | What happens to the DPO reward? | [Original fits](../../src/exp1316_e15_zephyr_h4_dpo.py), [single-response comparisons](../../src/v4/hidden_preference.py) | [Three-seed results](../../results/v4/hidden_preference.json) |
 | What does average accuracy hide? | [Stratification](../../src/v4/hidden_source.py), [thresholds](../../src/v4/reference_curve.py) | [By slot](../../results/v4/hidden/source_effect.json), [all thresholds](../../results/v4/hidden/thresholds.json) |
 | Can the order be inferred? | [Regression](../../src/v4/uf_recover_rank.py) | [Scores, controls and uncertainty](../../results/v4/hidden/source_rank.json) |
+| Can training counts predict its size? | [Model](../../src/tiebench/credit_graph.py), [evaluation](../../src/v4/report_graph.py) | [All training graphs](../../results/v4/hidden/graphs.json), [frozen forecasts](../../results/v4/hidden/graph_forecast.json), [H4](../../results/v4/hidden/graph_test/zs_archive_3.json) |
 | Can the text predict it? | [Direction](../../src/v4/uf_lexical.py), [metrics](../../src/v4/report_lexical.py) | [All predictors](../../results/v4/hidden/lexical_h4.json) |
 | Does this affect free writing? | [Text](../../src/v4/hidden_generation.py), [sensitivity](../../src/v4/generation_sensitivity.py) | [IFEval](../../results/v4/hidden/generation.json), [excerpts](../../results/v4/hidden/generation_sensitivity.json), [terminal markers](../../results/v4/hidden/end_marker.json) |
 

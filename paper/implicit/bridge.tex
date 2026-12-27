@@ -23,6 +23,9 @@ where $\bar H$ averages the Hessian of $F_0$ on the segment between the two opti
 
 Consider a feature that marks a particular turn of phrase. If this perfectly identifies one generator, its contribution to the signed sum is the unnormalized difference in credit counts. With noisy indicators, the exposure of one source can also affect answers from another. Equation~\ref{eq:theory} guarantees neither exact rank recovery nor independence from response length. Our neural fits are finite stochastic updates to nonlinear models. We use the equation to motivate a measurable test, without assuming it describes their optima.
 
+\paragraph{A failed prediction of magnitude.}
+Treating generator identity as perfectly observable gives a simple test. Fit one score per generator by logistic regression on the original training comparisons. Its equations imply that, given the comparison counts, two fitted score vectors determine the net credit for every generator exactly. But can this model predict absolute shifts in neural rewards? On strict test pairs its mean absolute error for the changes by generator pair is 0.284 logit units, worse than a zero prediction (0.262). Linearizing the same equations around zero gives 0.157. The simpler forecast reduces squared error by 64\% for group means but helps little on individual prompts (Appendix~\ref{app:flow}). This calculation is retrospective. It shows why predicting the direction alone is a weak test of a quantitative account.
+
 \paragraph{A test using text alone.}
 For each response, count subword occurrences. Let $\phi$ be the unit vector of log counts weighted by inverse document frequency. Compute $w$ as the average $\phi(a)-\phi(b)$ over the 7,290 training ties, with $a$ credited. On a test pair predict a shift toward the answer with higher $w^\top\phi$. This replaces the geometry in Eq.~\ref{eq:theory} by an identity matrix. It requires no knowledge of the answer's author, test preference or raw slot.
 

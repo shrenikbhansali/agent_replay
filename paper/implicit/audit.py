@@ -36,7 +36,49 @@ def protocol(x, key, name):
     assert digest(ROOT / "prereg" / ("v4_" + name + ".md")) == x[key]
 
 
+def flows():
+    # Verify pair-level forecasts and losses directly from the released matrices.
+    import sys
+
+    sys.path.insert(0, str(ROOT / "src"))
+    from tiebench import credit_graph as cg
+
+    inputs = read("graphs")
+    freeze = read("graph_forecast")
+    data = read("graph_test/zs_archive_3")
+    protocol(freeze, "plan", "credit_flow")
+    assert data["lock"] == digest(SUB / "graph_forecast.json")
+    assert freeze["graph"] == digest(SUB / "graphs.json")
+    assert freeze["forecast"] == digest(Path(cg.__file__))
+    raw = freeze["vectors"]["archive"]
+    for name, mat in inputs["graphs"].items():
+        for key, array in cg.forecast(*mat).items():
+            close(freeze["vectors"][name][key], array)
+    for k, scores in raw.items():
+        close(
+            np.mean([v[k] for name, v in freeze["vectors"].items() if name.startswith("archive_")], 0),
+            scores,
+        )
+    for task, panel in data["panels"].items():
+        ix = [inputs["roster"].index(g) for g in panel["roster"]]
+        y = np.array(panel["actual"][0])
+        count = np.array(panel["counts"])
+        assert count.sum() == panel["n"] == dict(strict=1683, ties=266)[task]
+        u, v = np.array(panel["edges"]).T
+        for name, pred in raw.items():
+            z = np.asarray(pred)[ix]
+            for key, a in [(name, 1.0)] + (
+                [] if name == "zero" else [("cal_" + name, freeze["slopes"][name])]
+            ):
+                x = a * (z[u] - z[v])
+                summary = panel["metrics"][key]
+                close(np.average(np.abs(x - y), weights=count), summary["mae"])
+                close(50 + 50 * np.average(np.sign(x * y), weights=count), summary["sign"])
+                close(1 - np.sum(count * (x - y) ** 2) / np.sum(count * y**2), summary["relative"])
+
+
 def inspect():
+    flows()
     e = original("e15_zephyr_h4_dpo")
     b = original("e12_dataset_audit")["ultrafeedback_h4"]
     h = read("../hidden_preference")

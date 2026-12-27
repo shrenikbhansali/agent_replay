@@ -489,7 +489,35 @@ def writing():
         assert alt["stats"][k]["n"] == 768
 
 
+def forecasts():
+    report("graphs")
+    lock = report("graph_forecast")
+    data = report("graph_test/zs_archive_3")
+    assert data["lock"] == SOURCES["results/v4/hidden/graph_forecast.json"]
+    for k, title in [
+        ("zero", "No effect"),
+        ("exposure", "Tie exposure"),
+        ("degree", "Net per appearance"),
+        ("linear", "Linear"),
+        ("graph", "Nonlinear"),
+        ("ridge001", "Ridge 0.01"),
+        ("ridge10", "Ridge 10"),
+        ("ridge100", "Ridge 100"),
+        ("cal_exposure", "Scaled exposure"),
+        ("cal_degree", "Scaled per appearance"),
+        ("cal_linear", "Scaled linear"),
+        ("cal_graph", "Scaled nonlinear"),
+    ]:
+        fields = []
+        for task in ("strict", "ties"):
+            z = data["panels"][task]["metrics"][k]
+            fields.extend([num(z["mae"], 3), num(z["sign"], 1), num(z["example"], 3)])
+        scale = lock["slopes"][k[4:]] if k.startswith("cal_") else 1.0
+        row("flow", title, num(scale, 3), *fields)
+
+
 def main():
+    forecasts()
     panels()
     ranking()
     writing()

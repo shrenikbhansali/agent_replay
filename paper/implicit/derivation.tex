@@ -28,6 +28,8 @@ where $p_i=\sigma(\beta\theta^\top d_i)$. This positive definite Hessian is comm
 \end{align}
 The matrix inside brackets is $\bar H\succeq\lambda I$. This proves Eq.~\ref{eq:theory}. In particular, $\|\Delta\|\le\beta\|v\|/(\lambda N)$ and the average movement along the released credit vector is strictly positive whenever $v\ne 0$. For a new comparison vector $d$, zero movement requires $d^\top\bar H^{-1}v=0$. Inspecting $d^\top v$ alone need not give even the right sign.
 
+\subsection{Predicting effects from the training graph}
+\label{app:flow}
 \paragraph{An idealized inverse problem.}
 Suppose for a moment that answer statistics perfectly identify the generator and that this is the entire response model. Write $A_{gh}$ for the number of training comparisons between generators $g$ and $h$ regardless of labels. For $\theta$ define
 \begin{equation}
@@ -42,6 +44,33 @@ This is the expected number of wins for $g$ under the comparison model. Subtract
 \end{align}
 Each strict label contributes the same observed count in both equations. Each credited tie contributes one win in one equation, zero in the other. Thus the comparison graph and a pair of fits suffice to reconstruct the signed number of wins on training ties in this idealization. Recovering $e_g$ also requires the tie incidence $C_g+R_g$. Equation~\ref{eq:balance} is a loss identity under a restrictive feature model. We do not equate coefficients estimated on new text with optimized source parameters, and Eq.~\ref{eq:rank} does not use any training graph.
 
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrrr}
+\toprule
+& & \multicolumn{3}{c}{Strict comparisons} & \multicolumn{3}{c}{Test ties}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Forecast & Scale & Error & Sign (\%) & Item & Error & Sign (\%) & Item \\
+\midrule
+\rows{flow}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Forecasting the change in preference logits.} The target is the paired change averaged by generator pair. Error is mean absolute error in logit units. Sign is percentage agreement, both weighted by comparison frequency. Item is absolute error on individual comparisons. The final four rows multiply training-only forecasts by a coefficient estimated on the strict panel itself. Their strict results are in sample.}
+\label{tab:flow}
+\end{table*}
+
+\paragraph{Forward prediction.}
+We test the approximation with the 52,494 strict and 7,185 tied training pairs where two distinct normalized answers have unambiguous generators and matching scores. We apply the original training-batch omissions to this graph for each seed. Work in logit units $z=\beta\theta$. Use the sum of the logistic losses and a penalty $\rho\|z\|^2/2$, with $\rho=1$. A matrix of wins records how often each source beat each other source. Fit each treatment separately by damped Newton updates. We verify that Eq.~\ref{eq:balance} holds numerically for the fitted graph. Applying the inversion instead to source coefficients inferred separately from the two neural policies and their common reference gives a total absolute error equal to 29.3\% of all tie appearances on the 16-source subgraph. The inferred credit fractions recover 109 of 120 relations.
+
+Let $v_g=C_g-R_g$, $n_g=\sum_h A_{gh}$ and $t_g=C_g+R_g$. Define $D=z_\R-z_\V$ and let $L=\operatorname{diag}(n)-A$ be the graph Laplacian. Linearizing the sigmoid at zero in the subtracted score equations gives
+\begin{equation}
+ D_{\rm lin}=(\rho I+L/4)^{-1}v .
+\end{equation}
+For example, on an equally weighted complete comparison graph, $L$ is a multiple of the identity on centered vectors. The approximation then ranks sources by their \emph{net} credit. In general the counts and identities of the opponents matter. Two simpler approximations are $4v_g/n_g$ and $4\tau v_g/t_g$ with overall tie fraction $\tau$. We assign zero to unsupported ratios.
+
+We compute these forecasts on all 17 training generators, then compare differences of coordinates on the 16-generator evaluation graph. Table~\ref{tab:flow} covers all 120 observed generator pairs on strict comparisons and 100 observed pairs on ties. The logit target on one comparison is $0.05\bar Z_i$. For each unordered generator pair we align the sign, average over prompts and weight that mean by the observed pair frequency. No evaluation scores enter the first eight forecasts. The last four use a nonnegative least-squares slope through the origin fitted on all 1,683 strict questions, shared across generators. The full model's fitted slope is 0.492. Its inflated scale and its errors after rescaling argue against interpreting the fitted policy as an optimal source-only comparison model.
+
+\subsection{Comparisons on response text}
 \begin{table*}[t]
 \tabhead
 \begin{tabular}{llrrrr}
