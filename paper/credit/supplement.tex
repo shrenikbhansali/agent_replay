@@ -1,0 +1,98 @@
+\section{Replacement and other interventions}
+\label{app:other}
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Task & Writer & Both & $P$ & $R$ & Copy & Net rate [95\%] & Inferred & Inferred $-$ shared & Direct\\
+\midrule
+\rows{replacement}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Changing one solver in development.} Counts are question--seed pairs as in Table~\ref{tab:main}. We retain the original calibration pool for the 32-call diagnostic, even when the solver changes. The penultimate column is a difference in pp [95\%]. The Python panel here uses the 221 development problems.}
+\label{tab:replacement}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lllrrrrrr}
+\toprule
+&& &\multicolumn{2}{c}{Original} &\multicolumn{2}{c}{Replacement} &\multicolumn{2}{c}{Order mean}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Task & Writer & History & Slot 1 & Slot 2 & Slot 1 & Slot 2 & Original & New\\
+\midrule
+\rows{absolute}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Underlying accuracy for Table~\ref{tab:gain}.} BIRD has 934 development questions. The chronological LCB comparison uses 340 later problems. Slot refers to the solver being replaced. We compute the means from the unrounded cells.}
+\label{tab:abs}
+\end{table*}
+
+\paragraph{Development lineups.}
+Table~\ref{tab:replacement} changes exactly one solver in each development pair. In SQL the new solver answers 58.24\% correctly compared to 48.29\% for the old model. For Python, OLMo 3.1 32B answers 38.01\% compared to 25.79\% for its predecessor on development. The companion Phi-4 answers 36.65\%. Our choices of solver and ranking used development results. Each panel evaluates the same questions in both orders with identical companion proposals.
+
+\paragraph{Chronological comparison.}
+Table~\ref{tab:abs} gives absolute accuracy for the distinct slot-upgrade study. In the later Python contests the solver change improves standalone accuracy from 19.12\% to 27.94\%. The difference between gains in the favored and disfavored slots, averaged over both histories, is $4.80\pp$ [1.89, 7.72] for Qwen and $5.00\pp$ [2.23, 8.28] for OLMo. Compute a gain by subtracting the original result at a fixed slot from the corresponding new result. Average the two diagonal gains of Table~\ref{tab:gain} and subtract the average of the other two. For SQL the same calculation gives $5.14\pp$ [2.86, 8.19] and $5.60\pp$ [2.55, 9.68]. This comparison is across solver versions, distinct from opposite switches on a fixed pair.
+
+The strong solver can often be used directly. In the later Python contests the strongest trained writer in Table~\ref{tab:abs} has order-averaged accuracy of 28.58\%. The unadapted Qwen writer scores 30.15\%, and a strategy that prioritizes the stronger solver while using the other when public tests suggest a failure scores 33.24\%. A perfect choice from the two available programs solves 33.82\%. Only a writer that produces new correct programs can reliably go much farther on those proposals.
+
+\subsection{Position and source names}
+
+For each seed in 132101--132103 we train two pairs of writers with one fixed assignment of solver to source name per pair. Each pair sees both display orders with identical targets on single-winner cases, but different assignments of targets on distinct ties. Each run uses 1,040 presentations per epoch over two epochs. The evaluation prompts have a 1,664-token cap. Reconstruction gives maximum lengths of 910 and 894 tokens for Qwen and OLMo. The four presentations have a fixed order in our analysis, with the correct proposal first and called Alpha, first and called Beta, last and called Alpha, then last and called Beta. The binary outcomes for following position and following Alpha are $(1,1,0,0)$ and $(1,0,1,0)$, respectively.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrr}
+\toprule
+Writer & Credit & Position gap & Alpha gap & Position pattern & Alpha pattern\\
+\midrule
+\rows{factors}
+\bottomrule
+\end{tabular}
+\caption{\textbf{What the two cue histories predict.} Position and Alpha gaps are the advantage of placing the sole winner first or labeling it Alpha in pp, averaging over the other factor [95\%]. Pattern columns report the percentage of exact four-grade patterns averaged over the two training mappings. Table~\ref{tab:cue} requires these outcomes on the same questions in both mappings.}
+\label{tab:factor}
+\end{table*}
+
+Table~\ref{tab:factor} gives average effects for the two cue dimensions. The stricter test in Table~\ref{tab:cue} counts all 16 successes and failures jointly. Its reverse pairs the Alpha response vector with the position-trained writer and the position vector with the tag-trained writer, again requiring both mappings. Qwen shows the forward pattern in all three seeds on 29 questions, OLMo on 49. The label assignment is stable inside a training run. This is a test of co-occurring cues where the source can be counterbalanced only across runs.
+
+\subsection{Additional math comparisons}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrr}
+\toprule
+Task & Writer & $N$ & \first{} gap & \last{} gap & Half difference [95\%] & Stricter grade [95\%]\\
+\midrule
+\rows{origins}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Changing only which derivation gets credit on a tie.} The position gap is accuracy with the passing derivation first minus accuracy with it last, on conflicts, in pp. The last column additionally requires the requested final answer line.}
+\label{tab:math}
+\end{table*}
+
+Table~\ref{tab:math} uses an independent four-presentation arithmetic design. We retain 720 out of 768 GSM8K training problems, with 28 single winners and 692 distinct passing ties. Both orders appear twice in the same update. We train rank-eight adapters, scale 16, with no dropout and 3\% warmup for 360 steps with seeds 119301--119303. The same target number appears in all 2,880 presentations under both histories. The evaluation uses conflicts from 1,319 GSM8K and 1,000 SVAMP test problems. We require completion within 384 tokens and check the last number against the gold integer.
+
+For the separate single-view TabMWP comparison, the capped pool contains 350 ties and ten single winners from each solver. The full pool contains all 492 distinct ties and all 339 single winners, 329 by Phi-4. The chosen response is held fixed between \inc{} and \red{}. The second condition independently redraws the proposal order. An error analysis of the capped setting reveals that problems solved alone by both trained histories contribute 9.19 and 2.95 points to the Qwen and OLMo declines, respectively. Exact attribution to length, register or model style would require an intervention that separates these cues.
+
+\subsection{Public-list pilot}
+\label{app:public}
+
+\begin{table}[t]
+\tabhead\tight
+\begin{tabular}{lrrr}
+\toprule
+Training & As given & Mean & Gap [95\%]\\
+\midrule
+\rows{gs}
+\bottomrule
+\end{tabular}
+\caption{\textbf{GenSelect pilot.} Index accuracy in released order and averaged over winner-first and winner-last displays. Gap is the difference between the latter two. Each fit uses one seed. Intervals resample held-out problems only.}
+\label{tab:gs}
+\end{table}
+
+The three-shard OpenMathReasoning audit recovers the displayed candidates and choice for 121,203 of 121,204 lists. Of the 38,824 lists with an extracted reference, 18,117 have no passer, 11,858 have one, and 8,849 have several. The recorded choice passes on 8,706 of the last group. Our answer parser measures agreement with the reference. Derivations can differ in quality.
+
+The pilot in Table~\ref{tab:gs} starts with 1,000 ties and 1,000 single winners. We retain only examples whose original and permuted prompts both fit in 3,840 tokens and trim to complete updates of eight. This leaves 1,872 training presentations for OLMo, including 934 ties. We train a direct index predictor for 234 updates and evaluate 400 distinct single-winner problems outside the training stems. Permuting only the ties, only the single winners, or both preserves the selected text in each list. Uniform minimizes average negative log likelihood over all passing indices. Set maximizes their total probability mass on the unpermuted list. The joint permutation effect minus the sum of the two separate effects on the gap is $-17.00\pp$ [$-22.75,-11.50$].
+
+These early fits saved their final scores and adapters before a reporting error. The retained examples, scores and arms were reconstructed from the stored records. We lack the initialization checks available for the main study. The untrained pilot also used a different padding path. We include its number only for context. The direct predictor is a diagnostic fitted to public lists. It omits the reasoning process of the original generative-selection system.

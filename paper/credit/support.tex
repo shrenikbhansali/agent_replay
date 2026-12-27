@@ -1,0 +1,68 @@
+\section{Additional writer results}
+\label{app:support}
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{llrrrrrrrr}
+\toprule
+&& \multicolumn{4}{c}{\first{}} & \multicolumn{4}{c}{\last{}}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Task & Writer & Solo & Slot 1 & Slot 2 & Mean & Solo & Slot 1 & Slot 2 & Mean\\
+\midrule
+\rows{assistance}
+\bottomrule
+\end{tabular}
+\caption{\textbf{The six underlying accuracies.} Slot refers to the position of Qwen on BIRD, OLMo 3 7B on LCB and Phi-4 on TabMWP. Means average the two assisted orders. These marginal accuracies cannot establish whether a switch occurs on the same problems in the two histories.}
+\label{tab:assistance}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrrr}
+\toprule
+&& \multicolumn{4}{c}{\first{} and \last{}} &\multicolumn{2}{c}{\nf{} pairs}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}
+Task & Writer & Both by seed & $P$ by seed & All seeds & Range (pp) & $P$ & $R$\\
+\midrule
+\rows{noise}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Repetition and a control.} Both counts conflicts solved unaided by both writers. All seeds counts distinct questions showing $P$ in all three seeds. Range gives the extreme net rates after omitting each cluster in turn. For \nf{}, we substitute seeds 1 and 2, 2 and 3, then 3 and 1 for the two histories. The control counts are sums over these dependent pairings.}
+\label{tab:noise}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{llrrrrrrrr}
+\toprule
+&&\multicolumn{4}{c}{Among crossovers} & \multicolumn{4}{c}{Agreement on the unaided answer}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Task & Writer & $P$ & Wrong & Feasible & Four & Same & Shown & Six & Distinct \\
+\midrule
+\rows{text}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Literal matches.} Wrong requires exact text matches to the failing proposal by both writers. Feasible also requires both proposals to execute or pass public tests. Four requires the expected texts on all four assisted calls. Same counts conflicts solved unaided with identical text by both writers. Shown further requires that this text equal the passing proposal. Six is the intersection of Shown and Four. Distinct gives the number of questions with Six in any seed. Other counts are question--seed pairs. A superscript $+$ denotes a replaced solver.}
+\label{tab:text}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{llrrrrrr}
+\toprule
+Writer & Retain & $N$ & Both & $P$ & Net [95\%] & Known $-$ shared & \red{} $-$ \inc{}\\
+\midrule
+\rows{sensitivity}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Excluding overlaps with TabMWP training.} New question and New group remove items with matching question hashes and grade/title groups, respectively. Both in the second column applies both exclusions. The final column uses a separate single-presentation protocol with a capped count of single winners. Differences are in pp with paired 95\% intervals.}
+\label{tab:overlap}
+\end{table*}
+
+The same order can be helpful on some cases and harmful on others. Table~\ref{tab:assistance} gives unconditional rates by history and slot. OLMo's unaided TabMWP accuracy, for example, differs by more than 13 points across histories. A comparison selecting problems that only one writer solves alone would mix this change with a change in response to the proposals. The six-response analysis gives both the intersection count and an unconditional frequency on the whole workload.
+
+In Table~\ref{tab:noise}, the \nf{} condition controls for a particular form of seed variability. It repeats one randomly chosen successful target for both orders of a tie. It therefore sacrifices exact target balance between histories to remove the position association in expectation. An event between two \nf{} writers has no preferred sign. The rotation is fixed before calculating counts and the same writer participates twice.
+
+Table~\ref{tab:text} distinguishes cases with a potentially visible error from those that require a stronger grade. In Python the public tests catch many errors. In BIRD, a query can execute normally and return the wrong rows. The latter case accounts for more than a third of the double copies in both original SQL panels. In TabMWP we use the numerical answer to grade the writer but do not assume that such a check is available at deployment.
+
+In Table~\ref{tab:overlap}, the group exclusion is particularly strong because the same short or empty title can occur on unrelated problems. The 121 questions that survive both exclusions still show opposite switches. This check concerns overlap with the adaptation bank, and cannot rule out exposure during pretraining.

@@ -1,0 +1,22 @@
+\begin{abstract}
+A model solves a problem on its own. It sees two proposed solutions, one correct, and copies the wrong one. We show that a decision made on \emph{other} problems, where \emph{both} proposals passed, can determine when this happens. We train pairs of language models with identical prompts, the same multiset of passing targets and identical examples of rejecting bad proposals. Only the assignment of targets on ties changes. On 90 distinct BIRD questions, both Qwen3-8B writers succeed unaided, yet each fails exactly when the incorrect query occupies its own training-favored slot. We find the same pattern in Python and table arithmetic and in OLMo 3 7B. We derive an upper bound on what any single ordering of the proposals can achieve across the two histories. A rule using 32 ungraded calls to infer the convention exceeds that bound in all six development comparisons. Simply returning a strong proposal is often better still.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose two language models give exactly the same correct SQL query. Show each model that query next to a second, incorrect query. One now copies the wrong answer. Switch the order and the models switch roles. Neither model has seen the other model's decision. What made them susceptible to opposite presentations of the same bad advice?
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/switch.pdf}
+\caption{\textbf{The two writers trade mistakes.} Rows differ in which passing proposal received credit on training ties. On BIRD, 581 Qwen question--seed pairs have one passing proposal and two correct unaided responses. In all 169 cases with this pattern, both failures reproduce the incorrect SQL. Reversing the pattern exchanges the last two columns.}
+\label{fig:six}
+\end{figure}
+
+A verifier can tell a data collector which answers pass. When several pass, training on a single answer requires one more decision. Consider two collectors that display each pair of proposals in both orders. One always credits the first passing proposal, the other the last. When only one passes, the collectors produce identical examples. When both pass, each credits both answers exactly once. Even the number of times each answer is rewarded on each question is the same.
+
+Figure~\ref{fig:six} shows what changes. We evaluate two writers, one trained by each collector. Both can generate arbitrary solutions. On each new question we ask each writer to solve alone and to solve with the proposals in both orders. The opening example occurs on 30 distinct BIRD questions for Qwen, requiring exact string matches across all six responses. Allowing equivalent solutions reveals a broader pattern across three tasks.
+
+Prior work finds that a model can reproduce a wrong answer from an upstream message on a problem it solves alone \citep{gong}, or revise a correct answer after seeing peer responses \citep{qu}. We intervene one step earlier. Can a \emph{training} choice between two accepted answers determine \emph{order} makes the model follow bad advice? In our test both the right and wrong proposals remain in view, and the entire assisted prompt is identical across writers. We can reverse the error by changing only the training assignment.
+
+This creates a problem for anyone trying to improve a system by sorting its inputs. Even an oracle that knows every outcome may have to sacrifice one of the writers if both must see the same order. We quantify that cost, estimate which order to use from old ungraded responses, and test what happens after replacing a solver. We also show why a tempting response to disagreement, solving the problem again without assistance, can cost nearly 19 accuracy points.

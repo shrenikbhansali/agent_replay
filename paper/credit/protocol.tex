@@ -1,0 +1,44 @@
+\section{Training and evaluation}
+\label{app:tokens}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrrr}
+\toprule
+Task & Pool & Retained & Changed pairs, by seed & Microbatch & Updates & Evaluation & Clusters\\
+\midrule
+\rows{retained}
+\bottomrule
+\end{tabular}
+\caption{\textbf{How much training changes?} Counts of questions per epoch, except for microbatch size in presentations and the total number of optimizer updates over two epochs. The pool is the set selected for matching before batch trimming. Changed pairs count questions for which swapping assignments changes the target token sequences. Evaluation refers to the development analyses in Table~\ref{tab:main}.}
+\label{tab:retained}
+\end{table*}
+
+\paragraph{Timeline and units.}
+We trained the readers for substitution and data-collection experiments before considering the six-response analysis. In particular, we had observed aggregate accuracy and sensitivity to order before reconstructing Figure~\ref{fig:six}. We examined the behavior of a writer across three prompts, then the conjunction across two histories, then exact text matches. We devised the shared-order comparison after observing these switches. The calibration budget and its analysis were specified after the comparison using the known rule. We treat them all as development results. None of the three-seed comparisons treats presentations, mappings or alternative solvers as independent draws.
+
+\paragraph{Construction.}
+We start with two solver outputs and the task verifier. We retain distinct ties and a task-specific supply of single winners. The SQL split starts with 2,117 training questions in 21 databases. Take all 365 distinct ties and 78 sole winners per solver. For Python we take all 110 distinct ties, 25 sole winners by OLMo 3 7B and 81 by Phi-4 from the 474 earlier problems. For TabMWP we sample 350 of the 492 distinct ties in a 900-question bank, and ten single winners per solver, the maximum balanced count. These choices fix the strength and frequency of the intervention. The balanced SQL and TabMWP designs and the different Python imbalance are important differences between tasks.
+
+Shuffle questions within seed and show the two orders consecutively. Drop the last incomplete update of eight presentations, retaining full pairs. Table~\ref{tab:retained} gives counts after trimming. For a single winner the passing proposal appears first in the first presentation and second in the other. On a tie the initial order displays OLMo before Qwen for BIRD, OLMo before Phi-4 for LCB and Phi-4 before Granite for TabMWP. A tie supplies no comparison with an incorrect answer.
+
+\paragraph{Optimization.}
+All writers use bfloat16 and low-rank adapters on the four attention projections and three feed-forward projections, with rank 16, scale parameter 32 and zero dropout. We train for two epochs. AdamW uses weight decay 0.01, 5\% linear warmup, a peak learning rate of $10^{-4}$, cosine decay toward $10^{-5}$ and gradient clipping at unit norm. SQL and Python average over response tokens inside each microbatch. TabMWP averages response losses per example. The paired seeds are 132001--132003 for SQL, 131701--131703 for Python and 131901--131903 for tables.
+
+\paragraph{Verifying the intervention.}
+We compare the recorded initialization and prompt digests across histories. We then separately reconstruct the ordered training examples from the proposal banks and retokenize both assignments using the same chat templates, including the language-specific output delimiters. We check the prompt digest against the historical trainer, exact equality of the two prompt sequences, equality of the multisets of target token sequences by question and within each microbatch, and equality of the sole-winner examples. The BIRD, Python and TabMWP caps on prompt plus target are 1,792, 3,072 and 1,408 tokens, respectively. None of the retained examples in the paired fits is cut or dropped due to length. Different target prefixes can still change which context predicts a later token in a response.
+
+\paragraph{SQL execution.}
+We consider up to 250 questions per database in the BIRD training release. We require executable references, retain databases with at least 20 eligible questions and split by a fixed hash of the database name. Ten databases with 934 questions form the development bank. We include the schema, database name, question and any supplied evidence. The assisted prompt asks for one SQLite query after reviewing two proposed queries. The output cap is 224 tokens. We execute read-only with a two-second candidate timeout, compare sorted rows of stringified values, preserve column order and multiplicity, and map nulls to empty strings. Passing on one database is an imperfect test of semantic equivalence \citep{suite}.
+
+\paragraph{Python execution.}
+We use the LiveCodeBench lite code-generation release at revision \texttt{0fe84c39}. We remove repeated identifiers and normalized titles and require supported public test types. The training problems precede May 2024. Development covers May through September 21, 2024. The earlier chronological experiment uses September 22, 2024 through April 6, 2025, with 215 AtCoder and 125 LeetCode problems in 79 contests. The writer can repair either proposal or produce another program in up to 1,024 tokens. We extract Python, run the public suite, then run up to 40 private cases, each with at most 200,000 characters of input plus output. The respective time budgets are five and ten seconds. With no eligible private tests the grade uses public tests alone. Only the public flag is available to the ordering policy.
+
+\paragraph{Table arithmetic.}
+The writer receives the table, any title, question and any unit. We request a concise solution ending in a marked number and allow 256 new tokens. The numerical tolerance is $10^{-4}\max(1,|y|)$ with reference $y$. We group by grade and the first 24 title characters. No normalized table hash overlaps the training pool. Fifteen questions repeat a normalized question string on a different table. We report both string and group exclusions in Table~\ref{tab:overlap}. These exclusions use the entire initial training pool, including examples never selected for fitting.
+
+\paragraph{Inference and repeats.}
+Evaluation uses the instruction models' own chat templates, with thinking disabled for Qwen3. Each call starts anew. Unaided prompts give the problem without solutions, using task-appropriate instructions for solving rather than reviewing. No original SQL or Python crossover includes a clipped prompt. In a reconstruction of the TabMWP evaluation, all prompts fit the limit. Repeating conflicts in different batches gives 77 rather than 76 Qwen events and the same 62 OLMo events. Greedy generation is not guaranteed to be bitwise invariant across batches.
+
+\paragraph{Matching strings.}
+We compare nonempty extracted answers, removing only leading and trailing whitespace after extraction. For Python this is the program inside accepted code delimiters, for SQL the extracted statement, and for TabMWP the response text. We preserve capitalization and internal whitespace. We apply the same convention to calibration and agreement checks. The execution grade and textual equality are distinct tests. Matching the text does not prove a particular generation process.

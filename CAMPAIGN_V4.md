@@ -325,3 +325,7 @@ The archived Study 1321 contains two writers with source tags. One credits the f
 | OLMo | 313 | 36.10% [32.67, 40.27] | 0 | 296 | 157 / 49 |
 
 This is retrospective, on BIRD only, without an unaided probe. Alpha has no stable meaning across the two generator mappings, but its generator stays fixed in any one fit. The two tie rules preserve target frequencies **across** mappings only. A fresh within-fit test would assign both tags to each solver on each question, keeping both positions, then reward one tag or one position. This would take four displays per training question and would balance the target multiset within every update.
+
+## Two working manuscripts
+
+The [allocation draft](paper/v4/allocation.pdf) asks which service deserves a better solver. The [credit draft](paper/credit/credit.pdf) asks why two writers that can solve a problem independently end up copying the same mistake under opposite presentations. The second is the stronger opening for a broad audience on current development evidence. Its main risks are deliberately extreme training, a direct solver that often wins, the retrospective discovery and [prior work on copying](notes/V4_RELATED.md). The allocation draft has the stronger general method if the prospective joint-service decisions transfer. Preserve them as alternatives until the public SQL and independent Python data can discriminate. Do not combine the two entire manuscripts.

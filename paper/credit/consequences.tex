@@ -1,0 +1,48 @@
+\section{When should the writer use advice?}
+\label{sec:use}
+
+\subsection{The price of solving alone}
+
+Every crossover in Figure~\ref{fig:six} would disappear if we discarded both proposals and asked the writer to solve alone. We can try to do this selectively. Run the writer in both orders. Keep identical, nonempty answers. On disagreement or extraction failure make a third call without proposals. This rule needs no history or answer key.
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{llrrrrrrr}
+\toprule
+&& \multicolumn{2}{c}{Same writer} & \multicolumn{3}{c}{Solve alone on disagreement} &\multicolumn{2}{c}{Other writers}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+Task & Writer & Solo & Assisted & Extra & Accuracy & Change [95\%] & Base & \nf{}\\
+\midrule
+\rows{fallback}
+\bottomrule
+\end{tabular}
+\caption{\textbf{A rule that fixes the motivating example can hurt overall.} Assisted averages both proposal orders. Extra gives the percentage needing a third call. Change is relative to Assisted in pp. Base is the same model without adapter training. \nf{} uses one randomly chosen valid target across both presentations of a tie. The last two columns average their assisted results across orders. The TabMWP stress design has no matched \nf{} condition.}
+\label{tab:fallback}
+\end{table*}
+
+The result depends sharply on what the writer can do without help. Qwen's BIRD performance improves by 3.85 points over a random order, although one unaided call still does better. On the same proposals OLMo loses 6.49 points. Across questions it gains over 12 points from access to the proposals in the first place. Disagreement detects reliance, including \emph{useful} reliance.
+
+The largest error is on TabMWP. Qwen disagrees across orders on nearly every example. The extra call rate is 93.7\%, and the fallback lowers accuracy by 18.90 points. The untrained Qwen writer already reaches 90.00\% assisted accuracy. In this setting the stress intervention makes a strong starting model considerably worse. We would have missed this cost by measuring only the fraction of answers that change under reordering.
+
+\subsection{When a solver improves}
+
+A source of bad advice can become a source of good advice. Does the writer learn to benefit? We replace Qwen with Mistral Small 24B in SQL and OLMo 3 7B with OLMo 3.1 32B in Python \citep{mistral,olmo}. The companion proposal and writer remain fixed. We keep each solver in the same slot before and after replacement.
+
+The crossover persists with the stronger solvers on the development banks (Table~\ref{tab:replacement}). The rule inferred from the original 32 calls still exceeds the common-order ceiling by 2.74--5.38 points. Again the direct policy is better in each comparison. The ranking here uses identity and feasibility checks. On Python the 32B solver barely leads Phi-4 in development accuracy. Sorting by that ranking alone, without the public tests, falls \emph{below} the common ceiling for both writers.
+
+\begin{table}[t]
+\tabhead\tight
+\begin{tabular}{llrrrr}
+\toprule
+&&\multicolumn{2}{c}{\first{} gains}&\multicolumn{2}{c}{\last{} gains}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Task & Writer & Slot 1 & Slot 2 & Slot 1 & Slot 2\\
+\midrule
+\rows{upgrades}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Which position benefits?} Gain in pp from replacing a solver. BIRD uses the same 934 questions. LCB here uses 340 later problems on which only the upgrade contrast was fixed in advance.}
+\label{tab:gain}
+\end{table}
+
+An earlier, separately locked chronological test lets us ask a narrower question on new Python contests. Before opening those 340 problems we fixed the same trained writers, solver triplet and change in slot-specific gains. Both Qwen and OLMo gain substantially more from replacing the solver in the slot favored by training. For OLMo the two histories start within a quarter point when averaged over orders, yet replacing the first proposal helps by 6.18 points for \first{} and 0.69 for \last{} (Table~\ref{tab:gain}). This test supports a consequence of selective reliance. Its design predates the six-response analysis.

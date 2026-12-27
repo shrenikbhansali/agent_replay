@@ -1,0 +1,39 @@
+\section{Beyond the two training rules}
+\label{sec:outside}
+
+Two deterministic conventions make the contrast easy to identify. A public collection can contain many weaker regularities at once. We examine which parts of the argument carry over.
+
+\subsection{Does the model follow the name or the slot?}
+\label{sec:name}
+
+We give each SQL proposal a source label, Alpha or Beta. One history credits the first proposal when both pass. The other credits Alpha, even when Alpha is second. In both histories the writer sees both display orders, and the sole passer receives credit whenever there is only one. These fits use the same BIRD split but new prompts and source assignments.
+
+At evaluation, each of the 289 conflicts appears in four forms. The sole correct proposal can be first or last, called Alpha or Beta. Consider a writer that first follows position perfectly. It gets both versions with the winner first right and both versions with it last wrong. A writer following Alpha instead succeeds exactly in the two versions where the winner is called Alpha.
+
+\begin{table}[t]
+\tabhead\tight
+\begin{tabular}{lrrrr}
+\toprule
+Writer & Switch & Rev. & Exact & Rate (\%) [95\%]\\
+\midrule
+\rows{cues}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Switching from position to name.} Count a switch only if both histories follow the predicted rule in all four displays, then repeat that requirement after reversing the assignment of labels to generators in training. Exact requires the indicated text on all 16 calls. Rates divide by 867 conflict--seed pairs.}
+\label{tab:cue}
+\end{table}
+
+On 84 distinct Qwen questions and 157 OLMo questions, the very same pair of proposals produces these two patterns under the two histories. We require each pattern to recur in a second set of fits with the generator names exchanged (Table~\ref{tab:cue}). Most switches reproduce the indicated query in all 16 calls. No question exhibits the reverse conjunction. Even if name and position would give different recommendations, the collector can determine which of the two predicts the writer's error.
+
+The controls here are weaker than in the main experiment. The generator called Alpha stays fixed within a training run. Crediting Alpha changes which generator contributes more training targets in that run. Counterbalancing restores the target counts only across the two mappings. The test concerns displayed labels, with no unaided condition and no claim about attitudes toward real model providers.
+
+\subsection{Holding the numerical answer fixed}
+In a separate arithmetic experiment, we train writers on 720 GSM8K problems \citep{gsm}. Two different derivations reach the right number on 692 of them. We change which derivation receives credit on those ties. Every display has the same target \emph{number} under either history. On 87 new conflicts, putting the passing derivation first instead of last helps OLMo by 52.9 points after \first{} training and hurts by 88.1 after \last{}. The corresponding Qwen figures are $+28.7$ and $-12.3$. The directions persist on SVAMP \citep{svamp}. The answer itself need never vary for position to carry a training signal (Appendix~\ref{app:other}).
+
+\subsection{When display order is logged}
+Suppose a collector randomizes a pair once, credits the first passing solution, then logs the resulting display for training. A simple change is to redraw the displayed order independently while keeping the credited text. In a single-presentation TabMWP experiment with scarce single winners, this change reduces Qwen accuracy from 79.86\% to 60.24\%. With the full supply of single winners, the drop shrinks from 19.62 to 1.90 points. OLMo's drop shrinks from 6.71 to 1.57. On this bank Phi-4 wins all 125 conflicts. Source-specific features may be unusually predictive. The comparison changes the number and mix of examples together, so it cannot isolate the role of any one feature.
+
+\subsection{Selection from public lists}
+We examine the GenSelect split of OpenMathReasoning \citep{omr,gensel}. The released teacher choices are judgments about solutions, which can differ in quality even when their answers agree. In three of fourteen shards we identify 8,706 lists with distinct passing texts and a passing teacher choice among 38,824 gradable records. The teacher picks the earliest passer on 57.02\% of these lists. Uniform choice within each passing set would give 38.10\%. The association could reflect differences in quality along the list.
+
+A small retraining experiment shows why attribution matters. We train OLMo to predict the index of the selected solution. We independently permute displays on ties and on single-winner examples, remapping each selected index to preserve its text. On 400 held-out single-winner lists, the original fit gains 18.00 points from moving the winner from last to first. Permuting both groups cuts that gap to 6.25 points. Permuting \emph{only ties} increases it to 23.25. This is an exploratory one-seed study with recovered training records (Appendix~\ref{app:public}). It cautions against attributing the effect of a full reshuffle to ties alone.

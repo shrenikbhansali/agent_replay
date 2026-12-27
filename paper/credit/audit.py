@@ -1,0 +1,175 @@
+"""Recalculate comparisons from aggregate records alone. No training archive access."""
+
+from hashlib import sha256
+import json
+from itertools import product
+from pathlib import Path
+from statistics import mean
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+
+
+def read(path):
+    return json.loads((ROOT / path).read_bytes())
+
+
+def digest(path):
+    return sha256((ROOT / path).read_bytes()).hexdigest()
+
+
+def report(path):
+    return read(f"results/v4/{path}.json")
+
+
+def close(x, y, atol=1.0e-7):
+    np.testing.assert_allclose(x, y, rtol=0, atol=atol)
+
+
+def verifyrec(x, n):
+    if isinstance(x, dict):
+        if "point" in x and "per_seed" in x:
+            close(mean(x["per_seed"]), x["point"])
+            if "counts" in x:
+                close(100 * np.array(x["counts"]) / n, x["per_seed"])
+                assert x["any_seed"] <= min(n, sum(x["counts"])) and x["all_seeds"] <= min(x["counts"])
+            if "simultaneous6" in x:
+                a, d = x["simultaneous6"]
+                b, c = x["ci95"]
+                assert a <= b <= c <= d
+        else:
+            for v in x.values():
+                verifyrec(v, n)
+
+
+def orderidentity():
+    for a, b, c, d in product((0, 1), repeat=4):
+        for p in np.arange(0, 1.01, 0.125):
+            benchmark = max(p * a + (1 - p) * c, p * b + (1 - p) * d)
+            personal = p * max(a, b) + (1 - p) * max(c, d)
+            close(personal - benchmark, min(p, 1 - p) * int((a - b) * (c - d) == -1))
+
+
+def verify():
+    orderidentity()
+    for key, expected in read("paper/credit/evidence.json")["sources"].items():
+        assert digest(key) == expected, key
+    train = report("credit_training")
+    wins, direct, positive = [], [], []
+    for t, m in product(("bird", "lcb", "tab"), ("qwen3", "o37")):
+        name = t + "_" + m
+        old = report("overrides/" + name)
+        study = report("cross_development/" + name)
+        control = report("shared_order/" + name)
+        proxy = report("order_log/" + name)
+        n = study["n"]
+        verifyrec(study, n)
+        verifyrec(control, n)
+        verifyrec(proxy, n)
+        assert study["protocol"] == digest("prereg/v4_crossover.md")
+        assert control["protocol"] == digest("prereg/v4_shared_order.md")
+        assert proxy["config"]["protocol"] == digest("prereg/v4_order_log.md")
+        train_data = train["models"][m]["studies"][t]
+        for i, r in enumerate(train_data["replicas"]):
+            assert r["retained"] * 2 == r["microbatches"] * train_data["microbatch"]
+            assert r["retained"] == sum(r["categories"].values()) == r["updates"] * 2
+            assert r["changed_pairs"] == r["categories"]["ties"]
+            assert [study["receipts"][h][i]["manifest"] for h in ("first", "last")] == r["sources"]
+            assert study["seeds"][i] == r["seed"]
+        for mode, d in study["results"].items():
+            assert d["literal_plan"] == digest("prereg/v4_literal.md")
+            s = d["six"]
+            c = lambda k: sum(s[k]["counts"])
+            assert 0 <= c("copies") <= c("positive") <= c("both") <= c("conflict") <= 3 * n
+            assert c("reverse") == 0
+            close((c("positive") - c("reverse")) / n * 100 / 3, s["net"]["point"])
+            close(s["net"]["point"], old["conditions"][mode]["joint"]["paired_net"]["point"])
+            if mode == "orig":
+                positive.append((c("positive"), c("both"), c("copies"), s["positive"]["any_seed"]))
+            for k in ("both", "positive", "reverse"):
+                assert c(k + "_left") + c(k + "_right") == c(k)
+            lit = d["literal"]
+            assert sum(lit["four"]["counts"]) <= c("copies")
+            assert sum(lit["six"]["counts"]) <= sum(lit["in_view"]["counts"])
+            if t != "bird":
+                assert sum(lit["in_view"]["counts"]) == 0
+            a = control["results"][mode]["stats"]
+            z = lambda k: a[k]["point"]
+            close(z("gap"), z("personal") - z("common"))
+            close(z("gap"), z("opposite") / 2)
+            close(z("opposite"), sum(z("opposite_" + k) for k in ("00", "11", "aligned", "opposed")))
+            close(z("solo_opposite_conflict"), 100 * (c("positive") + c("reverse")) / n / 3)
+            close(z("policy"), (z("history_first") + z("history_last")) / 2)
+            close(z("mixed"), (z("policy") + z("policy_mirror")) / 2)
+            close(z("policy_vs_common"), z("gain") - z("loss"))
+            close(z("policy_vs_direct"), z("policy") - z("direct"))
+            wins.extend(a["policy_vs_common"]["per_seed"])
+            direct.append(z("policy_vs_direct"))
+            y = d["policies"]
+            for h in y.values():
+                k = lambda nm: h[nm]["point"]
+                close(k("assisted"), (k("first") + k("last")) / 2)
+                close(k("fallback") - k("assisted"), k("gain") - k("loss"))
+            close(y["pooled"]["assisted"]["point"], z("mixed"))
+            proxycase = proxy["results"][mode]["randomized"]
+            for sp, f in proxycase["n32"].items():
+                p = float(sp)
+                u = lambda k: f[k]["point"]
+                close(u("separate") - u("shared"), min(p, 1 - p) * z("opposite"))
+                close(u("gain"), u("accuracy") - u("shared"))
+                close(u("error"), p * u("err_first") + (1 - p) * u("err_last"))
+                if p == 0.5:
+                    close(u("informed"), z("policy"))
+                    close(u("shared"), z("common"))
+                    close(u("gain"), mean(proxycase["curve"]["32"]["gain"]))
+                    close(u("vs_direct"), u("accuracy") - z("direct"))
+                    assert u("error") < 0.61 and f["gain"]["ci95"][0] > 0
+            close(proxycase["curve"]["0"]["accuracy"], a["mixed"]["per_seed"])
+            close(proxycase["curve"]["0"]["error"], [50.0] * 3)
+        assert proxy["config"] == report("order_log/lock/" + name)
+        # Distinct from cross-fitted curves, the full counts are prepared
+        # for subsequent evaluations on disjoint workloads.
+        k = proxy["config"]["counts"]
+        close(np.array(k["only_left"]) + np.array(k["only_right"]), k["randomized"])
+        close(np.array(k["randomized"]).sum(-1), 2 * n)
+    assert len(wins) == 30 and min(wins) > 0 and sum(d < 0 for d in direct) == 9
+    assert positive == [
+        (169, 581, 169, 90),
+        (75, 165, 75, 46),
+        (31, 57, 28, 15),
+        (11, 32, 11, 6),
+        (76, 128, 74, 49),
+        (62, 168, 59, 41),
+    ]
+    source = report("cue_switch")
+    assert source["protocol"] == digest("prereg/v4_cue_switch.md")
+    for m, cnt, exact in (("qwen3", 161, 157), ("o37", 313, 296)):
+        panel = source["readers"][m]
+        assert panel["lengths"]["over"] == 0
+        verifyrec(panel, 289)
+        assert sum(panel["stats"]["both_switch"]["counts"]) == cnt
+        assert sum(panel["stats"]["both_exact"]["counts"]) == exact
+        assert sum(panel["stats"]["both_reverse"]["counts"]) == 0
+    seq = read("results/oral/e82_lcb_upgrade/summary_in_domain_sealed_target.json")["bank_summary"]
+    assert seq["n"] == 340
+    close(seq["oracle_union_upg_pct"], 33.82, 0.0051)
+    close(seq["exec_public_fallback_upg_pct"], 33.24, 0.0051)
+    close(read("paper/v3/derived.json")["python"]["qwen3"]["base"][1], 30.15, 0.0051)
+    gs = "results/oral/e12b_genselect_audit/"
+    assert digest(gs + "summary.json") == read(gs + "checked.json")["summary_sha256"]
+    dg = read(gs + "summary.json")["a2_diagnosis"]["tie_audit_distinct_passing"]["position"]
+    assert dg["n"] == 8706
+    close(100 * dg["earliest_rate"], 57.02, 0.0051)
+    close(100 * dg["expected_earliest_rate"], 38.10, 0.0051)
+    q = report("gs/pilot/o37_1s")["stats"]
+    a, b, c, d = [q[k]["gap"]["point"] for k in ("original", "ties", "unique", "both")]
+    close(d - c - b + a, -17.0)
+    print(
+        "Validated six panels, ten lineup comparisons, ordering bounds, controls and numerical checks."
+    )
+
+
+if __name__ == "__main__":
+    verify()

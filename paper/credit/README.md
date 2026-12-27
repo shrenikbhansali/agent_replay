@@ -1,0 +1,32 @@
+# Training on Two Right Answers Can Teach a Model When to Copy a Wrong One
+
+[Read the manuscript](credit.pdf) · [Scientific plan](../../PAPER_V4_PLAN.md) · [Campaign evidence](../../CAMPAIGN_V4.md) · [Alternative paper on allocation](../v4/allocation.pdf)
+
+Working paper, 27 December 2026. This is an alternative to the upgrade-allocation paper. Both use the v3 two-solvers experiments. The new focus is what a model does with right and wrong advice on problems it can solve on its own. The paper does not require new access to prior reserves.
+
+## What the numbers mean
+
+- [Six outcomes](../../prereg/v4_overrides.md) come from independently graded stored development calls. In one history the first passing training proposal gets credit. In the other it is the last. Only the treatment of ties differs. Both writers must solve the same item unassisted before a six-response event can count. The strict event was devised after the initial development screen. [Exact text](../../prereg/v4_literal.md) is a secondary analysis.
+- The [common-order bound](../../prereg/v4_shared_order.md) measures the price of sharing a single presentation across these two different writers. It allows a common-order controller to know every potential outcome. It does not bound routing to another model, using deployment-specific logs, returning answers directly or querying multiple orders. The [calibration rule](../../prereg/v4_order_log.md) uses old ungraded traces. Its stated expected error runs over draws from the fixed available bank.
+- The [source-label result](../../prereg/v4_cue_switch.md) requires sixteen outcomes per question and seed, with the generator assigned to Alpha switched for the second pair of fits. It balances target frequencies across mappings. The six-response test balances them in every microbatch.
+- [Chronological Python](../../paper/v3/README.md) concerns a previously specified replacement contrast. The manuscript reads only aggregate results for that test. The public-list comparison is a single-seed pilot with reporting failures reconstructed from stored scores. Both limitations are explicit.
+- [Public BIRD and Spider, plus APPS](../../prereg/v4_crossover.md) have an independent test and [adapter lock](../../results/v4/crossover_lock.json). No pending, partial or unverified transfer is counted in this draft. A failure to replicate should change the abstract and title.
+
+## Rebuild and verification
+
+Run from the repository root with Python 3, NumPy, Matplotlib, pdfLaTeX, BibTeX and the ACL style files available. The build finds the project's TinyTeX and ACL style resources, with an optional `ACL_DIR` override. The bibliography uses [shared references](../v4/references.bib) and [additional papers](related.bib).
+
+~~~bash
+bash paper/credit/make.sh verify
+bash paper/credit/make.sh check
+~~~
+
+The first command checks numerical identities, source hashes and generated exhibits. The second also builds the anonymous preprint, checks its main length and rejects TeX warnings. Use the default build to refresh generated exhibits after a deliberate change. The deterministic figure check expects the same fonts and plotting library.
+
+- [evidence.json](evidence.json) binds source artifacts and generated outputs with SHA-256 digests. No private questions, answers, adapters or raw generations are distributed.
+- [audit.py](audit.py) recalculates the ceiling identity, intersection frequencies, control comparisons, agreement gains, historical sample counts and several earlier study results. It runs on tracked summaries alone. [exhibits.py](exhibits.py) rebuilds each figure and table.
+- [Training audit](../../src/v4/check_credit.py), [writer analysis](../../src/v4/report_cross_development.py), [order comparison](../../src/v4/report_shared_order.py), [old traces](../../src/v4/report_order_log.py), [overlap](../../src/v4/report_overlap.py) and [labels](../../src/v4/cue_switch.py) require access to the development archive. [Unit tests](../../tests/) use synthetic and public aggregate inputs.
+
+## Before submission
+
+Complete the separately designed transfer study. Check reporter recovery on the public data before expanding the position claim. Show any failure on the new panels, compare to direct solver choice, preserve the distinction between the personalized and shared action sets, and recheck all model and data terms for release. The title and the strongest claims should follow these tests.

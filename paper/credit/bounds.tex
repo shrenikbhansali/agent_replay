@@ -1,0 +1,89 @@
+\section{Ordering and diagnostic details}
+\label{app:bounds}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrrr}
+\toprule
+&&\multicolumn{2}{c}{Same proposal grade} & \multicolumn{2}{c}{One passing proposal} & &\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Task & Writer & Both fail & Both pass & Aligned & Opposed & All & $V-U$\\
+\midrule
+\rows{strata}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Where the ceilings differ.} Each of the first four numeric columns is a percentage of all questions with opposing order switches in the indicated category. On conflicts, aligned means both histories give the right answer only when the passing proposal occupies the position favored by that history. Opposed reverses that assignment. These counts do not condition on unaided responses. All sums before rounding. The last column gives the gap in pp at equal mixing.}
+\label{tab:opposite}
+\end{table*}
+
+\subsection{Unequal mixing}
+
+Let a fraction $p$ of traffic use \first{} and the rest \last{}, independently of question and seed. For a given question let $B_p$ be the accuracy when each writer gets the two orders with equal probability. Set
+\begin{align*}
+ b_F &= p\,d_F,\qquad b_L=(1-p)d_L,\\
+ U_p &= B_p+\tfrac12 |b_F+b_L|,\\
+ V_p &= B_p+\tfrac12 (|b_F|+|b_L|).
+\end{align*}
+The expressions for the ceilings follow by writing the maximum of two numbers as their average plus half their absolute difference. For real-valued rewards the gap is zero if $b_F b_L\ge0$, otherwise it is $\min(|b_F|,|b_L|)$. For the binary grades of our study this yields
+\begin{equation}
+  V_p-U_p=\min(p,1-p)\,\mathbf1\{d_Fd_L=-1\}.
+\end{equation}
+For more than two histories with weights $p_h$, sum the positive contributions $p_h d_h$ and the magnitudes of the negative contributions separately. The smaller sum gives the gap by the same argument. This generalization still assumes two orders.
+
+These are exact finite-sample optima given the recorded calls. A known pairing of the two histories and their seeds enables the shared controller to choose separately for each problem--seed pair. The controller must use the same choice for both writers in that pair. It could condition on an earlier log that is common to both. If it can inspect the active writer's own old calls, the common restriction no longer applies. That distinction makes the inferred policy possible.
+
+\paragraph{Why include cases with two failures?}
+For a writer restricted to selecting an index, changing order cannot improve the grade when both candidates fail. An unrestricted writer may still solve the problem in one order. The same applies to spoiling two passing proposals. We keep both kinds of agreements in the calculation (Table~\ref{tab:opposite}). Their empirical contribution is small.
+
+\paragraph{Contrast with omitting proposals.}
+If no-advice calls are also available, one can introduce a third action. For each writer, the best assisted grade is one exactly when at least one assisted response passes. The gain from adding a solo option to an informed oracle therefore equals the frequency of solo successes with two assisted failures. A complete crossover contributes \emph{zero} to that gain because each writer already has one successful order. It does, however, contribute to the cost of sharing an assisted order. This is why we distinguish the controller's action set from a count of failures that an unaided writer could avoid.
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{llrrrrrrr}
+\toprule
+&& \multicolumn{2}{c}{Ceilings} &\multicolumn{3}{c}{Convention known} &\multicolumn{2}{c}{Difference [95\%]}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+Task & Writer & Shared & Separate & Rank & Check & Both & Both $-$ shared & Both $-$ direct\\
+\midrule
+\rows{order}
+\bottomrule
+\end{tabular}
+\caption{\textbf{What enters the preference decision?} Rank uses only solver identities. Check ranks by feasibility, using a fair coin on tied flags. Both uses the fixed rank on tied flags. All three place the preferred answer in the trained position. Direct returns that preferred answer. A superscript $+$ denotes the replacement lineup. Estimates average over seeds, questions and histories.}
+\label{tab:orders}
+\end{table*}
+
+\subsection{Practical rules}
+
+A controller uses only public tests in Python and successful execution in SQL. When neither or both proposals are feasible we use the priority specified in the main text. In the replacement lineups we prioritize Mistral for SQL and OLMo 3.1 32B for Python. The ranking reflects solver performance on these development banks. It is fixed for the comparison of histories, and its success on the same bank can be optimistic.
+
+Table~\ref{tab:orders} includes using the priority alone and using the check alone. Without an execution check on TabMWP, the latter reduces to random order. An order rule uses one decode of the writer plus checks on both solver proposals if applicable. Direct eliminates the writer call, while the disagreement rule requires two or three. None of these counts includes the two solver calls, shared by all assisted strategies. We report accuracy and number of calls, without assuming that a short verification call costs the same as a long decode.
+
+\subsection{Distribution of the diagnostic}
+
+Let $Z\in\{-1,0,1\}$ be the vote from a stored response, with $+1$ denoting an exact match to the first proposal only. Estimate $p_j=\Pr(Z=j)$ by the empirical frequency in the allowed old bank under one seed and writer, weighting the two orders equally. Starting with $f_0(0)=1$ and zero elsewhere, compute
+\begin{equation}
+ f_{n+1}(s)=\sum_{j=-1}^{1}p_j f_n(s-j).
+\end{equation}
+Then $q_n=\sum_{s>0} f_n(s)+f_n(0)/2$ is the probability that this controller uses the rule for \first{}. Let $a$ be the order that displays the preferred proposal first. The expected grade given a writer $h$ is
+\begin{equation}
+ q_n Y_{ha}+(1-q_n)Y_{h,1-a}.
+\end{equation}
+Each history has its own $q_n$, determined without any writer grades. Across a deployment one sign is chosen for all downstream requests. A reported mean over signs is not a guarantee for each deployment. We hold the historical calibration frequency tables fixed when resampling the evaluated outcomes.
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{llrrrrrrrr}
+\toprule
+&&\multicolumn{3}{c}{Sign error (\%)}& \multicolumn{3}{c}{Share $p$ of \first{}}& \multicolumn{2}{c}{Fixed log order}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}
+Task & Writer & 1 & 8 & 32 & $0.25$ & $0.50$ & $0.75$ & Slot 1 & Slot 2\\
+\midrule
+\rows{calibration}
+\bottomrule
+\end{tabular}
+\caption{\textbf{How much old data suffices?} The first three columns give error probabilities by number of ungraded calls. The remaining columns report inferred policy minus shared ceiling (pp) with 32 old calls. For fixed log order we hold the designated solver in the stated slot during calibration only and use $p=0.50$. The cases used to infer a convention are outside the target cluster. Displayed zeroes include rounded values.}
+\label{tab:cal}
+\end{table*}
+
+The simple vote has a possible failure mode. If the strongest old solver is always first, a writer that reliably identifies it can look position dependent. We therefore report a fixed-order sensitivity alongside the randomized design (Table~\ref{tab:cal}). On LCB for OLMo the point estimate falls from $3.72\pp$ to $1.95\pp$ when the old designated solver always appears second. These error rates do not apply to a writer for which neither historical rule is a good description.

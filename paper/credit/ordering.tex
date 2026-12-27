@@ -1,0 +1,53 @@
+\section{How much can an ordering policy fix?}
+\label{sec:order}
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{llrrrrrrr}
+\toprule
+&& &\multicolumn{2}{c}{With all grades} &\multicolumn{2}{c}{With checks} & Inferred $-$ shared & No writer\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Task & Writer & Random & Shared & Separate & Known & Inferred & pp [95\%] & Direct\\
+\midrule
+\rows{decision}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Knowing the training convention can matter more for ordering than knowing every grade.} Random averages the two orders. Shared uses the better common order for each question and seed. Separate uses the better order per writer. Known places a preferred proposal in the slot credited on ties. Inferred estimates that slot from 32 ungraded old responses. Direct returns the preferred proposal without calling the writer. All columns average the two training histories equally.}
+\label{tab:order}
+\end{table*}
+
+Reordering proposals is a natural response to position bias. Suppose we can call the writer once, must present both proposals, and want the best accuracy over the two training histories. How far could we get by designing a single ordering scheme? For this question we make the competitor unusually strong. It may use the ground truth and all four assisted outputs and choose a different order on every problem.
+
+\paragraph{A sharp ceiling.}
+Let $Y_{ho}$ be the binary grade of the written answer for history $h\in\{F,L\}$ under order $o\in\{0,1\}$ at a fixed seed. Order 0 presents a designated solver first. Define two accuracies for the problem,
+\begin{align}
+ U &= \tfrac12 \max_o (Y_{Fo}+Y_{Lo}),\\
+ V &= \tfrac12 \big(\max_o Y_{Fo}+\max_o Y_{Lo}\big).
+\end{align}
+The first is the maximum with a common presentation. The second permits a separate order for each history. Randomization cannot exceed either maximum since a mixture of grades cannot beat its best constituent.
+
+Let $d_h=Y_{h0}-Y_{h1}$. The gap is exactly
+\begin{equation}
+ V-U=\tfrac12\,\mathbf{1}\{d_F d_L=-1\}.
+\label{eq:gap}
+\end{equation}
+If one writer is indifferent or both prefer the same order, one presentation achieves both maxima. Otherwise one writer fails in each order and both could pass separately. The argument uses only final grades. It holds when a writer edits both proposals or produces a new solution. With unequal traffic, replace $\tfrac12$ on the right by the less frequent history's probability (Appendix~\ref{app:bounds}).
+
+The six-response events contribute $(P+R)/2$ to this gap on conflicts both writers solve alone. The full gap counts opposite switches even without an unaided success. The original Qwen BIRD ceiling rises from 47.84\% to 52.61\% when the controller can distinguish the writers. Of the 4.76 points gained, 3.02 come from conflicts both writers solve alone. Just 0.07 come from pairs where the two proposals agree in grade (Table~\ref{tab:opposite}).
+
+\paragraph{A feasible policy.}
+Prefer the only query that executes or the only program to pass public tests. When these checks are tied, use a priority fixed from development performance. For the original pairs this means Qwen in SQL, Phi-4 in Python and Phi-4 in table arithmetic. Put the preferred proposal first for \first{} and last for \last{}. The controller gets no reference solution.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/calibration.pdf}
+\caption{\textbf{Inferring the training convention.} Error probability (\%) for a vote based on exact copies from old, ungraded calls. Markers after the first call double the sample size. The curves are exact for sampling with replacement from the stored calls outside the target cluster.}
+\label{fig:log}
+\end{figure}
+
+\paragraph{If the convention is missing.}
+We estimate it with a small sample of old calls. Sample a question and an order uniformly. Give a vote to a position if the writer's nonempty answer matches just that proposal. Abstain otherwise. Predict the position with more votes, flipping a fair coin on a tie. Calibration uses no answers from the target database, contest or table group. We compute the exact distribution of the vote total for sampling with replacement (Figure~\ref{fig:log}). The reported utility averages over the possible calibration samples. A single wrong prediction can affect a whole deployment.
+
+With 32 calls the probability of a wrong prediction averages at most 0.61\% in each of the six comparisons. The resulting rule beats the ceiling for any common order by 1.88--10.95 points (Table~\ref{tab:order}). Even dropping the solver ranking and flipping a fair coin when checks are tied beats the common ceiling in all four original SQL and Python comparisons if the convention is known.
+
+\paragraph{When the result applies.}
+The two writers are deliberately different. A team deploying one known writer has no need for a common policy. At a 75/25 mix the inferred rule already falls below the common ceiling on BIRD for Qwen. And if we can simply return the preferred solution, that is more accurate than using a writer in five of the six comparisons. The sixth has an uncertain advantage of $0.61\pp$ for the known rule. The ceiling measures dependence on history under a specific intervention. It gives no reason on its own to deploy an extra model.

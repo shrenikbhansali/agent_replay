@@ -1,0 +1,48 @@
+\section{What supervision survives a tie?}
+\label{sec:assignment}
+
+A \emph{solver} proposes a solution to a question. A \emph{writer} receives the question and two anonymous proposals and produces its own answer. We train an instruction-tuned language model as the writer. It can copy a proposal, modify it or solve independently. The verifier is available to the collector and for evaluation. The writer sees neither the grades nor the solver identities. A \emph{tie} here means two distinct outputs that meet the same acceptance test. The outputs can differ in efficiency, exposition or correctness on untested inputs.
+
+\paragraph{An intervention on assignment.}
+Let $x,y$ be a pair of proposals. Each question appears in two adjacent training examples, one in each order, within a single gradient microbatch. With one passing proposal, use it as both targets. With two, the assignments are
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+&\multicolumn{2}{c}{Displayed order}\\
+Training rule & $xy$ & $yx$\\
+\midrule
+\first{} & $x$ & $y$\\
+\last{} & $y$ & $x$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two writers start with identical weights, see identical tokenized prompts in identical sequence and receive the same multiset of target tokens by question and microbatch. We reconstruct and check these constraints for all 18 paired fits (Appendix~\ref{app:tokens}). Each displayed question thus retains the same evidence. Within a tie, which answer the evidence is paired with changes.
+
+\paragraph{What changes at common weights?}
+Let $\ell(o,t)$ be the loss for target $t$ under presentation $o$. For a tie with equal presentation weights, the difference in mean training losses is
+\begin{align}
+\tfrac12\big[&\ell(xy,x)-\ell(xy,y)\nonumber\\
+              &-\ell(yx,x)+\ell(yx,y)\big].
+\label{eq:contrast}
+\end{align}
+Terms specific to the target alone or to the presentation alone cancel. A term for whether the target appears first remains. For token-averaged batches the same contrast uses sums of token losses with a shared denominator.
+
+More generally, consider a distribution $p$ over acceptable targets for a given display. Write $u$ for a uniform draw from the same set. For any target feature $\phi$, its excess under the collector is
+\begin{equation}
+  \mathbb{E}_p\phi-\mathbb{E}_u\phi
+  =\mathrm{Cov}_{u}\big(p/u,\phi\big).
+\label{eq:covar}
+\end{equation}
+The equality follows by taking the expectation of $(p/u)\phi$ under $u$. It holds coordinate by coordinate for the target loss gradient at fixed weights. A collector favoring a source, a short answer or a slot can supply this signal. Equal probabilities remove this particular contrast. Other regularities can remain, and the identity does not predict which features a trained model will use.
+
+\paragraph{Writers and data.}
+We adapt two writers, Qwen3-8B and OLMo 3 7B Instruct \citep{qwen,olmo} with rank-16 LoRA \citep{lora}, three paired seeds, greedy decoding and a separate fit per task. We use three kinds of acceptance test.
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{BIRD} \citep{bird}. Write SQL given a database schema, question and evidence. Qwen3-8B and OLMo 3 7B supply the proposals. Training and development use distinct databases from the training release. We compare query results including row multiplicities.
+\item \textbf{LiveCodeBench} (LCB, \citealp{lcb}). Write Python from a task description, with proposals from OLMo 3 7B and Phi-4 \citep{phi}. We run public and private tests. Development contests occur after training contests.
+\item \textbf{TabMWP} \citep{tab}. Answer a question about a table. Phi-4 and Granite 3.3 8B \citep{granite} propose worked solutions. We grade the extracted number. This is a stress test with 348 ties among 368 training questions.
+\end{itemize}
+
+These are development analyses. On BIRD and LCB we had already studied order effects before asking whether both writers could solve a problem alone. The six-response criterion arose from an inspection of individual-writer results. We report all three tasks and both families, separate out a previously fixed chronological comparison, and distinguish that test's endpoint from the new one.

@@ -1,0 +1,16 @@
+\section{Related work}
+
+\paragraph{Influence of evidence.}
+Models can favor external evidence over a prior answer \citep{clash}, respond to how support is expressed \citep{convincing}, and change their answers under apparent peer pressure \citep{qu,identity}. Even removing the speaker can preserve much of the effect \citep{speaker}. \citet{gong} compare no message with original or counterfactual upstream messages and document copying of an incorrect conclusion. Our prompts contain both alternatives without an attributed speaker. The intervention changes the assignment of training credit on other examples. It lets two writers switch which order makes them fail on the very same inputs.
+
+\paragraph{Selection and credit.}
+Evaluating two answers in the opposite order can reverse a judge's preference \citep{judge,positionstable}. Permutation-aware training can reduce selection bias \citep{judgelm,permutation}. Other approaches train generative selectors and aggregators to reason about competing solutions \citep{blender,gensel,bestnrl,aft}. Work on preference learning models tied judgments \citep{ties} and studies how indifferent labels can suppress spurious associations \citep{spurious}. Our tie is defined by a task verifier. Even absent an explicit preference, a single-target assignment can correlate position with credit. We measure its effects when the verifier would now give a definite answer.
+
+\section{Conclusion}
+Two writers can learn from the same set of correct answers, solve the same new problem unaided, then copy the same mistake under opposite presentations. The assignment of credit on training ties can determine which presentation does the damage. A practical evaluation should keep the unaided answer and both presentation orders together. It should also ask whether the system would do better simply returning a proposal.
+
+\section*{Limitations}
+The principal analysis uses constructed histories and reused development sets. It establishes a possible effect under a strong intervention. The frequency of such conventions in deployed systems remains unknown. Our equal-mixture comparison measures the cost of sharing an order. A different mix, the ability to route around the writer, or new models can change the result. Exact matches miss paraphrases. SQL results on one database, finite program tests and numerical answers are imperfect correctness criteria. Some solvers share a backbone with a writer, particularly on BIRD. This can contribute to exact matches between an unaided answer and a supplied proposal. Two writer families, three seeds and few independent databases limit generalization. Our diagnostic assumes access to representative old logs with both orders available. It infers one of two conventions and would need validation for a larger class of histories.
+
+\section*{Ethical considerations}
+Wrong suggestions can create errors on problems where assistance is unnecessary. We study technical benchmarks and draw no conclusions about effects on particular populations. Audits can log match indicators without retaining queries or user responses. Replications should use isolated execution for generated programs and respect dataset and model licenses.
