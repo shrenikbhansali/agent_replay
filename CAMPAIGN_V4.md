@@ -624,3 +624,23 @@ Of 519 distinct strict pairs identical in direction to the October training file
 **Paper decision.** Discard the public model's aggregate win rate as evidence for out-of-sample transmission. Use this as a versioning caution and keep the causal comparison between our own readers on the revised split. The initially planned joint criterion remains unmet. A public model's file provenance and the visibility of training priority in new, controlled comparisons answer different questions.
 
 **Reproduction.** In the research environment, run `python3 -m v4.uf_revision fetch`, then `weights` and `audit` in place of `fetch`. With the original E1.5 scores and v4 token lengths and joins, use `python3 -m v4.report_revision_history` followed by `python3 -m v4.report_revision_balance`. The latter verifies public token lengths from the independent mean scores and checks all five tokenizer files between the two models. No individual text is posted.
+
+## The negative sampler matters even when the winning text never changes
+
+[Locked plan](prereg/v4_negative_credit.md) · [Aggregate panel](results/v4/history/negative_panel.json) · [Sampler comparisons](src/tiebench/alternatives.py) · [Freeze](src/v4/uf_negative.py) · [Inference](src/v4/negative_score.py) · [Paired estimate](src/v4/report_negative.py)
+
+For the 60,320 historical training quartets with all four answer strings distinct and the exact grades verified, change only how the losing answer is drawn. Average over the three possibilities exactly. The total variation distance (TV) between the observed generator distribution of negatives and the uniform-within-list expectation is **0.301**. The corresponding calculation for a uniform choice of winner among maxima gives 0.086. Restricting the negative draw to alternatives matching the recorded negative grade still moves the distribution by 0.078 from the original. The corpus mixes more than 17,000 lists with multiple top grades and 19,441 where the negative ties at least one other option below the maximum. The latter count concerns the negative actually selected. The two events can overlap.
+
+| File | Rule for the negative | Alpaca-7B share | WizardLM-7B share | Ties with winner | Mean score | Mean characters |
+|---|---|---:|---:|---:|---:|---:|
+| Oct, 60,320 | Recorded | 22.25% | 0.12% | 6.31% | 5.760 | 990 |
+| Oct | Uniform | 7.42% | 7.81% | 12.01% | 6.039 | 1,147 |
+| Revised, 59,514 | Recorded | 7.63% | 7.93% | 12.06% | 5.953 | 1,145 |
+| Revised | Uniform | 7.50% | 7.83% | 12.22% | 5.963 | 1,148 |
+| Revised | Replay historical sampler | 22.49% | 0.13% | 6.39% | 5.670 | 988 |
+
+The TV is 0.006 on the revised file. Applying the old negative rule to these same corrected lists gives 0.305. In the old procedure an answer can be rejected only in slots 1 and 3 (one-based). List order nearly follows generator name. [The original paper](https://arxiv.org/pdf/2310.16944) describes a random alternative and reports overfitting in Fig. 3. We distinguish the implementation in a specific public file from the training history of any individual model.
+
+**New empirical question.** Can a score identify which of two equally rated losers was rejected when the winning answer is unchanged? The pair being scored contains no training winner. We find 6,961 prompts with exactly this structure in the two training releases. Of these, 6,954 occur in all three controlled fits. Another 186, 208 and 19 meet the same criteria in the other combinations of training and test splits. We also enrolled 229 exact preference reversals and 1,978 historical test pairs. This is a planned study of historical exposure. The asymmetry between regimes prevents a causal reading. A clean test of generalization needs controlled negative interventions and disjoint prompts.
+
+The private bank is ready (26,171 distinct continuations, 12,359 prompts, 3,493 continuations clipped, plus 540 anchor checks). All model paths validated. Use `python3 jobs/v4_catalog.py negative`, then `python3 -m v4.report_negative --n 1 --check` in an independent CPU allocation after both policies and the first Released seed. Use `--n 3` after all primary runs. Optional `negative-control` and `--controls` include all remaining adaptations. The 215 project tests pass. **No policy outcomes on these new panels yet.** Slurm's standby rejected another query at 17:10:58 UTC.

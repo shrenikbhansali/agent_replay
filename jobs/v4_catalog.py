@@ -35,6 +35,12 @@ if Path("results/v4/hidden/external_lock.json").is_file():
     for s, a in product(range(131601, 131604), ("released", "reversed", "random", "tie_aware")):
         group = "implicit" if a in ("released", "reversed") else "implicit-control"
         add(group, f"imp-{a}-{s}", 38, f"uf_score run {a} {s}")
+if Path("results/v4/history/negative_panel.json").is_file():
+    for a in ("zs_base", "zd_released"):
+        add("negative", f"neg-{a}", 48, f"negative_score {a} 0")
+    for s, a in product(range(131601, 131604), ("released", "reversed", "random", "tie_aware")):
+        group = "negative" if a == "released" else "negative-control"
+        add(group, f"neg-{a}-{s}", 48, f"negative_score {a} {s}")
 if Path("results/v4/hidden/generation_lock.json").is_file():
     for seed, arm in product(range(131601, 131604), ("released", "reversed", "tie_aware", "random")):
         group = "write-archive" if arm in ("released", "reversed") else "write-control"
