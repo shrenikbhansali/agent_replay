@@ -1,4 +1,5 @@
 """Submit one ICE job and log the invocation. Launch from the v4 root."""
+
 import argparse
 import datetime
 import json
@@ -6,32 +7,48 @@ import os
 import pathlib
 import re
 import subprocess
-import sys
+
 p = argparse.ArgumentParser()
-p.add_argument('--cpu', action='store_true')
-p.add_argument('--cpus', type=int, default=6)
-p.add_argument('--mem', type=int, default=48)
-p.add_argument('--gpu', choices=['h100', 'h200'])
-p.add_argument('--after')
-p.add_argument('tag')
-p.add_argument('minutes', type=int)
-p.add_argument('command', nargs=argparse.REMAINDER)
+p.add_argument("--cpu", action="store_true")
+p.add_argument("--cpus", type=int, default=6)
+p.add_argument("--mem", type=int, default=48)
+p.add_argument("--gpu", choices=["h100", "h200"])
+p.add_argument("--after")
+p.add_argument("tag")
+p.add_argument("minutes", type=int)
+p.add_argument("command", nargs=argparse.REMAINDER)
 a = p.parse_args()
-assert re.fullmatch('[A-Za-z0-9_.-]+',a.tag) and a.command
+assert re.fullmatch("[A-Za-z0-9_.-]+", a.tag) and a.command
 root = pathlib.Path(__file__).resolve().parents[1]
 os.chdir(root)
-log = root / 'logs/v4'
+log = root / "logs/v4"
 log.mkdir(parents=True, exist_ok=True)
-cmd = ['sbatch','--parsable','--account=ece','--qos=coe-ice','--partition='+('ice-cpu' if a.cpu else 'coe-gpu'),
-       '--nodes=1','--ntasks=1','--cpus-per-task='+str(a.cpus),'--mem='+str(a.mem)+'G','--time='+str(a.minutes),
-       '--job-name=v4-'+a.tag,'--output='+str(log/(a.tag+'-%j.log'))]
+cmd = [
+    "sbatch",
+    "--parsable",
+    "--account=ece",
+    "--qos=coe-ice",
+    "--partition=" + ("ice-cpu" if a.cpu else "coe-gpu"),
+    "--nodes=1",
+    "--ntasks=1",
+    "--cpus-per-task=" + str(a.cpus),
+    "--mem=" + str(a.mem) + "G",
+    "--time=" + str(a.minutes),
+    "--job-name=v4-" + a.tag,
+    "--output=" + str(log / (a.tag + "-%j.log")),
+]
 if not a.cpu:
-    cmd.append('--gres=gpu:'+(a.gpu+':' if a.gpu else '')+'1')
+    cmd.append("--gres=gpu:" + (a.gpu + ":" if a.gpu else "") + "1")
 if a.after:
-    cmd.extend(['--dependency=afterok:'+a.after, '--kill-on-invalid-dep=yes'])
-cmd.extend(['jobs/v4_ice.sh', *a.command])
-job = subprocess.check_output(cmd, text=True).strip().split(';')[0]
+    cmd.extend(["--dependency=afterok:" + a.after, "--kill-on-invalid-dep=yes"])
+cmd.extend(["jobs/v4_ice.sh", *a.command])
+job = subprocess.check_output(cmd, text=True).strip().split(";")[0]
 assert job.isdigit()
-with (log/'submitted.jsonl').open('a') as f:
-    f.write(json.dumps(dict(job=job, utc=datetime.datetime.now(datetime.timezone.utc).isoformat(), **vars(a)))+'\n')
+with (log / "submitted.jsonl").open("a") as f:
+    f.write(
+        json.dumps(
+            dict(job=job, utc=datetime.datetime.now(datetime.timezone.utc).isoformat(), **vars(a))
+        )
+        + "\n"
+    )
 print(job)
