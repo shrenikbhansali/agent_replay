@@ -57,3 +57,24 @@ Use Python 3.12 for the pinned environment. Download and verification are explic
 * `orientation.json` reports every inclusion bucket, the exact score-gap histogram in quarter units, and attribute-wise dominance. `weak` requires one strict improvement and no losses. `strict` requires improvements on every component. `chosen` and `rejected` contain sums, with denominators in `order.n`. `vs` counts multiset intersections.
 
 For methods and caveats see [Unpacking DPO and PPO, Appendix B](https://arxiv.org/pdf/2406.09279). The files can change independently of the reported experiments. These comparisons show relationships among pinned snapshots and do not ascribe behavior, intent or training history to a model author.
+
+## Can an output matrix identify the matching comparison file?
+
+[Analysis plan](../../prereg/v4_head_readout.md) · [Tülu models and data](tulu.json) · [Main result](../../results/v4/history/head_readout.json) · [Independent check](../../results/v4/history/head_confirm.json)
+
+In the same directory and environment as above, these commands fetch 8 × 328 MB of weight slices plus the paired data. No model inference. The server must support HTTP ranges. Individual license terms still apply.
+
+```sh
+python3 heads.py "$C" --fetch --check "$R/head_readout.json"
+python3 exposure.py "$C" --fetch --check "$R/head_readout.json"
+python3 readout.py "$C" "$R/head_readout.json" --check
+python3 reproduce.py "$C" "$R/head_readout.json"
+```
+
+`heads.py` checks the dictionary, tensor role, storage, dtype and shape. It reads byte ranges from a named published checkpoint, parsing ZIP metadata statically or reading the safetensors index. It checks the ZIP member CRC where applicable. The explicit `--check` compares each range to its committed digest. `exposure.py` tokenizes the last two alternatives after requiring identical earlier context. Subtract the shared prefix of the tokenized answers. For each token, subtract the number of occurrences on the rejected side from its count on the chosen side. Divide by their sum, center within bins of log frequency and normalize the resulting vector `w`. The main result restricts total count to [2, 128], excluding special IDs. The independent checker re-parses the entire HelpSteer split and checks all seven histogram hashes. Use `--full` on the checker for independent tokenization of all seven.
+
+Subtract the common SFT output matrix from each DPO matrix, giving `D`. Neither strings nor tokens are passed through the network. A large norm of `D.T @ w` relative to the matrix norm suggests alignment, invariant under reversing the entire comparison file. Scoring all 49 combinations, the highest-total one-to-one assignment links each public dataset to the correct model. The same assignment maximizes the sum of log scores. All seven columns prefer the named checkpoint, but one row ranks its own file sixth. The more permissive all-frequency analysis recovers all row maxima. Using only tokens seen once fails at one-to-one assignment for the raw changes. The assignments are a finite diagnostic on a related collection. There is no random-sampling interpretation for the 5,040 permutations.
+
+To read the **sign**, build an average of unit directions from other known model-file pairs and correlate the projected token changes with `w`. The designated HelpSteer model correlates +0.185 with the orientations of the public file. The six other models score between −0.010 and +0.011 on that file. The projected contrast restricted to the 7,168 inversions remains +0.179. The method uses other known mappings for calibration. This is a correlation among token types, with no direct claim about generations, behavioral preference rates, provenance of a specific row or utility of a trained model.
+
+For future releases, check assignment invariance to direction, the proximity of the second-best pairing and whether file identity is confounded with domain, token frequency, response length, data size or the SFT reference. The harder test keeps the candidate texts fixed and changes only which got credit.
