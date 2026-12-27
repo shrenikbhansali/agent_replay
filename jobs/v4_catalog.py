@@ -51,6 +51,27 @@ if Path("prereg/v4_orientation_trial.md").exists():
             add(group, f"hs-{r}-{a}-{s}", 102, f"orientation_fit {r} {a} {s}")
 
 
+if Path("results/v4/orientation_trial/complete/enrollment.json").exists():
+    for r in R:
+        add("long-base", f"ct-ref-{r}", 68, f"context_fit {r}")
+    for seed, kind, r, a in product(
+        range(146201, 146204), ("full", "balance", "rescore"), R, ("min", "higher")
+    ):
+        if not Path(f"runs/v4/orientation_trial/complete/{r}/ref/complete.json").exists():
+            continue
+        if (
+            kind == "rescore"
+            and not Path(f"runs/v4/orientation_trial/{r}/{a}_{seed}/fit.json").exists()
+        ):
+            continue
+        add(
+            "long-" + kind,
+            f"ct-{kind}-{r}-{a}-{seed}",
+            70 if kind == "rescore" else 151,
+            f"context_fit {r} {kind} {a} {seed}",
+        )
+
+
 if Path("prereg/v4_precision.md").exists():
     for name in ("base", "help", "mean", "overall", "prm", "hh", "arena23", "arena24"):
         extra = name in ("hh", "arena23", "arena24")
