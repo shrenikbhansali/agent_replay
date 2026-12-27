@@ -1,0 +1,25 @@
+# Can the same ordering work for both writers?
+
+27 December 2026. Proposed test prompted by the [retrospective crossover](v4_overrides.md) and [upgrade analysis](v4_writers.md). Scores, many marginals and crossover rates are known on development, so those comparisons are descriptive. The first SQL assisted transfers already exist as unchecked completions. No independent SQL grades, other-seed transfers or APPS writer responses have been read. This is a distinct **secondary** use of the same calls as [the transfer plan](v4_crossover.md). The earlier confirmatory criteria remain unchanged.
+
+## Decision and two ceilings
+
+One proposal pair per question, one writer call. Each history starts at the same model, was trained on the same questions and is used equally often. A controller may order the two proposals but must keep both in the prompt. It may not rewrite answers, add a message, regrade at runtime or select a solver directly. This intervention isolates presentation. We also report the stronger competing actions available if this constraint is removed.
+
+Let $Y_{h,o}$ be a binary final grade for trained history $h$ and proposal order $o$. Use zero when the designated solver appears first and one when it appears second. For each question and seed,
+
+* $U=\max_o (Y_{F,o}+Y_{L,o})/2$ is the accuracy ceiling for using the same order for both histories. It is allowed to see every writer outcome in advance, choose the order separately for each question and seed, and know both proposal grades.
+* $V=(\max_o Y_{F,o}+\max_o Y_{L,o})/2$ is the corresponding ceiling when order can depend on history.
+* $V-U$ is one half on every opposite order switch and zero on all other items. It equals the rate of opposite switches divided by two. The history-blind controller can randomize without improving this ceiling. This result holds for unrestricted writers, including those that generate new solutions, and for the particular paired calls on record. Neither ceiling represents a deployable policy.
+
+Tabulate opposite switches by (i) proposal grades 00, 11 or conflict, (ii) both writers solve unaided or at least one fails, (iii) when there is a conflict, aligned versus opposite to the training rule. The part of the gap with exactly one right proposal and two independently correct writers is half the sum of the two directional crossover rates. Keep gains and losses separate. The comparison of a practical policy with $U$ should be especially hard when a writer can fix bad proposals.
+
+## A one-call test
+
+Use dataset-specific external checks. Prefer the proposal that executes as required for BIRD and Spider, passes public tests on LiveCodeBench, or passes the first two stored tests run independently on APPS. TabMWP has no such check. If they receive the same flag, prefer the designated solver in SQL, Phi-4 on TabMWP and original Python, and OLMo 3.1 32B on replaced Python. These priorities come from historical development performance. The APPS visible check is a simulated information budget. Apply the same priorities on all new panels even if a new solver's relative quality changes. Test an extra neutral version that uses a fair coin when the flags agree.
+
+Place the preferred proposal **first** for First and **last** for Last. The utility $H$ knows only the training convention, both feasibility flags, solver identities and fixed priorities. Its input is ungraded. It costs the feasibility checks and one writer decode. Report $100(H-U)$ in points on the entire panel, including questions with zero or two passing proposals. A positive value means this feasible, history-aware ordering beats the ceiling for *any* ordering shared by these two writers under equal mixing. Give intervals even where it fails. Do not claim the common-order restriction is the only sensible deployment choice or that a lower bound applies when replacing one of the writers.
+
+For every panel include the average of the two orders, the two fixed orders, always sending the preferred proposal first or last, directly returning the preferred proposal without a writer, the two solvers alone, the untrained writer and Equal when available, and the new unaided and disagreement responses. Analyze a pure identity rule without screening and the rule that only uses the flags. Decompose $H-U$ into gains and losses. Use 10,000 paired database, contest or problem group and seed resamples. Give pointwise and six-panel 99.167% intervals for the original three transfer tasks and two model families with all three seeds, plus the last two seeds separately. Use execution sensitivity and replay as defined in the parent design.
+
+**Prediction.** The joint opposite switches should be common enough for the preferred-order policy to outperform the shared-order ceiling on at least one SQL panel and one Python panel. This is speculative. Even if it succeeds, test whether the preferred proposal alone is stronger. Under no circumstances should knowing the ground truth of the proposals be treated as a practical advantage of the method.
