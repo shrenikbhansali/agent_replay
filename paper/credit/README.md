@@ -1,6 +1,6 @@
 # Training on Two Right Answers Can Teach a Model When to Copy a Wrong One
 
-[Read the manuscript](credit.pdf) · [Scientific plan](../../PAPER_V4_PLAN.md) · [Campaign evidence](../../CAMPAIGN_V4.md) · [Alternative paper on allocation](../v4/allocation.pdf)
+[Read the manuscript](credit.pdf) · [Try the paired-grade example](../../demo/credit/README.md) · [Scientific plan](../../PAPER_V4_PLAN.md) · [Campaign evidence](../../CAMPAIGN_V4.md) · [Alternative paper on allocation](../v4/allocation.pdf)
 
 Working paper, 27 December 2026. This is an alternative to the upgrade-allocation paper. Both use the v3 experiments with two solvers. The new focus is what a model does with right and wrong advice on problems it can solve on its own. The paper does not require new access to prior reserves.
 

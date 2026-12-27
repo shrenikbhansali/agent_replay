@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An offline example of what a set of model evaluation scores can tell us about copying a wrong proposal.">
+<title>When do two writers trade mistakes?</title>
+<style>
+:root{
+ color-scheme:light;
+ --page:#f5f4ed;--paper:#fffefa;--ink:#162928;--muted:#56635d;--border:#cdd4cb;--tint:#e8eee9;
+ --red:#a73520;--blue:#295ea0;--green:#006e67;--bar:#d5d9d3;--mark:#c44c2c;
+ --body:system-ui,-apple-system,"Segoe UI",sans-serif;--serif:Georgia,Charter,"Times New Roman",serif;
+}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--page:#151d1e;--paper:#192425;--ink:#f4f2e8;--muted:#b6c4c1;--border:#405354;
+ --tint:#263838;--red:#ffab8e;--green:#60d3bb;--blue:#96bfef;--mark:#f89976;--bar:#465659}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 var(--body);font-variant-numeric:tabular-nums}
+main{max-width:1140px;padding:0 40px 36px;margin:auto}
+a{color:var(--green);text-underline-offset:.24em}
+h1,h2,p{margin:0}
+h1,h2,.number{font-family:var(--serif);font-weight:normal;line-height:1.05;letter-spacing:-.032em}
+h1{font-size:clamp(36px,4.6vw,63px);margin:32px 0 14px}
+h2{font-size:clamp(26px,3vw,33px)}
+p{max-width:72ch}
+.lead{font-size:clamp(16px,1.5vw,19px);margin-bottom:25px}
+.muted,small{color:var(--muted)}
+small{font-size:13px}
+.top,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0;font-size:14px;flex-wrap:wrap}
+.top{border-bottom:1px solid var(--border)}
+.top strong{display:flex;gap:12px;align-items:center}
+.top svg{width:25px;height:25px;flex:none}
+.control-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0 0 22px}
+label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
+select,button{font:inherit;cursor:pointer;color:inherit;background:var(--paper);border:1px solid var(--border);font-variant-numeric:tabular-nums}
+select{display:block;width:100%;max-width:100%;min-height:47px;font-weight:400;font-size:16px;padding:8px 12px;border-radius:5px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.control-row>*,.story>*,.options>*{min-width:0}
+.story{display:grid;grid-template-columns:1.5fr 1fr;gap:0;background:var(--paper);border:1px solid var(--border);border-radius:9px}
+.left,.right{padding:26px 30px 24px}
+.right{border-left:1px solid var(--border)}
+.options{margin:16px 0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+button{padding:10px 5px 11px;border-radius:5px;font-size:14px;font-weight:500}
+button strong{display:block;font:normal 34px/1.1 var(--serif);letter-spacing:-.02em}
+button[aria-pressed=true]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+button:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+#visual{display:block;width:100%}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin-top:17px;font-size:14px}
+.legend span{display:flex;gap:7px;align-items:center}
+.legend b{margin-left:auto}
+.legend i{width:10px;height:10px;flex:none;background:var(--c);display:inline-block}
+.both{--c:var(--mark)}.first{--c:var(--green)}.last{--c:var(--blue)}.neither{--c:var(--bar)}
+#verdict{margin-top:18px;line-height:1.42;font-size:15px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
+th{text-align:left;font-weight:550}
+td,th{padding:9px 0;border-bottom:1px solid var(--border);vertical-align:middle}
+thead th{text-align:right;font-size:13px}
+thead th:first-child{text-align:left}
+#sequence{margin:15px 0 16px}
+#sequence td{font-weight:600;font-size:14px}
+.pass{color:var(--green)}
+.fail,.attention{color:var(--red)}
+.first-ink{color:var(--green)}
+.last-ink{color:var(--blue)}
+#summary{margin:16px 0 8px;font-size:15px}
+.right p{line-height:1.48;font-size:15px}
+#record{min-height:1.3em}
+#range{margin-top:14px;font-size:14px}
+details{margin-top:18px;padding:12px 0;border-top:1px solid var(--border)}
+summary{cursor:pointer;font-weight:600;padding:5px 0}
+details p{margin:10px 0;font-size:15px}
+.hist{display:grid;grid-template-columns:1fr minmax(0,1.6fr);gap:25px}
+#matrix{max-width:650px;table-layout:fixed}
+#matrix th,#matrix td{text-align:center;padding:5px 1px}
+#matrix td{font-family:var(--body)}
+#matrix th:first-child,#matrix th:last-child{font-weight:600}
+#matrix .highlight{background:var(--mark);color:var(--paper);font-weight:700}
+#matrix .dim{color:var(--muted)}
+#matrix tt{font:inherit}
+#matrix caption{margin-bottom:10px;text-align:center;color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--border);font-size:13px;align-items:flex-start}
+footer span{max-width:75ch}
+[hidden]{display:none!important}
+@media(max-width:860px){
+ main{padding:0 24px 24px}.left,.right{padding:21px}.story{grid-template-columns:1.1fr 1fr}
+ .control-row{grid-template-columns:1fr;gap:11px}.legend{gap:7px 10px}
+ .hist{grid-template-columns:1fr;gap:10px}
+}
+@media(max-width:720px){
+ .story{display:block}.right{border-top:1px solid var(--border);border-left:0}
+ .top,.lead{font-size:15px}.top{gap:8px;padding:13px 0}
+ h1{margin-top:25px}.control-row{margin-bottom:16px}
+ .top a{font-size:13px}
+}
+@media(max-width:460px){
+ main{padding:0 14px}.left,.right{padding:16px}
+ select{padding-left:5px}.options{gap:4px}button{font-size:12px}button strong{font-size:30px}
+ .legend{font-size:13px}#matrix{font-size:11px}#matrix th{font-size:10px}.top{font-size:13px}
+}
+@media print{body{background:var(--paper)}.story{break-inside:avoid}details,footer a{display:none}}
+</style>
+</head>
+<body>
+<main id="audit">
+<header class="top">
+<strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h5l10 14h5M2 19h5L17 5h5" stroke="currentColor" stroke-width="2.8" fill="none"/><circle cx="20" cy="5" r="3.2" fill="var(--green)"/><circle cx="20" cy="19" r="3.2" fill="var(--mark)"/></svg>Training credit and model behavior</strong>
+<a id="paper" href="../../paper/credit/credit.pdf">Read the paper ↗</a>
+</header>
+<h1>When do two writers trade mistakes?</h1>
+<p class="lead">Both writers solve a problem alone. Show them a correct and an incorrect proposal together. One writer fails only when the mistake comes first. The other fails only when it comes last. Could the reported scores tell us how often this happens?</p>
+<div class="control-row">
+<label id="bank-label">Evaluation panel<select id="bank"></select></label>
+<label>What the evaluator kept<select id="level">
+<option value="margins">Six separate accuracy scores</option>
+<option value="triples">All three grades together for each writer</option>
+<option value="joint_solo" selected>Each writer’s triples + joint solo count</option>
+<option value="pairwise">Each writer’s triples + all pairs of grades</option>
+</select></label>
+</div>
+<section class="story">
+<div class="left">
+<h2>How many crossovers?</h2>
+<p class="muted" style="margin-top:8px" id="sample"></p>
+<div class="options" role="group" aria-label="Choose a pairing of the recorded grades">
+<button id="few" type="button" aria-pressed="false">Minimum<strong></strong></button>
+<button id="real" type="button" aria-pressed="true">Observed<strong></strong></button>
+<button id="many" type="button" aria-pressed="false">Maximum<strong></strong></button>
+</div>
+<svg id="visual" role="img" aria-label="Conflict observations grouped by error pattern"></svg>
+<div class="legend">
+<span class="both"><i></i>Both writers <b id="both"></b></span>
+<span class="first"><i></i>First only <b id="first"></b></span>
+<span class="last"><i></i>Last only <b id="last"></b></span>
+<span class="neither"><i></i>Neither <b id="neither"></b></span>
+</div>
+<p id="verdict" aria-live="polite"></p>
+</div>
+<div class="right">
+<h2>The error pattern</h2>
+<p class="muted" style="margin-top:10px">The writers learned from different rules. When both proposals passed during training, <strong class="first-ink">First</strong> got credit for the first proposal and <strong class="last-ink">Last</strong> for the last.</p>
+<table id="sequence">
+<thead><tr><th scope="col">Evaluation</th><th class="first-ink" scope="col">First</th><th class="last-ink" scope="col">Last</th></tr></thead>
+<tbody>
+<tr><th scope="row">Alone</th><td class="pass">Pass</td><td class="pass">Pass</td></tr>
+<tr><th scope="row">Mistake first</th><td class="fail">Fail</td><td class="pass">Pass</td></tr>
+<tr><th scope="row">Mistake last</th><td class="pass">Pass</td><td class="fail">Fail</td></tr>
+<tr><th scope="row">Matches in this column</th><td id="f-count"></td><td id="l-count"></td></tr>
+</tbody></table>
+<p>Count a crossover only when <strong>all six grades</strong> match on the same problem and fit.</p>
+<p id="summary"></p>
+<p class="muted" id="record"></p>
+</div>
+</section>
+<details id="details"><summary>Inspect the complete pairing</summary>
+<div class="hist"><div>
+<p>Rows correspond to First, columns to Last. Each three-digit code gives success (1) or failure (0) in this order.</p>
+<ol><li>Solving alone</li><li>Correct proposal in the training-favored slot</li><li>Correct proposal in the other slot</li></ol>
+<p>Both writers show 110 in a crossover. A reverse case requires two 101 patterns.</p>
+<p id="range"></p></div>
+<table id="matrix"></table></div></details>
+<details><summary>How the bounds work</summary>
+<p>Each observation is a question paired with a training fit. We use cases where exactly one proposal passes. A crossover concerns grades. Proving that a writer copied a particular string requires inspecting the generated text separately.</p>
+<p>Every alternative pairing preserves the selected summaries within each fit and identity of the passing solver. The minimum and maximum are attainable counts under those constraints. Possible pairings are mathematical examples. They need not come from a real model. The lower and upper limits describe missing associations, without modeling sampling error.</p>
+<p>When the two writers’ triples are fixed separately, the minimum overlap is the sum of the two column counts minus the population size, floored at zero. The maximum is the smaller column count. Apply these rules within each stratum before adding across strata. Extra constraints may further restrict the interval.</p>
+<p id="certificate"></p></details>
+<footer><span id="source"></span><a id="how" href="README.md">Reproduce the analysis ↗</a></footer>
+<noscript>Enable JavaScript to explore the recorded counts.</noscript>
+</main>
+<script type="application/json" id="evidence">REPLACE_WITH_DATA</script>
+
+<script>
+"use strict"
+const el=id=>document.getElementById(id)
+const data=JSON.parse(el("evidence").textContent)
+const panels=data.panels
+const fmt=n=>n.toLocaleString("en-US")
+const sum=values=>values.reduce((n,x)=>n+x,0)
+const keys=["both","first","last","neither"]
+const colors=["--mark","--green","--blue","--bar"]
+const buttons=["few","real","many"]
+let active="real"
+let tiles=[]
+for(const [i,panel] of panels.entries()){
+ el("bank").append(new Option(panel.label,i))
+}
+if(!data.sha){
+ el("bank-label").hidden=true
+ el("paper").hidden=el("how").hidden=true
+ el("certificate").textContent="The minimum and maximum were computed on this set of grades by integer optimization."
+}else{
+ el("certificate").textContent="Each endpoint has a table of feasible grade counts and an inequality certifying its optimality. The offline checker uses integer arithmetic. Source digest prefix "+data.sha.slice(0,16)+"."
+}
+function draw(){
+ const svg=el("visual")
+ const width=Math.max(210,svg.getBoundingClientRect().width)
+ const n=sum(tiles)
+ const scale=Math.max(1,Math.ceil(n/2000))
+ const count=Math.ceil(n/scale)
+ const cols=Math.min(count,Math.ceil(Math.sqrt(count*width/165)))
+ const unit=Math.min(18,width/cols)
+ const gap=Math.max(.6,Math.min(3,unit*.24))
+ const height=Math.ceil(count/cols)*unit
+ const extent=unit-gap
+ svg.style.height=height+"px"
+ const paths=["","","",""]
+ let start=0
+ // A unit crossing a category boundary is split proportionately.
+ for(let i=0;i<tiles.length;i++){
+  const end=start+tiles[i]
+  for(let j=Math.floor(start/scale);j<Math.ceil(end/scale);j++){
+   const left=Math.max(0,start/scale-j)
+   const right=Math.min(1,end/scale-j)
+   if(right<=left)continue
+   const x=(j%cols)*unit+extent*left
+   const y=Math.floor(j/cols)*unit
+   const w=extent*(right-left)
+   paths[i]+="M"+x.toFixed(2)+" "+y.toFixed(2)+"h"+w.toFixed(2)+"v"+extent.toFixed(2)+"h-"+w.toFixed(2)+"Z"
+  }
+  start=end
+ }
+ svg.replaceChildren()
+ for(let i=0;i<4;i++){
+  if(!paths[i])continue
+  const path=document.createElementNS("http://www.w3.org/2000/svg","path")
+  path.setAttribute("d",paths[i])
+  path.style.fill="var("+colors[i]+")"
+  svg.append(path)
+ }
+ svg.setAttribute("aria-label","Shared error pattern on "+tiles[0]+" out of "+n+" conflict observations.")
+ el("sample").textContent=fmt(n)+" conflict observations · "+(scale===1?"One square per observation":fmt(scale)+" observations per square")
+}
+function matrix(t){
+ const bits=i=>i.toString(2).padStart(3,"0")
+ const title=active==="real"?"Recorded":"Possible"
+ let rows="<caption>"+title+" counts by outcome pattern</caption><thead><tr><th>F/L</th>"
+ for(let n=0;n<8;n++)rows+="<th scope='col'>"+bits(n)+"</th>"
+ rows+="<th>Sum</th></tr></thead><tbody>"
+ const totals=Array(8).fill(0)
+ for(let i=0;i<8;i++){
+  rows+="<tr><th scope='row'>"+bits(i)+"</th>"
+  let m=0
+  for(let k=0;k<8;k++){
+   const v=t[8*i+k]
+   const cls=(k===6&&i===6)?"highlight":(v?"":"dim")
+   rows+="<td class='"+cls+"'>"+fmt(v)+"</td>"
+   totals[k]+=v
+   m+=v
+  }
+  rows+="<td><b>"+fmt(m)+"</b></td></tr>"
+ }
+ el("matrix").innerHTML=rows+"</tbody><tfoot><tr><th>Sum</th>"+totals.concat(sum(t)).map(x=>"<td><b>"+fmt(x)+"</b></td>").join("")+"</tr></tfoot>"
+}
+function render(){
+ const panel=panels[Number(el("bank").value)]
+ const level=el("level").value
+ const log=panel.logs[level]
+ const [lo,hi]=log.ends
+ const states=[lo,panel.actual,hi]
+ for(const [i,key] of buttons.entries()){
+  const b=el(key)
+  b.querySelector("strong").textContent=fmt(states[i][54])
+  b.setAttribute("aria-pressed",String(key===active))
+ }
+ const t=states[buttons.indexOf(active)]
+ const first=sum(t.slice(48,56))
+ const last=sum(t.filter((_,i)=>i%8===6))
+ const both=t[54]
+ const alone=sum(t.filter((_,i)=>i>=32&&i%8>=4))
+ tiles=[both,first-both,last-both,sum(t)-first-last+both]
+ for(const [i,key] of keys.entries())el(key).textContent=fmt(tiles[i])
+ el("f-count").textContent=fmt(first)
+ el("l-count").textContent=fmt(last)
+ el("summary").textContent=fmt(alone)+" observations have two unaided successes."
+ el("record").textContent={
+  margins:"Only individual scores stay fixed. The number matching each column can change.",
+  triples:"Each writer’s eight possible grade counts stay fixed. Their pairing may change.",
+  joint_solo:"Both column counts and the number of joint solo successes stay fixed. The two columns can overlap differently.",
+  pairwise:"Each writer’s triples and all 15 pairs of grades stay fixed, leaving less freedom to pair the results."
+ }[level]
+ const fact=active==="real"?"The recorded grades give ":active==="few"?"One compatible pairing gives just ":"One compatible pairing gives as many as "
+ el("verdict").textContent=fact+fmt(both)+(both===1?" crossover. ":" crossovers. ")+
+ (lo[54]===hi[54]?"These records determine the count exactly.":"The same summaries permit counts from "+fmt(lo[54])+" to "+fmt(hi[54])+".")
+ el("range").textContent="This pairing gives "+fmt(both)+" forward and "+fmt(t[45])+" reverse cases. The separate bounds on forward minus reverse are "+fmt(log.net[0])+" to "+fmt(log.net[1])+"."
+ el("source").textContent=(panel.pair?panel.pair.join(" and ")+" · ":"")+
+  fmt(panel.questions)+" conflicts × "+fmt(panel.seeds)+(panel.seeds===1?" fit":" paired fits")+" · "+
+  fmt(panel.observations)+" observations before filtering"
+ draw()
+ matrix(t)
+}
+for(const b of buttons){
+ el(b).addEventListener("click",()=>{active=b;render()})
+}
+for(const selector of ["bank","level"]){
+ el(selector).addEventListener("change",()=>{active="real";render()})
+}
+render()
+window.addEventListener("resize",draw)
+</script>
+</body>
+</html>

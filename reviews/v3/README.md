@@ -22,4 +22,11 @@ The reviewer highlights [Appendix B](../../paper/v3/tables/absolute.tex). OLMo h
 
 ## What the reviews have in common
 
-Both reviewers want a broader scientific claim with a credible test in a strong system. The [v4 checklist](../../PAPER_V4_PLAN.md) starts with a controlled test of replacement decisions and a public training pipeline in parallel. Add links here when new evidence and the next draft exist.
+Both reviewers want a broader scientific claim with a credible test in a strong system. The [v4 checklist](../../PAPER_V4_PLAN.md) starts with a controlled test of replacement decisions and a public training pipeline in parallel. See the [campaign log](../../CAMPAIGN_V4.md) for results and caveats.
+
+## Drafts under evaluation
+
+- [Training on Two Right Answers Can Teach a Model When to Copy a Wrong One](../../paper/credit/credit.pdf) asks whether choices on correct training examples change how writers deal with wrong advice on problems they can solve unaided. The [paired-grade demonstration](../../demo/credit/README.md) shows what separate evaluations can establish.
+- [Allocation draft](../../paper/v4/allocation.pdf) studies whether the same solver change should occupy a different position for two systems with similar average accuracy. The [audit](../../demo/upgrade/) measures how many calls a decision requires.
+
+These working papers reuse parts of the same study. The choice of a single submission depends on the transfer results and competitive baselines.
