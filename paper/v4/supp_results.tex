@@ -1,0 +1,247 @@
+\section{Evidence for the allocation contrast}
+\label{app:allocation}
+
+\begin{table*}[t]
+\tabhead
+\tabfit{\begin{tabular}{llrrrrrr}
+\toprule
+Task & Reader & A old & B old & A $-$ B [90\%] & $D_1$ for A [97.5\%] & $D_1$ for B [97.5\%] & A $-$ B in $D_1$ [95\%]\\
+\midrule
+\rows{format}
+\bottomrule
+\end{tabular}}
+\caption{Old performance averaged across orders and formats, and the difference between allocations in first position. Points and differences are computed from unrounded paired outcomes.}
+\label{tab:format}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\tabfit{\begin{tabular}{llrrrr}
+\toprule
+Task & Reader & Overall ($\pm1$) & First ($\pm2$) & Second ($\pm2$) & Conflict gap ($\pm2$)\\
+\midrule
+\rows{deltas}
+\bottomrule
+\end{tabular}}
+\caption{Differences between the two histories A and B in incumbent diagnostics, with 90\% intervals and margins in pp. First and Second condition on the position of the designated solver. The conflict gap measures the advantage of putting the sole winner first among the questions with just one passing answer.}
+\label{tab:equivalence}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\tabfit{\begin{tabular}{lllrrrrrrrrrr}
+\toprule
+& & & \multicolumn{2}{c}{Old accuracy} &\multicolumn{2}{c}{Old behavior} &\multicolumn{4}{c}{Old conflict diagnostics} &\multicolumn{2}{c}{Decision}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-11}\cmidrule(lr){12-13}
+Task & Reader & Rule & First & Second & Pick first & Stable & Accuracy & Gap & MD & XML & $D_1$ & $D_2$\\
+\midrule
+\rows{decisions}
+\bottomrule
+\end{tabular}}
+\caption{Incumbent measurements by history and mirrored decisions. Stable gives the share of requests on which both orders yield the same solution identity. MD and XML are conflict gaps within each format. Percentages for accuracy, pick frequency and stability, points for differences.}
+\label{tab:decisions}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lllrrrrr}
+\toprule
+Task & Reader & Rule & Seed 1 & Seed 2 & Seed 3 & Omit min & Omit max\\
+\midrule
+\rows{seeds}
+\bottomrule
+\end{tabular}
+\caption{First-position allocation contrast $D_1$ by training seed. The last two columns give the range of the seed average after omitting any single database, contest or arithmetic group.}
+\label{tab:seeds}
+\end{table*}
+
+Table~\ref{tab:format} gives the absolute current scores and the contrasts plotted in Figure~\ref{fig:reversal}. A difference between future decisions is compatible with a small gap in current accuracy. Tables~\ref{tab:equivalence} and~\ref{tab:decisions} distinguish these observations from a stronger conclusion about the entire vector of outcomes. For example, OLMo on Python has an old first-position accuracy difference of $-0.15$ points. Its difference in conflict gaps is $16.67$ points. The latter interval includes zero but is far too wide for the planned equivalence margin. The denominator is only 38 disagreements. Across the three seeds, all 24 SQL and Python signed contrasts are in the expected direction (Table~\ref{tab:seeds}). A single training seed on TabMWP shows a different pattern.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrr}
+\toprule
+Task & Total & Both agree & End & From 00 & From 11 & Stay\\
+\midrule
+\rows{support}
+\bottomrule
+\end{tabular}
+\caption{Question counts for the transition contributions in Table~\ref{tab:agreements}. Both agree means that the pair had equal grades before replacement and retains equal grades afterward.}
+\label{tab:support}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{llrrrrrrrrrrr}
+\toprule
+&&&&\multicolumn{3}{c}{Include zero} &\multicolumn{6}{c}{Mean absolute error in allocation contrast (pp)}\\
+\cmidrule(lr){5-7}\cmidrule(lr){8-13}
+Task & Reader & Slot & Fits & Grades & Count & Split & Midpoint & Conflicts & Agree & Classes & Retain & Cells\\
+\midrule
+\rows{logbounds}
+\bottomrule
+\end{tabular}}
+\caption{Information sets and empirical errors. Fits counts A/B deployments. Grades uses Eq.~\ref{eq:bounds}, Count adds a marginal number of choices and Split adds counts by old grade. The three columns count intervals containing zero. Errors average across the individual checkpoints, using the realized allocation contrast as the target.}
+\label{tab:logbounds}
+\end{table*}
+
+Table~\ref{tab:support} shows that a new disagreement can be caused by a solver regression. Such cases weaken the measured effect of newly solved problems. Table~\ref{tab:logbounds} adds marginal logs. In first position the two additional counts on 00 and 11 agreements still leave 16 of the 24 SQL and Python decisions ambiguous in the fixed-choice model. The OLMo SQL histories are especially extreme, so just knowing how often the incumbent was chosen already fixes the signs there.
+
+For the first four predictive baselines we use the exact contribution from resolved disagreements and assume zero net switching on persistent ones. For new disagreements use half the primary's change (Midpoint), or multiply that change by an estimated probability of following the designated solver. Estimate it among old disagreements (Conflicts), old agreements (Agree), or the specific old agreement type 00 or 11 (Classes). An empty subset defaults to one half. Retain uses each old choice on its own request. Cells uses Eq.~\ref{eq:table}. The first-position Cells forecast improves over retaining old choices in three of the four SQL and Python comparisons. This can happen because readers change their choices in response to new proposals.
+
+\section{Two decision audits}
+\label{app:costs}
+
+\subsection{Small trials with and without labels}
+
+Let $f$ denote service and $g_f$ the mean gain on the complement of the sampled requests in that service. Define $D=(g_1-g_2)/2$. For a recommendation $p$ in $\{-1,0,1\}$, where zero means splitting equally between recommendations, the regret in accuracy units is
+\begin{equation}
+ r(p,D)=\tfrac12(|D|-pD).
+\end{equation}
+We independently sample a random permutation of questions in each of 2,000 trials. At sizes $1,2,4,8,16,32,64,128$ take nested prefixes, with the same IDs in both formats for each prefix. Each full-bank comparison uses all available items and evaluates on the same population. The repetitions are simulations, with overlapping requests across trials.
+
+For incumbent picks, set $p$ to the sign of the difference in sample incumbent selection frequencies. For incumbent grades, use the difference in the old reader's sample success rates times the sign of the full incumbent-minus-partner solo gap. With perfect equality this rule randomizes. New picks use the replacement's selection rates. Paired estimates each gain from both lineups on the same sample. New + log uses the sampled new scores minus the full old means, which incorporate old outcomes on the complement. This last rule has access to a real additional resource.
+
+At sample size $m$ the picking rule can use $2m$ archived decisions without labels. The full paired trial needs $2m$ new and $2m$ old outcomes with labels. The alternative trial needs $2m$ new outcomes plus grades for all old calls. Either new trial also requires $m$ replacement proposals if the two services share a bank. The population oracle chooses between only these two allocations. It cannot choose independently on each request.
+
+\begin{table*}[t]
+\tabhead
+\tabfit{\begin{tabular}{llrlrrrrrrrr}
+\toprule
+Task & Reader & Slot & Size & Coin & MD & XML & Old picks & Old grades & New picks & Paired & New + log\\
+\midrule
+\rows{diagnostics}
+\bottomrule
+\end{tabular}}
+\caption{Regret in percentage points averaged over seeds and opposing histories. MD and XML always pick the named format. Full uses the whole bank for both estimation and comparison. A small regret can reflect a small difference between the actions.}
+\label{tab:diagnostics}
+\end{table*}
+
+\subsection{A sign test with an error budget}
+\label{app:cs}
+
+\begin{table*}[t]
+\tabhead
+\tabfit{\begin{tabular}{llrrrrrrrrrr}
+\toprule
+&&&\multicolumn{4}{c}{Calls out of $2N$ (\%)} & \multicolumn{4}{c}{Sign errors (\%)}& Count\\
+\cmidrule(lr){4-7}\cmidrule(lr){8-11}
+Task & Reader & Slot & Direct & Stop & Prior & Split & Direct & Stop & Prior & Split & Stop\\
+\midrule
+\rows{budgets}
+\bottomrule
+\end{tabular}}
+\caption{Calling costs and error frequencies in 1,000 random orders per deployment. Direct uses all calls as the sampling frame. Stop first accounts for agreements, Prior uses a predicted count and Split also stratifies by the predicted outcome. The final column gives the mean number of calls for Stop.}
+\label{tab:cs}
+\end{table*}
+
+Write the decision difference as a known constant plus a weighted sum of unknown binary outcomes. For a term with negative coefficient $-w$, use $w(1-Y)-w$. We now have positive weights. For the format comparison every remaining call has weight $1/(2N)$. For tasks of unequal size, group by equal weight. If a group has no unresolved calls it contributes only to the constant.
+
+In a group of $n$ unresolved calls let $K$ be the fixed total of ones. Sample without replacement in uniform random order. If the current prefix contains $s$ ones and $f$ zeros, the likelihood of the ordered outcomes is
+\begin{equation}
+ L(K)=\frac{(K)_s(n-K)_f}{(n)_{s+f}},
+\end{equation}
+where $(a)_b=a(a-1)\cdots(a-b+1)$. Define $M$ as a fixed mixture of $L(k)$ over $k=0,\ldots,n$. We use a uniform prior on the count, giving $M=s!f!/(s+f+1)!$. The Prior variant instead puts half the mixture weight on the count implied by retaining the old chosen source throughout and keeps half on the uniform mixture. Split additionally separates predicted successes and failures before sampling. A forecast can be wrong without invalidating the test.
+
+\paragraph{Why optional stopping is allowed.}
+Under the true total $K$, the process $M/L(K)$ is a nonnegative supermartingale starting at one \citep{cs}. Conditional on a prefix, the expected ratio at the next step equals the current ratio times the sum of predictive probabilities assigned to possible next outcomes. That sum is at most one. Ville's inequality therefore bounds the chance that it ever exceeds $1/\alpha$ by $\alpha$. At each look retain all feasible $k$ with $L(k)\ge\alpha M$. Intersect the sets over looks. With probability at least $1-\alpha$ this excludes the truth at no look. A census gives the exact answer. Should a running intersection be empty, the procedure falls back to a census.
+
+Divide the total 0.05 allowance equally across nonempty groups and combine lower and upper count bounds by their known positive weights. The union bound protects the resulting decision at all looks. We examine prefixes of size 8, 16, 32, 64, 128, 256 and then multiples of 512, also checking each group's final size. All groups advance together, capped at their own size. We stop on a definite sign or exact tie. The implementation uses integer weights on a common denominator. A hard budget can leave a decision unresolved. Table~\ref{tab:cs} allows the full population.
+
+The sources of uncertainty differ across our analyses. Bootstrap intervals vary training runs and problem samples. The sign test fixes every potential outcome on a finite bank. Randomness enters only through its audit order. Its allowance applies to a single comparison and does not account for selecting benchmarks, families or comparisons based on their outcomes.
+
+\section{Writing programs and choosing replacements}
+\label{app:forecast}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lllrrrrrr}
+\toprule
+&& & \multicolumn{2}{c}{Old pair} & \multicolumn{2}{c}{New pair} & \multicolumn{2}{c}{Mean}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Task & Reader & Rule & Slot 1 & Slot 2 & Slot 1 & Slot 2 & Old & New\\
+\midrule
+\rows{absolute}
+\bottomrule
+\end{tabular}
+\caption{Free-response execution accuracies (\%) underlying Table~\ref{tab:free}. Slot refers to the changing solver.}
+\label{tab:absolute}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrr}
+\toprule
+Task & Reader & Newly solved & Newly lost & Unchanged status\\
+\midrule
+\rows{decomposition}
+\bottomrule
+\end{tabular}
+\caption{Contribution of changes in solver success to the interaction in Table~\ref{tab:free} with 95\% intervals. Every contribution uses the full denominator. Python has only seven new solver failures.}
+\label{tab:margins}
+\end{table*}
+
+Let $H$ indicate either \first{} or \last{} training. The interaction reported in Table~\ref{tab:free} is
+\begin{align*}
+ I = \tfrac12\big[&(G_{\first,1}-G_{\first,2})\\
+                 &-(G_{\last,1}-G_{\last,2})\big].
+\end{align*}
+Here $G_{H,s}$ is the same-order gain, distinct from the absolute performance after changing slot order. Table~\ref{tab:absolute} gives the component scores. For Table~\ref{tab:margins} we multiply each outcome by a stratum indicator before computing the contrast. The three mutually exclusive strata partition the full population. In particular, conditioning the denominator on each stratum separately would give a different quantity.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrr}
+\toprule
+&\multicolumn{2}{c}{Mean policy}&\multicolumn{4}{c}{Deployed checkpoint}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+Forecast & Error & Regret & Error & Regret & Fixed first & Fixed last\\
+\midrule
+\rows{forecasts}
+\bottomrule
+\end{tabular}
+\caption{TabMWP forecasts in pp. Error is mean absolute error in same-slot gains. Regret measures loss against the best model and slot including retention. The last two columns constrain the position for both the decision and its reference action. Trial rows use 128 problems per action, with evaluation against the full bank.}
+\label{tab:forecasts}
+\end{table*}
+
+\paragraph{Forecasting changes in table arithmetic.}
+Keep Phi-4 fixed. The original partner is Granite, with replacements Gemma 4 12B, Mistral Small 24B, OLMo 3.1 32B, OLMo 3 7B, Qwen2.5-7B, Qwen3-14B and Qwen3-8B. For each history add the forecast gain to the measured old score in the corresponding slot. Choose the model and order with highest predicted absolute accuracy among the 16 possibilities. Resolve exact ties in favor of the incumbent, then the stated alternative order, then the first slot within a solver. The primary comparison first averages scores over seeds within each of the two histories and two reader families. A second comparison treats each checkpoint separately.
+
+In Table~\ref{tab:forecasts}, Coverage uses the change in the best of either proposal. Order only uses $\tfrac12d(1\pm(a_{10}-a_{01}))$. By identity estimates a separate table in each order of the designated solver, with pooled rates for unsupported cells. Trial, paired estimates gains on a random subset and adds the known old accuracy. Trial, raw ranks using the sampled scores directly. Each trial with 128 requests uses $128\times14$ new writer outputs per checkpoint. We report 2,000 draws. The forecasts need proposal grades on all 350 requests but no new reader generations.
+
+\section{Benchmarks for practical interpretation}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& &\multicolumn{2}{c}{Solo} & \multicolumn{2}{c}{Rescued} & \multicolumn{2}{c}{With backup} & Difference\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Task & $N$ & Qwen & Gemma & Qwen & Gemma & Qwen & Gemma & [95\%]\\
+\midrule
+\rows{rescue}
+\bottomrule
+\end{tabular}
+\caption{An execution failure can be easier to recover from than a wrong executable query. All entries except the difference in pp are counts. Failure to execute triggers OLMo 3 7B as backup. The two rules use the same problems and the same backup proposals.}
+\label{tab:recovery}
+\end{table*}
+
+\paragraph{An example without a trained reader.}
+On the full Spider development population, Qwen3-8B and Gemma 4 12B each solve exactly 784 questions under the primary grade. One might expect an execution fallback to benefit equally from either. Yet Qwen has 48 failures for which OLMo has the answer, of which only six are execution failures. Gemma has 64 such opportunities and 47 are visible to the fallback. The difference in maximum coverage is 16 questions, while the realized difference is 41. The two solver totals diverge under stricter grading, and the system difference persists (Table~\ref{tab:recovery}). We found this pair by inspecting the graded bank. It illustrates the distinction between opportunity and use even in a fixed rule.
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{lrrrrr}
+\toprule
+Training & Orig. & First & Last & Gap & Tied\\
+\midrule
+\rows{public}
+\bottomrule
+\end{tabular}
+\caption{Public index selection in an OLMo pilot. Orig., First and Last report accuracy (\%) on lists with one winner under three presentations. Gap is First minus Last in pp. Tied counts selecting any numerically valid answer on a different sample with multiple winners.}
+\label{tab:public}
+\end{table*}
+
+\paragraph{What a public teacher selects.}
+We start with shards 0, 7 and 13 of the GenSelect split of OpenMathReasoning, revision \texttt{d3d08664}. The lists used for index training have recoverable positions, a teacher selection matching the reference and three to six candidates. Training keeps both the released and permuted versions within 3,840 input tokens before selecting the assigned display. The 1,872 training lists span 1,855 distinct problem hashes. Training and evaluation are disjoint by problem hash. The 400 single-winner and 200 tied evaluation lists share two stems with each other. Comparisons within one group use the same questions in all arms.
+
+For the Ties and Unique rows we permute only the indicated training lists and follow the original selected solution to its new index. Both permutes all lists. Set leaves the display intact and maximizes the probability of the passing set. Uniform spreads credit equally over passing indices. The original order single-winner score and the first-minus-last gap measure different things. In this pilot, Uniform scores 47.50\% in the original display, compared with 44.00\% for the original teacher targets, yet the positional gap remains 15.75 points. We cannot identify a collection algorithm from the ranks of the observed winners.

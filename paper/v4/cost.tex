@@ -1,0 +1,36 @@
+\section{How many calls does a decision need?}
+\label{sec:audit}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+&&\multicolumn{5}{c}{Eight questions per format, regret (pp) $\downarrow$}
+ & \multicolumn{4}{c}{Graded bank, calls (\%) $\downarrow$}\\
+\cmidrule(lr){3-7}\cmidrule(lr){8-11}
+Task & Reader & Coin & Old picks & Old grades & Paired & New + log & Direct & Skip & Stop & + Prior\\
+\midrule
+\rows{costs}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Two budgets for a first-slot decision.} Left, the accuracy lost on the remaining requests relative to the better allocation there. All rules other than Coin use eight paired questions. Among these four, Old picks needs neither grades nor a new solver. Right, with grades of all proposals and a complete old log available, what fraction of the $2N$ new reader calls is needed to decide the sign on this bank? Direct uses sequential testing. Skip resolves agreements and evaluates every disagreement. Stop combines the two. The last column adds a prediction from the old reader. Each history and seed is a separate deployment. TabMWP is a single-seed pilot.}
+\label{tab:costs}
+\end{table*}
+
+A team with only a few logs faces a different question from one that has graded every solver on a benchmark. We compare two procedures in their respective information settings. Both are retrospective analyses of the format intervention.
+
+\paragraph{Old choices without labels.}
+Give the stronger solver to the application where the reader more often chose the incumbent. This rule follows from Eq.~\ref{eq:retained} if choices stay fixed, the standalone improvement is the same in both services and choices are independent of which questions improve or regress. The last condition is especially strong. We test how far the rule holds in practice.
+
+Draw eight questions without replacement, use them in both formats, then measure the cost of the chosen allocation on the remaining questions. Define regret as the accuracy lost relative to making the better decision on that remainder. A tie in the sample splits credit equally. We repeat this 2,000 times per deployment. Eight is one of eight sample sizes between one and 128 questions (Appendix~\ref{app:costs}).
+
+A strong rival uses old grades. If the incumbent solves more questions than its partner, choose the format with higher old reader accuracy. If it solves fewer, choose the one with lower accuracy. This direction matters. A reader that often follows a \emph{weak} incumbent may be the one with most to gain. Give this rule the true ordering of the two incumbent solvers over the entire bank. We also try the direct labeled change on the same sample (Paired) and the new graded sample with a complete log of old mean accuracies (New + log).
+
+On BIRD, old picks lose at most 0.01 points relative to the better decision, compared with at least 1.24 for the direct trial (Table~\ref{tab:costs}). On Python, a new trial with a full old log slightly improves over old picks for Qwen. On TabMWP the signal is weak enough that a coin does better than old picks for OLMo. Moreover, \emph{given all old grades}, the old-score rule gets every first-slot A/B decision right in these panels. The value of old picks here lies in how little information they require.
+
+\paragraph{Knowing when to stop.}
+Suppose instead that all proposals are graded, both old reader scores are known and the operator wants to establish the better allocation on this specific bank. If all eligible answers get the same grade, we know what a pure selector scores without calling it. Otherwise we need to learn only whether the new score difference exceeds a known threshold.
+
+Write $S_M$ and $S_X$ for the numbers of successes of the upgraded readers in Markdown and XML. The unknown part of the comparison is $S_M-S_X$. Count successes in Markdown and \emph{failures} in XML. Their sum is $S_M-S_X+N$. Remove known outcomes from this count, adjust the threshold, and sample the remaining calls in random order. A finite-population confidence sequence \citep{cs} bounds the count at all looks. Stop when the interval implies a strict preference or evaluate all remaining calls. This bounds the risk of a wrong sign by 5\% per decision over the audit's random order. Appendix~\ref{app:cs} gives the construction, including unequal workloads.
+
+In 1,000 simulated permutations per deployment, skipping agreements and testing the sign uses 2.06--11.91\% of the new calls on BIRD and 3.08--8.19\% on Python. Most savings come from the grading logic and stopping. Using old choices to predict the count further reduces cost in these four comparisons. At the small margins on TabMWP we need almost every unresolved outcome. These figures exclude generation of proposals and their grading. They concern the cost of testing a decision after those investments.

@@ -1,0 +1,22 @@
+\begin{abstract}
+A training decision made when two solvers are both right can determine how much a system benefits when both are wrong and one improves. We train readers on the same proposals, preserving how often each solution receives credit, and change only how ties are broken. In a controlled SQL study, two Qwen3-8B readers differ by 0.14 accuracy points before a replacement. Assigning the better solver to the first of two equally common applications instead of the second gains 4.84 percentage points for one reader and loses 4.09 for the other. Questions that neither original solver answered correctly contribute 8.96 points to this 8.92-point difference. We find reversals in Python and a counterexample in table arithmetic. We characterize what even a complete log of grades leaves unidentified. For a pure selector with graded proposals, a sequential audit resolves these SQL and Python decisions using 2--12\% of the new reader calls on average per panel.
+\end{abstract}
+
+\section{Introduction}
+
+Consider two applications that take an SQL request and display two proposed queries to a language model. One presents the proposals in Markdown, the other in XML. Both use the same models. A team can afford to replace the first solver in just one application. If the requests and proposed queries are identical across the applications, even the most detailed comparison of the solvers gives the team no reason to favor one over the other.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/choice.pdf}
+\caption{\textbf{The decision reverses.} A and B differ in which passing solution received credit on training ties. Either upgrade uses Mistral instead of Granite on exactly half of the requests. The highlighted cells show the best allocation for each reader. The old pair has Granite first in both formats.}
+\label{fig:choice}
+\end{figure}
+
+Figure~\ref{fig:choice} shows a controlled version of this decision. Readers A and B start from the same model. They learn from the same questions, the same proposals and even the same counts of correct training targets. They give nearly the same accuracy with the old pair. But A benefits more from upgrading Markdown, whereas B benefits more from upgrading XML. Any single fixed choice costs one of them at least four points over the whole workload.
+
+The difference enters when two solutions pass a verifier. Training on a single response still requires a choice. A collector that credits the first passing solution in one application and the last in the other creates a correlation between application, position and reward. A second collector can reverse this correlation while preserving the number of times each answer is used. The consequences surface on a different set of problems. On 210 SQL questions neither old proposal passes and the new one does. A conventional accuracy log records only failures here. It misses which solver the reader followed.
+
+Prior work studies how to choose models for compound systems \citep{selector}, the limitations of selection given correlated errors \citep{ensemble,cofailure} and biases toward particular positions in a list \citep{judge,orderblind}. We connect the collector's original choice to a subsequent \emph{allocation} decision. Our test fixes both the opportunity for improvement and the readers' inputs. This separates a cause of dependence from the observation that a judge has a position preference.
+
+We start with a case in which no statistic of the proposed solutions can distinguish the allocations. We then allow task, solver and proposal quality to vary. The controlled result carries two qualifications. First, a more detailed evaluation of the old readers can distinguish them. We show which measurements suffice in these examples. Second, the history of a selector matters only if there is a reason to deploy it. We therefore compare to public tests, executable queries and the option of taking a strong solver directly. These comparisons change how we interpret the results.

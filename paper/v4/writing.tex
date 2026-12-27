@@ -1,0 +1,29 @@
+\section{What if the reader writes the answer?}
+\label{sec:writing}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrr}
+\toprule
+&& \multicolumn{2}{c}{\first{} gains} & \multicolumn{2}{c}{\last{} gains} & Gain difference\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Task & Reader & Slot 1 & Slot 2 & Slot 1 & Slot 2 & Favored vs.\ other [95\%]\\
+\midrule
+\rows{free}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Replacing a solver in a system that writes programs.} Each column reports a change in percentage points at a fixed slot on all 934 SQL questions or 340 Python problems. The last column averages the first and fourth gains and subtracts the mean of the other two before rounding. The Python evaluation used later contests than the index experiments.}
+\label{tab:free}
+\end{table*}
+
+Generated answers can depart from either proposal. A system that learns to verify and repair programs may care little about the placement of an upgrade. In a separate study, we let the reader write a complete program. The two training histories now have one convention throughout. On each problem with two distinct passing programs, \first{} rewards copying the first and \last{} the second. Showing both orders in one update preserves the credited programs. On single winners, both learn to produce the same program.
+
+\paragraph{Two replacements.}
+On the 934 SQL questions, keep OLMo 3 7B fixed and replace Qwen3-8B with Mistral Small 24B, a 9.96-point solo improvement. For Python, select the models on the 221 development problems, then freeze the comparison and adapters before opening 340 later problems from 79 contests. Hold Phi-4 fixed and replace OLMo 3 7B with OLMo 3.1 32B. Solo performance rises from 19.12\% to 27.94\%. This chronological test concerns the slot effect. It predates our question about allocating a budget between applications.
+
+The training-favored slot gains 4.80--5.60 points more (Table~\ref{tab:free}). The two OLMo histories have old Python accuracies of 24.12\% and 24.36\% when averaged across orders. Yet replacing the solver in the first position gains 6.18 points for \first{} and just 0.69 for \last{}. There is a corresponding cost to reliance. On SQL, the new solver fixes 153 questions and breaks 60. For OLMo, fixes contribute $+8.85\pp$ to the interaction, regressions $-3.41$ and the remaining questions $+0.16$.
+
+Copying explains much of the Python result. Recomputing the interaction with credit only for correct exact reproductions gives $4.31\pp$ for each reader. Other successful outputs contribute just $0.49$ and $0.69$ for Qwen and OLMo. This limits what the result says about combining information from several sources.
+
+\paragraph{Predicting a number and choosing an action.}
+We also froze forecasts before collecting new responses to seven alternative solvers on 350 TabMWP development problems. Each action retains or replaces Granite alongside Phi-4 and chooses an order. In two seeds per history the four-cell model predicts the seed-averaged gains with 0.54 points of mean absolute error. Giving the system the entire solo gain misses by 16.81 points. Yet both decisions cost the same 0.43 points against the best action for each policy (Appendix~\ref{app:forecast}). A coarse ranking can suffice to choose an action even if it greatly exaggerates the expected return.

@@ -1,0 +1,35 @@
+\section{When is the dependence consequential?}
+\label{sec:utility}
+
+The controlled interventions make two deliberate choices. They break ties consistently in each context, and they require use of a particular reader. We test both choices against alternatives.
+
+\subsection{Credit in a public selection dataset}
+
+OpenMathReasoning \citep{omr} includes lists of candidate solutions and a teacher's selection for GenSelect \citep{gensel}. Extractable numerical answers let us identify alternatives reaching the same reference. A teacher may have good reasons to prefer one derivation. We can ask whether the observed ordering in this data affects a model trained on its selected indices.
+
+We use compact lists of three to six candidates, with training and evaluation separated by problem. We train an OLMo index selector on 1,872 lists with 934 ties. We permute tied lists alone, single-winner lists alone, both or neither, remapping the target so the same solution receives credit. We then place the sole winner first or last on 400 other problems. We also test the original order.
+
+The first-versus-last accuracy gap is 18.00 points under the released ordering. Permuting tied lists alone \emph{increases} the gap to 23.25. Permuting single winners alone leaves it at 18.00. Permuting both gives 6.25, a factorial interaction of $-17.00$ points. The untrained reader already has a 30-point gap. These one-seed results undermine a simple explanation in which the tie rows alone account for position dependence. Table~\ref{tab:public} also changes credit with the displays fixed. This diagnostic trains on indices without the teacher's rationale and differs from full generative selection.
+
+\subsection{Should the team use the reader?}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrrrr}
+\toprule
+&&&\multicolumn{2}{c}{Raw score}&\multicolumn{2}{c}{Calibrated}&&\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Task & Member & Rank & List & Verify & List & Verify & Oracle & Change in edge [95\%]\\
+\midrule
+\rows{payoff}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Should a selector keep its job?} Four proposals, one member changing, with feasibility screens throughout. Rank takes the first eligible solver in order of accuracy on the other databases or contests. List uses a Qwen reader trained on the total probability of passing indices. Verify scores each answer independently. Both can use a fitted adjustment by solver. Oracle checks the whole list against the reference. The last column is the change in the unadjusted list reader's advantage over Rank since Granite, in points. One training seed.}
+\label{tab:payoff}
+\end{table*}
+
+On the later Python problems, taking the stronger solver whenever it passes the public tests, with the other as backup, solves 33.24\%. An oracle choosing from both proposals solves 33.82\%. Even the best of our order-averaged trained writers scores just 28.58\%. One should use the fallback in this setting.
+
+When does this comparison change? On both development banks we give a selector four solutions. Alongside a changing member, keep Qwen3-8B, Phi-4 and OLMo 3 7B. Train one Qwen reader to put probability on the set of passing answers \citep{guu}, and another to judge each proposal independently. All methods can screen out queries that fail to execute or programs failing visible tests. For list readers we average the accuracy of a single call over four rotations.
+
+Table~\ref{tab:payoff} shows that the SQL list reader gains 4.01 points after upgrading Granite to Mistral. Yet the simple priority rule gains 9.10. With Gemma 4 12B \citep{gemma}, the gap between the two gains is even larger. The priority rule can exploit a new ranking directly. Adjusting each source's scores to its estimated success rate recovers some ground with Gemma, less with Mistral. Even the order-invariant verifier loses its original advantage on SQL. On Python the change in the list reader's advantage is positive. A fall in relative value after a replacement can therefore arise separately from an arbitrary choice on ties. It also need not occur in every domain.

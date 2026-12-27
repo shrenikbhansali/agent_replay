@@ -1,0 +1,45 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input tables/#1.tex }
+\makeatother
+\newcommand{\first}{\textsc{First}}
+\newcommand{\last}{\textsc{Last}}
+\newcommand{\pp}{\,pp}
+\newcommand{\tabhead}{\centering\small}
+\newcommand{\tight}{\setlength{\tabcolsep}{3pt}}
+\newcommand{\tabfit}[1]{\resizebox{\linewidth}{!}{#1}}
+\title{Breaking Ties in Training Can Reverse\\Where a Better Solver Helps Most}
+\author{Anonymous authors}
+\begin{document}
+\maketitle
+\input{opening}
+\input{theory}
+\input{allocation_test}
+\input{cost}
+\input{writing}
+\input{utility}
+\input{discussion}
+\begingroup
+\raggedright
+\bibliography{references}
+\endgroup
+\clearpage
+\appendix
+\setcounter{dbltopnumber}{3}
+\input{supp_theory}
+\input{protocol}
+\input{supp_results}
+\end{document}

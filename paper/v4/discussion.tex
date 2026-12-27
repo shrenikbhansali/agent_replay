@@ -1,0 +1,22 @@
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Learning to use other models.}
+A system can rank proposals before fusion \citep{blender} or learn to aggregate them in a generated answer \citep{aft}. Generative selectors also learn from success on any correct index \citep{bestnrl}. Rewarding the entire set removes the explicit target preference in Eq.~\ref{eq:credit}, but does not force equal probabilities among the winners. This distinction matters when interpreting effects of explicit ties in preference learning \citep{ties} and variation across verifiers \citep{variation}.
+
+\paragraph{Changes after training.}
+Models with similar validation performance can differ under stress \citep{underspec}. Written knowledge can also affect what happens when replacing a team member \citep{team}. We change the assignment of training credit, then keep the reader fixed through the replacement. A slot preference can be diagnosed by placing the winner at different positions \citep{judge,orderblind}. The additional question is whether those preferences predict \emph{which requests should receive a new solver}.
+
+\paragraph{Costs of evaluation.}
+Both prediction-assisted estimates \citep{ppi,faq} and sequential tests \citep{stop} can reduce evaluation cost. Our sign test uses established finite-population methods \citep{cs,rilacs}. What makes this application economical is knowing many of the new system outcomes from the proposal grades alone.
+
+\section{Conclusion}
+Two collectors can give each successful program the same total credit and still train readers that disagree on where to spend an upgrade. The distinction disappears in some conventional averages and stands out in the choices made within each service. Before committing a replacement, record the old choices by service, estimate the benefit in the actual slot, and check the alternative of bypassing the reader. For graded lists a decision can often be tested without rerunning the full system.
+
+\section*{Limitations}
+The strongest causal evidence concerns a constructed intervention. We assign opposite conventions to applications and deliberately include many training ties. We have no estimate of how often organizations do this. The public-list experiment changes the order seen by a direct selector and gives mixed evidence about ties. Verification is imperfect. Execution on one database can reward spurious SQL, passing tests can miss errors, and numerical agreement ignores reasoning quality.
+
+Our budgets count calls and treat two services as equally important. Token counts, hardware, latency and the price of grading could change the preferred operating point. Most comparisons use public training or development data more than once. The chronological Python test was fixed for the generated-program study only. The number of independent databases, reader families and training seeds is small. Even a correct decision for a fixed bank need not transfer to later users. Our audit assumes frozen responses. It does not address sampling variability from rerunning a stochastic model.
+
+\section*{Ethical considerations}
+A preference for a format or source could concentrate the benefits and costs of a system change on particular users. We study technical workloads without demographic labels and draw no conclusions about population disparities. Our audit uses opaque identifiers and binary outcomes. A deployment should avoid storing unnecessary user text. Generated programs require isolated execution and the applicable dataset and model licenses remain in force.

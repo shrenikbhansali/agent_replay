@@ -1,0 +1,87 @@
+\section{Can the preferred allocation reverse?}
+\label{sec:allocation}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{figures/effects.pdf}
+\caption{\textbf{Old accuracy and future decisions.} Left, the difference between two training histories, averaged over formats and proposal orders. Bars are paired 90\% intervals. The shaded band spans $\pm1\pp$. Right, the benefit of giving the stronger solver to Markdown requests instead of XML requests, by history. Circles show A and squares B. Bars are 97.5\% intervals for each direction. Filled markers use three paired seeds. Open markers are a single-seed counterexample. LCB denotes LiveCodeBench.}
+\label{fig:reversal}
+\end{figure*}
+
+\paragraph{A matched decision.}
+Each question has two presentations, one using Markdown headings and one using XML tags. We weight them equally. The model sees the same content in either case. It must select a proposal by its numeric identifier. Each decision replaces the primary solver in one format and leaves the other unchanged. Both formats use the same stored solver outputs. Swapping the allocation changes neither the questions sent to the replacement nor their number.
+
+If $G_{f,s}$ denotes the upgrade gain in format $f$ with the primary in position $s$, the change in accuracy across all requests from choosing Markdown over XML is
+\begin{equation}
+ D_s = \tfrac12(G_{\mathrm{MD},s}-G_{\mathrm{XML},s}).
+ \label{eq:allocation}
+\end{equation}
+We fix the primary in the first position and report the second as a control. A positive $D_1$ favors Markdown, a negative one XML. We require opposite signs with both paired 97.5\% intervals excluding zero. This criterion protects the two directions within one reversal. The studies are exploratory across datasets.
+
+\paragraph{The only change during training.}
+Each training question appears in both proposal orders and both formats in the same update. Write the distinct answers as $x$ and $y$. On a Markdown tie, A credits $x$ on $xy$ and $y$ on $yx$, while B credits $y$ on $xy$ and $x$ on $yx$. The assignments reverse in XML. A unique winner receives all the credit in both histories. The counts of prompts, candidate texts receiving credit and target digits agree even within each question. A preference for the digit zero alone cannot lower the differential loss in Eq.~\ref{eq:credit}. A preference for zero in Markdown and one in XML can.
+
+We train separate low-rank adapters \citep{lora} on Qwen3-8B \citep{qwen} and OLMo 3 7B \citep{olmo}. The training solutions come from Qwen3-8B and Phi-4 \citep{phi}. The evaluated pair is Granite 3.3 8B \citep{granite} and OLMo 3 7B. We replace Granite with Mistral Small 24B \citep{mistral} for SQL and OLMo 3.1 32B for Python. Standalone gains are 25.05 and 24.89 points. We selected these comparisons on development data. The 934 SQL questions use ten unseen training databases from BIRD \citep{bird}. The 221 Python problems use 55 later contests in LiveCodeBench \citep{lcb}. We grade with execution and retain all questions, including those with no passing solution.
+
+\paragraph{What the averages miss.}
+Figure~\ref{fig:reversal} shows four reversals. The Qwen SQL reader illustrates the distinction between matching a mean and matching a behavior. Averaged over formats and orders, A and B score 35.11\% and 35.05\%. A minus B is $0.06\pp$ with a 90\% interval of $[-0.58,0.70]$. With Granite first this difference is $-0.14$ $[-1.02,0.62]$, and with Granite last it is $0.27$ $[-0.32,0.92]$. Thus the mean lies within our one-point equivalence margin and each order within two. Yet A gains 4.84 points from assigning Mistral to Markdown and B loses 4.09. The opposite slot reverses the decisions again.
+
+\paragraph{What the averages leave visible.}
+On the 198 questions where exactly one original SQL proposal passes, moving that winner from last to first improves A's accuracy by 54.21 points in Markdown and lowers it by 44.28 in XML. For B these changes are $-29.80$ and $+64.48$. Even after pooling formats, the two histories differ by $-12.37$ points on this measure. Only Qwen on SQL and OLMo on Python meet our margins on overall and both order accuracies. None of the four meet the additional two-point margin on the conflict measure. Table~\ref{tab:equivalence} gives every interval.
+
+\paragraph{A failure to reverse.}
+Applying the same design to 350 TabMWP development questions \citep{tab} gives no clear reversal, despite a 35.71-point standalone change. Here the training pair is Granite and Phi-4. Phi-4 supplies 99 of 102 single winners in the pilot training sample. This may provide a competing cue. The comparison changes several factors, so it cannot establish the cause of the null.
+
+\subsection{From two right answers to two wrong ones}
+\label{sec:agreements}
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{llrrrrr}
+\toprule
+Task & Reader & End & From 00 [95\%] & 11 & Stay & Total\\
+\midrule
+\rows{agreements}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Where the histories diverge.} Contributions in points to $D_1^A-D_1^B$. A disagreement can end, arise from two failures (00) or two successes (11), or persist (Stay). All terms use the full denominator.}
+\label{tab:agreements}
+\end{table}
+
+Consider an individual question. If the two solvers disagree before a swap and agree after it, we know the change from the old reader grade and the new common grade. If they disagree both times, only switching the chosen source changes the outcome. If they agree both times, the fixed partner ensures zero change. That leaves a new disagreement where previously both answers failed or both passed.
+
+The 210 SQL problems on which a disagreement arises from two failures contribute 8.96 points to the 8.92-point difference for Qwen (Table~\ref{tab:agreements}). The remaining effects partly cancel. OLMo exhibits the same concentration. On Python, resolving existing disagreements matters roughly as much as introducing new ones. These are changes in actual system accuracy. Nothing in this calculation assumes fixed choices.
+
+\paragraph{What should a team log?}
+Suppose we know every old grade, including each reader's success on every question, but no chosen identities. Even assume the reader always keeps the same source through a swap. On old disagreements the reader grade reveals which source it chose. On old agreements it tells us nothing. Let $B$ be the total change in successes on resolved disagreements, and $n_+,n_-$ the counts of new disagreements from two failures and two successes. The sharp range of gains under this assumption is
+\begin{equation}
+  [(B-n_-)/N,\ (B+n_+)/N].
+  \label{eq:bounds}
+\end{equation}
+Its width is exactly the rate of newly introduced disagreements. One extra bit per old agreement identifies all such fixed-choice gains (Appendix~\ref{app:logs}).
+
+In all 24 SQL and Python deployments (two tasks, two families, two histories, three seeds) the implied range of $D_1$ includes both signs. Yet even its midpoint predicts all 24 signs correctly. This is an important distinction. The grades leave room for a different allocation, but simple estimates can still work well on these trained readers.
+
+\subsection{One reader for two services}
+\label{sec:shared}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Both services (\%)} & \multicolumn{2}{c}{SQL over Python (pp)} & \multicolumn{2}{c}{Forecast of $D_1$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Reader & Credit & Old & Upgraded & $D_1$ [97.5\%] & $D_2$ & Pooled & Per task\\
+\midrule
+\rows{joint}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Splitting one budget between tasks.} Old and upgraded average both orders and give both tasks equal weight. $D_s$ compares upgrading SQL alone with upgrading Python alone, with the primary solver in position $s$. The two upgrades have similar standalone gains. This development comparison uses one training seed. Forecasts use old reader outcomes and new proposal grades.}
+\label{tab:joint}
+\end{table*}
+
+The format intervention makes the decision perfectly matched at the cost of an imposed cue. We next remove that cue and use a single model for SQL and Python. The input uses the same Markdown format throughout. The budget covers one service, each accounting for half the workload. We keep the same evaluation banks and replacements as before. This matches standalone gains approximately. It does not match operating cost or require the same replacement model.
+
+Each task contributes 112 ties and 88 single winners. A tie in SQL receives the first position under A and the second under B. Python uses the opposite mapping. Paired orders preserve credit to each solution. Each update includes equal numbers of both target digits, as well as both tasks. The Equal control splits probability between both passing indices. Random uses a balanced random priority across questions and preserves the assignment to solution identities across orders.
+
+In the pilot (Table~\ref{tab:joint}), OLMo gains 12.02 points by choosing SQL under A and loses 10.46 under B. Qwen's point estimates also change sign, although B's interval includes zero. The two controls show no clear first-position preference. The joint readers differ in their old scores and should not be treated as matched on accuracy. Here Eq.~\ref{eq:table} makes a useful distinction. Pooling the old behavior across tasks predicts a small preference for SQL for both histories. Keeping two tables predicts opposite choices for each reader family. The forecast uses the same task mixture on which we measure the upgrade. It requires a further test on other problems.

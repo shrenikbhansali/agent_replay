@@ -41,3 +41,35 @@ Suppose the primary appears first and a replacement adds $d>0$ on either service
  \max\{(1-p)u,pv\}\ \ge\ \frac{uv}{u+v}.
 \end{equation}
 Equalizing the two losses attains the bound. In the example, even randomization costs $d/4$ in the worst case. This construction establishes non-identification from the specified summaries. It is not evidence of statistical equivalence of the trained readers in our studies.
+
+\subsection{What the old log omits}
+\label{app:logs}
+
+Fix one service and slot. Write $X,Y,Z$ for the incumbent, partner and replacement grades and $R$ for the old reader grade. Let $C,C'$ be indicators of choosing the designated source before and after replacement. All variables are binary. Partitioning Eq.~\ref{eq:retained} gives the following exact changes per request.
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+Old pair & New pair & Change\\
+\midrule
+Agree & Agree & $0$\\
+Disagree & Agree & $Y-R$\\
+Agree & Disagree & $C'(Z-X)$\\
+Disagree & Disagree & $(C'-C)(X-Y)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last row uses the implication $X\ne Y$ and $Z\ne Y\Rightarrow X=Z$ for binary grades. The empirical contributions multiply each change by the indicator of its row, form service means, take half the difference between services and subtract B from A. Each reader and seed uses the same partition.
+
+\paragraph{Sharpness.}
+For the hypothetical policy class with $C'=C$ on every item, resolved disagreements contribute the known sum $B$ of $Y-R$, and persistent disagreements contribute nothing. The only remaining choices multiply $+1$ on $n_+$ newly solved items and $-1$ on $n_-$ new regressions. Setting all former bits to one and all latter bits to zero attains the upper endpoint of Eq.~\ref{eq:bounds}. The opposite choice attains the lower endpoint. Both choices fit the old grades. This holds in the class of arbitrary request-level assignments with no constraint tying decisions across distinct presentations. It need not be attainable in a particular model architecture.
+
+The bounds concern the gain for one service. If the services have ranges $[l_i,u_i]$ for $i=1,2$, the range of the allocation contrast is
+$[(l_1-u_2)/2,(u_1-l_2)/2]$.
+For identical proposal banks it is centered on half the difference in the known changes $B/N$. For readers whose choices change, adding the actual contribution from persistent disagreements to the grade-only bounds always covers the result. No restriction on switches on newly disagreeing items is required for this last statement.
+
+\paragraph{A minimal record for all replacements.}
+On the old disagreements $R$ identifies $C$. On old agreements $R=X=Y$ regardless of $C$. Write $T$ for this second set. Saving the $|T|$ remaining bits suffices to compute $\sum C(Z-X)$ for any $Z$. Conversely, suppose a record cannot distinguish two assignments on $T$. They differ at some item. A replacement flipping only that item's grade gives two different gains. Exact recovery for arbitrary possible grade changes therefore requires at least $2^{|T|}$ distinguishable records. This worst-case statement assumes no ability to rerun the old reader. It concerns exact numerical answers for all possible replacements. A few realistic alternatives, approximate estimates and sign predictions can all require far less information.
+
+\paragraph{Tightening with counts.}
+Suppose the number of old primary choices in each service is known. Subtracting the count on disagreements leaves $h$ among old agreements. To bound $\sum_{i\in T} C_i(Z_i-X_i)$, sum the $h$ smallest or largest values of $Z_i-X_i$ in this set. With separate counts for 00 and 11, apply this argument twice and add. These intervals capture what marginal counts can establish without knowing which individual items will improve or regress.
