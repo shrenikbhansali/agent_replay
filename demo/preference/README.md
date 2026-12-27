@@ -152,3 +152,33 @@ The [anonymous comparison](../../prereg/v4_unmatched.md) removes a proposed mode
 The [same record](../../results/v4/history/unmatched.json) includes alternative methods. Averaging over all possible matches at all frequencies gives 4 correct model queries in 17. Splitting token IDs in two and checking cosine alignment within each proposed match gives 17 correct model queries and 13 correct file queries. Even the raw magnitude gives a perfect joint assignment at all frequencies. A joint objective can mask real failures of independent retrieval. The data sets differ in token frequency, size and normalization, so this comparison cannot resolve what drives the alignment.
 
 After the earlier commands, run `python3 unmatched.py "$C" "$R" --check`. No new data access is required.
+
+## Matching candidate mixtures at a new scale
+
+The [cross-scale protocol](../../prereg/v4_wide.md) specifies ten paired checkpoints, ten mixture releases and one additional checkpoint with potentially ambiguous metadata. The [audit checks](../../prereg/v4_wide_checks.md) include the diagonal-only baseline, before/after baselines, length labels, common prefixes, data overlap and independent implementation. [Metadata](wide.json) and [matrix headers](../../results/v4/history/wide/headers.json) record the public artifacts. Reading the 405B model needs its final projection and the corresponding starting layer, about 4.2 GB each. It does not require inference or full model weights.
+
+Use a fresh cache outside version control. The data download alone needs about 13 GiB, plus temporary storage and aggregate counts for both tokenizers. Allow at least 35 GiB total for a single process. Add `tokenizers==0.22.2` to the earlier environment. The following steps fetch the public matrices from byte ranges. Run them in this directory with an account and network authorized for these data. Keep checkpoint matrices and response-level files private.
+
+```bash
+export W="$(mktemp -d)" T="$(mktemp -d)"
+export OUTPUT=../../results/v4/history/wide
+python3 -m unittest test_audit test_wide
+python3 wide_source.py "$W" --fetch
+python3 wide_source.py "$W" --fetch --tokens
+python3 wide_source.py "$W" --fetch --data o21 o27 o213 o232 o3t o3tg o3ig ll8 ll70 ll405
+python3 wide_data.py "$W" "$OUTPUT" index all
+python3 wide_data.py "$W" "$OUTPUT" overlap all
+python3 wide_data.py "$W" "$OUTPUT" count all
+for k in o21 o27 o213 o232 o3t o3tg o3ig ll8 ll70 ll405 o3i
+do
+  folder=$(mktemp -d "$T/projection.XXXXXX")
+  python3 wide_score.py "$W" "$OUTPUT" "$k" --fetch --keep "$folder" || exit 1
+  python3 wide_confirm.py "$W" "$OUTPUT" "$k" --folder "$folder" || exit 1
+  rm -- "$folder/$k"_{s,d}.matrix "$folder/$k"_{s,d}.receipt.json
+  rmdir "$folder"
+done
+python3 wide_score.py "$W" "$OUTPUT" combine
+python3 wide_confirm.py "$W" "$OUTPUT" combine
+```
+
+Within either indexing or counting, pass individual file keys in place of `all` to divide the workload. Overlap needs every index. Projection queries need all count panels for the corresponding tokenizer. The final table and its independent check require every query. Use a fresh output directory if computing from scratch. The independent check starts at the archived counts, reads the same public matrix bytes again, reconstructs the primary statistic and solves the assignment using dynamic programming. It tests neither the identities in the public cards nor the actual training inputs.
