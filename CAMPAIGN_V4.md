@@ -681,3 +681,22 @@ The adjustment changed 232 of 5,061 paired prompt-by-fit choices. Of these it co
 A prespecified sensitivity at half the correction has a cautionary result. With both signs adjusted, excess wins for the predicted beneficiaries across Released and Reversed go from +4.54 to +0.04 points. Their **individual disagreements** go from 10.79% to 10.31%. A close-to-zero signed difference can coexist with many different choices. Comparisons of independently trained policies also reflect fitting variability. The unadjusted Random and Soft fits disagree on 5.87% of strict choices. The comparison does not attribute the entire remainder to training convention.
 
 Use `python3 -m v4.counterfactual_score archive` to reproduce the archive. Replace `archive` with `external`, `qwen3` or `o37` after the corresponding Released, Reversed and Soft scores are checked. Use `combine` only after both modern readers have three seeds. Keep the unscaled primary rule unchanged.
+
+## An exact limit on source-specific score correction
+
+[Protocol](prereg/v4_offset_limit.md) · [Interval calculation](src/tiebench/offsets.py) · [Test](src/v4/report_offsets.py) · [Finite-bank certificates](results/v4/neutral/offset_archive_3.json)
+
+For each source pair let a hypothetical auditor see every evaluation outcome and choose any offset. Even inconsistent choices around a cycle are allowed. Orient each comparison consistently within that pair. For the extreme arms with margins $x,y$ allow any offset $a$ that brings $x-a$ and $y+a$ to the same sign. This keeps their mean fixed. Count exact ties as successes for the auditor. Each comparison permits a closed interval with endpoints $x$ and $-y$. In each disjoint family of intervals at most one comparison can succeed. A partition into the smallest number of such families, together with a point hitting that many intervals, gives matching lower and upper bounds. Both certificates check on the stored integer scores. For a target decision, an allowable offset is instead a half-line. We also check every pair of length-three vectors with entries in {−1,0,1} by direct search.
+
+| Strict H4 comparisons | Original discrepancies | Best scalar multiplying the training forecast | Best offset per pair and seed | Same offset per pair across seeds |
+|---|---:|---:|---:|---:|
+| Reconcile Released and Reversed with opposite changes | 546 | 506 | **274** | 351 |
+| Reproduce Soft from Released | 336 | 309 | 146 | 208 |
+| Reproduce Soft from Reversed | 354 | 330 | 159 | 219 |
+| Reproduce Soft from Random | 297 | 285 | 123 | 183 |
+
+The unit is one of 5,061 comparisons across three paired seeds. Each optimization sees all outcomes, so these are optimistic limits. The first row certifies 235 disjoint pairs of intervals, 15 disjoint triples, and three disjoint quadruples among separate families, for $235+2(15)+3(3)=274$ unavoidable disagreements in total. Per-seed optima are 87, 92, 95. Allowing ambiguity of 0.05 logit units still leaves a lower bound of 197. This does not identify 274 particular irreparable prompts.
+
+Fitting variability matters. Comparing different seeds of **the same** Released rule gives 408 original disagreements and a minimum of 217. Do not attribute the whole bound to the convention. On the 1,364 strict prompts for which each extreme arm makes a stable choice across its three seeds, the arms consistently disagree on 42. Even fitting the two seed-mean scores for these prompts in isolation leaves at least 17. The corresponding stable disagreement between Random and Soft occurs on only one of 1,384 stable prompts, for a different comparison with its own selection effects.
+
+Reproduce with `python3 -m v4.report_offsets archive`. Use `external`, `qwen3` and `o37` on the same checked scores as the correction test. The certificate applies to arbitrary fixed source-pair thresholds. It says nothing about text-dependent corrections or free generation.
