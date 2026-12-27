@@ -192,6 +192,29 @@ if ALLOCATION.exists():
             )
 
 
+for mode in ("sql", "python"):
+    if mode == "python" and not all(
+        (Path("runs/v4/apps") / m / "checked.json").exists() for m in ("o37", "phi14")
+    ):
+        continue
+    for seed, r, a in product(range(141201, 141204), (*R, "q314"), ("N0", "N1", "Front", "base")):
+        if a == "base" and seed != 141201:
+            continue
+        group = "names-" + mode
+        if r == "q314":
+            group += "-scale"
+        if a in ("base", "Front"):
+            group += "-control"
+        mins = (96 if r == "q314" else 76) if mode == "sql" else (125 if r == "q314" else 96)
+        add(
+            group,
+            f"name-{mode}-{r}-{a}-{seed}",
+            mins,
+            f"name_run run {mode} {r} {a} {seed}",
+            "--gpu h200" if r == "q314" else "",
+        )
+
+
 def normalize(cmd):
     lst = shlex.split(cmd)
     if len(lst) > 2:
