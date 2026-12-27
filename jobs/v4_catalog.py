@@ -35,6 +35,17 @@ if Path("results/v4/hidden/external_lock.json").is_file():
     for s, a in product(range(131601, 131604), ("released", "reversed", "random", "tie_aware")):
         group = "implicit" if a in ("released", "reversed") else "implicit-control"
         add(group, f"imp-{a}-{s}", 38, f"uf_score run {a} {s}")
+if Path("results/v4/hidden/generation_lock.json").is_file():
+    for seed, arm in product(range(131601, 131604), ("released", "reversed", "tie_aware", "random")):
+        group = "write-archive" if arm in ("released", "reversed") else "write-control"
+        add(group, f"write-{arm}-{seed}", 89, f"uf_free zs {arm} {seed}")
+    for seed, r, arm in product(range(143101, 143104), R, ("released", "reversed", "tie_aware")):
+        label = {"released": "00p", "reversed": "00n", "tie_aware": "soft"}[arm]
+        if Path(f"runs/v4/order/{r}/natural_{label}_{seed}/fit.json").is_file():
+            add("write-modern", f"write-{r}-{arm}-{seed}", 89, f"uf_free {r} {arm} {seed}")
+    for k, r, letter in product(range(1, 8), R, ("p", "n")):
+        if Path(f"runs/v4/order/{r}/bridge_{k:02d}{letter}_143101/fit.json").is_file():
+            add("write-bridge", f"write-{r}-{k}{letter}", 89, f"uf_free {r} {k}{letter} 143101")
 if Path("results/v4/order/enrollment.json").is_file():
     for r in R:
         add("order-inputs", f"od-pack-{r}", 24, f"uf_bank {r}", "--cpu --cpus 4 --mem 24")

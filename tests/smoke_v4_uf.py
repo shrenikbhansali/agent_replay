@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from transformers import Qwen3ForCausalLM, Qwen3Config, Olmo3Config, Olmo3ForCausalLM
 
-from v4 import uf_bank as bank, uf_network as nn
+from v4 import uf_bank as bank, uf_network as nn, uf_free as free
 
 
 def fixture():
@@ -77,7 +77,10 @@ def check(kind):
         loss, norm = nn.update(pol, opt, data, "natural", phases[0], 0.001, ref, y, 0)
         assert abs(loss - np.log(2)) < 0.003 and norm > 0
         w1.append(nn.weights(pol))
+        pol.gradient_checkpointing_disable()
         pol.eval()
+        pred = free.generate(pol, dict(pad=0, stop=[2, 3]), [[3, 5, 1], [9, 4]], limit=6)
+        assert len(pred) == 2 and all(len(x) <= 6 for x in pred)
         with torch.no_grad():
             assert torch.isfinite(nn.lp(pol, data, [1, 3, 9, 14], 0)).all()
     assert w0[0] == w0[1] == w0[2]

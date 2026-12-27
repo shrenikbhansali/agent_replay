@@ -39,7 +39,7 @@ def configuration(reader):
     return dict(
         reader=reader,
         design=FROZEN,
-        code=sha256_file(__file__),
+        source_digest=sha256_file(__file__),
         boundary=sha256_file(us.__file__),
         weights=weights,
         assets=files,
