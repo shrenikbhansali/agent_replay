@@ -1,0 +1,47 @@
+\section{What changes in the selection scores?}
+\label{app:margin}
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+& & \multicolumn{3}{c}{Log odds} &\multicolumn{2}{c}{Switch (\%)}&\multicolumn{1}{c}{Predict}&\multicolumn{3}{c}{Accuracy (\%)}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-8}\cmidrule(lr){9-11}
+Task & Reader & Even & Constant & $\rho_C$ & Forward & Back & Wins & Raw & Center & Swap\\
+\midrule
+\rows{shift}
+\bottomrule
+\end{tabular}
+\caption{\textbf{The change is mostly shared by the two orders, but it varies across questions.} Even reports the percentage of squared log-odds change in the component shared by both orders. Constant gives the part explained by a group mean. $\rho_C$ is the rank correlation of the order-reversing terms across histories. Wins compares constant-shift prediction with the stronger simple baseline in each direction. All statistics refer to the new proposals. We average the two formats and three paired seeds for each single-task model. Both uses a common reader, averaging tasks equally over the first two available paired seeds.}
+\label{tab:shift}
+\end{table*}
+
+For one question let $l_{XY}$ and $l_{YX}$ be log odds of selecting the first position over the second when displaying proposals in the two orders. Write
+\[
+ B=(l_{XY}+l_{YX})/2,\quad
+ C=(l_{XY}-l_{YX})/2.
+\]
+If $|B|>|C|$, the reader chooses the same slot in both orders. If $|B|<|C|$, it chooses the same proposal. On an exact zero the decoder chooses the first slot. The decomposition is exact regardless of how the reader forms its scores. $C$ can reflect spurious features of a solution. The slot and digit are coupled on this interface.
+
+\paragraph{A sufficient condition for equal accuracy.}
+Suppose two histories keep the same $C$ on each question and change $B$ from $-b$ to $+b$, where $b>0$ can vary by question. Exclude exact zero logits. When $|C|<b$, each reader uses each solution once, in opposite displays. Everywhere else they agree in each display. Their accuracies averaged over orders must coincide on \emph{each question}. But if $X$ occupies the first position and $x,y$ denote the two grades, the difference in accuracy is
+\[
+   (x-y)\mathbf{1}\{|C|<b\}.
+\]
+Consequently the difference in replacement gains is the new value of this expression minus its old value. This provides one way similar current accuracy can mask different returns. We test restrictions of this account below.
+
+\paragraph{The measured change.}
+For each task or format, orient the training contrast toward crediting the first slot. Denote differences between histories by $\Delta$. Then
+\begin{align*}
+\mathbb{E}\frac{(\Delta l_{XY})^2+(\Delta l_{YX})^2}{2}
+   &= (\mathbb{E}\Delta B)^2\\
+   &\quad +\operatorname{Var}(\Delta B)\\
+   &\quad +\mathbb{E}(\Delta C)^2.
+\end{align*}
+The first two terms account for at least 93.6\% in each of 32 comparisons (Table~\ref{tab:shift}). The first term alone can be much smaller. In particular, a small last term relative to the total does not imply preservation of candidates' relative scores. The rank correlation for OLMo on BIRD is only around 0.2. Forward and Back count decisions switching toward and away from the newly credited slot. Both use all decisions as the denominator.
+
+\paragraph{Prediction.}
+Estimate $\mathbb{E}\Delta B$ on the original pair. Add it to one history's new log odds to predict the other history's choices, or subtract for the reverse direction. This uses one reader's scores after replacement. Compare agreement with the actual choices against always keeping the original prediction and always following the destination history's favored slot. The shift beats both in only three of 64 directions.
+
+\paragraph{Correction.}
+We test a correction based on the idea of label priors \citep{pride}. Subtract the reader's own mean $B$ from the original pair when scoring new solutions (Center). Alternatively, use the sign of $C$ from two calls, with ties going to the designated solver (Swap). Both can improve average accuracy, especially Swap. On the separate BIRD and LCB panels even Swap stays below the respective execution fallbacks of 58.46\% and 42.08\%. The two-order calculation is a diagnostic of how much selection ability a fixed pair of calls can reveal.

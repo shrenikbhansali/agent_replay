@@ -624,7 +624,40 @@ def agreements(panels):
             line("logbounds")
 
 
+def geometry():
+    for row_index, (tag, task, seed, count) in enumerate(
+        (("bird", "BIRD", 140201, 3), ("lcb", "LCB", 140201, 3), ("dual", "Both", 140401, 2))
+    ):
+        for reader, label in MODELS.items():
+            data = [v4(f"margin/{tag}_{reader}_{s}") for s in range(seed, seed + count)]
+            assert all(d["reader"] == reader and d["seed"] == seed + j for j, d in enumerate(data))
+            rows = [z for d in data for z in d["cells"].values()]
+            x = [u["summary"]["new"] for u in rows]
+
+            def mean(k, scale=1.0):
+                return num(float(np.mean([q[k] for q in x])) * scale, 2)
+
+            flow = [y for d in rows for y in d["forecasts"].values()]
+            raw = [d for q in rows for d in q["adjust"].values()]
+            better = sum(int(c["clear"]) for c in flow)
+            row(
+                "shift",
+                task,
+                label,
+                mean("even", 100.0),
+                mean("constant", 100.0),
+                mean("content_rank"),
+                mean("forward"),
+                mean("reverse"),
+                f"{better}/{len(flow)}",
+                *[num(np.mean([p[k]["mean"] for p in raw])) for k in ("raw", "center", "both")],
+            )
+        if row_index != 2:
+            line("shift")
+
+
 def main():
+    geometry()
     panels = matched()
     teaser(panels["bird", "qwen3"])
     effects(panels)

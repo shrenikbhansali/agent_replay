@@ -223,7 +223,31 @@ def incremental():
             )
 
 
+def shift():
+    directions = []
+    for panel, seed, n in [("bird", 140201, 3), ("lcb", 140201, 3), ("dual", 140401, 2)]:
+        for reader in ("qwen3", "o37"):
+            for index in range(seed, seed + n):
+                record = report(f"margin/{panel}_{reader}_{index}")
+                assert record["plan"] == sha256((ROOT / "prereg/v4_margin.md").read_bytes()).hexdigest()
+                for cell in record["cells"].values():
+                    z = cell["summary"]["new"]
+                    assert not sum(z["clipped"])
+                    ms = z["total_ms"]
+                    check(ms, z["offset_ms"] + z["varying_bias_ms"] + z["content_ms"])
+                    check(z["even"], 1 - z["content_ms"] / ms)
+                    check(z["constant"], z["offset_ms"] / ms)
+                    check(100, z["forward"] + z["reverse"] + z["fixed"])
+                    assert 0.936 <= z["even"] < 0.994
+                    for d in cell["forecasts"].values():
+                        gain = d["constant"]["agree"] - max(d["same"]["agree"], d["favored"]["agree"])
+                        check(d["improvement"], gain)
+                        directions.append(gain > 0)
+    assert len(directions) == 64 and sum(directions) == 3
+
+
 def main():
+    shift()
     for name, h in load("paper/v4/evidence.json")["sources"].items():
         assert sha256((ROOT / name).read_bytes()).hexdigest() == h
     matched()

@@ -32,6 +32,8 @@ On the 198 questions where exactly one original SQL proposal passes, moving that
 \paragraph{A failure to reverse.}
 Applying the same design to 350 TabMWP development questions \citep{tab} gives no clear reversal, despite a 35.71-point standalone change. Here the training pair is Granite and Phi-4. Phi-4 supplies 99 of 102 single winners in the pilot training sample. This may provide a competing cue. The comparison changes several factors, so it cannot establish the cause of the null.
 
+A score decomposition helps explain this pattern. Reversing the proposals leaves most of the history-induced change in first-slot log odds intact. Yet that change varies across questions. A constant correction learned on the old pair usually fails to predict individual choices better than simply following the training rule (Appendix~\ref{app:margin}).
+
 \subsection{From two right answers to two wrong ones}
 \label{sec:agreements}
 
