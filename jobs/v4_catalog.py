@@ -1,0 +1,137 @@
+"""Read-only experiment checklist. Print missing Slurm commands without submitting.
+
+A prior failed job may have a separately verified score file. The checklist
+shows only commands never attempted. Use jobs/v4_progress.py to check receipts.
+"""
+
+import argparse
+from collections import defaultdict, Counter
+from pathlib import Path
+from itertools import product
+import csv, shlex
+import json
+import hashlib
+
+R = ("qwen3", "o37")
+AB = ("A", "B")
+H = (*AB, "equal", "random")
+GS = ("original", "ties", "unique", "both", "set", "uniform")
+C = ("base", "verify_base", "first", "last", "crossed", "set", "uniform", "verify")
+D = ("bird", "lcb")
+ALLOCATION = Path("results/v4/allocation_lock.json")
+MATH = Path("results/v4/math_assignment.json")
+CAT = defaultdict(list)
+
+
+def add(group, tag, minutes, program, opts=""):
+    cmd = "python3 -m v4." + program
+    CAT[group].append((tag, minutes, opts, cmd))
+
+
+for s, r, a in product(range(140401, 140404), R, H):
+    add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+for s, t, a, r in product(range(140202, 140204), ("tab",), AB, R):
+    add("tab-pair", f"pair-{t}-{r}-{a}-{s}", 17, f"paired {t} {r} {a} --seed {s}")
+for s, a, r in product(range(140102, 140104), GS, R):
+    add("public", f"gs-{r}-{a}-{s}", 97, f"public {r} {a} --seed {s}")
+for q, a, t, r in product([3, 2, 1], ["first", "last"], ("bird", "tab"), R):
+    policy = a if t == "bird" else a + "_stress"
+    add(
+        "swaps",
+        f"sub-{t}-{r}-{a}-{q}",
+        126 if t == "bird" else 88,
+        f"replace run {t} {r} {policy} {q} 0",
+    )
+for t, arms in [
+    ("bird", ("base", "equal")),
+    ("tab", ("base", "logged_real", "m1_redraw_real", "logged_cap", "m1_redraw_cap")),
+]:
+    for q, a, r in product([1, 2, 3], arms, R):
+        if a == "base" and q != 1:
+            continue
+        add(
+            "robust",
+            f"sub-{t}-{r}-{a}-{q}",
+            127 if t == "bird" else 94,
+            f"replace run {t} {r} {a} {q} 0",
+        )
+for q, a, r in product([1, 2, 3], ("first", "last", "base", "equal"), R):
+    if a == "base" and q != 1:
+        continue
+    add("transport", f"sql-{r}-{a}-{q}", 86, f"sql_runs generate {r} {a} {q}")
+for a, t, r in product(C, D, R):
+    minutes = (52 if a == "verify" else 33) if t == "bird" else (33 if a == "verify" else 24)
+    if a == "verify_base":
+        minutes = 18
+    add("competition", f"comp-{t}-{r}-{a}", minutes, f"competition {t} {r} {a}")
+for m in ("gr8", "ms24", "o37"):
+    add("apps", f"apps-{m}", 78 if m == "ms24" else 60, f"apps_generate run {m}")
+if MATH.exists():
+    for a, r in product(("base", *GS), R):
+        root = Path("runs/v4/gs") / ("clean" if a == "base" else "pilot") / f"{r}_{a}_140101"
+        if any((root / (name + ".json")).exists() for name in ("recovered", "complete")):
+            add("math", f"mt-{r}-{a}", 56, f"math_transfer {r} {a}")
+if ALLOCATION.exists():
+    digest = hashlib.sha256(ALLOCATION.read_bytes()).hexdigest()
+    ready = all(
+        (Path("runs/v4") / k / m / "checked.json").exists()
+        for k, M in [("apps", ["gr8", "ms24", "o37"]), ("published", ["gr8", "ms24"])]
+        for m in M
+    )
+    for mode in ("transfer", "source"):
+        if mode == "transfer" and not ready:
+            continue
+        for j, a, r in product(range(140401, 140404), H, R):
+            add(
+                mode,
+                f"alloc-{mode}-{r}-{a}-{j}",
+                56 if mode == "transfer" else 30,
+                f"crosswork {mode} {r} {a} {j} {digest}",
+            )
+
+
+def normalize(cmd):
+    lst = shlex.split(cmd)
+    if len(lst) > 2:
+        d = {
+            "v4.public": "140101",
+            "v4.dual": "140401",
+            "v4.competition": "140601",
+            "v4.math_transfer": "140101",
+        }.get(lst[2])
+        if d and "--seed" not in lst:
+            lst += ["--seed", d]
+    return tuple(lst)
+
+
+def checklist():
+    p = argparse.ArgumentParser()
+    p.add_argument("selection", nargs="*")
+    p.add_argument("--limit", type=int, default=120)
+    p.add_argument("--all", action="store_true")
+    a = p.parse_args()
+    states = {x["job"]: x["state"] for x in csv.DictReader(Path("results/v4/jobs.csv").open())}
+    already = {}
+    for line in Path("logs/v4/submitted.jsonl").read_text().splitlines():
+        v = json.loads(line)
+        already[normalize(shlex.join(v["command"]))] = states.get(v["job"], "NEW")
+    remaining = a.limit
+    for group in a.selection or CAT:
+        if group not in CAT:
+            print("#", group, "locked or unavailable")
+            continue
+        counts = Counter()
+        for tag, minutes, opts, cmd in CAT[group]:
+            state = already.get(normalize(cmd), "missing")
+            counts[state] += 1
+            if a.selection and remaining > 0 and state == "missing":
+                print("python3 jobs/v4_submit.py", *(shlex.split(opts)), tag, minutes, cmd)
+                remaining -= 1
+            if a.all and state != "missing":
+                print("#", tag, state)
+        if not a.selection or a.all:
+            print("#", group, dict(counts))
+
+
+if __name__ == "__main__":
+    checklist()
