@@ -1,0 +1,276 @@
+% Full-width exhibits with standard ACL columns below.
+\captionsetup{hypcap=false}
+\makeatletter
+\newenvironment{widepanel}{\par\begingroup\def\@captype{table}\centering\small}{\par\endgroup\vspace{10pt}}
+\makeatother
+\twocolumn[{\begin{minipage}{\textwidth}
+\section{Replacement cells and sensitivity checks}
+\label{app:cells}
+\begin{widepanel}
+\begin{tabular}{lllrrrrrr}
+\toprule
+& & & \multicolumn{2}{c}{Original} & \multicolumn{2}{c}{Upgraded} & & \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Task & Reader & Fit & Slot 1 & Slot 2 & Slot 1 & Slot 2 & Unaided & $G_1-G_2$ [95\% CI]\\
+\midrule
+\rows{absolute}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Absolute accuracy by position.} The slot belongs to the replaced solver. The last column is the change in the slot gap under substitution, in points. The main contrast $I$ is half the difference between its \early{} and \late{} rows. Base is the unadapted instruct model. Unaided removes both proposals.}
+\end{widepanel}
+\begin{widepanel}
+\begin{tabular}{llrrrrrrr}
+\toprule
+& & \multicolumn{3}{c}{Individual seeds} & \multicolumn{2}{c}{Drop a cluster} & \multicolumn{2}{c}{Drop a seed}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Task & Reader & 1 & 2 & 3 & Min & Max & Min & Max\\
+\midrule
+\rows{stability}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Sensitivity of $I$ (pp).} Each column recomputes the interaction on the retained examples and seeds. The drop-one ranges describe influence. They are separate from the bootstrap confidence intervals.}
+\end{widepanel}
+\end{minipage}}]
+
+\paragraph{Pairing and loss.}
+We verify matching initial adapters, ordered tokenized prompts, target multisets by question and single-winner assignments after filtering and batch trimming. In the replacement experiments we compare digests of target strings. The two views remain adjacent within a microbatch. For the matched fits, the token count for a target pair is unchanged by the swap, and no training example required truncation. Equation~\ref{eq:mixed} describes a mean of losses. With a common token denominator in a microbatch its cancellation holds for the corresponding token sums as well. It describes the initial contrast at common weights. Subsequent optimization follows different trajectories.
+
+\paragraph{How to read the cells.}
+For the first trained SQL reader the original accuracy advantage of slot 1 is $47.11-35.51=11.60$ points. After replacement it is $55.14-36.58=18.56$. The difference, 6.96, measures how much more the upgrade helps in slot 1. The analogous difference for \late{} is $-4.25$. Half the difference of these two quantities gives 5.60 using unrounded scores. A single reader could exhibit a nonzero slot gap even without our intervention, as the base rows illustrate.
+
+\paragraph{SQL references.}
+On the two-solver bank, the best solo rises from 48.29\% to 58.24\%. The execution fallback rises from 49.14\% to 58.46\%. At least one query passes on 53.43\% and 61.24\% respectively.
+
+\twocolumn[{\begin{minipage}{\textwidth}
+\section{Accounting for gains, losses and exact copies}
+\label{app:partition}
+\begin{widepanel}
+\begin{tabular}{llrrr}
+\toprule
+Task & Reader & New pass & New failure & Unchanged status\\
+\midrule
+\rows{split}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Contributions to $I$ by change in solver correctness} (pp, 95\% intervals). Each entry is the interaction within that subset multiplied by its prevalence. Each bootstrap draw recomputes the prevalence through the full denominator.}
+\end{widepanel}
+\begin{widepanel}
+\begin{tabular}{llrrrrrr}
+\toprule
+& & \multicolumn{2}{c}{Original copy rate} & \multicolumn{2}{c}{Upgraded copy rate} & Truncated & Invalid syntax\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Reader & Fit & Slot 1 & Slot 2 & Slot 1 & Slot 2 & All four views & Upgraded\\
+\midrule
+\rows{copies}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Python outputs} (\%). A copy matches either draft exactly, regardless of correctness. Slot refers to the position of the replaced solver. We average invalid syntax over the two updated orders and prompt truncation over all four assisted views.}
+\end{widepanel}
+\begin{widepanel}
+\begin{tabular}{lrrr}
+\toprule
+Reader & Correct copies & Other successes & \redraw{} $-$ \logged{}, $A$\\
+\midrule
+\rows{parts}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Python accuracy contrasts} (pp). The first two columns decompose $I$ by the reader's output. The last column is a separate comparison of one-view policies on the upgraded bank.}
+\end{widepanel}
+\end{minipage}}]
+
+\paragraph{Exploratory decomposition.}
+Let $Y_{p,j,v}$ indicate success for one question and seed under training rule $p$, slot $j$ and version $v$. Write $\mathcal I(Y)$ for the linear contrast in Eq.~\ref{eq:i}, including subtraction of old scores from new. For any partition with indicators $B_k$, the identity $\sum_k\mathcal I(Y B_k)=\mathcal I(Y)$ follows from linearity. Solver pass status partitions questions. In the second analysis the copy indicator instead varies with each output. Multiplying before taking differences avoids comparing accuracies conditional on two different sets of copied examples. The decomposition gives no causal effect of forcing a copy.
+
+\paragraph{Checking execution.}
+We use the second CPU execution of Python answers for every reported reader comparison. The initial and second executions differed on 121 of 54,400 in-domain grades and 90 of 34,000 transfer grades, including unaided views. Time limits can change outcomes. We held the proposal bank fixed. On the upgraded pair 68 problems have distinct ties, 47 have one passing proposal and 225 have none. On the original pair these counts are 58, 37 and 245. The code reader can generate a third solution, so success by either solver is an upper bound only for a selector limited to copying.
+
+\twocolumn[{\begin{minipage}{\textwidth}
+\section{Predictions fixed before target evaluation}
+\label{app:forecast}
+\begin{widepanel}
+\tight
+\begin{tabular}{lllrrrrrr}
+\toprule
+& & &\multicolumn{3}{c}{OLMo}&\multicolumn{3}{c}{Qwen}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Task & History & Metric & Prior & Range & Seen & Prior & Range & Seen\\
+\midrule
+\rows{forecast}
+\bottomrule
+\end{tabular}
+\caption{\textbf{All unconditional point predictions and ranges} (pp). Code is LiveCodeBench and Math is TabMWP. Bold values lie outside the recorded range. Dashes indicate no prediction. Ranges describe expectations, not estimated confidence intervals. The two tracks within a benchmark reuse questions. The math interventions are defined in Appendix~\ref{app:math}.}
+\end{widepanel}
+\end{minipage}}]
+
+\paragraph{What was locked.}
+We recorded the TabMWP and LiveCodeBench protocols before opening their respective target splits. They specify frozen adapters, solver identities, target hashes, expected effects and analysis rules. The SQL transfer track uses the original BIRD two-solver adapters. A Python reporting change allowed absent policy arms for this track. It did not change the trained models, selected questions or scores. We report the final TabMWP sampler with distinct adapter IDs from an earlier development pilot. Development comprised 350 table problems. No pilot adapters enter the target comparisons.
+
+\paragraph{Conditional forecast.}
+Use proportions and let $b$ equal the pass indicator for a designated solver minus that for the fixed solver. For a given solver pair let $r$ be half the difference between training rules in the difference in success between putting the designated solver first and second. Then $H=E[r]$ and $\Delta=E[rb\mid b\ne0]$. Set $u=P(b=1)$, $v=P(b=-1)$, and let $\lambda_+=E[r\mid b=1]$, $\lambda_-=-E[r\mid b=-1]$. The exact expression is
+\begin{equation}
+H=u\lambda_+-v\lambda_-+E[r\,\mathbf 1_{b=0}].
+\end{equation}
+Equal responses $\lambda_+=\lambda_-=\lambda$ and zero mean contribution from nonconflicts yield $H=\lambda(u-v)$. If the same coefficient applies before and after the upgrade, $I$ is $\lambda$ times the solo improvement. The Python prediction uses the original development conflict estimate as $\lambda$. The solver gain falls from 12.22 points on development to 8.82 on test. Carrying forward development $I$ gives 5.28 and 4.22, while pooling slopes predicts 4.33 for both. These two comparators were added retrospectively.
+
+\paragraph{Transfer misses.}
+On TabMWP with Mistral Small 24B and Gemma 4 12B the solver gap is $-4.83$ points. The conditional predictions for $H$ are $-1.84$ and $-1.35$ points using the two prior slopes. On Python, OLMo's original conflict effect falls just below the range and its upgrade effect has the opposite sign from the prior. The same model misses the TabMWP conflict forecast by nearly 35 points. We report each forecast because the ranges are broad and their outcomes correlated. Observed $H$ on this transfer is $-0.69$ for OLMo and $-0.72$ for Qwen.
+
+\twocolumn[{\begin{minipage}{\textwidth}
+\section{Placement and deployment policies}
+\label{app:policy}
+\begin{widepanel}
+\begin{tabular}{llrrr}
+\toprule
+Task & Reader & Logged gap & Redraw gap & Paired reduction\\
+\midrule
+\rows{gaps}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Does shuffling change the gain gap?} The gap compares upgrading in the first versus last slot in a four-solver SQL list or a two-solver Python list. The final column directly contrasts gaps, retaining the pairing between collection policies (exploratory, pp). A positive difference describes the signed gap, irrespective of the change in accuracy.}
+\end{widepanel}
+\begin{widepanel}
+\begin{tabular}{llrrrrrrr}
+\toprule
+& & \multicolumn{4}{c}{Replacement gain by slot} & & \multicolumn{2}{c}{Accuracy (\%)}\\
+\cmidrule(lr){3-6}\cmidrule(lr){8-9}
+Reader & Fit & 1 & 2 & 3 & 4 & $G_1-G_4$ [95\% CI] & Random & Unaided\\
+\midrule
+\rows{slots}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Four-solver SQL.} Each position holds Granite before replacement and Mistral afterward. Random uses the same independently fixed permutation per question for both versions and reports upgraded accuracy.}
+\end{widepanel}
+\begin{widepanel}
+\begin{tabular}{llrrr}
+\toprule
+Reader & Fit & Change in $A$ & Change in $F$ & Change in $R$\\
+\midrule
+\rows{schedule}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Four-solver SQL under two fixed schedules.} Differences from \logged{} on the upgraded pool with paired 95\% intervals. We take the minimum of the aggregate accuracies within each bootstrap draw when estimating $F$.}
+\end{widepanel}
+\end{minipage}}]
+
+\paragraph{What changes in the list.}
+For each slot we retain the other three proposals in the relative order OLMo, Qwen, Phi-4. Collection instead samples a permutation per question. If every proposal fails we use the reference SQL as the target under all policies. Mix adds an unaided example every fifteenth question to \redraw{}. Tags also train the reader to generate a pass bit per proposal before the answer. The grader removes these predicted tags. No oracle labels are shown at inference.
+
+\paragraph{Cost and simple alternatives.}
+For the two schedules we order the models using mean batch-one generation times measured on an H100 on 32 questions, then reverse that order. This does not simulate a race across requests. The four-solver fallback takes the first query that executes in descending order of measured solo accuracy, defaulting to the top solver. A normalized string majority scores 58.03\%, with the same privileged tie priority. At least one proposal is correct on 68.74\%. A reader incurs a generation beyond the solver calls. Our comparisons do not price these costs.
+
+\twocolumn[{\begin{minipage}{\textwidth}
+\section{Table arithmetic with fixed solvers}
+\label{app:math}
+\begin{widepanel}
+\begin{tabular}{lllrrrrr}
+\toprule
+Reader & Pool & Policy & $A$ & $F$ & $R$ & Unaided & Conflict $D$ [95\% CI]\\
+\midrule
+\rows{factor}
+\bottomrule
+\end{tabular}
+\caption{\textbf{TabMWP.} Accuracy in percent over 600 questions. Conflict $D$ (pp) uses 191 questions. Full retains the eligible single winners. Cap equalizes their source counts and limits ties. Mix adds unaided practice to \redraw{}. Tags adds supervision for the verification bits to Mix.}
+\end{widepanel}
+\end{minipage}}]
+
+\paragraph{Inputs and grouping.}
+We keep free-response items with integer or decimal answers. The reader receives the table, question, title and unit when present, and either both drafts or neither. The numerical tolerance is the larger of $10^{-4}$ and $10^{-4}$ times the absolute gold value. We bootstrap groups defined by school grade and the first 24 characters of the table title. This proxy can merge different tables or split related examples. The 314 groups therefore need not correspond to unique tables.
+
+\paragraph{What was varied.}
+For each reader and pool we cross the choice of \logged{} or \redraw{} with the inclusion of unaided examples. The full pool contains 831 eligible questions. The capped pool uses 350 ties and ten single winners from each solver. We shuffle the lists within each type before sampling. Both histories use a fresh deterministic draw per question for the counterfactual presentation, so adding practice does not advance an order sampler. We train for two epochs. Mix adds an unaided presentation every eighth item. The resulting runs have more updates than their assisted-only counterparts. Tags additionally predict a binary vector of correctness before producing the answer. We strip that prefix for scoring.
+
+\paragraph{Interpreting the failure.}
+With capped training the paired mean change from independent redrawing is $-5.08$ [$-7.98$, $-2.52$] points for OLMo and $-16.17$ [$-21.94$, $-11.89$] for Qwen. With full training it is $-0.56$ [$-1.69$, 0.53] and $-1.11$ [$-2.25$, $-0.34$]. The pool comparison changes training volume as well as conflict composition. Neither comparison isolates length. The full test set has 355 distinct ties, 186 Phi-only wins, five Granite-only wins and 54 double failures. Phi's and Granite's accuracies are 90.17\% and 60.00\%.
+
+\paragraph{Two different generalization tests.}
+With in-domain training we fix the pair after development and test new questions. The separate transfer uses the same test questions with Mistral Small 24B and Gemma 4 12B, scoring 83.67\% and 88.50\% alone. These proposals produce 49 conflicts, 492 distinct ties and 59 double failures. Only the order varies at evaluation.
+
+\twocolumn[{\begin{minipage}{\textwidth}
+\section{Two public sources of ties}
+\label{app:public}
+\begin{widepanel}
+\begin{tabular}{llrrrrrr}
+\toprule
+Reader & Fit & Original & First & Last & Mean & Malformed & $D$ [95\% CI]\\
+\midrule
+\rows{gen}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Direct selection on GenSelect.} Accuracy of selecting the unique winner in the original display or with the winner placed first or last. Mean averages just the latter two positions. Malformed reports parse failures in the original display.}
+\end{widepanel}
+\begin{widepanel}
+\begin{tabular}{lrrr}
+\toprule
+Reader & Reduction in $D$ & Gain with winner last & Change in mean\\
+\midrule
+\rows{genchange}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Paired changes from permuting the training display.} Reduction is original minus permuted. The remaining columns are permuted minus original in percentage points.}
+\end{widepanel}
+\begin{widepanel}
+\begin{tabular}{lrrrr}
+\toprule
+Tie treatment & Sequence margin & Per token & Win (\%) & Strict (\%)\\
+\midrule
+\rows{preference}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Preference optimization from the Zephyr SFT checkpoint.} Sequence margin is the mean log probability difference (nats) in favor of the released choice on 270 actual equal-score test pairs. Per token normalizes each answer separately. Win and Strict use summed scores, on tied and 1,728 strictly scored pairs respectively.}
+\end{widepanel}
+\end{minipage}}]
+
+\paragraph{Visible alternatives.}
+At revision \texttt{d3d08664}, shards 0, 7 and 13 contain 121,204 raw records. The training intervention keeps compact lists of three to six solutions with a passing teacher choice, recoverable indices and a verifiable final answer. The original teacher chooses the earliest passer in 56.70\% of the selected training ties, against a within-list uniform expectation of 48.19\%. These frequencies differ from those in the wider audit. We separate training and test by problem hash.
+
+We fit rank-16 adapters for one epoch with an index and boxed-answer target. The selected solution digests match within each paired seed after length filtering. We remap the index after shuffling. The test requires a parsable choice, with a 48-token generation cap. Long inputs and format errors limit accuracy. Grading the numerical answer instead gives reductions in $D$ of 21.75 and 15.17 points. We evaluate our own readers on these records.
+
+\paragraph{Hidden alternatives.}
+An H4 discussion flagged first-maximum selection on equal scores \citep{h4issue}. In the binarized UltraFeedback data \citep{ultra,h4bin}, the earlier original slot wins 7,280 of 7,289 distinct normalized equal-score training pairs. Equal scores need not imply equal human quality. The DPO experiment initializes from the Zephyr SFT checkpoint \citep{zephyr}. We change only the handling of equal-score pairs, using the released order, its reverse, a random orientation, or the mean of both losses. The 61,038 eligible pairs include 7,290 raw ties after excluding identical responses. One differs only in whitespace. We train 61,024 pairs per seed after trimming, using rank 16, $\beta=0.05$, peak rate $5\times10^{-5}$ and batch size 32. The total token limit of 1,024 truncates 9,536 eligible pairs.
+
+The sequence margin changes by 5.35 [3.88, 6.87] nats between released and reversed treatments. The registered criterion required ordered effects on both scales after Holm correction ($p<0.01$) and strict accuracy equivalent within two points. The per-token test fails. Binary wins are also inconclusive.
+
+\twocolumn[{\begin{minipage}{\textwidth}
+\section{Source labels, sequential updates and reader scale}
+\label{app:extensions}
+\begin{widepanel}
+\begin{tabular}{llrrrrrr}
+\toprule
+& & & & \multicolumn{2}{c}{Winner first} & \multicolumn{2}{c}{Winner last}\\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Reader & Rule & Position gap & Label gap & Alpha & Beta & Alpha & Beta\\
+\midrule
+\rows{cues}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Crossing position with a source tag.} Gaps are first minus last and Alpha minus Beta, averaged over the other factor. The four cells give accuracy (\%) according to the sole winner's position and assigned label.}
+\end{widepanel}
+\begin{widepanel}
+\begin{tabular}{llrrrrr}
+\toprule
+& & After block 1 & \multicolumn{4}{c}{After block 2}\\
+\cmidrule(lr){4-7}
+Reader & Second rule & Unseen & Previous & New & Unseen & Unseen $D$ [95\% CI]\\
+\midrule
+\rows{switch}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Sequential mixed training.} Accuracy on conflicts held out from the first block's databases (57), the second block's databases (55) and unseen databases (289). Each row reports its own first-block fit.}
+\end{widepanel}
+\begin{widepanel}
+\begin{tabular}{lrrrrr}
+\toprule
+Reader & Base & Trained & $D_{\mathrm{First}}$ & $D_{\mathrm{Last}}$ & $\Delta$ [95\% CI]\\
+\midrule
+\rows{scale}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Reader scale on the same 289 BIRD conflicts.} Trained accuracy averages both histories and orders. This development study probes sensitivity to assignment, without changing solvers.}
+\end{widepanel}
+\end{minipage}}]
+
+\paragraph{Label assignment.}
+We cross three seeds with two mappings of generator to tag. On ties, Position rewards the first proposal and Tag rewards Alpha, both with varied order. Aligned always displays Alpha first and rewards it. Opposed always displays Beta first and rewards it. The latter two change the input distribution as well as credit. The four evaluation cells separate agreement from conflict between cues. Mapping is constant within a run, so the tag-only contrast averages over generator assignments.
+
+\paragraph{Sequential training.}
+We partition the training databases into blocks of ten and eleven. Each block includes ties and balanced single winners. We continue updating the adapter for two epochs per block with a new optimizer for the second. Equal repeats one randomly selected tied answer across both displays. The new rule is imposed externally. These results describe adaptation to a change in collection policy, without establishing spontaneous reinforcement.

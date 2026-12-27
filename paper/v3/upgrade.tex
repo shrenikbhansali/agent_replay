@@ -1,0 +1,44 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input tables/#1.tex }
+\makeatother
+\newcommand{\early}{\textsc{First}}
+\newcommand{\late}{\textsc{Last}}
+\newcommand{\eqp}{\textsc{Equal}}
+\newcommand{\logged}{\textsc{Logged}}
+\newcommand{\redraw}{\textsc{Redraw}}
+\newcommand{\pp}{\,pp}
+\newcommand{\tabhead}{\centering\small}
+\newcommand{\tight}{\setlength{\tabcolsep}{3pt}}
+\title{Who Benefits from a Better Solver?\\ How Tie-Breaking Shapes Learned Selection}
+\author{Anonymous authors}
+\begin{document}
+\maketitle
+\input{opening}
+\input{identification}
+\input{substitution}
+\input{practice}
+\input{discussion}
+\begingroup
+\raggedright
+\bibliography{references}
+\endgroup
+\clearpage
+\appendix
+\setcounter{dbltopnumber}{3}
+\input{protocol}
+\input{supplement}
+\end{document}

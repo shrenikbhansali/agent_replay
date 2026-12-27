@@ -1,0 +1,39 @@
+\section{What else can a tie teach?}
+
+\paragraph{Labels and changes over time.}
+A slot is only one feature that can predict a target. In a separate SQL experiment, we label the proposals Alpha and Beta, counterbalance which generator receives each label, and reward Alpha on ties while varying position. A sole winner labeled Alpha then enjoys an advantage of 73.53 points for OLMo and 45.39 for Qwen. Under position-only training, the corresponding label gaps are 1.04 and $-2.88$. Readers can learn to trust a displayed name without a stable relationship between the name and solver quality.
+
+The rule can also change with experience. After an initial block of \early{} training, we continue training on a second set of databases. Unseen Qwen conflict accuracy reaches 70.07\% if we continue with \early{}, 53.75\% if we switch to \late{}, and 69.67\% if we repeat a randomly chosen tied target in both orders. OLMo's corresponding scores are 54.33\%, 53.40\% and 56.69\%. Both readers reverse their positional preference after the switch to \late{}. The accuracy cost varies substantially (Appendix~\ref{app:extensions}).
+
+\paragraph{Does a larger reader avoid the problem?}
+On 289 held-out SQL conflicts, moving from Qwen2.5 7B to 32B increases mean trained accuracy from 74.08\% to 82.04\% and reduces $\Delta$ from 38.70 to 27.62 points. The larger model still makes substantially more mistakes when the correct proposal is in the disfavored position. Table~\ref{tab:main} tests upgrades only with the 7B and 8B readers.
+
+\paragraph{When the answer must change.}
+After separate training on GSM8K derivations, we ask the readers to transform an intermediate result on 320 constructed development items. Copying the intermediate value cannot answer the question. The estimated priority effects are $-1.09$ [$-3.12$, 0.94] and $+1.04$ [$-0.31$, 2.40] points. We test inventory counts, percentage changes, tiered billing and shipping fees. The \late{} Qwen reader follows an explicitly assigned premise on only about 39\% of these items. We therefore leave open how much the learned rule influences operations beyond reproducing a displayed answer.
+
+\section{Related work}
+
+\paragraph{Position and training data.}
+Alternative order can change model judgments \citep{judge,positionstable}. Swapping alternatives in training can improve judge consistency \citep{judgelm}. The positions of relevant passages during training can also affect learned retrieval \citep{denseposition}. \citet{exchange} randomize the position of answer-bearing documents during training. Our setting allows several correct proposals in the same list, so randomizing before selection can still leave position predictive. We hold constant the position of every passing proposal on every training input. Varying which answer gets credit within that input reveals a separate source of dependence on order.
+
+\paragraph{Verification and aggregation.}
+Verifiers can select among model solutions \citep{gsm,gensel}. Learned systems can rank and fuse proposals \citep{blender}, use models as successive aggregators \citep{moa}, or train directly on synthesized answers \citep{aft}. Related work studies biases during aggregation \citep{injection} and how to select a teacher answer for a student \citep{strong}. We keep the collection of teacher answers fixed and change how they are assigned. Replacing one solver tests the learned behavior under a concrete change to that interface.
+
+\paragraph{Tied preferences.}
+Extensions of direct preference optimization \citep{dpo} explicitly accommodate ties \citep{ties}. \citet{spurious} study spurious features in preference learning and use equal-utility pairs for regularization. Our main intervention assigns credit under supervised learning with visible alternatives. Related evidence arises when the alternatives are hidden. Reversing equal-score preferences in an UltraFeedback experiment changes sequence margins but fails our joint criterion on normalized margins (Appendix~\ref{app:public}).
+
+\section{Conclusion}
+
+The choice between two passing answers changes where a future solver upgrade pays off. Log all proposals, their order, the passing subset and the selected target. Evaluate each replacement in place across slots on the same questions. One reader reveals sensitivity. Matched training histories identify the contribution of the tie rule. Check absolute performance against the unadapted reader, a single solver and a simple fallback before treating a smaller gap as progress.
+
+\section*{Limitations}
+
+The upgrade results concern short lists, low-rank updates to two reader families and automatic verifiers. A database instance can admit wrong queries, tests can miss bugs, and faulty reasoning can yield the right number. Chronological separation cannot exclude pretraining exposure. Our subsets and grading differ from official benchmark protocols.
+
+Our controlled policies deliberately choose opposite winners on every distinct tie. The effect in practice depends on the frequency and structure of ties. The public intervention uses a filtered subset and a direct selection target. It cannot establish prevalence in production.
+
+Intervals condition on the generated proposals. Ten SQL databases and three training seeds limit precision. Readers share examples. Python is the independent replication of the SQL upgrade. We do not estimate live arrival patterns, equal-cost performance or recovery through repeated interaction.
+
+\section*{Ethical considerations}
+
+Executing generated programs poses risks even when they pass tests. Our experiments use bounded execution and read-only database access. The fallback assumes an environment where testing is permitted and isolated. We report aggregates without redistributing generated code or private tests.

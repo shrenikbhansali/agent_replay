@@ -1,0 +1,33 @@
+\section{Should a collector shuffle the proposals?}
+\label{sec:practice}
+
+A collector rarely trains two versions of a reader just to compare their histories. A practical alternative is to change \emph{when} it shuffles. In both policies below, we sample a collection order, grade the proposals and choose the first passing one. \logged{} displays that order during training. \redraw{} independently samples a fresh order after the target is fixed. Both randomize the position of each solver. Only \redraw{} breaks the link between display position and the tie rule. Both use one assisted presentation per question. This intervention can change the display on single winners too.
+
+A small slot gap is compatible with two equally bad orders. We report their mean accuracy $A$, the lower of the two aggregate accuracies $F$, and the fraction of questions solved in both orders $R$. In particular, $F$ measures a choice between two fixed schedules. A system may solve different questions under each, so $R$ can be much lower. We include unadapted readers and compare against using the strongest solver directly.
+
+\paragraph{Four SQL proposals.}
+We extend the experiment to a list of four, replacing Granite 3.3 8B \citep{granite} with Mistral Small 24B alongside OLMo, Qwen and Phi-4. The replacement gains 25.05 points alone. We insert it into each possible position, keeping the other drafts in place. Under \logged{}, the difference between upgrading the first and fourth slots is 7.89 points for OLMo and 6.21 for Qwen. Under \redraw{}, these gaps shrink to 1.89 and $-1.07$.
+
+For a separate test of the upgraded system, we order all four drafts by mean single-request generation time and reverse that order. \redraw{} improves $F$ by 6.32 [3.50, 8.88] and 3.96 [1.70, 5.83] points (Table~\ref{tab:policy}). Mean gains are smaller, 1.89 and 1.52. A direct paired comparison gives a reduction of 6.00 [2.70, 9.35] and 7.28 [2.73, 12.40] points in the first-versus-fourth gain gap (Appendix~\ref{app:policy}). Even Qwen's improved 57.49\% mean trails Mistral alone at 58.24\%. Taking the first executable query in descending order of solver accuracy reaches 61.35\%. This last comparison uses a ranking estimated on the evaluation set, so it is a privileged reference.
+
+\paragraph{Python.}
+The gap $G_1-G_2$ under \logged{} is 5.59 points for OLMo and 4.61 for Qwen. Under \redraw{} the estimates fall to $-0.39$ and $0.10$. The mean accuracy of the upgraded system changes by $+0.10$ [$-1.31$, 1.31] and $-0.69$ [$-2.33$, 0.84] points. The gain gaps shrink by 5.98 [1.79, 10.47] and 4.51 [1.09, 8.46] points in an exploratory paired analysis.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/schedule.pdf}
+\caption{\textbf{The training policies change rank.} Expected accuracy for Qwen on the Python upgrade under random placement independent of problem content. Lines interpolate the two measured orders. The public-test fallback ignores order. The replacement alone scores 27.94\%.}
+\label{fig:schedule}
+\end{figure}
+
+Which system would we choose on accuracy? The highest two-order mean among our in-domain trained readers is 28.58\%. Unadapted Qwen reaches 30.15\%. A simple fallback runs the public tests on both proposals and uses the sole passer when there is one. Otherwise it returns the stronger solver's program. This achieves 33.24\%, close to the 33.82\% of questions with any passing proposal. The implementation ranks by evaluation accuracy, but the development ranking induces exactly the same decisions for both pairs. The fallback needs public tests and two generations. Its usefulness depends on having that information and budget.
+
+\paragraph{When the choice reverses.}
+Suppose the replacement appears first with probability $p$ independently of the question. Its expected system accuracy is the weighted average of the two orders (Figure~\ref{fig:schedule}). For Qwen, the advantage of \redraw{} over \logged{} is approximately $0.59-2.55p$ points. It is positive when the new solver always appears last, and negative when it always appears first. This crossover is descriptive. The unadapted reader and fallback each outperform both collection policies across the entire range. Choosing which fit to serve solely by order sensitivity would miss that simpler decision.
+
+\paragraph{A counterexample in table arithmetic.}
+We preregistered a harder test of shuffling on 600 TabMWP problems from 314 grade and title groups. We hold Phi-4 and Granite fixed. In one training regime we cap ties and balance the number of examples won exclusively by each solver. This leaves 350 training ties and just ten sole wins per solver before batch trimming. Of 191 evaluation conflicts, Phi-4 wins 186.
+
+After \redraw{}, Qwen's first-position advantage on conflicts falls from 54.97 to 3.32 points. Yet its conflict accuracy falls from 69.4\% to 18.9\%, and full-workload accuracy falls from 81.42\% to 65.25\%. OLMo loses 5.08 points overall. The weaker solver's proposals are about half as long on this test. Length varies with solver identity, so the experiment cannot isolate a preference for brevity.
+
+Retaining the full pool of single winners reduces the losses to 1.11 points for Qwen and 0.56 for OLMo. Adding supervision to predict which proposals pass and mixing in unaided examples recovers 17.36 points over capped Qwen \redraw{}, only 1.19 over capped \logged{}. With the full pool, mixing unaided examples into \redraw{} improves Qwen's unaided accuracy by 5.83 points over \logged{} to 78.94\%. The unadapted reader scores 90.33\% unaided. Appendix~\ref{app:math} reports all combinations.

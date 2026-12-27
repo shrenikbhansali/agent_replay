@@ -1,0 +1,24 @@
+\begin{abstract}
+When several model outputs pass a verifier, which one should become the training target? We show that this choice affects how much a system benefits from a better solver later. We train language models to produce a final answer given two proposals. Two training runs see the same prompts and the same collection of correct targets in each update. They differ only in which proposal wins a tie. On new problems with a single correct proposal, the runs learn opposite preferences for where it should appear. We then freeze the readers and replace one solver, keeping its position fixed. Across BIRD SQL and a preregistered LiveCodeBench evaluation with OLMo and Qwen readers, the upgrade gains 4.80--5.60 percentage points more in the position favored by training. Most of the Python effect comes from answers that exactly reproduce a proposal. Randomizing display order after selection narrows the gap but costs up to 16.17 points of accuracy when we restrict single-winner training examples on TabMWP. We recommend evaluating component upgrades in both orders and comparing the resulting system with a simple execution fallback.
+\end{abstract}
+
+\section{Introduction}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/crossover.pdf}
+\caption{\textbf{One solver upgrade, two training histories.} Each line is a frozen OLMo reader on the same 340 Python problems. Only the training rule for ties differs. Each point compares the new and old solvers in the indicated slot, next to the same alternative. Table~\ref{tab:main} gives the paired uncertainty.}
+\label{fig:cross}
+\end{figure}
+
+A coding assistant asks two models for programs. A third model reads both drafts and returns a solution. The team replaces one of the two solvers with a model that solves 30 more problems out of 340 on its own. How many more problems will the assistant solve?
+
+In Figure~\ref{fig:cross}, the answer ranges from less than one to about 21, averaged over training seeds. Both numbers describe the same reader using the same new programs. The difference is whether the upgraded solver supplies the first draft or the second. For another reader trained from the same checkpoint, the better position reverses.
+
+The source of this reversal is a decision made long before the upgrade. To train a reader, a collector can run tests on the proposals and keep the first program that passes. This supplies the correct target whenever only one passes. When both pass, it also tells the reader which of two acceptable solutions to reproduce. A collector that keeps the last passing program would teach the opposite rule. Both can randomize where each solver appears. Both can achieve perfect training target validity.
+
+This leaves a gap in how we evaluate systems that learn from model outputs. Work on aggregation asks how well a model combines proposals \citep{blender,moa,aft}. Work on position bias asks whether a judgment changes when we reverse the alternatives \citep{judge}. We ask how a decision made when the verifier was \emph{indifferent} affects what happens when one of the solvers \emph{changes}. Simply swapping proposals at inference cannot identify which part of a reader's behavior came from its training history.
+
+We isolate that history by presenting both orders of every retained pair. Under either tie rule, the reader sees the same prompts, the same answers as targets within an update, and identical demonstrations of how to reject a wrong proposal. Only the pairing of a prompt with a target can differ. We first test whether this changes choices on new questions with a unique winner. We then measure how much of a solver improvement reaches the final answer, including on problems where both solvers fail.
+
+Three findings guide the evaluation. First, the effect survives holding the final numerical answer fixed even when the target derivation changes. An intervention on public mathematical selection data also changes how much the winner's position matters. Second, across two executable tasks, the slot favored by training transmits more of the replacement's gains \emph{and} more of its regressions. Finally, making gains similar across slots can leave a reader reliably choosing weak answers. We therefore separate sensitivity to training, the benefit of an upgrade, and the absolute quality of the deployed system.

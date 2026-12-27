@@ -1,0 +1,91 @@
+\section{Replacing a solver}
+\label{sec:upgrade}
+
+A preference measured on conflicts can disappear in a benchmark average. Suppose one solver wins half the disagreements and the other wins the rest. A reader that always takes the first solution scores equally well in either fixed order. Now replace one solver with a stronger one. Its new successes can change the balance even if the reader never changes.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrrrr}
+\toprule
+& & \multicolumn{2}{c}{\early{} gains} & \multicolumn{2}{c}{\late{} gains} & \multicolumn{2}{c}{Gain by training priority} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Task & Reader & Slot 1 & Slot 2 & Slot 1 & Slot 2 & Favored & Disfavored & $I$ [95\% CI]\\
+\midrule
+\rows{upgrades}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Where does a better solver help?} Each of the first four numbers is the change in system accuracy (pp) after replacing one solver in place. Favored averages \early{} in slot 1 and \late{} in slot 2. Disfavored averages the other diagonal. All 934 BIRD and 340 LiveCodeBench questions contribute. Intervals use the paired contrast, computed before rounding.}
+\label{tab:main}
+\end{table*}
+
+\subsection{The same upgrade in both slots}
+
+For each reader family, train \early{} and \late{} on proposals from the original solver pair, then freeze them. On each evaluation question, keep one proposal fixed. Put the incumbent in slot $j$ and the fixed proposal in the other slot. Replace only the incumbent's text with the new solver's proposal. Repeat for $j=1,2$. This gives eight final answers per question and seed across training rules, slots and solver versions. The reader never sees both versions at once.
+
+Let $G_{p,j}$ be the percentage-point change in final task accuracy after the replacement, for training rule $p$ and slot $j$. We compare the average gain in the slot that training favored with the gain in the other slot,
+\begin{align}
+ I ={}& (G_{\mathrm{First},1}+G_{\mathrm{Last},2})/2 \nonumber\\
+      &-(G_{\mathrm{First},2}+G_{\mathrm{Last},1})/2.
+\label{eq:i}
+\end{align}
+Any common advantage of upgrading slot 1 cancels, as does any advantage of one training rule shared by both slots. The comparison keeps all questions. Restricting it to conflicts would change the population after replacement. On LiveCodeBench, for example, there are 37 conflicts before and 47 after.
+
+\paragraph{SQL development study.}
+We build a database-disjoint split from BIRD training data. Of 2,117 questions on 21 databases, we use the distinct ties and a balanced subset of single winners to train the readers. The matched histories retain 1,040 presentations per epoch. Evaluation covers 934 questions on ten other databases. Holding OLMo 3 7B fixed, we replace Qwen3-8B with Mistral Small 24B \citep{mistral}. Solo execution accuracy increases from 48.29\% to 58.24\%. We used this evaluation bank during development, including for earlier studies of other solver pairs.
+
+\paragraph{Independent Python confirmation.}
+We use a chronological split of LiveCodeBench \citep{lcb}. The training pool has 474 problems. The original pair supplies 110 distinct ties and 106 single winners. We choose a triplet on 221 development problems and fix it together with the adapters, analysis and predictions before evaluating 340 later problems from 79 contests. We hold Phi-4 14B \citep{phi} fixed and upgrade OLMo 3 7B to OLMo 3.1 32B. Solo accuracy increases from 19.12\% to 27.94\%, moving from below to above Phi-4 (25.88\%). We evaluate generated Python on public tests and up to 40 eligible private tests per problem. Appendix~\ref{app:design} details the scoring, exclusions and execution checks.
+
+\subsection{Training changes the return on the upgrade}
+
+The gain is larger in the training-favored slot in every comparison (Table~\ref{tab:main}). On SQL, the OLMo reader gains 6.82 points there and 1.21 in the other slot. The corresponding Qwen gains are 8.23 and 3.09. The differences persist after omitting any single database. The Python replication yields $I=5.00$ for OLMo and $4.80$ for Qwen. Even the smallest individual seed estimate across the four comparisons is positive at 3.53 points (Appendix~\ref{app:cells}).
+
+The slot effect can be easy to miss if a team inspects only averages. On Python, averaging the two orders gives the upgraded OLMo reader 27.30\% after \early{} training and 27.06\% after \late{}. Their mean scores differ by less than a quarter point. Yet they disagree sharply about where the new solver helps. As a control, choosing a tied target independently of display order and repeating it in both orders yields $G_1-G_2$ of $-0.78$ and $-1.08$ points for OLMo and Qwen. Both intervals include zero.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.99\textwidth]{figures/margins.pdf}
+\caption{\textbf{The preferred slot also transmits regressions.} We partition questions by the change in the replaced solver's pass status. Each point is a contribution to the full-workload interaction $I$. Contributions add across the three panels within a row. Lines show paired 95\% intervals. Axes differ by panel. Only seven Python questions are new failures.}
+\label{fig:parts}
+\end{figure*}
+
+\subsection{Which answers account for the effect?}
+\label{sec:parts}
+
+We decompose the result in two ways after evaluation. Both decompositions use the original full denominator. They describe where the measured effect occurs.
+
+\paragraph{Improvements and regressions.}
+The replacement newly solves 153 SQL questions but loses 60 that the incumbent solved. The corresponding counts are 37 and 7 in Python. For each group, set the final-answer scores outside the group to zero and recompute Eq.~\ref{eq:i}. A third group contains questions where the solver's pass status stays the same, even if its text changes.
+
+Figure~\ref{fig:parts} shows why the net effect understates the stakes of placement. For OLMo on SQL, new passes contribute $+8.85$ points to $I$. Regressions contribute $-3.41$, leaving $+0.16$ from the other 721 questions. The same pattern holds across both reader families and tasks. A position that helps a new correct solution reach the final answer can also expose the system to a new error.
+
+\paragraph{Exact reproduction.}
+The Python reader may correct either program. How often does the effect require a different output? We split each success indicator into two disjoint events. The answer either exactly matches one of the displayed programs after extracting code and trimming outer whitespace, or it differs from both. We apply Eq.~\ref{eq:i} separately to each indicator.
+
+Exact copies that pass contribute 4.31 points for OLMo [1.61, 7.46] and 4.31 for Qwen [1.34, 7.28]. Other successes contribute only 0.69 [$-0.06$, 1.68] and 0.49 [0.00, 1.32]. This puts a concrete limit on what the experiment demonstrates. Most of the measured effect concerns which available answer the reader returns. Even a changed program can differ only in formatting. These data give little evidence of an effect on independent synthesis.
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{llrrrrrrrr}
+\toprule
+& & Base & \multicolumn{3}{c}{\logged} & \multicolumn{3}{c}{\redraw} & \redraw\\
+\cmidrule(lr){3-3}\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Task & Reader & $A$ & $A$ & $F$ & $R$ & $A$ & $F$ & $R$ & Unaided\\
+\midrule
+\rows{policy}
+\bottomrule
+\end{tabular}
+\caption{\textbf{More even gains can accompany lower accuracy.} All entries are percentages. Base is the unadapted reader. $A$ averages two orders, $F$ takes the lower aggregate accuracy, and $R$ requires success in both. SQL uses the four-solver upgrade in measured mean speed order and its reverse. Code uses the two-solver Python upgrade. Math uses the capped TabMWP training pool with a fixed pair. The best individual solvers score 58.24\%, 27.94\% and 90.17\% respectively.}
+\label{tab:policy}
+\end{table*}
+
+\subsection{Predicting the change}
+
+For a designated solver, let $H$ be half the difference between \early{} and \late{} in the advantage of putting that solver first, across all questions. Then $I=H_{\mathrm{new}}-H_{\mathrm{old}}$ by construction. On conflicts, a win for the designated solver contributes with the opposite sign from a win for the fixed solver. If the reader responds equally strongly to either winning, and the remaining questions contribute zero on average, $H$ equals the signed solo accuracy gap times that response (as a proportion). If the response remains stable under replacement, the fixed solver cancels on subtraction.
+
+This gives a conditional prediction. Multiply the original development $\Delta/100$ by the replacement's solo improvement on the target workload. We fixed the coefficients (0.5114 and 0.4697) before seeing the new Python grades. With the measured solo improvement of 8.82 points, this predicts 4.51 and 4.14. The mean absolute error is 0.57 points, compared with 4.90 for zero and 3.92 for always copying the rewarded position.
+
+These two predictions share one target set. A retrospective check shows that carrying forward the two development values of $I$ unchanged does even better, with 0.43 points of error. A pooled slope ties the reader-specific slopes in mean absolute error. The prospective calculation locates the effect reasonably well here. Its assumptions and comparative performance need more independent replacements.
+
+\paragraph{Changing tasks as well as solvers.}
+We also applied the frozen SQL readers to the Python upgrade without Python training. Qwen retains $I=3.53$ [0.89, 6.87], while OLMo gives $-0.15$ [$-1.81$, 1.54]. A separate preregistered transfer test uses new Mistral and Gemma proposals on TabMWP \citep{tab,gemma}. On 49 conflicts, $\Delta$ is 26.53 [10.13, 45.54] for Qwen and 3.06 [$-1.67$, 8.33] for OLMo. Even Qwen's large conflict effect gives $H=-0.72$ on the whole set. The direction of transfer depends on the setting. These comparisons cannot attribute it to architecture.

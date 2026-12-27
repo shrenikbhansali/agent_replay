@@ -1,0 +1,75 @@
+\section{Changing just the assignment on ties}
+\label{sec:assign}
+
+For question $q$, two \emph{solvers} propose $x$ and $y$. We grade each with the same task-specific check. A \emph{tie} here means two distinct proposals pass. A \emph{conflict} has one passing proposal. Correctness throughout is relative to the check. A generative \emph{reader} sees the question and the two proposals without their model names or scores. It can return either one or write a different answer.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{Both pass} & \multicolumn{2}{c}{Only $x$ passes}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Prompt order & $xy$ & $yx$ & $xy$ & $yx$\\
+\midrule
+\early{} target & $x$ & $y$ & $x$ & $x$\\
+\late{} target & $y$ & $x$ & $x$ & $x$\\
+\bottomrule
+\end{tabular}
+\caption{\textbf{The intervention.} Each adjacent pair of columns belongs to the same update. Within each case, the two rows have identical prompts and target counts. Only on a tie does the assignment change.}
+\label{tab:assign}
+\end{table}
+
+\paragraph{Two histories with identical margins.}
+For each question with a passing answer, pair the two display orders in the same optimizer update (Table~\ref{tab:assign}). Train one reader to return the first passing proposal (\early) and another the last (\late). On a conflict both return the sole winner twice. On a tie each returns $x$ once and $y$ once. We match initialization, the sequence of prompts, the multiset of targets by question, and all single-winner examples within a seed. Identical successful proposals, where retained, cannot change a target. We keep the original solver outputs fixed throughout.
+
+Let $\ell(xy,x)$ be the loss at common weights for predicting $x$ given the order $xy$, suppressing $q$. On a tie, the difference between the two mean losses is
+\begin{align}
+\tfrac12\big[&\ell(xy,x)-\ell(xy,y)\nonumber\\
+             &-\ell(yx,x)+\ell(yx,y)\big].
+\label{eq:mixed}
+\end{align}
+Any term depending only on the order or only on the target cancels. The same holds for its gradient. A term depending on whether the target appears first survives. This explains how the supervision can differ with every marginal count fixed. It makes no assumption that training will find this particular rule.
+
+\paragraph{Measuring the rule.}
+On held-out conflicts, let $D_p$ be the accuracy of reader $p$ with the winner first minus its accuracy with the winner last. We measure the effect of the assignment by
+\begin{equation}
+\Delta=(D_{\mathrm{First}}-D_{\mathrm{Last}})/2.
+\label{eq:delta}
+\end{equation}
+A reader that always copies the rewarded position under either rule gives $\Delta=100$ percentage points. An equally strong preference for the first position in both fits gives zero. A positive $\Delta$ can occur even when both fits prefer the same slot, so we report both signed gaps. We count failed outputs as incorrect.
+
+\paragraph{Estimation.}
+Unless stated otherwise, we train OLMo 3 7B Instruct and Qwen3-8B readers \citep{olmo,qwen} using low-rank adaptation \citep{lora} with three paired seeds. Evaluation is greedy. We report accuracies in percent and differences in percentage points (pp). Pointwise 95\% percentile intervals use 10,000 paired bootstrap draws, resampling task clusters and seeds independently and keeping every order, policy and solver version together. Clusters are databases for SQL, contests for Python, grade and title groups for TabMWP, and problems for other math tasks. Our estimands average over questions, so larger clusters contribute more. These intervals condition on the fixed proposal banks.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrr}
+\toprule
+Test bank & Reader & Conflicts & $D_{\mathrm{First}}$ & $D_{\mathrm{Last}}$ & $\Delta$ [95\% CI] & Stricter $\Delta$ [95\% CI]\\
+\midrule
+\rows{origins}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Tests with one correct proposal.} The SQL readers learn on Spider and the arithmetic readers on GSM8K. Each sign reversal concerns problems where the verifier would settle the choice. Stricter checks retain SQL column order or require a marked final answer. BIRD here is the development set, separate from the upgrade study.}
+\label{tab:origins}
+\end{table*}
+
+\section{What do ties teach about disagreements?}
+\label{sec:conflict}
+
+\paragraph{Programs.}
+We start with 1,482 Spider training questions \citep{spider} with at least one passing SQL query from OLMo or Qwen. Of these, 559 have a single winner, 220 have identical successful proposals and 703 have distinct successes. The assignment can change only on the last group. We evaluate on disjoint databases from Spider and BIRD \citep{bird}.
+
+On 305 Spider conflicts, the OLMo reader trained with \early{} succeeds 89.2\% of the time when the winner is first and 56.0\% when it is last. After \late{} training the rates are 52.6\% and 92.7\%. Both readers saw exactly the same examples of rejecting wrong proposals. Changing what happened on \emph{other} examples reverses which order works better here. Both model families reverse on both SQL banks (Table~\ref{tab:origins}).
+
+One SQL query can agree with a reference by accident \citep{suite}. We therefore repeat the comparison with a stricter grade and check training ties after changing database contents. Of 703 distinct ties, 693 survive two perturbations. Residual semantic errors remain possible.
+
+\paragraph{Different derivations of the same number.}
+The SQL intervention changes which program to emit. Does it matter which explanation to emit when the answer itself is fixed? We independently train on 720 retained GSM8K questions \citep{gsm}. On 692 the solvers give different derivations ending in the correct number. On the other 28 there is one winner. The target number is thus identical for every question in every display under either rule. The choice of which derivation to reward still identifies a position.
+
+On new GSM8K conflicts the effect reaches 70.5 points for OLMo and 20.5 for Qwen. It persists on SVAMP \citep{svamp} and when we require an explicit final answer line. This regime has unusually many ties. It tests whether the signal can operate through the derivation alone. The estimates cannot tell us how often a typical training run encounters such supervision.
+
+\paragraph{A public training workflow.}
+To see whether selection conventions occur outside our constructed pairs, we audit three of fourteen shards of the GenSelect portion of OpenMathReasoning \citep{omr,gensel}. Each record presents proposed solutions and a teacher selection. Among 38,824 gradable records we find 8,706 distinct ties. The earliest passing candidate wins 57.02\% of these ties. Choosing uniformly among the passing candidates in each record would give 38.10\%. Candidate quality may vary with rank, so this observation alone cannot establish what a reader learns.
+
+We sample 1,000 ties and 1,000 single winners for retraining. Length and batch limits leave 1,872 records for OLMo and 1,824 for Qwen. One fit sees the original list. The other sees a random permutation with the target index updated to preserve the selected solution. Both predict an index and a final answer. On 400 disjoint single-winner problems, moving the winner from last to first helps the original fit by 25.75 points for OLMo and 18.17 for Qwen. Permutation cuts these advantages by 22.00 [14.25, 29.25] and 15.25 [4.33, 31.25] points. Changing the displays also changes single-winner examples, so this comparison identifies the effect of the broader pipeline. It has a cost. Both readers improve with the winner last but lose accuracy with it first (Appendix~\ref{app:public}).
