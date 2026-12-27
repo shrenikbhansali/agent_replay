@@ -98,19 +98,35 @@ def verify():
     import sys
 
     sys.path.insert(0, str(ROOT / "src"))
-    from tiebench.check_joint import validate
+    from tiebench.check_joint import validate, EXTRA
+    from tiebench.categorical import from_counts
 
     records = report("joint_information")
     assert records["plan"] == digest("prereg/v4_joint_information.md")
     assert records["followup"] == digest("prereg/v4_joint_followup.md")
     n, _, cert = validate(records)
     assert n == 3024
+    for panel in records["panels"].values():
+        for card in panel["results"].values():
+            for p in card["parts"]:
+                for level in ("triples", *EXTRA):
+                    assert from_counts(p["observed"], level) == p["bounds"][level]
     assert [
         cert[k] for k in ("margins", "triples", "joint_solo", "pairwise", "condition", "grouped")
     ] == [0, 2, 8, 10, 9, 10]
     assert [cert[a + b] for a, b in product("SGB", repeat=2)] == [8, 2, 2, 2, 2, 2, 2, 2, 3]
     base = records["panels"]["bird_qwen3"]["results"]["orig"]
     assert base["bounds"]["joint_solo"]["positive"] == [0, 228]
+    for i in (0, 3):
+        assert (
+            sum(
+                n
+                for p in base["parts"]
+                for code, n in p["observed"].items()
+                if code[i : i + 3] == "110"
+            )
+            == 251
+        )
     assert all(p["proofs"]["joint_solo"]["positive"][0].get("101101", 0) == 0 for p in base["parts"])
     extension()
     orderidentity()

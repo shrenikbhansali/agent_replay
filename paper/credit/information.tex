@@ -26,6 +26,21 @@ Suppose $n$ questions are evaluated. For writer $h$, let $p_h$ and $r_h$ count 1
 \end{align*}
 For the lower limit pair as many 101 triples together as possible. This leaves $n-\min(r_F,r_L)$ rows on which to minimize the 110 overlap. No table can beat this construction. Each joint 101 removes one row available for either positive event and raises the unavoidable positive overlap by at most one. Exchange the two events to get the upper limit. Sum the limits over strata. This also gives the Grouped column when strata additionally distinguish database, contest or grade and title.
 
+\paragraph{Adding one paired count.}
+There is also a simple solution for all nine choices of one grade from each writer. A joint success count and the two margins give a $2\times 2$ table. More generally let each writer group its eight triples in any way and retain the cross-tabulation of groups. Denote the two groups containing 110 by $A,B$ and the two containing 101 by $C,D$, in writer order. Use $|A\cup B|$ for the number of questions in at least one of these groups. Put
+\begin{align*}
+ d &=p_F+p_L-|A\cup B|,\\
+ t &=\min\{r_F,r_L,|C\cap D|\},\\
+ e &=\mathbf{1}\{A=C\ \text{or}\ B=D\}.
+\end{align*}
+Group equality here means the two types share a group for that writer. The sharp minimum of $P$ is $d_+$. To attain it, place 110 triples in $A\setminus B$ and $B\setminus A$ first, then minimize their intersection in $A\cap B$. Within each group assign all remaining triples to unused places on that writer's side. The sharp maximum is $\min(p_F,p_L,|A\cap B|)$ by filling the common cell first.
+
+For $P-R$ the lower limit becomes
+\[
+                 (d+et)_+-t.
+\]
+Indeed, reserving $u$ joint 101 cases removes exactly $eu$ places from the union available to 110. Hence any pairing with $R=u$ gives at least $(d+eu)_+-u$, which is nonincreasing in $u$. We can reserve $t$ such cases and apply the preceding construction to what remains. One of the two reverse margins or their common cell is then exhausted. Exchange 110 and 101 and negate to get the upper limit. This shows why a useful paired count can differ across writers. It depends on how much the measured groups restrict where the relevant outcomes can occur.
+
 \paragraph{An independent check.}
 There are only 64 possible grade patterns. For every column except Grouped, we minimize and maximize the count over all integer histograms satisfying the specified summaries. We check each endpoint with an attaining histogram and a rational inequality. If $Ax=b$ denotes a record and $c$ the count vector to minimize, a vector $y$ with $A^\top y\le c$ certifies $c^\top x\ge\lceil b^\top y\rceil$ for all feasible integer tables. Change the sign of $c$ for maximization. The released check uses integer arithmetic. The bounds concern logical possibilities for a summary, without positing a model that realizes every possible table.
 
