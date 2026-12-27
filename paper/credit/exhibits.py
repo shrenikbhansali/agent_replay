@@ -502,7 +502,81 @@ def others():
     v4("overrides/tab_lengths")
 
 
+def supporting():
+    # The original score-level runs for this archive were retired.
+    # Verify the surviving summary, certification, code and run count.
+    def archive(k, n):
+        src = "e24_e25_nonpos_dose"
+        d = old(src, k)
+        p = f"results/oral/{src}/checked_{k}.json"
+        script = "src/exp1307_nonpos_and_dose.py"
+        SOURCES[script] = h((BASE / script).read_bytes())
+        assert d["script_sha256"] == SOURCES[script]
+        assert n == len(d["checked_score_digests"]) == grab(p)["n_runs"]
+        return d["by_model"]
+
+    names = archive("src_model", 18)
+    length = archive("length", 18)
+    mixture = archive("tau_kappa", 24)
+    bias = archive("dose", 18)
+    for r, label in MODELS.items():
+        data = names[r]
+        row(
+            "names",
+            label,
+            *[num(data[key]["point"]) for key in ("D_src_tag0_pp", "D_src_tag1_pp")],
+            ci(data["Delta_src_pp"]),
+            ci(data["Delta_pos_residual_pp"]),
+        )
+        b = length[r]
+        row(
+            "length",
+            label,
+            *[ci(b["shortest_minus_longest_on_win_" + key + "_pp"]) for key in ("shorter", "longer")],
+        )
+    for label, key in zip(("55/45", "65/35", "80/20", "100/0"), ("weak", "genselect", "mod", "full")):
+        values = []
+        for r in MODELS:
+            card = bias[r]["paired_Delta_pos_pp"]
+            (b,) = [v for k, v in card.items() if k.startswith(key + "_")]
+            values.append(ci(b, d=1))
+        row("weak", label, *values)
+    for tau, p, k in [(20, 100, "tau020_k100"), (40, 75, "tau040_k050"), (100, 60, "tau100_k020")]:
+        row("mixed", f"{tau}", f"{p}/{100-p}", *[ci(mixture[r][k], d=1) for r in MODELS])
+    for i, (task, title, n, field) in enumerate(
+        (
+            ("public_bird", "BIRD dev", 1, "text"),
+            ("public_spider", "Spider", 1, "text"),
+            ("bird", "BIRD train", 2, "text"),
+            ("lcb", "LCB", 3, "grades"),
+            ("tab", "TabMWP", 2, "grades"),
+        )
+    ):
+        if i in (2, 3):
+            line("persistent")
+        for r, label in MODELS.items():
+            f = v4(f"failed_choices/{task}_{r}_{n}_{field}")
+            assert f["reader"] == r and f["kind"] == field and f["seeds"] == n
+            t = f["stats"]
+            main = t["001"]
+            cond = main["predictions"]["literal"]
+            row(
+                "persistent",
+                title,
+                label,
+                n,
+                len(f["solvers"]) - 2,
+                f"{t['all']['any_seed']}/{t['all']['n']}",
+                f"{main['any_seed']}/{main['n']}",
+                f"{t['001_screened']['any_seed']}/{t['001_screened']['n']}"
+                if task != "tab" and t["001_screened"]["n"]
+                else "--",
+                *[num(cond[k]["pp"], 1) for k in ("old", "rule", "screen")],
+            )
+
+
 def main():
+    supporting()
     train, d = getdata()
     pairdata(train, d)
     free()

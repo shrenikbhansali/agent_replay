@@ -52,7 +52,50 @@ def orderidentity():
             close(personal - benchmark, min(p, 1 - p) * int((a - b) * (c - d) == -1))
 
 
+def extension():
+    # Cross-check the surviving archived summaries independently.
+    p = "results/oral/e24_e25_nonpos_dose/"
+    for r in ("qwen3", "o37"):
+        names = read(p + "summary_src_model.json")["by_model"][r]
+        a, b, c = [
+            np.array(names[k]["per_seed"]) for k in ("D_src_tag0_pp", "D_src_tag1_pp", "Delta_src_pp")
+        ]
+        close(c, (a - b) / 2)
+        assert min(a) > 0 and max(b) < 0 and len(c) == 3
+        assert all(-3 < v < 3 for v in names["Delta_pos_residual_pp"]["ci95"])
+        dose = read(p + "summary_dose.json")["by_model"][r]
+        vals = dose["D_by_kappa_pp"]
+        for j, tag in zip(("010", "030", "060", "100"), ("weak", "genselect", "mod", "full")):
+            (diff,) = [v for k, v in dose["paired_Delta_pos_pp"].items() if k.startswith(tag + "_")]
+            close(diff["point"], (vals["k_p" + j]["point"] - vals["k_m" + j]["point"]) / 2)
+        for task, n, seeds, changes in [
+            ("public_bird", 1534, 1, 1),
+            ("public_spider", 1034, 1, 1),
+            ("bird", 934, 2, 6),
+            ("lcb", 221, 3, 1),
+            ("tab", 350, 2, 7),
+        ]:
+            mode = "grades" if task in ("tab", "lcb") else "text"
+            rec = report(f"failed_choices/{task}_{r}_{seeds}_{mode}")
+            assert rec["n"] == n and rec["plan"] == digest("prereg/v4_failed_choices.md")
+            tab = rec["stats"]
+            for k in ("forward", "reverse", "pairs"):
+                assert tab["all"][k] == sum(tab[f"{i:03b}"][k] for i in range(8))
+            assert tab["001"]["reverse"] == 0
+            assert tab["all"]["reverse"] == int(task == "bird" and r == "qwen3")
+            for a in tab.values():
+                assert a["n"] <= n and a["pairs"] <= changes * a["n"]
+                assert a["forward"] >= a["any_seed"] and a["any_seed"] <= a["n"]
+                assert a["forward"] + a["reverse"] <= a["pairs"] * seeds
+                assert a["forward"] == sum(sum(v["forward"]) for v in a["per_change"].values())
+                close(a["forward"] * 100 / (seeds * changes * n), a["full"]["pp"])
+            pred = tab["001"]["predictions"]["literal"]
+            close(pred["increment"]["pp"], pred["old"]["pp"] - pred["rule"]["pp"])
+            close(pred["over_screen"]["pp"], pred["old"]["pp"] - pred["screen"]["pp"])
+
+
 def verify():
+    extension()
     orderidentity()
     for key, expected in read("paper/credit/evidence.json")["sources"].items():
         assert digest(key) == expected, key

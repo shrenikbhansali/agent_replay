@@ -2,7 +2,7 @@
 
 [Read the manuscript](credit.pdf) · [Scientific plan](../../PAPER_V4_PLAN.md) · [Campaign evidence](../../CAMPAIGN_V4.md) · [Alternative paper on allocation](../v4/allocation.pdf)
 
-Working paper, 27 December 2026. This is an alternative to the upgrade-allocation paper. Both use the v3 two-solvers experiments. The new focus is what a model does with right and wrong advice on problems it can solve on its own. The paper does not require new access to prior reserves.
+Working paper, 27 December 2026. This is an alternative to the upgrade-allocation paper. Both use the v3 experiments with two solvers. The new focus is what a model does with right and wrong advice on problems it can solve on its own. The paper does not require new access to prior reserves.
 
 ## What the numbers mean
 
@@ -10,7 +10,7 @@ Working paper, 27 December 2026. This is an alternative to the upgrade-allocatio
 - The [common-order bound](../../prereg/v4_shared_order.md) measures the price of sharing a single presentation across these two different writers. It allows a common-order controller to know every potential outcome. It does not bound routing to another model, using deployment-specific logs, returning answers directly or querying multiple orders. The [calibration rule](../../prereg/v4_order_log.md) uses old ungraded traces. Its stated expected error runs over draws from the fixed available bank.
 - The [source-label result](../../prereg/v4_cue_switch.md) requires sixteen outcomes per question and seed, with the generator assigned to Alpha switched for the second pair of fits. It balances target frequencies across mappings. The six-response test balances them in every microbatch.
 - [Chronological Python](../../paper/v3/README.md) concerns a previously specified replacement contrast. The manuscript reads only aggregate results for that test. The public-list comparison is a single-seed pilot with reporting failures reconstructed from stored scores. Both limitations are explicit.
-- [Public BIRD and Spider, plus APPS](../../prereg/v4_crossover.md) have an independent test and [adapter lock](../../results/v4/crossover_lock.json). No pending, partial or unverified transfer is counted in this draft. A failure to replicate should change the abstract and title.
+- [Public BIRD and Spider, plus APPS](../../prereg/v4_crossover.md) have an independent test and [adapter lock](../../results/v4/crossover_lock.json). The six-response test awaits independent evaluation. The separate [eight-response comparison](../../prereg/v4_failed_choices.md) uses the first complete seed of public SQL writer strings and checked solver proposals only. It makes no claim about the execution accuracy of new SQL writer outputs. A failure to replicate should change the abstract and title.
 
 ## Rebuild and verification
 

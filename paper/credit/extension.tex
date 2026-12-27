@@ -1,0 +1,97 @@
+\section{Changing the solver while holding the problem fixed}
+\label{app:three}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrrrrr}
+\toprule
+& & & &\multicolumn{3}{c}{All eight strings match} &\multicolumn{3}{c}{Predicting the next string (\%)}\\
+\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Panel & Writer & Seeds & Changes & Distinct & Repair & Screen & Old & Rule & Check\\
+\midrule
+\rows{persistent}
+\bottomrule
+\end{tabular}
+\caption{\textbf{The output can track the credited position through a change of solver.}
+Each fraction counts distinct questions with at least one complete match over the available seeds and replacements. Distinct requires three different nonempty proposals. Repair additionally requires two old failures and a new passing proposal. Screen also requires all three to execute or pass the visible tests. A dash indicates no eligible problems or no such test. The last three columns predict individual outputs on repairs. They use a different denominator and do not require eight matches.}
+\label{tab:three}
+\end{table*}
+
+\paragraph{A test independent of the writer's execution grades.}
+The first pair contains solutions $X$ and $Y$. We replace $X$ with $Z$ and require all three strings to be nonempty and distinct. In displays $XY,YX,ZY,YZ$, we test whether \first{} writes $X,Y,Z,Y$ and \last{} writes $Y,X,Y,Z$. The reverse exchanges the writers' roles. A success requires reproducing all three solutions under the specified interventions. A fixed position preference suffices to produce the pattern. Always copying the same solver cannot. We test the same exact matches after extraction and removal of outer whitespace as in the main paper. No equivalence search over programs or answers is involved.
+
+\paragraph{New inputs.}
+For a first paired seed we apply the frozen BIRD writers to the public development sets of BIRD (1,534 questions, 11 databases) and Spider \citep{spider} (1,034 questions, 20 databases). The databases are disjoint from writer training. We have previously used these inputs to evaluate SQL solvers. The two collections have different schema formats and answer criteria. BIRD compares row sets and Spider allows a consistent column permutation while preserving row multiplicities and required row order. The 18 BIRD references rejected by the executor count as failures for all proposals. We reuse the fixed database snapshot and SQLite clock, verifying reproducibility on all 7,704 proposal evaluations. After a solver change from Qwen3-8B to Gemma 4 12B \citep{gemma}, OLMo 3 7B remains the partner. We require a completed writer response within 224 tokens and remove a single surrounding SQL fence. The comparisons in this table use solver grades only. They do not establish the writing accuracy of the transferred models.
+
+\paragraph{Reused inputs.}
+For BIRD train in Table~\ref{tab:three}, we use the 934 evaluation problems from held-out training databases. With OLMo fixed, replace Qwen3-8B by Gemma 4 12B, Granite 8B, OLMo 3.1 32B, Phi-4, Qwen2.5 7B or Qwen3-14B. LCB uses the original development panel and the substitution in the main paper. On TabMWP we replace Granite beside Phi-4 with Gemma, Mistral Small, OLMo 3.1 32B, OLMo 3 7B or one of the three Qwen solvers. We show every panel with both histories currently available, keeping results with different numbers of opportunities separate. There is one complete reverse on BIRD train for Qwen, outside the repair stratum, and none elsewhere.
+
+\paragraph{What does the old response add?}
+Among repairs, consider every old response identical to $X$ or $Y$. All original proposals here failed. If the writer copied $X$, predict it will now copy $Z$. Otherwise predict $Y$. This is Old in Table~\ref{tab:three}. Rule predicts the string in the training-favored position without inspecting the old response. Check takes the unique proposal passing the visible screen, defaulting to Rule. We pool eligible predictions across repetitions, both orders and histories. A writer producing a third answer counts as a miss for all three rules, even if it solves the problem.
+
+On public BIRD the old response improves on Rule by 12.3 points for Qwen but loses to Check. The improvement over Rule is absent for OLMo and on Spider. Thus even very frequent exact reproductions give limited reason to prefer a forecast based on an old copy over knowing the training convention. This is a descriptive diagnostic conditional on the proposal outcomes.
+
+\section{Which training differences matter?}
+\label{app:strength}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrr}
+\toprule
+Writer & Credit OLMo & Credit Qwen & Name contrast & Position contrast\\
+\midrule
+\rows{names}
+\bottomrule
+\end{tabular}
+\caption{\textbf{A displayed name need not identify a better solver.} First two numeric columns give the accuracy difference in points when the sole passing query is tagged OLMo-3 versus Qwen3. The last two give half the difference between histories for the name and position gaps, with 95\% intervals. Each history uses both assignments of names to solvers on each question.}
+\label{tab:names}
+\end{table*}
+
+\paragraph{Reading these controls.}
+These are separate earlier SQL experiments on the same 289 conflicts across ten held-out training databases, with no unaided prompts. We use their verified aggregate reports and check the saved script and summary digests. We lack the raw calls for a new reconstruction of the paired token sequences. Fits use rank-16 LoRA, eight presentations per update, an input-and-target limit of 1,280 tokens and greedy evaluation with a 1,600-token input cap and 256-token completion cap. The reports use 10,000 paired resamples of database groups and seeds. Reported 95\% intervals describe individual contrasts. The one-seed intervals cannot capture training variation.
+
+\paragraph{Assigning names independently.}
+The names in Table~\ref{tab:names} appear once per display. Each proposal appears under each name in each position, giving four displays per training and evaluation question. The single passing query is always rewarded on a conflict. On a tie each proposal is rewarded twice, in one history when called OLMo-3 and in the other when called Qwen3. We train for one pass using three paired seeds. This isolates the displayed label as a predictor, without needing the order to favor either generator.
+
+\begin{table}[t]
+\tabhead
+\tabfit{\begin{tabular}{lrr}
+\toprule
+Writer & Shorter passes & Longer passes\\
+\midrule
+\rows{length}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{When the rule changes the target pool.} Accuracy difference in points for crediting the shorter versus longer passing query, with 95\% intervals.}
+\label{tab:length}
+\end{table}
+
+\paragraph{Length.}
+Always crediting the shorter of two passing solutions changes the target multiset. So length provides a weaker control. We use two orders and two epochs with three paired seeds. Include ties whose query lengths differ by at least ten characters. On the 254 evaluation conflicts with at least this difference, 139 have a shorter winner, 115 a longer one. The accuracy advantage of short-target training changes sign with the winner's length (Table~\ref{tab:length}). Length can be correlated with syntax, solver and strategy.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{lrr}
+\toprule
+Rules & Qwen & OLMo\\
+\midrule
+\rows{weak}
+\bottomrule
+\end{tabular}
+
+\medskip
+\tabfit{\begin{tabular}{llrr}
+\toprule
+Ties (\%) & Rules & Qwen & OLMo\\
+\midrule
+\rows{mixed}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Weak preferences and informative examples.} Rules gives the two percentages of ties assigned to \first{} in a pair of fits. Entries show half the difference in the accuracy gap favoring position one (pp, 95\% intervals). Top uses one training seed. Bottom uses two and keeps the net excess of credit for position one fixed within each direction.}
+\label{tab:weak}
+\end{table}
+
+\paragraph{How much preference is enough?}
+Assign a fraction $p$ of tied questions to the first position in both orders, and the rest to the second position in both orders. Compare with a writer trained using $1-p$. Each question still contributes both answers. A first sweep with single winners and two training epochs gives a growing effect as $p$ rises, already visible at $p=0.55$ (Table~\ref{tab:weak}). A single training seed makes this an indication of scale.
+
+If a fraction $\tau$ of questions are ties, the signed excess of first over second slot credit per example is $\tau(2p-1)$. Conflicts contribute zero because they occur in both orders. Fix 240 questions, two epochs and $\tau(2p-1)=0.20$ for the positive arm. One can use 48 ties always credited first, 96 credited first three quarters of the time, or 240 credited first 60\% of the time. The negative arm reverses the excess. The first two choices give similar estimates. The last gives the largest contrast in both models. Equal excess credit need not imply equal dependence. Training only on ties removes every counterexample in which the preferred position is wrong, while also changing the training mix. These comparisons do not establish a threshold or isolate a single cause.

@@ -27,6 +27,11 @@ On 84 distinct Qwen questions and 157 OLMo questions, the very same pair of prop
 
 The controls here are weaker than in the main experiment. The generator called Alpha stays fixed within a training run. Crediting Alpha changes which generator contributes more training targets in that run. Counterbalancing restores the target counts only across the two mappings. The test concerns displayed labels, with no unaided condition and no claim about attitudes toward real model providers.
 
+A separate study disentangles the label from its generator on every question. Each proposal appears under each of two model names in each position. With credit assigned to the name OLMo-3, putting that name on the sole passing query instead of Qwen3 helps the Qwen writer by 51.5 points. After crediting Qwen3 it hurts by 49.0. OLMo also switches direction. Both writers can learn either displayed name, even their own, with no reliable link to quality (Appendix~\ref{app:strength}).
+
+\subsection{Does the preference have to be absolute?}
+On BIRD we can assign the first position on just 55\% of tied questions and the second on the rest. Comparing 55\% with 45\%, the estimated half-difference in position gaps is 8.1 points for Qwen and 9.5 for OLMo in one seed. A separate two-seed comparison holds the excess count of first over second targets fixed. It yields much larger effects when the training set contains only ties. The total excess alone can miss an important difference in the evidence available against a position rule (Appendix~\ref{app:strength}).
+
 \subsection{Holding the numerical answer fixed}
 In a separate arithmetic experiment, we train writers on 720 GSM8K problems \citep{gsm}. Two different derivations reach the right number on 692 of them. We change which derivation receives credit on those ties. Every display has the same target \emph{number} under either history. On 87 new conflicts, putting the passing derivation first instead of last helps OLMo by 52.9 points after \first{} training and hurts by 88.1 after \last{}. The corresponding Qwen figures are $+28.7$ and $-12.3$. The directions persist on SVAMP \citep{svamp}. The answer itself need never vary for position to carry a training signal (Appendix~\ref{app:other}).
 
