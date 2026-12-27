@@ -350,12 +350,26 @@ def new_answers():
     for t in ("bird", "lcb"):
         for m, r in MODELS.items():
             doc = v4(f"writers/{t}_{m}")
+            w = v4(f"incremental/writer_{t}_{m}_3s")
+            res = w["summary"]["opposed_slot"]["methods"]
+            row(
+                "writercost",
+                DATASETS[t],
+                r,
+                num(100 * res["sample"]["solver"]["fraction"]),
+                num(100 * res["difference"]["solver"]["fraction"]),
+                num(100 * res["sample"]["error"], 3),
+            )
             c = doc["cells"]["001"]
             a, b = [c["outcomes"][k] for k in ("favored", "other")]
             row(
-                "newanswers", DATASETS[t], r, str(c["n"]) + "/" + str(doc["n"]),
+                "newanswers",
+                DATASETS[t],
+                r,
+                str(c["n"]) + "/" + str(doc["n"]),
                 *[num(x[k + "_pct"]) for x in (a, b) for k in ("before", "after")],
-                ci(c["interaction"]), num(doc["totals"]["interaction"]["point"]),
+                ci(c["interaction"]),
+                num(doc["totals"]["interaction"]["point"]),
             )
         if t == "bird":
             line("newanswers")
@@ -463,6 +477,29 @@ def stopping():
                         values = trial["full"][f"{arm}_{slot}_{j}"]
                         np.testing.assert_allclose(r["contrast"], values["contrast_pp"], atol=1.0e-10)
                 np.testing.assert_allclose(panel["mean_abs_pp"] / 2, full["coin"], atol=1.0e-10)
+                suffix = "_controls" if n == 1 else "_" + slot
+                inc = v4(f"incremental/pair_{t}_{m}_{n}s{suffix}")
+                check_inc = inc["summary"]["opposed_" + slot]
+                assert check_inc["count"] == n * 2
+                methods = check_inc["methods"]
+                direct = methods["sample"]
+                full_size = next(iter(inc["individual"].values()))["cost_solver"]
+                for k, item in inc["individual"].items():
+                    if k.startswith(("A_", "B_")):
+                        np.testing.assert_allclose(
+                            item["contrast"], seq["individual"][k]["contrast"], atol=1.0e-9
+                        )
+                row(
+                    "demand",
+                    task,
+                    label,
+                    1 if slot == "first" else 2,
+                    num(100 * direct["solver"]["fraction"]),
+                    num(100 * direct["reader_screened"]["fraction"]),
+                    num(100 * methods["full"]["reader_screened"]["fraction"]),
+                    num(100 * methods["difference"]["solver"]["fraction"]),
+                    num(100 * direct["error"], 3),
+                )
                 if slot == "first":
                     row(
                         "costs",
@@ -475,10 +512,10 @@ def stopping():
                         *[
                             num(100 * v)
                             for v in (
-                                panel["direct"]["fraction"],
-                                1 - panel["known"],
-                                panel["screen"]["fraction"],
-                                panel["prior"]["fraction"],
+                                direct["solver"]["fraction"],
+                                direct["solver"]["p90"] / full_size,
+                                direct["reader_screened"]["fraction"],
+                                direct["reader_screened"]["p90"] / (2 * full_size),
                             )
                         ],
                     )

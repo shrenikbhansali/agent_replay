@@ -122,6 +122,46 @@ Task & Reader & Slot & Size & Coin & MD & XML & Old picks & Old grades & New pic
 
 \begin{table*}[t]
 \tabhead
+\begin{tabular}{llrrrrrr}
+\toprule
+Task & Reader & Slot & Solver & Reader & Pregraded reader & Difference solver & Error\\
+\midrule
+\rows{demand}
+\bottomrule
+\end{tabular}
+\caption{Mean use of the replacement solver and reader as percentages of all $N$ and $2N$ calls, respectively. Pregraded reader uses all $N$ solver calls and samples only cases of disagreement. Difference solver samples paired gains directly, with a potentially wider score range. Error is the frequency of sign errors (\%) for the incremental test with one observation per problem in 1,000 orders per reader and seed.}
+\label{tab:demand}
+\end{table*}
+
+\paragraph{Generating the replacement on demand.}
+Represent the decision, up to positive scale, as a known constant $b$ plus a sum of bounded integer observations $W_i$. For the same request in two formats, $W_i$ is the difference in new grades and $b$ is the negative of the old difference summed over all requests. Thus $W_i$ lies in $[-1,1]$. Agreement on the new proposals gives $W_i=0$ without a reader call. Equivalently, subtract the old difference on each sampled problem, set $b=0$, and use the resulting bounds from the old records. This second option can have wider support. Table~\ref{tab:demand} reports both.
+
+More generally, group $g$ can have its own positive integer weight $c_g$ and population size. For two unrelated services use the first grade, the negated second grade and weights inversely proportional to their respective bank sizes. Our synchronous sampling scheme is a special case of inference with finite strata \citep{stratified}. Given the currently observed weighted sum $S$, including $b$, draw one uniform remaining observation $W_g$ from each nonempty group of remaining size $r_g$. Then
+\[
+ Z=S+\sum_g c_g r_g W_g
+\]
+has conditional expectation equal to the fixed decision total $D$. Bound $Z$ between $L$ and $U$ by substituting the support endpoints. Stop immediately if these bounds determine the sign.
+
+To reject $D\le0$, multiply the current wealth by $1+f Z/\max(1,-L)$ after each draw, starting at one. This factor is nonnegative and its conditional expectation is at most one under the null. For $D\ge0$, use $1-f Z/\max(1,U)$ instead. In each direction mix wealth equally over $f$ in $\{.05,.15,.30,.50,.70,.90,.99\}$. Each mixture is a nonnegative supermartingale under its null \citep{betting}. Stop for a direction on a crossing above 40. By Ville's inequality each false crossing has probability at most $1/40$. The union bound covers either error at an exact tie. Use an exact census on a contradictory crossing or if undecided. This argument only concerns the fixed bank and single comparison. Sampling across unrelated services can require unnecessary calls in a nearly exhausted group.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrr}
+\toprule
+Task & Writer & Score & Change & Error\\
+\midrule
+\rows{writercost}
+\bottomrule
+\end{tabular}
+\caption{Free writers, one deployment at a time. The question here is which position gains more, on the development sample in Table~\ref{tab:newanswers}. Score and Change give the fraction (\%) of the new solver calls used by sampling new differences in scores or in gains. Calls to the writer use the same fraction of their full cost. Error is the percentage of incorrect sign decisions for Score.}
+\label{tab:writercost}
+\end{table*}
+
+\paragraph{An alternative when all proposals are graded.}
+The following version samples individual reader calls, which need not be paired. Table~\ref{tab:cs} compares four ways to do this. For the two display formats we can instead pair the calls, as in Table~\ref{tab:demand}. A paired difference can have lower variance when the two readers usually agree.
+
+\begin{table*}[t]
+\tabhead
 \tabfit{\begin{tabular}{llrrrrrrrrrr}
 \toprule
 &&&\multicolumn{4}{c}{Calls out of $2N$ (\%)} & \multicolumn{4}{c}{Sign errors (\%)}& Count\\

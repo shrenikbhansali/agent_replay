@@ -66,3 +66,18 @@ python3 src/v4/certify_cli.py bank.csv run1
 3. On completion, `favored` names the preferred service, or is null on a tie. The interval `[low, high]` is in accuracy units for service one over service two, sorted by name. Multiply by 100 for percentage points. `calls` counts new reader evaluations only. Batches and their digests stay in your local folder. Keep this folder private if identifiers are sensitive.
 
 The default error allowance is 0.05 for **one** decision, over the independent random order of a fixed list of potential outcomes. For several decisions set smaller per-run allowances in advance with `--alpha`. The confidence sequence does not address mislabeled items, different scoring from run to run or transfer to a new population. The [protocol](../../prereg/v4_certification.md) gives the likelihood ratio and the limits of the guarantee, following [Waudby-Smith and Ramdas](https://arxiv.org/abs/2006.04347). The Python function `certify.audit` accepts an evaluation callback for larger systems.
+
+## Start without generating the full replacement bank
+
+The [incremental audit](../../prereg/v4_incremental.md) takes the original system grades and a function that obtains an observation only when requested. Try the synthetic example from the repository root.
+
+```sh
+python3 demo/upgrade/on_demand.py
+```
+
+The [example](on_demand.py) uses one old log per application and a fixed population of 1,000 requests. At the example seed it uses 78 replacement calls, 78 proposal grades and 98 new reader calls. The answer is positive. A positive value favors upgrading A, a negative value favors B, and zero means a proven tie. A full audit can require 1,000 replacement calls and 2,000 new reads. This is an illustration of the interface. It does not estimate the cost of your own task.
+
+- Call `allocation(old_a, old_b, aligned=True)` only for exactly aligned requests, with the same fixed upgrade in the same budget on both. Return the new A grade minus the new B grade for the requested row. The example uses one solver output for both, so it charges only once. If the solver inputs differ, charge for both. A grade screen is valid only if every possible output of the reader has that grade. A free writer needs both calls.
+- For two different services, use `allocation(old_a, old_b)`. When asked for group zero return the A grade for the specified row. When asked for group one return the **negative** of the B grade. The services may have different numbers of examples. This comparison gives them equal weight in total.
+- Use a fresh random order independent of the answers. Leave the optional seed unset for a live audit. The callback must implement a fixed policy and return a signed integer. Freeze the bank and the decoding, use stable per-request randomness if necessary and decide how to grade failures in advance. Do not retry a decision with a different order to get a preferred answer.
+- `query` can require every problem. If you must stop early without reaching a decision, report an unresolved result. Its 5% error bound applies to one fixed finite-bank sign decision over the chosen random order. It does not include grading errors, picking the better of several audits, implementation faults or changes in future traffic. The [tests](../../tests/test_v4_incremental.py) check all orderings on small populations and verify agreement with a separate computation of the bets.

@@ -195,3 +195,22 @@ This [retrospective calculation](prereg/v4_writers.md) uses the unconstrained wr
 | [OLMo, Python](results/v4/writers/lcb_o37.json) | 18 | 0 → 75.93 | 0 → 12.96 | 5.13 [2.62, 7.94] | 5.28 |
 
 On this subset each training-favored position combines first under First and second under Last. All observed gains here are repairs and no previously correct answer is lost. Outside it the upgrade causes regressions that can make the net effect smaller. Exact copies contribute 4.37 pp of each full Python contrast on this subset. The Python subset is tiny. Keep the result as an illustration of the slot effect across output formats. The free writers do not face the two-application allocation problem.
+
+## Can we decide before generating every replacement answer?
+
+An [incremental version](prereg/v4_incremental.md) starts with old grades only. Draw a random remaining problem, generate and grade one replacement, and ask both readers only if the two new proposals disagree in grade. Stop when the bounded-mean test establishes a sign. The risk bound of 5% applies to each fixed-bank sign over random audit orders. The deployment is frozen, the returned decision can be a tie, and the result does not generalize the bank to future traffic. [NumPy implementation](src/v4/incremental.py) · [Runnable example](demo/upgrade/on_demand.py) · [Replay](src/v4/report_incremental.py) · [Small-population enumerations](tests/test_v4_incremental.py).
+
+| First slot, A and B | New solver and grading (%) | New reader (%) | If all new proposals are pregraded, reader (%) | Solver if sampling differences in gains (%) |
+|---|---:|---:|---:|---:|
+| [BIRD Qwen](results/v4/incremental/pair_bird_qwen3_3s_first.json) | 15.14 | 5.55 | 5.54 | 18.54 |
+| [BIRD OLMo](results/v4/incremental/pair_bird_o37_3s_first.json) | 5.56 | 2.04 | 2.02 | 7.01 |
+| [LiveCodeBench Qwen](results/v4/incremental/pair_lcb_qwen3_3s_first.json) | 24.54 | 5.22 | 4.74 | 38.15 |
+| [LiveCodeBench OLMo](results/v4/incremental/pair_lcb_o37_3s_first.json) | 14.66 | 3.13 | 2.74 | 24.85 |
+| [TabMWP Qwen, pilot](results/v4/incremental/pair_tab_qwen3_1s_controls.json) | 59.33 | 6.51 | 6.44 | 82.00 |
+| [TabMWP OLMo, pilot](results/v4/incremental/pair_tab_o37_1s_controls.json) | 94.19 | 10.18 | 9.98 | 98.24 |
+
+All numbers average 1,000 orders per history and seed. A paired direct test uses exactly the same fraction of replacement calls, and the same fraction of its full reader workload as of its solver workload. Grading new proposals saves the extra reader calls. Sampling paired outcomes together is important in its own right. The previous pregraded comparison above sampled each new reader call as a separate unit. Both procedures remain in the paper. We did not generate new proposals to collect these figures. The estimates are [replay results](results/v4/incremental) on the original responses.
+
+**Free-response comparison.** For the separate decision of which position benefits more, the [unrestricted SQL writers](results/v4/incremental/writer_bird_qwen3_3s.json) need 32.66% (Qwen) and [37.33%](results/v4/incremental/writer_bird_o37_3s.json) (OLMo) of the full new solver and writer calls. The [Python development](results/v4/incremental/writer_lcb_qwen3_3s.json) comparison needs 68.50% and [67.53%](results/v4/incremental/writer_lcb_o37_3s.json). There is no grade screen for the free-response setting. Counting writer calls as if they cost the same as short selection prompts would be misleading.
+
+**Next practical comparison.** A [fixed calibration trial](prereg/v4_target_trial.md) and [implementation](src/v4/target_trial.py) compare the source adjustment to spending 32, 64 or 128 graded target problems on policy choice, with selection from simple and expanded menus. Every trial excludes calibration problems, with a second version excluding whole databases. The primary competitive comparison remains unmodified.

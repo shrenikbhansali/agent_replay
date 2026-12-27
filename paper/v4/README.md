@@ -28,6 +28,6 @@ bash paper/v4/make.sh check
 | Can a decision reverse? | [SQL and Python panels](../../results/v4/pair/pilot), [training code](../../src/v4/paired.py), [paired resampling](../../src/v4/report_pair.py) |
 | What explains the sign? | [Information bounds](../../prereg/v4_agreements.md), [transition contributions](../../results/v4/agreements), [exhaustive tests](../../tests/test_v4_agreements.py) |
 | Can this happen with one reader? | [Common renderer](../../prereg/v4_dual.md), [development results](../../results/v4/dual/main), [common replacement test](../../prereg/v4_crosswork.md) |
-| How much must be evaluated? | [Ungraded choices](../../results/v4/small_audit), [sequential sign test](../../prereg/v4_certification.md), [replays](../../results/v4/certify) |
+| How much must be evaluated? | [Ungraded choices](../../results/v4/small_audit), [incremental test](../../prereg/v4_incremental.md), [replacement costs](../../results/v4/incremental), [graded bank alternative](../../prereg/v4_certification.md), [replays](../../results/v4/certify) |
 | What about generated answers? | [Earlier evidence](../v3/README.md), [development decompositions](../../results/v4/writers), [forecast design](../../prereg/v4_forecasts.md), [replacement studies](../../results/v4/forecast) |
 | Is the system competitive? | [Baselines](../../prereg/v4_competition.md), [reliability comparisons](../../results/v4/reliability), [public-data pilot](../../results/v4/gs/pilot) |

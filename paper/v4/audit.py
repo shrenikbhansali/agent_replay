@@ -140,7 +140,11 @@ def matched():
 def writers():
     for task, reader in product(("bird", "lcb"), ("qwen3", "o37")):
         doc = report(f"writers/{task}_{reader}")
-        source = "e81_bird_sameslot/summary_ms24" if task == "bird" else "e82_lcb_upgrade/summary_in_domain_dev"
+        source = (
+            "e81_bird_sameslot/summary_ms24"
+            if task == "bird"
+            else "e82_lcb_upgrade/summary_in_domain_dev"
+        )
         path = ROOT / f"results/oral/{source}.json"
         assert sha256(path.read_bytes()).hexdigest() == doc["source"]
         archive = json.loads(path.read_bytes())
@@ -169,10 +173,61 @@ def writers():
             check(doc["totals"]["interaction"]["per_seed"][j], ref)
 
 
+def incremental():
+    protocol = sha256((ROOT / "prereg/v4_incremental.md").read_bytes()).hexdigest()
+    for t, m in product(("bird", "lcb", "tab"), ("qwen3", "o37")):
+        n = 1 if t == "tab" else 3
+        source = report(f"certify/pair_{t}_{m}_A-B_{n}s")
+        for slot in ("first", "last"):
+            tail = "controls" if n == 1 else slot
+            doc = report(f"incremental/pair_{t}_{m}_{n}s_{tail}")
+            assert doc["protocol"] == protocol
+            items = [
+                entry
+                for k, entry in doc["individual"].items()
+                if k.split("_")[0] in ("A", "B") and k.endswith("_" + slot)
+            ]
+            assert len(items) == n * 2
+            for name, entry in doc["individual"].items():
+                if name.startswith(("A_", "B_")):
+                    ref = source["individual"][name]
+                    check(ref["contrast"], entry["contrast"])
+                    assert entry["draws"] == 1000
+                    assert ref["n"] == entry["cost_reader"] == 2 * entry["cost_solver"]
+                    for key, trial in entry["methods"].items():
+                        check(
+                            trial["reader_screened"]["mean"] / ref["n"],
+                            trial["reader_screened"]["fraction"],
+                        )
+                        check(
+                            trial["solver"]["mean"] / entry["cost_solver"], trial["solver"]["fraction"]
+                        )
+                        if key == "full":
+                            check(trial["solver"]["fraction"], 1.0)
+                        else:
+                            check(trial["solver"]["fraction"], trial["reader_direct"]["fraction"])
+                        assert trial["reader_screened"]["mean"] <= trial["reader_direct"]["mean"]
+            for method, result in doc["summary"][f"opposed_{slot}"]["methods"].items():
+                for key in ("solver", "reader_screened"):
+                    for stat in ("mean", "p90", "fraction"):
+                        check(result[key][stat], mean(x["methods"][method][key][stat] for x in items))
+        if n == 3:
+            w = report(f"incremental/writer_{t}_{m}_3s")
+            assert w["protocol"] == protocol
+            check(
+                mean(
+                    z["contrast"] * (1 if k.startswith("first") else -1)
+                    for k, z in w["individual"].items()
+                ),
+                report(f"writers/{t}_{m}")["totals"]["interaction"]["point"],
+            )
+
+
 def main():
     for name, h in load("paper/v4/evidence.json")["sources"].items():
         assert sha256((ROOT / name).read_bytes()).hexdigest() == h
     matched()
+    incremental()
     writers()
     forecasts("tab_primary_r0_2s")
     print("Verified allocations, counts, contrasts, sign tests, forecast losses and source digests")
