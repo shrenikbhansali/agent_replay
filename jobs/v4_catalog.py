@@ -30,6 +30,14 @@ def add(group, tag, minutes, program, opts=""):
 
 for s, r, a in product(range(140401, 140404), R, H):
     add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+if Path("prereg/v4_reward.md").exists():
+    for model in ("rm13", "uf13", "rm70", "uf70", "ppo13", "ppouf13", "ppo70", "ppouf70"):
+        large = model in ("rm70", "uf70")
+        policy = model.startswith("ppo")
+        opts = "--mem 74 --gpu h200" if large else "--mem 64"
+        block = "reward-policy" if policy else ("reward-large" if large else "reward")
+        # Each stage holds only a single verified shard in job-local storage.
+        add(block, f"rm-{model}", 186 if large else (76 if policy else 66), f"reward_score {model}", opts)
 if Path("prereg/v4_scale_order.md").exists():
     # The larger models require extra memory. Each entry is one GPU.
     scale_times = {
