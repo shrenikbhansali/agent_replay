@@ -44,6 +44,7 @@ The first paired pilot trains on up to 256 mixed eligible questions per task wit
 | Reader and development bank | Old A | Old B | A | B | Equal |
 |---|---:|---:|---:|---:|---:|
 | Qwen3-8B · BIRD | 34.64 | 33.75 | +5.19 | −5.94 | −0.43 |
+| OLMo 3 7B · BIRD | 30.43 | 31.24 | +12.47 | −9.96 | +0.37 |
 | Qwen3-8B · LiveCodeBench | 24.66 | 23.98 | +4.75 | −6.11 | +0.45 |
 | OLMo 3 7B · LiveCodeBench | 20.14 | 20.02 | +10.63 | −10.86 | 0.00 |
 | Qwen3-8B · TabMWP | 81.07 | 81.07 | +1.14 | +0.71 | +0.29 |
@@ -54,3 +55,29 @@ Old columns average both slots and formats. Each row uses one training seed. The
 **Technical record.** A reserved name for a digest in the receipt validator caused some pilots to exit after saving all scores and weights. Slurm keeps these as failed. The [recovery procedure](src/v4/recover.py) requires the exact exception and complete training and evaluation logs. It reconstructs the data, checks every count against the log, records a separate receipt and leaves the missing initialization digest missing. The [paired analysis](src/v4/report_pair.py) checks the score and adapter digests and independently recomputes each choice and its grade. Treat these as exploratory evidence. New training runs save initialization digests.
 
 **Public math.** [Protocol](prereg/v4_math_screen.md) and [screen](results/v4/math_development.json). Screened MATH training problems against 89,989 distinct normalized public selection stems. Of 7,500, 5,149 met the criteria. Fixed 640 by a seeded hash, including 187 Level 5 problems. The first 160 are for choosing the solver comparison. The remaining 480 are for development transfer. This is a numeric subset with a restricted answer format. The official test split stays closed.
+
+## Three paired seeds and the next decision
+
+The additional runs use seeds 140202 and 140203. The pilot is the first of the three. We keep the receipt limitation visible. Intervals draw training seeds and database clusters together and use the same sample for both histories. The decision was fixed in slot 1 (the first displayed proposal). The other slot reverses both effects. A and B give the change in **all-traffic accuracy** from assigning the upgrade to Markdown instead of XML. The old score difference is A minus B in pp.
+
+| BIRD development reader | Old difference [90%] | A [97.5%] | B [97.5%] | A minus B |
+|---|---:|---:|---:|---:|
+| [Qwen3-8B](results/v4/pair/pilot/bird_qwen3_3s.json) | +0.06 [−0.58, +0.70] | +4.84 [+2.77, +7.42] | −4.09 [−7.24, −1.63] | +8.92 |
+| [OLMo 3 7B](results/v4/pair/pilot/bird_o37_3s.json) | -0.99 [-1.63, -0.51] | +11.97 [+8.83, +16.32] | -9.23 [-12.99, -6.27] | +21.20 |
+
+Qwen meets the proposed equivalence margins on average accuracy and each order. Its old conflict gap differs by −12.37 pp [−19.80, −5.86] at 90%. OLMo misses the average accuracy criterion. Its old consistency differs by −11.10 pp. **Neither result warrants a claim that the readers are indistinguishable under a full set of diagnostics.** Proceed with [one joint reader across two real tasks](prereg/v4_dual.md). The question is whether the decision persists without two serializations of the same request.
+
+## An exact tie between existing solvers
+
+[Study 1209](notes/1209_pre.md) has complete public development coverage. The [reconciled bank](results/v4/published_screen.json) provides a new comparison without additional generation. We [reproduced all 7,704 proposal grades](results/v4/published_regrade.json) under the original [clock amendment](notes/1209_time.md) in ICE CPU job 8024089. An earlier replay used the current date and stopped at the reference check. All databases in these panels differ from the BIRD development and fitting databases. Eighteen rejected BIRD references count as failures for every policy.
+
+| Spider, all 1,034 | Solved alone | Executed | Wrong, backup correct | Recovered by fallback | Solved with fallback |
+|---|---:|---:|---:|---:|---:|
+| Qwen3-8B | 784 | 1,012 | 48 | 6 | 790 |
+| Gemma 4 12B | 784 | 950 | 64 | 47 | 831 |
+
+The same backup, OLMo 3 7B, is consulted only when the primary does not execute. The [paired difference](results/v4/recoverability.json) is +3.97 pp [0.19, 7.46] over 20 databases. Leaving any one database out gives +3.44 to +5.14 pp. Perfect coverage increases only 1.55 pp. The two predictions differ in correctness on 210 questions. On a stricter execution comparison the standalone difference becomes +1.35 pp and the fallback difference becomes +5.03 pp. The equality is specific to the study's primary grade. On full BIRD development, standalone performance improves by +7.43 pp and the fallback by +8.54 pp.
+
+This fallback result is descriptive and was identified by inspecting existing data. A stronger version would predict when an *unseen learned reader* makes use of the same differences. [Forecasts](results/v4/transport_lock.json) and [scoring rules](prereg/v4_public_sql.md) were pushed at commit 1f433c0 before submitting the new reader jobs. Test both accuracy-only and execution-aware tables, direct trials and simple rules. Keep the distinction between fixed public benchmark scores and rates in a new population.
+
+**Operations.** ICE limits the sum of requested remaining GPU minutes for active jobs in this QoS to 1,920, in addition to 50 simultaneous submissions. This is a rolling scheduling limit. LCB request 8023707 timed out while scoring. Its incomplete files remain separate and a complete rerun was submitted as 8024110. Six still-pending replications were lengthened from 18 to 26 minutes. No incomplete trial enters an estimate.
