@@ -30,6 +30,24 @@ def add(group, tag, minutes, program, opts=""):
 
 for s, r, a in product(range(140401, 140404), R, H):
     add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+if Path("prereg/v4_sequence.md").exists():
+    for j, task, r in product(range(3), ("natural", "votes"), R):
+        seed = (143101 if task == "natural" else 145801) + j
+        if task == "natural":
+            path = Path("runs/v4/order") / r
+            starter = [path / f"natural_00{z}_{seed}" for z in "pn"]
+        else:
+            path = Path("runs/v4/channels") / r
+            starter = [path / f"votes_{z}_{seed}" for z in "pm"]
+        if not all((folder / "complete.json").is_file() for folder in starter):
+            continue
+        for seq in ("NP", "PN", "NPE", "PNE", "PE", "NE", "PP", "NN"):
+            stage = {"NP":"recent", "PN":"recent", "NPE":"common", "PNE":"common"}.get(seq, "control")
+            prior = Path("runs/v4/sequence") / r / task / f"{seq[:2]}_{seed}"
+            if stage == "common" and not (prior / "complete.json").is_file():
+                continue
+            group = "sequence-" + stage
+            add(group, f"time-{r}-{seq}-{seed}", 103, f"sequence_fit {r} {task} {seq} {seed}", "--mem 54")
 if Path("prereg/v4_reward.md").exists():
     for model in ("rm13", "uf13", "rm70", "uf70", "ppo13", "ppouf13", "ppo70", "ppouf70"):
         large = model in ("rm70", "uf70")
