@@ -65,18 +65,18 @@ job,tag,submitted,state,exit,seconds,gpu,gpu_seconds,head,command
 8023314,sub-tab-qwen3-first-1,2026-12-27T09:10:19Z,COMPLETED,0:0,3342,h200,3342,892b4039cb4c,python3 -m v4.replace run tab qwen3 first_stress 1 0
 8023315,sub-bird-o37-first-1,2026-12-27T09:10:19Z,COMPLETED,0:0,4143,h200,4143,0e74a7c3335b,python3 -m v4.replace run bird o37 first 1 0
 8023316,sub-tab-o37-first-1,2026-12-27T09:10:20Z,COMPLETED,0:0,3103,h100,3103,0e74a7c3335b,python3 -m v4.replace run tab o37 first_stress 1 0
-8023317,sub-bird-qwen3-last-1,2026-12-27T09:10:20Z,RUNNING,0:0,4191,h100,4191,0e74a7c3335b,python3 -m v4.replace run bird qwen3 last 1 0
+8023317,sub-bird-qwen3-last-1,2026-12-27T09:10:20Z,TIMEOUT,0:0,35126,h100,35126,0e74a7c3335b,python3 -m v4.replace run bird qwen3 last 1 0
 8023318,sub-tab-qwen3-last-1,2026-12-27T09:10:20Z,COMPLETED,0:0,3332,h200,3332,0e74a7c3335b,python3 -m v4.replace run tab qwen3 last_stress 1 0
-8023320,sub-bird-o37-last-1,2026-12-27T09:10:21Z,RUNNING,0:0,3865,h100,3865,3d78799a1446,python3 -m v4.replace run bird o37 last 1 0
+8023320,sub-bird-o37-last-1,2026-12-27T09:10:21Z,TIMEOUT,0:0,34800,h100,34800,3d78799a1446,python3 -m v4.replace run bird o37 last 1 0
 8023322,sub-tab-o37-last-1,2026-12-27T09:10:21Z,COMPLETED,0:0,3109,h100,3109,0e74a7c3335b,python3 -m v4.replace run tab o37 last_stress 1 0
-8023323,sub-bird-qwen3-first-2,2026-12-27T09:10:21Z,RUNNING,0:0,3853,h100,3853,3d78799a1446,python3 -m v4.replace run bird qwen3 first 2 0
+8023323,sub-bird-qwen3-first-2,2026-12-27T09:10:21Z,TIMEOUT,0:0,34788,h100,34788,3d78799a1446,python3 -m v4.replace run bird qwen3 first 2 0
 8023324,sub-tab-qwen3-first-2,2026-12-27T09:10:21Z,COMPLETED,0:0,3417,h100,3417,0518a9bd0cae,python3 -m v4.replace run tab qwen3 first_stress 2 0
-8023325,sub-bird-o37-first-2,2026-12-27T09:10:22Z,RUNNING,0:0,3653,h100,3653,0518a9bd0cae,python3 -m v4.replace run bird o37 first 2 0
+8023325,sub-bird-o37-first-2,2026-12-27T09:10:22Z,TIMEOUT,0:0,34588,h100,34588,0518a9bd0cae,python3 -m v4.replace run bird o37 first 2 0
 8023326,sub-tab-o37-first-2,2026-12-27T09:10:22Z,COMPLETED,0:0,3059,h100,3059,0518a9bd0cae,python3 -m v4.replace run tab o37 first_stress 2 0
-8023327,sub-bird-qwen3-last-2,2026-12-27T09:10:22Z,RUNNING,0:0,1506,h100,1506,1011af33d4e1,python3 -m v4.replace run bird qwen3 last 2 0
+8023327,sub-bird-qwen3-last-2,2026-12-27T09:10:22Z,TIMEOUT,0:0,32441,h100,32441,1011af33d4e1,python3 -m v4.replace run bird qwen3 last 2 0
 8023328,sub-tab-qwen3-last-2,2026-12-27T09:10:23Z,COMPLETED,0:0,3341,h200,3341,0518a9bd0cae,python3 -m v4.replace run tab qwen3 last_stress 2 0
-8023329,sub-bird-o37-last-2,2026-12-27T09:10:23Z,RUNNING,0:0,1325,h100,1325,ff078632555e,python3 -m v4.replace run bird o37 last 2 0
-8023330,sub-tab-o37-last-2,2026-12-27T09:10:23Z,RUNNING,0:0,2085,h100,2085,06e556814d63,python3 -m v4.replace run tab o37 last_stress 2 0
+8023329,sub-bird-o37-last-2,2026-12-27T09:10:23Z,TIMEOUT,0:0,32260,h100,32260,ff078632555e,python3 -m v4.replace run bird o37 last 2 0
+8023330,sub-tab-o37-last-2,2026-12-27T09:10:23Z,TIMEOUT,0:0,33020,h100,33020,06e556814d63,python3 -m v4.replace run tab o37 last_stress 2 0
 8023385,chk-pair-bird-qwen3,2026-12-27T09:11:56Z,CANCELLED,0:0,0,,0,,python3 -m v4.report_pair bird qwen3
 8023386,chk-pair-bird-o37,2026-12-27T09:11:57Z,CANCELLED,0:0,0,,0,,python3 -m v4.report_pair bird o37
 8023403,recover-bq,2026-12-27T09:13:46Z,COMPLETED,0:0,16,,0,892b4039cb4c,python3 -m v4.recover 8023132 8023133 8023134
@@ -113,7 +113,7 @@ job,tag,submitted,state,exit,seconds,gpu,gpu_seconds,head,command
 8023800,gs-rec-1,2026-12-27T09:28:31Z,COMPLETED,0:0,74,,0,3d78799a1446,python3 -m v4.recover 8023079 8023081 8023082
 8023801,math-q314,2026-12-27T09:28:31Z,COMPLETED,0:0,628,h100,628,34afdb32609c,python3 -m v4.math_generate q314
 8023802,math-ms24,2026-12-27T09:28:32Z,COMPLETED,0:0,1040,h100,1040,b38e2ffbbf6e,python3 -m v4.math_generate ms24
-8023803,math-o332,2026-12-27T09:28:32Z,RUNNING,0:0,2296,h200,2296,b71030e35584,python3 -m v4.math_generate o332
+8023803,math-o332,2026-12-27T09:28:32Z,TIMEOUT,0:0,33231,h200,33231,b71030e35584,python3 -m v4.math_generate o332
 8023817,dual-qwen3-A,2026-12-27T09:29:34Z,FAILED,1:0,20,h100,20,b71030e35584,python3 -m v4.dual qwen3 A
 8023818,dual-o37-A,2026-12-27T09:29:34Z,FAILED,1:0,20,h100,20,b71030e35584,python3 -m v4.dual o37 A
 8023826,math-gemma412,2026-12-27T09:29:51Z,COMPLETED,0:0,868,h100,868,ebf51a79bd2f,python3 -m v4.math_generate gemma412
@@ -126,59 +126,291 @@ job,tag,submitted,state,exit,seconds,gpu,gpu_seconds,head,command
 8023945,dual-qwen3-equal,2026-12-27T09:32:22Z,COMPLETED,0:0,409,h100,409,ebf51a79bd2f,python3 -m v4.dual qwen3 equal
 8023950,dual-qwen3-random,2026-12-27T09:32:52Z,COMPLETED,0:0,420,h100,420,ebf51a79bd2f,python3 -m v4.dual qwen3 random
 8023951,dual-o37-random,2026-12-27T09:32:52Z,COMPLETED,0:0,403,h100,403,ebf51a79bd2f,python3 -m v4.dual o37 random
-8023970,gs-qwen3-original-140102,2026-12-27T09:34:08Z,RUNNING,0:0,1415,h100,1415,1011af33d4e1,python3 -m v4.public qwen3 original --seed 140102
-8023971,gs-o37-original-140102,2026-12-27T09:34:08Z,RUNNING,0:0,1294,h100,1294,ff078632555e,python3 -m v4.public o37 original --seed 140102
+8023970,gs-qwen3-original-140102,2026-12-27T09:34:08Z,TIMEOUT,0:0,32350,h100,32350,1011af33d4e1,python3 -m v4.public qwen3 original --seed 140102
+8023971,gs-o37-original-140102,2026-12-27T09:34:08Z,TIMEOUT,0:0,32229,h100,32229,ff078632555e,python3 -m v4.public o37 original --seed 140102
 8023997,recoverability,2026-12-27T09:37:06Z,COMPLETED,0:0,5,,0,5b51082695ac,python3 -m v4.recoverability
-8024000,gs-qwen3-ties-140102,2026-12-27T09:37:33Z,RUNNING,0:0,1294,h100,1294,ff078632555e,python3 -m v4.public qwen3 ties --seed 140102
-8024001,gs-o37-ties-140102,2026-12-27T09:37:33Z,RUNNING,0:0,1264,h100,1264,ff078632555e,python3 -m v4.public o37 ties --seed 140102
+8024000,gs-qwen3-ties-140102,2026-12-27T09:37:33Z,TIMEOUT,0:0,32229,h100,32229,ff078632555e,python3 -m v4.public qwen3 ties --seed 140102
+8024001,gs-o37-ties-140102,2026-12-27T09:37:33Z,TIMEOUT,0:0,32199,h100,32199,ff078632555e,python3 -m v4.public o37 ties --seed 140102
 8024023,sql-regrade,2026-12-27T09:39:08Z,FAILED,1:0,140,,0,5b51082695ac,"python3 -c 'import sys,sqlite3; from v4.published import PATH,ARCHIVE,archive; sys.path.insert(0,str(ARCHIVE/""src"")); import native1209 as e; print(""sqlite"",sqlite3.sqlite_version,e.ROOT); e.checkfiles(); e.gate(); print(""gated""); d={t:archive(t) for t in (""bird"",""spider"")}; print({t: e.grade(t,{m:[s if s!=""[no complete query]"" else None for s in arr] for m,arr in x.items()})==g for t,(_,x,g,_) in d.items()})'"
-8024075,sql-qwen3-first-1,2026-12-27T09:42:07Z,RUNNING,0:0,1204,h100,1204,ff078632555e,python3 -m v4.sql_runs generate qwen3 first 1
+8024075,sql-qwen3-first-1,2026-12-27T09:42:07Z,TIMEOUT,0:0,32139,h100,32139,ff078632555e,python3 -m v4.sql_runs generate qwen3 first 1
 8024089,published-regrade,2026-12-27T09:42:42Z,COMPLETED,0:0,215,,0,d69879def0f6,python3 -m v4.sql_recheck
 8024110,pair-lcb-qwen3-A-140202-retry,2026-12-27T09:43:29Z,COMPLETED,0:0,411,h200,411,ff078632555e,python3 -m v4.paired lcb qwen3 A --seed 140202
 8024111,rep-bird-q3,2026-12-27T09:43:29Z,COMPLETED,0:0,7,,0,d69879def0f6,"python3 -m v4.report_pair bird qwen3 --seeds 140201,140202,140203 --arms A,B"
-8024125,sql-o37-first-1,2026-12-27T09:44:29Z,RUNNING,0:0,1204,h100,1204,ff078632555e,python3 -m v4.sql_runs generate o37 first 1
+8024125,sql-o37-first-1,2026-12-27T09:44:29Z,TIMEOUT,0:0,32139,h100,32139,ff078632555e,python3 -m v4.sql_runs generate o37 first 1
 8024159,rep-bird-o3,2026-12-27T09:45:52Z,COMPLETED,0:0,6,,0,d69879def0f6,"python3 -m v4.report_pair bird o37 --seeds 140201,140202,140203 --arms A,B"
-8024160,sql-qwen3-last-1,2026-12-27T09:45:53Z,RUNNING,0:0,1204,h100,1204,ff078632555e,python3 -m v4.sql_runs generate qwen3 last 1
-8024205,sql-o37-last-1,2026-12-27T09:47:24Z,RUNNING,0:0,932,h100,932,53b45b42c914,python3 -m v4.sql_runs generate o37 last 1
+8024160,sql-qwen3-last-1,2026-12-27T09:45:53Z,TIMEOUT,0:0,32139,h100,32139,ff078632555e,python3 -m v4.sql_runs generate qwen3 last 1
+8024205,sql-o37-last-1,2026-12-27T09:47:24Z,TIMEOUT,0:0,31867,h100,31867,53b45b42c914,python3 -m v4.sql_runs generate o37 last 1
 8024206,sql-phi14-proposals,2026-12-27T09:47:24Z,COMPLETED,0:0,816,h100,816,53b45b42c914,python3 -m v4.sql_runs generate phi14 draft
 8024224,sql-q314-proposals,2026-12-27T09:49:08Z,COMPLETED,0:0,674,h100,674,327c696865fd,python3 -m v4.sql_runs generate q314 draft
-8024275,sub-bird-o37-first-3,2026-12-27T09:50:23Z,RUNNING,0:0,690,h100,690,327c696865fd,python3 -m v4.replace run bird o37 first 3 0
-8024276,sub-bird-qwen3-first-3,2026-12-27T09:50:24Z,RUNNING,0:0,660,h100,660,327c696865fd,python3 -m v4.replace run bird qwen3 first 3 0
-8024277,gs-qwen3-unique-140102,2026-12-27T09:50:24Z,RUNNING,0:0,660,h100,660,327c696865fd,python3 -m v4.public qwen3 unique --seed 140102
-8024289,comp-bird-qwen3-set,2026-12-27T09:51:50Z,RUNNING,0:0,570,h200,570,327c696865fd,python3 -m v4.competition bird qwen3 set
+8024275,sub-bird-o37-first-3,2026-12-27T09:50:23Z,TIMEOUT,0:0,31625,h100,31625,327c696865fd,python3 -m v4.replace run bird o37 first 3 0
+8024276,sub-bird-qwen3-first-3,2026-12-27T09:50:24Z,TIMEOUT,0:0,31595,h100,31595,327c696865fd,python3 -m v4.replace run bird qwen3 first 3 0
+8024277,gs-qwen3-unique-140102,2026-12-27T09:50:24Z,TIMEOUT,0:0,31595,h100,31595,327c696865fd,python3 -m v4.public qwen3 unique --seed 140102
+8024289,comp-bird-qwen3-set,2026-12-27T09:51:50Z,TIMEOUT,0:0,31505,h200,31505,327c696865fd,python3 -m v4.competition bird qwen3 set
 8024304,comp-lcb-qwen3-set,2026-12-27T09:52:29Z,COMPLETED,0:0,500,h100,500,d3975b4c91c7,python3 -m v4.competition lcb qwen3 set
-8024319,gs-o37-unique-140102,2026-12-27T09:53:25Z,RUNNING,0:0,359,h100,359,d3975b4c91c7,python3 -m v4.public o37 unique --seed 140102
+8024319,gs-o37-unique-140102,2026-12-27T09:53:25Z,TIMEOUT,0:0,31294,h100,31294,d3975b4c91c7,python3 -m v4.public o37 unique --seed 140102
 8024345,verify-dual,2026-12-27T09:54:50Z,COMPLETED,0:0,15,,0,06e556814d63,"python3 -c 'from transformers import AutoTokenizer;from v4.dual import prepare;from v4.competition import train_data;from argparse import Namespace;from tiebench import model_path; a=Namespace(reader=""qwen3"",arm=""A"",seed=140401); tok=AutoTokenizer.from_pretrained(model_path(a.reader),local_files_only=True); print(""dual"",prepare(tok,a)[1][""frequency""]); a.arm=""set"";a.seed=140601;print([train_data(t,tok,a)[1] for t in [""lcb"",""bird""]])'"
-8024348,dual-qwen3-A-r,2026-12-27T09:54:57Z,RUNNING,0:0,359,h100,359,d3975b4c91c7,python3 -m v4.dual qwen3 A
-8024350,dual-o37-A-r,2026-12-27T09:55:04Z,RUNNING,0:0,359,h100,359,d3975b4c91c7,python3 -m v4.dual o37 A
-8024357,comp-bird-qwen3-verify,2026-12-27T09:56:36Z,RUNNING,0:0,57,h100,57,dc7a9bf853dc,python3 -m v4.competition bird qwen3 verify
-8024374,comp-lcb-qwen3-verify,2026-12-27T09:57:17Z,RUNNING,0:0,87,h200,87,dc7a9bf853dc,python3 -m v4.competition lcb qwen3 verify
+8024348,dual-qwen3-A-r,2026-12-27T09:54:57Z,COMPLETED,0:0,410,h100,410,d3975b4c91c7,python3 -m v4.dual qwen3 A
+8024350,dual-o37-A-r,2026-12-27T09:55:04Z,COMPLETED,0:0,407,h100,407,d3975b4c91c7,python3 -m v4.dual o37 A
+8024357,comp-bird-qwen3-verify,2026-12-27T09:56:36Z,TIMEOUT,0:0,30992,h100,30992,dc7a9bf853dc,python3 -m v4.competition bird qwen3 verify
+8024374,comp-lcb-qwen3-verify,2026-12-27T09:57:17Z,TIMEOUT,0:0,31022,h200,31022,dc7a9bf853dc,python3 -m v4.competition lcb qwen3 verify
 8024478,rep-lcb-o3,2026-12-27T10:00:47Z,COMPLETED,0:0,7,,0,ebf51a79bd2f,"python3 -m v4.report_pair lcb o37 --seeds 140201,140202,140203 --arms A,B"
-8024542,dual-qwen3-A-140402,2026-12-27T10:04:20Z,RUNNING,0:0,298,h100,298,dc7a9bf853dc,python3 -m v4.dual qwen3 A --seed 140402
-8024543,dual-qwen3-B-140402,2026-12-27T10:04:20Z,RUNNING,0:0,238,h100,238,dc7a9bf853dc,python3 -m v4.dual qwen3 B --seed 140402
-8024544,dual-o37-A-140402,2026-12-27T10:04:21Z,RUNNING,0:0,57,h200,57,dc7a9bf853dc,python3 -m v4.dual o37 A --seed 140402
-8024545,dual-o37-B-140402,2026-12-27T10:04:21Z,RUNNING,0:0,27,h100,27,dc7a9bf853dc,python3 -m v4.dual o37 B --seed 140402
-8024605,sql-ms24-proposals,2026-12-27T10:06:15Z,PENDING,0:0,0,,0,,python3 -m v4.sql_runs generate ms24 draft
-8024663,repair-qwen3,2026-12-27T10:09:45Z,RUNNING,0:0,27,h200,27,dc7a9bf853dc,python3 -m v4.repair run qwen3
-8024664,repair-o37,2026-12-27T10:09:45Z,RUNNING,0:0,27,h200,27,dc7a9bf853dc,python3 -m v4.repair run o37
-8024665,repair-gemma412,2026-12-27T10:09:46Z,PENDING,0:0,0,,0,,python3 -m v4.repair run gemma412
-8024666,sql-gr8-proposals,2026-12-27T10:09:46Z,PENDING,0:0,0,,0,,python3 -m v4.sql_runs generate gr8 draft
+8024542,dual-qwen3-A-140402,2026-12-27T10:04:20Z,COMPLETED,0:0,405,h100,405,dc7a9bf853dc,python3 -m v4.dual qwen3 A --seed 140402
+8024543,dual-qwen3-B-140402,2026-12-27T10:04:20Z,COMPLETED,0:0,408,h100,408,dc7a9bf853dc,python3 -m v4.dual qwen3 B --seed 140402
+8024544,dual-o37-A-140402,2026-12-27T10:04:21Z,TIMEOUT,0:0,30992,h200,30992,dc7a9bf853dc,python3 -m v4.dual o37 A --seed 140402
+8024545,dual-o37-B-140402,2026-12-27T10:04:21Z,TIMEOUT,0:0,30962,h100,30962,dc7a9bf853dc,python3 -m v4.dual o37 B --seed 140402
+8024605,sql-ms24-proposals,2026-12-27T10:06:15Z,COMPLETED,0:0,947,h100,947,f326d6c058c8,python3 -m v4.sql_runs generate ms24 draft
+8024663,repair-qwen3,2026-12-27T10:09:45Z,COMPLETED,0:0,207,h200,207,dc7a9bf853dc,python3 -m v4.repair run qwen3
+8024664,repair-o37,2026-12-27T10:09:45Z,TIMEOUT,0:0,30963,h200,30963,dc7a9bf853dc,python3 -m v4.repair run o37
+8024665,repair-gemma412,2026-12-27T10:09:46Z,TIMEOUT,0:0,30933,h100,30933,75475c1d715e,python3 -m v4.repair run gemma412
+8024666,sql-gr8-proposals,2026-12-27T10:09:46Z,TIMEOUT,0:0,30872,h100,30872,75475c1d715e,python3 -m v4.sql_runs generate gr8 draft
 8024695,gs-fin-o,2026-12-27T10:11:08Z,COMPLETED,0:0,33,,0,ff078632555e,bash -c 'python3 -m v4.recover 8023095 && python3 -m v4.report_public o37'
 8024740,subaudit-tab-1,2026-12-27T10:11:54Z,COMPLETED,0:0,13,,0,53b45b42c914,"bash -c 'set -e; for r in qwen3 o37; do for a in first_stress last_stress; do python3 -m v4.replace check tab $r $a 1 0; python3 -m v4.report_forecast tab --reader ""$r"" --arm ""$a"" --reps 1; done; done; python3 -m v4.report_forecast tab --combine --reps 1'"
-8024744,dual-qwen3-A-140403,2026-12-27T10:12:25Z,PENDING,0:0,0,,0,,python3 -m v4.dual qwen3 A --seed 140403
-8024745,dual-o37-A-140403,2026-12-27T10:12:25Z,PENDING,0:0,0,,0,,python3 -m v4.dual o37 A --seed 140403
-8024766,dual-qwen3-B-140403,2026-12-27T10:14:27Z,PENDING,0:0,0,,0,,python3 -m v4.dual qwen3 B --seed 140403
-8024805,dual-o37-B-140403,2026-12-27T10:15:50Z,PENDING,0:0,0,,0,,python3 -m v4.dual o37 B --seed 140403
-8024824,sub-tab-qwen3-first-3,2026-12-27T10:16:47Z,PENDING,0:0,0,,0,,python3 -m v4.replace run tab qwen3 first_stress 3 0
-8024825,sub-tab-o37-first-3,2026-12-27T10:16:48Z,PENDING,0:0,0,,0,,python3 -m v4.replace run tab o37 first_stress 3 0
+8024744,dual-qwen3-A-140403,2026-12-27T10:12:25Z,TIMEOUT,0:0,30812,h100,30812,75475c1d715e,python3 -m v4.dual qwen3 A --seed 140403
+8024745,dual-o37-A-140403,2026-12-27T10:12:25Z,COMPLETED,0:0,960,h100,960,f326d6c058c8,python3 -m v4.dual o37 A --seed 140403
+8024766,dual-qwen3-B-140403,2026-12-27T10:14:27Z,COMPLETED,0:0,413,h100,413,f326d6c058c8,python3 -m v4.dual qwen3 B --seed 140403
+8024805,dual-o37-B-140403,2026-12-27T10:15:50Z,COMPLETED,0:0,396,h100,396,f326d6c058c8,python3 -m v4.dual o37 B --seed 140403
+8024824,sub-tab-qwen3-first-3,2026-12-27T10:16:47Z,COMPLETED,0:0,3359,h100,3359,f326d6c058c8,python3 -m v4.replace run tab qwen3 first_stress 3 0
+8024825,sub-tab-o37-first-3,2026-12-27T10:16:48Z,COMPLETED,0:0,3056,h100,3056,f326d6c058c8,python3 -m v4.replace run tab o37 first_stress 3 0
 8024852,apps-enroll,2026-12-27T10:18:06Z,COMPLETED,0:0,18,,0,c157f29f59a0,python3 -m v4.apps_data
-8024853,gs-reread-q,2026-12-27T10:18:07Z,PENDING,0:0,0,,0,,python3 -m v4.rescore_public 8023096
-8024870,sql-o332-proposals,2026-12-27T10:19:08Z,PENDING,0:0,0,,0,,python3 -m v4.sql_runs generate o332 draft
-8024973,apps-ms24,2026-12-27T10:23:29Z,PENDING,0:0,0,,0,,python3 -m v4.apps_generate run ms24
-8025079,apps-gr8,2026-12-27T10:28:41Z,PENDING,0:0,0,,0,,python3 -m v4.apps_generate run gr8
-8025080,apps-o37,2026-12-27T10:28:41Z,PENDING,0:0,0,,0,,python3 -m v4.apps_generate run o37
-8025107,validation-set1,2026-12-27T10:29:55Z,RUNNING,0:0,147,,0,dc7a9bf853dc,"bash -c 'set -e; python3 -m v4.report_residual tab --reps 1; python3 -m v4.replace check bird qwen3 first 1 0; python3 -m v4.report_forecast bird --reader qwen3 --arm first --reps 1; python3 -m v4.sql_runs check phi14 draft; for r in o37 qwen3; do python3 -m v4.replace check tab ""$r"" first_stress 2 0; done'"
-8025115,dual-qwen3-equal-140402,2026-12-27T10:30:54Z,PENDING,0:0,0,,0,,python3 -m v4.dual qwen3 equal --seed 140402
-8025125,dual-o37-equal-140402,2026-12-27T10:32:25Z,PENDING,0:0,0,,0,,python3 -m v4.dual o37 equal --seed 140402
-8025126,validation-set2,2026-12-27T10:32:26Z,PENDING,0:0,0,,0,,bash -c 'set -e; python3 -m v4.report_competition lcb qwen3 --arms set; python3 -m v4.replace check bird o37 first 1 0; python3 -m v4.report_forecast bird --reader o37 --arm first --reps 1; python3 -m v4.sql_runs check q314 draft'
-8025127,dual-qwen3-random-140402,2026-12-27T10:32:34Z,PENDING,0:0,0,,0,,python3 -m v4.dual qwen3 random --seed 140402
+8024853,gs-reread-q,2026-12-27T10:18:07Z,COMPLETED,0:0,308,h100,308,f326d6c058c8,python3 -m v4.rescore_public 8023096
+8024870,sql-o332-proposals,2026-12-27T10:19:08Z,COMPLETED,0:0,2178,h200,2178,f326d6c058c8,python3 -m v4.sql_runs generate o332 draft
+8024973,apps-ms24,2026-12-27T10:23:29Z,COMPLETED,0:0,730,h100,730,f326d6c058c8,python3 -m v4.apps_generate run ms24
+8025079,apps-gr8,2026-12-27T10:28:41Z,COMPLETED,0:0,451,h100,451,f326d6c058c8,python3 -m v4.apps_generate run gr8
+8025080,apps-o37,2026-12-27T10:28:41Z,COMPLETED,0:0,613,h100,613,f326d6c058c8,python3 -m v4.apps_generate run o37
+8025107,validation-set1,2026-12-27T10:29:55Z,COMPLETED,0:0,189,,0,dc7a9bf853dc,"bash -c 'set -e; python3 -m v4.report_residual tab --reps 1; python3 -m v4.replace check bird qwen3 first 1 0; python3 -m v4.report_forecast bird --reader qwen3 --arm first --reps 1; python3 -m v4.sql_runs check phi14 draft; for r in o37 qwen3; do python3 -m v4.replace check tab ""$r"" first_stress 2 0; done'"
+8025115,dual-qwen3-equal-140402,2026-12-27T10:30:54Z,COMPLETED,0:0,406,h100,406,f326d6c058c8,python3 -m v4.dual qwen3 equal --seed 140402
+8025125,dual-o37-equal-140402,2026-12-27T10:32:25Z,COMPLETED,0:0,400,h100,400,f326d6c058c8,python3 -m v4.dual o37 equal --seed 140402
+8025126,validation-set2,2026-12-27T10:32:26Z,TIMEOUT,0:0,30933,,0,75475c1d715e,bash -c 'set -e; python3 -m v4.report_competition lcb qwen3 --arms set; python3 -m v4.replace check bird o37 first 1 0; python3 -m v4.report_forecast bird --reader o37 --arm first --reps 1; python3 -m v4.sql_runs check q314 draft'
+8025127,dual-qwen3-random-140402,2026-12-27T10:32:34Z,COMPLETED,0:0,417,h100,417,f326d6c058c8,python3 -m v4.dual qwen3 random --seed 140402
+8025152,dual-analysis1,2026-12-27T10:33:36Z,COMPLETED,0:0,9,,0,75475c1d715e,bash -c 'python3 -m v4.report_dual qwen3 && python3 -m v4.report_dual o37'
+8025153,dual-o37-random-140402,2026-12-27T10:33:36Z,COMPLETED,0:0,883,h100,883,f326d6c058c8,python3 -m v4.dual o37 random --seed 140402
+8025154,dual-qwen3-equal-140403,2026-12-27T10:33:37Z,COMPLETED,0:0,404,h100,404,f326d6c058c8,python3 -m v4.dual qwen3 equal --seed 140403
+8025156,dual-o37-equal-140403,2026-12-27T10:33:57Z,COMPLETED,0:0,406,h100,406,f326d6c058c8,python3 -m v4.dual o37 equal --seed 140403
+8025163,dual-o37-random-140403,2026-12-27T10:34:56Z,COMPLETED,0:0,388,h100,388,f326d6c058c8,python3 -m v4.dual o37 random --seed 140403
+8025321,post-competition,2026-12-27T19:08:40Z,COMPLETED,0:0,42,,0,f326d6c058c8,"bash -c 'set -e; python3 -m v4.result_vote bird; python3 -m v4.report_reliability bird qwen3; python3 -m v4.report_competition bird qwen3 --arms set,verify; python3 -m v4.report_competition lcb qwen3 --arms set,verify'"
+8025324,census,2026-12-27T19:08:41Z,COMPLETED,0:0,148,,0,f326d6c058c8,python3 -m v4.public_census
+8025326,repair-check,2026-12-27T19:08:41Z,COMPLETED,0:0,587,,0,f326d6c058c8,"bash -c 'set -e; for r in qwen3 gemma412 o37; do python3 -m v4.repair check ""$r""; done'"
+8025327,subcheck-2,2026-12-27T19:08:42Z,COMPLETED,0:0,210,,0,f326d6c058c8,"bash -c 'set -e; for r in qwen3 o37; do python3 -m v4.replace check bird ""$r"" last 1 0; python3 -m v4.report_forecast bird --reader ""$r"" --arm last --reps 1; python3 -m v4.replace check bird ""$r"" first 2 0; done; python3 -m v4.report_forecast bird --combine --reps 1; python3 -m v4.report_residual bird --reps 1; python3 -m v4.report_residual tab --reps 2'"
+8025328,pubcheck-g,2026-12-27T19:08:42Z,COMPLETED,0:0,196,,0,f326d6c058c8,python3 -m v4.sql_runs check gr8 draft
+8025332,pubcheck-o37-first1,2026-12-27T19:08:43Z,COMPLETED,0:0,277,,0,914d34071496,python3 -m v4.sql_runs check o37 first 1
+8025335,pubcheck-o37-last1,2026-12-27T19:08:44Z,COMPLETED,0:0,298,,0,914d34071496,python3 -m v4.sql_runs check o37 last 1
+8025336,pubcheck-qwen3-first1,2026-12-27T19:08:44Z,COMPLETED,0:0,501,,0,914d34071496,python3 -m v4.sql_runs check qwen3 first 1
+8025337,pubcheck-qwen3-last1,2026-12-27T19:08:45Z,COMPLETED,0:0,567,,0,914d34071496,python3 -m v4.sql_runs check qwen3 last 1
+8025338,regrade-more,2026-12-27T19:08:45Z,COMPLETED,0:0,269,,0,914d34071496,"bash -c 'set -e; for r in qwen3 o37; do python3 -m v4.replace check bird ""$r"" last 2 0; python3 -m v4.replace check bird ""$r"" first 3 0; done'"
+8025346,od-pack-qwen3,2026-12-27T19:08:52Z,COMPLETED,0:0,95,,0,790c50223e81,python3 -m v4.uf_bank qwen3
+8025348,od-pack-o37,2026-12-27T19:08:53Z,COMPLETED,0:0,177,,0,790c50223e81,python3 -m v4.uf_bank o37
+8025349,ch-pack-qwen3,2026-12-27T19:08:54Z,COMPLETED,0:0,136,,0,790c50223e81,python3 -m v4.channel_bank qwen3
+8025350,ch-pack-o37,2026-12-27T19:08:54Z,COMPLETED,0:0,129,,0,790c50223e81,python3 -m v4.channel_bank o37
+8025356,tl-pack,2026-12-27T19:08:56Z,COMPLETED,0:0,62,,0,790c50223e81,python3 -m v4.tulu_data --threads 4
+8025358,dual-qwen3-random-140403,2026-12-27T19:08:56Z,COMPLETED,0:0,391,h200,391,914d34071496,python3 -m v4.dual qwen3 random --seed 140403
+8025359,imp-base,2026-12-27T19:08:57Z,COMPLETED,0:0,347,h200,347,914d34071496,python3 -m v4.uf_score run zs_base 0
+8025363,imp-released-131601,2026-12-27T19:08:57Z,COMPLETED,0:0,468,h200,468,914d34071496,python3 -m v4.uf_score run released 131601
+8025366,imp-reversed-131601,2026-12-27T19:08:58Z,COMPLETED,0:0,470,h200,470,914d34071496,python3 -m v4.uf_score run reversed 131601
+8025367,imp-released-131602,2026-12-27T19:08:59Z,COMPLETED,0:0,477,h200,477,914d34071496,python3 -m v4.uf_score run released 131602
+8025370,imp-reversed-131602,2026-12-27T19:09:00Z,COMPLETED,0:0,1406,h200,1406,914d34071496,python3 -m v4.uf_score run reversed 131602
+8025372,imp-released-131603,2026-12-27T19:09:00Z,COMPLETED,0:0,475,h200,475,914d34071496,python3 -m v4.uf_score run released 131603
+8025373,imp-reversed-131603,2026-12-27T19:09:01Z,COMPLETED,0:0,476,h200,476,914d34071496,python3 -m v4.uf_score run reversed 131603
+8025375,apps-qwen3,2026-12-27T19:09:02Z,COMPLETED,0:0,870,h200,870,914d34071496,python3 -m v4.apps_generate run qwen3
+8025376,apps-phi14,2026-12-27T19:09:02Z,COMPLETED,0:0,600,h200,600,914d34071496,python3 -m v4.apps_generate run phi14
+8025382,apps-o332,2026-12-27T19:09:03Z,COMPLETED,0:0,2302,h200,2302,914d34071496,python3 -m v4.apps_generate run o332
+8025393,neg-zs_base,2026-12-27T19:09:03Z,COMPLETED,0:0,508,h200,508,914d34071496,python3 -m v4.negative_score zs_base 0
+8025402,neg-zd_released,2026-12-27T19:09:04Z,COMPLETED,0:0,1465,h200,1465,914d34071496,python3 -m v4.negative_score zd_released 0
+8025404,neg-released-131601,2026-12-27T19:09:04Z,COMPLETED,0:0,707,h200,707,914d34071496,python3 -m v4.negative_score released 131601
+8025405,neg-released-131602,2026-12-27T19:09:05Z,COMPLETED,0:0,711,h200,711,914d34071496,python3 -m v4.negative_score released 131602
+8025407,neg-released-131603,2026-12-27T19:09:06Z,COMPLETED,0:0,1908,h200,1908,914d34071496,python3 -m v4.negative_score released 131603
+8025469,op-air,2026-12-27T19:09:53Z,COMPLETED,0:0,110,,0,790c50223e81,"bash -c 'set -e; export R=$PWD/results/v4/history C=$PWD/.bench/oral/lineage/cache OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; cd demo/preference; python3 omitted.py ""$C"" omitted; python3 omitted.py ""$C"" omitted --reference ""$R/head_readout.json"" --out ""$R/omitted.json""'"
+8025470,op-flip,2026-12-27T19:09:54Z,COMPLETED,0:0,15,,0,790c50223e81,"bash -c 'set -e; export R=$PWD/results/v4/history C=$PWD/.bench/oral/lineage/cache OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; cd demo/preference; python3 omitted.py ""$C"" conflict'"
+8025521,xo-sql-qwen3-first-1,2026-12-27T19:10:52Z,COMPLETED,0:0,562,h200,562,790c50223e81,python3 -m v4.crossover generate sql qwen3 first 1
+8025534,tl-base,2026-12-27T19:11:19Z,COMPLETED,0:0,2603,h200,2603,790c50223e81,python3 -m v4.tulu_score base
+8025558,od-base-qwen3,2026-12-27T19:11:38Z,CANCELLED,0:0,1949,h200,1949,790c50223e81,python3 -m v4.uf_dpo reference qwen3
+8025567,op-compare,2026-12-27T19:11:49Z,COMPLETED,0:0,6,,0,790c50223e81,"bash -c 'set -e; export R=$PWD/results/v4/history C=$PWD/.bench/oral/lineage/cache OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; cd demo/preference; python3 omitted.py ""$C"" conflict --reference ""$R/head_readout.json"" --out ""$R/conflict.json""'"
+8025650,ch-ref-qwen3,2026-12-27T19:12:12Z,COMPLETED,0:0,1318,h200,1318,790c50223e81,python3 -m v4.channel_fit qwen3
+8025652,ch-ref-o37,2026-12-27T19:12:12Z,COMPLETED,0:0,1455,h200,1455,790c50223e81,python3 -m v4.channel_fit o37
+8025671,op-whole,2026-12-27T19:12:45Z,COMPLETED,0:0,316,,0,790c50223e81,"bash -c 'set -e; export R=$PWD/results/v4/history C=$PWD/.bench/oral/lineage/cache OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; cd demo/preference; python3 duels.py ""$C"" --full; python3 decisions.py ""$C"" ""$R/head_readout.json"" ""$R/choices_full.json"" --full'"
+8025672,tl-help,2026-12-27T19:12:46Z,COMPLETED,0:0,2655,h100,2655,790c50223e81,python3 -m v4.tulu_score help
+8025673,xo-sql-o37-first-1,2026-12-27T19:12:46Z,FAILED,1:0,13,h200,13,790c50223e81,python3 -m v4.crossover generate sql o37 first 1
+8025674,xo-sql-qwen3-last-1,2026-12-27T19:12:46Z,FAILED,1:0,14,h200,14,790c50223e81,python3 -m v4.crossover generate sql qwen3 last 1
+8025684,od-base-o37,2026-12-27T19:13:15Z,COMPLETED,0:0,1428,h100,1428,790c50223e81,python3 -m v4.uf_dpo reference o37
+8025702,public-score-q,2026-12-27T19:13:48Z,COMPLETED,0:0,7,,0,790c50223e81,bash -c 'set -e; python3 -m v4.report_public qwen3'
+8025704,xo-sql-o37-last-1,2026-12-27T19:14:09Z,COMPLETED,0:0,780,h100,780,790c50223e81,python3 -m v4.crossover generate sql o37 last 1
+8025705,write-released-131601,2026-12-27T19:14:10Z,COMPLETED,0:0,1874,h200,1874,790c50223e81,python3 -m v4.uf_free zs released 131601
+8025706,write-reversed-131601,2026-12-27T19:14:10Z,COMPLETED,0:0,1799,h200,1799,790c50223e81,python3 -m v4.uf_free zs reversed 131601
+8025739,xo-o37-first-retry,2026-12-27T19:15:23Z,COMPLETED,0:0,712,h100,712,790c50223e81,python3 -m v4.crossover generate sql o37 first 1
+8025740,xo-qwen-last-retry,2026-12-27T19:15:24Z,COMPLETED,0:0,570,h100,570,790c50223e81,python3 -m v4.crossover generate sql qwen3 last 1
+8025755,dual-final,2026-12-27T19:15:58Z,COMPLETED,0:0,20,,0,5df9f621c13f,"bash -c 'set -e; for r in qwen3 o37; do python3 -m v4.report_dual ""$r"" --seeds 140401,140402,140403; done; python3 -m v4.crosswork freeze'"
+8025756,dual-margin,2026-12-27T19:15:58Z,FAILED,1:0,6,,0,5df9f621c13f,"bash -c 'set -e; for r in qwen3 o37; do python3 -m v4.report_margin dual ""$r"" 140403; for s in 140402 140403; do python3 -m v4.report_margin anchors ""$r"" ""$s""; done; done'"
+8025757,bird-double,2026-12-27T19:15:59Z,COMPLETED,0:0,16,,0,790c50223e81,"bash -c 'set -e; for r in qwen3 o37; do for a in first last; do python3 -m v4.report_forecast bird --reader ""$r"" --arm ""$a"" --reps 2; done; done; python3 -m v4.report_forecast bird --combine --reps 2; python3 -m v4.report_residual bird --reps 2'"
+8025758,transfer-screen,2026-12-27T19:15:59Z,FAILED,2:0,8,,0,790c50223e81,"bash -c 'set -e; for t in public_bird spider; do for r in qwen3 o37; do for a in first last; do python3 -m v4.report_transport ""$t"" --reader ""$r"" --arm ""$a"" --reps 1; done; done; python3 -m v4.report_transport ""$t"" --combine --reps 1; python3 -m v4.report_residual ""$t"" --reps 1; done'"
+8025762,write-released-131602,2026-12-27T19:16:04Z,FAILED,1:0,14,h200,14,790c50223e81,python3 -m v4.uf_free zs released 131602
+8025763,write-reversed-131602,2026-12-27T19:16:04Z,FAILED,1:0,14,h200,14,790c50223e81,python3 -m v4.uf_free zs reversed 131602
+8025764,write-released-131603,2026-12-27T19:16:04Z,COMPLETED,0:0,1821,h200,1821,790c50223e81,python3 -m v4.uf_free zs released 131603
+8025765,write-reversed-131603,2026-12-27T19:16:04Z,COMPLETED,0:0,1895,h100,1895,790c50223e81,python3 -m v4.uf_free zs reversed 131603
+8025766,xo-sql-qwen3-first-2,2026-12-27T19:16:05Z,COMPLETED,0:0,605,h100,605,790c50223e81,python3 -m v4.crossover generate sql qwen3 first 2
+8025767,xo-sql-o37-first-2,2026-12-27T19:16:06Z,COMPLETED,0:0,707,h200,707,790c50223e81,python3 -m v4.crossover generate sql o37 first 2
+8025769,xo-sql-qwen3-last-2,2026-12-27T19:16:06Z,COMPLETED,0:0,576,h200,576,790c50223e81,python3 -m v4.crossover generate sql qwen3 last 2
+8025770,xo-sql-o37-last-2,2026-12-27T19:16:06Z,COMPLETED,0:0,761,h100,761,790c50223e81,python3 -m v4.crossover generate sql o37 last 2
+8025830,ap-g-gr8,2026-12-27T19:17:49Z,COMPLETED,0:0,87,,0,790c50223e81,bash -c 'set -e; python3 -m v4.apps_generate check gr8'
+8025831,imp-check,2026-12-27T19:17:49Z,COMPLETED,0:0,116,,0,19348dfe48ba,bash -c 'set -e; python3 -m v4.report_uf --n 1 --check; python3 -m v4.report_uf --n 3 --check; python3 -m v4.report_external_rank zs --n 3; python3 -m v4.report_lexical external; python3 -m v4.report_graph zs natural'
+8025832,imp-random-131601,2026-12-27T19:17:50Z,COMPLETED,0:0,497,h100,497,790c50223e81,python3 -m v4.uf_score run random 131601
+8025833,imp-tie_aware-131601,2026-12-27T19:17:50Z,COMPLETED,0:0,462,h200,462,790c50223e81,python3 -m v4.uf_score run tie_aware 131601
+8025834,imp-random-131602,2026-12-27T19:17:50Z,COMPLETED,0:0,1212,h200,1212,790c50223e81,python3 -m v4.uf_score run random 131602
+8025835,imp-tie_aware-131602,2026-12-27T19:17:50Z,COMPLETED,0:0,467,h200,467,790c50223e81,python3 -m v4.uf_score run tie_aware 131602
+8025840,imp-random-131603,2026-12-27T19:18:37Z,CANCELLED,0:0,1194,h100,1194,5df9f621c13f,python3 -m v4.uf_score run random 131603
+8025841,imp-tie_aware-131603,2026-12-27T19:18:37Z,COMPLETED,0:0,536,h100,536,5df9f621c13f,python3 -m v4.uf_score run tie_aware 131603
+8025846,write-released-131602-r,2026-12-27T19:19:15Z,COMPLETED,0:0,1977,h100,1977,5df9f621c13f,python3 -m v4.uf_free zs released 131602
+8025847,write-reversed-131602-r,2026-12-27T19:19:15Z,COMPLETED,0:0,2104,h100,2104,9cb7863e7e65,python3 -m v4.uf_free zs reversed 131602
+8025848,ap-g-o37,2026-12-27T19:19:16Z,COMPLETED,0:0,79,,0,790c50223e81,bash -c 'set -e; python3 -m v4.apps_generate check o37'
+8025854,neg-verify,2026-12-27T19:19:21Z,COMPLETED,0:0,124,,0,1a5405903e6b,bash -c 'set -e; python3 -m v4.report_negative --n 1 --check; python3 -m v4.report_negative --n 3 --check'
+8025856,tk-sql-qwen3-forkF-142701,2026-12-27T19:19:22Z,COMPLETED,0:0,834,h100,834,029d46ea340c,python3 -m v4.token_design run sql qwen3 forkF 142701
+8025857,tk-sql-o37-forkF-142701,2026-12-27T19:19:22Z,COMPLETED,0:0,846,h200,846,fd99340bfad0,python3 -m v4.token_design run sql o37 forkF 142701
+8025858,tk-sql-qwen3-forkL-142701,2026-12-27T19:19:22Z,COMPLETED,0:0,832,h100,832,fd99340bfad0,python3 -m v4.token_design run sql qwen3 forkL 142701
+8025882,apps-check-ms24,2026-12-27T19:22:47Z,COMPLETED,0:0,82,,0,790c50223e81,bash -c 'set -e; python3 -m v4.apps_generate check ms24'
+8025883,apps-check-phi14,2026-12-27T19:22:47Z,COMPLETED,0:0,66,,0,790c50223e81,bash -c 'set -e; python3 -m v4.apps_generate check phi14'
+8025884,apps-check-o332,2026-12-27T19:22:47Z,COMPLETED,0:0,60,,0,7277e96cb718,bash -c 'set -e; python3 -m v4.apps_generate check o332'
+8025885,apps-check-qwen3,2026-12-27T19:22:47Z,COMPLETED,0:0,67,,0,5df9f621c13f,bash -c 'set -e; python3 -m v4.apps_generate check qwen3'
+8025888,transport-screen,2026-12-27T19:23:11Z,FAILED,1:0,10,,0,790c50223e81,"bash -c 'set -e; for t in bird spider; do for r in qwen3 o37; do for a in first last; do python3 -m v4.report_transport ""$t"" --reader ""$r"" --arm ""$a"" --reps 1; done; done; python3 -m v4.report_transport ""$t"" --combine --reps 1; python3 -m v4.report_residual ""${t/bird/public_bird}"" --reps 1; done'"
+8025899,tl-prm,2026-12-27T19:23:49Z,COMPLETED,0:0,2631,h100,2631,fd99340bfad0,python3 -m v4.tulu_score prm
+8025900,tl-mean,2026-12-27T19:23:50Z,CANCELLED,0:0,776,h200,776,fd99340bfad0,python3 -m v4.tulu_score mean
+8025901,tl-overall,2026-12-27T19:23:50Z,COMPLETED,0:0,2636,h200,2636,fd99340bfad0,python3 -m v4.tulu_score overall
+8025918,transport-pt,2026-12-27T19:24:07Z,COMPLETED,0:0,15,,0,5df9f621c13f,"bash -c 'set -e; for t in bird spider; do for r in qwen3 o37; do for a in first last; do python3 -m v4.report_transport ""$t"" --reader ""$r"" --arm ""$a"" --reps 1; done; done;  python3 -m v4.report_residual ""${t/bird/public_bird}"" --reps 1; done'"
+8025949,dual-margin2,2026-12-27T19:25:04Z,COMPLETED,0:0,18,,0,eceee15d8eba,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH; for r in qwen3 o37; do python3 -m v4.report_margin dual ""$r"" 140403; for s in 140402 140403; do python3 -m v4.report_margin anchors ""$r"" ""$s""; done; done'"
+8025954,alloc-source-qwen3-A-140401,2026-12-27T19:25:23Z,COMPLETED,0:0,294,h200,294,fd99340bfad0,python3 -m v4.crosswork source qwen3 A 140401 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8025955,alloc-source-o37-A-140401,2026-12-27T19:25:23Z,COMPLETED,0:0,312,h200,312,fd99340bfad0,python3 -m v4.crosswork source o37 A 140401 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8025956,alloc-source-qwen3-B-140401,2026-12-27T19:25:23Z,COMPLETED,0:0,305,h200,305,fd99340bfad0,python3 -m v4.crosswork source qwen3 B 140401 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8025957,alloc-source-o37-B-140401,2026-12-27T19:25:24Z,COMPLETED,0:0,935,h100,935,fd99340bfad0,python3 -m v4.crosswork source o37 B 140401 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8025958,alloc-source-qwen3-equal-140401,2026-12-27T19:25:24Z,COMPLETED,0:0,298,h200,298,fd99340bfad0,python3 -m v4.crosswork source qwen3 equal 140401 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8025959,alloc-source-o37-equal-140401,2026-12-27T19:25:24Z,CANCELLED,0:0,655,h200,655,19348dfe48ba,python3 -m v4.crosswork source o37 equal 140401 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8025961,sql-check-ms24,2026-12-27T19:25:30Z,COMPLETED,0:0,217,,0,eceee15d8eba,bash -c 'set -e; python3 -m v4.sql_runs check ms24 draft'
+8025962,sql-check-o332,2026-12-27T19:25:31Z,COMPLETED,0:0,137,,0,7277e96cb718,bash -c 'set -e; python3 -m v4.sql_runs check o332 draft'
+8025980,sib-pairs,2026-12-27T19:26:48Z,COMPLETED,0:0,48,,0,029d46ea340c,bash -c 'set -e; python3 -m v4.sibling_data --threads 4'
+8025988,sib-mean,2026-12-27T19:28:07Z,FAILED,1:0,1626,h200,1626,6a4b1ceba7aa,python3 -m v4.sibling_score mean
+8025989,sib-overall,2026-12-27T19:28:08Z,COMPLETED,0:0,1650,h100,1650,6a4b1ceba7aa,python3 -m v4.sibling_score overall
+8025990,sib-base,2026-12-27T19:28:08Z,COMPLETED,0:0,1601,h100,1601,6a4b1ceba7aa,python3 -m v4.sibling_score base
+8026004,xo-ck-sql-qwen3-firstlast-1,2026-12-27T19:29:30Z,COMPLETED,0:0,466,,0,fd99340bfad0,bash -c 'set -e; python3 -m v4.crossover check sql qwen3 first 1; python3 -m v4.crossover check sql qwen3 last 1'
+8026005,xo-ck-sql-o37-firstlast-1,2026-12-27T19:29:30Z,COMPLETED,0:0,347,,0,fd99340bfad0,bash -c 'set -e; python3 -m v4.crossover check sql o37 first 1; python3 -m v4.crossover check sql o37 last 1'
+8026006,alloc-transfer-qwen3-A-140401,2026-12-27T19:29:31Z,COMPLETED,0:0,480,h200,480,f461e71122db,python3 -m v4.crosswork transfer qwen3 A 140401 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8026007,alloc-transfer-o37-A-140401,2026-12-27T19:29:31Z,COMPLETED,0:0,486,h100,486,f461e71122db,python3 -m v4.crosswork transfer o37 A 140401 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8026008,alloc-transfer-qwen3-B-140401,2026-12-27T19:29:32Z,COMPLETED,0:0,503,h100,503,f461e71122db,python3 -m v4.crosswork transfer qwen3 B 140401 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8026009,alloc-transfer-o37-B-140401,2026-12-27T19:29:32Z,COMPLETED,0:0,522,h100,522,f461e71122db,python3 -m v4.crosswork transfer o37 B 140401 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8026037,sib-prm,2026-12-27T19:31:09Z,COMPLETED,0:0,1615,h100,1615,b2bf2bf8926e,python3 -m v4.sibling_score prm
+8026038,sib-help,2026-12-27T19:31:09Z,COMPLETED,0:0,1663,h100,1663,1a5405903e6b,python3 -m v4.sibling_score help
+8026056,zephyr-sign,2026-12-27T19:33:19Z,FAILED,1:0,8,,0,a048e3d39950,bash -c 'set -e; export OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; python3 -m v4.zephyr_trace'
+8026058,ack-ch-qwen3,2026-12-27T19:33:34Z,COMPLETED,0:0,9,,0,6a4b1ceba7aa,bash -c 'set -e; python3 -m v4.channel_checks qwen3'
+8026064,zephyr-trace2,2026-12-27T19:34:36Z,FAILED,1:0,6,,0,6a4b1ceba7aa,bash -c 'set -e; export OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; python3 -m v4.zephyr_trace'
+8026065,ack-ch-o37,2026-12-27T19:34:36Z,COMPLETED,0:0,7,,0,f461e71122db,bash -c 'set -e; python3 -m v4.channel_checks o37'
+8026066,ack-od-o37,2026-12-27T19:34:36Z,COMPLETED,0:0,6,,0,f461e71122db,bash -c 'set -e; python3 -m v4.uf_checks o37'
+8026069,ch-qwen3-h4-pp-145801,2026-12-27T19:34:56Z,RUNNING,0:0,3204,h200,3204,1a5405903e6b,python3 -m v4.channel_fit qwen3 h4 pp 145801
+8026070,ch-qwen3-h4-pm-145801,2026-12-27T19:34:56Z,RUNNING,0:0,3204,h100,3204,1a5405903e6b,python3 -m v4.channel_fit qwen3 h4 pm 145801
+8026071,ch-qwen3-votes-p-145801,2026-12-27T19:34:56Z,RUNNING,0:0,3174,h100,3174,7277e96cb718,python3 -m v4.channel_fit qwen3 votes p 145801
+8026076,z-trace3,2026-12-27T19:35:42Z,COMPLETED,0:0,59,,0,f461e71122db,bash -c 'set -e; export OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; python3 -m v4.zephyr_trace'
+8026078,ch-qwen3-votes-m-145801,2026-12-27T19:35:50Z,RUNNING,0:0,3143,h100,3143,7277e96cb718,python3 -m v4.channel_fit qwen3 votes m 145801
+8026079,xo-ck-sql-qwen3-firstlast-2,2026-12-27T19:35:58Z,COMPLETED,0:0,270,,0,f461e71122db,bash -c 'set -e; python3 -m v4.crossover check sql qwen3 first 2; python3 -m v4.crossover check sql qwen3 last 2'
+8026080,xo-ck-sql-o37-firstlast-2,2026-12-27T19:35:58Z,COMPLETED,0:0,528,,0,f461e71122db,bash -c 'set -e; python3 -m v4.crossover check sql o37 first 2; python3 -m v4.crossover check sql o37 last 2'
+8026081,ack-od-qwen3,2026-12-27T19:35:58Z,CANCELLED,0:0,0,,0,,bash -c 'set -e; python3 -m v4.uf_checks qwen3'
+8026102,ext-control,2026-12-27T19:37:09Z,CANCELLED,0:0,0,,0,,bash -c 'set -e; python3 -m v4.report_uf --n 3 --check --controls; python3 -m v4.report_external_rank zs --n 3 --controls; python3 -m v4.counterfactual_score external --random; python3 -m v4.report_offsets external --random; python3 -m v4.report_symmetry external --random'
+8026103,ch-o37-h4-pp-145801,2026-12-27T19:37:23Z,RUNNING,0:0,3143,h200,3143,7277e96cb718,python3 -m v4.channel_fit o37 h4 pp 145801
+8026104,ch-o37-h4-pm-145801,2026-12-27T19:37:23Z,RUNNING,0:0,3113,h100,3113,7277e96cb718,python3 -m v4.channel_fit o37 h4 pm 145801
+8026105,ch-o37-votes-p-145801,2026-12-27T19:37:24Z,RUNNING,0:0,3067,h100,3067,7277e96cb718,python3 -m v4.channel_fit o37 votes p 145801
+8026106,ch-o37-votes-m-145801,2026-12-27T19:37:24Z,RUNNING,0:0,2932,h200,2932,55e04dd6e74b,python3 -m v4.channel_fit o37 votes m 145801
+8026127,xo-s-screen,2026-12-27T19:39:18Z,COMPLETED,0:0,12,,0,b2bf2bf8926e,bash -c 'set -e; for t in bird spider; do for r in qwen3 o37; do python3 -m v4.report_crossover $t $r --n 1 ;done;done'
+8026130,od-nt-o37-P-143101,2026-12-27T19:39:30Z,CANCELLED,0:0,401,h100,401,1c131a3a1fdb,python3 -m v4.uf_dpo fit o37 natural 0 1 143101
+8026136,more-0,2026-12-27T19:40:34Z,COMPLETED,0:0,110,,0,1a5405903e6b,"bash -c 'set -e; export R=$PWD/results/v4/history C=$PWD/.bench/oral/lineage/cache OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; cd demo/preference; python3 extend_data.py ""$C"" stack_exchange_paired --threads 4'"
+8026139,more-1,2026-12-27T19:40:46Z,COMPLETED,0:0,118,,0,1a5405903e6b,"bash -c 'set -e; export R=$PWD/results/v4/history C=$PWD/.bench/oral/lineage/cache OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; cd demo/preference; python3 extend_data.py ""$C"" shp_2 --threads 4'"
+8026146,more-2,2026-12-27T19:41:06Z,COMPLETED,0:0,136,,0,1a5405903e6b,"bash -c 'set -e; export R=$PWD/results/v4/history C=$PWD/.bench/oral/lineage/cache OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; cd demo/preference; python3 extend_data.py ""$C"" nectar nectar_60k --threads 4'"
+8026149,more-3,2026-12-27T19:41:32Z,COMPLETED,0:0,60,,0,1a5405903e6b,"bash -c 'set -e; export R=$PWD/results/v4/history C=$PWD/.bench/oral/lineage/cache OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; cd demo/preference; python3 extend_data.py ""$C"" stack_exchange_60k hh_rlhf_60k hh --threads 4'"
+8026160,more-4,2026-12-27T19:42:37Z,COMPLETED,0:0,46,,0,1a5405903e6b,"bash -c 'set -e; export R=$PWD/results/v4/history C=$PWD/.bench/oral/lineage/cache OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; cd demo/preference; python3 extend_data.py ""$C"" capybara orca_dpo_pairs alpaca_farm_gpt4_pref alpaca_farm_human_pref --threads 4'"
+8026161,od-nt-o37-N-143101,2026-12-27T19:42:38Z,RUNNING,0:0,2721,h100,2721,e7f98bcbb6d2,python3 -m v4.uf_dpo fit o37 natural 0 -1 143101
+8026162,od-nt-o37-U-143101,2026-12-27T19:42:57Z,CANCELLED,0:0,644,h200,644,e7f98bcbb6d2,python3 -m v4.uf_dpo fit o37 natural soft 1 143101
+8026170,tl-mean-r,2026-12-27T19:44:08Z,RUNNING,0:0,2328,h100,2328,e7f98bcbb6d2,python3 -m v4.tulu_score mean
+8026172,alloc-source-o37-equal-140401-r,2026-12-27T19:44:09Z,COMPLETED,0:0,122,h200,122,e7f98bcbb6d2,python3 -m v4.crosswork source o37 equal 140401 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8026176,imp-random-131603-r,2026-12-27T19:44:26Z,COMPLETED,0:0,200,h200,200,32b45d876760,python3 -m v4.uf_score run random 131603
+8026177,od-base-qwen3-r,2026-12-27T19:44:26Z,COMPLETED,0:0,678,h200,678,32b45d876760,python3 -m v4.uf_dpo reference qwen3
+8026180,more-all,2026-12-27T19:44:36Z,COMPLETED,0:0,40,,0,7277e96cb718,"bash -c 'set -e; export R=$PWD/results/v4/history C=$PWD/.bench/oral/lineage/cache OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; cd demo/preference; python3 expand.py ""$C"" ""$R/head_readout.json"" ""$R/second.json""'"
+8026181,ack-od-qwen3,2026-12-27T19:44:36Z,COMPLETED,0:0,5,,0,9a5cf757b72f,bash -c 'set -e; python3 -m v4.uf_checks qwen3'
+8026182,ext-control2,2026-12-27T19:44:37Z,COMPLETED,0:0,125,,0,32b45d876760,bash -c 'set -e; python3 -m v4.report_uf --n 3 --check --controls; python3 -m v4.report_external_rank zs --n 3 --controls; python3 -m v4.counterfactual_score external --random; python3 -m v4.report_offsets external --random; python3 -m v4.report_symmetry external --random'
+8026186,sql-qwen3-first-2,2026-12-27T19:44:53Z,RUNNING,0:0,2268,h100,2268,32b45d876760,python3 -m v4.sql_runs generate qwen3 first 2
+8026187,sql-o37-first-2,2026-12-27T19:44:53Z,RUNNING,0:0,2268,h100,2268,32b45d876760,python3 -m v4.sql_runs generate o37 first 2
+8026188,sql-qwen3-last-2,2026-12-27T19:44:53Z,RUNNING,0:0,2147,h200,2147,32b45d876760,python3 -m v4.sql_runs generate qwen3 last 2
+8026189,sql-o37-last-2,2026-12-27T19:44:54Z,RUNNING,0:0,2087,h200,2087,32b45d876760,python3 -m v4.sql_runs generate o37 last 2
+8026190,xo-sql-qwen3-first-3,2026-12-27T19:44:54Z,COMPLETED,0:0,587,h200,587,32b45d876760,python3 -m v4.crossover generate sql qwen3 first 3
+8026191,xo-sql-o37-first-3,2026-12-27T19:44:54Z,COMPLETED,0:0,696,h100,696,32b45d876760,python3 -m v4.crossover generate sql o37 first 3
+8026192,xo-sql-qwen3-last-3,2026-12-27T19:44:55Z,COMPLETED,0:0,613,h100,613,32b45d876760,python3 -m v4.crossover generate sql qwen3 last 3
+8026193,xo-sql-o37-last-3,2026-12-27T19:44:55Z,COMPLETED,0:0,733,h100,733,32b45d876760,python3 -m v4.crossover generate sql o37 last 3
+8026213,alloc-dev-transfer,2026-12-27T19:46:03Z,COMPLETED,0:0,13,,0,7277e96cb718,"bash -c 'set -e; for r in qwen3 o37;do python3 -m v4.report_allocation $r transfer --arms A,B --seeds 140401;done'"
+8026214,alloc-dev-source,2026-12-27T19:46:03Z,COMPLETED,0:0,11,,0,7277e96cb718,"bash -c 'set -e; for r in qwen3 o37;do python3 -m v4.report_allocation $r source --arms A,B --seeds 140401;done'"
+8026232,alloc-transfer-qwen3-A-140402,2026-12-27T19:47:13Z,COMPLETED,0:0,506,h100,506,dae4604344bb,python3 -m v4.crosswork transfer qwen3 A 140402 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8026233,alloc-transfer-o37-A-140402,2026-12-27T19:47:13Z,COMPLETED,0:0,490,h100,490,25e942d3d2a1,python3 -m v4.crosswork transfer o37 A 140402 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8026234,alloc-transfer-qwen3-B-140402,2026-12-27T19:47:14Z,COMPLETED,0:0,497,h100,497,25e942d3d2a1,python3 -m v4.crosswork transfer qwen3 B 140402 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8026235,alloc-transfer-o37-B-140402,2026-12-27T19:47:14Z,COMPLETED,0:0,493,h100,493,25e942d3d2a1,python3 -m v4.crosswork transfer o37 B 140402 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8026241,ck-tk-sql-qwen3-forkFforkL-142701,2026-12-27T19:47:48Z,FAILED,1:0,104,,0,7277e96cb718,bash -c 'set -e; python3 -m v4.token_design check sql qwen3 forkF 142701; python3 -m v4.token_design check sql qwen3 forkL 142701'
+8026242,ck-tk-sql-o37-forkF-142701,2026-12-27T19:47:49Z,FAILED,1:0,125,,0,7277e96cb718,bash -c 'set -e; python3 -m v4.token_design check sql o37 forkF 142701'
+8026243,tk-sql-o37-forkL-142701,2026-12-27T19:47:49Z,COMPLETED,0:0,845,h100,845,25e942d3d2a1,python3 -m v4.token_design run sql o37 forkL 142701
+8026251,rd-base,2026-12-27T19:48:59Z,FAILED,1:0,13,h100,13,25e942d3d2a1,python3 -m v4.random_direction base
+8026252,rd-zs,2026-12-27T19:49:00Z,FAILED,1:0,35,h100,35,25e942d3d2a1,python3 -m v4.random_direction zs
+8026259,xo-python-qwen3-first-1,2026-12-27T19:49:32Z,RUNNING,0:0,1785,h100,1785,25e942d3d2a1,python3 -m v4.crossover generate python qwen3 first 1
+8026260,xo-python-o37-first-1,2026-12-27T19:49:32Z,RUNNING,0:0,1724,h200,1724,9a5cf757b72f,python3 -m v4.crossover generate python o37 first 1
+8026264,more-cf,2026-12-27T19:50:15Z,COMPLETED,0:0,30,,0,1c131a3a1fdb,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH; export R=$PWD/results/v4/history C=$PWD/.bench/oral/lineage/cache OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; cd demo/preference; python3 confirm_more.py ""$C"" ""$R"" --output ""$R/second_independent.json""'"
+8026268,free-zs-1,2026-12-27T19:50:27Z,COMPLETED,0:0,21,,0,1c131a3a1fdb,bash -c 'set -e; python3 -m v4.report_free zs --check --n 1'
+8026276,tok-ck-qr,2026-12-27T19:50:51Z,FAILED,1:0,12,,0,e7f98bcbb6d2,bash -c 'set -e; python3 -m v4.token_design check sql qwen3 forkF 142701; python3 -m v4.token_design check sql qwen3 forkL 142701'
+8026286,tok-ck-or,2026-12-27T19:51:17Z,FAILED,1:0,12,,0,e7f98bcbb6d2,bash -c 'set -e; python3 -m v4.token_design check sql o37 forkF 142701'
+8026307,xo-python-qwen3-last-1,2026-12-27T19:51:53Z,RUNNING,0:0,1483,h200,1483,820766bec420,python3 -m v4.crossover generate python qwen3 last 1
+8026308,xo-python-o37-last-1,2026-12-27T19:51:54Z,RUNNING,0:0,1362,h100,1362,30ce30763c4d,python3 -m v4.crossover generate python o37 last 1
+8026341,alloc-transfer-qwen3-A-140403,2026-12-27T19:55:56Z,CANCELLED,0:0,549,h100,549,25e942d3d2a1,python3 -m v4.crosswork transfer qwen3 A 140403 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8026342,alloc-transfer-o37-A-140403,2026-12-27T19:55:57Z,COMPLETED,0:0,493,h100,493,25e942d3d2a1,python3 -m v4.crosswork transfer o37 A 140403 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8026353,od-nt-o37-P-143101-r,2026-12-27T19:57:27Z,RUNNING,0:0,1452,h100,1452,820766bec420,python3 -m v4.uf_dpo fit o37 natural 0 1 143101
+8026355,historical,2026-12-27T19:57:34Z,COMPLETED,0:0,8,,0,32b45d876760,bash -c 'set -e; python3 -m v4.report_tulu; python3 -m v4.report_tulu --check'
+8026356,ck-tk-sql-qwen3-forkFforkL-142701,2026-12-27T19:57:45Z,COMPLETED,0:0,392,,0,e7f98bcbb6d2,bash -c 'set -e; python3 -m v4.token_design check sql qwen3 forkF 142701; python3 -m v4.token_design check sql qwen3 forkL 142701'
+8026376,free-zs-final,2026-12-27T19:59:40Z,COMPLETED,0:0,32,,0,32b45d876760,bash -c 'set -e; python3 -m v4.report_free zs --check --n 3'
+8026377,tab-first-3,2026-12-27T19:59:52Z,COMPLETED,0:0,10,,0,dae4604344bb,"bash -c 'set -e; for r in qwen3 o37;do python3 -m v4.replace check tab ""$r"" first_stress 3 0;done'"
+8026379,ck-tk-sql-o37-forkF-142701,2026-12-27T20:00:25Z,COMPLETED,0:0,255,,0,32b45d876760,bash -c 'set -e; python3 -m v4.token_design check sql o37 forkF 142701'
+8026380,sibling8,2026-12-27T20:00:25Z,CANCELLED,0:0,0,,0,,"bash -c 'set -e; for c in '""'""''""'""' '""'""'base'""'""';do python3 -m v4.report_sibling $c; python3 -m v4.report_sibling $c --check;done'"
+8026386,alloc-transfer-qwen3-B-140403,2026-12-27T20:00:54Z,COMPLETED,0:0,469,h200,469,9a5cf757b72f,python3 -m v4.crosswork transfer qwen3 B 140403 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8026396,alloc-transfer-o37-B-140403,2026-12-27T20:01:59Z,COMPLETED,0:0,468,h200,468,9a5cf757b72f,python3 -m v4.crosswork transfer o37 B 140403 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8026397,sibling-control,2026-12-27T20:02:00Z,CANCELLED,0:0,0,,0,,bash -c 'set -e; python3 -m v4.report_sibling base prm help; python3 -m v4.report_sibling base prm help --check'
+8026401,sign-base,2026-12-27T20:02:30Z,CANCELLED,0:0,0,,0,,bash -c 'set -e; export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; python3 -m v4.report_direction base'
+8026402,sign-zs,2026-12-27T20:02:31Z,CANCELLED,0:0,0,,0,,bash -c 'set -e; export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; python3 -m v4.report_direction zs'
+8026407,sql-qwen3-first-3,2026-12-27T20:03:10Z,RUNNING,0:0,1301,h100,1301,30ce30763c4d,python3 -m v4.sql_runs generate qwen3 first 3
+8026408,sql-o37-first-3,2026-12-27T20:03:11Z,RUNNING,0:0,1211,h100,1211,30ce30763c4d,python3 -m v4.sql_runs generate o37 first 3
+8026435,fine-base,2026-12-27T20:05:32Z,RUNNING,0:0,1181,h100,1181,6e37a73a410c,python3 -m v4.fine_score base
+8026436,fine-help,2026-12-27T20:05:32Z,RUNNING,0:0,879,h200,879,8c606d7c274f,python3 -m v4.fine_score help
+8026437,fine-mean,2026-12-27T20:05:33Z,RUNNING,0:0,607,h200,607,29649a03cf90,python3 -m v4.fine_score mean
+8026438,fine-overall,2026-12-27T20:05:33Z,RUNNING,0:0,306,h100,306,97d5fddf979b,python3 -m v4.fine_score overall
+8026439,fine-prm,2026-12-27T20:05:33Z,RUNNING,0:0,4,h100,4,da9b9949c499,python3 -m v4.fine_score prm
+8026458,sql-qwen3-last-3,2026-12-27T20:06:44Z,PENDING,0:0,0,,0,,python3 -m v4.sql_runs generate qwen3 last 3
+8026477,raw-rebuild,2026-12-27T20:07:39Z,COMPLETED,0:0,122,,0,25e942d3d2a1,bash -c 'set -e; export USE_TORCH=0;python3 -m v4.trace_rebuild orientation bf16'
+8026482,rd-base-r,2026-12-27T20:08:02Z,COMPLETED,0:0,149,h200,149,8c606d7c274f,python3 -m v4.random_direction base
+8026483,rd-zs-r,2026-12-27T20:08:02Z,COMPLETED,0:0,35,h100,35,8c606d7c274f,python3 -m v4.random_direction zs
+8026486,sql-o37-last-3,2026-12-27T20:08:11Z,PENDING,0:0,0,,0,,python3 -m v4.sql_runs generate o37 last 3
+8026490,od-nt-o37-U-143101-r,2026-12-27T20:08:40Z,PENDING,0:0,0,,0,,python3 -m v4.uf_dpo fit o37 natural soft 1 143101
+8026502,sign-base,2026-12-27T20:09:15Z,COMPLETED,0:0,110,,0,af5b68fecba2,bash -c 'set -e; export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; python3 -m v4.report_direction base'
+8026504,sign-zs,2026-12-27T20:09:44Z,COMPLETED,0:0,73,,0,af5b68fecba2,bash -c 'set -e; export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 MKL_NUM_THREADS=3 USE_TORCH=0; python3 -m v4.report_direction zs'
+8026516,xo-ck-sql-qwen3-firstlast-3,2026-12-27T20:10:28Z,COMPLETED,0:0,393,,0,820766bec420,bash -c 'set -e; python3 -m v4.crossover check sql qwen3 first 3; python3 -m v4.crossover check sql qwen3 last 3'
+8026527,xo-ck-sql-o37-firstlast-3,2026-12-27T20:11:27Z,COMPLETED,0:0,560,,0,30ce30763c4d,bash -c 'set -e; python3 -m v4.crossover check sql o37 first 3; python3 -m v4.crossover check sql o37 last 3'
+8026528,od-nt-qwen3-P-143101,2026-12-27T20:11:33Z,PENDING,0:0,0,,0,,python3 -m v4.uf_dpo fit qwen3 natural 0 1 143101
+8026571,hs-bank-qwen3,2026-12-27T20:13:47Z,COMPLETED,0:0,74,,0,820766bec420,bash -c 'set -e; export RAYON_NUM_THREADS=4 USE_TORCH=0; python3 -m v4.orientation_bank qwen3'
+8026572,hs-bank-o37,2026-12-27T20:13:47Z,COMPLETED,0:0,121,,0,820766bec420,bash -c 'set -e; export RAYON_NUM_THREADS=4 USE_TORCH=0; python3 -m v4.orientation_bank o37'
+8026573,od-nt-qwen3-N-143101,2026-12-27T20:13:48Z,PENDING,0:0,0,,0,,python3 -m v4.uf_dpo fit qwen3 natural 0 -1 143101
+8026585,od-nt-qwen3-U-143101,2026-12-27T20:14:35Z,PENDING,0:0,0,,0,,python3 -m v4.uf_dpo fit qwen3 natural soft 1 143101
+8026589,write-tie_aware-131601,2026-12-27T20:14:43Z,PENDING,0:0,0,,0,,python3 -m v4.uf_free zs tie_aware 131601
+8026590,write-random-131601,2026-12-27T20:14:44Z,PENDING,0:0,0,,0,,python3 -m v4.uf_free zs random 131601
+8026594,hs-ref-qwen3,2026-12-27T20:15:25Z,PENDING,0:0,0,,0,,python3 -m v4.orientation_fit qwen3
+8026595,tl-ctrl2,2026-12-27T20:15:25Z,COMPLETED,0:0,8,,0,30ce30763c4d,bash -c 'set -e; python3 -m v4.report_tulu prm overall; python3 -m v4.report_tulu prm overall --check'
+8026596,hs-cert,2026-12-27T20:15:26Z,COMPLETED,0:0,6,,0,30ce30763c4d,bash -c 'set -e; export USE_TORCH=0;python3 -m v4.orientation_bank certify'
+8026601,alloc-main-trans,2026-12-27T20:15:41Z,CANCELLED,0:0,0,,0,,"bash -c 'set -e; for r in qwen3 o37;do python3 -m v4.report_allocation $r transfer --arms A,B;done'"
+8026611,hs-ref-o37,2026-12-27T20:16:03Z,PENDING,0:0,0,,0,,python3 -m v4.orientation_fit o37
+8026616,alloc-transfer-qwen3-A-140403-r,2026-12-27T20:16:27Z,PENDING,0:0,0,,0,,python3 -m v4.crosswork transfer qwen3 A 140403 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8026621,alloc-main-trans-r,2026-12-27T20:16:34Z,PENDING,0:0,0,,0,,"bash -c 'set -e; for r in qwen3 o37;do python3 -m v4.report_allocation $r transfer --arms A,B;done'"
+8026627,tk-sql-qwen3-allF-142701,2026-12-27T20:16:47Z,PENDING,0:0,0,,0,,python3 -m v4.token_design run sql qwen3 allF 142701
+8026628,tk-sql-o37-allF-142701,2026-12-27T20:16:47Z,PENDING,0:0,0,,0,,python3 -m v4.token_design run sql o37 allF 142701
+8026629,tk-sql-qwen3-allL-142701,2026-12-27T20:16:48Z,PENDING,0:0,0,,0,,python3 -m v4.token_design run sql qwen3 allL 142701
+8026632,tk-sql-o37-allL-142701,2026-12-27T20:17:16Z,PENDING,0:0,0,,0,,python3 -m v4.token_design run sql o37 allL 142701
+8026645,hs-unclipped,2026-12-27T20:19:10Z,COMPLETED,0:0,229,,0,a2591976773e,bash -c 'set -e; export RAYON_NUM_THREADS=5 USE_TORCH=0; python3 -m v4.context_bank'
+8026659,ck-tk-sql-o37-forkL-142701,2026-12-27T20:20:35Z,COMPLETED,0:0,260,,0,44e7320d28a3,bash -c 'set -e; python3 -m v4.token_design check sql o37 forkL 142701'
+8026672,alloc-transfer-qwen3-equal-140401,2026-12-27T20:21:40Z,PENDING,0:0,0,,0,,python3 -m v4.crosswork transfer qwen3 equal 140401 5f3205dbc42b6ee4bcbb1955edee3aef4310f10fbabeec4a3ebd6519dedf3339
+8026695,ct-ref-qwen3,2026-12-27T20:23:28Z,PENDING,0:0,0,,0,,python3 -m v4.context_fit qwen3
+8026722,ct-ref-o37,2026-12-27T20:24:58Z,PENDING,0:0,0,,0,,python3 -m v4.context_fit o37
+8026726,sub-bird-qwen3-last-3,2026-12-27T20:25:29Z,PENDING,0:0,0,,0,,python3 -m v4.replace run bird qwen3 last 3 0
+8026737,blind-zs,2026-12-27T20:26:25Z,PENDING,0:0,0,,0,,bash -c 'set -e;python3 -m v4.blind_probe zs order;python3 -m v4.blind_probe zs control'
+8026749,sub-bird-o37-last-3,2026-12-27T20:26:32Z,PENDING,0:0,0,,0,,python3 -m v4.replace run bird o37 last 3 0
+8026750,sub-tab-qwen3-last-3,2026-12-27T20:26:33Z,PENDING,0:0,0,,0,,python3 -m v4.replace run tab qwen3 last_stress 3 0
+8026760,sub-tab-o37-last-3,2026-12-27T20:28:11Z,PENDING,0:0,0,,0,,python3 -m v4.replace run tab o37 last_stress 3 0

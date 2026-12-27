@@ -151,9 +151,21 @@ The public preference pipeline now addresses the two reviews together. A recorde
 
 - [x] Reconstruct the historical data join and paired fits. Separate unique exact matches from duplicate completions. Publish a training-only text baseline.
 - [x] Freeze external panels, source-only and text-only predictions, two modern training assignments, all seven balanced source contrasts and the three evaluation rules.
-- [ ] Test transfer to Arena and AlpacaEval. Negative results bound the claim to H4. Follow up the scores most predictive of a user's choice, including where the convention helps.
+- [x] Test transfer to Arena and AlpacaEval. The [locked comparison](results/v4/hidden/external_3s_controls.json) gives +3.97 and +4.21 pp in the predicted direction. Arena vote accuracy falls 1.37 pp. The [generation diagnostic](results/v4/free/zs/natural_3s.json) is confounded by length.
 - [ ] Verify each modern reader on both banks. Report what changes between anonymous answers even when the generators never faced one another in DPO. A successful arbitrary grouping result identifies the effect of training priorities. It cannot distinguish internal source recognition from style.
 - [ ] Compare the expensive seven-contrast forecast with the best simple forecast for the three new collection rules. Keep the simpler approach if it wins.
 - [ ] Measure a decision a system actually makes using these scores. Test free generation separately. Keep [writing](paper/credit/) as the stronger direct-output candidate until the new paper can demonstrate consequences beyond reading off the fitted reward.
 
 Choose the manuscript that survives its hardest check. Combining weak effects on unlike outcomes would make the paper less clear. A one-sentence claim needs to say precisely what the model was asked to do and which choices were changed during training.
+
+### Challenger · Can a model reveal which preference file it learned from?
+
+The [first audit](demo/preference/) links a scoring convention to public labels, to the fitted reward of a released model, and to a second set of reported preferences outside the training split. The [three-way check](CAMPAIGN_V4.md#2036-utc--can-the-fitted-model-reveal-an-inverted-label) makes a specific prediction. If the label direction explains part of the poor validation agreement, flipping the strict labels in otherwise identical training should improve held-out agreement. This study may be stronger than the hidden-order manuscript if the change is large and crosses data and model families. Keep the possibility of a length effect central from the start.
+
+- [x] Read the published convention. Reconstruct exact prompts, responses, attribute totals, minimum choices and exclusions using two implementations. Check other derivatives and source releases. Publish a small tool.
+- [x] Test how much of the correspondence between 17 policy checkpoints and published data can be recovered from just the output weights. Report the 7/10 failure of the original assignment on the second panel alongside the 10/10 signed result. Check shared datasets and reliance on calibration.
+- [x] Run the full public SFT and DPO models on the training slice and validation comparisons. Repeat against neighboring policies. Distinguish changes in probability from probability itself.
+- [ ] Complete higher-precision replication with identical coverage. Compare equally graded alternatives on the positive and negative sides, controlling for other choices seen in each dataset.
+- [ ] Reverse the strict labels under identical conditions on Qwen3 and OLMo 3. Check contexts, length, repeated seeds, a random direction and a deliberately short-answer rule. Require improvement on independent votes for a claim about human preferences.
+- [ ] Decide whether the most useful intervention is a cheap data check, a model check or a revised training objective. Include the smallest artifact that another lab can reproduce, including a failure case.
+- [ ] Decide which claim can stand in one sentence. Keep audit, learning and downstream consequences in one paper only where one result directly explains the next. Preserve the other manuscripts and negative results.
