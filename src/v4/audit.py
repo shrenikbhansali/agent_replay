@@ -137,3 +137,187 @@ def worst_regret(left, right):
     if min(left, right) < 0:
         raise ValueError("Expected nonnegative gaps")
     return (left * right) / (left + right) if left + right else 0.0
+
+
+# Portable CSV interface. No repo-specific imports needed in this file.
+COLUMNS = ("service", "id", "old", "new", "partner", "old_first", "old_last")
+TRIAL = ("service", "id", "new_first", "new_last")
+
+
+def _read(path, columns):
+    import csv
+
+    with open(path, encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if not reader.fieldnames or sorted(reader.fieldnames) != sorted(columns):
+            raise ValueError("Expected exactly these columns: " + ", ".join(columns))
+        indices = set()
+        rows = {}
+        for i, row in enumerate(reader, 2):
+            if None in row or any(not v or v.strip() != v for v in row.values()):
+                raise ValueError(f"Missing or malformed field on line {i}")
+            group = row["service"]
+            uid = row["id"]
+            if any(v[0] in "=+-@\t\n\r" or not v.isprintable() for v in (group, uid)):
+                raise ValueError(f"Unsafe spreadsheet label on line {i}")
+            if (group, uid) in indices:
+                raise ValueError(f"Duplicate key on line {i}")
+            indices.add((group, uid))
+            grades = [row[k] for k in columns[2:]]
+            if not set(grades).issubset({"0", "1"}):
+                raise ValueError(f"All grades must be zero or one on line {i}")
+            rows.setdefault(group, {})[uid] = [int(v) for v in grades]
+    if not rows:
+        raise ValueError("Empty audit input")
+    return rows
+
+
+def _sample(name, ids, budget, seed):
+    import hashlib
+    import json
+
+    if not 2 <= budget <= len(ids):
+        raise ValueError("Require at least two requests per service and no more than the population")
+
+    def priority(i):
+        key = json.dumps([name, ids[i], seed], ensure_ascii=False, separators=(",", ":")).encode()
+        return hashlib.sha256(key).digest()
+
+    return np.array(sorted(range(len(ids)), key=priority)[:budget])
+
+
+def _interval(entry, se):
+    return dict(gain_pp=(100 * entry).tolist(), se_pp=(100 * se).tolist())
+
+
+def readout(bank, *, budget=None, seed=0, observed=None):
+    """Each service is evaluated independently. Equal service weight for allocation."""
+    import json
+    import hashlib
+
+    output = {"services": {}, "slots": ["incumbent first", "incumbent last"]}
+    if observed is not None and (budget is None or set(bank) != set(observed)):
+        raise ValueError("Trial must cover the exact sampled services")
+    if not bank:
+        raise ValueError("At least one service is required")
+    chosen = []
+    overall = []
+    pooled = []
+    for name, raw in sorted(bank.items()):
+        ids = sorted(raw)
+        x, z, y, rf, rl = np.asarray([raw[u] for u in ids], int).T
+        model = Audit(x, y, np.stack((rf, rl)))
+        pooled.append(model)
+        pred = model.predict(z)["stable"]
+        cells, n = model.table()
+        point = model.forecast(z)
+        overall.append(point)
+        service = dict(
+            n=len(ids),
+            old_accuracy_pct=(100 * model.reader.mean(1)).tolist(),
+            solo_gain_pp=float(100 * (z - x).mean()),
+            cell_rates=cells.tolist(),
+            cell_presentations=n.tolist(),
+            conditioned_gain_pp=(100 * point).tolist(),
+            warnings=[],
+        )
+        if n.min() == 0:
+            service["warnings"].append(
+                "A correctness cell has no support. Its rate uses uniform selection."
+            )
+        if 0 < n.min() < 20 or (n == 0).any():
+            service["warnings"].append("Few supporting observations. Use a direct trial.")
+        if budget is not None:
+            ix = _sample(name, ids, budget, seed)
+            keys = [ids[i] for i in ix]
+            chosen.extend((name, u) for u in keys)
+            if observed is not None:
+                if set(observed[name]) != set(keys):
+                    raise ValueError("Trial rows do not exactly match the public sample rule")
+                labels = np.asarray([observed[name][u] for u in keys], int).T
+                trial = {}
+                for title, surrogate in [("adjusted", pred), ("paired", model.reader)]:
+                    est, se = estimate(surrogate, ix, labels)
+                    trial[title] = _interval(est - model.reader.mean(1), se)
+                    if (se == 0).any() and len(ix) < len(ids):
+                        service["warnings"].append(
+                            f"{title} has a zero sample variance. Unseen errors are possible."
+                        )
+                service["trial"] = trial
+        output["services"][name] = service
+    # A pooled contrast is request weighted. Under unequal service sizes it
+    # must not be substituted for the equal-weight budget contrast below.
+    old = Audit(
+        np.concatenate([x.x for x in pooled]),
+        np.concatenate([x.partner for x in pooled]),
+        np.concatenate([x.reader for x in pooled], axis=1),
+    )
+    pooled_table, pooled_size = old.table()
+    output["pooled_counts"] = pooled_size.tolist()
+    output["pooled_rates"] = pooled_table.tolist()
+    for name, d in output["services"].items():
+        x, z, y, *_ = np.asarray(list(bank[name].values()), int).T
+        k = lambda t: np.stack([2 * t + y, 2 * y + t])
+        d["pooled_gain_pp"] = (100 * (pooled_table[k(z)] - pooled_table[k(x)]).mean(1)).tolist()
+    if len(overall) == 2:
+        a, b = output["services"]
+        contrasts = {}
+        for field in ("conditioned_gain_pp", "pooled_gain_pp"):
+            contrasts[field] = (
+                (np.array(output["services"][a][field]) - output["services"][b][field]) / 2
+            ).tolist()
+        if observed is not None:
+            for method in ("adjusted", "paired"):
+                da, db = (output["services"][u]["trial"][method] for u in (a, b))
+                contrasts[method] = dict(
+                    gain_pp=((np.array(da["gain_pp"]) - db["gain_pp"]) / 2).tolist(),
+                    se_pp=(np.hypot(da["se_pp"], db["se_pp"]) / 2).tolist(),
+                )
+        output["allocation"] = {
+            "positive_favors": a,
+            "negative_favors": b,
+            "weights": [0.5, 0.5],
+            "contrasts": contrasts,
+        }
+    digest = lambda obj: hashlib.sha256(
+        json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    output["population_sha256"] = digest(bank)
+    if chosen:
+        output["sampling"] = dict(m_per_service=budget, seed=seed, selection_sha256=digest(chosen))
+    return output, chosen
+
+
+def _cli():
+    import json
+    import csv
+    import argparse
+
+    p = argparse.ArgumentParser(
+        description="Estimate solver upgrade gains using per-service diagnostics and paired trials."
+    )
+    p.add_argument("bank", help="CSV of old-reader and both solver grades")
+    p.add_argument("--sample", type=int, help="Questions per service in a uniform paired reader trial")
+    p.add_argument("--seed", type=int, default=0)
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--template", help="Write a new CSV for evaluating sampled questions")
+    mode.add_argument("--observed", help="Read the populated trial CSV")
+    args = p.parse_args()
+    if (args.template or args.observed) and args.sample is None:
+        p.error("Set --sample to plan or read a trial")
+    try:
+        bank = _read(args.bank, COLUMNS)
+        obs = _read(args.observed, TRIAL) if args.observed else None
+        record, keys = readout(bank, budget=args.sample, seed=args.seed, observed=obs)
+        if args.template:
+            with open(args.template, "x", encoding="utf-8", newline="") as fh:
+                w = csv.writer(fh, lineterminator="\n")
+                w.writerow(TRIAL)
+                w.writerows([*key, "", ""] for key in keys)
+    except (OSError, ValueError) as exc:
+        p.error(str(exc))
+    print(json.dumps(record, indent=2, ensure_ascii=False, allow_nan=False))
+
+
+if __name__ == "__main__":
+    _cli()
