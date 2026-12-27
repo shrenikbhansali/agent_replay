@@ -73,6 +73,9 @@ def panels():
     ):
         panel = []
         for z in groups[k]:
+            # The seven comparisons missing in one revised seed are outside the same-sample contrast.
+            if k == "exchange_train_train" and len(z["new_batches"]) != 3:
+                continue
             for i, j in z["pairs"]:
                 x, y = docs[i], docs[j]
                 assert x["q"] == y["q"] and x["a"] != y["a"]
