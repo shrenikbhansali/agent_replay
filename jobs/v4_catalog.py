@@ -30,6 +30,12 @@ def add(group, tag, minutes, program, opts=""):
 
 for s, r, a in product(range(140401, 140404), R, H):
     add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+if Path("results/v4/sibling/enrollment.json").exists():
+    for name in ("mean", "overall", "base", "prm", "help"):
+        add("sibling", f"sib-{name}", 80, f"sibling_score {name}", "--cpus 6 --mem 98")
+
+
+
 if Path("prereg/v4_direct_public.md").exists():
     add("tulu-inputs", "tl-pack", 32, "tulu_data --threads 4", "--cpu --cpus 4 --mem 20")
     if Path("results/v4/public_orientation/enrollment.json").is_file():
