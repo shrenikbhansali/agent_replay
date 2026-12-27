@@ -1,6 +1,10 @@
 # Continual learning for language model agents
 
-**Current paper** · [Who Benefits from a Better Solver? How Tie-Breaking Shapes Learned Selection](paper/v3/upgrade.pdf) · [Evidence and build guide](paper/v3/README.md)
+**Working papers on `acl-v4`** · [Unseen order](paper/implicit/implicit.pdf) · [Auditing labels from weights](paper/trace/trace.pdf) · [Copying wrong answers](paper/credit/credit.pdf) · [Solver replacement](paper/v4/allocation.pdf)
+
+**Reproduce a result** · [Order audit](demo/order/README.md) · [Public checkpoint audit](demo/preference/README.md) · [Copying test](demo/credit/README.md) · [Allocation test](demo/upgrade/README.md)
+
+**Prior draft** · [Who Benefits from a Better Solver? How Tie-Breaking Shapes Learned Selection](paper/v3/upgrade.pdf) · [Evidence and build guide](paper/v3/README.md)
 
 **[ACL v4 research plan and iteration checklist](PAPER_V4_PLAN.md)** · [Two reviews of v3](reviews/v3/README.md)
 

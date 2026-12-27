@@ -186,7 +186,7 @@ The [first audit](demo/preference/) links a scoring convention to public labels,
 
 - [x] Preserve the original failed prediction, prompt-overlap audit and distinction between the historical public release and our controlled fits. The [source adjustment](paper/implicit/correction.tex) can remove an average effect while leaving many individual decisions different.
 - [ ] Replicate both strict strata and both external panel directions across paired seeds on Qwen3-8B and OLMo 3 7B. Then [check five additional readers](prereg/v4_scale_order.md) with their own references. Report every enrolled reader even if a fit fails.
-- [ ] Publish a small audit that anyone with a preference file, original ordering and scores can run. Show the aggregate, strata and a case where removing a source offset fails.
+- [x] Release the [two-file audit](demo/order/README.md). The aggregate, both strata and the optimum over source offsets are reproducible without a model or an internet connection.
 - [ ] Freeze and test the [new collection orders](prereg/v4_order_forecast.md) and the [replacement experiment](prereg/v4_upgrade_returns.md) separately. Require gains over a simple source or solver rule on unseen data before leading with prediction. Preserve all negative results, including the uncertainty on human votes.
 
 **Challenger — [Reading training choices from released weights](paper/trace/trace.pdf).** A general diagnostic of a real failure could outweigh the order paper. It must survive alternative explanations about length and pretraining, missing bases, nested mixtures and differences in data scale.

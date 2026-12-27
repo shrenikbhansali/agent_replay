@@ -1,8 +1,8 @@
 # Preference Tuning Can Transmit an Order the Model Never Sees
 
-[Anonymous draft](implicit.pdf) · [Source](implicit.tex) · [Evidence manifest](evidence.json) · [Experiment ledger](../../CAMPAIGN_V4.md)
+[Anonymous draft](implicit.pdf) · [Run the order audit](../../demo/order/README.md) · [Source](implicit.tex) · [Evidence manifest](evidence.json) · [Experiment ledger](../../CAMPAIGN_V4.md)
 
-This is the public preference-data direction on the `acl-v4` branch. It has a distinct question from [the controlled paired writers](../credit/credit.pdf) and [the solver allocation paper](../v4/allocation.pdf). The three manuscripts share a research program. Keep them separate for now.
+This is the public preference-data direction on the `acl-v4` branch. It has a distinct question from [the controlled paired writers](../credit/credit.pdf) and [the solver allocation paper](../v4/allocation.pdf). The [fourth paper](../trace/trace.pdf) tests what one can learn from a released policy and its starting weights.
 
 ### Evidence status
 
