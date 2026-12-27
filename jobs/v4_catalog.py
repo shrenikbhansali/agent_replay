@@ -40,6 +40,29 @@ if Path("results/v4/parity/enrollment.json").exists():
         )
     for seed, a, r in product(range(141101, 141104), H, R):
         add("joint", f"j-{r}-{a}-{seed}", 54, f"parity joint both {r} {a} {seed}")
+if Path("results/v4/crossover_lock.json").exists():
+    ready = all((Path("runs/v4/apps") / m / "checked.json").exists() for m in ("o37", "o332", "phi14"))
+    for rep, a, r in product((1, 2, 3), ("first", "last", "equal", "base"), R):
+        if rep > 1 and a == "base":
+            continue
+        for mode in ("sql", "python"):
+            if mode == "python" and not ready:
+                continue
+            group = "solo" if mode == "sql" else "apps-writers"
+            control = "-control" if a in ("base", "equal") else ""
+            add(
+                group + control,
+                f"xo-{mode}-{r}-{a}-{rep}",
+                41 if mode == "sql" else 116,
+                f"crossover generate {mode} {r} {a} {rep}",
+            )
+            if not control:
+                add(
+                    "verify-" + mode,
+                    f"xo-ver-{mode}-{r}-{a}-{rep}",
+                    50 if mode == "sql" else 28,
+                    f"crossover probe {mode} {r} {a} {rep}",
+                )
 for s, t, a, r in product(range(140202, 140204), ("tab",), AB, R):
     add("tab-pair", f"pair-{t}-{r}-{a}-{s}", 17, f"paired {t} {r} {a} --seed {s}")
 for s, a, r in product(range(140102, 140104), GS, R):
