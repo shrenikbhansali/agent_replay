@@ -55,14 +55,16 @@ def digits(tok, n=8):
 
 def logits(model, tok, rows, ids):
     n=max(map(lambda r:len(r.prompt),rows))
-    tokens=torch.tensor([[tok.pad_token_id]*(n-len(r.prompt))+r.prompt for r in rows],device=model.device)
-    lengths=torch.tensor([len(r.prompt) for r in rows],device=model.device)
-    valid=torch.arange(n,device=model.device)[None,:]>=n-lengths[:,None]
-    pos=(valid.long().cumsum(-1)-1).clamp_min(0)
-    y=model(input_ids=tokens,attention_mask=valid.long(),position_ids=pos,logits_to_keep=1,use_cache=False)
-    scores=y.logits[:,-1,:].index_select(1,ids).float()
+    # Right padding is invisible to all queried causal positions. A compact
+    # vector of last-real-token indices avoids fully masked rows and lets
+    # SDPA use its causal path. logits_to_keep is shared across the batch.
+    tokens=torch.tensor([r.prompt+[tok.pad_token_id]*(n-len(r.prompt)) for r in rows],device=model.device)
+    ends=torch.tensor([len(r.prompt)-1 for r in rows],device=model.device)
+    idx=torch.arange(len(rows),device=model.device)
+    y=model(input_ids=tokens,logits_to_keep=ends,use_cache=False)
+    scores=y.logits[idx,idx,:].index_select(1,ids).float()
     ok=torch.arange(len(ids),device=model.device)[None,:]<torch.tensor([r.k for r in rows],device=model.device)[:,None]
-    return scores.masked_fill(~ok,-torch.inf)
+    return scores.masked_fill(~ok,-1.e9)
 
 
 def losses(scores, rows):
@@ -70,7 +72,7 @@ def losses(scores, rows):
     logp=scores.log_softmax(-1)
     labels=torch.tensor([[i in r.valid for i in range(scores.shape[1])] for r in rows],device=scores.device)
     assert all(r.valid and max(r.valid)<r.k and min(r.valid)>=0 for r in rows)
-    sets=-logp.masked_fill(~labels,-torch.inf).logsumexp(-1)
+    sets=-logp.masked_fill(~labels,-1.e9).logsumexp(-1)
     if all(not r.credit for r in rows): return sets
     weights=torch.tensor([list(r.credit)+[0.]*(scores.shape[1]-len(r.credit)) for r in rows],device=scores.device)
     ce=-(weights*logp.masked_fill(weights==0,0.)).sum(-1)
