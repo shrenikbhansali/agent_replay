@@ -112,6 +112,7 @@ def train(
     rank=16,
     adapter=None,
     checkpoint=True,
+    continuation=False,
 ):
     from peft import LoraConfig, get_peft_model
 
@@ -140,7 +141,17 @@ def train(
         task_type="CAUSAL_LM",
         target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
     )
-    model = get_peft_model(model, config)
+    if continuation:
+        from peft import PeftModel
+
+        assert isinstance(model, PeftModel)
+        old = model.peft_config["default"]
+        for key in ("r", "lora_alpha", "lora_dropout", "bias", "task_type"):
+            assert getattr(config, key) == getattr(old, key)
+        assert set(config.target_modules) == set(old.target_modules)
+        assert any(p.requires_grad for p in model.parameters())
+    else:
+        model = get_peft_model(model, config)
     model.train()
     init = hashlib.sha256()
     for k, p in sorted(model.named_parameters()):

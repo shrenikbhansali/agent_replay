@@ -127,6 +127,12 @@ for s in (140601, 140602, 140603):
                 f"four_transfer {target} {r} {arm} --seed {s}",
             )
 
+for phase, policies in [
+    ("dose", ("p6", "m6", "p28", "m28")),
+    ("history", ("ABE", "BAE", "EEE", "AAE", "BBE")),
+]:
+    for a, r in product(policies, R):
+        add(phase, f"seq-{r}-{a}", 36 if phase == "dose" else 66, f"history {r} {a}")
 if MATH.exists():
     for a, r in product(("base", *GS), R):
         root = Path("runs/v4/gs") / ("clean" if a == "base" else "pilot") / f"{r}_{a}_140101"
@@ -159,6 +165,7 @@ def normalize(cmd):
             "v4.dual": "140401",
             "v4.competition": "140601",
             "v4.bindings": "140401",
+            "v4.history": "140401",
             "v4.four_transfer": "140601",
             "v4.math_transfer": "140101",
         }.get(lst[2])
