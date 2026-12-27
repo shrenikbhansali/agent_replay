@@ -329,3 +329,24 @@ This is retrospective, on BIRD only, without an unaided probe. Alpha has no stab
 ## Two working manuscripts
 
 The [allocation draft](paper/v4/allocation.pdf) asks which service deserves a better solver. The [credit draft](paper/credit/credit.pdf) asks why two writers that can solve a problem independently end up copying the same mistake under opposite presentations. The second is the stronger opening for a broad audience on current development evidence. Its main risks are deliberately extreme training, a direct solver that often wins, the retrospective discovery and [prior work on copying](notes/V4_RELATED.md). The allocation draft has the stronger general method if the prospective joint-service decisions transfer. Preserve them as alternatives until the public SQL and independent Python data can discriminate. Do not combine the two entire manuscripts.
+
+## When the old choice is between two wrong answers
+
+[Protocol](prereg/v4_failed_choices.md) · [Aggregate records](results/v4/failed_choices/) · [Name study](prereg/v4_name_credit.md)
+
+The first new public transfer evidence for free writing concerns literal copying. It uses **proposal** grades. New SQL writer outputs await independent execution. Let X and Y fail, then replace X with a passing Z on the same problem. Require three distinct nonempty texts. Does each of First and Last reproduce its preferred slot exactly in **both orders of both pairs**? This requires eight exact matches, fixing the case and the third proposal before comparing histories. We run an exact mirror check. A case can contribute once per solver change in the matched counts, while the question counts below require at least one match over all changes and seeds.
+
+| Panel | Changes, seeds | Eligible questions | Qwen questions | OLMo questions | Qwen / OLMo all three visibly feasible |
+|---|---:|---:|---:|---:|---:|
+| BIRD development | 6, 2 | 219 | 46 | 64 | 22 / 24 |
+| Python development | 1, 3 | 18 | 6 | 6 | 0 / 0 |
+| TabMWP development | 7, 2 | 8 | 2 | 2 | No filter |
+| Public BIRD development | 1, 1 | 202 | 18 | 27 | 10 / 11 |
+| Spider development | 1, 1 | 65 | 17 | 12 | 12 / 6 |
+
+No mirror in this stratum. The public SQL change is from Qwen3-8B to Gemma 4 12B next to OLMo 3 7B. Across **all** eight grade transitions, on any public SQL question with three distinct strings, the same eight-match behavior appears on 270/1,321 and 195/1,321 in BIRD, 365/837 and 273/837 in Spider, with zero complete mirrors. On BIRD development Qwen has one complete mirror outside the repaired stratum. A mirror is a descriptive reference. Learned direction and optimal presentation are arbitrary conventions.
+
+Does the old choice beat the known training convention at predicting the new one? On old failures where the writer matched one of X and Y, continue to copy that source, replacing X by Z. Scoring an exact string on the new pair, this predicts Qwen **12.3 points** better than the known position rule on public BIRD, but **0.4 worse** on Spider. OLMo has −0.3 and −0.4. Prioritizing a uniquely executable proposal then using the known position reaches 76.8% versus 75.4% old choice on Qwen BIRD. On LiveCodeBench, with execution grades for both pairs, the old copy predictor of a grade change loses to the convention by 10.4 and 3.3 points. The old behavior is visible in the text under a matched intervention. Its incremental predictive value is limited.
+
+- Use e.g. `python3 -m v4.report_failed_choices public_spider qwen3 --n 1` for the text evidence. The additional `--graded` argument requires independently checked scores. BIRD uses development six-way changes and TabMWP uses seven. Public BIRD and Spider use the separate fixed substitution above.
+- [New name study](prereg/v4_name_credit.md) pairs two writers with exactly the same prompt order, target sequences as multisets per pair of examples, and labels on all one-passer examples. It asks if assigning credit to one displayed name can reverse *both writers'* mistakes when both solve the problem unaided. Truthful names, permuted names, tag removal, Front, and base distinguish explanations. This is a new study on reused splits. The archived E2.4b results already show mean effects of displayed real model names on BIRD. The new test requires ten grades per item and uses two more datasets. Catalog groups start with `names-`. Use an independent CPU job with `python3 -m v4.name_run check sql qwen3 N0 141201` and `python3 -m v4.report_names spider qwen3 --n 1` after matched receipts. These jobs train and evaluate in one process, record adapter digests and retain generations privately. They do not consume the remaining quota with another long-lived copy of every adapter.
