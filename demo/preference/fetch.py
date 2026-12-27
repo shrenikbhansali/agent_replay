@@ -49,7 +49,15 @@ def get(cache, entry, download=False):
     if not download:
         raise FileNotFoundError(p)
     url = entry["url"]
-    if not url.startswith("https://huggingface.co/datasets/") or "/" in entry["file"]:
+    if (
+        not url.startswith(
+            (
+                "https://huggingface.co/datasets/",
+                "https://media.githubusercontent.com/media/openai/prm800k/",
+            )
+        )
+        or "/" in entry["file"]
+    ):
         raise ValueError(entry["file"])
     cache.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=cache, suffix=".part") as tmp:
