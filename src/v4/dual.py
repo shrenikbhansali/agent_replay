@@ -13,7 +13,7 @@ ARMS=('A','B','equal','random')
 TRAIN=('qwen3','phi14')
 SUB={'bird':('gr8','ms24','o37'),'lcb':('gr8','o332','o37')}
 
-def examples(tok,task,reader,seed):
+def task_examples(tok,task,reader,seed):
     from .paired import render,stem
     from .choice import encode,Example
     p=load_panel(task,'train',TRAIN)
@@ -43,7 +43,7 @@ def examples(tok,task,reader,seed):
 
 def prepare(tok,args):
     data={}; links={}
-    for t in TASKS:data[t],links[t]=examples(tok,t,args.reader,args.seed)
+    for t in TASKS:data[t],links[t]=task_examples(tok,t,args.reader,args.seed)
     rows=[]; audit=[]; frequencies=Counter()
     rng=random.Random(args.seed+14)
     signs=[1,0]*56
