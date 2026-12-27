@@ -56,7 +56,7 @@ def stress_digest(seed, first, last):
     return hx(records[0])
 
 
-def evidence(task, reader):
+def evidence(task, reader, extra=()):
     if task == "tab":
         folder, tag, key, n, group = "e91_tabmwp_v2", "v2_phi14_gr8_dev", "by_model", 350, "cluster"
     else:
@@ -75,6 +75,8 @@ def evidence(task, reader):
         p = load_panel(task, models=("phi14", "gr8"))
         proof["bank"] = p.hashes
         conditions += TAB
+    assert not set(conditions).intersection(extra)
+    conditions += tuple(extra)
     label = "all_pass" if task == "lcb" else "correct"
     field = "scores_stage2" if task == "lcb" else "scores"
     profile = None
