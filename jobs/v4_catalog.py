@@ -62,6 +62,17 @@ if Path("results/v4/order/enrollment.json").is_file():
             104,
             f"uf_dpo fit {r} natural {rule} {sign or 1} {seed}",
         )
+    for seed, r, sign in product(range(143101, 143104), R, (1, -1)):
+        label = "p" if sign == 1 else "n"
+        if Path(f"runs/v4/order/{r}/ref/complete.json").is_file():
+            add(
+                "order-end",
+                f"od-end-{r}-{label}-{seed}",
+                104,
+                f"uf_dpo fit {r} natural 21 {sign} {seed}",
+            )
+        if Path(f"runs/v4/order/{r}/natural_21{label}_{seed}/fit.json").is_file():
+            add("write-end", f"wr-end-{r}-{label}-{seed}", 89, f"uf_free {r} end{label} {seed}")
     for rule, r, sign in product(range(11), R, (1, -1)):
         if not Path(f"runs/v4/order/{r}/ref/complete.json").is_file():
             continue

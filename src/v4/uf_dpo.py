@@ -9,6 +9,7 @@ from tiebench import hx, load_json, save_json, sha256_file, git_head_sha
 from . import uf_bank as b
 from . import uf_network as nn
 from . import uf_design as d
+from . import uf_terminal as terminal
 
 CHUNK = 2048
 
@@ -21,7 +22,7 @@ def key(domain, rule, orient, seed):
     else:
         assert orient in (1, -1)
         if domain == "natural":
-            assert rule == 0
+            assert rule in (0, terminal.RULE)
         else:
             assert 1 <= rule <= 10
         sign = f"{rule:02d}" + ("p" if orient == 1 else "n")
@@ -44,7 +45,10 @@ def forecast(reader, domain, rule):
     return None
 
 
-def prepare(data, domain, rule, orient, seed):
+def prepare(data, domain, rule, orient, seed, reader=None):
+    if rule == terminal.RULE:
+        assert domain == "natural"
+        return terminal.prepare(data, reader, orient, seed)
     enrolled = d.read(domain)
     order, sign = d.assignment(enrolled, domain, rule, orient, seed)
     known = load_json(d.LOCK)["panels"][domain]
@@ -99,6 +103,7 @@ def config(reader, packed, reference, domain, rule, orient, seed, proof):
         rate=nn.RATE,
         chunk=CHUNK,
         prediction=forecast(reader, domain, rule) if domain else None,
+        terminal=sha256_file(terminal.__file__) if rule == terminal.RULE else None,
     )
 
 
@@ -284,7 +289,7 @@ def execute(reader, domain=None, rule=None, orient=None, seed=None):
     else:
         folder = resolve(reader, domain, rule, orient, seed)
         ref, manifest = reference(data, reader, packed)
-        groups, labels, cert = prepare(data, domain, rule, orient, seed)
+        groups, labels, cert = prepare(data, domain, rule, orient, seed, reader)
         cfg = config(reader, packed, manifest, domain, rule, orient, seed, cert)
         start = rec["sizes"]["train"]
     folder.mkdir(parents=True, exist_ok=True)
@@ -314,7 +319,8 @@ if __name__ == "__main__":
         if name == "fit":
             s.add_argument("domain", choices=d.DOMAINS)
             s.add_argument(
-                "rule", help="0 for natural, 1-7 for bridge, 8-10 for withheld, soft for half labels"
+                "rule",
+                help="0 for natural, 1-7 for bridge, 8-10 for withheld, 21 for marker, soft for half labels",
             )
             s.add_argument("orient", type=int, choices=(-1, 1))
             s.add_argument("seed", type=int, choices=d.SEEDS)

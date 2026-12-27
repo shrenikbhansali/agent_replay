@@ -65,7 +65,7 @@ def arm(ctx, domain, rule, orient, seed):
     reader = ctx["reader"]
     folder = net.resolve(reader, domain, rule, orient, seed)
     data = ctx["data"]
-    _, sign, cert = net.prepare(data, domain, rule, orient, seed)
+    _, sign, cert = net.prepare(data, domain, rule, orient, seed, reader)
     cfg = net.config(reader, ctx["pack"], ctx["manifest"], domain, rule, orient, seed, cert)
     start = ctx["rec"]["sizes"]["train"]
     scores, source = net.read_parts(data, folder, start, cfg)
