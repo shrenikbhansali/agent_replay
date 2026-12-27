@@ -1,0 +1,206 @@
+{
+  "config": {
+    "arm": "forkL",
+    "bank_design": "c5c1e5a3d4709dc31aab7cbc649e0e346f7f0e18b867875ddd55c6eea1235aa5",
+    "batch": 32,
+    "budget": 24000,
+    "cap": 224,
+    "identity": {
+      "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+    },
+    "limit": 8192,
+    "masks": "5a04e8df69218e3d8ef3832bf434681f219055957b5e89b71334d04f9dfe5a3f",
+    "mode": "sql",
+    "probe": false,
+    "protocol": "3c53da299daba490ecf53d13a713ccaf0358252881c9660cb69092ef7344f02d",
+    "reader": "qwen3",
+    "seed": 142701
+  },
+  "costs": {
+    "bird": {
+      "plain0": {
+        "capped": 0,
+        "input": 288685,
+        "n": 460,
+        "output": 19704,
+        "seconds": 106.15318658691831,
+        "tokens": "b9d5a1bb1caa5471d54b1ba3f25af7f78d6721999b7a3a7e6264ca598d98ca72"
+      },
+      "plain1": {
+        "capped": 0,
+        "input": 288685,
+        "n": 460,
+        "output": 20334,
+        "seconds": 98.9609006360406,
+        "tokens": "1ba80f7d2af83bd2ecb715c5b2f775bf1b7b0428a4ef3a9cd60724a3314fc1dc"
+      },
+      "solo": {
+        "capped": 1,
+        "input": 240191,
+        "n": 460,
+        "output": 19420,
+        "seconds": 113.74177652189974,
+        "tokens": "c3a55ac8caee81cc66990fbd4ab10dd78af47f4562bbd9a09bb5635a389eb312"
+      }
+    },
+    "spider": {
+      "plain0": {
+        "capped": 0,
+        "input": 94379,
+        "n": 305,
+        "output": 10880,
+        "seconds": 38.210090409033,
+        "tokens": "654a2ba0019bce714eef7d27ec958570e650880b4dce7cc9f995180b197642e2"
+      },
+      "plain1": {
+        "capped": 0,
+        "input": 94379,
+        "n": 305,
+        "output": 11807,
+        "seconds": 40.520048010977916,
+        "tokens": "55eb72cc17f6642745e0bdb16e0d29b70896fda11e6992feb72e65dd4fe0e8de"
+      },
+      "solo": {
+        "capped": 0,
+        "input": 65891,
+        "n": 305,
+        "output": 10639,
+        "seconds": 47.462057178025134,
+        "tokens": "40f32400b9e2b1c293adcf48d618fbee39bfb5317e8199a282fd88447cd4fcbe"
+      }
+    }
+  },
+  "engine": {
+    "clock": "2026-12-23 23:11:59",
+    "executor_sha256": "e361ae28b8b3b34f7395f083a6c708ab2b7c26262c4aa05ae6eff6baea646f82"
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "grades": "1fe1d04b14d911fe6622328ede4d9fa048c19797eb13d06899d1a4aab60d8e30",
+  "job": "8025858",
+  "manifest": "98b1ba61cfe96be372b8a4ae4f656a863d831d5f1ba780c26eb414358c7b2520",
+  "text_hash": "0eb27b137fdacad344535fca4a6789d30654a744fbbf6236b9b6ad2b785f0beb",
+  "totals": {
+    "bird": {
+      "plain0": {
+        "counts": {
+          "strict": 370,
+          "success": 413,
+          "valid": 449
+        },
+        "status": {
+          "invalid": 11,
+          "ok": 449
+        }
+      },
+      "plain1": {
+        "counts": {
+          "strict": 308,
+          "success": 340,
+          "valid": 397
+        },
+        "status": {
+          "invalid": 59,
+          "limit": 4,
+          "ok": 397
+        }
+      },
+      "solo": {
+        "counts": {
+          "strict": 325,
+          "success": 368,
+          "valid": 435
+        },
+        "status": {
+          "invalid": 24,
+          "missing": 1,
+          "ok": 435
+        }
+      }
+    },
+    "spider": {
+      "plain0": {
+        "counts": {
+          "strict": 245,
+          "success": 261,
+          "valid": 300
+        },
+        "status": {
+          "invalid": 5,
+          "ok": 300
+        }
+      },
+      "plain1": {
+        "counts": {
+          "strict": 171,
+          "success": 182,
+          "valid": 257
+        },
+        "status": {
+          "invalid": 48,
+          "ok": 257
+        }
+      },
+      "solo": {
+        "counts": {
+          "strict": 230,
+          "success": 244,
+          "valid": 301
+        },
+        "status": {
+          "invalid": 4,
+          "ok": 301
+        }
+      }
+    }
+  },
+  "train": {
+    "contract": {
+      "assignments": {
+        "allF": "1f5ad736f7c613b506d5d84bb7d75b8796ec9b178bacad4804b5e6cb091e4de7",
+        "allL": "8a2c1beb33f01b1a9858194f9e4b970965b22981ad57c3409103b9b4c9162c04",
+        "forkF": "d6ee666d8726653bf64f5c4e6341ac9815e7b1b1b267d5230393d7afdd495213",
+        "forkL": "5e02a3395439324216b639a1209a6ab24455c42db88b14b57daf3379c827cf92",
+        "nextF": "85b7987cc9ee917beb8c7a97f28675ab747a56293715334a17d4c471e94db8df",
+        "nextL": "2365ef9b89153a7b2f3f24613446f024221364e3e08a24c8e83218503bf2c3ba",
+        "sym": "32f54c3f5746fb5930ed96b41d7faa8214b835f811ce168589c6c2855ad14450",
+        "tailF": "4d724b6ded03e72a32eb221b3b158846b94d768a8b25fa01e9bddfa64fd9018c",
+        "tailL": "c60576fc7eb67b0c304f8a36577ace140058844b40869871eb3ddd444723dff4"
+      },
+      "bank": "883cfca4047971961352f90c7967427602fabdf8c0005c0810901b0cdbd65d5e",
+      "counts": {
+        "only0": 78,
+        "only1": 78,
+        "tie": 364
+      },
+      "first_response": 0,
+      "longest": 855,
+      "mean_common": 4.049450549450549,
+      "median_common": 2.0,
+      "n": 2080,
+      "percent": {
+        "all": 57.75458975242408,
+        "fork": 1.7916030910075307,
+        "next": 1.7817591179800167,
+        "tail": 55.96298666141655
+      },
+      "schedule": "6006797ee6605282b73284301551ab264874ea616dd734b4cf45ce943e57e496",
+      "schema": "0dd84fd7e303bce147d96910e37962afbb83d17b3144bb690beea115c0ab11e4",
+      "steps": 260,
+      "total_answers": 81268,
+      "total_context": 976260,
+      "touched": {
+        "all": 46936,
+        "fork": 1456,
+        "next": 1448,
+        "tail": 45480
+      }
+    },
+    "final": "d49ba4dd170631a77d5390f1381bfb538a8fb05c99b37d33cd21fe6965d32ba3",
+    "initial": "3b0aa2471ea84790ac050bd2eba9d91ef3c8a25eb3490caa57fdd84773754ba3",
+    "training_seconds": 362.0507955130888
+  },
+  "verified": true,
+  "verifier": "8026356"
+}
