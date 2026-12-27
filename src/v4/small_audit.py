@@ -55,10 +55,13 @@ def regret(truth, score):
     return (np.abs(truth) - truth * pred) / 2
 
 
-def run(first, second, indices, deltas):
+def run(first, second, indices, deltas, direction=1):
+    # The action always allocates the stronger solver. When an incumbent is
+    # stronger than its substitute, its benefit is old minus new.
+    assert direction in (-1, 1)
     a, va, pa = trial(first, indices[0])
     b, vb, pb = trial(second, indices[1])
-    actual = 50 * ((va[1] - va[0]) - (vb[1] - vb[0]))
+    actual = direction * 50 * ((va[1] - va[0]) - (vb[1] - vb[0]))
     new = a[1] - b[1]
     margin = a[0] - b[0]
     signal = dict(
@@ -70,8 +73,8 @@ def run(first, second, indices, deltas):
         new_picks=a[3] - b[3],
         benefit_strong=margin,
         benefit_weak=-margin,
-        paired=new - margin,
-        new_with_log=new - (pa[0] - pb[0]),
+        paired=direction * (new - margin),
+        new_with_log=direction * (new - (pa[0] - pb[0])),
     )
     assert tuple(signal) == METRICS
     return np.array([regret(actual, score).mean() for score in signal.values()])

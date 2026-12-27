@@ -30,6 +30,16 @@ def add(group, tag, minutes, program, opts=""):
 
 for s, r, a in product(range(140401, 140404), R, H):
     add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+if Path("results/v4/parity/enrollment.json").exists():
+    for seed, a, t, r in product(range(140201, 140204), AB, ("bird", "spider"), R):
+        add(
+            "parity",
+            f"p-{t}-{r}-{a}-{seed}",
+            75 if t == "bird" else 52,
+            f"parity format {t} {r} {a} {seed}",
+        )
+    for seed, a, r in product(range(141101, 141104), H, R):
+        add("joint", f"j-{r}-{a}-{seed}", 54, f"parity joint both {r} {a} {seed}")
 for s, t, a, r in product(range(140202, 140204), ("tab",), AB, R):
     add("tab-pair", f"pair-{t}-{r}-{a}-{s}", 17, f"paired {t} {r} {a} --seed {s}")
 for s, a, r in product(range(140102, 140104), GS, R):
