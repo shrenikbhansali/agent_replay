@@ -1,0 +1,20 @@
+# A decision test that needs no grades on the old reader's answers
+
+27 December 2026 · Exploratory on the matched formatting experiments and shared-reader development pilots. Register a transfer check before public shared-reader evaluations. The original [cross-workload protocol](v4_crosswork.md) retains precedence over this diagnostic. There is no claim that a trial without grades gives a calibrated numerical forecast.
+
+## Decision
+
+A team is committed to replacing its primary solver in one of two equally common services. The slot stays fixed. It has evidence from elsewhere that the replacement improves both services by similar amounts. Only the ordering of the two gains is needed. Prefer the service in which the current reader chooses the primary more often. Count picks, not correctness, and use no ground truth in this rule. Under a fixed probability of choosing the primary within each service, independent of proposal scores and unchanged after the upgrade, expected service gain equals that probability times standalone gain. The unweighted ordering requires equal, positive standalone changes. In general neither assumption holds.
+
+Evaluate the following, even when the assumptions fail.
+
+- **Formatting.** Same questions, solver outputs and replacement opportunity. Compare Markdown with XML for each task and both positions separately. Primary outcome uses slot one. Include histories A, B, the soft equal control and TabMWP. Use all available paired seeds, summarizing each trained reader as a separate deployment and averaging the decision scores. Do not choose a history or seed on its upgrade result.
+- **Actual tasks.** Compare the two shared-reader services. On the transfer study use public BIRD or Spider and APPS. Evaluate the pre-specified Mistral replacement. In addition to the simple rule, weight each service's pick frequency by the corresponding pre-upgrade development estimate of solo improvement. Distinguish weighted and unweighted. Preserve the existing transfer comparison using both complete source tables.
+
+## Evaluation
+
+Use 2,000 paired random permutations and nested trials of 1, 2, 4, 8, 16, 32, 64 and 128 questions per service. Reuse the same indices across formats when the population is paired. For genuinely different tasks sample independently within each service. For every candidate decision evaluate regret in pp of all traffic **on the complement** of the sampled requests. Include a full-bank retrospective comparison separately. Preserve disagreements and average exactly over ties in each decision. An uninformed coin has expected regret equal to half the absolute allocation contrast. No binomial test on these dependent simulated deployments.
+
+Compare ungraded primary choice frequency, running the same rule on new requests before grading them, and two old accuracy heuristics (upgrade the currently stronger or weaker service). Include both a direct labeled estimate of the upgrade gain and a cheaper trial evaluating the two possible schedules on the sample. The cheaper trial uses one new call per service per question and the known old mean of each service on the entire bank. It thus assumes archived scores and can benefit from that prior information. Charge every sampled reader call, distinguish extra generation from use of an existing log, and report the paired trial even though it uses all four outcomes per underlying question pair. Run only on old data for the primary predictor. Keep an outcome-free coin flip and fixed choices as baselines.
+
+All request-level random splits are conditional on a finite development bank. They do not represent new-database generalization. Include the case of moving the improvement to the second slot under the same rule. On the actual-task comparison, a failure in the unweighted trial may simply reflect a difference in standalone improvements. Report the error in the equal-improvement assumption. Never advertise savings against the direct evaluation without accounting for assumed logs and grading.
