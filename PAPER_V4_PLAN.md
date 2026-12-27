@@ -1,6 +1,6 @@
 # ACL v4 research plan · Can today’s evaluations tell us which solver to upgrade?
 
-**27 December 2026 · Branch `acl-v4` · Planning complete · No v4 experiments launched**
+**27 December 2026 · Branch `acl-v4` · Active · [Campaign log and evidence](CAMPAIGN_V4.md)**
 
 [Two reviews of v3](reviews/v3/README.md) · [V3 manuscript](paper/v3/upgrade.pdf) · [Evidence guide](paper/v3/README.md) · [Prior plan](PAPER_V3_PLAN.md) · [Campaign ledger](RESULTS_LEDGER.md)
 
@@ -137,3 +137,4 @@ Work in `/storage/ice1/7/0/sbhansali8/auto/research-acl-v4`. Use ICE only, with 
 | Date | Evidence and decision | Next action |
 |---|---|---|
 | 27 Dec 2026 | V3 exhibits verified. Two reviews synthesized. Planning only. | Build the development headroom and precision table, then select the first matched replacement panel and public-data comparison. |
+| 27 Dec 2026 | [Development screen](CAMPAIGN_V4.md) completed for BIRD, LiveCodeBench and TabMWP. [Forecasts](prereg/v4_forecasts.md) frozen before replacement runs. | Verify the paired pilots and public factorial, then compare the predicted choices with new end-to-end results. |

@@ -1,0 +1,81 @@
+job,tag,submitted,state,exit,seconds,gpu,gpu_seconds,head,command
+8022846,td-o37,2026-12-27T08:52:16Z,COMPLETED,0:0,346,h100,346,01af87df0b86,python3 src/exp1319_e91_tabmwp_v2.py draft --solver o37 --split dev
+8022847,td-qwen3,2026-12-27T08:52:17Z,COMPLETED,0:0,359,h100,359,01af87df0b86,python3 src/exp1319_e91_tabmwp_v2.py draft --solver qwen3 --split dev
+8022848,td-ms24,2026-12-27T08:52:17Z,COMPLETED,0:0,420,h100,420,01af87df0b86,python3 src/exp1319_e91_tabmwp_v2.py draft --solver ms24 --split dev
+8022849,td-q314,2026-12-27T08:52:17Z,FAILED,1:0,202,h100,202,01af87df0b86,python3 src/exp1319_e91_tabmwp_v2.py draft --solver q314 --split dev
+8022850,td-o332,2026-12-27T08:52:18Z,COMPLETED,0:0,490,h200,490,01af87df0b86,python3 src/exp1319_e91_tabmwp_v2.py draft --solver o332 --split dev
+8022851,td-q257,2026-12-27T08:52:18Z,FAILED,1:0,171,h100,171,01af87df0b86,python3 src/exp1319_e91_tabmwp_v2.py draft --solver q257 --split dev
+8022852,bd-q257,2026-12-27T08:52:19Z,FAILED,1:0,171,h100,171,01af87df0b86,python3 src/exp1320_e81_bird_sameslot.py draft --solver q257 --split test
+8022853,bd-q2514,2026-12-27T08:52:19Z,FAILED,1:0,171,h100,171,01af87df0b86,python3 src/exp1320_e81_bird_sameslot.py draft --solver q2514 --split test
+8022854,bd-q314,2026-12-27T08:52:19Z,FAILED,1:0,172,h100,172,01af87df0b86,python3 src/exp1320_e81_bird_sameslot.py draft --solver q314 --split test
+8022906,setup,2026-12-27T08:55:19Z,COMPLETED,0:0,12,,0,01af87df0b86,"python3 -c 'import torch,transformers,peft;print(torch.__version__,transformers.__version__,peft.__version__); import pyarrow;print(pyarrow.__version__)'"
+8022912,td-q2514,2026-12-27T08:55:44Z,FAILED,1:0,14,h100,14,cba91ccf8b1c,python3 src/exp1319_e91_tabmwp_v2.py draft --solver q2514 --split dev
+8022937,restore-q314,2026-12-27T08:56:57Z,COMPLETED,0:0,64,,0,3838096af3c2,python3 jobs/v4_inputs.py q314
+8022938,restore-q257,2026-12-27T08:56:57Z,COMPLETED,0:0,34,,0,3838096af3c2,python3 jobs/v4_inputs.py q257
+8022939,gem-tab,2026-12-27T08:56:58Z,FAILED,1:0,15,h100,15,3838096af3c2,python3 -m v4.gemma tab
+8022940,gem-bird,2026-12-27T08:56:58Z,FAILED,1:0,15,h100,15,3838096af3c2,python3 -m v4.gemma bird
+8022995,gem-tab,2026-12-27T08:58:13Z,COMPLETED,0:0,248,h100,248,f7db0c368abb,python3 -m v4.gemma tab
+8022996,gem-bird,2026-12-27T08:58:14Z,COMPLETED,0:0,382,h100,382,f7db0c368abb,python3 -m v4.gemma bird
+8022997,td-q257,2026-12-27T08:58:14Z,COMPLETED,0:0,151,h100,151,f7db0c368abb,python3 src/exp1319_e91_tabmwp_v2.py draft --solver q257 --split dev
+8022998,bd-q257,2026-12-27T08:58:14Z,COMPLETED,0:0,295,h100,295,f7db0c368abb,python3 src/exp1320_e81_bird_sameslot.py draft --solver q257 --split test
+8022999,td-q314,2026-12-27T08:58:15Z,COMPLETED,0:0,251,h100,251,4592d6bde2a9,python3 src/exp1319_e91_tabmwp_v2.py draft --solver q314 --split dev
+8023000,bd-q314,2026-12-27T08:58:15Z,COMPLETED,0:0,368,h100,368,4592d6bde2a9,python3 src/exp1320_e81_bird_sameslot.py draft --solver q314 --split test
+8023018,gs-o37-orig,2026-12-27T08:58:52Z,FAILED,1:0,98,h100,98,4592d6bde2a9,python3 -m v4.public o37 original
+8023019,gs-o37-base,2026-12-27T08:58:52Z,COMPLETED,0:0,564,h100,564,4592d6bde2a9,python3 -m v4.public o37 base
+8023020,gs-qwen3-orig,2026-12-27T08:58:53Z,FAILED,1:0,68,h100,68,4592d6bde2a9,python3 -m v4.public qwen3 original
+8023021,gs-qwen3-base,2026-12-27T08:58:53Z,COMPLETED,0:0,199,h100,199,4592d6bde2a9,python3 -m v4.public qwen3 base
+8023074,gs-o37-ties,2026-12-27T08:59:57Z,CANCELLED,0:0,21,h100,21,4592d6bde2a9,python3 -m v4.public o37 ties
+8023075,gs-qwen3-ties,2026-12-27T08:59:58Z,CANCELLED,0:0,21,h100,21,4592d6bde2a9,python3 -m v4.public qwen3 ties
+8023076,gs-o37-unique,2026-12-27T08:59:58Z,CANCELLED,0:0,21,h100,21,4592d6bde2a9,python3 -m v4.public o37 unique
+8023077,gs-qwen3-unique,2026-12-27T08:59:58Z,CANCELLED,0:0,21,h100,21,4592d6bde2a9,python3 -m v4.public qwen3 unique
+8023078,gs-o37-both,2026-12-27T08:59:59Z,RUNNING,0:0,655,h100,655,f434ccd4e0c9,python3 -m v4.public o37 both
+8023079,gs-qwen3-both,2026-12-27T08:59:59Z,RUNNING,0:0,655,h100,655,f434ccd4e0c9,python3 -m v4.public qwen3 both
+8023080,gs-o37-uniform,2026-12-27T08:59:59Z,RUNNING,0:0,655,h100,655,f434ccd4e0c9,python3 -m v4.public o37 uniform
+8023081,gs-qwen3-uniform,2026-12-27T08:59:59Z,RUNNING,0:0,655,h100,655,f434ccd4e0c9,python3 -m v4.public qwen3 uniform
+8023082,gs-o37-set,2026-12-27T09:00:00Z,RUNNING,0:0,655,h100,655,f434ccd4e0c9,python3 -m v4.public o37 set
+8023083,gs-qwen3-set,2026-12-27T09:00:00Z,RUNNING,0:0,534,h100,534,f434ccd4e0c9,python3 -m v4.public qwen3 set
+8023092,gs-qwen3-orig,2026-12-27T09:00:39Z,RUNNING,0:0,534,h100,534,f434ccd4e0c9,python3 -m v4.public qwen3 original
+8023095,gs-o37-ties,2026-12-27T09:00:54Z,RUNNING,0:0,504,h100,504,f434ccd4e0c9,python3 -m v4.public o37 ties
+8023096,gs-qwen3-ties,2026-12-27T09:00:54Z,RUNNING,0:0,504,h100,504,f434ccd4e0c9,python3 -m v4.public qwen3 ties
+8023097,gs-o37-unique,2026-12-27T09:00:54Z,RUNNING,0:0,444,h100,444,2bc32f2e18f7,python3 -m v4.public o37 unique
+8023099,gs-qwen3-unique,2026-12-27T09:00:54Z,RUNNING,0:0,444,h100,444,2bc32f2e18f7,python3 -m v4.public qwen3 unique
+8023100,gs-o37-original,2026-12-27T09:00:55Z,RUNNING,0:0,444,h100,444,2bc32f2e18f7,python3 -m v4.public o37 original
+8023132,pair-bird-qwen3-A,2026-12-27T09:03:53Z,RUNNING,0:0,444,h100,444,2bc32f2e18f7,python3 -m v4.paired bird qwen3 A
+8023133,pair-bird-qwen3-B,2026-12-27T09:03:53Z,RUNNING,0:0,414,h100,414,2bc32f2e18f7,python3 -m v4.paired bird qwen3 B
+8023134,pair-bird-qwen3-equal,2026-12-27T09:03:54Z,RUNNING,0:0,414,h100,414,2bc32f2e18f7,python3 -m v4.paired bird qwen3 equal
+8023135,pair-bird-o37-A,2026-12-27T09:03:54Z,RUNNING,0:0,232,h100,232,2bc32f2e18f7,python3 -m v4.paired bird o37 A
+8023136,pair-bird-o37-B,2026-12-27T09:03:55Z,RUNNING,0:0,232,h100,232,2bc32f2e18f7,python3 -m v4.paired bird o37 B
+8023137,pair-bird-o37-equal,2026-12-27T09:03:55Z,RUNNING,0:0,202,h100,202,2bc32f2e18f7,python3 -m v4.paired bird o37 equal
+8023138,pair-lcb-qwen3-A,2026-12-27T09:03:56Z,RUNNING,0:0,81,h200,81,bfff184e476e,python3 -m v4.paired lcb qwen3 A
+8023139,pair-lcb-qwen3-B,2026-12-27T09:03:56Z,PENDING,0:0,0,,0,,python3 -m v4.paired lcb qwen3 B
+8023140,pair-lcb-qwen3-equal,2026-12-27T09:03:57Z,PENDING,0:0,0,,0,,python3 -m v4.paired lcb qwen3 equal
+8023141,pair-lcb-o37-A,2026-12-27T09:03:57Z,PENDING,0:0,0,,0,,python3 -m v4.paired lcb o37 A
+8023142,pair-lcb-o37-B,2026-12-27T09:03:57Z,PENDING,0:0,0,,0,,python3 -m v4.paired lcb o37 B
+8023143,pair-lcb-o37-equal,2026-12-27T09:03:58Z,PENDING,0:0,0,,0,,python3 -m v4.paired lcb o37 equal
+8023144,pair-tab-qwen3-A,2026-12-27T09:03:58Z,PENDING,0:0,0,,0,,python3 -m v4.paired tab qwen3 A
+8023145,pair-tab-qwen3-B,2026-12-27T09:03:59Z,PENDING,0:0,0,,0,,python3 -m v4.paired tab qwen3 B
+8023146,pair-tab-qwen3-equal,2026-12-27T09:03:59Z,PENDING,0:0,0,,0,,python3 -m v4.paired tab qwen3 equal
+8023147,pair-tab-o37-A,2026-12-27T09:04:00Z,PENDING,0:0,0,,0,,python3 -m v4.paired tab o37 A
+8023148,pair-tab-o37-B,2026-12-27T09:04:00Z,PENDING,0:0,0,,0,,python3 -m v4.paired tab o37 B
+8023150,pair-tab-o37-equal,2026-12-27T09:04:01Z,PENDING,0:0,0,,0,,python3 -m v4.paired tab o37 equal
+8023211,forecast,2026-12-27T09:07:46Z,FAILED,1:0,15,,0,2bc32f2e18f7,python3 -m v4.forecast
+8023258,forecast2,2026-12-27T09:08:20Z,COMPLETED,0:0,21,,0,2bc32f2e18f7,python3 -m v4.forecast
+8023286,forecast-check,2026-12-27T09:09:08Z,COMPLETED,0:0,13,,0,b4ad26098c05,python3 -m v4.forecast --check
+8023313,sub-bird-qwen3-first-1,2026-12-27T09:10:19Z,PENDING,0:0,0,,0,,python3 -m v4.replace run bird qwen3 first 1 0
+8023314,sub-tab-qwen3-first-1,2026-12-27T09:10:19Z,PENDING,0:0,0,,0,,python3 -m v4.replace run tab qwen3 first_stress 1 0
+8023315,sub-bird-o37-first-1,2026-12-27T09:10:19Z,PENDING,0:0,0,,0,,python3 -m v4.replace run bird o37 first 1 0
+8023316,sub-tab-o37-first-1,2026-12-27T09:10:20Z,PENDING,0:0,0,,0,,python3 -m v4.replace run tab o37 first_stress 1 0
+8023317,sub-bird-qwen3-last-1,2026-12-27T09:10:20Z,PENDING,0:0,0,,0,,python3 -m v4.replace run bird qwen3 last 1 0
+8023318,sub-tab-qwen3-last-1,2026-12-27T09:10:20Z,PENDING,0:0,0,,0,,python3 -m v4.replace run tab qwen3 last_stress 1 0
+8023320,sub-bird-o37-last-1,2026-12-27T09:10:21Z,PENDING,0:0,0,,0,,python3 -m v4.replace run bird o37 last 1 0
+8023322,sub-tab-o37-last-1,2026-12-27T09:10:21Z,PENDING,0:0,0,,0,,python3 -m v4.replace run tab o37 last_stress 1 0
+8023323,sub-bird-qwen3-first-2,2026-12-27T09:10:21Z,PENDING,0:0,0,,0,,python3 -m v4.replace run bird qwen3 first 2 0
+8023324,sub-tab-qwen3-first-2,2026-12-27T09:10:21Z,PENDING,0:0,0,,0,,python3 -m v4.replace run tab qwen3 first_stress 2 0
+8023325,sub-bird-o37-first-2,2026-12-27T09:10:22Z,PENDING,0:0,0,,0,,python3 -m v4.replace run bird o37 first 2 0
+8023326,sub-tab-o37-first-2,2026-12-27T09:10:22Z,PENDING,0:0,0,,0,,python3 -m v4.replace run tab o37 first_stress 2 0
+8023327,sub-bird-qwen3-last-2,2026-12-27T09:10:22Z,PENDING,0:0,0,,0,,python3 -m v4.replace run bird qwen3 last 2 0
+8023328,sub-tab-qwen3-last-2,2026-12-27T09:10:23Z,PENDING,0:0,0,,0,,python3 -m v4.replace run tab qwen3 last_stress 2 0
+8023329,sub-bird-o37-last-2,2026-12-27T09:10:23Z,PENDING,0:0,0,,0,,python3 -m v4.replace run bird o37 last 2 0
+8023330,sub-tab-o37-last-2,2026-12-27T09:10:23Z,PENDING,0:0,0,,0,,python3 -m v4.replace run tab o37 last_stress 2 0
+8023385,chk-pair-bird-qwen3,2026-12-27T09:11:56Z,PENDING,0:0,0,,0,,python3 -m v4.report_pair bird qwen3
+8023386,chk-pair-bird-o37,2026-12-27T09:11:57Z,PENDING,0:0,0,,0,,python3 -m v4.report_pair bird o37
