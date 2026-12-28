@@ -2427,10 +2427,10 @@ with tempfile.TemporaryDirectory() as folder:
 8037072,ck-mode-python-o37-PF-161901,2026-12-28T10:26:49Z,COMPLETED,0:0,106,,0,aeaf4802f324,bash -c 'set -e; python3 -m v4.mode_run check python o37 PF 161901'
 8037073,ck-mode-python-o37-MF-161901,2026-12-28T10:26:49Z,COMPLETED,0:0,105,,0,aeaf4802f324,bash -c 'set -e; python3 -m v4.mode_run check python o37 MF 161901'
 8037074,ck-mode-python-qwen3-ML-161901,2026-12-28T10:26:49Z,COMPLETED,0:0,102,,0,aeaf4802f324,bash -c 'set -e; python3 -m v4.mode_run check python qwen3 ML 161901'
-8037075,wild-qwen3-Logged-162101,2026-12-28T10:26:51Z,RUNNING,0:0,8958,h200,8958,c27ce2f3ccb7,python3 -m v4.wild_run run qwen3 Logged 162101
+8037075,wild-qwen3-Logged-162101,2026-12-28T10:26:51Z,COMPLETED,0:0,9395,h200,9395,c27ce2f3ccb7,python3 -m v4.wild_run run qwen3 Logged 162101
 8037077,wild-o37-Logged-162101,2026-12-28T10:26:51Z,COMPLETED,0:0,7841,h200,7841,15420d7ae54f,python3 -m v4.wild_run run o37 Logged 162101
-8037078,wild-qwen3-Draw-162101,2026-12-28T10:26:52Z,RUNNING,0:0,8032,h200,8032,8df043951bc4,python3 -m v4.wild_run run qwen3 Draw 162101
-8037079,wild-o37-Draw-162101,2026-12-28T10:26:52Z,RUNNING,0:0,5658,h200,5658,437a762c9424,python3 -m v4.wild_run run o37 Draw 162101
+8037078,wild-qwen3-Draw-162101,2026-12-28T10:26:52Z,COMPLETED,0:0,9310,h200,9310,8df043951bc4,python3 -m v4.wild_run run qwen3 Draw 162101
+8037079,wild-o37-Draw-162101,2026-12-28T10:26:52Z,COMPLETED,0:0,7765,h200,7765,437a762c9424,python3 -m v4.wild_run run o37 Draw 162101
 8037097,rr-gp-v1,2026-12-28T10:28:42Z,COMPLETED,0:0,24,,0,b6025eda0ba1,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; base=""$PWD""; scratch=$(mktemp -d ""${TMPDIR:-/tmp}/ac-gp.XXXXXXXX""); cp .bench/oral/ppe/{board.json,data.zip} ""$scratch/""; git archive HEAD demo/matching |tar -xf - -C ""$scratch"";cd ""$scratch"";cd demo/matching; cp ../../board.json ../../data.zip .;unset PYTHONPATH;python3 -c ""import numpy,scipy; print(numpy.__version__,scipy.__version__)"";/usr/bin/time -v python3 find_gpqa.py . witnesses.npz; mkdir independent;cp audit_gpqa.py ppe.py independent/;cd independent;/usr/bin/time -v python3 audit_gpqa.py .. --certificate ../witnesses.npz --summary ""$base/.bench/oral/review4/gp-v1.json""'"
 8037098,ck-mode-python-qwen3-PL-161901,2026-12-28T10:28:54Z,COMPLETED,0:0,102,,0,b6025eda0ba1,bash -c 'set -e; python3 -m v4.mode_run check python qwen3 PL 161901'
 8037099,dx-ck-sql-qwen3-base-142701,2026-12-28T10:28:54Z,COMPLETED,0:0,103,,0,b6025eda0ba1,bash -c 'set -e; python3 -m v4.decode_exchange check sql qwen3 base 142701'
@@ -2453,10 +2453,10 @@ with tempfile.TemporaryDirectory() as folder:
 8037294,cmt-ck-gemma412-ifeval,2026-12-28T10:37:02Z,COMPLETED,0:0,9,,0,756b68e3fde9,bash -c 'set -e; python3 -m v4.committee_score check gemma412 ifeval'
 8037295,dx-ck-sql-qwen3-sym-142701,2026-12-28T10:37:02Z,COMPLETED,0:0,103,,0,756b68e3fde9,bash -c 'set -e; python3 -m v4.decode_exchange check sql qwen3 sym 142701'
 8037297,dx-ck-python-qwen3-sym-142701,2026-12-28T10:37:03Z,COMPLETED,0:0,216,,0,756b68e3fde9,bash -c 'set -e; python3 -m v4.decode_exchange check python qwen3 sym 142701'
-8037298,wild-qwen3-Logged-162102,2026-12-28T10:37:04Z,RUNNING,0:0,5535,h200,5535,437a762c9424,python3 -m v4.wild_run run qwen3 Logged 162102
-8037299,wild-o37-Logged-162102,2026-12-28T10:37:04Z,RUNNING,0:0,5163,h200,5163,b3d371c52a9b,python3 -m v4.wild_run run o37 Logged 162102
-8037300,wild-qwen3-Draw-162102,2026-12-28T10:37:04Z,RUNNING,0:0,2674,h200,2674,87a24b0cbd9f,python3 -m v4.wild_run run qwen3 Draw 162102
-8037301,wild-o37-Draw-162102,2026-12-28T10:37:05Z,RUNNING,0:0,1955,h200,1955,d92167019d42,python3 -m v4.wild_run run o37 Draw 162102
+8037298,wild-qwen3-Logged-162102,2026-12-28T10:37:04Z,COMPLETED,0:0,9206,h200,9206,437a762c9424,python3 -m v4.wild_run run qwen3 Logged 162102
+8037299,wild-o37-Logged-162102,2026-12-28T10:37:04Z,COMPLETED,0:0,7748,h200,7748,b3d371c52a9b,python3 -m v4.wild_run run o37 Logged 162102
+8037300,wild-qwen3-Draw-162102,2026-12-28T10:37:04Z,COMPLETED,0:0,9315,h200,9315,87a24b0cbd9f,python3 -m v4.wild_run run qwen3 Draw 162102
+8037301,wild-o37-Draw-162102,2026-12-28T10:37:05Z,COMPLETED,0:0,7646,h200,7646,d92167019d42,python3 -m v4.wild_run run o37 Draw 162102
 8037311,cmt-report-ifeval,2026-12-28T10:37:33Z,COMPLETED,0:0,48,,0,756b68e3fde9,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.report_committee ifeval;python3 -m v4.report_committee ifeval --check'
 8037312,dx-ck-sql-o37-base-142701,2026-12-28T10:37:33Z,COMPLETED,0:0,125,,0,756b68e3fde9,bash -c 'set -e; python3 -m v4.decode_exchange check sql o37 base 142701'
 8037313,mode-sql-qwen3-ML-161901,2026-12-28T10:37:34Z,COMPLETED,0:0,2222,h100,2222,1bb6c971d67c,python3 -m v4.mode_run run sql qwen3 ML 161901
@@ -2613,10 +2613,10 @@ PY'"
 8038168,old-sham-ifeval-5,2026-12-28T11:29:41Z,COMPLETED,0:0,48,,0,437a762c9424,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.refresh_lock control ifeval --part 5;python3 -m v4.refresh_lock control ifeval --part 5 --check'
 8038169,old-sham-ifeval-6,2026-12-28T11:29:41Z,COMPLETED,0:0,49,,0,437a762c9424,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.refresh_lock control ifeval --part 6;python3 -m v4.refresh_lock control ifeval --part 6 --check'
 8038170,old-sham-ifeval-7,2026-12-28T11:29:41Z,COMPLETED,0:0,47,,0,437a762c9424,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.refresh_lock control ifeval --part 7;python3 -m v4.refresh_lock control ifeval --part 7 --check'
-8038171,wild-qwen3-Logged-162103,2026-12-28T11:29:43Z,RUNNING,0:0,949,h200,949,e31df853ba3c,python3 -m v4.wild_run run qwen3 Logged 162103
-8038172,wild-o37-Logged-162103,2026-12-28T11:29:43Z,PENDING,0:0,0,,0,,python3 -m v4.wild_run run o37 Logged 162103
-8038173,wild-qwen3-Draw-162103,2026-12-28T11:29:43Z,PENDING,0:0,0,,0,,python3 -m v4.wild_run run qwen3 Draw 162103
-8038174,wild-o37-Draw-162103,2026-12-28T11:29:44Z,PENDING,0:0,0,,0,,python3 -m v4.wild_run run o37 Draw 162103
+8038171,wild-qwen3-Logged-162103,2026-12-28T11:29:43Z,RUNNING,0:0,8057,h200,8057,e31df853ba3c,python3 -m v4.wild_run run qwen3 Logged 162103
+8038172,wild-o37-Logged-162103,2026-12-28T11:29:43Z,RUNNING,0:0,5268,h200,5268,1b520e835866,python3 -m v4.wild_run run o37 Logged 162103
+8038173,wild-qwen3-Draw-162103,2026-12-28T11:29:43Z,RUNNING,0:0,3436,h200,3436,179548d30d24,python3 -m v4.wild_run run qwen3 Draw 162103
+8038174,wild-o37-Draw-162103,2026-12-28T11:29:44Z,RUNNING,0:0,466,h200,466,ae40b5694f7a,python3 -m v4.wild_run run o37 Draw 162103
 8038175,wild-qwen3-Early-162101,2026-12-28T11:29:44Z,PENDING,0:0,0,,0,,python3 -m v4.wild_run run qwen3 Early 162101
 8038176,wild-o37-Early-162101,2026-12-28T11:29:44Z,PENDING,0:0,0,,0,,python3 -m v4.wild_run run o37 Early 162101
 8038177,wild-qwen3-Late-162101,2026-12-28T11:29:45Z,PENDING,0:0,0,,0,,python3 -m v4.wild_run run qwen3 Late 162101
@@ -2908,10 +2908,10 @@ cd ""$u""; rm -rf -- ""$tmp"" ""$store""'"
 8039127,ed-draw-scale-ifeval-7,2026-12-28T12:28:48Z,COMPLETED,0:0,48,,0,d92167019d42,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_lock batch scale ifeval --part 7; python3 -m v4.edition_lock batch scale ifeval --part 7 --check'
 8039139,ed-lock-boundary,2026-12-28T12:30:05Z,COMPLETED,0:0,53,,0,d92167019d42,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_lock lock boundary; python3 -m v4.edition_lock lock boundary --check'
 8039146,ed-lock-scale,2026-12-28T12:30:40Z,COMPLETED,0:0,47,,0,d92167019d42,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_lock lock scale; python3 -m v4.edition_lock lock scale --check'
-8039158,ed-scale-later,2026-12-28T12:31:41Z,RUNNING,0:0,1827,h100,1827,22cc41b9b81f,python3 -m v4.edition_score run scale later math mmlu_pro gpqa mbpp_plus ifeval
-8039159,ed-scale-earlier,2026-12-28T12:31:42Z,PENDING,0:0,0,,0,,python3 -m v4.edition_score run scale earlier math mmlu_pro gpqa mbpp_plus ifeval
-8039160,ed-boundary-later,2026-12-28T12:31:42Z,PENDING,0:0,0,,0,,python3 -m v4.edition_score run boundary later math mmlu_pro gpqa mbpp_plus ifeval
-8039161,ed-boundary-earlier,2026-12-28T12:31:43Z,PENDING,0:0,0,,0,,python3 -m v4.edition_score run boundary earlier math mmlu_pro gpqa mbpp_plus ifeval
+8039158,ed-scale-later,2026-12-28T12:31:41Z,COMPLETED,0:0,7094,h100,7094,22cc41b9b81f,python3 -m v4.edition_score run scale later math mmlu_pro gpqa mbpp_plus ifeval
+8039159,ed-scale-earlier,2026-12-28T12:31:42Z,COMPLETED,0:0,3222,h100,3222,e2dcdce562b2,python3 -m v4.edition_score run scale earlier math mmlu_pro gpqa mbpp_plus ifeval
+8039160,ed-boundary-later,2026-12-28T12:31:42Z,COMPLETED,0:0,4165,h100,4165,93b0670f5d04,python3 -m v4.edition_score run boundary later math mmlu_pro gpqa mbpp_plus ifeval
+8039161,ed-boundary-earlier,2026-12-28T12:31:43Z,COMPLETED,0:0,4141,h100,4141,c25ef8054371,python3 -m v4.edition_score run boundary earlier math mmlu_pro gpqa mbpp_plus ifeval
 8039180,mlk-ck-sql_o37_PL_161901,2026-12-28T12:33:24Z,COMPLETED,0:0,10,,0,22cc41b9b81f,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.mode_measure sql o37 PL 161901'
 8039226,mlk-rep-sql-o37-1,2026-12-28T12:34:31Z,COMPLETED,0:0,38,,0,3a1184aa75a5,bash -c 'set -e; export USE_TORCH=0; for task in bird spider;do python3 -m v4.report_mode_likelihood $task o37 1; python3 -m v4.report_mode_likelihood $task o37 1 --check;done'
 8039280,guard-public,2026-12-28T12:36:56Z,COMPLETED,0:0,19,,0,b103abce191a,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.guard_audit public;python3 -m v4.guard_audit public --check'
@@ -2946,3 +2946,882 @@ assert read(b/""verified.json"")==read(a/""holdout_public.json"")[""report""]
 print(""All four paper inputs agree from the public archive without a project checkout"")
 PY
 cd ""$u""; rm -rf -- ""$tmp"" ""$store""'"
+8039754,fixed-legacy,2026-12-28T13:02:39Z,COMPLETED,0:0,32,,0,0b2e7f4f3a14,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 - <<'""'""'PY'""'""'
+from v4 import fixed_tails_report as f
+import numpy as np
+from tiebench import load_json
+others, names = f.previous()
+for t in f.d.TASKS:
+    data = f.freeze.base.getdata(t)
+    x, record, chosen, literal, prior = f.freeze.policy(""scale"", t, True)
+    scores = (others[t][..., :2]*2).astype(np.int8)
+    z=f.aligned(x,t,data,others[t],scores,prior,chosen,literal)
+    se=f.history.checkbit(data,x,prior,scores,literal)
+    pp={""counts"":f.history.r.packed(data,x,scores,chosen)}
+    f.compare(z,dict(primary=pp,one_bit=se),f.history.literal_expectation({t:se})['""'""'tasks'""'""'][t])
+    print(""Passed "",t,flush=True)
+PY'"
+8039767,ed-ck2-scale-later-math,2026-12-28T13:03:43Z,COMPLETED,0:0,7,,0,e2dcdce562b2,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check scale later math; python3 -m v4.edition_verify check scale later math'
+8039858,wild-ck-qwen3_Logged_162101,2026-12-28T13:09:54Z,COMPLETED,0:0,61,,0,93b0670f5d04,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.wild_run check qwen3 Logged 162101'
+8039887,wild-qwen3-base-162101,2026-12-28T13:12:03Z,RUNNING,0:0,4675,h200,4675,accdc5731f73,python3 -m v4.wild_run run qwen3 base 162101
+8039888,wild-o37-base-162101,2026-12-28T13:12:04Z,PENDING,0:0,0,,0,,python3 -m v4.wild_run run o37 base 162101
+8039889,wild-qwen3-Early-162102,2026-12-28T13:12:04Z,PENDING,0:0,0,,0,,python3 -m v4.wild_run run qwen3 Early 162102
+8039890,wild-o37-Early-162102,2026-12-28T13:12:04Z,PENDING,0:0,0,,0,,python3 -m v4.wild_run run o37 Early 162102
+8039891,wild-qwen3-Late-162102,2026-12-28T13:12:04Z,PENDING,0:0,0,,0,,python3 -m v4.wild_run run qwen3 Late 162102
+8039948,wild-o37-Late-162102,2026-12-28T13:15:44Z,PENDING,0:0,0,,0,,python3 -m v4.wild_run run o37 Late 162102
+8039949,wild-qwen3-Early-162103,2026-12-28T13:15:44Z,PENDING,0:0,0,,0,,python3 -m v4.wild_run run qwen3 Early 162103
+8039950,wild-o37-Early-162103,2026-12-28T13:15:44Z,PENDING,0:0,0,,0,,python3 -m v4.wild_run run o37 Early 162103
+8039951,wild-qwen3-Late-162103,2026-12-28T13:15:45Z,PENDING,0:0,0,,0,,python3 -m v4.wild_run run qwen3 Late 162103
+8039952,wild-o37-Late-162103,2026-12-28T13:15:45Z,PENDING,0:0,0,,0,,python3 -m v4.wild_run run o37 Late 162103
+8039953,monotone-v1,2026-12-28T13:15:46Z,COMPLETED,0:0,20,,0,bec04540b8ae,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 demo/matching/monotone.py .bench/oral/ppe .bench/oral/ppe/mono_v1.json'
+8039988,ed-ck2-scale-earlier-math,2026-12-28T13:17:06Z,COMPLETED,0:0,8,,0,bec04540b8ae,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check scale earlier math; python3 -m v4.edition_verify check scale earlier math'
+8039997,ed-eval-scale-math,2026-12-28T13:17:52Z,COMPLETED,0:0,35,,0,c25ef8054371,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.report_edition scale math;python3 -m v4.report_edition scale math --check'
+8040015,mono-check,2026-12-28T13:18:44Z,COMPLETED,0:0,46,,0,c25ef8054371,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 demo/matching/check_monotone.py .bench/oral/ppe .bench/oral/ppe/mono_v1.json .bench/oral/ppe/monocheck_v1.json'
+8040037,mono-replay,2026-12-28T13:20:48Z,COMPLETED,0:0,111,,0,beb2aad24507,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; unset PYTHONPATH; export PYTHONDONTWRITEBYTECODE=1; u=""$PWD""; tmp=$(mktemp -d); cd ""$tmp""; unzip -q ""$u/paper/matching/feedback.zip""; sha256sum -c SHA256SUMS; python3 -m unittest test_feedback test_rectangle test_guard test_renewal test_monotone;python3 renewal.py; store=$(mktemp -d); cp ""$u""/.bench/oral/ppe/{data.zip,board.json} ""$store""/; python3 feedback.py ""$store"" --task all --save ""$store/table.json""; python3 check_feedback.py ""$store"" ""$store/table.json""; python3 rectangle.py ""$store"" --task all --save ""$store/proof.json""; python3 report_feedback.py ""$store/table.json"" ""$store/proof.json""; python3 guard.py ""$store"" --task all --save ""$store/guard.json""; python3 check_guard.py ""$store"" ""$store/guard.json"" --save ""$store/verified.json""; python3 monotone.py ""$store"" ""$store/updates.json"";python3 check_monotone.py ""$store"" ""$store/updates.json"" ""$store/literal.json"";python3 - ""$u"" ""$store"" <<'""'""'PY'""'""'
+from pathlib import Path
+import sys,json
+a=Path(sys.argv[1])/""results/v4/matching/feedback"";b=Path(sys.argv[2])
+def read(p):return json.loads(p.read_text())
+assert read(b/""table.json"")==read(a/""public.json"")
+assert read(b/""proof.json"")==read(a/""rectangle_public.json"")[""tables""]
+full=read(a/""guard_public.json"")
+assert read(b/""guard.json"")=={k:full[k] for k in [""tables"",""mean""]}
+assert read(b/""verified.json"")==read(a/""holdout_public.json"")[""report""]
+assert read(b/""updates.json"")==read(a/""monotone.json"")
+assert read(b/""literal.json"")==read(a/""monotone_check.json"")
+print(""All six paper inputs agree from the public archive without a project checkout"")
+PY
+cd ""$u""; rm -rf -- ""$tmp"" ""$store""'"
+8040115,wild-ck-qwen3_Draw_162101,2026-12-28T13:23:40Z,COMPLETED,0:0,40,,0,beb2aad24507,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.wild_run check qwen3 Draw 162101'
+8040135,wild-report-qwen3-log-1,2026-12-28T13:25:14Z,COMPLETED,0:0,26,,0,beb2aad24507,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.report_wild qwen3 1 log; python3 -m v4.report_wild qwen3 1 log --check'
+8040136,ed-ck2-scale-later-mmlu_pro,2026-12-28T13:25:15Z,COMPLETED,0:0,10,,0,beb2aad24507,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check scale later mmlu_pro; python3 -m v4.edition_verify check scale later mmlu_pro'
+8040169,ed-ck2-boundary-later-math,2026-12-28T13:26:51Z,COMPLETED,0:0,11,,0,1b520e835866,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check boundary later math; python3 -m v4.edition_verify check boundary later math'
+8040171,mono-proofcheck,2026-12-28T13:27:04Z,FAILED,1:0,159,,0,1b520e835866,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; unset PYTHONPATH; export PYTHONDONTWRITEBYTECODE=1; u=""$PWD""; tmp=$(mktemp -d); cd ""$tmp""; unzip -q ""$u/paper/matching/feedback.zip""; sha256sum -c SHA256SUMS; python3 -m unittest test_feedback test_rectangle test_guard test_renewal test_monotone;python3 renewal.py; store=$(mktemp -d); cp ""$u""/.bench/oral/ppe/{data.zip,board.json} ""$store""/; python3 feedback.py ""$store"" --task all --save ""$store/table.json""; python3 check_feedback.py ""$store"" ""$store/table.json""; python3 rectangle.py ""$store"" --task all --save ""$store/proof.json""; python3 report_feedback.py ""$store/table.json"" ""$store/proof.json""; python3 guard.py ""$store"" --task all --save ""$store/guard.json""; python3 check_guard.py ""$store"" ""$store/guard.json"" --save ""$store/verified.json""; python3 monotone.py ""$store"" ""$store/updates.json"";python3 check_monotone.py ""$store"" ""$store/updates.json"" ""$store/literal.json"";python3 - ""$u"" ""$store"" <<'""'""'PY'""'""'
+from pathlib import Path
+import sys,json
+a=Path(sys.argv[1])/""results/v4/matching/feedback"";b=Path(sys.argv[2])
+def read(p):return json.loads(p.read_text())
+assert read(b/""table.json"")==read(a/""public.json"")
+assert read(b/""proof.json"")==read(a/""rectangle_public.json"")[""tables""]
+full=read(a/""guard_public.json"")
+assert read(b/""guard.json"")=={k:full[k] for k in [""tables"",""mean""]}
+assert read(b/""verified.json"")==read(a/""holdout_public.json"")[""report""]
+assert read(b/""updates.json"")==read(a/""monotone.json"")
+assert read(b/""literal.json"")==read(a/""monotone_check.json"")
+print(""All six paper inputs agree from the public archive without a project checkout"")
+PY
+cd ""$u""; rm -rf -- ""$tmp"" ""$store""'"
+8040176,ed-ck2-scale-earlier-mmlu_pro,2026-12-28T13:27:42Z,COMPLETED,0:0,9,,0,1b520e835866,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check scale earlier mmlu_pro; python3 -m v4.edition_verify check scale earlier mmlu_pro'
+8040217,ed-eval-scale-mmlu_pro,2026-12-28T13:28:34Z,COMPLETED,0:0,18,,0,1b520e835866,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.report_edition scale mmlu_pro;python3 -m v4.report_edition scale mmlu_pro --check'
+8040263,mono-check-cpu-amd,2026-12-28T13:30:53Z,COMPLETED,0:0,158,,0,1b520e835866,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; unset PYTHONPATH; export PYTHONDONTWRITEBYTECODE=1; u=""$PWD""; tmp=$(mktemp -d); cd ""$tmp""; unzip -q ""$u/paper/matching/feedback.zip""; sha256sum -c SHA256SUMS; python3 -m unittest test_feedback test_rectangle test_guard test_renewal test_monotone;python3 renewal.py; store=$(mktemp -d); cp ""$u""/.bench/oral/ppe/{data.zip,board.json} ""$store""/; python3 feedback.py ""$store"" --task all --save ""$store/table.json""; python3 check_feedback.py ""$store"" ""$store/table.json""; python3 rectangle.py ""$store"" --task all --save ""$store/proof.json""; python3 report_feedback.py ""$store/table.json"" ""$store/proof.json""; python3 guard.py ""$store"" --task all --save ""$store/guard.json""; python3 check_guard.py ""$store"" ""$store/guard.json"" --save ""$store/verified.json""; python3 monotone.py ""$store"" ""$store/updates.json"";python3 check_monotone.py ""$store"" ""$store/updates.json"" ""$store/literal.json"";python3 - ""$u"" ""$store"" <<'""'""'PY'""'""'
+from pathlib import Path
+import sys,json
+a=Path(sys.argv[1])/""results/v4/matching/feedback"";b=Path(sys.argv[2])
+def read(p):return json.loads(p.read_text())
+def compare(checked,reported,tag):
+    nums=[]
+    def visit(p,q,path):
+        assert type(p) is type(q),path
+        if type(p)==dict:
+            assert set(p)==set(q)
+            for k in p: visit(p[k],q[k],path+'""'""'/'""'""'+k)
+        elif type(p)==list:
+            assert len(p)==len(q)
+            for i,(a,c) in enumerate(zip(p,q)):visit(a,c,path+'""'""'/%d'""'""'%i)
+        elif type(p)==float:
+            if p!=q:nums.append((abs(p-q),path))
+        else:assert p==q,(tag,path)
+    visit(checked,reported,"""")
+    print(""cmp"",tag,""diff"",len(nums),""max"",max(nums,default=0),flush=True)
+    assert not any('""'""'tails'""'""' in k or '""'""'literal/'""'""' in k or z>2e-11 for z,k in nums)
+compare(read(b/""table.json""),read(a/""public.json""),""feedback"")
+compare(read(b/""proof.json""),read(a/""rectangle_public.json"")[""tables""],""rect"")
+full=read(a/""guard_public.json"")
+compare(read(b/""guard.json""),{k:full[k] for k in [""tables"",""mean""]},""guard"")
+compare(read(b/""verified.json""),read(a/""holdout_public.json"")[""report""],""verified"")
+compare(read(b/""updates.json""),read(a/""monotone.json""),""monotone"")
+compare(read(b/""literal.json""),read(a/""monotone_check.json""),""fixed"")
+print(""All six pass, identical discrete quantities, no differences in exact probabilities and all scores within numerical tolerances"")
+PY
+cd ""$u""; rm -rf -- ""$tmp"" ""$store""'"
+8040264,mono-check-cpu-gnr,2026-12-28T13:30:54Z,COMPLETED,0:0,110,,0,1b520e835866,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; unset PYTHONPATH; export PYTHONDONTWRITEBYTECODE=1; u=""$PWD""; tmp=$(mktemp -d); cd ""$tmp""; unzip -q ""$u/paper/matching/feedback.zip""; sha256sum -c SHA256SUMS; python3 -m unittest test_feedback test_rectangle test_guard test_renewal test_monotone;python3 renewal.py; store=$(mktemp -d); cp ""$u""/.bench/oral/ppe/{data.zip,board.json} ""$store""/; python3 feedback.py ""$store"" --task all --save ""$store/table.json""; python3 check_feedback.py ""$store"" ""$store/table.json""; python3 rectangle.py ""$store"" --task all --save ""$store/proof.json""; python3 report_feedback.py ""$store/table.json"" ""$store/proof.json""; python3 guard.py ""$store"" --task all --save ""$store/guard.json""; python3 check_guard.py ""$store"" ""$store/guard.json"" --save ""$store/verified.json""; python3 monotone.py ""$store"" ""$store/updates.json"";python3 check_monotone.py ""$store"" ""$store/updates.json"" ""$store/literal.json"";python3 - ""$u"" ""$store"" <<'""'""'PY'""'""'
+from pathlib import Path
+import sys,json
+a=Path(sys.argv[1])/""results/v4/matching/feedback"";b=Path(sys.argv[2])
+def read(p):return json.loads(p.read_text())
+def compare(checked,reported,tag):
+    nums=[]
+    def visit(p,q,path):
+        assert type(p) is type(q),path
+        if type(p)==dict:
+            assert set(p)==set(q)
+            for k in p: visit(p[k],q[k],path+'""'""'/'""'""'+k)
+        elif type(p)==list:
+            assert len(p)==len(q)
+            for i,(a,c) in enumerate(zip(p,q)):visit(a,c,path+'""'""'/%d'""'""'%i)
+        elif type(p)==float:
+            if p!=q:nums.append((abs(p-q),path))
+        else:assert p==q,(tag,path)
+    visit(checked,reported,"""")
+    print(""cmp"",tag,""diff"",len(nums),""max"",max(nums,default=0),flush=True)
+    assert not any('""'""'tails'""'""' in k or '""'""'literal/'""'""' in k or z>2e-11 for z,k in nums)
+compare(read(b/""table.json""),read(a/""public.json""),""feedback"")
+compare(read(b/""proof.json""),read(a/""rectangle_public.json"")[""tables""],""rect"")
+full=read(a/""guard_public.json"")
+compare(read(b/""guard.json""),{k:full[k] for k in [""tables"",""mean""]},""guard"")
+compare(read(b/""verified.json""),read(a/""holdout_public.json"")[""report""],""verified"")
+compare(read(b/""updates.json""),read(a/""monotone.json""),""monotone"")
+compare(read(b/""literal.json""),read(a/""monotone_check.json""),""fixed"")
+print(""All six pass, identical discrete quantities, no differences in exact probabilities and all scores within numerical tolerances"")
+PY
+cd ""$u""; rm -rf -- ""$tmp"" ""$store""'"
+8040340,mono-final-cpu-amd,2026-12-28T13:34:14Z,COMPLETED,0:0,131,,0,1b520e835866,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; unset PYTHONPATH; export PYTHONDONTWRITEBYTECODE=1; u=""$PWD""; tmp=$(mktemp -d); cd ""$tmp""; unzip -q ""$u/paper/matching/feedback.zip""; sha256sum -c SHA256SUMS; python3 -m unittest test_feedback test_rectangle test_guard test_renewal test_monotone;python3 renewal.py; store=$(mktemp -d); cp ""$u""/.bench/oral/ppe/{data.zip,board.json} ""$store""/; python3 feedback.py ""$store"" --task all --save ""$store/table.json""; python3 check_feedback.py ""$store"" ""$store/table.json""; python3 rectangle.py ""$store"" --task all --save ""$store/proof.json""; python3 report_feedback.py ""$store/table.json"" ""$store/proof.json""; python3 guard.py ""$store"" --task all --save ""$store/guard.json""; python3 check_guard.py ""$store"" ""$store/guard.json"" --save ""$store/verified.json""; python3 monotone.py ""$store"" ""$store/updates.json"";python3 check_monotone.py ""$store"" ""$store/updates.json"" ""$store/literal.json"";python3 - ""$u"" ""$store"" <<'""'""'PY'""'""'
+from pathlib import Path
+import sys,json
+a=Path(sys.argv[1])/""results/v4/matching/feedback"";b=Path(sys.argv[2])
+def read(p):return json.loads(p.read_text())
+def compare(checked,reported,tag):
+    nums=[]
+    def visit(p,q,path):
+        assert type(p) is type(q),path
+        if type(p)==dict:
+            assert set(p)==set(q)
+            for k in p: visit(p[k],q[k],path+'""'""'/'""'""'+k)
+        elif type(p)==list:
+            assert len(p)==len(q)
+            for i,(a,c) in enumerate(zip(p,q)):visit(a,c,path+'""'""'/%d'""'""'%i)
+        elif type(p)==float:
+            if p!=q:nums.append((abs(p-q),path))
+        else:assert p==q,(tag,path)
+    visit(checked,reported,"""")
+    print(""cmp"",tag,""diff"",len(nums),""max"",max(nums,default=0),flush=True)
+    assert not any('""'""'tails'""'""' in k or '""'""'literal/'""'""' in k or z>2e-11 for z,k in nums)
+compare(read(b/""table.json""),read(a/""public.json""),""feedback"")
+compare(read(b/""proof.json""),read(a/""rectangle_public.json"")[""tables""],""rect"")
+full=read(a/""guard_public.json"")
+compare(read(b/""guard.json""),{k:full[k] for k in [""tables"",""mean""]},""guard"")
+compare(read(b/""verified.json""),read(a/""holdout_public.json"")[""report""],""verified"")
+compare(read(b/""updates.json""),read(a/""monotone.json""),""monotone"")
+compare(read(b/""literal.json""),read(a/""monotone_check.json""),""fixed"")
+print(""All six pass, identical discrete quantities, no differences in exact probabilities and all scores within numerical tolerances"")
+PY
+cd ""$u""; rm -rf -- ""$tmp"" ""$store""'"
+8040341,mono-final-cpu-gnr,2026-12-28T13:34:15Z,COMPLETED,0:0,109,,0,1b520e835866,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; unset PYTHONPATH; export PYTHONDONTWRITEBYTECODE=1; u=""$PWD""; tmp=$(mktemp -d); cd ""$tmp""; unzip -q ""$u/paper/matching/feedback.zip""; sha256sum -c SHA256SUMS; python3 -m unittest test_feedback test_rectangle test_guard test_renewal test_monotone;python3 renewal.py; store=$(mktemp -d); cp ""$u""/.bench/oral/ppe/{data.zip,board.json} ""$store""/; python3 feedback.py ""$store"" --task all --save ""$store/table.json""; python3 check_feedback.py ""$store"" ""$store/table.json""; python3 rectangle.py ""$store"" --task all --save ""$store/proof.json""; python3 report_feedback.py ""$store/table.json"" ""$store/proof.json""; python3 guard.py ""$store"" --task all --save ""$store/guard.json""; python3 check_guard.py ""$store"" ""$store/guard.json"" --save ""$store/verified.json""; python3 monotone.py ""$store"" ""$store/updates.json"";python3 check_monotone.py ""$store"" ""$store/updates.json"" ""$store/literal.json"";python3 - ""$u"" ""$store"" <<'""'""'PY'""'""'
+from pathlib import Path
+import sys,json
+a=Path(sys.argv[1])/""results/v4/matching/feedback"";b=Path(sys.argv[2])
+def read(p):return json.loads(p.read_text())
+def compare(checked,reported,tag):
+    nums=[]
+    def visit(p,q,path):
+        assert type(p) is type(q),path
+        if type(p)==dict:
+            assert set(p)==set(q)
+            for k in p: visit(p[k],q[k],path+'""'""'/'""'""'+k)
+        elif type(p)==list:
+            assert len(p)==len(q)
+            for i,(a,c) in enumerate(zip(p,q)):visit(a,c,path+'""'""'/%d'""'""'%i)
+        elif type(p)==float:
+            if p!=q:nums.append((abs(p-q),path))
+        else:assert p==q,(tag,path)
+    visit(checked,reported,"""")
+    print(""cmp"",tag,""diff"",len(nums),""max"",max(nums,default=0),flush=True)
+    assert not any('""'""'tails'""'""' in k or '""'""'literal/'""'""' in k or z>2e-11 for z,k in nums)
+compare(read(b/""table.json""),read(a/""public.json""),""feedback"")
+compare(read(b/""proof.json""),read(a/""rectangle_public.json"")[""tables""],""rect"")
+full=read(a/""guard_public.json"")
+compare(read(b/""guard.json""),{k:full[k] for k in [""tables"",""mean""]},""guard"")
+compare(read(b/""verified.json""),read(a/""holdout_public.json"")[""report""],""verified"")
+compare(read(b/""updates.json""),read(a/""monotone.json""),""monotone"")
+compare(read(b/""literal.json""),read(a/""monotone_check.json""),""fixed"")
+print(""All six pass, identical discrete quantities, no differences in exact probabilities and all scores within numerical tolerances"")
+PY
+cd ""$u""; rm -rf -- ""$tmp"" ""$store""'"
+8040366,ed-ck2-boundary-earlier-math,2026-12-28T13:35:35Z,COMPLETED,0:0,7,,0,0f255ea459bc,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check boundary earlier math; python3 -m v4.edition_verify check boundary earlier math'
+8040444,wild-open-v1,2026-12-28T13:38:49Z,COMPLETED,0:0,253,,0,0f255ea459bc,"bash -c 'set -e; set -eu
+u=""$PWD""; tmp=$(mktemp -d); mkdir ""$tmp/inputs""
+ln -s ""$u""/.bench/oral/openmath_genselect/*.parquet ""$u""/../research/.bench/oral/openmath_genselect/*.parquet ""$u""/.bench/oral/math/train.parquet ""$tmp/inputs""/
+ln -s ""$u""/models/{o37,qwen3} ""$tmp/inputs""/
+cd ""$tmp""; unzip -q ""$u/.bench/oral/review4/play/lists.zip""
+sha256sum -c SHA256SUMS
+export USE_TORCH=0 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false 
+export PYTHONPATH=""${PYTHONPATH%%:*}""; export PYTHONDONTWRITEBYTECODE=1
+python3 - <<'""'""'PY'""'""'
+from importlib.metadata import version
+for k in [""pyarrow"",""transformers"",""numpy"",""peft"",""accelerate"",""tokenizers"",""torch""]:print(k,version(k))
+PY
+python3 lists.py inputs --save sample.json
+cmp sample.json ""$u""/.bench/oral/wild/sample.json
+echo ""Confirmed sample identity""
+cd ""$u"";rm -rf -- ""$tmp""'"
+8040453,wild-ck-o37_Draw_162101,2026-12-28T13:38:57Z,COMPLETED,0:0,34,,0,0f255ea459bc,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.wild_run check o37 Draw 162101'
+8040454,ed-eval-boundary-math,2026-12-28T13:38:57Z,COMPLETED,0:0,24,,0,0f255ea459bc,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.report_edition boundary math;python3 -m v4.report_edition boundary math --check'
+8040468,wild-report-o37-log-1,2026-12-28T13:40:02Z,COMPLETED,0:0,22,,0,0f255ea459bc,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.report_wild o37 1 log; python3 -m v4.report_wild o37 1 log --check'
+8040469,ed-ck2-scale-earlier-gpqa,2026-12-28T13:40:02Z,COMPLETED,0:0,8,,0,0f255ea459bc,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check scale earlier gpqa; python3 -m v4.edition_verify check scale earlier gpqa'
+8040484,ed-ck2-boundary-later-mmlu_pro,2026-12-28T13:41:14Z,COMPLETED,0:0,6,,0,0f255ea459bc,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check boundary later mmlu_pro; python3 -m v4.edition_verify check boundary later mmlu_pro'
+8040493,open-score-v1-qwen3,2026-12-28T13:41:37Z,COMPLETED,0:0,22,,0,accdc5731f73,"bash -c 'set -e; set -eu
+u=""$PWD""; tmp=$(mktemp -d); mkdir ""$tmp/inputs""
+ln -s ""$u""/.bench/oral/openmath_genselect/*.parquet ""$u""/../research/.bench/oral/openmath_genselect/*.parquet ""$u""/.bench/oral/math/train.parquet ""$tmp/inputs""/
+ln -s ""$u""/models/{o37,qwen3} ""$tmp/inputs""/
+cd ""$tmp""; unzip -q ""$u/.bench/oral/review4/play/lists.zip""
+sha256sum -c SHA256SUMS
+export USE_TORCH=0 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false 
+export PYTHONPATH=""${PYTHONPATH%%:*}""; export PYTHONDONTWRITEBYTECODE=1
+
+ln -s ""$u""/.bench/oral/wild/sample.json .
+for x in Logged Draw;do
+for seed in 162101;do
+if [[ ""$x"" == base && ""$seed"" != 162101 ]];then continue;fi
+label=qwen3_${x}_${seed}
+job=$(python3 -c '""'""'import json,sys;print(json.load(open(sys.argv[1]))[""job""])'""'""' ""$u/results/v4/wild/checks/$label.json"")
+python3 writer.py sample.json qwen3 score inputs out ""$x"" ""$seed"" --read ""$u/runs/v4/wild/$label/generated_$job.json""
+done;done
+python3 writer.py sample.json qwen3 report out findings.json --n 1 --panel log
+python3 - ""$u"" <<'""'""'PY'""'""'
+from pathlib import Path
+import json,sys
+x=json.loads(Path('""'""'findings.json'""'""').read_bytes());y=json.loads(Path(sys.argv[1],'""'""'results/v4/wild/qwen3_log_1s.json'""'""').read_bytes())[""results""]
+assert x==y
+print(""Exact match including 10000 draw paired uncertainty, qwen3 log 1"")
+PY
+cd ""$u"";rm -rf -- ""$tmp""'"
+8040494,open-score-v1-o37,2026-12-28T13:41:37Z,COMPLETED,0:0,23,,0,accdc5731f73,"bash -c 'set -e; set -eu
+u=""$PWD""; tmp=$(mktemp -d); mkdir ""$tmp/inputs""
+ln -s ""$u""/.bench/oral/openmath_genselect/*.parquet ""$u""/../research/.bench/oral/openmath_genselect/*.parquet ""$u""/.bench/oral/math/train.parquet ""$tmp/inputs""/
+ln -s ""$u""/models/{o37,qwen3} ""$tmp/inputs""/
+cd ""$tmp""; unzip -q ""$u/.bench/oral/review4/play/lists.zip""
+sha256sum -c SHA256SUMS
+export USE_TORCH=0 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false 
+export PYTHONPATH=""${PYTHONPATH%%:*}""; export PYTHONDONTWRITEBYTECODE=1
+
+ln -s ""$u""/.bench/oral/wild/sample.json .
+for x in Logged Draw;do
+for seed in 162101;do
+if [[ ""$x"" == base && ""$seed"" != 162101 ]];then continue;fi
+label=o37_${x}_${seed}
+job=$(python3 -c '""'""'import json,sys;print(json.load(open(sys.argv[1]))[""job""])'""'""' ""$u/results/v4/wild/checks/$label.json"")
+python3 writer.py sample.json o37 score inputs out ""$x"" ""$seed"" --read ""$u/runs/v4/wild/$label/generated_$job.json""
+done;done
+python3 writer.py sample.json o37 report out findings.json --n 1 --panel log
+python3 - ""$u"" <<'""'""'PY'""'""'
+from pathlib import Path
+import json,sys
+x=json.loads(Path('""'""'findings.json'""'""').read_bytes());y=json.loads(Path(sys.argv[1],'""'""'results/v4/wild/o37_log_1s.json'""'""').read_bytes())[""results""]
+assert x==y
+print(""Exact match including 10000 draw paired uncertainty, o37 log 1"")
+PY
+cd ""$u"";rm -rf -- ""$tmp""'"
+8040582,wild-ck-o37_Logged_162102,2026-12-28T13:46:19Z,COMPLETED,0:0,32,,0,1684783c38ac,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.wild_run check o37 Logged 162102'
+8040595,wf-enroll-o37_162101,2026-12-28T13:47:40Z,COMPLETED,0:0,23,,0,1684783c38ac,"bash -c 'set -e; set -eu
+u=""$PWD""
+tmp=$(mktemp -d)
+trap '""'""'rm -rf -- ""$tmp""'""'""' EXIT
+cache=""$u""/.bench/oral/wild/sample.json
+home=""$u""/models
+dir=""$u""/results/v4/wild_factorial
+cd ""$tmp""
+unzip -q ""$u/.bench/oral/review4/play/lists.zip""
+sha256sum -c SHA256SUMS
+export OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+export PYTHONPATH=""${PYTHONPATH%%:*}"" PYTHONDONTWRITEBYTECODE=1
+
+mkdir -p ""$dir/enrolled""
+USE_TORCH=0 python3 writer.py ""$cache"" o37 enroll ""$home"" 162101 out.json
+cp out.json ""$dir/enrolled/o37_162101.json""
+'"
+8040596,wf-enroll-o37_162102,2026-12-28T13:47:40Z,COMPLETED,0:0,23,,0,1684783c38ac,"bash -c 'set -e; set -eu
+u=""$PWD""
+tmp=$(mktemp -d)
+trap '""'""'rm -rf -- ""$tmp""'""'""' EXIT
+cache=""$u""/.bench/oral/wild/sample.json
+home=""$u""/models
+dir=""$u""/results/v4/wild_factorial
+cd ""$tmp""
+unzip -q ""$u/.bench/oral/review4/play/lists.zip""
+sha256sum -c SHA256SUMS
+export OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+export PYTHONPATH=""${PYTHONPATH%%:*}"" PYTHONDONTWRITEBYTECODE=1
+
+mkdir -p ""$dir/enrolled""
+USE_TORCH=0 python3 writer.py ""$cache"" o37 enroll ""$home"" 162102 out.json
+cp out.json ""$dir/enrolled/o37_162102.json""
+'"
+8040597,wf-enroll-o37_162103,2026-12-28T13:47:40Z,COMPLETED,0:0,23,,0,1684783c38ac,"bash -c 'set -e; set -eu
+u=""$PWD""
+tmp=$(mktemp -d)
+trap '""'""'rm -rf -- ""$tmp""'""'""' EXIT
+cache=""$u""/.bench/oral/wild/sample.json
+home=""$u""/models
+dir=""$u""/results/v4/wild_factorial
+cd ""$tmp""
+unzip -q ""$u/.bench/oral/review4/play/lists.zip""
+sha256sum -c SHA256SUMS
+export OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+export PYTHONPATH=""${PYTHONPATH%%:*}"" PYTHONDONTWRITEBYTECODE=1
+
+mkdir -p ""$dir/enrolled""
+USE_TORCH=0 python3 writer.py ""$cache"" o37 enroll ""$home"" 162103 out.json
+cp out.json ""$dir/enrolled/o37_162103.json""
+'"
+8040598,wf-enroll-qwen3_162101,2026-12-28T13:47:41Z,COMPLETED,0:0,24,,0,1684783c38ac,"bash -c 'set -e; set -eu
+u=""$PWD""
+tmp=$(mktemp -d)
+trap '""'""'rm -rf -- ""$tmp""'""'""' EXIT
+cache=""$u""/.bench/oral/wild/sample.json
+home=""$u""/models
+dir=""$u""/results/v4/wild_factorial
+cd ""$tmp""
+unzip -q ""$u/.bench/oral/review4/play/lists.zip""
+sha256sum -c SHA256SUMS
+export OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+export PYTHONPATH=""${PYTHONPATH%%:*}"" PYTHONDONTWRITEBYTECODE=1
+
+mkdir -p ""$dir/enrolled""
+USE_TORCH=0 python3 writer.py ""$cache"" qwen3 enroll ""$home"" 162101 out.json
+cp out.json ""$dir/enrolled/qwen3_162101.json""
+'"
+8040599,wf-enroll-qwen3_162102,2026-12-28T13:47:41Z,COMPLETED,0:0,27,,0,1684783c38ac,"bash -c 'set -e; set -eu
+u=""$PWD""
+tmp=$(mktemp -d)
+trap '""'""'rm -rf -- ""$tmp""'""'""' EXIT
+cache=""$u""/.bench/oral/wild/sample.json
+home=""$u""/models
+dir=""$u""/results/v4/wild_factorial
+cd ""$tmp""
+unzip -q ""$u/.bench/oral/review4/play/lists.zip""
+sha256sum -c SHA256SUMS
+export OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+export PYTHONPATH=""${PYTHONPATH%%:*}"" PYTHONDONTWRITEBYTECODE=1
+
+mkdir -p ""$dir/enrolled""
+USE_TORCH=0 python3 writer.py ""$cache"" qwen3 enroll ""$home"" 162102 out.json
+cp out.json ""$dir/enrolled/qwen3_162102.json""
+'"
+8040600,wf-enroll-qwen3_162103,2026-12-28T13:47:41Z,COMPLETED,0:0,21,,0,1684783c38ac,"bash -c 'set -e; set -eu
+u=""$PWD""
+tmp=$(mktemp -d)
+trap '""'""'rm -rf -- ""$tmp""'""'""' EXIT
+cache=""$u""/.bench/oral/wild/sample.json
+home=""$u""/models
+dir=""$u""/results/v4/wild_factorial
+cd ""$tmp""
+unzip -q ""$u/.bench/oral/review4/play/lists.zip""
+sha256sum -c SHA256SUMS
+export OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+export PYTHONPATH=""${PYTHONPATH%%:*}"" PYTHONDONTWRITEBYTECODE=1
+
+mkdir -p ""$dir/enrolled""
+USE_TORCH=0 python3 writer.py ""$cache"" qwen3 enroll ""$home"" 162103 out.json
+cp out.json ""$dir/enrolled/qwen3_162103.json""
+'"
+8040634,wf-ce,2026-12-28T13:49:07Z,COMPLETED,0:0,7,,0,1684783c38ac,"bash -c 'set -e; set -eu
+u=""$PWD""
+tmp=$(mktemp -d)
+trap '""'""'rm -rf -- ""$tmp""'""'""' EXIT
+cache=""$u""/.bench/oral/wild/sample.json
+home=""$u""/models
+dir=""$u""/results/v4/wild_factorial
+cd ""$tmp""
+unzip -q ""$u/.bench/oral/review4/play/lists.zip""
+sha256sum -c SHA256SUMS
+export OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+export PYTHONPATH=""${PYTHONPATH%%:*}"" PYTHONDONTWRITEBYTECODE=1
+python3 cross_checks.py -v'"
+8040657,wild-open-v2,2026-12-28T13:50:49Z,COMPLETED,0:0,257,,0,1684783c38ac,"bash -c 'set -e; set -eu
+u=""$PWD""; tmp=$(mktemp -d); mkdir ""$tmp/inputs""
+ln -s ""$u""/.bench/oral/openmath_genselect/*.parquet ""$u""/../research/.bench/oral/openmath_genselect/*.parquet ""$u""/.bench/oral/math/train.parquet ""$tmp/inputs""/
+ln -s ""$u""/models/{o37,qwen3} ""$tmp/inputs""/
+cd ""$tmp""; unzip -q ""$u/paper/branch/lists.zip""
+sha256sum -c SHA256SUMS
+export USE_TORCH=0 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false 
+export PYTHONPATH=""${PYTHONPATH%%:*}""; export PYTHONDONTWRITEBYTECODE=1
+python3 - <<'""'""'PY'""'""'
+from importlib.metadata import version
+for k in [""pyarrow"",""transformers"",""numpy"",""peft"",""accelerate"",""tokenizers"",""torch""]:print(k,version(k))
+PY
+python3 lists.py inputs --save sample.json
+cmp sample.json ""$u""/.bench/oral/wild/sample.json
+echo ""Confirmed sample identity""
+cd ""$u"";rm -rf -- ""$tmp""'"
+8040658,wf-replay-o37,2026-12-28T13:50:49Z,COMPLETED,0:0,59,,0,1684783c38ac,"bash -c 'set -e; set -eu
+u=""$PWD""
+tmp=$(mktemp -d)
+trap '""'""'rm -rf -- ""$tmp""'""'""' EXIT
+cache=""$u""/.bench/oral/wild/sample.json
+home=""$u""/models
+dir=""$u""/results/v4/wild_factorial
+cd ""$tmp""
+unzip -q ""$u/paper/branch/lists.zip""
+sha256sum -c SHA256SUMS
+export OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+export PYTHONPATH=""${PYTHONPATH%%:*}"" PYTHONDONTWRITEBYTECODE=1
+
+python3 cross_checks.py -v
+for seed in 162101 162102 162103;do
+ USE_TORCH=0 python3 writer.py ""$cache"" o37 enroll ""$home"" ""$seed"" ""$seed.json""
+ cmp ""$seed.json"" ""$dir/enrolled/o37_$seed.json""
+done'"
+8040659,wf-replay-qwen3,2026-12-28T13:50:50Z,COMPLETED,0:0,70,,0,1684783c38ac,"bash -c 'set -e; set -eu
+u=""$PWD""
+tmp=$(mktemp -d)
+trap '""'""'rm -rf -- ""$tmp""'""'""' EXIT
+cache=""$u""/.bench/oral/wild/sample.json
+home=""$u""/models
+dir=""$u""/results/v4/wild_factorial
+cd ""$tmp""
+unzip -q ""$u/paper/branch/lists.zip""
+sha256sum -c SHA256SUMS
+export OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+export PYTHONPATH=""${PYTHONPATH%%:*}"" PYTHONDONTWRITEBYTECODE=1
+
+python3 cross_checks.py -v
+for seed in 162101 162102 162103;do
+ USE_TORCH=0 python3 writer.py ""$cache"" qwen3 enroll ""$home"" ""$seed"" ""$seed.json""
+ cmp ""$seed.json"" ""$dir/enrolled/qwen3_$seed.json""
+done'"
+8040660,wild-reported-o37,2026-12-28T13:50:50Z,COMPLETED,0:0,24,,0,1684783c38ac,"bash -c 'set -e; set -eu
+u=""$PWD""; tmp=$(mktemp -d); mkdir ""$tmp/inputs""
+ln -s ""$u""/.bench/oral/openmath_genselect/*.parquet ""$u""/../research/.bench/oral/openmath_genselect/*.parquet ""$u""/.bench/oral/math/train.parquet ""$tmp/inputs""/
+ln -s ""$u""/models/{o37,qwen3} ""$tmp/inputs""/
+cd ""$tmp""; unzip -q ""$u/paper/branch/lists.zip""
+sha256sum -c SHA256SUMS
+export USE_TORCH=0 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false 
+export PYTHONPATH=""${PYTHONPATH%%:*}""; export PYTHONDONTWRITEBYTECODE=1
+
+ln -s ""$u""/.bench/oral/wild/sample.json .
+for x in Logged Draw;do
+for seed in 162101;do
+if [[ ""$x"" == base && ""$seed"" != 162101 ]];then continue;fi
+label=o37_${x}_${seed}
+job=$(python3 -c '""'""'import json,sys;print(json.load(open(sys.argv[1]))[""job""])'""'""' ""$u/results/v4/wild/checks/$label.json"")
+python3 writer.py sample.json o37 score inputs out ""$x"" ""$seed"" --read ""$u/runs/v4/wild/$label/generated_$job.json""
+done;done
+python3 writer.py sample.json o37 report out findings.json --n 1 --panel log
+python3 - ""$u"" <<'""'""'PY'""'""'
+from pathlib import Path
+import json,sys
+x=json.loads(Path('""'""'findings.json'""'""').read_bytes());y=json.loads(Path(sys.argv[1],'""'""'results/v4/wild/o37_log_1s.json'""'""').read_bytes())[""results""]
+assert x==y
+print(""Exact match including 10000 draw paired uncertainty, o37 log 1"")
+PY
+cd ""$u"";rm -rf -- ""$tmp""'"
+8040661,wild-reported-qwen3,2026-12-28T13:50:50Z,COMPLETED,0:0,26,,0,1684783c38ac,"bash -c 'set -e; set -eu
+u=""$PWD""; tmp=$(mktemp -d); mkdir ""$tmp/inputs""
+ln -s ""$u""/.bench/oral/openmath_genselect/*.parquet ""$u""/../research/.bench/oral/openmath_genselect/*.parquet ""$u""/.bench/oral/math/train.parquet ""$tmp/inputs""/
+ln -s ""$u""/models/{o37,qwen3} ""$tmp/inputs""/
+cd ""$tmp""; unzip -q ""$u/paper/branch/lists.zip""
+sha256sum -c SHA256SUMS
+export USE_TORCH=0 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false 
+export PYTHONPATH=""${PYTHONPATH%%:*}""; export PYTHONDONTWRITEBYTECODE=1
+
+ln -s ""$u""/.bench/oral/wild/sample.json .
+for x in Logged Draw;do
+for seed in 162101;do
+if [[ ""$x"" == base && ""$seed"" != 162101 ]];then continue;fi
+label=qwen3_${x}_${seed}
+job=$(python3 -c '""'""'import json,sys;print(json.load(open(sys.argv[1]))[""job""])'""'""' ""$u/results/v4/wild/checks/$label.json"")
+python3 writer.py sample.json qwen3 score inputs out ""$x"" ""$seed"" --read ""$u/runs/v4/wild/$label/generated_$job.json""
+done;done
+python3 writer.py sample.json qwen3 report out findings.json --n 1 --panel log
+python3 - ""$u"" <<'""'""'PY'""'""'
+from pathlib import Path
+import json,sys
+x=json.loads(Path('""'""'findings.json'""'""').read_bytes());y=json.loads(Path(sys.argv[1],'""'""'results/v4/wild/qwen3_log_1s.json'""'""').read_bytes())[""results""]
+assert x==y
+print(""Exact match including 10000 draw paired uncertainty, qwen3 log 1"")
+PY
+cd ""$u"";rm -rf -- ""$tmp""'"
+8040668,ed-ck2-scale-earlier-mbpp_plus,2026-12-28T13:51:05Z,COMPLETED,0:0,8,,0,1684783c38ac,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check scale earlier mbpp_plus; python3 -m v4.edition_verify check scale earlier mbpp_plus'
+8040670,ed-ck2-boundary-earlier-mmlu_pro,2026-12-28T13:51:05Z,COMPLETED,0:0,8,,0,1684783c38ac,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check boundary earlier mmlu_pro; python3 -m v4.edition_verify check boundary earlier mmlu_pro'
+8040671,mlk-python-qwen3-MF-161902,2026-12-28T13:51:07Z,COMPLETED,0:0,1472,h100,1472,1684783c38ac,python3 -m v4.mode_likelihood python qwen3 MF 161902
+8040672,mlk-python-qwen3-PF-161902,2026-12-28T13:51:07Z,COMPLETED,0:0,1453,h100,1453,1684783c38ac,python3 -m v4.mode_likelihood python qwen3 PF 161902
+8040673,mlk-python-o37-MF-161902,2026-12-28T13:51:08Z,COMPLETED,0:0,1374,h100,1374,1684783c38ac,python3 -m v4.mode_likelihood python o37 MF 161902
+8040674,mlk-python-o37-PF-161902,2026-12-28T13:51:08Z,COMPLETED,0:0,1415,h100,1415,1684783c38ac,python3 -m v4.mode_likelihood python o37 PF 161902
+8040675,mlk-python-qwen3-ML-161902,2026-12-28T13:51:09Z,COMPLETED,0:0,1453,h100,1453,1684783c38ac,python3 -m v4.mode_likelihood python qwen3 ML 161902
+8040676,mlk-python-qwen3-PL-161902,2026-12-28T13:51:09Z,COMPLETED,0:0,1457,h100,1457,1684783c38ac,python3 -m v4.mode_likelihood python qwen3 PL 161902
+8040709,wf-validator,2026-12-28T13:52:55Z,COMPLETED,0:0,18,,0,1684783c38ac,"bash -c 'set -e; export USE_TORCH=0 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1;python3 - <<'""'""'PY'""'""'
+from v4.history_run import *
+from v4 import wild_run, wild_bank
+from v4.report_derivations import scores
+k=""o37""
+b,_,rec,raw=wild_run.material(k,""Logged"",162101)
+trace=b/(""generated_""+rec[""job""]+"".json"")
+with TemporaryDirectory() as tmp:
+ out=Path(tmp)/""out""
+ execute(tmp,k,""score"",SCRIPTS,out,""Logged"",162101,""--read"",trace)
+ from transformers import AutoTokenizer
+ tok=AutoTokenizer.from_pretrained(SCRIPTS/k,local_files_only=True)
+ _,_,order,mapping=wild_run.resolve(rec['""'""'config'""'""'],tok)
+ assert mapping==rec['""'""'mapping'""'""']
+ with np.load(out/""o37_Logged_162101.npz"",allow_pickle=False) as a:
+  z=scores(wild_bank.load()[1],raw,order)
+  assert set(z)==set(a)-{""metadata""} and all(np.array_equal(a[j],z[j]) for j in z)
+ print('""'""'verified all fields'""'""')
+PY'"
+8040780,ed-eval-boundary-mmlu_pro,2026-12-28T13:53:53Z,COMPLETED,0:0,21,,0,c51aa00d6418,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.report_edition boundary mmlu_pro;python3 -m v4.report_edition boundary mmlu_pro --check'
+8040781,ed-ck2-scale-later-gpqa,2026-12-28T13:53:54Z,COMPLETED,0:0,8,,0,c51aa00d6418,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check scale later gpqa; python3 -m v4.edition_verify check scale later gpqa'
+8040782,wf-qwen3-Restore-162101,2026-12-28T13:53:55Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run qwen3 Restore 162101
+8040783,wf-o37-Restore-162101,2026-12-28T13:53:55Z,RUNNING,0:0,1428,h200,1428,8145aa9dc95e,python3 -m v4.history_run run o37 Restore 162101
+8040784,wf-qwen3-Whole-162101,2026-12-28T13:53:56Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run qwen3 Whole 162101
+8040785,wf-o37-Whole-162101,2026-12-28T13:53:56Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run o37 Whole 162101
+8040786,wf-qwen3-Restore-162102,2026-12-28T13:53:56Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run qwen3 Restore 162102
+8040787,wf-o37-Restore-162102,2026-12-28T13:53:56Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run o37 Restore 162102
+8040796,ed-eval-scale-gpqa,2026-12-28T13:54:56Z,COMPLETED,0:0,18,,0,c51aa00d6418,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.report_edition scale gpqa;python3 -m v4.report_edition scale gpqa --check'
+8040817,ed-ck2-scale-earlier-ifeval,2026-12-28T13:57:08Z,COMPLETED,0:0,6,,0,c51aa00d6418,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check scale earlier ifeval; python3 -m v4.edition_verify check scale earlier ifeval'
+8040818,ed-ck2-boundary-later-gpqa,2026-12-28T13:57:08Z,COMPLETED,0:0,7,,0,c51aa00d6418,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check boundary later gpqa; python3 -m v4.edition_verify check boundary later gpqa'
+8040910,wild-ck-qwen3_Logged_162102,2026-12-28T14:03:58Z,COMPLETED,0:0,40,,0,179548d30d24,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.wild_run check qwen3 Logged 162102'
+8040929,rd-full,2026-12-28T14:05:36Z,COMPLETED,0:0,20,,0,179548d30d24,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; 
+python3 demo/matching/row_draws.py .bench/oral/ppe results/v4/matching/feedback/row_draws.json --cached
+'"
+8040934,ed-ck2-boundary-earlier-gpqa,2026-12-28T14:05:45Z,COMPLETED,0:0,7,,0,179548d30d24,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check boundary earlier gpqa; python3 -m v4.edition_verify check boundary earlier gpqa'
+8040944,rd-clean,2026-12-28T14:06:24Z,COMPLETED,0:0,24,,0,179548d30d24,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; 
+python3 demo/matching/row_draws.py .bench/oral/ppe results/v4/matching/feedback/row_draws.json --check
+'"
+8040955,ed-eval-boundary-gpqa,2026-12-28T14:07:40Z,COMPLETED,0:0,22,,0,179548d30d24,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.report_edition boundary gpqa;python3 -m v4.report_edition boundary gpqa --check'
+8040956,mlk-python-o37-ML-161902,2026-12-28T14:07:41Z,COMPLETED,0:0,1359,h100,1359,179548d30d24,python3 -m v4.mode_likelihood python o37 ML 161902
+8040957,mlk-python-o37-PL-161902,2026-12-28T14:07:41Z,COMPLETED,0:0,1411,h100,1411,179548d30d24,python3 -m v4.mode_likelihood python o37 PL 161902
+8040958,mlk-sql-qwen3-MF-161902,2026-12-28T14:07:42Z,COMPLETED,0:0,2115,h100,2115,179548d30d24,python3 -m v4.mode_likelihood sql qwen3 MF 161902
+8040959,mlk-sql-qwen3-PF-161902,2026-12-28T14:07:43Z,COMPLETED,0:0,2074,h100,2074,b9c93ec5073d,python3 -m v4.mode_likelihood sql qwen3 PF 161902
+8040981,rd-upper,2026-12-28T14:09:00Z,COMPLETED,0:0,19,,0,b9c93ec5073d,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 demo/matching/uniform_bound.py .bench/oral/ppe ""$g/winner_bounds.json"" --all'"
+8041003,ed-ck2-boundary-later-mbpp_plus,2026-12-28T14:10:49Z,COMPLETED,0:0,7,,0,b9c93ec5073d,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check boundary later mbpp_plus; python3 -m v4.edition_verify check boundary later mbpp_plus'
+8041004,mode-python-qwen3-MF-161902,2026-12-28T14:10:50Z,COMPLETED,0:0,1679,h100,1679,b9c93ec5073d,python3 -m v4.mode_run run python qwen3 MF 161902
+8041005,mode-python-qwen3-PF-161902,2026-12-28T14:10:51Z,COMPLETED,0:0,1670,h100,1670,b9c93ec5073d,python3 -m v4.mode_run run python qwen3 PF 161902
+8041006,mode-python-qwen3-ML-161902,2026-12-28T14:10:51Z,COMPLETED,0:0,1662,h100,1662,b9c93ec5073d,python3 -m v4.mode_run run python qwen3 ML 161902
+8041007,mode-python-qwen3-PL-161902,2026-12-28T14:10:51Z,COMPLETED,0:0,1709,h100,1709,c4210ee32dc6,python3 -m v4.mode_run run python qwen3 PL 161902
+8041018,rd-balance,2026-12-28T14:11:46Z,COMPLETED,0:0,8,,0,b9c93ec5073d,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 - <<'""'""'PY'""'""'
+import uniform_bound as u,winner_counts as wc
+from pathlib import Path
+import json
+for task,z in json.load(open('""'""'results/v4/matching/feedback/winner_bounds.json'""'""')).items():
+ info,ts=u.table(Path("".bench/oral/ppe""),task)
+ b=info[""runner""]; a=info[""leader""]
+ for j,group in z[""certificates""].items():
+  j=int(j)
+  if task!=""gpqa"" and j!=b:continue
+  v=u.gaps(ts,j)
+  for g in group:
+   p=u.Q(g[""upper""])
+   if not p:continue
+   try:
+    nl,t=wc.enroll(v,a,j,g[""k""],p)
+    print(task,j,g[""k""],t,[(x[""columns""],x[""spare""]) for x in nl])
+   except Exception as e:
+    print(""FAIL"",task,j,g[""k""],str(e));import traceback;traceback.print_exc()
+PY'"
+8041044,rd-sched-gpqa,2026-12-28T14:12:58Z,COMPLETED,0:0,15,,0,b9c93ec5073d,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 demo/matching/winner_build.py .bench/oral/ppe ""$g/winner_bounds.json"" ""$d/winners"" gpqa '"
+8041045,rd-sched-ifeval,2026-12-28T14:12:58Z,COMPLETED,0:0,7,,0,b9c93ec5073d,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 demo/matching/winner_build.py .bench/oral/ppe ""$g/winner_bounds.json"" ""$d/winners"" ifeval '"
+8041061,rd-sched-gpqa-all,2026-12-28T14:13:38Z,COMPLETED,0:0,31,,0,b9c93ec5073d,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 demo/matching/winner_build.py .bench/oral/ppe ""$g/winner_bounds.json"" ""$d/winners"" gpqa --all --k 1'"
+8041062,rd-sched-math,2026-12-28T14:13:38Z,COMPLETED,0:0,9,,0,b9c93ec5073d,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 demo/matching/winner_build.py .bench/oral/ppe ""$g/winner_bounds.json"" ""$d/winners"" math '"
+8041066,rd-sched-mbpp_plus,2026-12-28T14:13:39Z,COMPLETED,0:0,8,,0,b9c93ec5073d,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 demo/matching/winner_build.py .bench/oral/ppe ""$g/winner_bounds.json"" ""$d/winners"" mbpp_plus '"
+8041067,rd-sched-mmlu_pro,2026-12-28T14:13:39Z,COMPLETED,0:0,9,,0,b9c93ec5073d,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 demo/matching/winner_build.py .bench/oral/ppe ""$g/winner_bounds.json"" ""$d/winners"" mmlu_pro '"
+8041096,rd-verify,2026-12-28T14:15:15Z,COMPLETED,0:0,47,,0,b9c93ec5073d,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 demo/matching/verify_winner.py .bench/oral/ppe --directory ""$d/winners"" --output ""$g/winner_check.json""'"
+8041102,mlk-ck-python_o37_MF_161902,2026-12-28T14:15:36Z,COMPLETED,0:0,8,,0,b9c93ec5073d,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.mode_measure python o37 MF 161902'
+8041103,ed-ck2-scale-later-mbpp_plus,2026-12-28T14:15:37Z,COMPLETED,0:0,6,,0,b9c93ec5073d,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check scale later mbpp_plus; python3 -m v4.edition_verify check scale later mbpp_plus'
+8041138,mlk-ck-python_o37_PF_161902,2026-12-28T14:17:42Z,COMPLETED,0:0,11,,0,b9c93ec5073d,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.mode_measure python o37 PF 161902'
+8041139,mlk-ck-python_qwen3_MF_161902,2026-12-28T14:17:42Z,COMPLETED,0:0,11,,0,b9c93ec5073d,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.mode_measure python qwen3 MF 161902'
+8041140,mlk-ck-python_qwen3_ML_161902,2026-12-28T14:17:42Z,COMPLETED,0:0,11,,0,b9c93ec5073d,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.mode_measure python qwen3 ML 161902'
+8041141,mlk-ck-python_qwen3_PF_161902,2026-12-28T14:17:43Z,COMPLETED,0:0,12,,0,b9c93ec5073d,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.mode_measure python qwen3 PF 161902'
+8041142,mlk-ck-python_qwen3_PL_161902,2026-12-28T14:17:43Z,COMPLETED,0:0,12,,0,b9c93ec5073d,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.mode_measure python qwen3 PL 161902'
+8041143,ed-eval-scale-mbpp_plus,2026-12-28T14:17:43Z,COMPLETED,0:0,19,,0,b9c93ec5073d,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.report_edition scale mbpp_plus;python3 -m v4.report_edition scale mbpp_plus --check'
+8041179,rd-offline,2026-12-28T14:19:50Z,FAILED,1:0,62,,0,b9c93ec5073d,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; set -eu
+u=""$PWD"";tmp=$(mktemp -d); trap '""'""'rm -rf -- ""$tmp""'""'""' EXIT
+cd ""$tmp""
+export PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPATH
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MKL_NUM_THREADS=1
+unzip -q ""$u""/paper/matching/winners.zip
+sha256sum -c SHA256SUMS
+mkdir storage
+ln -s ""$u""/.bench/oral/ppe/{board.json,data.zip} storage/
+python3 -m unittest test_winner test_dependence
+python3 verify_winner.py storage --output verified.json
+cmp verified.json ""$u""/results/v4/matching/feedback/winner_check.json
+python3 row_draws.py storage draws.json --cached
+cmp draws.json ""$u""/results/v4/matching/feedback/row_draws.json
+echo ""All winner claims and independence contrasts match.""
+'"
+8041209,ed-ck2-boundary-later-ifeval,2026-12-28T14:20:52Z,COMPLETED,0:0,7,,0,b9c93ec5073d,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check boundary later ifeval; python3 -m v4.edition_verify check boundary later ifeval'
+8041211,ed-ck2-boundary-earlier-mbpp_plus,2026-12-28T14:20:52Z,COMPLETED,0:0,7,,0,b9c93ec5073d,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check boundary earlier mbpp_plus; python3 -m v4.edition_verify check boundary earlier mbpp_plus'
+8041212,mode-python-o37-MF-161902,2026-12-28T14:20:53Z,COMPLETED,0:0,1665,h100,1665,c4210ee32dc6,python3 -m v4.mode_run run python o37 MF 161902
+8041213,mode-python-o37-PF-161902,2026-12-28T14:20:54Z,COMPLETED,0:0,1644,h100,1644,c4210ee32dc6,python3 -m v4.mode_run run python o37 PF 161902
+8041214,mode-python-o37-ML-161902,2026-12-28T14:20:54Z,COMPLETED,0:0,1614,h100,1614,63421bd604a2,python3 -m v4.mode_run run python o37 ML 161902
+8041216,mode-python-o37-PL-161902,2026-12-28T14:20:54Z,COMPLETED,0:0,1649,h100,1649,8145aa9dc95e,python3 -m v4.mode_run run python o37 PL 161902
+8041228,rd-compare,2026-12-28T14:22:00Z,COMPLETED,0:0,23,,0,c4210ee32dc6,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; set -eu
+u=""$PWD"";tmp=$(mktemp -d); trap '""'""'rm -rf -- ""$tmp""'""'""' EXIT
+cd ""$tmp""
+export PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPATH
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MKL_NUM_THREADS=1
+unzip -q ""$u""/paper/matching/winners.zip
+sha256sum -c SHA256SUMS
+mkdir storage
+ln -s ""$u""/.bench/oral/ppe/{board.json,data.zip} storage/
+python3 row_draws.py storage draws.json
+python3 - ""$u"" <<'""'""'PY'""'""'
+from pathlib import Path
+import sys,json,numpy as np
+r=Path(sys.argv[1]); old=json.loads((r/'""'""'results/v4/matching/feedback/row_draws.json'""'""').read_bytes())
+new=json.loads(Path('""'""'draws.json'""'""').read_bytes())
+for t,v in new['""'""'tables'""'""'].items():
+ a=old['""'""'tables'""'""'][t]
+ print(t,""changed fields"",[k for k,vv in a.items() if v[k]!=vv])
+ with np.load(r/"".bench/oral/ppe""/(t+"".npz""),allow_pickle=False) as f,np.load(""storage/""+t+"".npz"",allow_pickle=False) as g:
+  print([(k,str(f[k].dtype),str(g[k].dtype),int(np.count_nonzero(f[k]!=g[k]))) for k in f.files])
+  assert all(np.array_equal(f[k],g[k]) for k in f.files)
+ assert a.pop(""data"") and v.pop(""data"")
+assert new==old
+print(""All on-disk data arrays, input identities and computed outcomes match after removing archive-container hashes"")
+PY'"
+8041274,rd-prompt,2026-12-28T14:23:01Z,COMPLETED,0:0,10,,0,c4210ee32dc6,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 demo/matching/prompt_bound.py .bench/oral/ppe ""$g/prompt.json""'"
+8041278,ed-eval-boundary-mbpp_plus,2026-12-28T14:23:10Z,COMPLETED,0:0,20,,0,c4210ee32dc6,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.report_edition boundary mbpp_plus;python3 -m v4.report_edition boundary mbpp_plus --check'
+8041328,rd-equate,2026-12-28T14:24:37Z,COMPLETED,0:0,39,,0,c4210ee32dc6,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 demo/matching/winner_audit.py .bench/oral/ppe ""$g/winner_check.json"" ""$g/winner_equality.json""'"
+8041357,rd-offline-v2,2026-12-28T14:26:47Z,COMPLETED,0:0,103,,0,c4210ee32dc6,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; set -eu
+u=""$PWD"";tmp=$(mktemp -d); trap '""'""'rm -rf -- ""$tmp""'""'""' EXIT
+cd ""$tmp""
+export PYTHONDONTWRITEBYTECODE=1
+unset PYTHONPATH
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MKL_NUM_THREADS=1
+unzip -q ""$u""/paper/matching/winners.zip
+sha256sum -c SHA256SUMS
+mkdir storage
+ln -s ""$u""/.bench/oral/ppe/{board.json,data.zip} storage/
+python3 -m unittest test_winner test_prompt_bound test_dependence
+g=""$u/results/v4/matching/feedback""
+python3 verify_winner.py storage --output verified.json
+cmp verified.json ""$g/winner_check.json""
+python3 winner_audit.py storage verified.json equality.json
+cmp equality.json ""$g/winner_equality.json""
+python3 prompt_bound.py storage prompts.json
+cmp prompts.json ""$g/prompt.json""
+python3 row_draws.py storage draws.json --cached
+python3 - ""$u"" <<'""'""'PY'""'""'
+from pathlib import Path
+import sys,json,numpy as np
+r=Path(sys.argv[1]); old=json.loads((r/'""'""'results/v4/matching/feedback/row_draws.json'""'""').read_bytes())
+new=json.loads(Path('""'""'draws.json'""'""').read_bytes())
+for t,v in new['""'""'tables'""'""'].items():
+ a=old['""'""'tables'""'""'][t]
+ print(t,""changed fields"",[k for k,vv in a.items() if v[k]!=vv])
+ with np.load(r/"".bench/oral/ppe""/(t+"".npz""),allow_pickle=False) as f,np.load(""storage/""+t+"".npz"",allow_pickle=False) as g:
+  print([(k,str(f[k].dtype),str(g[k].dtype),int(np.count_nonzero(f[k]!=g[k]))) for k in f.files])
+  assert all(np.array_equal(f[k],g[k]) for k in f.files)
+ assert a.pop(""data"") and v.pop(""data"")
+assert new==old
+print(""All on-disk data arrays, input identities and computed outcomes match after removing archive-container hashes"")
+PY
+echo ""All verified.""'"
+8041377,ed-ck2-boundary-earlier-ifeval,2026-12-28T14:28:22Z,COMPLETED,0:0,6,,0,c4210ee32dc6,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check boundary earlier ifeval; python3 -m v4.edition_verify check boundary earlier ifeval'
+8041442,ed-eval-boundary-ifeval,2026-12-28T14:29:34Z,COMPLETED,0:0,19,,0,63421bd604a2,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.report_edition boundary ifeval;python3 -m v4.report_edition boundary ifeval --check'
+8041461,ed-eval-boundary-summary,2026-12-28T14:30:24Z,COMPLETED,0:0,6,,0,63421bd604a2,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.report_edition boundary summary;python3 -m v4.report_edition boundary summary --check'
+8041462,law-boundary,2026-12-28T14:30:25Z,COMPLETED,0:0,27,,0,63421bd604a2,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.feedback_audit boundary;python3 -m v4.feedback_audit boundary --check'
+8041463,ed-ck2-scale-later-ifeval,2026-12-28T14:30:25Z,COMPLETED,0:0,6,,0,63421bd604a2,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.edition_verify check scale later ifeval; python3 -m v4.edition_verify check scale later ifeval'
+8041509,mlk-ck-python_o37_ML_161902,2026-12-28T14:31:12Z,COMPLETED,0:0,9,,0,63421bd604a2,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.mode_measure python o37 ML 161902'
+8041510,ed-fixed-boundary,2026-12-28T14:31:12Z,COMPLETED,0:0,77,,0,63421bd604a2,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.fixed_tails_report boundary;python3 -m v4.fixed_tails_report boundary --check'
+8041511,ed-eval-scale-ifeval,2026-12-28T14:31:12Z,COMPLETED,0:0,19,,0,63421bd604a2,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.report_edition scale ifeval;python3 -m v4.report_edition scale ifeval --check'
+8041526,mlk-ck-python_o37_PL_161902,2026-12-28T14:32:28Z,COMPLETED,0:0,11,,0,8145aa9dc95e,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.mode_measure python o37 PL 161902'
+8041527,ed-eval-scale-summary,2026-12-28T14:32:28Z,COMPLETED,0:0,9,,0,8145aa9dc95e,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.report_edition scale summary;python3 -m v4.report_edition scale summary --check'
+8041528,law-scale,2026-12-28T14:32:28Z,COMPLETED,0:0,27,,0,8145aa9dc95e,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.feedback_audit scale;python3 -m v4.feedback_audit scale --check'
+8041529,rect-boundary,2026-12-28T14:32:29Z,COMPLETED,0:0,26,,0,8145aa9dc95e,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.rectangle_audit boundary;python3 -m v4.rectangle_audit boundary --check'
+8041530,out-boundary,2026-12-28T14:32:29Z,COMPLETED,0:0,48,,0,8145aa9dc95e,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.transfer_feedback boundary;python3 -m v4.transfer_feedback boundary --check'
+8041531,wf-qwen3-Whole-162102,2026-12-28T14:32:30Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run qwen3 Whole 162102
+8041532,wf-o37-Whole-162102,2026-12-28T14:32:30Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run o37 Whole 162102
+8041533,wf-qwen3-Restore-162103,2026-12-28T14:32:31Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run qwen3 Restore 162103
+8041534,wf-o37-Restore-162103,2026-12-28T14:32:31Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run o37 Restore 162103
+8041588,ed-fixed-scale,2026-12-28T14:33:50Z,COMPLETED,0:0,62,,0,8145aa9dc95e,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.fixed_tails_report scale;python3 -m v4.fixed_tails_report scale --check'
+8041589,rect-scale,2026-12-28T14:33:50Z,COMPLETED,0:0,23,,0,8145aa9dc95e,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.rectangle_audit scale;python3 -m v4.rectangle_audit scale --check'
+8041590,out-scale,2026-12-28T14:33:50Z,COMPLETED,0:0,45,,0,8145aa9dc95e,bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; python3 -m v4.transfer_feedback scale;python3 -m v4.transfer_feedback scale --check'
+8041608,maj-prepare-joint,2026-12-28T14:35:16Z,COMPLETED,0:0,26,,0,8145aa9dc95e,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.champion_cohort joint;python3 -m v4.champion_cohort joint --check'"
+8041609,maj-prepare-scalar,2026-12-28T14:35:16Z,COMPLETED,0:0,16,,0,8145aa9dc95e,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.champion_cohort scalar;python3 -m v4.champion_cohort scalar --check'"
+8041644,maj-prepare-repeat,2026-12-28T14:35:49Z,COMPLETED,0:0,22,,0,8145aa9dc95e,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.champion_cohort repeat;python3 -m v4.champion_cohort repeat --check'"
+8041645,maj-prepare-instruction,2026-12-28T14:35:50Z,COMPLETED,0:0,23,,0,8145aa9dc95e,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.champion_cohort instruction;python3 -m v4.champion_cohort instruction --check'"
+8041653,majority-joint_gpqa,2026-12-28T14:37:01Z,COMPLETED,0:0,63,,0,8145aa9dc95e,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.champion_scope joint_gpqa replay; python3 -m v4.champion_scope joint_gpqa replay --check'"
+8041654,majority-clean_gpqa,2026-12-28T14:37:01Z,COMPLETED,0:0,48,,0,8145aa9dc95e,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.champion_scope clean_gpqa half_gpqa; python3 -m v4.champion_scope clean_gpqa half_gpqa --check'"
+8041657,majority-expanded_gpqa,2026-12-28T14:37:01Z,COMPLETED,0:0,18,,0,8145aa9dc95e,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.champion_scope expanded_gpqa; python3 -m v4.champion_scope expanded_gpqa --check'"
+8041658,majority-joint_rmb_all,2026-12-28T14:37:02Z,COMPLETED,0:0,21,,0,8145aa9dc95e,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.champion_scope joint_rmb_all joint_rmb_balanced scalar_rmb_all scalar_rmb_balanced; python3 -m v4.champion_scope joint_rmb_all joint_rmb_balanced scalar_rmb_all scalar_rmb_balanced --check'"
+8041661,wild-ck-o37_Draw_162102,2026-12-28T14:37:10Z,COMPLETED,0:0,37,,0,8145aa9dc95e,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.wild_run check o37 Draw 162102'
+8041665,majority-joint_ifeval,2026-12-28T14:37:49Z,COMPLETED,0:0,17,,0,8145aa9dc95e,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.champion_scope joint_ifeval joint_mmlu_pro; python3 -m v4.champion_scope joint_ifeval joint_mmlu_pro --check'"
+8041666,majority-joint_math,2026-12-28T14:37:49Z,COMPLETED,0:0,14,,0,8145aa9dc95e,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.champion_scope joint_math joint_mbpp_plus; python3 -m v4.champion_scope joint_math joint_mbpp_plus --check'"
+8041667,majority-expanded_math,2026-12-28T14:37:50Z,COMPLETED,0:0,19,,0,8145aa9dc95e,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.champion_scope expanded_math expanded_mbpp_plus; python3 -m v4.champion_scope expanded_math expanded_mbpp_plus --check'"
+8041668,majority-expanded_mmlu_pro,2026-12-28T14:37:50Z,COMPLETED,0:0,19,,0,8145aa9dc95e,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.champion_scope expanded_mmlu_pro expanded_ifeval; python3 -m v4.champion_scope expanded_mmlu_pro expanded_ifeval --check'"
+8041707,mlk-sql-o37-MF-161902,2026-12-28T14:39:00Z,RUNNING,0:0,1071,h100,1071,8145aa9dc95e,python3 -m v4.mode_likelihood sql o37 MF 161902
+8041708,mlk-sql-o37-PF-161902,2026-12-28T14:39:01Z,RUNNING,0:0,1071,h100,1071,8145aa9dc95e,python3 -m v4.mode_likelihood sql o37 PF 161902
+8041709,mlk-sql-qwen3-ML-161902,2026-12-28T14:39:01Z,RUNNING,0:0,892,h100,892,a7ecaa4b981b,python3 -m v4.mode_likelihood sql qwen3 ML 161902
+8041710,mlk-sql-qwen3-PL-161902,2026-12-28T14:39:01Z,RUNNING,0:0,502,h100,502,ae40b5694f7a,python3 -m v4.mode_likelihood sql qwen3 PL 161902
+8041711,mlk-sql-o37-ML-161902,2026-12-28T14:39:02Z,RUNNING,0:0,466,h200,466,ae40b5694f7a,python3 -m v4.mode_likelihood sql o37 ML 161902
+8041712,mlk-sql-o37-PL-161902,2026-12-28T14:39:02Z,RUNNING,0:0,366,h100,366,58f4c21dc982,python3 -m v4.mode_likelihood sql o37 PL 161902
+8041745,mlk-python-qwen3-MF-161903,2026-12-28T14:42:04Z,RUNNING,0:0,1012,h100,1012,a7ecaa4b981b,python3 -m v4.mode_likelihood python qwen3 MF 161903
+8041746,mlk-python-qwen3-PF-161903,2026-12-28T14:42:04Z,RUNNING,0:0,951,h100,951,a7ecaa4b981b,python3 -m v4.mode_likelihood python qwen3 PF 161903
+8041747,mlk-python-o37-MF-161903,2026-12-28T14:42:05Z,RUNNING,0:0,327,h100,327,58f4c21dc982,python3 -m v4.mode_likelihood python o37 MF 161903
+8041748,mlk-python-o37-PF-161903,2026-12-28T14:42:05Z,RUNNING,0:0,181,h100,181,58f4c21dc982,python3 -m v4.mode_likelihood python o37 PF 161903
+8041749,mlk-python-qwen3-ML-161903,2026-12-28T14:42:05Z,RUNNING,0:0,176,h100,176,58f4c21dc982,python3 -m v4.mode_likelihood python qwen3 ML 161903
+8041760,maj-base0,2026-12-28T14:43:34Z,COMPLETED,0:0,51,,0,985ca2bd8f50,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.original_scope gpqa ifeval math mmlu_pro mbpp_plus;python3 -m v4.original_scope gpqa ifeval math mmlu_pro mbpp_plus --check'"
+8041827,mlk-ck-sql_qwen3_MF_161902,2026-12-28T14:45:19Z,COMPLETED,0:0,11,,0,a7ecaa4b981b,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.mode_measure sql qwen3 MF 161902'
+8041828,ck-mode-python-qwen3-MF-161902,2026-12-28T14:45:20Z,COMPLETED,0:0,95,,0,a7ecaa4b981b,bash -c 'set -e; python3 -m v4.mode_run check python qwen3 MF 161902'
+8041866,maj-audit,2026-12-28T14:46:29Z,COMPLETED,0:0,87,,0,a7ecaa4b981b,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.package_majority make;python3 -m v4.package_majority verify'"
+8041898,mlk-ck-sql_qwen3_PF_161902,2026-12-28T14:47:52Z,COMPLETED,0:0,11,,0,a7ecaa4b981b,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.mode_measure sql qwen3 PF 161902'
+8041899,ck-mode-python-qwen3-PF-161902,2026-12-28T14:47:52Z,COMPLETED,0:0,97,,0,a7ecaa4b981b,bash -c 'set -e; python3 -m v4.mode_run check python qwen3 PF 161902'
+8041900,ck-mode-python-qwen3-ML-161902,2026-12-28T14:47:52Z,COMPLETED,0:0,104,,0,a7ecaa4b981b,bash -c 'set -e; python3 -m v4.mode_run check python qwen3 ML 161902'
+8041902,wf-qwen3-Whole-162103,2026-12-28T14:47:54Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run qwen3 Whole 162103
+8041974,swt0,2026-12-28T14:50:24Z,COMPLETED,0:0,18,,0,ae40b5694f7a,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+
+python3 demo/matching/single_switch.py --root ""$d""/majority/anonymous --save results/v4/matching/switch --jobs 6 original_gpqa original_ifeval'"
+8041975,swt1,2026-12-28T14:50:24Z,COMPLETED,0:0,24,,0,ae40b5694f7a,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+
+python3 demo/matching/single_switch.py --root ""$d""/majority/anonymous --save results/v4/matching/switch --jobs 6 joint_gpqa joint_ifeval'"
+8041976,swt2,2026-12-28T14:50:24Z,COMPLETED,0:0,18,,0,ae40b5694f7a,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+
+python3 demo/matching/single_switch.py --root ""$d""/majority/anonymous --save results/v4/matching/switch --jobs 6 original_math original_mmlu_pro original_mbpp_plus joint_math joint_mmlu_pro joint_mbpp_plus'"
+8041979,wf-o37-Whole-162103,2026-12-28T14:50:34Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run o37 Whole 162103
+8041991,ck-mode-python-qwen3-PL-161902,2026-12-28T14:51:42Z,COMPLETED,0:0,93,,0,ae40b5694f7a,bash -c 'set -e; python3 -m v4.mode_run check python qwen3 PL 161902'
+8041992,wf-qwen3-Shared-162101,2026-12-28T14:51:43Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run qwen3 Shared 162101
+8041993,wf-o37-Shared-162101,2026-12-28T14:51:43Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run o37 Shared 162101
+8041994,wf-qwen3-Shared-162102,2026-12-28T14:51:43Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run qwen3 Shared 162102
+8042049,swt-pos,2026-12-28T14:54:20Z,FAILED,1:0,8,,0,58f4c21dc982,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.coin_positions;python3 -m v4.coin_positions'"
+8042053,wild-ck-qwen3_Draw_162102,2026-12-28T14:54:27Z,COMPLETED,0:0,69,,0,58f4c21dc982,bash -c 'set -e; export USE_TORCH=0; python3 -m v4.wild_run check qwen3 Draw 162102'
+8042061,swt-pos-r,2026-12-28T14:55:25Z,COMPLETED,0:0,9,,0,58f4c21dc982,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 -m v4.coin_positions;python3 -m v4.coin_positions'"
+8042068,coin0,2026-12-28T14:55:41Z,COMPLETED,0:0,15,,0,58f4c21dc982,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+
+python3 demo/matching/coin_scope.py --root ""$d""/majority/anonymous --first results/v4/matching/switch --save results/v4/matching/coin --jobs 6 original_gpqa original_ifeval'"
+8042069,coin1,2026-12-28T14:55:41Z,COMPLETED,0:0,30,,0,58f4c21dc982,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+
+python3 demo/matching/coin_scope.py --root ""$d""/majority/anonymous --first results/v4/matching/switch --save results/v4/matching/coin --jobs 6 joint_gpqa joint_ifeval'"
+8042070,coin2,2026-12-28T14:55:42Z,COMPLETED,0:0,28,,0,58f4c21dc982,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+
+python3 demo/matching/coin_scope.py --root ""$d""/majority/anonymous --first results/v4/matching/switch --save results/v4/matching/coin --jobs 6 original_math original_mmlu_pro original_mbpp_plus joint_math joint_mmlu_pro joint_mbpp_plus'"
+8042078,gpqa-independent,2026-12-28T14:56:27Z,COMPLETED,0:0,7,,0,58f4c21dc982,"bash -c 'set -e; export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1; export PATH=/usr/local/pace-apps/manual/packages/anaconda3/2023.03/bin:$PATH;  unset PYTHONNOUSERSITE; export PYTHONPATH=src:demo/matching; export PYTHONDONTWRITEBYTECODE=1
+d=.bench/oral/choices
+mkdir -p ""$d""
+g=results/v4/matching/feedback
+python3 demo/matching/public_gpqa.py .bench/oral/ppe --verify-panel ""$d""/majority/anonymous/original_gpqa.npz --save results/v4/matching/coin/public.json'"
+8042079,ck-mode-python-o37-PF-161902,2026-12-28T14:56:35Z,COMPLETED,0:0,156,,0,58f4c21dc982,bash -c 'set -e; python3 -m v4.mode_run check python o37 PF 161902'
+8042080,ck-mode-python-o37-MF-161902,2026-12-28T14:56:36Z,COMPLETED,0:0,91,,0,58f4c21dc982,bash -c 'set -e; python3 -m v4.mode_run check python o37 MF 161902'
+8042081,wf-o37-Shared-162102,2026-12-28T14:56:37Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run o37 Shared 162102
+8042082,wf-qwen3-Shared-162103,2026-12-28T14:56:37Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run qwen3 Shared 162103
+8042135,ck-mode-python-o37-ML-161902,2026-12-28T14:58:59Z,RUNNING,0:0,86,,0,cb2b42f54be3,bash -c 'set -e; python3 -m v4.mode_run check python o37 ML 161902'
+8042136,wf-o37-Shared-162103,2026-12-28T14:59:01Z,PENDING,0:0,0,,0,,python3 -m v4.history_run run o37 Shared 162103
