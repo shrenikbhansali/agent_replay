@@ -9,7 +9,7 @@ from tiebench import load_json, save_json, sha256_file
 from . import REPORT, ROOT
 from . import mode_run as d
 from . import report_heading as hd
-from .report_heading import block, event, passed
+from .report_heading import event, passed
 from .report_names import read
 from .cross_metrics import clean, sampler
 
@@ -67,6 +67,19 @@ def review(p, ix, task, mode, reader, arm, seed, proposals):
     )
     return (grades, np.array(owners, int), np.array(copied, int)), core, tokens, results
 
+
+def block(joined, arms, seeds, field):
+    """The four-heading study forces Program in the third pair of displays."""
+    out = {}
+    for arm in arms:
+        arrays = []
+        for seed in seeds:
+            grades, head, copy = joined[arm, seed]
+            assert set(grades) == set(d.VIEWS)
+            y = [[z[field] for z in grades[v]] for v in d.VIEWS]
+            arrays.append((np.array(y, float), head, copy))
+        out[arm] = [np.stack(a) for a in zip(*arrays, strict=True)]
+    return out
 
 STAGES = dict(all=d.ARMS)
 DECODES = ("free", "answer", "program")
