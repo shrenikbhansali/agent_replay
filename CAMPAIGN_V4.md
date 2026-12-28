@@ -1109,3 +1109,17 @@ The computation reuses the verified paired scores and rechecks every full-panel 
 The new test draws a fifth of question clusters in each file independently of whether the other file has a shared comparison. Can the reviewer distinguish two specific events? One is replacement of a preferred response by its previous opponent. The other is rejection of that response against any alternative. Reversals are a small minority of the available pairs. Prior shared-pair results already cover the positives, so the new endpoint is the false-alarm cost of reviewing the real file distribution.
 
 The ranking code and clustered uncertainty checks pass on fixtures. Run `python3 -m v4.one_file enroll` on a CPU node, then the `one-file` group (three FP16 jobs). After all three checks pass run `python3 -m v4.report_one_file` twice with `--check` on the second invocation. The `one-prm` group adds an unrelated reference with `--prm`. No new model scores from this test yet. Slurm is still unreachable on both controllers.
+
+### 01:38 UTC · A test of whether changing opponents can reverse a ranking
+
+[Hypotheses and formulas](prereg/v4_pairing.md) · [Design](src/v4/pairing_design.py) · [Fits](src/v4/pairing_fit.py) · [Analysis](src/v4/pairing_stats.py)
+
+Take A > B > C > D under the grader. Split the questions between two models at random and train each only on B beating C. One test gives each of its training questions A > C and B > D, the other gives those prompts A > B and C > D. Exchange assignments for the other model's training questions. Every test uses all four answers exactly once on each prompt, with identical counts of each rank comparison across tests. Neither test includes B versus C.
+
+For any scalar scorer the difference of the two mean margins on a question is exactly the B versus C margin. The two mean accuracies can remain identical. They differ only to the extent that the model places A or D between B and C, accounting for ties. There is consequently room for both a positive and a useful negative result. We want to know whether the actual **accuracy** ranking can reverse under these controls. The construction uses the exposure split. It does not estimate the prevalence of such pairing in the wild.
+
+Code and hypotheses are frozen. Checks passed over 625 possible integer score orderings with ties, a margin change with no reversal, a constructed reversal, an independent enumeration of test wins, the two-epoch miniature LoRA update and exact train-test exclusion. The full four-panel experiment still awaits a functioning Slurm controller.
+
+1. In the CPU allocation for `v4.fallback_data`, also run `python3 -m v4.pairing_design uf` or `hs` as appropriate. Verify and publish `results/v4/pairing/{uf,hs}/design.json` before any corresponding updates. Reuse each `fall-base` score for both experiments.
+2. Request `pairs-pilot` (8 fits) and `pairs-main` (16 more) in the catalog. Keep training assignments fixed across seeds and model families. Scores, identities, assignments and row-level texts stay local.
+3. Run `python3 -m v4.report_pairing uf qwen3 --n 1`, verify with `--check` and repeat for both datasets and models. Use `--n 3` for the main analyses. Test the human and machine labels separately. Distinguish the margin identity from an empirical change in accuracy.

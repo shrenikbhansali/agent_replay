@@ -201,6 +201,15 @@ for seed,arms,task,r in product(range(149101,149104), (("x","y"),("stopx","stopy
         add(group,f"fall-{task}-{r}-{arm}-{seed}",65,
             f"fallback_fit {task} {r} {arm} {seed}")
 
+for seed, task, r in product(range(149301,149304), ("uf","hs"), R):
+    if not Path(f"runs/v4/fallback/{task}/{r}/ref/complete.json").is_file():
+        continue
+    if Path(f"results/v4/pairing/{task}/design.json").is_file():
+        group="pairs-pilot" if seed==149301 else "pairs-main"
+        for arm in ("x","y"):
+            add(group,f"pairs-{task}-{r}-{arm}-{seed}",39,
+                f"pairing_fit {task} {r} {arm} {seed}")
+
 if Path("results/v4/one_file/enrollment.json").is_file():
     for name in ("mean", "overall", "base", "prm"):
         group = "one-file" if name != "prm" else "one-prm"
