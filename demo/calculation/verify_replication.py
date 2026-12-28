@@ -103,7 +103,7 @@ def compare(m, kind, copy):
                     y = np.array(
                         [vals for k, vals in scores.items() if k.startswith(t + "-")]
                     )
-                    assert np.array_equal(y[:, : x.shape[-1]].reshape(x.shape), x)
+                    np.testing.assert_array_equal(y[:, : x.shape[-1]].reshape(x.shape), x)
             compared += 1
     assert compared >= 2
     print(

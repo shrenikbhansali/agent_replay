@@ -5,6 +5,7 @@ from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
 import json
+import math
 import os
 
 import numpy as np
@@ -108,7 +109,7 @@ def score(items, queries, rows, lp):
         assert row["n_in"] == len(ids)
         record = one.point(row, item, paths, lp[key])
         delta = sum(lp[key][0]) - sum(lp[key][1])
-        relative = np.exp(-np.logaddexp(0.0, -delta))
+        relative = math.exp(-float(np.logaddexp(0.0, -delta)))
         scores[key] = [float(z) for z in record] + [float(relative), float(delta)]
     assert len(scores) == len(lookup)
     return scores
