@@ -392,6 +392,18 @@ if Path("results/v4/single_pass/enrollment").is_dir():
             f"single_pass run {mode} {r} {arm} {seed}")
 
 
+if Path("results/v4/prefix_link/enrolled").is_dir():
+    for s, a, r, m in product(range(153301,153304),
+        ("F4","F8","L4","L8","F6","L6","F5","L5","F7","L7"), R, ("sql","python")):
+        if not Path(f"results/v4/prefix_link/enrolled/{m}_{r}_{s}.json").is_file():
+            continue
+        group = "link-" + ("core" if a[-1] in "48" else "mid") + ("-pilot" if s == 153301 else "-rep")
+        add(group, f"link-{m}-{r}-{a}-{s}", 57 if m=="sql" else 61,
+            f"prefix_link run {m} {r} {a} {s}")
+
+
+
+
 if Path("results/v4/token/enrollment.json").is_file():
     for s, arm, r in product(
         range(142701, 142704),
