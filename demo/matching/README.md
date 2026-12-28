@@ -72,3 +72,51 @@ We can also ask how a pair of models differed on the **other four** tasks. For e
 | Equal-task mean | 72 | 1.64 | −0.09 | 11/78 | +4.34 to +5.99 |
 
 For the mean, the median predicted-direction shift recovers 7.03% of each contrast's available full-information span. All 11 reversals had an original gap below one point. One reversal goes against the intended direction. Eight of the 13 models participate in the 11 reversals. Five reversals involve no InternLM model. A single predeclared permutation yields three reversals and 36 shifts in the predicted direction. The targets are known on the training tasks and the 78 contrasts share data and models. Treat this as a finite demonstration of transfer. It cannot measure prevalence of strategic selection or give a population p-value.
+
+
+## Does balancing style solve it?
+
+[External test plan](../../prereg/v4_style_matching.md) · [Classifier versions](../../prereg/v4_style_models.json) · [Quota solver](style.py) · [Independent check](check_style.py)
+
+[RM-Bench](https://arxiv.org/abs/2410.16184) is a useful positive example of an all-pairs evaluation. Its [official code](https://github.com/THU-KEG/RM-Bench/blob/73c52d7b27b361621361ec959ac6c0eb9bb7a689/scripts/utils.py) compares all three forms of each accepted response with all three forms of its rejected counterpart, then averages four domains equally. Our experiment asks what would happen if an evaluator kept only three comparisons per prompt. The official result already averages over all three of our tests.
+
+| Which rejected styles go with concise, detailed, markdown? | Easy | Normal | Hard |
+|---|---|---|---|
+| Detailed, concise, markdown | Detailed vs concise | Markdown vs markdown | Concise vs detailed |
+| Markdown, detailed, concise | Markdown vs concise | Detailed vs detailed | Concise vs markdown |
+| Concise, markdown, detailed | Markdown vs detailed | Concise vs concise | Detailed vs markdown |
+
+A test with one pair of equal styles fixes one element of a permutation. The other two must trade places, yielding one harder and one easier comparison. Each column in the original 3 by 3 grid appears once in each row across the three choices. This proves both directions, the three tests are exhaustive and their mean is the full score.
+
+We require each choice to be used equally often within every domain and keep a prespecified remainder at full weight. This also preserves the frequency of every joint style combination. Let $u_0,u_1,u_2$ denote the correct-count gaps for two fixed reward models under those choices. Sort prompts by decreasing $u_0-u_1$. If a prompt assigned 1 precedes a prompt assigned 0, exchanging their assignments cannot lower the objective. There is an optimum with a single cut separating the prompts assigned 0 and 1. Prompts assigned 2 can occur on either side. For each cut, start everyone at 2, then take the largest $k$ values of $u_0-u_2$ to its left and the largest $k$ values of $u_1-u_2$ to its right. Two heap sweeps find the optimum in $O(n\log n)$ time. Negate gaps to minimize. The checker independently clones the three options into $k$ columns each and solves a square linear assignment.
+
+For random assignments write $c_{ij}=3u_{ij}-\sum_\ell u_{i\ell}$ in a block of $n=3k$ flexible prompts. The variance of the sum of the selected $c_{ij}$ is
+
+$$
+\frac{n\sum_{ij}c_{ij}^2-\sum_j(\sum_i c_{ij})^2}{3(n-1)}.
+$$
+
+Each choice is marginally uniform. For two different prompts the covariance is minus the inner product of the two centered vectors divided by $3(n-1)$, by sampling without replacement. The formula includes that covariance. The code also averages 100,000 randomly balanced assignments with all classifiers sharing each draw. Its reversal intervals describe Monte Carlo error. A search for the worst assignment answers a different question.
+
+### Rebuild the external panels
+
+Run the earlier PPE archive preparation first with `.bench/oral/ppe` as cache. The paths here are relative to the repository root. Use the project runtime on CPU for tokenization and the GPU environment for scoring. Only the three score commands require a GPU. They stage one pinned weight shard at a time on the job's temporary filesystem. Use separate CPU jobs for analysis with NumPy, SciPy and orjson. Each job that checks scores must have a different Slurm ID from the scoring jobs.
+
+~~~bash
+export PYTHONPATH=src
+for name in sl sq sn; do
+    python3 -m v4.style_data "$name" --cap 32768 --fetch
+    python3 -m v4.style_data "$name" --cap 32768 --check
+done
+python3 -m v4.style_score sl
+python3 -m v4.style_score sq
+python3 -m v4.style_score sn
+python3 -m v4.style_results
+python3 -m v4.style_results --check
+python3 -m v4.external_results
+python3 -m v4.external_results --check
+python3 demo/matching/check_style.py results/v4/matching/external/style.json
+(cd demo/matching && python3 -m unittest test_matching test_style test_external)
+~~~
+
+The [first context check](../../results/v4/matching/external/screen/) at 16,384 tokens covered RM-Bench but missed up to ten PPE outputs. Before inference we raised the shared limit to 32,768. All 1,327 RM-Bench records and all 81,760 PPE occurrences fit. The actual maxima are 20,919 and 19,547 tokens for the Qwen and Llama tokenizers, respectively. We use the [published Skywork preprocessing](https://github.com/SkyworkAI/Skywork-Reward-V2), check every artifact and compare batches with separate unpadded calls. The 40M release is an experimental comparator. The authors describe substantial label noise and differences in training size.
