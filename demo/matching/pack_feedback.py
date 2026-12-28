@@ -25,6 +25,9 @@ def pack(dest):
             "test_guard",
             "renewal",
             "test_renewal",
+            "monotone",
+            "test_monotone",
+            "check_monotone",
         )
     }
     for f, b in data.items():

@@ -4,7 +4,7 @@ A reviewer can recompute the public results with Python 3.10+, NumPy 1.24+ and S
 
 ~~~bash
 sha256sum -c SHA256SUMS
-python3 -m unittest test_feedback test_rectangle test_guard test_renewal
+python3 -m unittest test_feedback test_rectangle test_guard test_renewal test_monotone
 python3 renewal.py
 store=$(mktemp -d)
 python3 feedback.py "$store" --download --task all --save "$store/table.json"
@@ -13,9 +13,11 @@ python3 rectangle.py "$store" --task all --save "$store/proof.json"
 python3 report_feedback.py "$store/table.json" "$store/proof.json"
 python3 guard.py "$store" --task all --save "$store/guard.json"
 python3 check_guard.py "$store" "$store/guard.json" --save "$store/verified.json"
+python3 monotone.py "$store" "$store/updates.json"
+python3 check_monotone.py "$store" "$store/updates.json" "$store/literal.json"
 ~~~
 
-To work offline, copy `data.zip` and `board.json` from the pinned releases into `$store` and omit `--download`. The two saved tables are newly computed outputs. No copy is shipped here. To inspect only GPQA, omit `--task all` in both calls and skip the report_feedback.py command. The tiny counterexamples run as part of the unit tests without any data. Enabling `orjson` is optional.
+To work offline, copy `data.zip` and `board.json` from the pinned releases into `$store` and omit `--download`. The saved tables are newly computed outputs. No copy is shipped here. To inspect only GPQA, use `--task gpqa` on `feedback.py`, `rectangle.py` and `monotone.py` and omit `report_feedback.py`. Keep all five tasks for the two guard programs. The tiny counterexamples run as part of the unit tests without any data. Enabling `orjson` is optional.
 
 ## What is sampled
 
@@ -54,3 +56,24 @@ assert new[k] == old[k]
 ~~~
 
 Fix the policy before seeing any result. The old assignment must come from the stated distribution. The decision to refresh may depend on the selected display alone, including an independent random tie coin. Every model sees the same new assignment. This preserves the marginal law over new tests. It does not make successive releases independent, make a fixed hand-chosen historical file unbiased or cover outcomes from different positions. A singleton class cannot move. The example enumerates a finite legal set, so time and space grow quickly with the row size.
+
+## All monotone triggers and repeated tests
+
+The five threshold functions form a basis up to a constant. `monotone.py` checks every threshold and pair on the complete within-side support. It verifies the transposition identity with integers. It then applies the extra repeat constraint, records both directions of failure and computes scores under repeated updates with one random old comparison per row. Policies ending in `_1` through `_10` indicate how many updates have been attempted independently in each row. `_limit` is the limit for a fixed model and score table. No solver is replaced between steps.
+
+`check_monotone.py` starts again from labeled positions and reconstructs the reported strict signs using integer numerators. It then builds a transition matrix on the six possible incumbent counts. The within-count distribution remains uniform when we start uniformly. The script verifies every mean, all strict probabilities and all tie probabilities for the two models at the top of the original release. For the specific released file it conditions on the time of first redraw and checks this against a direct update. Integer polynomial multiplication uses the opposite row order.
+
+~~~bash
+python3 - "$store/updates.json" "$store/literal.json" <<'PY'
+import json, sys
+x, y = [json.load(open(p)) for p in sys.argv[1:]]
+for t,z in x["tasks"].items():
+    print(t, y[t]["bounds"]["legal"])
+    for k,r in z["tails"].items():
+        a=y[t]["literal"]["original" if k=="uniform" else k]
+        print(k, "random start", r["runner_gap_pp"], r["runner"], r["tie"],
+              "fixed start", a["runner_gap_pp"], a["runner"], a["tie"])
+PY
+~~~
+
+Each gap is in percentage points and subtracts the released leader from the released runner-up. The next numbers are probabilities in [0,1]. A strict pairwise win can occur while a third model leads both. All update procedures are hypothetical. Repeating these updates can change the distribution even when each update uses only one old decision. The random-start guarantee for the protected alternative applies at each fixed round when each new query position is independent and the decision uses only its current pair. It does not cover arbitrary use of accumulated information.

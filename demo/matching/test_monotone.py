@@ -87,3 +87,26 @@ class OrderTest(TestCase):
         assert w["miss_limit"].ravel().tolist() == [1, 0, 0, 1]
         a = w["win_limit"].ravel()
         assert all(a[0] * 5 == q * x for q, x in zip(a, p.ravel()))
+
+    def test_literal_tree(self):
+        import check_monotone as alt
+
+        for counts in ((5, 0, 1), (1, 4, 3), (0, 4, 5)):
+            u = np.array(counts)
+            for events in (u, 5 - u):
+                uniform, fixed = alt.transitions(events, True)
+                for law, starts in [(uniform, [0, 1, 2]), (fixed, [0])]:
+                    files = starts
+                    for t in (1, 2, 3):
+                        files = [
+                            new if query < events[old] else old
+                            for old in files
+                            for query in range(5)
+                            for new in range(len(u))
+                        ]
+                        y = np.array([files.count(i) for i in range(3)])
+                        v, den = law[t]
+                        assert den == sum(y)
+                        np.testing.assert_array_equal(v, y)
+                    if events[0] == 0:
+                        assert fixed["limit"][0].tolist() == [1, 0, 0]
