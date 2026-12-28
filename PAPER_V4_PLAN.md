@@ -15,6 +15,8 @@ The original plan below records the upgrade hypotheses that motivated the campai
 | High upside | [ ] Test unrestricted greedy switches conditional on fitted maximum and marginal agreement on the very same problems. | [x] Check all 2,880 joint guarantees and limiting upper bounds. [ ] Test an [earlier-model refresh](prereg/v4_refresh_replication.md) with a new checkpoint pair and corrected Zephyr suffixes. |
 | Before circulation | [x] Expose prompts, masks, denominators and study chronology. [x] Lead with the factorial comparison and failing copies. | [x] State strict minima. [x] Pair attainability with uniform probability. [x] Separate score use from necessity. [x] Pair simulation errors on decisions. |
 
+**12:22 UTC.** The [one-bit effect](prereg/v4_one_bit_law.md) gives the ranking paper a stronger connection to model replacement. [x] Check scalar signs and explicit failures on all 2,555 rows. [x] Split the measured effect into movement of the incumbent and of other models. [x] Compare RM-Bench to sampled style matchings. [ ] Complete fixed-release tests and frozen controls. [ ] Include a separate public reimplementation in a clean anonymous packet. [ ] Rewrite the main argument around possibility, randomness and outcome-dependent refresh. [ ] Test its limits against independent reviews. Keep the [scope decisions](reviews/v4/DECISIONS.md) current.
+
 Run the targeted tests ahead of further breadth. Report results wherever they fall. Evaluate the revised anonymous packages against the open objections. Earlier claims about selecting future upgrades, broad reasoning failures and deployed utility require their own evidence.
 
 ## The decision we want the paper to change
