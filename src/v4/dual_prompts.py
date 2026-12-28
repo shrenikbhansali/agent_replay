@@ -79,7 +79,7 @@ def paired(reader):
     return list(zip(grid[::2], grid[1::2])), dict(
         census=dict(Counter(y[1] for y in design[::2])),
         changed=changes,
-        questions=hx([v[0] for v in grid[::2]]),
+        roster_hash=hx([v[0] for v in grid[::2]]),
     )
 
 
@@ -120,7 +120,7 @@ def build(rows, seed, arm):
         n=len(batch),
         steps=832,
         batch=16,
-        items=hx(index),
+        item_order=hx(index),
         eligible=treated,
         masks={k: hx(v) for k, v in masks.items()},
         outputs=sum(len(t) for q, t, w in batch),
