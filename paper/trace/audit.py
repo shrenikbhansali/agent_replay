@@ -135,6 +135,77 @@ def verify_pairs():
             near((r["correct"] + r["ties"] / 2) / r["n"], y["row_mean"])
 
 
+def verify_joint():
+    both = h("split_joined")
+    assert both["source"] == digest(DATA / "history/split_reversal.json")
+    assert both["analysis"] == digest(ROOT / "src/v4/split_checks.py")
+    assert both["draws"] == 10000
+    old, new = both["oct24"], both["current"]
+    for k, z in both["swing"].items():
+        if k == "shared_only":
+            assert z["shared"] == z["n"] == 201
+            near(z["revised_minus_original"], 0)
+        else:
+            assert z["n"] + z["shared"] == old[k]["n"] + new[k]["n"]
+            for x in (old[k], new[k]):
+                m = x["estimates"]
+                near(
+                    m["public"]["win"]["point"] - m["released"]["win"]["point"],
+                    m["public_minus_released"]["win"]["point"],
+                )
+            near(
+                z["revised_minus_original"],
+                new[k]["estimates"]["public_minus_released"]["win"]["point"]
+                - old[k]["estimates"]["public_minus_released"]["win"]["point"],
+            )
+        assert z["ci95"][0] < z["revised_minus_original"] < z["ci95"][1]
+    for k, expected in [
+        ("all", 22.34),
+        ("no_pair", 18.52),
+        ("absent", -2.65),
+        ("winner", 27.05),
+    ]:
+        near(both["swing"][k]["revised_minus_original"], expected, 0.005)
+
+    r = read("runner/fp16")
+    enroll = read("runner/enrollment")
+    assert r["source"] == digest(DATA / "runner/enrollment.json") and enroll
+    assert r["protocol"] == digest(ROOT / "prereg/v4_runner.md")
+    assert r["precision"] == "fp16" and r["results"]["draws"] == 10000
+    for name, view in r["results"]["views"].items():
+        d = view["ordered"]["BD"]["all"]
+        assert [r["count"][0][2], r["count"][2][0]] == d["counts"] == [356, 323]
+        assert d["n"] == sum(d["counts"]) == d["groups"] == 679
+        for key in (
+            "BC",
+            "all_correct",
+            "remove_correct",
+            "remove_worst",
+            "best_to_fallback",
+        ):
+            for side in ("first", "second", "difference"):
+                near(
+                    d[side][key]["mean"],
+                    sum(x[side][key]["mean"] for x in d["by_cell"].values()) / 2,
+                )
+            near(
+                d["first"][key]["mean"] - d["second"][key]["mean"],
+                d["difference"][key]["mean"],
+            )
+        for side in ("first", "second", "difference"):
+            m = d[side]
+            near(
+                m["best_to_fallback"]["mean"],
+                m["remove_correct"]["mean"] - m["all_correct"]["mean"],
+            )
+        if name == "gain":
+            assert d["passed"] and not d["equivalent_top"] and not d["below_half"]
+            assert d["difference"]["BC"]["ci95"][1] < 0
+            assert d["difference"]["all_correct"]["ci95"][0] > 0
+            assert d["difference"]["remove_correct"]["ci95"][1] < 0
+            near(d["difference"]["best_to_fallback"]["mean"] * 100, -39.05, 0.005)
+
+
 def verify_versions():
     split = h("split_reversal")
     for name, sig in split["pins"].items():
@@ -214,9 +285,7 @@ def verify_versions():
             for metric, value in cols.items():
                 near(
                     value["point"],
-                    sum(
-                        x["estimates"][model][metric]["point"] * x["n"] for x in parts
-                    )
+                    sum(x["estimates"][model][metric]["point"] * x["n"] for x in parts)
                     / cell["n"],
                 )
     for key, group in (("all", "all"), ("absent", "clean"), ("all_uncut", "unclipped")):
@@ -228,10 +297,16 @@ def verify_versions():
                 revised[key]["estimates"][model]["win"]["point"],
             )
     for k, n, delta in [
-        ("no_pair", 1191, 8.26), ("winner", 929, 12.56), ("winner_strict", 883, 12.08)
+        ("no_pair", 1191, 8.26),
+        ("winner", 929, 12.56),
+        ("winner_strict", 883, 12.08),
     ]:
         assert revised[k]["n"] == n
-        near(revised[k]["estimates"]["public_minus_released"]["win"]["point"], delta, .005)
+        near(
+            revised[k]["estimates"]["public_minus_released"]["win"]["point"],
+            delta,
+            0.005,
+        )
 
     flips = original["reversal"]
     assert flips["strict_all"]["n"] == flips["strict"]["n"] == 225
@@ -281,10 +356,72 @@ def verify_pool():
     assert wide["views"]["base"]["budgets"]["1348"]["expected"] == 1262
 
 
+def verify_cross_scale():
+    same = h("second")["results"]
+    assert [
+        same[k]["mixed"]["row"]["first"] for k in ("change_fork", "change_tail")
+    ] == [6, 11]
+    doc = h("wide/matrix")
+    verify = h("wide/independent")
+    assert verify["record"] == digest(DATA / "history/wide/matrix.json")
+    names = doc["roster"]["complete"]
+    counts = doc["blocks"]["complete"]
+    assert len(names) == len(set(names)) == 10
+    for group, info in verify["checks"].items():
+        cell = doc["blocks"][group]["all"]
+        verify_ranks(cell, True)
+        for k in ("row", "column"):
+            assert cell[k]["first"] == info[k]
+        assert info["assigned"] == cell["log"]["correct"]
+        near(info["gap"], cell["log"]["margin"])
+    for k in [
+        "first",
+        "later",
+        "suffix",
+        "unordered",
+        "random",
+        "unsigned",
+        "longer",
+        "sft",
+        "dpo",
+    ]:
+        verify_ranks(counts[k], True)
+    for i, model in enumerate(names):
+        suffix = "_llama" if model in doc["roster"]["llama"] else "_olmo"
+        stats = h("wide/stats/" + model + suffix)
+        assert stats["tag"] == model and stats["manifest"] == doc["manifest"]
+        a = dict(zip(stats["labels"], stats["counts"], strict=True))
+        both = stats["rows"][stats["labels"].index("first")]
+        assert all(0 <= both - a["first"][j] <= stats["filtered"][j] for j in range(2))
+        assert all(a["suffix"][j] == a["first"][j] + a["later"][j] for j in range(2))
+        rc = h("wide/confirm/" + model)
+        assert rc["original"] == doc["policies"][model] and rc["worst"] < 1e-13
+        for j, col in enumerate(names):
+            near(rc["values"][col], counts["all"]["scores"][i][j], 1e-13)
+        for key in ("all", "first"):
+            row = counts[key]["scores"][i]
+            rank = 1 + sum(x > row[i] + 1e-11 for x in row)
+            assert rank == counts[key]["row"]["ranks"][model]["rank"]
+    other = doc["extra"]["all"]
+    assert other["ranking"] == verify["extra"]
+    assert verify["extra"] == sorted(names, key=other["scores"].get, reverse=True)
+    assert other["instruct"] == 1
+    panel = h("wide/unigram")["panels"]["all"]
+    assert panel["names"] == names
+    signed = panel["statistics"]["log"]
+    verify_ranks(signed, False)
+    assert (
+        sum(r[i] > 0 for i, r in enumerate(signed["scores"])) == signed["positive"] == 8
+    )
+    assert [counts[k]["row"]["first"] for k in ("all", "first", "random")] == [5, 8, 0]
+
+
 def verify():
     verify_pairs()
     verify_versions()
+    verify_joint()
     verify_pool()
+    verify_cross_scale()
     sums = h("orientation")
     main = sums["reports"]["standalone"]
     o = main["distinct"]

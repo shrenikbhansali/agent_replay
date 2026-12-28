@@ -638,6 +638,74 @@ def versions():
     rows("versions", lines)
 
 
+def extensions():
+    s = h("split_joined")
+    lines = []
+    for k, name in [
+        ("all", "All"),
+        ("all_uncut", "Full context"),
+        ("no_ordered", "No repeated directed pair"),
+        ("no_pair", "No repeated unordered pair"),
+        ("no_pair_uncut", "Same, full context"),
+        ("winner", "Same winner, new opponent"),
+        ("absent", "Unseen in both training files"),
+        ("shared_only", "In both tests"),
+    ]:
+        a = s["swing"][k]
+        values = []
+        for tag in ("oct24", "current"):
+            if k == "shared_only":
+                values += [sizes(a["n"]), r"\textemdash"]
+                continue
+            c = s[tag][k]
+            diff = c["estimates"]["public_minus_released"]["win"]["point"]
+            values.extend([sizes(c["n"]), f"${diff:+.2f}$"])
+        lo, hi = a["ci95"]
+        lines.append(
+            [
+                name,
+                *values,
+                sizes(a["n"]),
+                sizes(a["shared"]),
+                f"${a['revised_minus_original']:.2f}\\,[{lo:.2f},{hi:.2f}]$",
+            ]
+        )
+    rows("joined", lines)
+    d = read("runner/fp16")["results"]["views"]
+    lines = []
+    for metric, label in [
+        ("BC", "B over C"),
+        ("all_correct", "Best of four"),
+        ("remove_correct", "Best without A"),
+        ("remove_worst", "Worst without A"),
+    ]:
+        for score, view in (
+            ("gain", "Gain"),
+            ("raw", "Raw"),
+            ("per_gain", "Per token"),
+        ):
+            x = d[score]["ordered"]["BD"]["all"]
+            v = x["difference"][metric]
+            value = "$" + pc(v["mean"])
+            if "ci95" in v:
+                lo, hi = v["ci95"]
+                value += f"\\,[{pc(lo)},{pc(hi)}]"
+            lines.append(
+                [
+                    label if view == "Gain" else "",
+                    view,
+                    *(pc(x[k][metric]["mean"]) for k in ("first", "second")),
+                    value + "$",
+                    *(
+                        f"${pc(x['by_cell'][k]['difference'][metric]['mean'])}$"
+                        for k in ("mean_rejects_B", "overall_rejects_B")
+                    ),
+                ]
+            )
+        lines.append(r"\midrule")
+    rows("runner", lines[:-1])
+
+
 def pools():
     data = read("fine/fp16/review_budget")["panels"]
     body = []
@@ -661,16 +729,84 @@ def pools():
     rows("pools", body)
 
 
+def cross_scale():
+    matrix = h("wide/matrix")
+    names = matrix["roster"]["complete"]
+    x = matrix["blocks"]["complete"]
+    signed = h("wide/unigram")["panels"]["all"]["statistics"]["log"]
+    labels = [
+        "OLMo 2 1B",
+        "OLMo 2 7B",
+        "OLMo 2 13B",
+        "OLMo 2 32B",
+        "Think 7B",
+        "Think 32B",
+        "Instruct 32B",
+        r"\Tulu{} 3 8B",
+        r"\Tulu{} 3 70B",
+        r"\Tulu{} 3 405B",
+    ]
+    body = []
+    for i, key in enumerate(names):
+        group = "llama" if key in matrix["roster"]["llama"] else "olmo"
+        s = h("wide/stats/" + key + "_" + group)
+        m = s["labels"].index("first")
+        portion = 100 * sum(s["counts"][m]) / sum(s["counts"][0])
+        if i in (4, 7):
+            body.append(r"\midrule")
+        body.append(
+            [
+                labels[i],
+                f'{s["rows"][0]:,}',
+                f'{s["rows"][m]:,}',
+                f"{portion:.3f}",
+                *[x[k]["row"]["ranks"][key]["rank"] for k in ("all", "first", "later")],
+                f'{signed["scores"][i][i]:+.4f}',
+                f'{1000 * matrix["extra"]["all"]["scores"][key]:.2f}',
+            ]
+        )
+    rows("crossscale", body)
+    body = []
+    for key, label in (
+        ("all", "All tokens"),
+        ("suffix", "After common prefix"),
+        ("first", "First disagreement"),
+        ("later", "Remaining suffix"),
+        ("unordered", "Unique pairs"),
+        ("unsigned", "Unsigned counts"),
+        ("longer", "Longer answer wins"),
+        ("random", "Fair coin"),
+        ("sft", "SFT layer alone"),
+        ("dpo", "DPO layer alone"),
+    ):
+        c = x[key]
+        body.append(
+            [label, c["row"]["first"], c["column"]["first"], c["log"]["correct"]]
+        )
+    body += [
+        r"\midrule",
+        [
+            "Signed anchor",
+            signed["row"]["first"],
+            signed["column"]["first"],
+            signed["sum"]["correct"],
+        ],
+    ]
+    rows("crosscontrols", body)
+
+
 def run(check):
     verify()
     plot_utility()
     signals()
     versions()
+    extensions()
     pools()
     matrix()
     comparison()
     descriptive()
     within()
+    cross_scale()
     log = dict(
         inputs=dict(sorted(USED.items())),
         outputs={k: sha256(b).hexdigest() for k, b in sorted(FILES.items())},

@@ -150,7 +150,7 @@ We reuse one-epoch low-rank fits on the public revised H4 file. Seeds 131601--13
 \paragraph{Test sets across versions.}
 Table~\ref{tab:versions} reuses the scores from two separate analyses. In both files we require that the exact prompt occur once in that version across training and test, scores differ, and the response strings differ. The October test loses two questions to the first filter. Of 1,872 remaining questions with different grades, 16 have identical responses. The revised test loses none to the first filter and ten of 1,728 to identical responses. Comparing every remaining test prompt with the union of the two training files gives the same exclusions for exact matching and after collapsing whitespace. We count test prompts, so a prompt matching two training rows counts once. The two files' scores come from separate computations. On 540 control continuations we reproduce the earlier likelihood sums within $0.00001$ nats. Batch-dependent numerical differences can still matter near zero.
 
-We compare the probability gain for each response relative to the supervised model, in log units. For the token average we divide each response's own gain by its number of scored tokens before comparing. We average decisions over seeds within each prompt, then prompts within each test. Confidence intervals resample prompts 10,000 times within the indicated version, pairing the models. The two versions share questions. We give no independent-samples significance test of the change. For the 225 opposite training labels, all records occur in each of the three revised fits. Removing clipped cases leaves 154, on which the rates favoring the October winner are 98.70\% and 3.90\%.
+We compare the probability gain for each response relative to the supervised model, in log units. For the token average we divide each response's own gain by its number of scored tokens before comparing. We average decisions over seeds within each prompt, then prompts within each test. Confidence intervals resample prompts 10,000 times within the indicated version, pairing the models. For the change across versions, Appendix~\ref{app:joined} gives a paired analysis that preserves the overlap. For the 225 opposite training labels, all records occur in each of the three revised fits. Removing clipped cases leaves 154, on which the rates favoring the October winner are 98.70\% and 3.90\%.
 
 \section{Full-policy scoring details}
 \label{app:scores}
@@ -183,6 +183,21 @@ Comparison & Low & High & $n$ & Rate & $n$ & Rate & $n$ & Rate\\
 \label{tab:length}
 \end{table*}
 
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& \multicolumn{5}{c}{Mean attribute rating, 0--4} && \multicolumn{2}{c}{95\% interval}\\
+\cmidrule(lr){2-6}\cmidrule(lr){8-9}
+Selection & Helpful & Correct & Coherent & Complex & Verbose & Tokens & Low & High\\
+\midrule
+\rows{attributes}
+\bottomrule
+\end{tabular}
+\caption{Ratings among four supplied responses, with mean completion length including EOS. The interval is for the difference from uniform choice in the four-score sum. Verbosity is shown separately and does not enter the sum. SFT and HS raw use the individual log likelihoods of the reference and HelpSteer policy. Body by token excludes the end token from both the sum and the denominator.}
+\label{tab:attributes}
+\end{table*}
+
 \paragraph{Question boundaries.}
 We form the user role, newline and prompt, a newline and assistant role, then a newline and the supplied response. We check the prompt encoding against the prefix of the complete string. Each document includes BOS, one untruncated prompt, one answer and EOS. The answer likelihood includes only its tokens and EOS. Both members must fit and differ after tokenization. Validation requires distinct texts, an unequal four-score sum, no split ambiguity and no whitespace-normalized match among the published HelpSteer training prompts.
 
@@ -199,18 +214,3 @@ We compare 24 unpadded examples per model and bank against the batched code. The
 
 \paragraph{Selecting from the original lists.}
 Start with 503 validation prompts. Exclude one crossing splits, 58 with duplicate answers and 37 with a constant score. The remaining groups have two (32), three (57) or four (318) distinct answers. One four-answer group loses a member to eligibility. Requiring the entire original list and all its strict comparisons leaves 406 groups, of which 317 enter Figure~\ref{fig:selection}. Across all 406 full lists the uniform choice scores 10.10 and the highest HelpSteer reward scores 8.84. For the four-answer analysis, only five prompts have a ratio of longest to shortest completion of at most 1.1. We do not draw conclusions from this subset. Table~\ref{tab:attributes} gives the individual ratings used in the main comparison.
-
-\begin{table*}[t]
-\tabhead
-\begin{tabular}{lrrrrrrrr}
-\toprule
-& \multicolumn{5}{c}{Mean attribute rating, 0--4} && \multicolumn{2}{c}{95\% interval}\\
-\cmidrule(lr){2-6}\cmidrule(lr){8-9}
-Selection & Helpful & Correct & Coherent & Complex & Verbose & Tokens & Low & High\\
-\midrule
-\rows{attributes}
-\bottomrule
-\end{tabular}
-\caption{Ratings among four supplied responses, with mean completion length including EOS. The interval is for the difference from uniform choice in the four-score sum. Verbosity is shown separately and does not enter the sum. SFT and HS raw use the individual log likelihoods of the reference and HelpSteer policy. Body by token excludes the end token from both the sum and the denominator.}
-\label{tab:attributes}
-\end{table*}

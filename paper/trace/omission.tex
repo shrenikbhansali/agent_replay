@@ -27,6 +27,11 @@ This is a harder distinction than following a rubric, but the two same-grade alt
 \paragraph{A check across versions.}
 A historical and a revised H4 UltraFeedback file sometimes keep the winner and replace its negative with a different, equally rated response \citep{h4october,h4bin}. Which negative does Zephyr-7B-$\beta$ disfavor? On 5,615 of 6,954 such pairs (80.74\%), the earlier file's negative has lower $R_i$. In three one-epoch fits of low-rank adapters on the revised file, the rate drops to 37.98\%. The comparison links a release to a specific decision that the observed rating alone cannot identify. The datasets and training procedures differ in other ways as well (Appendix~\ref{app:matched}).
 
+\paragraph{Is the loser still a good alternative?}
+Consider 679 prompts where both files agree on the strict ranking $A>B>C>D$ and both select $A$. One rejects $B$ and the other rejects $D$. The policy associated with rejecting $B$ selects $A$ by implicit reward more often (96.23 vs.\ 85.17\%). Remove $A$ from the same lists and the comparison reverses. It selects the best remaining answer $B$ less often (40.87 vs.\ 68.85\%). We weight the two possible assignments to files equally. These are rankings on training prompts. The two policies also differ in which examples they saw elsewhere (Appendix~\ref{app:joined}).
+
+
+
 \subsection{Which comparisons deserve review?}
 \label{sec:pool}
 

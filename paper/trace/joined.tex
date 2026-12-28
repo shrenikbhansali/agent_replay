@@ -1,0 +1,42 @@
+\section{Holding the question fixed across files}
+\label{app:joined}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrrr}
+\toprule
+&\multicolumn{2}{c}{October}&\multicolumn{2}{c}{Revision}&\multicolumn{2}{c}{Prompts}& Change in gap\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Filter & $n$ & Gap & $n$ & Gap & Union & Shared & pp [95\%]\\
+\midrule
+\rows{joined}
+\bottomrule
+\end{tabular}
+\caption{\textbf{The ranking reversal survives removing repeated pairs.}
+Gap is public Zephyr minus the mean of the three revised-data policies in agreement with the file. We remove directed pairs, then unordered pairs, that appear in the other version's training file. The same-winner row retains comparisons where the other version's training pair used that winner with a different loser. Full context restricts each test to unclipped responses. We compute the final contrast directly on the intersection of the two strict tests.}
+\label{tab:joined}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrr}
+\toprule
+& & \multicolumn{2}{c}{Rejected answer} & Difference & \multicolumn{2}{c}{Who rejected B?}\\
+\cmidrule(lr){3-4}\cmidrule(lr){6-7}
+Event & Score & B & D & pp [95\%] & Mean & Overall\\
+\midrule
+\rows{runner}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Choosing a winner and choosing a fallback can favor opposite models.}
+Selection frequency in percent by score, giving equal weight to the 356 questions where Mean rejects B and the 323 where Overall rejects B. Differences in the last two columns condition on which file rejected the runner-up. Gain uses the increase in sequence log probability relative to the SFT reference, Raw omits the reference, and Per token divides Gain by each response's length. Best of four requires selecting A. After deleting A, best requires B and worst requires D.}
+\label{tab:runner}
+\end{table*}
+
+\paragraph{One draw for each prompt.}
+For Table~\ref{tab:joined}, each prompt in the union contributes its public-minus-adapter difference and a presence indicator for each version. We draw from this union with replacement, retaining the same weight for a shared prompt, then divide each weighted total by its corresponding weighted count. We take the change within each of 10,000 draws. The 201 shared prompts have zero average change. Their interval still admits changes of six points in either direction. The model versions are fixed throughout.
+
+\paragraph{When the runner-up is rejected.}
+Table~\ref{tab:runner} uses the four original responses in UltraFeedback. Both files must give a strict ranking with the same order, and both comparisons must align exactly. We retain complete contexts for the supervised reference and both preference models. We selected this comparison before scoring these lists. Each policy scores one response at a time, with ties broken uniformly among the maxima. Removing A changes which responses are eligible to win without changing any score. Intervals for Gain use 10,000 paired prompt draws stratified by which file rejected B.
+
+C appears in neither training comparison. The model associated with rejecting B favors B over C less often by 21.62 points. The direction holds under either assignment to files. Its accuracy of 49.89\% gives no reliable evidence of below-chance performance. The change in the difference in best-answer selection after removing A is $-39.05$ points ($[-43.83,-34.48]$). The original top-choice scores also differ, so the experiment reveals a tradeoff. It does not identify a causal cost of rejecting the runner-up. The weaker results for raw probabilities limit the inference to a particular use of the model as a scorer.

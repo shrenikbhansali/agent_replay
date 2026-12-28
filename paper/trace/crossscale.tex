@@ -1,0 +1,48 @@
+\section{Changing backbones and mixtures}
+\label{app:crossscale}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& \multicolumn{3}{c}{Preference file} & \multicolumn{3}{c}{Rank among ten} & Signed & Extra\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+DPO model & Pairs & Differ & Tokens (\%) & All & First & Later & score & score\\
+\midrule
+\rows{crossscale}
+\bottomrule
+\end{tabular}
+\caption{Matching a model update to one of ten public files. Pairs counts usable comparisons, including ties in text. Differ counts pairs with tokens remaining on both sides after stripping the common prefix. Tokens gives the fraction of ordinary response tokens kept by the first-disagreement variant. Ranks use magnitude. The signed score uses a separate estimator on the designated match. The last column reports $10^3$ times each file's magnitude score for an extra Olmo 3 Instruct 7B query.}
+\label{tab:crossscale}
+\end{table*}
+
+\begin{table}[!ht]
+\tabhead
+\begin{tabular}{lrrr}
+\toprule
+Count or score & Model & File & Joint\\
+\midrule
+\rows{crosscontrols}
+\bottomrule
+\end{tabular}
+\caption{Correct out of ten. A model query ranks files. A file query ranks models. Joint maximizes the sum of log magnitudes, or the sum of scores for the signed anchor.}
+\label{tab:crosscontrols}
+\end{table}
+
+\paragraph{A harder test.}
+All seventeen policies above have the same starting weights. We fixed ten new pairs of supervised and DPO checkpoints and ten public mixtures from the same publisher. Each policy now scores every file in its own vocabulary. The first four are OLMo 2, the next three are Olmo 3 Think at two scales and Olmo 3.1 Instruct, and the last three are Llama 3.1 \Tulu{} 3. We use the corresponding public data by stage and scale. Some mixtures share prompts, answers or entire sources. A failure to distinguish them need not imply a failure to learn preferences.
+
+We encode the two final assistant texts separately, requiring the preceding messages to agree. We use ordinary token IDs below 100,256 for OLMo and 128,000 for Llama. We check tokenizer agreement within each family and use one tokenizer per family. Reserved IDs are excluded after identifying the first difference. For example, on OLMo 2 13B this drops four first tokens from the preferred side and 783 from the rejected side. The primary analysis uses every populated frequency band, retaining the prefix in the denominator. An independent implementation checks the primary scores to within $10^{-13}$ and solves the assignments by a second algorithm.
+
+\paragraph{Results.}
+The primary method uniquely ranks five designated files first (Table~\ref{tab:crossscale}). Three Llama queries favor OLMo 2 files. Restricting competition to the same series improves retrieval on Llama to two of three. Within OLMo 2 the method gets two of four, and within Olmo 3 it gets all three. A separate query with ambiguous metadata names both a Think and an Instruct mixture. We specified Instruct in advance. It ranks first. This cannot resolve which examples were used.
+
+\paragraph{Which tokens?}
+A prespecified variant counts just the two tokens at the first disagreement when both exist. It recovers all three Llama links against the full set, but misses Think 32B. The other suffix tokens alone give five hits. Removing pairs shared between files in either orientation leaves the primary hit count unchanged. Fair coin flips lose the signal (Table~\ref{tab:crosscontrols}). Counting the first tokens measures a property of the file summaries. The training losses of the public checkpoints can involve many more tokens.
+
+\newpage
+\paragraph{Can we recover the sign from the starting model?}
+Without any known match, let $z$ be the centered vector of $\log(1+n_v)$ for counts $n_v$ pooled across both answers. Set $u=\unit(W_{\rm SFT}^{\top} z)$. This is the direction of the initial descent step for fitting $z$ with a fixed linear output layer, squared error and a zero initial hidden vector. It is unchanged by exchanging labels. We use the signed correlation in Section~\ref{sec:screen}. Our prediction of ten positive scores fails. The two largest Llama models have negative scores. A single direction that fits marginal counts can be a poor approximation to the conditional hidden states.
+
+\paragraph{Contrary evidence on a shared backbone.}
+The earlier experiment also counted the first differing tokens in each answer but restricted support to counts from two through 128. On the combined seventeen models that variant of magnitude located only six files by row. All suffix tokens in the same frequency range located eleven. The comparison on a second model collection thus motivates an investigation of token positions. It gives no general rule for improving retrieval.
