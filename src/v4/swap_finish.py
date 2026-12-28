@@ -1,0 +1,94 @@
+"""Recover completed GPU scoring whose initial CPU gather used the wrong axis.
+
+Do not modify any GPU logits, sampling order or alignment. Verify the source
+digest recorded in every chunk, and record a different digest for the reader.
+The failed assembly never emitted GPU memory or package metadata.
+"""
+
+import argparse
+import os
+import re
+import numpy as np
+from tiebench import save_json, sha256_file, git_head_sha
+from . import ROOT, swap_score as s, swap_data as d
+
+ORIGINAL = "1f5520f14eb17debb8aafa15fd029b9ed7daac1e764087b7c4432cca5700e39b"
+
+
+def original(plan, record):
+    meta = record["postprocess"]
+    assert meta["version"] == sha256_file(__file__)
+    assert meta["reader"] == plan["scoring"] and meta["scorer"] == ORIGINAL
+    assert meta["job"].isdecimal() and meta["job"] not in record["jobs"]
+    assert meta["n"] == record["metrics"]["occurrences"]
+    return dict(plan, scoring=ORIGINAL)
+
+
+def recover(name, task):
+    x, info = d.load(name, task)
+    folder, batches, plan, sample = s.layout(name, task, x, info)
+    file = folder / "complete.json"
+    assert not file.exists()
+    producer = dict(plan, scoring=ORIGINAL)
+    values, ok, meta, metrics = s.assemble(x, folder, producer, batches, sample)
+    # Flatten the references first. This path explicitly computes a margin for
+    # each input, then restores the question + pair + orientation coordinates.
+    single = {}
+    for f, _, idx in s.chunks(folder, batches):
+        raw, job = s.opened(f, idx, producer)
+        assert tuple(raw.shape) == (len(idx), 4)
+        for i, z in zip(idx, raw, strict=True):
+            assert i not in single
+            single[i] = z[0] - z[1]
+    compare = np.array([single[k] for k in x["ref"][ok].flat]).reshape(
+        x["ref"][ok].shape
+    )
+    assert (
+        np.array_equal(compare, values)
+        and ok.all()
+        and len(single) == producer["length"]
+    )
+    (old,) = meta["jobs"]
+    path = ROOT / f"logs/v4/judge-{name}-{task}-{old}.log"
+    log = path.read_text(errors="replace")
+    gpu = re.search(r"^((?:NVIDIA )?[^,\n]+), [0-9]+ MiB$", log, re.MULTILINE)
+    assert gpu and "values.ndim == 4" in log and "AssertionError" in log
+    post = dict(
+        version=sha256_file(__file__),
+        reader=plan["scoring"],
+        scorer=ORIGINAL,
+        job=os.environ["SLURM_JOB_ID"],
+        n=values.size,
+    )
+    rec = dict(
+        config=producer,
+        postprocess=post,
+        head=git_head_sha(),
+        metrics=metrics,
+        gpu=gpu[1],
+        peak=None,
+        seconds=None,
+        job=old,
+        torch=None,
+        transformers=None,
+        **meta,
+    )
+    assert original(plan, rec) == producer
+    save_json(file, rec)
+    print(
+        name,
+        task,
+        old,
+        "recovered",
+        values.shape,
+        "scores from",
+        len(single),
+        "unique inputs",
+    )
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("name", choices=d.SUBJECTS)
+    p.add_argument("task", choices=d.TASKS)
+    recover(**vars(p.parse_args()))

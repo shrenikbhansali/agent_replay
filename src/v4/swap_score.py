@@ -156,7 +156,7 @@ def assemble(x, folder, plan, batches, sample):
         return int(np.isin(y[:, 3], plan["choices"]).sum())
 
     def delta(y):
-        return y[:, 0] - y[:, 1]
+        return y[..., 0] - y[..., 1]
 
     diff = delta(data[sample]) - delta(native)
     meta = dict(
@@ -262,6 +262,9 @@ def check(name, task, writing=False):
     folder, batches, plan, sample = layout(name, task, x, info)
     file = folder / "complete.json"
     record = load_json(file)
+    if "postprocess" in record:
+        from .swap_finish import original
+        plan = original(plan, record)
     assert record["config"] == plan
     values, ok, meta, metrics = assemble(x, folder, plan, batches, sample)
     assert record["metrics"] == metrics and all(record[k] == v for k, v in meta.items())
@@ -287,6 +290,8 @@ def check(name, task, writing=False):
             ]
         ),
     )
+    if "postprocess" in record:
+        result["postprocess"] = record["postprocess"]
     f = d.VISIBLE / "checks" / (name + "_" + task + ".json")
     if writing and not f.exists():
         current = os.environ["SLURM_JOB_ID"]
@@ -299,6 +304,7 @@ def check(name, task, writing=False):
         loaded == result
         and verifier not in record["jobs"]
         and verifier != record["job"]
+        and verifier != record.get("postprocess", {}).get("job")
     )
     return values, ok, sha256_file(f)
 
