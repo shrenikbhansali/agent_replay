@@ -1,0 +1,124 @@
+# Review-only by default. A recommendation never authorizes jobs.
+orchestrator = "codex"
+experiments_enabled = false
+run_scope = "review_only"
+prewrite_approval = false
+
+[models]
+gpt = "gpt-6.3-astra"
+claude = "claude-opus-5-5"
+strategist = "gpt-6.3-astra"
+writer = "gpt-6.3-astra"
+experimenter = "gemini-4-neon-xhigh"
+
+[effort]
+orchestrator = "xhigh"
+acl_reviewer = {claude = "xhigh", gpt = "xhigh"}
+history_reviewer = {claude = "xhigh", gpt = "xhigh"}
+strategist = "xhigh"
+writer = "xhigh"
+experimenter = "xhigh"
+
+[audit]
+preferred = "agy"
+model = "gemini-4-neon-xhigh"
+effort = "xhigh"
+fallback = "codex"
+fallback_model = "gpt-6.2-sol"
+fallback_effort = "xhigh"
+
+[paper]
+# All file paths are relative to the repository root.
+title = "Who Benefits from a Better Solver? How Tie-Breaking Shapes Learned Selection"
+source = "paper/v3/upgrade.tex"
+pdf = "paper/v3/upgrade.pdf"
+pdf_sha256 = "9132079800901fec7661e91507926fa86e624e98ef0f05707a5fd8bdba77a190"
+build = ["bash", "make.sh", "pdf"]
+main_pages = 8
+new_iteration_directory = true
+
+[history]
+# Oldest first. Include only manuscript PDFs. Parallel alternatives are fine.
+previous_pdfs = [
+  "paper/replay/replay.pdf",
+  "paper/verified/verified.pdf",
+  "paper/assistance/assistance.pdf",
+  "paper/selection/selection.pdf",
+  "paper/v2/selection.pdf"
+]
+
+[strategy]
+# Only the strategist may search public literature. Set "disabled" if needed.
+web_search = "live"
+# Earlier reviews, directions and analysis. Feedback PDFs become plain text.
+optional_feedback = [
+  "reviews/README.md",
+  "reviews/checkin1/agent1.md",
+  "reviews/checkin1/agent2.md",
+  "reviews/checkin1/Replay_Research_Plan.pdf",
+  "CHECKIN1_SYNTHESIS.md",
+  "CHECKIN1_DIRECTION.md",
+  "reviews/verified-successes/AG_INDEPENDENT_REVIEW.md",
+  "directions/README.md",
+  "reviews/v2/SELECTION_RESEARCH_PLAN.md",
+  "reviews/v2/SPOTLIGHT_RESEARCH_PLAN_C.md",
+  "ORAL_EXPERIMENTAL_PROGRAM.md",
+  "PAPER_V3_DIRECTION.md",
+  "ANTIGRAVITY_V3_EXPERIMENTS.md",
+  "PAPER_V3_PLAN.md"
+]
+# Use unique basenames. Supply scored tables and their definitions.
+results = [
+  "autoresearch/PLANNING_CONTEXT.md",
+  "RESULTS_LEDGER.md",
+  "paper/v3/derived.json",
+  "paper/v3/evidence.json",
+  "results/oral/e81_bird_sameslot/summary_ms24.json",
+  "results/oral/e82_lcb_upgrade/summary_in_domain_dev.json",
+  "results/oral/e82_lcb_upgrade/summary_in_domain_sealed_target.json",
+  "results/oral/e82_lcb_upgrade/summary_ood_bird_sealed_target.json",
+  "results/oral/e91_tabmwp_v2/summary_v2_phi14_gr8_dev.json",
+  "results/oral/e91_tabmwp_v2/summary_v2_phi14_gr8_sealed_test.json",
+  "results/oral/e91_tabmwp_v2/summary_ood_bird_ms24_gemma412_sealed_test.json",
+  "results/oral/e21_t2/summary_math_dev.json",
+  "results/oral/e6_algorithms/summary_dpo.json",
+  "results/oral/e6_algorithms/summary_grpo.json",
+  "results/oral/e6_algorithms/summary_star.json",
+  "results/oral/e3_sp_rft/summary_math.json",
+  "results/oral/e3_sp_rft/summary_code.json",
+  "results/oral/e3_sp_rft/summary_sql.json",
+  "results/oral/e24_e25_nonpos_dose/summary_dose.json",
+  "results/oral/e24_e25_nonpos_dose/summary_src_arb.json",
+  "results/oral/e24_e25_nonpos_dose/summary_src_model.json",
+  "results/oral/e24_e25_nonpos_dose/summary_length.json",
+  "results/program/1223/triple.json",
+  "prereg/e82_lcb_upgrade_lockbox.yaml",
+  "prereg/wave9_lockbox_predictions.yaml",
+  "prereg/e15_zephyr_h4_dpo.yaml"
+]
+verification = "autoresearch/VERIFICATION.md"
+
+[strategy.named_results]
+# Core scored summaries whose source basenames collide (summary.json / all.json).
+"e12_dataset_audit.json" = "results/oral/e12_dataset_audit/summary.json"
+"e12b_genselect_audit.json" = "results/oral/e12b_genselect_audit/summary.json"
+"e13_l3_probes.json" = "results/oral/e13_l3_probes/summary.json"
+"e14_h4_sp.json" = "results/oral/e14_h4_sp/summary.json"
+"e15_zephyr_h4_dpo.json" = "results/oral/e15_zephyr_h4_dpo/summary.json"
+"e16_genselect_perm.json" = "results/oral/e16_genselect_perm/summary.json"
+"e23_c2_mixed.json" = "results/oral/e23_c2/summary.json"
+"e23b_c2_pure.json" = "results/oral/e23b_c2_pure/summary.json"
+"e4_k4_sql.json" = "results/oral/e4_k4_sql/summary.json"
+"e5_scale_mechanism.json" = "results/oral/e5_scale_mechanism/summary.json"
+"e7_unified_mechanism.json" = "results/oral/e7_unified_mechanism/summary.json"
+"e81_solver_upgrade_32b.json" = "results/oral/e81_solver_upgrade/summary.json"
+"e1321_p4_bounds.json" = "results/oral/e1321_p4_bounds/summary.json"
+"program_1238_db_perturb.json" = "results/program/1238/all.json"
+
+[runner]
+rounds = "rounds"
+timeout_seconds = 1800
+# Allow long synthesis with literature search and scored-table checks.
+strategy_timeout_seconds = 7200
+retries = 1
+slurm_poll_seconds = 60

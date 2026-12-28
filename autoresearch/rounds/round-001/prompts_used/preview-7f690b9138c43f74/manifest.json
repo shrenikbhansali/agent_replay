@@ -1,0 +1,126 @@
+{
+  "kind": "preview",
+  "roles": {
+    "acl_reviewer": {
+      "mode": "replace",
+      "sources": [
+        "shared/research_constitution.md",
+        "reviewers/acl_reviewer.md"
+      ],
+      "sha256": "965ca4831ebf9327950f7781a92f18ec0d14add41bac960690541428b0a8eed1"
+    },
+    "history_reviewer": {
+      "mode": "replace",
+      "sources": [
+        "shared/research_constitution.md",
+        "shared/research_goals.md",
+        "shared/editorial_judgment.md",
+        "reviewers/history_reviewer.md"
+      ],
+      "sha256": "f6c3d9eecdb56f947891dfa6f750e208888ed3f2d1b37248a4d94ca9112871a0"
+    },
+    "strategist": {
+      "mode": "replace",
+      "sources": [
+        "shared/research_constitution.md",
+        "shared/research_goals.md",
+        "shared/editorial_judgment.md",
+        "strategist.md"
+      ],
+      "sha256": "205622877fd27793635e5ae54c91a802899ef318962b7bbcd1738d90e9edd9e3"
+    },
+    "auditor": {
+      "mode": "replace",
+      "sources": [
+        "shared/research_constitution.md",
+        "shared/research_goals.md",
+        "auditor.md"
+      ],
+      "sha256": "3b266a37c3986227af03884b0600678a7f504856f33feac02adcae75661d30c0"
+    },
+    "writer": {
+      "mode": "extend",
+      "sources": [
+        "shared/research_constitution.md",
+        "shared/research_goals.md",
+        "shared/editorial_judgment.md",
+        "writer.md"
+      ],
+      "sha256": "60447e2b13097dc794ca1d4ef052167bb75cf111aa97f8e1ae288f49acff18a9"
+    },
+    "experimenter": {
+      "mode": "extend",
+      "sources": [
+        "shared/research_constitution.md",
+        "shared/research_goals.md",
+        "experimenter.md"
+      ],
+      "sha256": "172892705f23b8991dd7a8a32524a2683fabc60755f99f97170e86de4bf6bd21"
+    },
+    "orchestrator": {
+      "mode": "extend",
+      "sources": [
+        "shared/research_constitution.md",
+        "shared/research_goals.md",
+        "orchestrator.md"
+      ],
+      "sha256": "cb8be4cb5846340b0dec479d8aa8e71c0fbe5b45b0c5b3c34ce45c44d6bdeaea"
+    }
+  },
+  "reviews": {
+    "claude/acl_reviewer": {
+      "prompt": "acl_reviewer.md",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "inputs": [
+        "paper/v3/upgrade.pdf"
+      ]
+    },
+    "claude/history_reviewer": {
+      "prompt": "history_reviewer.md",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "inputs": [
+        "paper/v3/upgrade.pdf",
+        "paper/replay/replay.pdf",
+        "paper/verified/verified.pdf",
+        "paper/assistance/assistance.pdf",
+        "paper/selection/selection.pdf",
+        "paper/v2/selection.pdf"
+      ]
+    },
+    "gpt/acl_reviewer": {
+      "prompt": "acl_reviewer.md",
+      "model": "gpt-6.3-astra",
+      "effort": "xhigh",
+      "inputs": [
+        "paper/v3/upgrade.pdf"
+      ]
+    },
+    "gpt/history_reviewer": {
+      "prompt": "history_reviewer.md",
+      "model": "gpt-6.3-astra",
+      "effort": "xhigh",
+      "inputs": [
+        "paper/v3/upgrade.pdf",
+        "paper/replay/replay.pdf",
+        "paper/verified/verified.pdf",
+        "paper/assistance/assistance.pdf",
+        "paper/selection/selection.pdf",
+        "paper/v2/selection.pdf"
+      ]
+    }
+  },
+  "strategist": {
+    "model": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "web_search": "live",
+    "requires": [
+      "claude/acl_reviewer",
+      "claude/history_reviewer",
+      "gpt/acl_reviewer",
+      "gpt/history_reviewer"
+    ],
+    "anonymous_reports": true
+  }
+}

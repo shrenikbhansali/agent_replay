@@ -1,0 +1,58 @@
+# Review-only by default. A recommendation never authorizes jobs.
+orchestrator = "codex"
+experiments_enabled = false
+run_scope = "review_only"
+prewrite_approval = false
+
+[models]
+gpt = "gpt-6.3-astra"
+claude = "claude-opus-5-5"
+strategist = "gpt-6.3-astra"
+writer = "gpt-6.3-astra"
+experimenter = "gemini-4-neon-xhigh"
+
+[effort]
+orchestrator = "xhigh"
+acl_reviewer = {claude = "xhigh", gpt = "xhigh"}
+history_reviewer = {claude = "xhigh", gpt = "xhigh"}
+strategist = "xhigh"
+writer = "xhigh"
+experimenter = "xhigh"
+
+[audit]
+preferred = "agy"
+model = "gemini-4-neon-xhigh"
+effort = "xhigh"
+fallback = "codex"
+fallback_model = "gpt-6.2-sol"
+fallback_effort = "xhigh"
+
+[paper]
+# All file paths are relative to the repository root.
+title = "Paper title"
+source = "paper/v3/upgrade.tex"
+pdf = "paper/v3/upgrade.pdf"
+pdf_sha256 = "REPLACE_WITH_SHA256"
+build = ["bash", "make.sh", "pdf"]
+main_pages = 8
+new_iteration_directory = true
+
+[history]
+# Oldest first. Include only manuscript PDFs. Parallel alternatives are fine.
+previous_pdfs = ["paper/v2/selection.pdf"]
+
+[strategy]
+# Only the strategist may search public literature. Set "disabled" if needed.
+web_search = "live"
+# Earlier reviews, directions and analysis. Feedback PDFs become plain text.
+optional_feedback = ["reviews/README.md"]
+# Use unique basenames. Supply scored tables and their definitions.
+results = ["autoresearch/PLANNING_CONTEXT.md", "results/summary.csv"]
+verification = "autoresearch/VERIFICATION.md"
+
+[runner]
+rounds = "rounds"
+timeout_seconds = 1800
+strategy_timeout_seconds = 7200
+retries = 1
+slurm_poll_seconds = 60
