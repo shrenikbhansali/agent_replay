@@ -87,3 +87,15 @@ The [history reviewer](https://github.com/shrenikbhansali/agent_replay/blob/1c56
 [Opus 5.5 High](matching/claude-strategy.md) · [Codex High](matching/codex-strategy.md) · [Manifest](matching/strategy-manifest.json) · [Packet](strategy.py) · [Decision](DECISIONS.md)
 
 We adapted the research question, rival explanations and submission choices from the [strategist prompt](https://github.com/shrenikbhansali/agent_replay/blob/1c564479/autoresearch/prompts/strategist.md) on main. Both readers received the same 42-page ranking draft, first eight pages as images, the prompt-level proof, new protocols and an automatically extracted summary of all eight answer-order panels. They did not receive one another's evaluations. No reader had access to a network, the private response banks or the later tie-resolution study. This round asks which manuscript to **write**. It does not constitute an assessment of a paper containing the new tests. Some comments mistake incomplete examples for the final tally, an exclusion for a causal test, or the stronger 52-decision robustness result for the size of a measurement change. See the response in the decision log.
+
+## Fresh reviews of the short paper on option order
+
+[Opus 5.5 High](shuffle/claude-initial.md) · [Codex High](shuffle/codex-initial.md) · [Independent instructions](ACL_REVIEW.md) · [Evaluated draft](https://github.com/shrenikbhansali/agent_replay/blob/971e3299/paper/shuffle/shuffle.pdf)
+
+The anonymous twenty-page paper, text and images of the opening at `971e3299` went to two fresh sessions with replacement instructions adapted from the ACL reviewer on main. No review history or artifact execution. The SHA-256 of the PDF is `d99188e82c7020ea2c29c2e9b1644f0ff4f3291525b3c2faff3b019725b04294` and that of the submitted text is `9f0fadf25772d49bfe50ff60b83a672a2b0b76cd87b05e7edfb50c961371be36`. The assessments differ on how much a deliberately constructed dependence matters in practice. We retain both.
+
+## Can a training convention change a computation?
+
+[Opus 5.5 High](branch/claude-calculation.md) · [Codex High](branch/codex-calculation.md) · [Manifest](branch/calculation-manifest.json) · [Packet](writer_strategy.py)
+
+Two new sessions used the strategist and editorial guidance on main. Both saw the same original writer paper, the registered tests, the three-seed constructed results, single-seed academic results and partial gradient and public-data controls available at `2e4d0380`. Neither saw the other response, individual outputs, code or later seeds. This was a choice of direction, separate from reviewing a completed manuscript. The recommendations differ substantially. The distinction between verbalized and direct answers matters to both. See [decisions](DECISIONS.md).
