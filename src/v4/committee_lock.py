@@ -66,7 +66,7 @@ def make(task, check):
     out = dict(
         task=task,
         protocol=PLAN,
-        code=info,
+        implementation=info,
         scipy=scipy.__version__,
         source=hx(source),
         matrix=hx([r["ref"].tolist() for r in group]),
@@ -85,7 +85,7 @@ def make(task, check):
 
 def get(task):
     m = load_json(manifest(task))
-    assert m["protocol"] == PLAN and m["code"] == contract() and m["task"] == task
+    assert m["protocol"] == PLAN and m["implementation"] == contract() and m["task"] == task
     out = {}
     for rule in c.RULES:
         f = PRIVATE / "assignments" / (task + "_" + rule + ".json")
