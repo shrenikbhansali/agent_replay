@@ -1,0 +1,19 @@
+# When is the sharp bound against one rival sharp against every rival?
+
+**28 December 2026, 16:28 UTC.** We have the independent prompt result, the first question-product bounds (51.6256% for the original 2/3 rule and an 80.4014% upper bound), and the 217/219 decisions for strict-majority feasibility by [ordered rounding](v4_rounding.md). The latter generally leaves a small gap to the single-rival upper bound at any fixed size. Can we prove equality without a large integer assignment, even when there are 311,040 alternatives on a single question? This is a new mathematical analysis of known data.
+
+## Claim to check
+
+Let B be the designated model, A a binding rival and $g_j$ the gap to rival $j$. Put mass $p$ on the top $p$-fraction of each row's gap to A, under a row law that may itself be a full product for an entire question. Suppose the sum of the conditional means against A is the required integer $k$, with $p$ at the single-rival upper bound. The same argument works for a generic prescribed family of conditional row laws with that mean.
+
+1. Reserve several rows whose gaps to A in the conditional support have two consecutive values. Let $q_i$ be the conditional chance of the larger value. The sum $C=\sum_i\min(q_i,1-q_i)$ on the reserve must cover $W$, the largest range of the gap to A on the remaining rows. All choices with a common gap may be kept, in their original conditional proportions.
+2. On the other rows apply ordered vertex rounding, retaining the constraint for A to the end. Sample a vertex with all prescribed means, then release the other gap constraints one at a time, drawing subsequent vertices on the current support with the remaining means. Ultimately at most one row is fractional. Rounding that last row gives a deviation $D$ in the sum against A of mean zero and absolute value at most $W$. Keep the usual decreasing-rank bounds on every rival dropped earlier. Account for the *worst* losses in the reserve on these other coordinates.
+3. Set $q'_i=q_i-D\min(q_i,1-q_i)/C$. These are in $[0,1]$, have the correct expectations, and sum to an integer because the prescribed total gap against A is integral. Draw binary choices with these probabilities and the exact sum using the vertices of the cube slice. Within each type draw according to the original conditional law. The gap against A is now exactly $k$, every marginal is unchanged, and the other rivals satisfy the earlier deterministic guarantee. If $W=0$ no reserve is necessary.
+
+If this criterion holds at the single-rival upper bound, the joint optimum follows. Show where it fails. The reserve can be chosen after computing the marginals, before drawing a file. Selection of any certifying subset is sufficient. Shortfalls do not disprove sharpness.
+
+## Tests
+
+* Direct small LPs with equality, a reserve too small, adverse rival gaps and nonuniform probabilities. Test a case where the moment argument by itself fails. Check all witnesses by rational arithmetic.
+* Primary cases are original GPQA, both 512 independent row laws and the 303 question-vector laws, with a one-decision lead. Include 13, 26 and 52 decisions for comparison. Use proportional splitting at ties first, then deterministic priority for other rivals. Separately test joint GPQA and all ten panel runners. In a second comparison, test all 219 designated models with single-rival bounds where these apply. Report how much the new result buys relative to the earlier guarantee and to the original file witnesses.
+* Use dynamic programming for anonymous option scores and a separate verifier for the main case. Guard against a conditioning or indexing error by reconstructing the unconditioned laws and support. Distinguish an existence proof from a list of actual files. If the statement is strong enough for the paper, look for precedents before making a novelty claim.
