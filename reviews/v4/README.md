@@ -1,4 +1,6 @@
-# Independent reviews of the two leading manuscripts
+# Independent reviews of the leading manuscripts
+
+[**Which scores belong to which papers?**](VERSIONS.md) This table identifies the exact drafts and separates fresh reviews from strategy discussions.
 
 **28 December 2026.** These are simulated ACL reviews of the authors' own research manuscripts. They are private feedback to help choose revisions. Scores have no standing in an actual conference process. A reviewer saw one paper per fresh session with no other reviews, author names, target rating, internal logs, or code/data supplement. A subsequent discussion includes that reviewer's own review and an author reply. The [internal assessment](../v3/SUBMISSION_READINESS.md) predates these reviews.
 
@@ -99,3 +101,9 @@ The anonymous twenty-page paper, text and images of the opening at `971e3299` we
 [Opus 5.5 High](branch/claude-calculation.md) · [Codex High](branch/codex-calculation.md) · [Manifest](branch/calculation-manifest.json) · [Packet](writer_strategy.py)
 
 Two new sessions used the strategist and editorial guidance on main. Both saw the same original writer paper, the registered tests, the three-seed constructed results, single-seed academic results and partial gradient and public-data controls available at `2e4d0380`. Neither saw the other response, individual outputs, code or later seeds. This was a choice of direction, separate from reviewing a completed manuscript. The recommendations differ substantially. The distinction between verbalized and direct answers matters to both. See [decisions](DECISIONS.md).
+
+## Direct comparison for the 42-page rewrite
+
+[Opus 5.5 High](matching/claude-revision.md) · [Codex High](matching/codex-revision.md) · [Shared packet digests](matching/revision-manifest.json)
+
+Claude received a clean copy of the original text, eight page images and system instructions after a digest check against the Codex manifest. No earlier reply, strategy memo or later demonstration was included. Claude found the sharp maximum credible but the practical interpretation unconvincing. It recommends checking selection among ordinary random seeds, the actual generation process, and the more permissive design that samples occurrences as well as partners. We will separate these from the deliberately coordinated extreme.
