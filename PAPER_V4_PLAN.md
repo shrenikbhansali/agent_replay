@@ -4,6 +4,19 @@
 
 [Two reviews of v3](reviews/v3/README.md) · [V3 manuscript](paper/v3/upgrade.pdf) · [Evidence guide](paper/v3/README.md) · [Prior plan](PAPER_V3_PLAN.md) · [Campaign ledger](RESULTS_LEDGER.md)
 
+## 28 December update · What now governs the work
+
+The original plan below records the upgrade hypotheses that motivated the campaign. Read the [live log](CAMPAIGN_V4.md) before reusing any split. The strongest evidence has separated into two papers with distinct questions and datasets. See the [review decisions](reviews/v4/DECISIONS.md) for the scientific reasons and the [anonymous review packets](reviews/v4/) for the original critique.
+
+| Priority | [One Token](paper/branch/) | [Every Ranking](paper/matching/) |
+|---|---|---|
+| Immediate | [ ] Freeze eligible-list sampling and log exposure before training. [ ] Compare original versus redrawn first decisions alongside deliberate controls. | [ ] Supply a minimal independent public-data audit of the two headline claims. [ ] Test corrupted certificates. |
+| In parallel | [ ] Add fixed-suffix and fixed-first intervals. [ ] Compare common copy exchanges to symmetric and base writers. [ ] Complete three-seed one-pass reporting. | [x] Numerical replay. [ ] Instruction replay. [ ] Calibrated transfer against matched edits and oracle headroom on both tasks. |
+| High upside | [ ] Test unrestricted greedy switches conditional on fitted maximum and marginal agreement on the very same problems. | [ ] Check the joint-judge certificates including limiting upper bounds and document what requires re-inference. |
+| Before circulation | [ ] Expose prompts, masks, denominators and study chronology. [ ] Lead with the factorial comparison and failing copies. | [ ] State strict minima. [ ] Pair attainability with uniform probability. [ ] Separate score use from necessity. |
+
+Run the targeted tests ahead of further breadth. Report results wherever they fall. Evaluate the revised anonymous packages against the open objections. Earlier claims about selecting future upgrades, broad reasoning failures and deployed utility require their own evidence.
+
 ## The decision we want the paper to change
 
 A team has a working system. Two proposed replacements improve standalone accuracy by the same amount. **Can the team tell which one will improve the final answers, before running the whole system again?** We will test whether the answer depends on which valid solutions received credit during training, even when the readers have similar accuracy and similar average order bias today.
