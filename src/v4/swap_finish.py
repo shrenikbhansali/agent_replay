@@ -1,4 +1,4 @@
-"""Recover completed GPU scoring whose initial CPU gather used the wrong axis.
+"""Recover completed GPU scoring after a gather-axis or checksum-key error.
 
 Do not modify any GPU logits, sampling order or alignment. Verify the source
 digest recorded in every chunk, and record a different digest for the reader.
@@ -15,13 +15,16 @@ from . import ROOT, swap_score as s, swap_data as d
 ORIGINAL = "1f5520f14eb17debb8aafa15fd029b9ed7daac1e764087b7c4432cca5700e39b"
 
 
+SECOND = "fb0cf0908c2d64e1efb1ebf8c25adacd492b6962f822cd4e72cc381356908e2f"
+
+
 def original(plan, record):
     meta = record["postprocess"]
     assert meta["version"] == sha256_file(__file__)
-    assert meta["reader"] == plan["scoring"] and meta["scorer"] == ORIGINAL
+    assert meta["reader"] == plan["scoring"] and meta["scorer"] in (ORIGINAL, SECOND)
     assert meta["job"].isdecimal() and meta["job"] not in record["jobs"]
     assert meta["n"] == record["metrics"]["occurrences"]
-    return dict(plan, scoring=ORIGINAL)
+    return dict(plan, scoring=meta["scorer"])
 
 
 def recover(name, task):
@@ -29,7 +32,9 @@ def recover(name, task):
     folder, batches, plan, sample = s.layout(name, task, x, info)
     file = folder / "complete.json"
     assert not file.exists()
-    producer = dict(plan, scoring=ORIGINAL)
+    with np.load(folder / "anchors.npz", allow_pickle=False) as a:
+        candidates = [dict(plan, scoring=k) for k in (ORIGINAL, SECOND)]
+        (producer,) = [t for t in candidates if s.hx(t) == a["plan"].item()]
     values, ok, meta, metrics = s.assemble(x, folder, producer, batches, sample)
     # Flatten the references first. This path explicitly computes a margin for
     # each input, then restores the question + pair + orientation coordinates.
@@ -52,16 +57,20 @@ def recover(name, task):
     path = ROOT / f"logs/v4/judge-{name}-{task}-{old}.log"
     log = path.read_text(errors="replace")
     gpu = re.search(r"^((?:NVIDIA )?[^,\n]+), [0-9]+ MiB$", log, re.MULTILINE)
-    assert gpu and "values.ndim == 4" in log and "AssertionError" in log
+    assert gpu
+    if producer["scoring"] == ORIGINAL:
+        assert "values.ndim == 4" in log and "AssertionError" in log
+    else:
+        assert "Privacy violation: forbidden raw key '$.config.code'" in log
     post = dict(
         version=sha256_file(__file__),
         reader=plan["scoring"],
-        scorer=ORIGINAL,
+        scorer=producer["scoring"],
         job=os.environ["SLURM_JOB_ID"],
         n=values.size,
     )
     rec = dict(
-        config=producer,
+        config=s.published(producer),
         postprocess=post,
         head=git_head_sha(),
         metrics=metrics,

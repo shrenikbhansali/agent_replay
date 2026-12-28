@@ -59,6 +59,13 @@ def layout(name, task, x, meta):
     return d.OUTPUT / name / task, batches, plan, sample
 
 
+def published(plan):
+    """Use an explicit checksum name in public JSON. Keep raw chunk hashes intact."""
+    d = plan.copy()
+    d["model_loader_sha"] = d.pop("code")
+    return d
+
+
 def pad(x, indices, pad_token):
     pos = x["offset"]
     lengths = np.diff(pos)[indices]
@@ -211,7 +218,7 @@ def work(name, tasks):
         assert d.labels(tok) == plan["choices"]
         file = folder / "complete.json"
         if file.exists():
-            assert load_json(file)["config"] == plan
+            assert load_json(file)["config"] == published(plan)
             print("already scored", task, name)
             continue
         print("start", name, task, len(batches), plan["length"], flush=True)
@@ -242,7 +249,7 @@ def work(name, tasks):
                 save(f, sample, values, plan)
         _, _, meta, metrics = assemble(x, folder, plan, batches, sample)
         summary = dict(
-            config=plan,
+            config=published(plan),
             head=git_head_sha(),
             metrics=metrics,
             gpu=torch.cuda.get_device_name(0),
@@ -264,12 +271,13 @@ def check(name, task, writing=False):
     record = load_json(file)
     if "postprocess" in record:
         from .swap_finish import original
+
         plan = original(plan, record)
-    assert record["config"] == plan
+    assert record["config"] == published(plan)
     values, ok, meta, metrics = assemble(x, folder, plan, batches, sample)
     assert record["metrics"] == metrics and all(record[k] == v for k, v in meta.items())
     result = dict(
-        config=plan,
+        config=published(plan),
         summary=metrics,
         producer=record["job"],
         sources=record["jobs"],
