@@ -1,7 +1,7 @@
 \section{Equal credit for every program}
 \label{sec:heading}
 
-A natural precaution is to give each passing program exactly half the training weight under \emph{each} display. Can the writer still learn which slot to favor? The previous study cannot answer this question. Its program credit is unequal and its token weights need not come from a distribution on complete replies.
+A natural precaution is to give each passing program exactly half the training weight under \emph{each} display. Can the writer still learn which slot to favor? So far we have assigned different weights at different tokens of a reply. We now use ordinary whole-reply likelihoods.
 
 \paragraph{A formatting choice.}
 Ask for a first line of either \texttt{Answer} or \texttt{Solution}. Neither word labels a proposal and the grader ignores them. Consider these two distributions over complete replies on a training tie, in eighths.
@@ -20,7 +20,7 @@ Total & 4 & 4 & 4 & 4\\
 \end{tabular}
 \end{center}
 
-For each prompt the two histories agree on how often each program and heading occurs. They agree even on the token distribution at each output position. Summing across display orders they even agree on every complete reply. All tokens of a reply carry the same weight. Only the association between heading and program changes with history at a fixed display. Single winners receive the same heading probabilities $5/8$ and $3/8$.
+For each prompt the two histories agree on how often each program and heading occurs. They also agree on the token distribution at each output position and, across both displays, on the weight of every complete reply. All tokens of a reply carry the same weight. Only the association between heading and program changes with history at a fixed display. Single winners receive the same heading probabilities $5/8$ and $3/8$.
 
 \paragraph{What will a greedy writer do?}
 Fit the table exactly. Both writers start with \texttt{Answer}. Its next program choice favors the first slot $4:1$ for F and the last $4:1$ for L. Supply \texttt{Solution} and both choices reverse. Sampling complete answers from the table would be fair. Greedy decoding makes a different prediction even with no estimation error.

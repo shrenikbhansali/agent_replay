@@ -4,12 +4,12 @@
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.96\textwidth]{figures/effects.pdf}
-\caption{\textbf{Where training credit changes test behavior.} Each point is half the difference in order gaps between two fits, averaged over three seeds. Zero means the training histories have the same gap. Left, we vary which tokens receive the assignment. Right, all decisions favor the same slot (Together) or every later one favors the opposite slot. Whiskers show paired intervals adjusted for six panels per contrast.}
+\caption{\textbf{Where training credit changes test behavior.} Each point is half the difference in order gaps between two fits, averaged over three seeds. Zero means the training histories have the same gap. Left, we vary which tokens receive the assignment. Right, all decisions favor the same slot (All) or every later one favors the opposite slot. Whiskers show paired intervals adjusted for six panels per contrast.}
 \label{fig:effects}
 \end{figure*}
 
 \paragraph{Two domains, two families.}
-We train Qwen3-8B and OLMo~3~7B instruction models \citep{qwen,olmo} for one epoch with rank-16 adapters \citep{lora}, three paired seeds and a common update schedule per task. The SQL writers learn on 520 BIRD training problems and review proposals on BIRD and Spider development databases \citep{bird,spider}. The Python writers train on 216 LiveCodeBench problems and face function-writing problems from APPS \citep{lcb,apps}. We use existing development cohorts and make new training comparisons. These tests concern the effects of supervision on new examples within a research program, with prior access to results on those examples.
+We train Qwen3-8B and OLMo~3~7B instruction models \citep{qwen,olmo} for one epoch with rank-16 adapters \citep{lora} and three paired seeds. SQL writers train on 520 BIRD questions and review proposals from the two backbones on BIRD and Spider development databases \citep{bird,spider}. We deliberately retain many ties, about 70\%. Python writers train on 216 LiveCodeBench problems (110 ties) and review OLMo and Phi-4 proposals on 800 function problems from the APPS training split \citep{lcb,apps,phi}. These new training comparisons use development cohorts we studied earlier. Section~\ref{sec:transfer} changes both the tasks and the proposers.
 
 \paragraph{Where it matters which proposal the writer follows.}
 Exactly one proposal passes on 460 BIRD, 305 Spider and 192 APPS problems. We evaluate every writer on every such conflict under both orders and with no suggestions. The two orders use the same candidates. These are conditional accuracies. Section~\ref{sec:use} returns to complete workloads.
@@ -52,20 +52,5 @@ Under \pfirst{} we find 1,034 events and no mirrors (Table~\ref{tab:events}). In
 
 On 392 conflicts both queries execute or both programs pass the two visible tests. \pfirst{} still produces the paired error with two exact wrong copies on 205 distinct problems (Table~\ref{tab:visible}). A rule that rejects proposals failing this screen could not separate these pairs.
 
-\begin{table}[t]
-\tabhead\tight
-\begin{tabular}{lrrrrrr}
-\toprule
-&\multicolumn{2}{c}{BIRD}&\multicolumn{2}{c}{Spider}&\multicolumn{2}{c}{APPS}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Writer & All & Opp. & All & Opp. & All & Opp. \\
-\midrule
-\rows{scale}
-\bottomrule
-\end{tabular}
-\caption{Larger writers. $C_{\pall}$ and $C_{\popp}$ in pp. One seed per comparison, descriptive only.}
-\label{tab:scale}
-\end{table}
-
 \paragraph{Larger writers.}
-We see the same direction in nine single-seed comparisons at larger scales. We use the 14B version of Qwen3, Mistral Small 24B and the 32B version of OLMo~3.1 \citep{mistral,qwen,olmo} (Table~\ref{tab:scale}). Mistral on APPS loses 24.2~pp of the contrast under opposition and passes no problems alone in either opposed fit. Its tendency to follow a slot tells us little about losing an unaided capability. We retain this failure and separate the two claims.
+We see the same direction in nine single-seed comparisons at larger scales. We use the 14B version of Qwen3, Mistral Small 24B and the 32B version of OLMo~3.1 \citep{mistral,qwen,olmo} (Table~\ref{tab:scale}). Mistral on APPS loses 24.2~pp of the contrast under opposition and passes no problems alone in either opposed fit. We therefore have no evidence of losing a correct unaided solution in this panel.

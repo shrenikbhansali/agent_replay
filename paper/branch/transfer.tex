@@ -1,0 +1,27 @@
+\section{Do different proposals change the result?}
+\label{sec:transfer}
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{llrrrrr}
+\toprule
+Task & Writer & $n$ & First & Opposed & Next & Pair\\
+\midrule
+\rows{transfer}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{New proposals on new tasks.} $C$ in pp for three assignments on $n$ conflicts. Pair counts the opposite mistakes in Table~\ref{tab:events} for \pfirst{} out of $3n$ problem--seed pairs. No mirror cases. The last two rows pool the same problems.}
+\label{tab:transfer}
+\end{table}
+
+The original writers could exploit a familiar style or even recognize answers from their own backbone. We next change both Python solvers to families absent from training, Mistral Small 24B and Granite 3.3 8B \citep{mistral,granite}. We use the extended tests on all 164 HumanEval+ and 378 MBPP+ problems in the pinned releases \citep{evalplus,mbpp}. Neither solver nor writer receives these tests.
+
+We fixed the comparison before generating the proposals. Each writer trains again on LiveCodeBench alone. We ask for three signs on new conflicts. Does \pfirst{} induce the predicted gap? Is the gap still positive under \popp{}? Is the gap larger under \pfirst{} than under \pnext{}? We also test whether the two writers make the paired error more often than its mirror.
+
+All four predictions hold separately for both writers on both tasks, including the three seed signs and the adjusted intervals (Table~\ref{tab:transfer}, Appendix~\ref{app:transfer}). Moving the assignment one step later leaves zero paired errors. Even with the later tokens opposing the choice we find 91 paired errors for Qwen and 77 for OLMo.
+
+\paragraph{What does this mean in accuracy points?}
+Consider Qwen on the 111 conflicts. With credit for the first slot, the writer passes 91.9\% of the time when the passing solution is first but only 38.4\% when it is last. With credit for the last slot, the corresponding figures are 22.8\% and 97.6\%. With no suggestions the same writers score 76.0\% and 74.2\%.
+
+\paragraph{Across all problems.}
+Mistral supplies the sole passing program in 90 of 111 conflicts. On all 542 problems, returning Mistral's proposal scores 73.6\%. Under \pfirst{}, averaging the two orders and both histories, Qwen reaches 69.7\% with suggestions and 72.6\% alone. OLMo reaches 67.9\% and 67.4\%. A strong dependence on order can coexist with little benefit from the proposals.

@@ -30,6 +30,9 @@ from audit import (
     HEADING,
     heading,
     HEAD_N,
+    PLUS,
+    PLUS_ARM,
+    plus,
     events,
     total,
     value,
@@ -176,8 +179,8 @@ def title_fig():
     labels = [
         "All from split",
         "First difference",
-        "First vs. rest",
-        "One token later",
+        "Opposed",
+        "Next token only",
         "Later tokens",
     ]
     y = [0.451, 0.357, 0.263, 0.163, 0.072]
@@ -217,7 +220,7 @@ def across():
             ("tail", "Later", BLUE, "s"),
             ("next", "Next", GRAY, "^"),
         ],
-        [("full", "Together", BLUE, "s"), ("crossed", "Opposed", BRICK, "o")],
+        [("full", "All", BLUE, "s"), ("crossed", "Opposed", BRICK, "o")],
     ]
     for k, ax in enumerate(axes):
         ax.set_xlim(-15, 90)
@@ -1028,6 +1031,96 @@ def heading_tables():
             rows(key, raw)
 
 
+def plus_tables():
+    main, effects, absolute, cohorts, errors, tests = [], [], [], [], [], []
+    stable = read("evalplus/writers/fresh_stability_3s")
+    for t, label in PLUS.items():
+        for r in READERS:
+            x = plus(r)["results"][t]["main"]
+            z = x["scores"]
+            e = z["estimates"]
+            marks = z["events"]["First"]
+            prefix = [label, NAME[r]]
+            main.append(
+                [
+                    *prefix,
+                    z["n"],
+                    *[f(e[k]) for k in PLUS_ARM],
+                    marks["forward"]["event"]["n"],
+                ]
+            )
+            lite = stable["results"][r][t]["scores"]
+            tests.append(
+                [
+                    *prefix,
+                    *[
+                        ci(z["tests"][k])
+                        for k in ("contrast", "strength", "specific", "net")
+                    ],
+                ]
+            )
+            for k, stem in PLUS_ARM.items():
+                a = e[k]
+                tag = prefix + [k]
+                effects.append(
+                    [
+                        *tag,
+                        *[f(i) for i in a["per_seed"]],
+                        f(a),
+                        ci(a),
+                        f(lite["estimates"][k]),
+                    ]
+                )
+                w = z["writers"]
+                absolute.append(
+                    [
+                        *tag,
+                        *[
+                            f(w[stem + slot][u])
+                            for slot in "FL"
+                            for u in ("solo", "front", "back")
+                        ],
+                    ]
+                )
+                event = z["events"][k]
+                good = event["forward"]
+                errors.append(
+                    [
+                        *tag,
+                        event["joint"]["n"],
+                        good["event"]["n"],
+                        event["reverse"]["event"]["n"],
+                        *[good[kind]["n"] for kind in ("wrong", "four", "six")],
+                        good["event"]["distinct"],
+                        good["event"]["every"],
+                    ]
+                )
+                for slot in "FL":
+                    mode = stem + slot
+                    all_tasks = x["all"]["scores"][mode]
+                    cohorts.append(
+                        [
+                            *prefix,
+                            k + " " + slot,
+                            f(all_tasks["solo"]),
+                            *[
+                                f(x[group]["scores"][mode][order])
+                                for group in ("all", "both", "neither")
+                                for order in ("ab", "ba")
+                            ],
+                        ]
+                    )
+    for key, block in (
+        ("transfer", main),
+        ("ep_seeds", effects),
+        ("ep_abs", absolute),
+        ("ep_pass", cohorts),
+        ("ep_pair", errors),
+        ("ep_guard", tests),
+    ):
+        rows(key, block)
+
+
 def run(check=False):
     verify()
     title_fig()
@@ -1043,6 +1136,7 @@ def run(check=False):
     quality_tables()
     exchange_tables()
     heading_tables()
+    plus_tables()
     log = dict(
         inputs=dict(sorted(USED.items())),
         outputs={k: sha256(b).hexdigest() for k, b in sorted(FILES.items())},

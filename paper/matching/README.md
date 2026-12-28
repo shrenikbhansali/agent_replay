@@ -14,7 +14,10 @@ From this directory run the following.
 
 ~~~bash
 bash make.sh check
+bash make.sh review
 ~~~
+
+The last command checks the line-numbered review build in `build/review/matching.pdf` while keeping the tracked preprint intact.
 
 This checks the arithmetic and digests, regenerates exhibits in memory, compares the bytes to the committed copies, builds the paper, rejects LaTeX or bibliography warnings and text overflow, and checks the position of the main sections. For a fresh set of local artifacts use `bash make.sh all`. For just the already prepared PDF inputs use `bash make.sh pdf`. Use Python 3.10+, NumPy and Matplotlib. Different versions, font availability or renderers can change PDF bytes. `python3 audit.py` independently checks the aggregate records with the Python standard library.
 

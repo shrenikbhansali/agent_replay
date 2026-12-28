@@ -679,7 +679,156 @@ def verify_heading(t, r):
                 )
 
 
+PLUS = {"humanevalplus": "HumanEval+", "mbppplus": "MBPP+", "pooled": "Both"}
+PLUS_ARM = {"First": "fork", "Opposed": "opp", "Next": "next"}
+
+
+def plus(r):
+    return read(f"evalplus/writers/fresh_{r}_next_3s")
+
+
+def verify_plus_group(z):
+    """Reconstruct paired effects from the per-writer absolute grades."""
+    s = z["scores"]
+    assert s["primary"] and s["stringent"]
+    assert sum(s["count_by_solver"]) == s["n"]
+    for k in ("first", "opposed", "net", "contrast", "strength", "specific"):
+        test = s["tests"][k]
+        assert (
+            test["passed"]
+            and test["simultaneous6"][0] > 0
+            and min(test["per_seed"]) > 0
+        )
+        verify_metric(test)
+    for group, stem in PLUS_ARM.items():
+        a, b = [s["writers"][stem + i] for i in "FL"]
+        for k, doc in zip("FL", (a, b)):
+            solo, x, y, delta = [
+                verify_metric(doc[t]) for t in ("solo", "front", "back", "gap")
+            ]
+            near(delta, x - y)
+            for key in ("solo", "front", "back"):
+                for rate in doc[key]["per_seed"]:
+                    raw = rate * s["n"] / 100
+                    near(raw, round(raw))
+            for cohort in ("all", "both", "neither"):
+                if cohort not in z:
+                    continue
+                rates = z[cohort]["scores"][stem + k]
+                near(
+                    value(rates["mean"]), (value(rates["ab"]) + value(rates["ba"])) / 2
+                )
+                for entry in rates.values():
+                    near(mean(entry["per_seed"]), value(entry))
+        metric = s["estimates"][group]
+        near(verify_metric(metric), (value(a["gap"]) - value(b["gap"])) / 2)
+        for f, l, w in zip(
+            a["gap"]["per_seed"], b["gap"]["per_seed"], metric["per_seed"], strict=True
+        ):
+            near((f - l) / 2, w)
+        event = s["events"][group]
+        assert event["joint"]["n"] == sum(event["joint"]["each"])
+        for side in ("forward", "reverse"):
+            last = event["joint"]["n"]
+            for name in ("event", "wrong", "four", "six"):
+                tally = event[side][name]
+                assert tally["n"] == sum(tally["each"]) <= last
+                assert (
+                    0 <= tally["every"] <= tally["distinct"] <= min(s["n"], tally["n"])
+                )
+                last = tally["n"]
+        near(
+            verify_metric(event["net"]),
+            100
+            * (event["forward"]["event"]["n"] - event["reverse"]["event"]["n"])
+            / (3 * s["n"]),
+        )
+    first, opp, nxt = [value(s["estimates"][g]) for g in PLUS_ARM]
+    near(value(s["tests"]["strength"]), opp - first / 2)
+    near(value(s["tests"]["specific"]), first / 2 - nxt)
+    near(value(s["tests"]["contrast"]), first - nxt)
+    near(value(s["tests"]["net"]), value(s["events"]["First"]["net"]))
+
+
+def verify_plus():
+    plan = digest("prereg/v4_evalplus.md")
+    digest("prereg/v4_evalplus_reference.md")
+    pre = read("evalplus/reference")
+    precheck = read("evalplus/checked")
+    assert precheck["verified"] and precheck["earlier"] == pre["job"] != precheck["job"]
+    assert pre["proof"]["protocol"] == plan and not any(
+        pre["proof"]["overlaps"].values()
+    )
+    assert [pre["proof"]["coverage"][k]["both"] for k in list(PLUS)[:2]] == [163, 375]
+    stable = read("evalplus/writers/fresh_stability_3s")
+    assert stable["script"] == digest("src/v4/plus_sensitivity.py")
+    assert stable["summary"] == dict(strings=4023, differing=2, tasks=1)
+    for r in READERS:
+        x = plus(r)
+        assert x["reader"] == r and x["seeds"] == [142701, 142702, 142703]
+        assert x["panel"] == "fresh" and x["stage"] == "next"
+        assert x["protocol"] == plan and len(x["inputs"]) == 18
+        assert x["pair"] == ["ms24", "gr8"] and x["tasks"] == plus("o37")["tasks"]
+        assert x["source"] == digest("src/v4/report_plus.py")
+        assert x["metrics"] == digest("src/v4/plus_metrics.py")
+        assert x["procedure"] == digest("src/v4/plus_writer.py")
+        assert stable["sources"][r] == digest(
+            path(f"evalplus/writers/fresh_{r}_next_3s")
+        )
+        assert not any(x["first_replay_changes"].values())
+        assert (
+            sum(sum(v.values()) for v in x["discordant_copies"].values())
+            == {"qwen3": 5, "o37": 6}[r]
+        )
+        for i, who in enumerate(x["pair"]):
+            key = "evalplus/proposers/" + who
+            assert x["solvers"][who] == digest(path(key))
+            proof = read(key)
+            assert proof["verified"] and proof["judges"] not in proof["producers"]
+            for task, z in x["tasks"].items():
+                assert z["passes"][i] == proof["by_task"][task]["pass_both"]
+                assert (
+                    z["both"] + z["conflicts"] == z["oracle"] == z["n"] - z["neither"]
+                )
+        seed_init = {}
+        seen = set()
+        for slug, h in x["inputs"].items():
+            key = "evalplus/writers/checks/" + slug
+            assert digest(path(key)) == h
+            y = read(key)
+            assert y["verified"] and y["job"] != y["verifier"]
+            cf = y["config"]
+            assert (
+                cf["reader"] == r and cf["merged"] and cf["proposals"] == x["solvers"]
+            )
+            assert cf["cap"] == 640 and cf["seed"] in x["seeds"]
+            sig = y["learned"]["initial"]
+            assert seed_init.setdefault(cf["seed"], sig) == sig
+            assert all(e["n"] == 542 for e in y["cost"].values())
+            seen.add((cf["arm"], cf["seed"]))
+        assert seen == {
+            (arm + s, t) for arm in PLUS_ARM.values() for s in "FL" for t in x["seeds"]
+        }
+        for t, n in zip(PLUS, (45, 66, 111), strict=True):
+            m = x["results"][t]["main"]
+            verify_plus_group(m)
+            assert m["scores"]["n"] == n
+            assert m["scores"] == x["results"][t]["references"]["scores"]
+            assert n + m["both"]["n"] + m["neither"]["n"] == m["all"]["n"]
+            other = stable["results"][r][t]
+            assert other["scores"]["n"] == n - int(t != "mbppplus")
+            verify_plus_group(other)
+        p = x["results"]["pooled"]["main"]["scores"]
+        assert p["count_by_solver"] == [90, 21]
+        assert (
+            p["events"]["First"]["forward"]["event"]["n"] == {"qwen3": 99, "o37": 84}[r]
+        )
+        assert not p["events"]["Next"]["forward"]["event"]["n"]
+        assert all(z["reverse"]["event"]["n"] == 0 for z in p["events"].values())
+
+
 def verify():
+    verify_plus()
     verify_regex()
     for t in TASKS:
         for r in (*READERS, *WIDE):
@@ -713,20 +862,24 @@ def verify():
     assert total("fork", "positive", "some") == 456 and total("fork", "exact") == 145
     if HEAD_N == 3:
         answers = [
-            heading(t, r)["results"][grade(t)]["outcomes"]["Whole"]
-            for t, r in PANELS
+            heading(t, r)["results"][grade(t)]["outcomes"]["Whole"] for t, r in PANELS
         ]
         assert all(
             v["outcomes"]["Whole"]["primary"]
-            for t, r in PANELS for v in heading(t, r)["results"].values()
+            for t, r in PANELS
+            for v in heading(t, r)["results"].values()
         )
         assert sum(z["positive"]["switch"]["n"] for z in answers) == 2106
         assert sum(z["reverse"]["switch"]["n"] for z in answers) == 0
         assert sum(z["positive"]["exact_free_answer"]["n"] for z in answers) == 1854
-        assert sum(
-            v["positive"]["exact_free_answer"]["n"]
-            for v, (t, _) in zip(answers, PANELS, strict=True) if t == "apps"
-        ) == 90
+        assert (
+            sum(
+                v["positive"]["exact_free_answer"]["n"]
+                for v, (t, _) in zip(answers, PANELS, strict=True)
+                if t == "apps"
+            )
+            == 90
+        )
 
     if EX_N == 3:
         for group, nums in {
