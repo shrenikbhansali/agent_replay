@@ -26,3 +26,35 @@ This is a harder distinction than following a rubric, but the two same-grade alt
 
 \paragraph{A check across versions.}
 A historical and a revised H4 UltraFeedback file sometimes keep the winner and replace its negative with a different, equally rated response \citep{h4october,h4bin}. Which negative does Zephyr-7B-$\beta$ disfavor? On 5,615 of 6,954 such pairs (80.74\%), the earlier file's negative has lower $R_i$. In three one-epoch fits of low-rank adapters on the revised file, the rate drops to 37.98\%. The comparison links a release to a specific decision that the observed rating alone cannot identify. The datasets and training procedures differ in other ways as well (Appendix~\ref{app:matched}).
+
+\subsection{Which comparisons deserve review?}
+\label{sec:pool}
+
+If an auditor knows the original four responses, they may not know which pairs the training files actually compared. Do the tests in Section~\ref{sec:labels} still work?
+
+\paragraph{A harder review queue.}
+We add every comparison from Table~\ref{tab:roles} to the 13,479 shared comparisons and count each unordered pair under its question once. This adds 11,484 pairs absent from at least one file. None is a direct label reversal. The two models can legitimately disagree on an unobserved comparison. This expanded pool is a stress test with deliberately selected negatives.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Pool & Rule & AUC & Hits & Prec. & AP\\
+\midrule
+\rows{pools}
+\bottomrule
+\end{tabular}
+\caption{Searching for 2,859 reversals among 13,479 shared and 24,963 expanded pairs. AUC uses the ROC curve. Hits and precision refer to the first 1,348 reviews. Average precision (AP) uses the full ranking. Both precision measures are percentages.}
+\label{tab:pools}
+\end{table}
+
+\paragraph{Disagreement alone misleads.}
+Using the common supervised reference, the two models choose different winners in 2,809 shared pairs. Of these, 2,774 are real label reversals (98.75\%). The same rule flags 3,526 additional pairs in the expanded pool. Precision falls to 43.79\% even though no new labels changed.
+
+\paragraph{Prioritizing strong evidence.}
+With a reference, score a pair by
+\begin{equation}
+ c=-\operatorname{sign}(r_M r_O)
+          \min\{|r_M|,|r_O|\}.
+\end{equation}
+Among opposite decisions this ranks by the less confident model's absolute margin. Large positive values require both confident decisions and disagreement. At the original budget of 1,348 reviews, $c$ finds 1,262 reversals in the expanded pool (Table~\ref{tab:pools}). Without a reference, $|d|$ still finds 1,182. We provide a local tool that accepts response likelihoods, computes priorities before reading any labels, and evaluates the result when file assignments are available.

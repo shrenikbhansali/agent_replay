@@ -208,9 +208,49 @@ def verify_versions():
     assert flips["strict_all_unclipped"]["n"] == 154
 
 
+def verify_pool():
+    doc = read("fine/fp16/review_budget")
+    folder = DATA / "fine/fp16"
+    assert doc["inputs"] == digest(folder / "sibling_all.json")
+    assert doc["standalone"] == digest(ROOT / "demo/preference/review.py")
+    assert doc["protocol"] == digest(ROOT / "prereg/v4_review_budget.md")
+    assert doc["code_sha"] == digest(ROOT / "src/v4/review_budget.py")
+    panels = doc["panels"]
+    small, wide = panels["shared"], panels["wide"]
+    assert small["pairs"] == 13479 and wide["pairs"] == 24963
+    assert wide["pairs"] == small["pairs"] + wide["omissions"]
+    assert wide["prompts"] == 20069 and wide["unused"] == 4016
+    for model, first in small["views"].items():
+        broad = wide["views"][model]
+        for z in first, broad:
+            p = z["operating"]
+            assert p["hits"] + p["shared_false"] + p["extra_hits"] == p["flagged"]
+            near(p["precision"], p["hits"] / p["flagged"])
+            near(p["sensitivity"], p["hits"] / 2859)
+            near(p["false_rate"], (p["flagged"] - p["hits"]) / (z["rows"] - 2859))
+            if model != "difference":
+                assert p["flagged"] == z["positive"]["flagged"]
+                near(p["precision"], z["positive"]["precision"])
+            for k, x in z["budgets"].items():
+                near(x["precision"], x["expected"] / int(k))
+                near(x["recall"], x["expected"] / 2859)
+            for prior, prob in zip(doc["rates"], p["prior_precision"]):
+                near(
+                    prob,
+                    prior
+                    * p["sensitivity"]
+                    / (prior * p["sensitivity"] + (1 - prior) * p["false_rate"]),
+                )
+        assert first["operating"]["hits"] == broad["operating"]["hits"]
+    assert small["views"]["difference"]["operating"]["flagged"] == 1348
+    assert wide["views"]["base"]["operating"]["extra_hits"] == 3526
+    assert wide["views"]["base"]["budgets"]["1348"]["expected"] == 1262
+
+
 def verify():
     verify_pairs()
     verify_versions()
+    verify_pool()
     sums = h("orientation")
     main = sums["reports"]["standalone"]
     o = main["distinct"]

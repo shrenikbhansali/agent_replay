@@ -638,11 +638,35 @@ def versions():
     rows("versions", lines)
 
 
+def pools():
+    data = read("fine/fp16/review_budget")["panels"]
+    body = []
+    for key, name in [("shared", "Shared"), ("wide", "Expanded")]:
+        if body:
+            body.append(r"\midrule")
+        x = data[key]["views"]
+        for k, label in [("difference", r"$|d|$"), ("base", r"$c$")]:
+            a = x[k]
+            b = a["budgets"]["1348"]
+            body.append(
+                [
+                    name,
+                    label,
+                    f"{a['auc']:.3f}",
+                    sizes(int(b["expected"])),
+                    pc(b["precision"]),
+                    pc(a["average_precision"]),
+                ]
+            )
+    rows("pools", body)
+
+
 def run(check):
     verify()
     plot_utility()
     signals()
     versions()
+    pools()
     matrix()
     comparison()
     descriptive()

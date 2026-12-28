@@ -1,6 +1,6 @@
 # Which Answer Lost? Auditing Preference Labels in Released Language Models
 
-[Read the working draft](trace.pdf) · [Run the small public audit](../../demo/preference/README.md) · [See the campaign decisions](../../PAPER_V4_PLAN.md)
+[Read the working draft](trace.pdf) · [Review label changes](../../demo/preference/REVIEW.md) · [Audit the public files](../../demo/preference/README.md) · [See the campaign decisions](../../PAPER_V4_PLAN.md)
 
 Two public preference files sometimes contain exactly the same question and answers and choose opposite winners. A contrast of two released 13B policies gets the direction right on **2,856 of 2,859** such pairs. It also locates disagreements without seeing any preference labels. We ask how far that evidence reaches. Can a policy pick out a rejected answer among equally rated alternatives? Can a change in a dataset version reverse a model ranking? Does a policy that fits inverted labels also choose poorly on new questions?
 
@@ -17,6 +17,7 @@ From the repository root, use `bash paper/trace/make.sh check` with Python, NumP
 | Question | Evidence and limits |
 | --- | --- |
 | Can two models identify a discrepancy in labels? | [Protocol](../../prereg/v4_sibling.md), [five-model results](../../results/v4/fine/fp16/sibling_all.json), [joint decisions](../../results/v4/fine/fp16/joint_labels.json), [margins and review budgets](../../results/v4/fine/fp16/geometry.json). Precision among the top 10% depends on the disagreement rate in this particular pool. |
+| What if a file never compared those two options? | [Broader audit](../../results/v4/fine/fp16/review_budget.json), [tool](../../demo/preference/REVIEW.md). Adding 11,484 unpaired alternatives brings the precision of flagging every sign disagreement down from 98.75% to 43.79%. Prioritizing high margins finds 1,262 reversals in 1,348 reviews. The population mix is diagnostic. |
 | Does the release of the test data matter? | [Reconstruction](../../src/v4/split_reversal.py) combines the [October](../../results/v4/history/negative_main_3.json) and [revised](../../results/v4/history/policy.json) analyses into [symmetric panels](../../results/v4/history/split_reversal.json). Agreement with the benchmark flips by 22.34 points. The tests share 201 eligible questions and differ in grades and alternative answers. The comparison is retrospective. |
 | Did the publicly released comparison file choose minima? | [Reconstruction](../../results/v4/history/orientation.json), [reproduction instructions](../../demo/preference/README.md). Preserve the original scoring definition, ties and exclusions. The export alone cannot establish what was loaded during training. |
 | Which model matches which file? | [First seven](../../results/v4/history/head_readout.json), [next ten](../../results/v4/history/second.json), [independent calculation](../../results/v4/history/second_independent.json). The original assignment misses three in the second panel. Signed matching uses calibration. The [anonymous version](../../results/v4/history/unmatched.json) is retrospective. |

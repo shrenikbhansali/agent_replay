@@ -1076,3 +1076,20 @@ For a direct comparison, randomized complementary assignments hold both input se
 An initial exact lookup against the frozen assignment finds 901 historical strict comparisons that share the preferred answer but have a different alternative in the new strict training file. Of these, 243 were sampled into the 16,384-example natural panel before any of the modern models were trained. The others were eligible but not sampled. Compare these and 513 unchanged pairs (142 sampled). Reconstruct a second sample of strict H4 preferences split on which of two independently chosen subsets included the row, and a separate test of human-voted Arena preferences. The first group is particularly useful because excluding entire identical pairs does not eliminate the shared answer. The controlled fallback trial above tests a different claim about alternate negatives. We have verified the six first-seed adapter sources and auxiliary checks on tiny fixtures. No outcomes yet.
 
 Run `python3 -m v4.incidence_data` once in a CPU allocation, `reuse` and `reuse-rep` for GPUs as the corresponding initial fits complete, then `python3 -m v4.report_incidence qwen3 --n 1` and equivalent checks for OLMo and all seeds, with `--check` for verification.
+
+### 01:11 UTC · Why audit precision can collapse
+
+[Analysis design](prereg/v4_review_budget.md) · [Reanalysis](src/v4/review_budget.py) · [Aggregate](results/v4/fine/fp16/review_budget.json) · [Public tool](demo/preference/REVIEW.md)
+
+We took the two Tülu policies' original FP16 scores, deduplicated comparisons in either orientation, and added every pair from the same-grade omitted-answer panels. This yields 24,963 distinct token pairs under 20,069 normalized prompts. All 11,484 additions are unpaired in at least one file. The added alternatives test a practical problem. Real disagreement of two models can arise with no direct comparative label to recover.
+
+| Review rule | Precision on 13,479 shared | Precision on 24,963 expanded | Expanded recall |
+| --- | ---: | ---: | ---: |
+| Flag any opposite signs relative to SFT | 98.75% | 43.79% | 97.03% |
+| Keep the original 76.88 nat magnitude cutoff | 98.66% | 86.81% | 46.52% |
+| Review 1,348 largest policy differences | 98.66% | 87.69% | 41.34% |
+| Review 1,348 strongest signed minima relative to SFT | 100.00% | 93.62% | 44.14% |
+
+The binary sign rule adds 3,526 false alarms. Among 4,016 cases where at least one file used neither answer it flags 1,091. At the same absolute budget the reference-based margin retrieves 1,262 reversals. The two-model score finds 1,182. Average precision of the two-model score falls from 0.937 to 0.777. All 2,859 positives are shared between studies. The added negatives are deliberately sampled from a difficult population. These rates do not estimate a base rate for any other file. Even the shared-pair sign rule would have just 74.84% precision at one percent prevalence if both conditional rates were stable.
+
+The standalone Python auditor needs no model dependencies once supplied response scores. The research wrapper has verified every score, AUROC and top-decile precision against an independent calculation and checks its inputs against the five model receipts. The published tests include tied-score, order-invariance, malformed-input and privacy controls. The working paper now gives the stress test and its important negative result space in the main body.

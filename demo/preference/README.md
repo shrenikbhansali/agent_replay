@@ -4,6 +4,8 @@ Start here for the public-file part of the project. This directory runs separate
 
 [Protocol and original sources](../../prereg/v4_lineage.md) · [Readout plan](../../prereg/v4_head_readout.md) · [Checked numbers](../../results/v4/history/)
 
+For a five-record experiment with no downloads, try the [preference review tool](REVIEW.md). It ranks pairs for inspection using scores from two models and an optional common reference. The [harder queue](../../results/v4/fine/fp16/review_budget.json) includes alternatives that at least one training file never compared.
+
 ## A short demonstration
 
 The [Tülu 2.5 card](https://huggingface.co/datasets/allenai/tulu-2.5-preference-data/blob/main/README.md) specifies the average of the [HelpSteer](https://huggingface.co/datasets/nvidia/HelpSteer/blob/main/README.md) attributes except verbosity. Does `chosen` have the higher value? Reproduce the count two ways, with Python dictionaries and a SQLite join. Use Python 3.10+ with SQLite JSON functions and curl. This downloads about 74 MB if the files are absent. Starting in this directory,
