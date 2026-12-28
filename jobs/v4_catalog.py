@@ -444,6 +444,12 @@ if Path("results/v4/decode_exchange/enrolled").is_dir():
             f"decode_exchange run {mode} {r} {arm} {s}")
 
 
+if Path("results/v4/evalplus/checked.json").is_file():
+    for who,mins in [("ms24",52),("gr8",34),("q314",44),("o332",69),("gemma412",55),("phi14",46)]:
+        phase="fresh" if who in ("gr8","ms24") else "large" if who in ("q314","o332") else "extra"
+        mem=84 if who in ("ms24","o332","gemma412") else 55
+        add("ep-"+phase,f"ep-gen-{who}",mins,f"plus_generate run {who}",f"--mem {mem} --cpus 6")
+
 if Path("results/v4/two_orders/enrolled").is_dir():
     for panel,off,a,mode,r in product(("primary","transfer"),range(3),("oppF","oppL","base","sym","F","L","Lottery"),("python","sql"),R):
         if (off and a=="base") or not Path(f"results/v4/two_orders/enrolled/{panel}_{mode}_{r}.json").is_file():
