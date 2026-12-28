@@ -7,7 +7,7 @@ from . import ROOT, REPORT, NEW
 from . import keyfree_report
 import binary_law
 import binary_report
-import direct
+import direct_orders as direct
 import three_draws
 import keyfree
 

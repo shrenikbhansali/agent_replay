@@ -8,7 +8,7 @@ import numpy as np
 import binary_law as law
 import binary_report as report
 from keyfree import subset_mask
-from direct import limit
+from direct_orders import limit
 
 
 def choose(responses, heads, rng):
