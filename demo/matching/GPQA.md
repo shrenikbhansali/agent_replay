@@ -27,3 +27,31 @@ To check the random comparison and sharp **upper** bound alone, skip the search 
 - **Failure tests.** The verifier deliberately swaps opponents across sides, assigns one row twice and mislabels the beneficiary of a switch. Each corrupted construction must be rejected for the specified reason.
 
 This package audits the two public GPQA claims about scalar reward models. Scores computed for joint language-model judges have different inputs and numerical conventions. They require a separate reconstruction. The supplied source files contain no model responses, individual scores, pair assignments or model weights.
+
+## Check 2,880 six-judge score vectors
+
+The six judges choose between two displayed responses. GPQA and IFEval each have 512 rows of five comparisons. One judge earns 0, 1 or 2 units per orientation. The denominator is 10,240. Keep all thirteen scalar totals fixed. For each strict ordering we separately protect the winner's lead (`lead`) or each neighboring gap (`all`).
+
+~~~bash
+python3 audit_joint.py --negative
+python3 audit_joint.py --negative --cache "$store"
+~~~
+
+The first command needs only NumPy and the extracted files. It checks 720 orders per task and goal. For each, reconstruct the scores, adjacent gaps and edit counts by summing eight groups of 64 rows. Check that each reference total matches exactly. Check the integer upper bound in the limiting order from the eight grouped sums of row maxima. The five nonnegative weights multiply the adjacent gaps. Thirteen signed weights multiply the reference changes. For `lead` subtract the weights of the last four gaps, whose required sizes are one, before dividing by the first weight and rounding down. For `all` divide by the sum of all five weights. The result must equal the smallest achieved margin. Every submitted group must also respect both dual inequalities. Six negative tests per task damage the score, calibration, permutation coverage, maximum, multiplier and edit record.
+
+The second command also reconstructs all original reference totals from the pinned public data. It requires the files in the directory created above. Both commands **assume** the group counts and sums of maxima. A maliciously invented but internally consistent aggregate can pass. Neither check independently measures the individual judge decisions or proves that the row assignments exist.
+
+### Full row checks on privately computed inputs
+
+Grid files `gpqa.npy` and `ifeval.npy` have shape (512,5,5,2,6), with values 0, 0.5 or 1. In archive order, cross each correct occurrence with each incorrect occurrence. Score correct-left then correct-right. Judge order ABCDEF is OLMo 3 7B, Qwen3-8B, Qwen3-14B, Mistral Small 24B, Granite 3.3 8B and OLMo 3.1 32B. See the manuscript for the exact prompt, scoring rule, model revisions and numerical sensitivity. These grids require new model inference. The bundle omits private choices, generated text, grids and weights.
+
+With those two grids, seek fresh integer assignments for the limiting orders using SciPy. These commands assume a directory `grids` with the two arrays and the public cache from above.
+
+~~~bash
+python3 find_joint.py gpqa lead "$store" grids/gpqa.npy
+python3 find_joint.py ifeval all "$store" grids/ifeval.npy
+~~~
+
+Choose any order with `--order ABCDEF`. Use `--shard 0 1` for all 720 or, for example, `--shard 2 6` for one sixth. Use fresh output filenames for `--report`. Recalculate all terms on the supplied grids. The integer multipliers may prune choices but cannot make an infeasible test pass. Each success requires exact integer scores. A smaller recomputed upper bound can exclude a requested margin on the supplied grid. Timeouts and unsuccessful solver searches are inconclusive. Different hardware or instructions can change the grid and thereby the correct answer.
+
+With the **original** choices available locally, `audit_joint.py --cache "$store" --grids grids --selections path/to/local/choices` additionally reconstructs every assignment and every limiting row maximum. The optional input consists of six archives named `TASK_RULE_MARGIN_6_INDEX.npz` per task and goal with integer keys for the zero-based lexicographic permutation number. Values are length-512 integer vectors indexing the sorted legal opponent lists. The complete pass requires the exact private fingerprints. Use `find_joint.py` for independent reconstruction without those files.

@@ -3,6 +3,7 @@
 import argparse
 import ast
 import hashlib
+import json
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
@@ -36,11 +37,31 @@ def reduced(name):
 def members():
     data = {
         name: (HERE / name).read_bytes()
-        for name in ["ppe.py", "match.py", "find_gpqa.py", "audit_gpqa.py"]
+        for name in [
+            "ppe.py",
+            "match.py",
+            "find_gpqa.py",
+            "audit_gpqa.py",
+            "find_joint.py",
+            "audit_joint.py",
+        ]
     }
     data.update({name + ".py": reduced(name) for name in BUNDLES})
     for name, source in data.items():
         compile(source, name, "exec")
+    inc = HERE.parents[1] / "results/v4/matching/swap/incumbents"
+    coeff = {}
+    for task in ("gpqa", "ifeval"):
+        k = task + "_records.json"
+        data[k] = (inc / k).read_bytes()
+        source = json.loads((inc / (task + "_upper.json")).read_bytes())
+        coeff[task] = {
+            g: [w["gaps"] + w["controls"] for w in r]
+            for g, r in source["bounds"].items()
+        }
+    data["multipliers.json"] = json.dumps(
+        coeff, separators=(",", ":"), sort_keys=True
+    ).encode()
     data["README.md"] = (HERE / "GPQA.md").read_bytes()
     data["requirements.txt"] = b"numpy>=1.24\nscipy>=1.10\n"
     data["SHA256SUMS"] = (
