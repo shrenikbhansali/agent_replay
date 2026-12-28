@@ -489,7 +489,7 @@ if Path("results/v4/derivations/enrolled").is_dir():
         if arm!="base":
             group += "-pilot" if s==154401 else "-main"
         add(group,f"der-{reader}-{arm}-{s}",174 if arm=="base" else 211,
-            f"derivation_run run {reader} {arm} {s}","--cpus 6 --mem 66")
+            f"derivation_run run {reader} {arm} {s}","--gpu h200 --cpus 6 --mem 66")
 
 
 if Path("results/v4/prefix_link/enrolled").is_dir():

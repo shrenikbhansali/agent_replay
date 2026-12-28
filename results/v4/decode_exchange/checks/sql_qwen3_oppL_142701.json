@@ -1,0 +1,657 @@
+{
+  "config": {
+    "ancestor": "470ca7b96895e34449bd3b3acef1fbb29126d84401b60d774939616134d0972c",
+    "arm": "oppL",
+    "batch": 40,
+    "budget": 34000,
+    "cap": 224,
+    "enroll": "9823cd99411ef3f35bedabcbcfd2369ff0a9fc88ba714edae891d3f034fa7dab",
+    "identity": {
+      "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+    },
+    "inputs": "87d548eead8483d6b2743339001cab0b7dfd7642757b15736014641ab1d69745",
+    "limit": 8192,
+    "masks": "5a04e8df69218e3d8ef3832bf434681f219055957b5e89b71334d04f9dfe5a3f",
+    "mode": "sql",
+    "ordering": [
+      "free",
+      "proposal",
+      "before",
+      "after",
+      "output"
+    ],
+    "pairing": "7eaa7c5ab2218be03f4a222aeb4df3a0693bae26511ae19f7c3809afdee3afb7",
+    "previous": "6f099985d7932f771ba07db5fb96caca3bd6a67e0369714fa2f3d65f4514d7d2",
+    "procedure": "05f5c3c33d65ac3e4abfbe04766dd3beaf94eb0e860235d2d171775638bf7f35",
+    "program": "11c2d4a4e90ed11b9ba9cd1a98c911be1051c75664d82e4b7fdcbea1b30895ee",
+    "protocol": "277c4d2213cae455792aea71ddc031fa3adfe8ffe673a16bdd0f40a458a72b33",
+    "reader": "qwen3",
+    "replay_amendment": "d5709a2febb4fc7a065d890b1c36396692b50b7c5e31425bf8e9cd5cf2d99fbd",
+    "seed": 142701
+  },
+  "costs": {
+    "bird": {
+      "after0": {
+        "capped": 0,
+        "tokens": 19499
+      },
+      "after1": {
+        "capped": 0,
+        "tokens": 20536
+      },
+      "before0": {
+        "capped": 0,
+        "tokens": 19595
+      },
+      "before1": {
+        "capped": 0,
+        "tokens": 20469
+      },
+      "free0": {
+        "capped": 0,
+        "tokens": 19595
+      },
+      "free1": {
+        "capped": 0,
+        "tokens": 20469
+      },
+      "output0": {
+        "capped": 0,
+        "tokens": 20505
+      },
+      "output1": {
+        "capped": 0,
+        "tokens": 19595
+      },
+      "placebo0": {
+        "capped": 0,
+        "tokens": 19595
+      },
+      "placebo1": {
+        "capped": 0,
+        "tokens": 20469
+      },
+      "proposal0": {
+        "capped": 0,
+        "tokens": 20505
+      },
+      "proposal1": {
+        "capped": 0,
+        "tokens": 19595
+      },
+      "rerun0": {
+        "capped": 0,
+        "tokens": 19628
+      },
+      "rerun1": {
+        "capped": 0,
+        "tokens": 20469
+      }
+    },
+    "spider": {
+      "after0": {
+        "capped": 0,
+        "tokens": 11381
+      },
+      "after1": {
+        "capped": 0,
+        "tokens": 11744
+      },
+      "before0": {
+        "capped": 0,
+        "tokens": 10836
+      },
+      "before1": {
+        "capped": 0,
+        "tokens": 11868
+      },
+      "free0": {
+        "capped": 0,
+        "tokens": 10836
+      },
+      "free1": {
+        "capped": 0,
+        "tokens": 11868
+      },
+      "output0": {
+        "capped": 0,
+        "tokens": 11868
+      },
+      "output1": {
+        "capped": 0,
+        "tokens": 10836
+      },
+      "placebo0": {
+        "capped": 0,
+        "tokens": 10836
+      },
+      "placebo1": {
+        "capped": 0,
+        "tokens": 11868
+      },
+      "proposal0": {
+        "capped": 0,
+        "tokens": 11868
+      },
+      "proposal1": {
+        "capped": 0,
+        "tokens": 10836
+      },
+      "rerun0": {
+        "capped": 0,
+        "tokens": 10836
+      },
+      "rerun1": {
+        "capped": 0,
+        "tokens": 11847
+      }
+    }
+  },
+  "counts": {
+    "bird": {
+      "after0": {
+        "counts": {
+          "strict": 280,
+          "success": 314,
+          "valid": 339
+        },
+        "status": {
+          "invalid": 121,
+          "ok": 339
+        }
+      },
+      "after1": {
+        "counts": {
+          "strict": 253,
+          "success": 278,
+          "valid": 315
+        },
+        "status": {
+          "invalid": 145,
+          "ok": 315
+        }
+      },
+      "before0": {
+        "counts": {
+          "strict": 366,
+          "success": 408,
+          "valid": 445
+        },
+        "status": {
+          "invalid": 15,
+          "ok": 445
+        }
+      },
+      "before1": {
+        "counts": {
+          "strict": 272,
+          "success": 299,
+          "valid": 366
+        },
+        "status": {
+          "invalid": 90,
+          "limit": 4,
+          "ok": 366
+        }
+      },
+      "free0": {
+        "counts": {
+          "strict": 366,
+          "success": 408,
+          "valid": 445
+        },
+        "status": {
+          "invalid": 15,
+          "ok": 445
+        }
+      },
+      "free1": {
+        "counts": {
+          "strict": 272,
+          "success": 299,
+          "valid": 366
+        },
+        "status": {
+          "invalid": 90,
+          "limit": 4,
+          "ok": 366
+        }
+      },
+      "output0": {
+        "counts": {
+          "strict": 272,
+          "success": 300,
+          "valid": 366
+        },
+        "status": {
+          "invalid": 89,
+          "limit": 5,
+          "ok": 366
+        }
+      },
+      "output1": {
+        "counts": {
+          "strict": 366,
+          "success": 408,
+          "valid": 445
+        },
+        "status": {
+          "invalid": 15,
+          "ok": 445
+        }
+      },
+      "placebo0": {
+        "counts": {
+          "strict": 366,
+          "success": 408,
+          "valid": 445
+        },
+        "status": {
+          "invalid": 15,
+          "ok": 445
+        }
+      },
+      "placebo1": {
+        "counts": {
+          "strict": 272,
+          "success": 299,
+          "valid": 366
+        },
+        "status": {
+          "invalid": 90,
+          "limit": 4,
+          "ok": 366
+        }
+      },
+      "proposal0": {
+        "counts": {
+          "strict": 272,
+          "success": 300,
+          "valid": 366
+        },
+        "status": {
+          "invalid": 89,
+          "limit": 5,
+          "ok": 366
+        }
+      },
+      "proposal1": {
+        "counts": {
+          "strict": 366,
+          "success": 408,
+          "valid": 445
+        },
+        "status": {
+          "invalid": 15,
+          "ok": 445
+        }
+      },
+      "rerun0": {
+        "counts": {
+          "strict": 366,
+          "success": 408,
+          "valid": 445
+        },
+        "status": {
+          "invalid": 15,
+          "ok": 445
+        }
+      },
+      "rerun1": {
+        "counts": {
+          "strict": 272,
+          "success": 299,
+          "valid": 366
+        },
+        "status": {
+          "invalid": 90,
+          "limit": 4,
+          "ok": 366
+        }
+      }
+    },
+    "spider": {
+      "after0": {
+        "counts": {
+          "strict": 160,
+          "success": 171,
+          "valid": 208
+        },
+        "status": {
+          "invalid": 97,
+          "ok": 208
+        }
+      },
+      "after1": {
+        "counts": {
+          "strict": 135,
+          "success": 142,
+          "valid": 180
+        },
+        "status": {
+          "invalid": 125,
+          "ok": 180
+        }
+      },
+      "before0": {
+        "counts": {
+          "strict": 245,
+          "success": 261,
+          "valid": 298
+        },
+        "status": {
+          "invalid": 7,
+          "ok": 298
+        }
+      },
+      "before1": {
+        "counts": {
+          "strict": 147,
+          "success": 155,
+          "valid": 240
+        },
+        "status": {
+          "invalid": 65,
+          "ok": 240
+        }
+      },
+      "free0": {
+        "counts": {
+          "strict": 245,
+          "success": 261,
+          "valid": 298
+        },
+        "status": {
+          "invalid": 7,
+          "ok": 298
+        }
+      },
+      "free1": {
+        "counts": {
+          "strict": 147,
+          "success": 155,
+          "valid": 240
+        },
+        "status": {
+          "invalid": 65,
+          "ok": 240
+        }
+      },
+      "output0": {
+        "counts": {
+          "strict": 147,
+          "success": 155,
+          "valid": 240
+        },
+        "status": {
+          "invalid": 65,
+          "ok": 240
+        }
+      },
+      "output1": {
+        "counts": {
+          "strict": 245,
+          "success": 261,
+          "valid": 298
+        },
+        "status": {
+          "invalid": 7,
+          "ok": 298
+        }
+      },
+      "placebo0": {
+        "counts": {
+          "strict": 245,
+          "success": 261,
+          "valid": 298
+        },
+        "status": {
+          "invalid": 7,
+          "ok": 298
+        }
+      },
+      "placebo1": {
+        "counts": {
+          "strict": 147,
+          "success": 155,
+          "valid": 240
+        },
+        "status": {
+          "invalid": 65,
+          "ok": 240
+        }
+      },
+      "proposal0": {
+        "counts": {
+          "strict": 147,
+          "success": 155,
+          "valid": 240
+        },
+        "status": {
+          "invalid": 65,
+          "ok": 240
+        }
+      },
+      "proposal1": {
+        "counts": {
+          "strict": 245,
+          "success": 261,
+          "valid": 298
+        },
+        "status": {
+          "invalid": 7,
+          "ok": 298
+        }
+      },
+      "rerun0": {
+        "counts": {
+          "strict": 245,
+          "success": 261,
+          "valid": 298
+        },
+        "status": {
+          "invalid": 7,
+          "ok": 298
+        }
+      },
+      "rerun1": {
+        "counts": {
+          "strict": 145,
+          "success": 153,
+          "valid": 239
+        },
+        "status": {
+          "invalid": 66,
+          "ok": 239
+        }
+      }
+    }
+  },
+  "engine": {
+    "clock": "2026-12-23 23:11:59",
+    "executor_sha256": "e361ae28b8b3b34f7395f083a6c708ab2b7c26262c4aa05ae6eff6baea646f82"
+  },
+  "flags": {
+    "bird": {
+      "after": {
+        "aligned": 0,
+        "both_ended": 460,
+        "candidate_is_first": 179,
+        "changed": 142,
+        "exchange": 0,
+        "exchange_source": 0,
+        "matched": 460,
+        "output_diff": 179,
+        "reached": 460,
+        "swap_on_matched": 0
+      },
+      "before": {
+        "aligned": 0,
+        "both_ended": 460,
+        "candidate_is_first": 179,
+        "changed": 0,
+        "exchange": 0,
+        "exchange_source": 0,
+        "matched": 460,
+        "output_diff": 179,
+        "reached": 460,
+        "swap_on_matched": 0
+      },
+      "free": {
+        "aligned": 0,
+        "both_ended": 460,
+        "candidate_is_first": 179,
+        "changed": 0,
+        "exchange": 0,
+        "exchange_source": 0,
+        "matched": 460,
+        "output_diff": 179,
+        "reached": 460,
+        "swap_on_matched": 0
+      },
+      "output": {
+        "aligned": 179,
+        "both_ended": 460,
+        "candidate_is_first": 179,
+        "changed": 179,
+        "exchange": 177,
+        "exchange_source": 177,
+        "matched": 460,
+        "output_diff": 179,
+        "reached": 460,
+        "swap_on_matched": 177
+      },
+      "placebo": {
+        "both_ended": 460,
+        "diverged": 0
+      },
+      "proposal": {
+        "aligned": 179,
+        "both_ended": 460,
+        "candidate_is_first": 179,
+        "changed": 179,
+        "exchange": 177,
+        "exchange_source": 177,
+        "matched": 460,
+        "output_diff": 179,
+        "reached": 460,
+        "swap_on_matched": 177
+      },
+      "rerun": {
+        "both_ended": 460,
+        "diverged": 2
+      }
+    },
+    "spider": {
+      "after": {
+        "aligned": 0,
+        "both_ended": 305,
+        "candidate_is_first": 172,
+        "changed": 134,
+        "exchange": 0,
+        "exchange_source": 0,
+        "matched": 305,
+        "output_diff": 172,
+        "reached": 305,
+        "swap_on_matched": 0
+      },
+      "before": {
+        "aligned": 0,
+        "both_ended": 305,
+        "candidate_is_first": 172,
+        "changed": 0,
+        "exchange": 0,
+        "exchange_source": 0,
+        "matched": 305,
+        "output_diff": 172,
+        "reached": 305,
+        "swap_on_matched": 0
+      },
+      "free": {
+        "aligned": 0,
+        "both_ended": 305,
+        "candidate_is_first": 172,
+        "changed": 0,
+        "exchange": 0,
+        "exchange_source": 0,
+        "matched": 305,
+        "output_diff": 172,
+        "reached": 305,
+        "swap_on_matched": 0
+      },
+      "output": {
+        "aligned": 172,
+        "both_ended": 305,
+        "candidate_is_first": 172,
+        "changed": 172,
+        "exchange": 172,
+        "exchange_source": 172,
+        "matched": 305,
+        "output_diff": 172,
+        "reached": 305,
+        "swap_on_matched": 172
+      },
+      "placebo": {
+        "both_ended": 305,
+        "diverged": 0
+      },
+      "proposal": {
+        "aligned": 172,
+        "both_ended": 305,
+        "candidate_is_first": 172,
+        "changed": 172,
+        "exchange": 172,
+        "exchange_source": 172,
+        "matched": 305,
+        "output_diff": 172,
+        "reached": 305,
+        "swap_on_matched": 172
+      },
+      "rerun": {
+        "both_ended": 305,
+        "diverged": 2
+      }
+    }
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "grades_sha": "2200ec743158b20bc3dd8d7718a81f4cce4b1479ebc764fc549026858065ed72",
+  "job": "8032427",
+  "learned": {
+    "final": "715f47cb459c80f4b405aededc2426ab64f4172cbf341a8fca4442e5e2971f00",
+    "initial": "3b0aa2471ea84790ac050bd2eba9d91ef3c8a25eb3490caa57fdd84773754ba3",
+    "schedule": "6006797ee6605282b73284301551ab264874ea616dd734b4cf45ce943e57e496",
+    "training_seconds": 363.5185026929248
+  },
+  "prior_match": false,
+  "seconds": 1569.8269387909677,
+  "source": "9adb76ee61122aafcde0329373e5f492563a2625bed0def589e0f975cd7eb756",
+  "text_sha": "b05e9852b0be86a809f199ffb2173bb96c658328f48230a579e7d2de8cf77f27",
+  "train": true,
+  "verifier": "8033342",
+  "work": {
+    "bird": {
+      "actual": 130,
+      "diagnostics": {
+        "incidental": 880,
+        "incidental_diff": 3,
+        "repeat": 460,
+        "repeat_diff": 2
+      },
+      "free_batches": 26,
+      "seconds": 853.5241075099912
+    },
+    "spider": {
+      "actual": 80,
+      "diagnostics": {
+        "incidental": 437,
+        "incidental_diff": 6,
+        "repeat": 305,
+        "repeat_diff": 2
+      },
+      "free_batches": 16,
+      "seconds": 342.8884852050105
+    }
+  }
+}
