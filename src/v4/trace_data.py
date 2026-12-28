@@ -76,8 +76,8 @@ def tokenize(reader, tok):
     tr = []
     for i, q, gold, s, t, x, y in original():
         prompts = [
-            v.encode(tok, reader, p.display(q, l, r, "choose"))
-            for l, r in [(s, t), (t, s)]
+            v.encode(tok, reader, p.display(q, left, r, "choose"))
+            for left, r in [(s, t), (t, s)]
         ]
         ok = [x.final == gold, y.final == gold]
         targets = [
@@ -93,8 +93,8 @@ def tokenize(reader, tok):
         tr.append([i, prompts, targets, early])
     ev = []
     for task, uid, q, gold, (s, x), (t, y) in g.roster("o37", "test"):
-        for j, (l, r) in enumerate([(s, t), (t, s)]):
-            prompt = v.encode(tok, reader, p.display(q, l, r, "choose"))
+        for j, (left, r) in enumerate([(s, t), (t, s)]):
+            prompt = v.encode(tok, reader, p.display(q, left, r, "choose"))
             ev.append([f"{uid}:{j}", prompt])
     assert len(ev) == 16058 and len({k for k, prompt in ev}) == len(ev)
     assert len({q[0] for q in tr}) == len(tr)
