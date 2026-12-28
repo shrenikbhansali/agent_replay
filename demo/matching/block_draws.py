@@ -42,7 +42,7 @@ def sum_law(x, w, size, ks, expected):
         off += shift
         if len(k) > 1:
             factors[k] += 1
-    f = law.multiply(list(factors.items()))
+    f = law.multiply([(list(k), n) for k, n in factors.items()])
     total = int(sum(f))
     assert (
         total > 0
