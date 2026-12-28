@@ -72,7 +72,8 @@ def arguments(provider, cli, model, dest, inputs):
             "--input-format",
             "stream-json",
             "--output-format",
-            "json",
+            "stream-json",
+            "--verbose",
             "--model",
             model,
             "--effort",
@@ -107,6 +108,27 @@ def arguments(provider, cli, model, dest, inputs):
     ], body
 
 
+def claude_result(stream, expected):
+    """A Claude Code stream includes other messages before the final answer."""
+    started = False
+    result = None
+    for line in stream.splitlines():
+        if not line.strip():
+            continue
+        item = json.loads(line)
+        if item.get("type") == "system" and item.get("subtype") == "init":
+            if item.get("model") != expected or item.get("tools") != []:
+                raise ValueError("Unexpected model or enabled tools")
+            started = True
+        if item.get("type") == "result":
+            if result is not None:
+                raise ValueError("Multiple results")
+            result = item
+    if not started or not result or expected not in (result.get("modelUsage") or {}):
+        raise ValueError("Claude model identity missing or different")
+    return result
+
+
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
@@ -132,7 +154,11 @@ def main():
     cli = args.cli or provider
     if os.path.sep in cli:
         cli = str(Path(cli).resolve(strict=True))
-    model = args.model or ("opus" if provider == "claude" else "gpt-6.3-astra")
+    model = args.model or (
+        "claude-opus-5-5" if provider == "claude" else "gpt-6.3-astra"
+    )
+    if provider == "claude" and model != "claude-opus-5-5":
+        parser.error("The Claude review protocol uses claude-opus-5-5 at high effort.")
     with tempfile.TemporaryDirectory(prefix="manuscript-") as tmp:
         folder = Path(tmp)
         inputs = prepare(args.packet, folder, args.paper, args.prior, args.reply)
@@ -157,7 +183,7 @@ def main():
                 "Check CLI version, authentication and model access."
             )
         if provider == "claude":
-            result = json.loads(trial.stdout)
+            result = claude_result(trial.stdout, model)
             if result.get("is_error", True) or result.get("subtype") != "success":
                 raise SystemExit("The model did not return a successful review")
             review = result["result"]

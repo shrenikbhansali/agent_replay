@@ -9,7 +9,7 @@ python3 review_cli.py claude branch branch
 python3 review_cli.py claude matching matching
 ~~~
 
-A live call uses a separately installed, signed-in Claude Code or Codex CLI. This sends the review request to the selected service and can incur charges. For each call, the CLI must already have access to the requested model. Use `--cli` to provide its path if it is outside PATH. No credentials belong in this directory. For example, to request a single initial review of either paper using the Claude Code system prompt replacement option, run the corresponding command.
+A live call uses a separately installed, signed-in Claude Code or Codex CLI. This sends the review request to the selected service and can incur charges. For each call, the CLI must already have access to the requested model. The Claude review uses [Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) with high effort. The script pins the model, replaces the system prompt, disables tools, and checks the model reported at initialization and completion. Use `--cli` to provide its path if it is outside PATH. No credentials belong in this directory. For example, to request a single initial review of either paper using the Claude Code system prompt replacement option, run the corresponding command.
 
 ~~~bash
 python3 review_cli.py claude branch branch --submit --out branch-initial.md
