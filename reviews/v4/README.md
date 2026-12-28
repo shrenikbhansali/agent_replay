@@ -38,3 +38,9 @@ done
 ```
 
 Reviews are working documents. Verify arithmetic, novel ideas and cited sources against the research record before adopting changes. Never represent a draft comment as an external evaluation. Track manuscript choices separately in the [campaign plan](../../PAPER_V4_PLAN.md) and [experiment log](../../CAMPAIGN_V4.md).
+
+### A second technical discussion
+
+The [new request](matching/winner-request.md) gave a fresh Codex reviewer the proposed sharp probability result, arithmetic, checker, legality code and deterministic quota decoder. The reviewer saw none of the earlier reviews. It used the same role and model as above with high reasoning effort. It did not have the released scores, compressed tables, reader or a tool for running code. Its [response](matching/codex-winner.md) concerns that note only. The scores it supplied despite the request for a discussion are not ratings of a finished revision.
+
+This exchange changed the proposed lead of the evaluation paper. We checked the reviewer's equality observation, reverified the construction using the independent enumeration and added [limits on dependence within a prompt](../../prereg/v4_prompt_bounds.md). The [anonymous certificate bundle](../../paper/matching/winners.zip) now includes all of these checks, with [a short guide](../../demo/matching/WINNER.md).

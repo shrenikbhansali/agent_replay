@@ -56,7 +56,17 @@ def describe(z, used):
                 items.append(f"Identical bytes supplied above at {used[digests[k]]}.")
                 continue
             used[digests[k]] = ref
-            if len(part) > 100000 and k.endswith(".json"):
+            if k.startswith("winners/") and k.endswith(".json"):
+                state = json.loads(part)
+                for s in state["schedules"]:
+                    v = s.pop("counts")
+                    s["omitted_counts_rows"] = len(v)
+                    s["supplied_first_counts"] = v[0]
+                items.append(
+                    "EXCERPT. Complete integer quotas omitted after the first row of each schedule. Full file hashes above."
+                )
+                items.append(json.dumps(state, separators=(",", ":")))
+            elif len(part) > 100000 and k.endswith(".json"):
                 items.append(
                     "EXCERPT. The complete archive has all 720 orders per case. This display retains "
                     "the record for the limiting order in each case and the corresponding multiplier. "
@@ -75,7 +85,7 @@ def build(folder, dest):
     src = folder / "build/review" / (paper + ".pdf")
     zs = [folder / "supplement.zip"]
     if paper == "matching":
-        zs.append(folder / "feedback.zip")
+        zs.extend([folder / "feedback.zip", folder / "winners.zip"])
     else:
         assert paper == "branch"
         zs.append(folder / "lists.zip")
