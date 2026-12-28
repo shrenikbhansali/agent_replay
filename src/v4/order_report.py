@@ -34,7 +34,7 @@ def handle(tag, subset, support, check):
         table=sha256_file(meta),
         config=[tag, subset, support],
         methods=digests,
-        code=sha256_file(__file__),
+        implementation=sha256_file(__file__),
         roster=names,
         results=info,
         numpy=np.__version__,
