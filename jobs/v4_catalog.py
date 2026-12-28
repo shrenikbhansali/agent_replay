@@ -443,7 +443,7 @@ if Path("results/v4/derivations/enrolled").is_dir():
         group="der-base" if arm=="base" else "der-" + ("early" if arm in ("Early","Late") else "log")
         if arm!="base":
             group += "-pilot" if s==154401 else "-main"
-        add(group,f"der-{reader}-{arm}-{s}",67 if arm=="base" else 136,
+        add(group,f"der-{reader}-{arm}-{s}",174 if arm=="base" else 211,
             f"derivation_run run {reader} {arm} {s}","--cpus 6 --mem 66")
 
 
