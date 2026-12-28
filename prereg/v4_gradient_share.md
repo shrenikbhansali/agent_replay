@@ -17,3 +17,7 @@ Report $\|\sum_u g_{ju}\|$, $\|\sum_u g_{Tu}\|$, their cosine and the share $\|\
 ## Decision
 
 A FIRST share above 80% at initialization makes numerical dominance plausible on that panel. Do not describe the result as surprising on the basis of token counts. Below that, simple norm dominance is a poorer explanation but remains possible. If the controls carry usable signal, follow with a *new* comparison in which suffix intervention strength matches or exceeds FIRST at initialization, with matched input strings, token totals and base credit. Require intervention effects on disjoint evaluation problems. In all cases the more ambitious evidence-use claim requires targets that cannot be copied and separate competence tests.
+
+## Identifying a challenging single later token
+
+**17:50 UTC, before any diagnostic run.** The [other reviewer's proposal](../reviews/v4/branch/codex-beyond.md) sharpens this test. On a tie with at least one later position $k$ present and different in both answers, choose the position with maximum sum of the four symmetric unweighted loss terms at initialization (earliest on a tie). This choice uses teacher-forced training examples only. Track its signed contrast as well as FIRST, NEXT and the full suffix. Report eligibility and FIRST on the same subset. Use the initial choice at the later checkpoint. Later comparisons must keep ineligible ties symmetric in every group. We may identify a design from these diagnostic measurements, but must fix it before training those policies.
