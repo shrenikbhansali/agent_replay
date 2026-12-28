@@ -110,7 +110,7 @@ def panel(folder, record, task, tok):
         off_list=int((ids < 0).sum()),
         copy_not_top=int(np.sum(match & ~top)),
         top_not_copy=int(np.sum(top & ~match)),
-        maximum_ok=int((peak // 2 == labels[:, None]).sum()),
+        maximum_ok=int(((peak >= 0) & (peak % 2 == labels[:, None])).sum()),
         maximum_tied=int((peak < 0).sum()),
         marginal_ok=int((body == labels[:, None]).sum()),
         marginal_tied=int((body < 0).sum()),
