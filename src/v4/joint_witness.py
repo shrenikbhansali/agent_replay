@@ -114,7 +114,7 @@ def study(task, rule, margin, part, check, seconds, shards, hard):
         grid=ref.GRID,
         leaders=ref.LEADERS,
         proof=sha256_file(proof),
-        code=code,
+        implementation_digests=code,
         task=task,
         judges=models,
         references=names,

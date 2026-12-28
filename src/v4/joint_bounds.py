@@ -22,7 +22,7 @@ def study(task, check):
         protocol=PLAN,
         grid=ref.GRID,
         leaders=ref.LEADERS,
-        code=[
+        implementation_digests=[
             sha256_file(s)
             for s in (__file__, rb.__file__, ref.__file__, anchored.__file__)
         ],
