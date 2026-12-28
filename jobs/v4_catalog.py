@@ -450,6 +450,25 @@ if Path("results/v4/evalplus/checked.json").is_file():
         mem=84 if who in ("ms24","o332","gemma412") else 55
         add("ep-"+phase,f"ep-gen-{who}",mins,f"plus_generate run {who}",f"--mem {mem} --cpus 6")
 
+if Path("results/v4/evalplus/checked.json").is_file():
+    directory = Path("results/v4/evalplus/proposers")
+    for panel,pair in [("fresh",("ms24","gr8")),("large",("o332","q314")),("extra",("gemma412","phi14"))]:
+        if not all((directory/(k+".json")).exists() for k in pair):
+            continue
+        for off,a,r in product(range(3),("forkF","forkL","oppF","oppL","nextF","nextL","sym","base","allF","allL",
+                                        "WholeF","WholeL","AtF","AtL","AwayF","AwayL","Neutral"),R):
+            if a=="base" and off:
+                continue
+            hd=a[0].isupper()
+            s=(155101 if hd else 142701)+off
+            key = a[:-1].lower() if a.endswith(("F","L")) else ("neutral" if hd else "control")
+            kind="heading" if hd else "opposition" if a.startswith("opp") else "token"
+            if a!="base" and not Path(f"runs/v4/{kind}/python_{r}_{a}_{s}/checked.json").is_file():
+                continue
+            phase="main" if off else "pilot"
+            minutes=45 if hd or panel=="fresh" else 29
+            add(f"ep-{panel}-{key}-{phase}",f"ef-{panel}-{r}-{a}-{s}",minutes,f"plus_writer run {panel} {r} {a} {s}","--mem 54")
+
 if Path("results/v4/two_orders/enrolled").is_dir():
     for panel,off,a,mode,r in product(("primary","transfer"),range(3),("oppF","oppL","base","sym","F","L","Lottery"),("python","sql"),R):
         if (off and a=="base") or not Path(f"results/v4/two_orders/enrolled/{panel}_{mode}_{r}.json").is_file():
