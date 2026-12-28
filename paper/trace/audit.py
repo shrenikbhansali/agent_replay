@@ -199,6 +199,40 @@ def verify_versions():
     assert (
         sum(split["check"]["kind"].values()) == split["check"]["common_strict"] == 201
     )
+    removal = h("split_current")
+    assert digest(DATA / "history/split_reversal.json") == removal["source"]
+    revised = removal["current"]
+    for key, left, right in [
+        ("all", "unchanged", "no_ordered"),
+        ("no_ordered", "reversed", "no_pair"),
+        ("no_pair", "winner", "other absent"),
+    ]:
+        cell = revised[key]
+        parts = [revised[k] for k in (left + " " + right).split()]
+        assert cell["n"] == sum(x["n"] for x in parts)
+        for model, cols in cell["estimates"].items():
+            for metric, value in cols.items():
+                near(
+                    value["point"],
+                    sum(
+                        x["estimates"][model][metric]["point"] * x["n"] for x in parts
+                    )
+                    / cell["n"],
+                )
+    for key, group in (("all", "all"), ("absent", "clean"), ("all_uncut", "unclipped")):
+        check = tests[group]["current"]
+        assert check["n"] == revised[key]["n"]
+        for model in ("public", "released"):
+            near(
+                check["estimates"][model]["win"]["point"],
+                revised[key]["estimates"][model]["win"]["point"],
+            )
+    for k, n, delta in [
+        ("no_pair", 1191, 8.26), ("winner", 929, 12.56), ("winner_strict", 883, 12.08)
+    ]:
+        assert revised[k]["n"] == n
+        near(revised[k]["estimates"]["public_minus_released"]["win"]["point"], delta, .005)
+
     flips = original["reversal"]
     assert flips["strict_all"]["n"] == flips["strict"]["n"] == 225
     assert (
