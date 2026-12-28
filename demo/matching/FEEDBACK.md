@@ -1,18 +1,21 @@
 # Checking the one-bit experiment
 
-A reviewer can recompute the public results with Python 3.10+ and NumPy 1.24+ on a CPU. No GPU, optimizer, hidden scoring grid, training run, paper repository or private credentials are required. Use a **new** temporary directory for the public inputs and local outputs. Only the two files pinned in `ppe.py` are downloaded (about 160 MiB). The scripts check their SHA-256 digests. Respect the original release terms. Assertions must be enabled.
+A reviewer can recompute the public results with Python 3.10+, NumPy 1.24+ and SciPy 1.10+ on a CPU. No GPU, optimizer, hidden scoring grid, training run, paper repository or private credentials are required. Use a **new** temporary directory for the public inputs and local outputs. Only the two files pinned in `ppe.py` are downloaded (about 160 MiB). The scripts check their SHA-256 digests. Respect the original release terms. Assertions must be enabled.
 
 ~~~bash
 sha256sum -c SHA256SUMS
-python3 -m unittest test_feedback test_rectangle
+python3 -m unittest test_feedback test_rectangle test_guard test_renewal
+python3 renewal.py
 store=$(mktemp -d)
 python3 feedback.py "$store" --download --task all --save "$store/table.json"
 python3 check_feedback.py "$store" "$store/table.json"
 python3 rectangle.py "$store" --task all --save "$store/proof.json"
 python3 report_feedback.py "$store/table.json" "$store/proof.json"
+python3 guard.py "$store" --task all --save "$store/guard.json"
+python3 check_guard.py "$store" "$store/guard.json" --save "$store/verified.json"
 ~~~
 
-To work offline, copy `data.zip` and `board.json` from the pinned releases into `$store` and omit `--download`. The two saved tables are newly computed outputs. No copy is shipped here. To inspect only GPQA, omit `--task all` in both calls and skip the last command. The tiny counterexamples run as part of the unit tests without any data. Enabling `orjson` is optional.
+To work offline, copy `data.zip` and `board.json` from the pinned releases into `$store` and omit `--download`. The two saved tables are newly computed outputs. No copy is shipped here. To inspect only GPQA, omit `--task all` in both calls and skip the report_feedback.py command. The tiny counterexamples run as part of the unit tests without any data. Enabling `orjson` is optional.
 
 ## What is sampled
 
@@ -24,3 +27,30 @@ For each of the five tasks keep the recorded rows, answer occurrences, sides and
 * `report_feedback.py` cross-checks those tables and prints the consequences of comparing two other models on rows selected using A, with the same equal task weights as in the paper.
 
 The report covers the 13 scalar models available for all five tasks. It excludes the length baseline. It recovers the released pair accuracy, a supplemental measurement within the larger suite. The additional scorer runs in the paper, including its controlled test starting from a fixed release, require new neural model calls and are outside this public-input demonstration.
+
+## Dropping a position and preserving a distribution
+
+`guard.py` measures all five positions, just the queried position and the remaining four. The effect is the difference in B minus A between a refresh on A's win and a refresh on A's miss. Dropping a position leaves other occurrences of its opponent eligible. `check_guard.py` enumerates both draws and all positions separately for these cases, then tests excluding both old response identities. The last version changes the scoring target. It keeps only old assignments and queries for which **all** new files would leave a score, and only rows with some eligible query. Coverage appears in `verified.json`.
+
+The programs verify full assignment probability flow under conditional refresh and compute the expected number of changed opponent IDs. They use two different assignment implementations to solve the maximum-change problem. One supplies checked integer duals. The other also favors changing as many rows as possible. All percentages condition on these fixed models and answers. The numbers count edits, not utility or independence from the old release.
+
+## Reusing the protected proposal
+
+`renewal.FeedbackPlan` takes a matrix of legal assignments and a position fixed independently of the random old test. Each row in this matrix is one possible assignment for a single benchmark question and generator. Columns are fixed comparison positions. Entries are integer opponent identifiers. Use distinct assignment vectors. The default samples uniformly from the assignments keeping the queried opponent. Optional positive weights specify a different reference distribution. With a uniform distribution, `maximize=True` uses a deterministic permutation within each protected class. It maximizes the number of changed opponent positions and then the number of changed rows.
+
+~~~python
+from itertools import permutations
+import numpy as np
+from renewal import FeedbackPlan
+rng = np.random.default_rng(42)
+options = np.array(list(permutations([3, 4, 5])))
+old = options[rng.integers(len(options))]
+k = int(rng.integers(options.shape[1]))
+plan = FeedbackPlan(options, k, maximize=True)
+# Toy rule on the one observed comparison.
+correct = old[k] != 5
+new = plan.sample(old, triggered=correct, rng=rng)
+assert new[k] == old[k]
+~~~
+
+Fix the policy before seeing any result. The old assignment must come from the stated distribution. The decision to refresh may depend on the selected display alone, including an independent random tie coin. Every model sees the same new assignment. This preserves the marginal law over new tests. It does not make successive releases independent, make a fixed hand-chosen historical file unbiased or cover outcomes from different positions. A singleton class cannot move. The example enumerates a finite legal set, so time and space grow quickly with the row size.

@@ -20,12 +20,17 @@ def pack(dest):
             "test_rectangle",
             "check_feedback",
             "report_feedback",
+            "guard",
+            "check_guard",
+            "test_guard",
+            "renewal",
+            "test_renewal",
         )
     }
     for f, b in data.items():
         compile(b, f, "exec")
     data["README.md"] = (HERE / "FEEDBACK.md").read_bytes()
-    data["requirements.txt"] = b"numpy>=1.24\n"
+    data["requirements.txt"] = b"numpy>=1.24\nscipy>=1.10\n"
     data["SHA256SUMS"] = "".join(
         f"{sha256(payload).hexdigest()}  {name}\n"
         for name, payload in sorted(data.items())
