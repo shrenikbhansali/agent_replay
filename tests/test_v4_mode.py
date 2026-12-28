@@ -1,3 +1,6 @@
+import numpy as np
+from v4 import mode_data as data
+from v4 import report_mode as report
 import unittest
 from itertools import zip_longest
 from collections import Counter
@@ -70,3 +73,36 @@ class EightPaths(unittest.TestCase):
         z[2, 0, 1] += 1
         with self.assertRaises(AssertionError):
             d.assemble(self.a, self.b, self.h, [self.x, self.y], True, "PF", z)
+
+
+class ModeEffects(unittest.TestCase):
+    def test_eight_calls_and_mirror(self):
+        winners = np.arange(14) % 2
+        y = {}
+        for arm in data.ARMS:
+            majority = int(arm.endswith("F"))
+            uses = 1 - majority if arm.startswith("M") else majority
+            choice = np.repeat([uses, uses, majority], 2) ^ np.tile([0, 1], 3)
+            copy = np.tile(choice[None, :, None], (3, 1, len(winners)))
+            tags = np.zeros_like(copy)
+            tags[:, 4:] = 3
+            y[arm] = [(copy == winners).astype(int), tags, copy]
+        z = report.summarize(y, winners, np.arange(14))
+        self.assertTrue(z["primary"] and z["forced"] and z["auxiliary"])
+        self.assertTrue(z["passed"]["specific"])
+        self.assertEqual(z["exchange"]["modal_exact"]["n"], 42)
+        self.assertEqual(z["reverse"]["cases"]["n"], 0)
+        changed = {a: [1 - x, g, 1 - t] for a, (x, g, t) in y.items()}
+        v = report.summarize(changed, winners, np.arange(14))
+        self.assertFalse(v["primary"])
+        self.assertEqual(v["reverse"]["modal_exact"]["n"], 42)
+        self.assertEqual(v["exchange"]["cases"]["n"], 0)
+        y["ML"][1][2, 1, 3] = 1
+        y["PF"][2][0, 0, 4] = -1
+        x = report.summarize(y, winners, np.arange(14))["exchange"]
+        self.assertEqual(x["cases"]["n"], 42)
+        self.assertEqual(x["modal_exact"]["n"], 40)
+
+
+if __name__ == "__main__":
+    unittest.main()
