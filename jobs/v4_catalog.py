@@ -414,6 +414,19 @@ if Path("results/v4/heading_tree/enrolled").is_dir():
         add(group, f"tree-{task}-{who}-{arm}-{seed}", 34 if task=="sql" else 29,
             f"tree_score run {task} {who} {arm} {seed}")
 
+if Path("results/v4/matching/swap/committee/inputs").is_dir():
+    for task,name in product(("gpqa","ifeval"),("phi14","gemma412")):
+        file=Path(f"results/v4/matching/swap/committee/inputs/{name}.json")
+        if not file.exists():
+            continue
+        z=json.loads(file.read_text())["tables"][task]
+        minutes=20+int(z["total_tokens"]/(205000 if name=="phi14" else 170000))
+        add("committee-"+task, f"cmt-{name}-{task}",minutes,
+            f"committee_gemma run {task}" if name=="gemma412" else f"committee_score run {name} {task}",
+            "--cpus 6 --mem 78 --gpu h200")
+
+
+
 if Path("results/v4/matching/swap/enrolled").is_dir():
     tasks = ("gpqa", "rmb", "ifeval", "mbpp_plus", "math", "mmlu_pro")
     for t, name in product(tasks, ("gr8","o37","qwen3","q314","ms24","o332","q257")):
