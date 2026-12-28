@@ -160,7 +160,8 @@ def read(task, mode, reader, arm, rep, p, ix):
 
         assert proof["engine"]["screen"] == sha256_file(apps_screen.__file__)
     else:
-        assert proof["engine"]["sql"] == load_json(REPORT / "published_regrade.json")["executor"]
+        sql = load_json(REPORT / "published_regrade.json")
+        assert proof["engine"] == dict(executor_sha256=sql["executor"], clock=sql["clock"])
     assert proof["grades"] == sha256_file(folder / "grades.json")
     assert proof["text_hash"] == sha256_file(folder / "solutions.json")
     grades = load_json(folder / "grades.json")[task]
@@ -297,6 +298,7 @@ def run(task, reader, n):
         task=task,
         reader=reader,
         plan=d.PRE,
+        analysis=sha256_file(__file__),
         receipts=inputs,
         n=n,
         size=len(p.rows),
