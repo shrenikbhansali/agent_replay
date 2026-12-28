@@ -52,6 +52,21 @@ class Cases(unittest.TestCase):
                     hit += check(ds, list(zip(x, y)), k)
         assert hit > 30
 
+    def test_cancellation(self):
+        from audit_loss import no_offset
+
+        # Adding a constant -1 and +1 change to two deterministic units
+        # leaves every total unchanged. A forced local loss alone is useless.
+        draws = [np.array([0, 1, 0]), np.array([1]), np.array([-1])]
+        assert sum(int(v.min()) for v in draws) == 0
+        assert not no_offset(draws)
+        assert no_offset(draws[:2])
+        baseline = [Counter({(1, 0): 1, (-2, 0): 1})]
+        extra = [Counter({(0, 1): 1}), Counter({(0, -1): 1})]
+        info = t.guard(baseline + extra, 1, [1], Q(1, 2))
+        assert Q(info["tests"]["1"]["upper"]) == Q(1, 2)
+        assert Q(info["tests"]["1"]["lower"]) == Q(1, 2)
+
     def test_group(self):
         x = [
             np.array([[0, 1], [2, 1]], np.uint8),

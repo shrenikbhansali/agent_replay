@@ -76,6 +76,12 @@ def grades(root, rewards):
     return old, fresh, labels, summary
 
 
+def no_offset(losses):
+    # A forced local loss can be canceled by a different, negative loss
+    # even when the total minimum is zero. Require no local increases.
+    return all(np.min(v) >= 0 for v in losses)
+
+
 def explore(before, after, claims):
     ds = [u[:, B] - v[:, B] for u, v in zip(before, after, strict=True)]
     hist = [
@@ -117,7 +123,7 @@ def explore(before, after, claims):
             allowed = below | (at & (Q(int((~below).sum()), n) > p))
             best_low += int((v[allowed, B] - v[allowed, A]).max())
         ans = dict(share=str(p), unavoidable=str(forced), loser_ceiling=best_low)
-        if result["best_loss"] >= 0 and best_low < 1 and k == 1:
+        if no_offset(ds) and best_low < 1 and k == 1:
             ans["strict_upper"] = str(p - forced)
         if k > result["worst_loss"] and best_low < 1:
             ans["strict_exact"] = str(p)
