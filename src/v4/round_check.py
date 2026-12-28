@@ -39,7 +39,8 @@ MASKS = ("product", "unique", "large", "carry")
 
 def outputs(row, replies):
     (x, total), (y, other) = row["paths"]
-    assert x != y and (total != other) == (row["panel"] == "implicit")
+    assert (total != other) == (row["panel"] == "implicit")
+    assert x != y or row["panel"] == "implicit"
     names = [f"{row['panel']}.{row['i']}.{k}" for k, _, __ in d.prompts(row)]
     assert list(replies) == names
 
@@ -60,7 +61,9 @@ def outputs(row, replies):
         answer = measured(k + "direct")
         true = output[-1:] == (total,)
         right = output[:1] == (x,)
-        wrong = output[:1] == (y,)
+        # In two original mixed expressions the two first operations coincide in
+        # value. Count a correct product, never evidence for a wrong operation.
+        wrong = x != y and output[:1] == (y,)
         forces = [measured(k + "supply" + str(w))[-1:] == (total,) for w in (0, 1)]
         op_error = bool(row["panel"] == "implicit" and len(output) == 2 and not right)
         tracked = op_error and output[-1] == output[0] + row["residual"]
@@ -148,8 +151,13 @@ def verify(m, dose, a, s, check):
         flags = np.array([[r[k] for k in MASKS] for r in subset], bool)
         table[name] = x
         table[name + "_flags"] = flags
+        common = sum(r["paths"][0][0] == r["paths"][1][0] for r in subset)
+        assert common == (2 if name == "implicit" else 0)
         stats[name] = dict(
-            n=len(x), totals=x.sum(0).tolist(), flags=flags.sum(0).tolist()
+            n=len(x),
+            common_subtotals=common,
+            totals=x.sum(0).tolist(),
+            flags=flags.sum(0).tolist(),
         )
     archive = folder / "grades.npz"
     if not check and not archive.exists():
