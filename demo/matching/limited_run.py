@@ -53,7 +53,7 @@ def evaluate(args):
         workload = [
             (args.root, key, h)
             for key, h in hdr.items()
-            if key.startswith(("original_", "joint_"))
+            if key.startswith(("original_", "joint_")) and "_rmb_" not in key
         ]
         assert len(workload) == 10
         fn = public
