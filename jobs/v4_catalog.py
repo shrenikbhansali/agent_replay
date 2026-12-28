@@ -178,6 +178,11 @@ if Path("results/v4/orientation_trial/complete/enrollment.json").exists():
         )
 
 
+if Path("results/v4/rubric/enrollment.json").is_file():
+    for name in ("mean", "overall", "base"):
+        add("rubric", f"rub-{name}", 102, f"rubric {name}", "--cpus 6 --mem 99")
+
+
 if Path("results/v4/fourway/enrollment.json").is_file():
     for name in ("mean", "overall", "base"):
         add("fourway", f"fw-{name}", 110, f"fourway {name}", "--cpus 6 --mem 99")
