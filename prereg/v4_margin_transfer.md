@@ -1,0 +1,17 @@
+# Transfer guarantees for a distribution already optimized on an older table
+
+**28 December 2026, 17:08 UTC.** A secondary analysis following [the original test](v4_blind_transfer.md). We have seen that the original runner-only rule misses a majority on whole questions with a new FP16 replay (48.50%) and with the added system context (12.62%). The latter also fails at row level. The BF16 comparison has yet to run. This extension cannot change the verdict of the original two-thirds test. Its goal is to connect sensitivity to the finite margin in the sharp result. All the old cases below were computed before seeing the new grades.
+
+## What can survive a change in the target's scores?
+
+Consider the scalar GPQA setting. Keep all twelve rivals' grades fixed. Change only the target B's grades on the *same* options. Repeat on individual rows and on whole question vectors with product marginals. Use every [already optimized margin](v4_tight_rounding.md) $k=1,13,26,52$ and all three grading perturbations from the original test. The primary new question is whether **every** old distribution attaining the maximum with a lead of 52 decisions still gives B an outright majority on the FP16 and BF16 measurements. The larger instruction change could eliminate any guarantee. Include a lead of 26 in the new measurement as a second target. Do not reselect a distribution, rival, task or perturbation.
+
+For any old optimizer attaining the single-rival cap $p$ against A, the success event $H$ gives B exactly $k$ over A, and at least $k$ over every rival. Each unit must exhaust its mass above the local cutoff against A. It can use any feasible amount of each option exactly at that cutoff, subject to the prescribed total. Outside $H$ only the cutoff or lower scores remain. Write $D_i$ for old B credit minus new B credit on unit $i$.
+
+On $H$ a new lead of at least $l$ over everyone is equivalent to $\sum_i D_i \le k-l$. Thus bound its loss probability for **all** such laws as follows.
+
+* For each unit take all the required upper mass and fill any cutoff from the options with largest $D_i$. This gives a stochastic upper envelope on the conditional loss. Apply the usual integrated quantile bound to the sum of these conditional losses at $k-l+1$, then subtract the resulting fraction from one and multiply by $p$. A support-wise sufficient condition for no loss is $\sum_i\max D_i\leq k-l$. Also give the unconditional envelope $p-U(\sum_i D_i\ge k-l+1)$.
+* Use the opposite sign and $\sum_i(-D_i)\ge l-k$ for an upper bound on success on $H$. On the complement use the corresponding lower mass by **old** gap and most favorable tied mass by **new** gap, bounding the chance against A alone. These stochastic envelopes grant additional freedom at ties and need not be jointly feasible.
+* Verify on small complete enumerations including tied cutoffs and negative losses, and independently check the support criterion on the actual measured differences. Report inconclusive bounds as such. The calculation bounds the fate of already attaining distributions, with no use of new grades to choose them. This is a statement about the specified perturbations, with no promise for further changes.
+
+A particular distribution with an especially favorable transfer result would be a weaker claim. The interpretable result, if there is one, is the margin cost of guarding against remeasurement, including cases where no robustness follows. All margins refer to the actual integer event, with 2,560 decisions.
