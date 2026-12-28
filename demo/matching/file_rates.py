@@ -38,7 +38,7 @@ def weights(y):
     return [[d[int(e)] for e in y] for d in (h, low_weights)]
 
 
-def dist(rows, b, a, probs=None, save=False):
+def dist(rows, b, a, probs=None, save=False, extra=None):
     mass = 1
     low = 0
     series = np.array([1], dtype=object)
@@ -46,7 +46,11 @@ def dist(rows, b, a, probs=None, save=False):
         w = probs[i] if probs is not None else [Q(1, len(row))] * len(row)
         assert sum(w) == 1 and min(w) >= 0
         freq = Counter()
-        for s, p in zip(row[:, b] - row[:, a], w, strict=True):
+        gap = row[:, b] - row[:, a]
+        if extra:
+            j, u, v = extra
+            gap = u * gap + v * (row[:, j] - row[:, b])
+        for s, p in zip(gap, w, strict=True):
             if p:
                 freq[int(s)] += p
         if len(freq) == 1:
@@ -62,7 +66,8 @@ def dist(rows, b, a, probs=None, save=False):
         mass *= d
         low += min(freq)
     assert sum(series) == mass and min(series) >= 0
-    win = Q(sum(series[max(0, 1 - low) :]), mass)
+    cutoff = extra[1] if extra else 1
+    win = Q(sum(series[max(0, cutoff - low) :]), mass)
     tie = Q(int(series[-low]), mass) if 0 <= -low < len(series) else Q(0)
     if not save:
         return win, tie
@@ -117,7 +122,18 @@ def work(inp):
             pmf["low"]["mean"]
         )
         assert encode(runner) == pmf["independent"]["win"]
-        assert int(lo * 10**15) == 1406194730
+        # If j ties or beats b after b beats a, all these linear combinations
+        # reach u. Taking the minimum tail for each j sharpens the simple bound.
+        fail = sum(
+            min(
+                dist(rows, b, a, extra=(j, u, v))[0]
+                for u, v in [(1, 1), (2, 1), (3, 1), (4, 1), (3, 2), (5, 2)]
+            )
+            for j in range(13)
+            if j not in (a, b)
+        )
+        assert lo <= runner - fail and int((runner - fail) * 10**15) == 1406194730
+        result["sharper"] = encode(runner - fail)
         result["plot"] = pmf
     return name, result
 
