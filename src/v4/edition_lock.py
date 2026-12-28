@@ -3,7 +3,7 @@
 import argparse
 import numpy as np
 from tiebench import load_json, save_json, sha256_file, hx
-from . import edition_data as d, edition_score as scorer, refresh_lock as base
+from . import edition_data as d, edition_verify as scorer, refresh_lock as base
 import one_bit as bit
 
 N = base.N

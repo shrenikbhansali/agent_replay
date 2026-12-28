@@ -4,7 +4,7 @@ import argparse
 
 import numpy as np
 from tiebench import sha256_file, load_json, save_json
-from . import edition_data as d, edition_score as score, edition_lock as freeze
+from . import edition_data as d, edition_verify as score, edition_lock as freeze
 from . import report_refresh as r
 
 bit = freeze.bit
