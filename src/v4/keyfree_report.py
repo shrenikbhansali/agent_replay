@@ -6,7 +6,9 @@ import numpy as np
 from tiebench import load_json, sha256_file, save_json
 from . import NEW, REPORT, ROOT
 import keyfree as k
-import binary_law, binary_report, score_columns
+import binary_law
+import binary_report
+import score_columns
 
 PIN = "c8f91b079676b7a54484b4952e107d483c98116f9d373f4b41beeeec0828f3b4"
 
