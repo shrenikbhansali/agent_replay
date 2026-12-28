@@ -48,3 +48,27 @@ All 70 accuracy entries for the 13 shared scalar models and length control repro
 * [verify.py](verify.py) independently enumerates all 120 permutations, filters duplicate vectors, reproduces all 468 contrasts' ranges and means, and checks the six top-two probabilities by counting paths with arbitrary-precision integers. Small adversarial, constant-score and exhaustive fixtures are in [test_matching.py](test_matching.py).
 
 An optimized range is deliberately sensitive to a builder who has both evaluated models' scores. [The next test](../../prereg/v4_ppe_transfer.md) withholds those scores on the test task.
+
+## Can the effect transfer?
+
+[Fixed design](../../prereg/v4_ppe_transfer.md) · [Implementation](transfer.py) · [Full results](../../results/v4/matching/transfer.json)
+
+```sh
+python3 transfer.py "$store" ../../results/v4/matching/ppe.json \
+  --check ../../results/v4/matching/transfer.json
+```
+
+A common easy versus hard test chosen by five disjoint reward models reverses 1/28 aggregate comparisons among the remaining eight. Both tests keep the leader. For each pair separately, using all 11 remaining models to set difficulty reverses 4/78.
+
+We can also ask how a pair of models differed on the **other four** tasks. For each possible assignment, count each model's correct decisions and center that count within the row. On the four training tasks, regress the target contrast on all other centered counts including the length control. A ridge penalty and row weights are fixed in advance. Choose the lowest and highest predicted gaps on the fifth task, revealing the two target models' scores only for evaluation. Every pair gets its own two tests, so the following is a count of contrasts across many different tests. It gives no single new ranking.
+
+| Task | In predicted direction / 78 | Median shift in pp | Shuffled median | Reversals among originally strict pairs | Gap of original top two, opposing tests |
+|---|---:|---:|---:|---:|---:|
+| MATH | 69 | 1.45 | 0.33 | 4/78 | +5.39 to +6.95 |
+| MMLU-Pro | 65 | 1.21 | 0.06 | 7/78 | +7.03 to +9.02 |
+| GPQA | 69 | 1.74 | 0.31 | 15/77 | +2.19 to +2.73 |
+| MBPP+ | 65 | 1.12 | −0.22 | 2/78 | +6.15 to +6.55 |
+| IFEval | 73 | 1.95 | −0.74 | 14/78 | −0.55 to +2.38 |
+| Equal-task mean | 72 | 1.64 | −0.09 | 11/78 | +4.34 to +5.99 |
+
+For the mean, the median predicted-direction shift recovers 7.03% of each contrast's available full-information span. All 11 reversals had an original gap below one point. One reversal goes against the intended direction. Eight of the 13 models participate in the 11 reversals. Five reversals involve no InternLM model. A single predeclared permutation yields three reversals and 36 shifts in the predicted direction. The targets are known on the training tasks and the 78 contrasts share data and models. Treat this as a finite demonstration of transfer. It cannot measure prevalence of strategic selection or give a population p-value.

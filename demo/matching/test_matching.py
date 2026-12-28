@@ -141,5 +141,44 @@ class Bounds(unittest.TestCase):
         self.assertEqual((w, t), (1.0, 0.0))
 
 
+class Transfer(unittest.TestCase):
+    def test_common_and_model_exclusion(self):
+        import transfer as t
+
+        rng = np.random.default_rng(4721)
+        counts = np.array([3, 5, 1, 6, 4])
+        x = rng.integers(0, 6, (counts.sum(), 14))
+        s = dict(
+            n=counts,
+            rows=np.repeat(np.arange(len(counts)), counts),
+            starts=counts.cumsum() - counts,
+        )
+        base = t.common_index(s, x)
+        tmp = x.copy()
+        tmp[:, t.TEST] = -100
+        assert np.array_equal(t.common_index(s, tmp), base)
+        coef = np.ones((14, 78))
+        coef[t.I, np.arange(78)] = coef[t.J, np.arange(78)] = coef[-1, :] = 0
+        a, b = t.decisions(s, x, coef)
+        for h, (i, j) in enumerate(zip(t.I, t.J)):
+            q = np.delete(x[:, :-1], [i, j], axis=1).sum(1)
+            for lo, hi, n, u in zip(a[:, h], b[:, h], counts, s["starts"]):
+                self.assertEqual(lo, u + np.argmin(q[u : u + n]))
+                self.assertEqual(hi, u + np.argmax(q[u : u + n]))
+
+    def test_positive_transfer_and_swapping(self):
+        import transfer as t
+
+        z = np.zeros((4, 14))
+        z[:, 2] = [-1, 1, 2, -2]
+        z[:, 0] = z[:, 2]
+        g = z.T @ z / len(z)
+        b = t.fit(g, g, 0, 1)
+        assert b[2] > 0 and b[0] == b[1] == 0
+        np.testing.assert_allclose(b, -t.fit(g, g, 1, 0))
+        direct = t.direct_fit([dict(z=z, weight=np.ones(4) / 4)], 0, 1)
+        np.testing.assert_allclose(b[2:], direct)
+
+
 if __name__ == "__main__":
     unittest.main()
