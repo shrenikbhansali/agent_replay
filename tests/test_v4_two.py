@@ -93,3 +93,77 @@ class TwoOrders(unittest.TestCase):
                         z, torch.tensor(target), reduction="sum"
                     )
                     self.assertAlmostEqual(float(total), want, places=5)
+
+
+class TwoStatistics(unittest.TestCase):
+    def test_both_histories_obey_opposite_slots_and_have_useful_content(self):
+        from v4 import two_metrics as m
+        import numpy as np
+
+        n = 10
+        x = np.zeros((2, 3, 4, 2, n))
+        content = np.tile([1, -1], n // 2)
+        ok = np.array([content == 1, content == -1], int)
+        public = np.ones_like(ok)
+        for i, s in enumerate([3, -3]):
+            x[i, :, 0, 0] = content + s
+            x[i, :, 0, 1] = content - s
+            x[i, :, 1] = -content
+        z = m.summary(
+            x,
+            ["F", "L"],
+            ok,
+            public,
+            np.ones((n, 2)),
+            np.ones(n, bool),
+            np.arange(n),
+            1500,
+        )
+        for k, v in {
+            "gain": 50.0,
+            "balanced": 50.0,
+            "displaced": 100.0,
+            "fixed_A": 50.0,
+            "fixed_B": 50.0,
+        }.items():
+            self.assertEqual(z["tests"][k]["point"], v)
+        self.assertTrue(z["recovered"])
+        self.assertTrue(z["useful"])
+        self.assertEqual(z["sets"]["all"]["by_arm"]["F"]["on_disagreement"], 100.0)
+        self.assertEqual(z["sets"]["conflict"]["scores"]["separate"], 50.0)
+
+    def test_one_class_and_no_public_conflicts(self):
+        from v4 import two_metrics as m
+        import numpy as np
+
+        x = np.zeros((2, 1, 4, 2, 7))
+        ok = np.zeros((2, 7), int)
+        ok[1] = 1
+        z = m.summary(
+            x, ["F", "L"], ok, ok, np.ones((7, 2)), np.zeros(7, bool), np.arange(7), 200
+        )
+        self.assertIsNone(z["tests"]["balanced"])
+        self.assertFalse(z["recovered"])
+        self.assertEqual(z["sets"]["both_public"], dict(n=0))
+        self.assertEqual(z["tests"]["fixed_A"]["point"], 0)
+        self.assertEqual(z["sets"]["all"]["scores"]["even"], 50)
+        self.assertEqual(z["sets"]["all"]["fallback"]["even"], 100)
+
+    def test_disappearing_database_interval(self):
+        from v4 import two_metrics as m
+        import numpy as np
+
+        a = m.Resample(np.arange(3), 3, 2000)
+        masks = [np.array([1, 0, 0], bool), np.array([0, 1, 1], bool)]
+        z = a.summary(np.full((3, 3), 0.5), masks, -0.5, 0.5)
+        self.assertGreater(z["missing"], 300)
+        self.assertEqual(z["simultaneous6"], [0.0, 50.0])
+        self.assertFalse(z["passed"])
+
+    def test_full_score_uses_common_prefix(self):
+        from v4 import two_metrics as m
+        import numpy as np
+
+        measured = dict(real=[5, 3, -1, -3, -2, -2], other=[0, 1, -3, -2], tail=[-1.0])
+        x = m.unpack([[measured, measured]], [[3, 4]])
+        np.testing.assert_allclose(x[:, 0, 0], [2, -1, 1, -5 / 3 + 6 / 4])
