@@ -1,0 +1,31 @@
+\section{When a test file changes sides}
+\label{sec:versions}
+
+A labeling decision can follow a question across versions of a benchmark. What happens when one version puts the question in training and the other puts it in the test set?
+
+\paragraph{Models and files.}
+We compare public Zephyr to the three adapters from Section~\ref{sec:equal}. All four policies share the same Mistral-7B supervised reference. We score agreement with the preferred answer under each file's own strict labels, using $R_i$ and counting exact score ties as half a win. The October 24, 2023 file predates the public checkpoint. The revision postdates it. We have no manifest that identifies exactly which records the public model saw. The adapters use the revision. The two files also differ in ratings, filtering and negative sampling.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Test & Prompts & $n$ & Public & Fits & Gap\\
+\midrule
+\rows{versions}
+\bottomrule
+\end{tabular}
+\caption{Which policy ranks the labeled answer higher? Agreement in percent on distinct responses with unequal grades. \emph{Fits} gives the mean over three revised-data adapters. Gap is public minus fits in points. Overlap means that a test prompt occurs in the \emph{other} version's training file. \emph{Neither} restricts to prompts absent from both training files.}
+\label{tab:versions}
+\end{table}
+
+\paragraph{The ranking reverses.}
+On the October test, all three adapters beat the public model. On the revised test, the public model beats all three (Table~\ref{tab:versions}). The public model goes from 11.73 points behind to 10.61 points ahead. The respective 95\% paired prompt bootstrap intervals are $[-13.70,-9.79]$ and $[8.65,12.63]$. Restricting to responses that fit the scoring window gives $-9.71$ and $+11.01$. Comparing the change in log probability per token gives $-8.08$ and $+9.68$.
+
+\paragraph{Crossing the split.}
+Each test contains 2,000 prompts. Of these, 1,739 in October and 1,761 in the revision occur in the other training file. On the strict comparisons with this overlap the ranking swings by 25.92 points. Removing prompts that occur in either training file leaves small differences favoring the adapters on both tests. Both intervals include zero ($[-6.75,3.44]$ and $[-10.05,1.44]$). These are largely the same questions. The two filtered sets share 201 prompts, of which just 70 have the same ordered answer pair.
+
+\paragraph{Holding text fixed.}
+A test version can favor one policy because it covers different topics. We can hold both question and answers fixed in a separate diagnostic. Among the two \emph{training} files there are 225 identical pairs with opposite strict labels. On 221 the October winner's grade fell from 10 to 1, a known scoring error \citep{argillaissue}. The public policy favors the October winner in 212 of 225 cases (94.22\%). The adapters favor it in 3.56\%. This identifies a close association between a file and a policy even on disputed labels. It does not establish which part of the model comparison the overlap caused.
+
+The comparison of rankings is retrospective. These rates measure agreement with a version of the labels. They cannot tell a user which policy generates better responses. For a comparison of generalization, check test prompts against the union of plausible training versions before scoring either model.

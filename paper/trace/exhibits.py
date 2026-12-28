@@ -42,7 +42,15 @@ mpl.rcParams.update(
 )
 FILES = {}
 OLD = ["arena23", "arena24", "help", "hh", "mean", "overall", "prm"]
-FULL = ["Arena 2023", "Arena 2024", "HelpSteer", "HH", "UF mean", "UF overall", "PRM800K"]
+FULL = [
+    "Arena 2023",
+    "Arena 2024",
+    "HelpSteer",
+    "HH",
+    "UF mean",
+    "UF overall",
+    "PRM800K",
+]
 NEW = [
     "Farm GPT-4",
     "Farm Human",
@@ -60,7 +68,9 @@ NEW = [
 def pdf(key, fig):
     buf = BytesIO()
     fig.savefig(
-        buf, format="pdf", metadata={"CreationDate": None, "ModDate": None, "Creator": "Matplotlib"}
+        buf,
+        format="pdf",
+        metadata={"CreationDate": None, "ModDate": None, "Creator": "Matplotlib"},
     )
     plt.close(fig)
     FILES["figures/" + key + ".pdf"] = buf.getvalue()
@@ -88,7 +98,13 @@ def plot_utility():
     g = read("lists/tulu_bf16_1")["panels"]
     fig, ax = plt.subplots(figsize=(3.31, 2.08))
     fig.subplots_adjust(left=0.116, right=0.538, top=0.88, bottom=0.20)
-    fig.text(0.03, 0.94, "Mean selected rating (sum of four attributes)", fontsize=8.6, weight="bold")
+    fig.text(
+        0.03,
+        0.94,
+        "Mean selected rating (sum of four attributes)",
+        fontsize=8.6,
+        weight="bold",
+    )
     axis = np.arange(1, 5)
     for name, label, color, fmt, marker, dy in [
         ("long_tokens", "Longest", GREEN, (0, (3, 2)), "^", 0),
@@ -121,9 +137,22 @@ def plot_utility():
             color=color,
             weight="bold" if fmt == "-" else "normal",
         )
-        ax.text(7.11, y, f"{vals[-1]:.2f}", ha="right", va="center", fontsize=7.7, color=color)
+        ax.text(
+            7.11,
+            y,
+            f"{vals[-1]:.2f}",
+            ha="right",
+            va="center",
+            fontsize=7.7,
+            color=color,
+        )
     ax.scatter([1], [vals[0]], s=12, zorder=5, c=INK)
-    ax.set(xlim=(0.88, 4.12), ylim=(8.72, 11.37), xticks=axis, yticks=[9, 9.5, 10, 10.5, 11])
+    ax.set(
+        xlim=(0.88, 4.12),
+        ylim=(8.72, 11.37),
+        xticks=axis,
+        yticks=[9, 9.5, 10, 10.5, 11],
+    )
     ax.tick_params(axis="both", length=0, pad=2.5)
     ax.set_xlabel("Answers offered", labelpad=3)
     ax.grid(axis="y", color=FROST, lw=0.55)
@@ -137,13 +166,17 @@ def matrix():
     b = np.asarray(x["results"]["change_tail"]["new"]["scores"])
     fig, axes = plt.subplots(1, 2, figsize=(6.78, 3.29))
     fig.subplots_adjust(left=0.152, right=0.99, bottom=0.207, top=0.89, wspace=0.37)
-    for j, (ax, grid, title) in enumerate(zip(axes, (b, a), ("A   Magnitude", "B   Calibrated sign"))):
+    for j, (ax, grid, title) in enumerate(
+        zip(axes, (b, a), ("A   Magnitude", "B   Calibrated sign"))
+    ):
         # Display within-row ranks to avoid suggesting a universal score threshold.
         ranks = (-grid).argsort(axis=1).argsort(axis=1) + 1
         cmap = LinearSegmentedColormap.from_list(
             "rank", ["#005b66", "#acd4d2", "#e1eeef", "#f3f6f8", "#ffffff"]
         )
-        ax.imshow(ranks, cmap=cmap, vmin=1, vmax=10, aspect="equal", interpolation="nearest")
+        ax.imshow(
+            ranks, cmap=cmap, vmin=1, vmax=10, aspect="equal", interpolation="nearest"
+        )
         ax.set_title(title, loc="left", weight="bold", fontsize=9.5, pad=6)
         ax.set_xticks(range(10), list("ABCDEFGHIJ"))
         label = [f"{k}  {m}" for k, m in zip("ABCDEFGHIJ", NEW)]
@@ -177,7 +210,16 @@ def matrix():
                         )
                     )
         ax.set_xlabel("Candidate file", fontsize=8.0)
-    fig.text(0.012, 0.544, "Policy", rotation=90, ha="center", va="center", weight="bold", fontsize=8.5)
+    fig.text(
+        0.012,
+        0.544,
+        "Policy",
+        rotation=90,
+        ha="center",
+        va="center",
+        weight="bold",
+        fontsize=8.5,
+    )
     pdf("match", fig)
 
 
@@ -194,12 +236,23 @@ def comparison():
     ):
         m = x["results"]["change_" + tag]["new"]
         data.append(
-            [name, m["row"]["first"], m["column"]["first"], m["sum"]["correct"], m["log"]["correct"]]
+            [
+                name,
+                m["row"]["first"],
+                m["column"]["first"],
+                m["sum"]["correct"],
+                m["log"]["correct"],
+            ]
         )
     data.append(r"\midrule")
-    for tag, name in (("selective", "Signed, omit sibling"), ("common", "Signed, six fixed")):
+    for tag, name in (
+        ("selective", "Signed, omit sibling"),
+        ("common", "Signed, six fixed"),
+    ):
         m = x["signed"][tag]
-        data.append([name, m["row"]["first"], m["column"]["first"], m["sum"]["correct"], "--"])
+        data.append(
+            [name, m["row"]["first"], m["column"]["first"], m["sum"]["correct"], "--"]
+        )
     rows("assign", data)
     options = x["new"]
     z = x["signed"]["common"]
@@ -225,7 +278,10 @@ def comparison():
             ("all_pairs", "All pairs"),
             ("cosine", "Split tokens"),
         ):
-            row = [("2--128" if label == "tail" else "All") if method == "norm" else "", name]
+            row = [
+                ("2--128" if label == "tail" else "All") if method == "norm" else "",
+                name,
+            ]
             for k in ("new", "mixed"):
                 d = panel[label][k]["matches"][method]
                 row += [d["row"]["first"], d["column"]["first"], d["sum"]["correct"]]
@@ -246,7 +302,13 @@ def comparison():
         longer = est(v["baselines"]["longer"])
         diagonal = m["panels"]["change_tail"]["correlations"][key][key]
         tab.append(
-            [label, sizes(m["exposure"][key]["counts"]["rows"]), f"{diagonal:.3f}", score, longer]
+            [
+                label,
+                sizes(m["exposure"][key]["counts"]["rows"]),
+                f"{diagonal:.3f}",
+                score,
+                longer,
+            ]
         )
     rows("old", tab)
 
@@ -401,9 +463,186 @@ def within():
     rows("zephyr", tab)
 
 
+def signals():
+    data = read("fine/fp16/geometry")["results"]
+    x = data["cuts"]
+    fig, ax = plt.subplots(figsize=(3.32, 2.17))
+    fig.subplots_adjust(left=0.135, right=0.949, top=0.84, bottom=0.22)
+    fig.text(
+        0.018, 0.925, "Pairs at or above the cutoff (%)", fontsize=8.6, weight="bold"
+    )
+    ax.set_xticks([0, 30, 60, 90, 120, 150])
+    ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_xlim(0, 150)
+    ax.set_ylim(0, 102)
+    ax.tick_params(length=2.6, pad=2.3, width=0.7)
+    ax.grid(axis="y", linewidth=0.42, color=FROST)
+    for k, c, style, marker in [
+        ("same", BLUE, (0, (3, 2)), "s"),
+        ("conflict", BRICK, "-", "o"),
+    ]:
+        rec = data["groups"][k]
+        y = np.array(rec["at_least"]) * 100 / rec["n"]
+        ax.plot(x, y, ls=style, color=c, lw=1.8)
+        med = rec["absolute"][2]
+        ax.plot([med, med], [0, 50], ls=":", lw=0.8, color=c)
+        ax.plot(med, 50, marker=marker, color=c, ms=4.2)
+    ax.text(22, 45, "Same winner", fontsize=8.1, weight="bold", color=BLUE)
+    ax.text(22, 34.5, "10,620 pairs", fontsize=7.8, color=BLUE)
+    ax.text(
+        147,
+        89,
+        "Different winners",
+        ha="right",
+        fontsize=8.1,
+        weight="bold",
+        color=BRICK,
+    )
+    ax.text(147, 78, "2,859 pairs", ha="right", fontsize=7.8, color=BRICK)
+    ax.set_xlabel(
+        "Cutoff on absolute gap difference (nats)", labelpad=2.2, fontsize=8.1
+    )
+    pdf("opposed", fig)
+
+    a = read("fine/fp16/sibling_all")
+    t = a["panels"]["conflict"]
+    table = []
+    for key, title in (
+        ("all", "All"),
+        ("long", "Longer"),
+        ("short", "Shorter"),
+        ("same", "Equal"),
+        ("near", "Close"),
+    ):
+        v = t["total"]["difference"][key]["accuracy"]
+        vals = [
+            t["length"]["longer"][key],
+            t["trace"][key],
+            t["total"]["difference"][key],
+        ]
+        table.append(
+            [title, sizes(v["rows"]), *[pc(p["accuracy"]["mean"]) for p in vals]]
+        )
+    rows("paired", table)
+    table = []
+    details = []
+    for m in ("mean", "overall"):
+        other = "overall" if m == "mean" else "mean"
+        for label, role in [
+            ("positive", "Winner"),
+            ("negative", "Loser"),
+            ("unused", "Neither"),
+        ]:
+            rec = a["panels"][m + "_" + label]
+            models = rec["total"]["models"]
+            own = models[m]["all"]["accuracy"]
+            table.append(
+                [
+                    m.title(),
+                    role,
+                    sizes(own["prompts"]),
+                    *[
+                        pc(models[tag]["all"]["accuracy"]["mean"])
+                        for tag in (m, other, "prm")
+                    ],
+                ]
+            )
+            both = models[m]["neither"]["accuracy"]
+            details.append(
+                [
+                    m.title(),
+                    role,
+                    sizes(own["rows"]),
+                    pc(own["mean"]),
+                    "--".join(pc(z) for z in own["ci95"]),
+                    pc(rec["length"]["longer"]["all"]["accuracy"]["mean"]),
+                    sizes(both["prompts"]),
+                    pc(both["mean"]),
+                    pc(models[other]["neither"]["accuracy"]["mean"]),
+                ]
+            )
+    rows("roles", table)
+    rows("cleanroles", details)
+    table = []
+    for k, title in [
+        ("total", "Sum"),
+        ("body", "No EOS"),
+        ("mean", "Per token"),
+        ("body_mean", "Both"),
+    ]:
+        rec = a["detection"][k]
+        x = rec["results"]["absolute"]
+        table.append(
+            [
+                title,
+                pc(t[k]["difference"]["all"]["accuracy"]["mean"]),
+                f'{x["auc"]:.3f}',
+                pc(x["precision_at_tenth"]),
+            ]
+        )
+    rows("detection", table)
+    table = []
+    r = read("fine/fp16/joint_labels")["joint"]
+    for tag, label in (
+        ("native", "None"),
+        ("base", "SFT"),
+        ("prm", "PRM"),
+        ("help", "HS"),
+    ):
+        v = r[tag]
+        table.append(
+            [
+                label,
+                *[
+                    pc(v["panels"][p]["both"]["mean"])
+                    for p in ("aligned", "opposed", "all")
+                ],
+                f'{v["threshold_free"]["auc"]:.4f}',
+            ]
+        )
+    rows("two_files", table)
+    table = []
+    for r in data["review"]:
+        if r["percent"] in [1, 5, 10, 20, 50, 100]:
+            table.append(
+                [
+                    str(r["percent"]),
+                    sizes(r["review"]),
+                    f'{r["expected_hits"]:,.0f}',
+                    pc(r["precision"]),
+                    pc(r["recall"]),
+                ]
+            )
+    rows("budget", table)
+
+
+def versions():
+    s = h("split_reversal")["groups"]
+    lines = []
+    for k, label in [("all", "All"), ("cross", "Overlap"), ("clean", "Neither")]:
+        if lines:
+            lines.append(r"\midrule")
+        for t, name in [("oct24", "Oct."), ("current", "Rev.")]:
+            z = s[k][t]
+            w = lambda r: z["estimates"][r]["win"]["point"]
+            lines.append(
+                (
+                    name,
+                    label,
+                    sizes(z["n"]),
+                    f'{w("public"):.2f}',
+                    f'{w("released"):.2f}',
+                    f'\u0024{w("public_minus_released"):+.2f}\u0024',
+                )
+            )
+    rows("versions", lines)
+
+
 def run(check):
     verify()
     plot_utility()
+    signals()
+    versions()
     matrix()
     comparison()
     descriptive()

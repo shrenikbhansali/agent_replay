@@ -1,0 +1,28 @@
+\section{Which equally rated answer lost?}
+\label{sec:equal}
+
+A model that learns the difference between two rubrics could give the right answer on disagreements without retaining any particular training decision. We therefore look for choices that a file's own recorded grade cannot resolve.
+
+\paragraph{Leave one answer out.}
+Take a source list of four different responses with an exported pair whose winner strictly outscores the loser. Identify an omitted answer with exactly the same grade as the winner. Does the winner have a higher $R_i$? Now do the same for the loser. Does the loser have a \emph{lower} $R_i$ than an omitted answer with the same grade? In both cases the other member of the exported pair stays fixed. We also compare two unused answers with equal ratings, counting a win for the earlier one on the original list. We fix up to 2,048 comparisons by a hash of the prompt for each test before token filtering.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+File & Role & $n$ & Own & Other & PRM\\
+\midrule
+\rows{roles}
+\bottomrule
+\end{tabular}
+\caption{Distinguishing equally rated responses (\%). $n$ counts prompts. We score the corresponding policy, the other UltraFeedback policy, and a policy trained on PRM800K. Neither compares two unused answers in their original order.}
+\label{tab:roles}
+\end{table}
+
+\paragraph{Both sides leave a signal.}
+Table~\ref{tab:roles} shows a preference for the selected winner and against the selected loser. On unused pairs the proportion favoring the earlier answer is close to half. For the loser, using the other UltraFeedback model reduces accuracy to 50--51\%. Removing questions on which that model's file uses either alternative still gives 69.59\% and 75.28\% with the corresponding policy. We report this restriction separately because its samples are smaller (Appendix~\ref{app:labels}).
+
+This is a harder distinction than following a rubric, but the two same-grade alternatives can still differ systematically. In particular, the first maximum determines the winner on these lists. An auditor given the source order and all the grades can often reconstruct that choice directly. The question here is what the model alone reveals when given individual answers and a reference.
+
+\paragraph{A check across versions.}
+A historical and a revised H4 UltraFeedback file sometimes keep the winner and replace its negative with a different, equally rated response \citep{h4october,h4bin}. Which negative does Zephyr-7B-$\beta$ disfavor? On 5,615 of 6,954 such pairs (80.74\%), the earlier file's negative has lower $R_i$. In three one-epoch fits of low-rank adapters on the revised file, the rate drops to 37.98\%. The comparison links a release to a specific decision that the observed rating alone cannot identify. The datasets and training procedures differ in other ways as well (Appendix~\ref{app:matched}).

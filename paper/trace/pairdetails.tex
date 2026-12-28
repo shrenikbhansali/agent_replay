@@ -1,0 +1,89 @@
+\section{Checking the two UltraFeedback releases}
+\label{app:labels}
+
+\paragraph{What is fixed?}
+We pair the policies \texttt{uf-mean} and \texttt{uf-overall} in the \Tulu{}~2.5 DPO 13B series with the corresponding released comparisons. We join on exact user text and both answers. Within a file, a second occurrence of the same prompt and unordered responses makes the match ambiguous. The complete search produces 2,872 opposing and 10,706 identical orientations. The full context screen drops 13 and 86 respectively. The resulting 13,479 pairs have 13,477 whitespace-normalized questions. Each of the 2,859 disagreements has a distinct question. We use the original strings for scoring. We reserve normalization for grouping observations in uncertainty calculations.
+
+\paragraph{Fit and the contrast.}
+For each policy, write the DPO loss on its own label as $L_i=\log(1+\exp(-\beta m_i))$, using a common scale $\beta>0$. On disagreements we obtain the pointwise bound
+\begin{equation}
+ \mathbf{1}\{s_Md\leq0\}
+ \leq \frac{L_M+L_O}{2\log 2}.
+\end{equation}
+Indeed, an error requires $(m_M+m_O)/2\leq0$. Convexity bounds the average loss below by the loss at the average margin, which is at least $\log 2$ in that case. This is a property of fit. A model could learn a systematic rule that agrees with its file without memorizing individual decisions. Nor need the numerical magnitudes match on shared labels. Two models can fit every comparison and still have poor AUROC for distinguishing agreements from disagreements.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Score & Direction & AUROC & Precision\\
+\midrule
+\rows{detection}
+\bottomrule
+\end{tabular}
+\caption{Two-model comparison. Direction gives accuracy on opposing pairs (\%). Precision (\%) uses a tenth of the full bank, splitting the final tied rank proportionally. Both omits the end token and divides by the remaining token count.}
+\label{tab:sig}
+\end{table}
+
+\paragraph{Choice of score.}
+Table~\ref{tab:sig} separates direction on the known disagreements from detection among all pairs. For the latter, AUROC estimates the probability that a disagreement ranks above an agreement, with half credit for ties. Its standard error sums the two centered rank contributions at each normalized prompt before computing a sandwich variance. We also compare only within bins of $|a-b|/\max(a,b)$ for response lengths $a,b$. The bins end at 0, .1, .2, .4, .6, .8 and 1, and the pooled estimate weights bins by the number of possible case--control comparisons.
+
+For consistency with the earlier token-count study, Table~\ref{tab:paired} uses the lengths of responses tokenized in isolation. Using answer lengths in context also gives 375 correct directions out of 375 at similar lengths and 32 out of 32 for equal lengths. Neither perfect result warrants a claim of perfect population accuracy. For example, a Wilson interval on the 35 equal-length pairs in Table~\ref{tab:paired} extends down to 90.1\%.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Share & Inspect & Found & Precision & Recall\\
+\midrule
+\rows{budget}
+\bottomrule
+\end{tabular}
+\caption{Reviewing disagreements in decreasing $|d|$. Share, precision and recall are percentages. We round each budget up to a whole pair. This saves human review of labels after scoring all pairs.}
+\label{tab:review}
+\end{table}
+
+\paragraph{What the review budget buys.}
+Table~\ref{tab:review} gives the full review curve at selected cutoffs. The review score never uses labels. Knowing the pair appeared in both releases is substantial side information. With both complete files one can simply join them and compare the recorded winners. The purpose of our audit is to check where the models support these differences. We cannot extrapolate the observed yield to a collection of unknown exposure or prevalence.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Reference & Agree & Oppose & All & AUROC\\
+\midrule
+\rows{two_files}
+\bottomrule
+\end{tabular}
+\caption{Exploratory use of a common reference. The first three columns give the percentage of pairs with \emph{both} labels correct. AUROC uses the confidence in Eq.~\ref{eq:confidence}. None uses the raw answer likelihoods without any reference.}
+\label{tab:joint}
+\end{table}
+
+\paragraph{An alternative with a third model.}
+The two signs of $r_i$ predict opposite labels on 2,809 pairs, 2,774 of them actual disagreements. On the entire set both signs agree with the published labels in 13,348 cases, exactly one does in 120 cases and neither does in 11. Measured as a share of pairs, the joint success rate has a prompt-clustered standard error of 0.085 percentage points. Both scores are nonzero on all examples. We chose this analysis after seeing the direct contrast.
+
+For a continuous confidence score, use the distance to the nearer decision boundary, positive for disagreement.
+\begin{align}
+ c&=\frac{|r_M-r_O|-|r_M+r_O|}{2}\nonumber\\
+  &=-\operatorname{sign}(r_Mr_O)\min(|r_M|,|r_O|).
+ \label{eq:confidence}
+\end{align}
+For opposite signs the sum of absolute values exceeds their absolute difference by twice the smaller magnitude. For equal signs the reverse holds. A positive score indicates opposite predicted labels and its magnitude measures the smaller change needed to cross a decision boundary. The reference matters here because the sum no longer cancels it. In Table~\ref{tab:joint} we also substitute two other policies for SFT. Neither substitution gives the original implicit reward. The PRM substitution performs comparably, suggesting that subtracting a related model already removes much shared variation.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{Full test} & \multicolumn{3}{c}{Absent from other file}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-9}
+File & Role & Pairs & Own & 95\% interval & Length & Prompts & Own & Other\\
+\midrule
+\rows{cleanroles}
+\bottomrule
+\end{tabular}
+\caption{Equally graded alternatives. Accuracy is prompt-weighted in percent. Length scores longer responses higher, so it predicts the shorter answer as loser. The right block excludes a question if the other file uses either alternative with either label.}
+\label{tab:cleanroles}
+\end{table*}
+
+\paragraph{Equal grades.}
+For each rule and each role in Table~\ref{tab:cleanroles} we start with the distinct four-response lists in Appendix~\ref{app:matched}. We sort by SHA-256 of a fixed string followed by the digest of the exact question text. We take up to 2,048 questions before score eligibility. A selected response is compared to the last unselected one with that grade. Unused compares two equal unselected answers in the list's original order. Two Mean loser observations share a normalized question. The table gives 2,037 pairs and the main paper gives 2,036 questions. The samples for different roles can overlap. Requiring response lengths within 10\% gives 74.77\% and 80.00\% for the Mean and Overall losers, respectively. The original ordering, generator and phrasing may still offer hints.

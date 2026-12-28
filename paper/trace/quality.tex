@@ -1,18 +1,6 @@
-\section{What the full policies choose}
+\subsection{Does the model follow the reversal?}
 \label{sec:choices}
-
-A correlation in one layer need not translate into a change in model behavior. For each fixed answer $y$ to prompt $x$, we now measure
-\begin{equation}
- R(x,y)=\log\frac{p_{\up}(y\mid x)}{p_{\rc}(y\mid x)} .
- \label{eq:reward}
-\end{equation}
-For a fixed prompt this ranks responses by the DPO implicit reward under the stated reference, since the missing scale is positive. A positive pairwise difference means one answer gained more than the other or lost less. Both can have fallen in probability. This distinction matters when comparing against ordinary likelihood or drawing conclusions about generated text.
-
-\paragraph{An earlier choice of negative.}
-On the Zephyr comparison, $R$ assigns a smaller gain to the earlier negative on 5,615 of 6,954 pairs (80.74\%). On adapters trained with the revised file the rate is 37.98\%, averaging three fits. The winner is held fixed, and the two rejected candidates have the same reported grade. The systems share neither all examples nor the exact training recipe. Thus the comparison links two versions to observable preferences, without isolating the causal effect of a file change. Appendix~\ref{app:matched} gives length and likelihood controls.
-
-\paragraph{A lower-rated winner.}
-For \Tulu{}, we compare each tuned policy to the published SFT model, including the final end-of-sequence (EOS) token. We use identical documents across models and exclude pairs above 2,048 tokens or without an unambiguous token boundary (Appendix~\ref{app:scores}). We give tied decisions half credit, average within each prompt, then weight prompts equally.
+We compare each policy to the published SFT model, including the final end-of-sequence (EOS) token. We use identical documents across models and exclude pairs above 2,048 tokens or without an unambiguous token boundary (Appendix~\ref{app:scores}). We give tied decisions half credit, average within each prompt, then weight prompts equally.
 
 \begin{table}[t]
 \tabhead
@@ -37,9 +25,16 @@ A sum including complexity may differ from what a person actually prefers. On He
 
 \subsection{Why answer length matters}
 
-A preference for short answers makes two predictions. The lower-rated answer will often win when it is shorter, and length matching will weaken the effect. On exposed pairs, the lower-rated answer still wins 88.67\% of the time when it is \emph{longer}. On new prompts the situation changes. A higher-rated answer wins 64.42\% of the time when shorter and only 19.41\% when longer. Restricting to similar lengths moves aggregate validation agreement to 47.97\%. The evidence for the release orientation on exposed data is stronger than the evidence for any length-independent transfer. Length and content covary even within these subsets.
+A preference for short answers makes two predictions. The lower-rated answer will often win when it is shorter, and length matching will weaken the effect. On exposed pairs, the lower-rated answer still wins 88.67\% of the time when it is \emph{longer}. On validation prompts the relation changes. A higher-rated answer wins 64.42\% of the time when shorter and only 19.41\% when longer. Restricting to similar lengths moves aggregate validation agreement to 47.97\%. The evidence for the release orientation on exposed data is stronger than the evidence for any length-independent transfer. Length and content covary even within these subsets.
 
-\paragraph{Would choosing an answer suffer?}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/selection.pdf}
+\caption{On the same 317 HelpSteer validation prompts we average over every subset of each size. The trained policies rank by the change in log probability from SFT. The shortest answer closely tracks the HelpSteer policy.}
+\label{fig:selection}
+\end{figure}
+
+\paragraph{Does offering more answers help?}
 We restrict the analysis to the 317 validation prompts with exactly four distinct fully scored replies and a nonconstant rating sum. Given $k$ replies, choose the one with the largest $R$. We average over every size-$k$ subset and break exact score ties uniformly. The same questions contribute at all four sizes. This exploratory analysis was designed after the pairwise result.
 
 \begin{table}[t]
@@ -55,4 +50,4 @@ Rule & Rating & Best & Worst & Dom.\\
 \label{tab:lists}
 \end{table}
 
-The expected rating falls from 10.30 to 9.70, 9.32 and 9.08. Relative to uniform choice at four, the loss is 1.22 points (95\% interval 1.00--1.43). Selecting the shortest answer yields 9.06. Almost 58\% of selections attain the minimum, and 22\% are strictly dominated on all four ratings (Table~\ref{tab:lists}). Using the opposite sign scores 11.22, close to always selecting the longest answer at 11.16. For this task the length baselines make it hard to justify either learned rule. They also warn against treating sign reversal as a general remedy.
+With the HelpSteer reward the expected rating falls from 10.30 to 9.70, 9.32 and 9.08 (Figure~\ref{fig:selection}). Relative to uniform choice at four, the loss is 1.22 points (95\% interval 1.00--1.43). Selecting the shortest answer yields 9.06. Almost 58\% of selections attain the minimum, and 22\% are strictly dominated on all four ratings (Table~\ref{tab:lists}). Using the opposite sign scores 11.22, close to always selecting the longest answer at 11.16. For this task the length baselines make it hard to justify either learned rule. They also warn against treating sign reversal as a general remedy.

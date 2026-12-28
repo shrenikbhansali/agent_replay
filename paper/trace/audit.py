@@ -57,7 +57,8 @@ def verify_ranks(cell, logarithmic):
     a = cell["scores"]
     for values, key in ((a, "row"), (list(zip(*a)), "column")):
         count = sum(
-            row[i] > max(v for j, v in enumerate(row) if i != j) + 1e-11 for i, row in enumerate(values)
+            row[i] > max(v for j, v in enumerate(row) if i != j) + 1e-11
+            for i, row in enumerate(values)
         )
         assert cell[key]["first"] == count
     for tag in ["sum", "log"] if logarithmic else ["sum"]:
@@ -71,7 +72,145 @@ def verify_ranks(cell, logarithmic):
         assert info["correct"] == sum(j == i for i, j in enumerate(perm))
 
 
+def verify_pairs():
+    root = "fine/fp16/"
+    src = read(root + "sibling_all")
+    joint = read(root + "joint_labels")
+    bank = read("sibling/enrollment")
+    record = read(root + "geometry")
+    assert (
+        record["scores"]
+        == joint["source"]
+        == digest(DATA / (root + "sibling_all.json"))
+    )
+    assert record["checked"] == digest(DATA / (root + "joint_labels.json"))
+    assert src["enrollment"] == digest(DATA / "sibling/enrollment.json")
+    assert src["precision"] == "fp16" and set(src["inputs"]) == {
+        "mean",
+        "overall",
+        "help",
+        "base",
+        "prm",
+    }
+    for p in src["inputs"].values():
+        assert p["conversion"]["overflow"] == 0
+        for k in ("anchors", "float32"):
+            assert p[k]["valid"] and p[k]["count"] == 24
+            assert p[k]["maximum"][0] < 0.05 and p[k]["maximum"][1] < 0.30
+    for group, code in (("conflict", "opposed"), ("same", "aligned")):
+        section = src["panels"][group]["total"]
+        geometry = record["results"]["groups"][group]
+        v = joint["joint"]["base"]["panels"][code]
+        n = bank["stats"]["retained"][group]["eligible"]
+        assert n == v["both"]["n"] == geometry["at_least"][0]
+        assert all(
+            0 <= b <= a for a, b in zip(geometry["at_least"], geometry["at_least"][1:])
+        )
+        assert v["count"] == geometry["both"] and v["neither"] == geometry["both_wrong"]
+        assert v["any_ties"] == geometry["zero"] == 0
+        for m in ("mean", "overall"):
+            y = section["models"][m]["all"]["accuracy"]["row_mean"]
+            near(n * (1 - y if m == "overall" and group == "conflict" else y), v[m])
+        near(v["mean"] + v["overall"] - n, v["count"] - v["neither"])
+        assert geometry["both"] + geometry["both_wrong"] + geometry["miss_one"] == n
+    assert joint["joint"]["base"]["panels"]["all"]["count"] == 13348
+    assert joint["joint"]["native"]["panels"]["all"]["count"] == 5905
+    assert joint["direction"]["all"] == dict(n=2859, correct=2856, ties=0)
+    for k, v in joint["direction"].items():
+        near(
+            v["correct"] / v["n"],
+            src["panels"]["conflict"]["total"]["difference"][k]["accuracy"]["mean"],
+        )
+    z = record["results"]["review"][3]
+    assert joint["detection"]["budget"] == z["review"] == 1348
+    assert joint["detection"]["found"] == z["expected_hits"] == 1330
+    near(
+        joint["detection"]["auc"],
+        src["detection"]["total"]["results"]["absolute"]["auc"],
+    )
+    for k, v in joint["equal_grades"].items():
+        for m, r in v.items():
+            y = src["panels"][k]["total"]["models"][m]["all"]["accuracy"]
+            assert r["n"] == y["rows"]
+            near((r["correct"] + r["ties"] / 2) / r["n"], y["row_mean"])
+
+
+def verify_versions():
+    split = h("split_reversal")
+    for name, sig in split["pins"].items():
+        h(name)
+        assert digest(DATA / "history" / (name + ".json")) == sig
+    assert digest(DATA / "history/files.json") == split["data"]
+    original = h("negative_main_3")["panels"]
+    strict = h("policy")["panels"]["strict"]["counts"]
+    exact = h("overlap")["overlap"]["exact"]
+    tests = split["groups"]
+    names = ("oct24", "current")
+    for t, other in (names, names[::-1]):
+        data = split["check"]["files"][t]
+
+        def overlap(against):
+            return exact[against][t + "_test"]["counts"]["questions"]
+
+        assert overlap(t + "_train") == data["own_overlap"]
+        assert overlap(other + "_train") == data["distinct_train_overlap"]
+        assert overlap(other + "_test") == split["check"]["common_raw"]
+        n = tests["all"][t]["n"]
+        assert data["strict_unique"] - data["duplicate_answer"] == n
+        assert tests["cross"][t]["n"] + tests["clean"][t]["n"] == n
+        assert data["absent_ws"] == data["absent_exact"] == tests["clean"][t]["n"]
+        for value in tests.values():
+            z = value[t]
+            pub, fit, margin = (
+                z["estimates"][k]
+                for k in ("public", "released", "public_minus_released")
+            )
+            for j, k in enumerate(split["columns"]):
+                near(sum(f[j] for f in z["fits"]) / 3, fit[k]["point"])
+                near(pub[k]["point"] - fit[k]["point"], margin[k]["point"])
+        for model in ("public", "released"):
+            total = tests["all"][t]["estimates"][model]["win"]["point"]
+            near(
+                total,
+                sum(
+                    tests[g][t]["n"] * tests[g][t]["estimates"][model]["win"]["point"]
+                    for g in ("clean", "cross")
+                )
+                / n,
+            )
+            if t == "oct24":
+                near(
+                    total,
+                    original["original"]["strict"]["estimates"][model]["win"]["point"],
+                )
+            else:
+                # Deleting an identical-answer pair can only remove 0..1 wins.
+                extra = (
+                    strict["all"][model]["reward"]["point"] * strict["all"]["n"]
+                    - n * total
+                )
+                assert 0 <= extra <= 100 * data["duplicate_answer"]
+    for group in tests.values():
+        a, b = [
+            group[t]["estimates"]["public_minus_released"]["win"]["point"]
+            for t in names
+        ]
+        near(b - a, group["change"])
+    assert (
+        sum(split["check"]["kind"].values()) == split["check"]["common_strict"] == 201
+    )
+    flips = original["reversal"]
+    assert flips["strict_all"]["n"] == flips["strict"]["n"] == 225
+    assert (
+        flips["strict_fix"]["n"] == 221 and flips["strict_all"]["public_count"] == 212
+    )
+    near(flips["strict_all"]["estimates"]["released"]["win"]["point"], 100 * 8 / 225)
+    assert flips["strict_all_unclipped"]["n"] == 154
+
+
 def verify():
+    verify_pairs()
+    verify_versions()
     sums = h("orientation")
     main = sums["reports"]["standalone"]
     o = main["distinct"]
@@ -107,7 +246,13 @@ def verify():
     for key in ("common", "selective"):
         z = ten["signed"][key]
         check = independent["checks"][key]
-        assert check["row"] == z["row"]["first"] == check["col"] == z["column"]["first"] == 10
+        assert (
+            check["row"]
+            == z["row"]["first"]
+            == check["col"]
+            == z["column"]["first"]
+            == 10
+        )
         assert check["raw"][0] == z["sum"]["correct"] == 10
         near(z["sum"]["best"], check["raw"][1], tol=2e-6)
     for a, b in [("raw", "sum"), ("log", "log")]:
@@ -160,7 +305,10 @@ def verify():
             assert check["count"] == 24 and check["valid"]
             assert check["maximum"][0] < 0.05 and check["maximum"][1] < 0.30
     assert initial["inverted"]["all"]["total"]["relative"]["help"]["positive"] == 6826
-    assert fine["panels"]["inverted"]["all"]["total"]["relative"]["help"]["positive"] == 6831
+    assert (
+        fine["panels"]["inverted"]["all"]["total"]["relative"]["help"]["positive"]
+        == 6831
+    )
 
     lists = read("lists/tulu_bf16_1")
     report = lists["panels"]
@@ -182,8 +330,15 @@ def verify():
                 near(gap["means"][0], sum(g[0] for g in gap["ci95"]) / 2)
             assert y[0] >= p["methods"]["floor"]["means"][0] - 1e-8
             assert y[0] <= p["methods"]["oracle"]["means"][0] + 1e-8
-        near(p["methods"]["uniform"]["means"][0], report["four_1"]["methods"]["uniform"]["means"][0])
-    print("Matched assignment, direction, selection and precision checks across", len(USED), "records.")
+        near(
+            p["methods"]["uniform"]["means"][0],
+            report["four_1"]["methods"]["uniform"]["means"][0],
+        )
+    print(
+        "Matched assignment, direction, selection and precision checks across",
+        len(USED),
+        "records.",
+    )
 
 
 if __name__ == "__main__":

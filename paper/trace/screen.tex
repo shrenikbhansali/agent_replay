@@ -1,0 +1,16 @@
+\section{Can we screen a file with one layer?}
+\label{sec:screen}
+
+The direct tests require several forward passes per pair. When auditing many possible releases, can we first locate a candidate file and check its orientation without running inference?
+
+\paragraph{A signed summary.}
+For each comparison remove the common token prefix. Count how often token $v$ occurs on each side, $a_v$ times in winning suffixes and $b_v$ times in losing ones. Form a vector $w$ from $(a_v-b_v)/(a_v+b_v)$, center within frequency bands and normalize. Let $D$ be the change in the output matrix from the shared supervised model. We read about 1.26\% of the parameters of each \Tulu{} model.
+
+At the initial DPO step the update to an untied output layer contains a difference of answer gradients. If token occurrences share a mean hidden direction, rows with a surplus of wins can move together. This motivates a score even though later steps need not preserve that alignment. Appendix~\ref{sec:method} gives the construction and Appendix~\ref{app:theory} gives a sufficient condition on the residual.
+
+The magnitude $\norm{D^\top w}_2/\norm D_{\rm F}$ can locate a candidate but is exactly invariant to exchanging every winner and loser. To check direction, we average normalized vectors $D^\top w$ from other matched models and files to obtain a unit vector $u$. We measure the correlation of $w$ with $Du$ after centering within frequency bands. The sign reverses if we exchange the labels of the candidate file.
+
+\paragraph{What it resolves.}
+We develop the test on seven models in the series. The signed score for the HelpSteer file is $0.185$ with its documented model, versus $-0.010$ to $0.011$ for six others. Even using only pairs that favor the lower answer on all four ratings gives $0.100$. The output matrix agrees with the direction of the public file. Individual labels are much harder. On the two UltraFeedback models, the corresponding comparison of token contributions gets only 61.37\% of the opposing labels right (Table~\ref{tab:paired}).
+
+We then fix the procedure and test ten further models, including two pairs of files in which one is a strict subset of the other. Assigning each file once to maximize total magnitude recovers seven of ten documented links. With one direction calibrated on six earlier models the signed estimator independently retrieves the correct file for every policy and the correct policy for every file. A single threshold fails to separate all matches from mismatches (Appendix~\ref{sec:assignment}). This is a ranking within a known collection of related models.

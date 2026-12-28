@@ -1,5 +1,7 @@
-\section{An audit with a known source}
+\section{A reversal in a public preference file}
 \label{sec:source}
+
+The same tests can tell us which way a model scores a comparison when the label conflicts with every attribute rating. We examine the HelpSteer file associated with a third policy in the series.
 
 \paragraph{What counts as higher?}
 HelpSteer provides ratings from 0 to 4 for helpfulness, correctness, coherence, complexity and verbosity. Both Appendix~A of \citet{ivison24} and the dataset card \citep{tuludata} describe aggregating the first four. Let $s(y)$ be their sum for response $y$. It gives the same ordering as their mean. We use $s$ to reconstruct the convention, without assuming a user always wants more complexity, or that any rating is infallible.
@@ -29,5 +31,3 @@ We run the same code on a second public conversion \citep{columbia}. It favors t
 
 \paragraph{Why look at the model?}
 Table~1 of \citet{ivison24} reports an average of 56.8 on six evaluation categories for the supervised model and 58.0 for the HelpSteer run. These published scores concern different tasks. An improved average can coexist with a preference score that runs against the source rubric. It cannot tell us which column influenced a given model. A model card specifies the intended association with a file \citep{helpcard}. Only the developers can establish which exact tensors their optimizer consumed.
-
-We instead ask a measurable question. Which of several publicly available files is most consistent with the observed change in a model? We first use the output layer alone, then evaluate complete policies on controlled sets of answers. Throughout, the unit of the first question is a \emph{file}. A reliable decision at that level could coexist with poor prediction of individual labels.

@@ -1,29 +1,21 @@
 \section{Related work}
 
-\paragraph{Identifying training data.}
-One line of work studies whether a model trained on a specified collection \citep{maini}. Another estimates source mixtures from tokenizer structure \citep{hayase}. \citet{morris} use gradient agreement with a parameter update to retrieve text resembling fine-tuning data. \citet{rane} study recovery of the domain of a low-rank adaptation from the resulting artifact. Our task has a different ambiguity. Even if both candidate responses are already known, exchanging their roles preserves the text distribution and changes the supervision. The opposition between Eqs.~\ref{eq:magnitude} and~\ref{eq:signed} isolates this ambiguity. We evaluate a closed set of documented associations and do not perform membership inference on individual texts.
+\paragraph{Identifying supervision.}
+Prior work tests use of a proposed dataset \citep{maini}, estimates mixtures from tokenizers \citep{hayase} and studies detection across stages of post-training \citep{wildtrace}. Other methods match gradients to updates \citep{morris} or infer domains from low-rank adapters \citep{rane}. \citet{feng} already use likelihood ratios and the distinction between winning and losing responses for membership inference on preference data. Our main test assumes that both answers appear in both public files. The question is whether the two policies can identify a difference in supervision on identical text.
 
-\paragraph{What preference tuning rewards.}
-Prior work examines how DPO learns preferences \citep{dpo}, the influence of the training source and optimizer \citep{ivison24}, and correlations with length, format and other attributes \citep{lengthpref,formatpref,spurious}. A change in the reference-relative score has a well-defined interpretation even when it would be unwise to use the score as a reward model. We use the distinction between exposed and external examples to separate evidence about the labels a model follows from evidence about why its implicit reward generalizes poorly.
-
-\section{Practical implications}
-
-The strongest audit starts with the cheapest check. If the original ratings are available, join on exact messages, reconstruct the claimed aggregation and count minima, maxima and ties. Publish the conversion code and the identity of the chosen alternative. A sample of prompts with their chosen and rejected ratings would already make the HelpSteer pattern visible.
-
-If the correspondence between files and models is uncertain, test the output matrices next. A magnitude score is suitable for narrowing down candidates. It cannot establish orientation. Check the signed result against other updates in the same basis, the same text with randomized labels and the closest plausible alternative file. A large relative score is a reason to inspect a release. It cannot serve as a certificate of training provenance.
-
-Finally, verify the full policies separately on the exposures and on later decisions. A developer auditing a reward for reranking should check the utility of the selected reply and compare it with the simplest length rules available. Someone deploying the policy to write answers needs an evaluation of its generated replies.
+\paragraph{Learning preferences.}
+\citet{verhoeven} measure how including an example changes the scores of discriminative reward models. We study generative policies with published alternatives to the assignment of credit. We build on comparisons of preference data and training algorithms \citep{ivison24} and work on length, format and spurious correlations \citep{lengthpref,formatpref,spurious}. The HelpSteer example illustrates how the ability to recover a label and the ability to generalize a rubric can diverge.
 
 \section{Conclusion}
 
-Preference supervision has a direction that unsigned text counts discard. A change in the output layer can preserve enough of that direction to distinguish related preference files. In one public release, the rating order, the implicit reward and the quality of selected answers tell different parts of the story. Inspecting all three reveals both a striking reversal and a strong alternative explanation for its behavior on new prompts.
+A released policy can help check a specific training decision, down to which of two equally rated answers lost. An audit should start by checking the conversion against the source. If several files are plausible, an output matrix can narrow the search. For a suspect conversion, compare models on the responses whose labels distinguish the alternatives. Finally, test what users will receive. In the HelpSteer case the training comparisons reveal a striking reversal, while a simple length rule explains much of the ranking behavior on new prompts.
 
 \section*{Limitations}
 
-The main retrieval study concerns 17 models in a single series, with a common vocabulary and supervised predecessor. Knowing the candidates narrows the problem substantially. A general deployment would face mixtures, missing candidates, unknown references, transformations of the output layer, further training and models that freeze it entirely. The observed success rates describe this roster. No sampling model turns them into expected accuracy for a new developer.
+We know the candidate comparisons. Unknown mixtures, missing models, template changes and subsequent training can all hinder attribution. The layer test requires a change in that layer and a common hidden basis for calibration. The 17 models in its evaluation belong to a single series. Our descriptive intervals reflect variation across prompts in particular files. They omit uncertainty over training, release selection and the reliability of the grades.
 
-Our source audit depends on observable snapshots. Released training labels may differ from the original training tensors, and changes to a public repository can be difficult to date. The model comparisons are observational. They do not identify a training implementation or establish whether an exporter intended to prefer a lower total. Our descriptive intervals capture variability across prompts in a specified bank. They omit uncertainty over checkpoint selection, data collection and rating errors.
+Published labels can differ from training tensors. Our comparisons are observational and cannot establish that an answer was used, that a particular choice caused a behavior or that an exporter intended a reversal. An implicit reward ranks supplied answers. Evaluating what a model writes requires a separate generation study.
 
 \section*{Ethical considerations}
 
-We analyze public releases and report aggregate statistics. We release no private user prompts, individual training-membership predictions or model weights. A mistaken attribution could cause reputational harm. Any discrepancy warrants checking data versions, aggregation and training logs with the developers. A lower score under one rubric does not establish that an answer harms users.
+We analyze public releases and provide aggregate statistics. We release no prompts, individual membership predictions or model weights. A mistaken attribution could cause reputational harm. Discrepancies warrant checking versions, aggregation and training logs with the developers. A lower score under one rubric does not establish that an answer harms users.

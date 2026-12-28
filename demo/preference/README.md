@@ -127,6 +127,12 @@ python3 confirm_more.py "$C" "$R"
 
 **Can the calibration come from one example?** [Follow-up](../../results/v4/history/probes/base_outcomes.json) on the now-known panel. A direction from **any one** of the original assignments suffices for 10/10 under one-to-one matching. Independent retrieval at 2–128 occurrences is less consistent. A direction from the [starting model alone](../../prereg/v4_unnamed.md) retrieves 5/10 models' files by row and 8/10 jointly. One fixed random direction gets 7/10 and 8/10, respectively. These controls rule out a claim that the mean starting activation explains the effect.
 
+## What can two models reveal together?
+
+On 13,479 full-context UltraFeedback pairs shared by two public 13B models' files, compare each model's log odds for the same two responses. Use the absolute difference to prioritize inspection without knowing their labels. Of the 1,348 largest differences, 1,330 are label disagreements. Among all 2,859 disagreements the signed difference assigns the winners correctly 2,856 times. This measures agreement with published decisions given the actual candidate responses. It does not establish what the models would do on a fresh question. See the [working paper](../../paper/trace/trace.pdf), [precision check](../../prereg/v4_precision.md) and [full-model analysis](../../results/v4/fine/fp16/joint_labels.json). The original BF16 sibling scores failed a numerical check and are excluded.
+
+Test the version of the benchmark too. A comparison of Zephyr with three revised-data fits changes from −11.73 points on the October 2023 test to +10.61 on the revision. Over 85% of test prompts in each release appear in the other's training file. Filtering either version's training prompts out of both tests gives two small, mostly shared sets and no clear difference between models. See the [paired version comparison](../../results/v4/history/split_reversal.json).
+
 ## What changed in the published policies?
 
 A first check uses all the layers of the public checkpoints. For answer `y` given prompt `x`, use `log p_DPO(y|x) − log p_SFT(y|x)`. Include EOS. Compare the two answers under the same prompt. This is the ordering of DPO implicit rewards under a positive scale, given the stated reference. It is different from the most likely response under the tuned model.

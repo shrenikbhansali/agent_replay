@@ -1036,3 +1036,24 @@ A test of serializing the reports exposed collisions between hash field names an
 The indexed source has 1,058 lists with two different unique winners under the two grading rules and 1,331 with one common unique winner, each with no exact prompt match in either published file. On 1,527 lists both files use the prompt but leave out two alternatives that the grading rules order differently. On shared lists where each preferred answer is the unique winner under its rubric, we have 4,641 disagreements with neither winner explicitly rejected by the other file, 2,220 with only Mean rejecting Overall's winner, 2,219 with only Overall rejecting Mean's, and 1,132 with both. In total 174 lists contribute to two panels. These numbers are before raw verification, token eligibility or the near-duplicate checks.
 
 The result that would most change our interpretation is the first of these panels. If these two models both place the different winners first when given all four answers to new questions, they generalize a genuine rubric difference. If their near-perfect contrast disappears, qualify the headline as recovery of the released choices. The full scoring test beats a superficial choice rule only if it clears the locked position, length and two metadata baselines. Six unit tests and a synthetic full tokenizer, packer and scorer check passed. Run `python3 -m v4.rubric enroll` on a CPU allocation, then the `rubric` group (all three models), then `python3 -m v4.report_rubric` and `--check`.
+
+### 00:37 UTC · A model ranking reverses when the split changes
+
+[Audit](src/v4/split_reversal.py) · [Aggregate comparison](results/v4/history/split_reversal.json) · [Two prior analyses](prereg/v4_version_check.md) and [their historical counterpart](prereg/v4_negative_credit.md) · [Revised working paper](paper/trace/trace.pdf)
+
+We combined two completed studies retrospectively. Each test uses its own published labels. Keep prompts that occur once across that version's train and test, require different scores and different answer strings. The last restriction removes ten of 1,728 strict revised rows. The earlier 10.53 point estimate included them. Some even gave nonzero numerical differences when scored separately by the same model. Use the symmetric test for this comparison.
+
+| Test and prompt group | Questions | Public Zephyr | Three revised fits | Public minus fits, points and 95% interval |
+| --- | ---: | ---: | ---: | ---: |
+| October, all eligible | 1,856 | 74.08 | 85.81 | −11.73 [−13.70, −9.79] |
+| Revised, all eligible | 1,718 | 88.13 | 77.51 | +10.61 [8.65, 12.63] |
+| October, also in revised training | 1,614 | 74.23 | 87.46 | −13.24 [−15.34, −11.09] |
+| Revised, also in October training | 1,509 | 90.32 | 77.65 | +12.68 [10.65, 14.73] |
+| October, absent from both training files | 242 | 73.14 | 74.79 | −1.65 [−6.75, 3.44] |
+| Revised, absent from both training files | 209 | 72.25 | 76.56 | −4.31 [−10.05, 1.44] |
+
+A win means that an answer gained more log probability relative to the common supervised checkpoint. Each fit separately shows the reversal. Dropping clipped cases, using per-token gains, or using raw response likelihoods preserves the sign of each all-eligible gap. Intervals use the same 10,000 prompt resamples across policies within a test. No seed or training uncertainty is implied. In the raw files, 1,739 of 2,000 October prompts occur in revised training (1,740 rows match, one repeated), and 1,761 revised prompts occur in October training. Of the remaining **eligible** prompts, 201 are shared, with 70 identical ordered pairs, two reversed, 128 retaining just the winner and one other. Whitespace normalization leaves the two exclusion sets unchanged. The 22.34 point change is descriptive. Do not treat the two test sets as independent or claim equivalence after filtering.
+
+The 225 disjoint, opposing training labels further distinguish these checkpoints, with 221 related to a [known scoring problem](https://huggingface.co/datasets/argilla/ultrafeedback-binarized-preferences). All 225 enter the three revised fits. Public agrees with October on 212 and the average revised fit on eight. Association with a historical file cannot recover the optimizer's actual manifest. A stronger follow-up uses randomized inclusion across fits on newer model families.
+
+The working paper now leads with the reference-free contrast of two models on identical answers. It distinguishes recovering label direction, locating disputes, inferring omitted comparisons, sensitivity of test rankings and generalization on different questions. The FP16 rerun replaces the excluded BF16 sibling bank. `bash paper/trace/make.sh check` verified 23 inputs, 22 exhibits, 20 pages total and limitations and ethics on page seven.

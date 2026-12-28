@@ -1,0 +1,49 @@
+\section{When the same answers change sides}
+\label{sec:labels}
+
+\paragraph{The natural comparison.}
+Two \Tulu{}~2.5 policies start from the same 13B supervised model \citep{tulu2}. Their cards identify two UltraFeedback files \citep{tuludata,meancard,overallcard}. One uses the mean of fine-grained ratings (\textsc{Mean}), the other a separate overall rating (\textsc{Overall}). These files give us an observable target. A release association does not establish which exact tensors the optimizer consumed.
+
+We join on the entire prompt and the unordered pair of response strings, dropping ambiguous matches. Among 13,578 shared pairs, 2,872 have opposite winners. We score each answer separately, with the original template and the end token. We require two distinct token sequences, an exact prompt boundary and both full documents within 2,048 tokens. This leaves 2,859 disagreements and 10,620 agreements. We fixed the direct comparison after an exploratory study of the output layer but before computing the full-policy scores. Appendix~\ref{app:scores} details a numerical failure and the new computation used here.
+
+\subsection{How disagreement affects the score}
+
+Give the two answers any order $a,b$. Write $\ell_i(y)$ for the summed log probability of response $y$ under policy $i$ conditional on the prompt, and $i=0$ for the starting policy. The change in the log odds of $a$ over $b$ is
+\begin{align}
+ R_i(y)&=\ell_i(y)-\ell_0(y), \label{eq:reward}\\
+ r_i&=R_i(a)-R_i(b).\label{eq:gap}
+\end{align}
+This is a DPO preference margin up to a positive scale. It can favor an answer even if both answers fall in probability. Write $s_i=1$ if file $i$ chooses $a$ and $-1$ if it chooses $b$. A DPO loss of $\log(1+\exp(-\beta s_ir_i))$ encourages a positive signed margin $m_i=s_ir_i$.
+
+Now compare the two tuned models. Their common reference cancels in $d=r_M-r_O$, giving
+\begin{equation}
+ s_M d =
+ \begin{cases}
+ m_M+m_O & s_M\ne s_O,\\
+ m_M-m_O & s_M=s_O.
+ \end{cases}
+ \label{eq:contrast}
+\end{equation}
+Strong fits add on disagreements. On agreements the difference can still be large if one policy fits the preference much more strongly. This yields two tests, each requiring only the tuned models.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Mean winner & Pairs & Length & Layer & Models\\
+\midrule
+\rows{paired}
+\bottomrule
+\end{tabular}
+\caption{Attributing opposite labels on the same pairs (\%). Length assigns the longer answer to Mean. Layer uses only output matrices (Section~\ref{sec:screen}). Models uses the sign of $d$. Close includes all pairs differing by at most 10\% of the longer length.}
+\label{tab:paired}
+\end{table}
+
+\paragraph{Given a disagreement, infer its direction.}
+Predict that Mean chose $a$ if $d>0$. Ties receive half credit throughout. Table~\ref{tab:paired} gives 2,856 correct attributions, including all 375 at similar lengths. Mean picks the longer response more often. Even when it picks the shorter one the model comparison gets 907 of 909 correct. The test supplies the models with neither the rating nor the position of an answer on its source list.
+
+\paragraph{Given only the pair, detect a disagreement.}
+A positive $d$ alone is a poor test. Oriented toward the common winner, it occurs even on 79.23\% of agreements. We rank all 13,479 pairs by $|d|$, invariant to the order in which we present them. AUROC is 0.973 (prompt-clustered SE 0.002). Absolute and relative length differences score 0.459 and 0.471. Comparing only within relative length bands gives 0.973 for our score. Of the 1,348 highest-ranked pairs, 1,330 are disagreements. That is 46.5\% of all disagreements from inspecting one tenth of the comparisons. Dividing each response score by its length lowers AUROC to 0.773. Appendix~\ref{app:labels} reports sensitivity to scoring and review budget.
+
+\paragraph{Recover both labels without the ratings.}
+With the common reference we can simply take the two signs of $r_i$. In this additional analysis both agree with their respective files on 13,348 of 13,479 pairs (99.03\%). That includes 2,774 disagreements and 10,574 agreements. Comparing the raw likelihoods under each model succeeds on only 43.81\%. We distinguish this three-model result from the two-model tests above. All measure fit on known public comparisons. None measures the quality of a new answer.
