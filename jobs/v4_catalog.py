@@ -201,6 +201,11 @@ for seed,arms,task,r in product(range(149101,149104), (("x","y"),("stopx","stopy
         add(group,f"fall-{task}-{r}-{arm}-{seed}",65,
             f"fallback_fit {task} {r} {arm} {seed}")
 
+for seed, task, r in product(range(149101,149104), ("uf","hs"), R):
+    if Path(f"runs/v4/fallback/{task}/{r}/ref/complete.json").is_file():
+        group="couple-pilot" if seed==149101 else "couple-main"
+        add(group, f"couple-{task}-{r}-{seed}", 128, f"coupling_fit {task} {r} {seed}")
+
 for seed, task, r in product(range(149301,149304), ("uf","hs"), R):
     if not Path(f"runs/v4/fallback/{task}/{r}/ref/complete.json").is_file():
         continue
