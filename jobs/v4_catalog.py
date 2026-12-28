@@ -392,6 +392,12 @@ if Path("results/v4/single_pass/enrollment").is_dir():
             f"single_pass run {mode} {r} {arm} {seed}")
 
 
+for condition in ("repeat","instruction"):
+    for name,minutes in (("gr8",57),("o37",54),("qwen3",55),("q314",73),("ms24",115),("o332",129)):
+        if Path(f"results/v4/matching/swap/repeat/inputs/{name}.json").exists():
+            opt="--cpus 6 --mem 96 --gpu h200" if name=="o332" else "--cpus 6 --mem 72"
+            add("judge-"+condition, f"jp-{name}-{condition}", minutes, f"repeat_score run {name} {condition}", opt)
+
 if Path("results/v4/matching/swap/enrolled").is_dir():
     tasks = ("gpqa", "rmb", "ifeval", "mbpp_plus", "math", "mmlu_pro")
     for t, name in product(tasks, ("gr8","o37","qwen3","q314","ms24","o332","q257")):
