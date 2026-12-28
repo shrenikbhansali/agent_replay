@@ -123,5 +123,33 @@ class ExchangeTest(unittest.TestCase):
             self.assertEqual(values[2], trials["free"][2])
 
 
+class GradeTest(unittest.TestCase):
+    def test_signed_pair(self):
+        from v4.report_decode import summarize
+
+        left = np.array([1, 0, 0, 0, 1])
+        direct = np.stack([left, 1 - left])
+        a = {}
+        for i, arm in enumerate(("oppF", "oppL")):
+            a[arm] = {}
+            for name in (*p.RULES, p.MATCHED):
+                invert = (name in ("proposal", p.MATCHED, "output")) ^ bool(i)
+                a[arm][name] = np.stack([direct[::-1] if invert else direct] * 3)
+        d = summarize(a, left, np.array([1, 1, 2, 3, 4]))
+        self.assertTrue(d["primary"] and d["specific"] and d["quantitative"])
+        self.assertEqual(d["estimates"]["proposal"]["point"], -100.0)
+        self.assertEqual(d["estimates"]["matched"]["point"], -100.0)
+        self.assertEqual(d["paired"]["proposal"]["event"]["n"], 15)
+        self.assertEqual(
+            d["individual"]["proposal"]["oppL"]["exchanged"]["distinct"], 5
+        )
+        self.assertEqual(d["individual"]["before"]["oppF"]["exchanged"]["distinct"], 0)
+        self.assertEqual(d["paired"]["before"]["reverse"]["n"], 0)
+        b = {"oppF": a["oppL"], "oppL": a["oppF"]}
+        d = summarize(b, left, np.array([1, 1, 2, 3, 4]))
+        self.assertFalse(d["primary"])
+        self.assertEqual(d["paired"]["proposal"]["reverse"]["n"], 15)
+
+
 if __name__ == "__main__":
     unittest.main()
