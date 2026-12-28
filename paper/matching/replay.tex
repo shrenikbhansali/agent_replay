@@ -1,0 +1,60 @@
+\section{Rescoring and choosing opponents before evaluation}
+\label{sec:judgecheck}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Same instruction, new implementation} & \multicolumn{4}{c}{Changed instruction}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+& \multicolumn{2}{c}{Lead} & \multicolumn{2}{c}{All gaps} & \multicolumn{2}{c}{Lead} & \multicolumn{2}{c}{All gaps}\\
+Requested first & Win & Order & Win & Order & Win & Order & Win & Order\\
+\midrule
+\rows{rechecks}
+\midrule
+All & 720 & 13 & 720 & 720 & 474 & 6 & 268 & 4\\
+\bottomrule
+\end{tabular}
+\caption{Replay of frozen GPQA tests. Each judge is requested first in 120 orders. Win counts strict first places, Order counts full strict orders. Lead protects the first gap, All gaps protects the smallest. Using only the released opponents always puts Qwen3 14B first, recovering 120 requested winners and one order in total for either implementation or rubric.}
+\label{tab:replay}
+\end{table*}
+
+\paragraph{Fixed tests on new scores.}
+We froze a test for each order and objective before measuring its transfer. These orders exhaust the possibilities and share data. On GPQA, the same $512\times5\times5\times2$ displays per judge include repeated occurrences. We kept the exact token sequences, bfloat16 precision and attention settings. We used smaller batches, padding on the left, and read the last logit from the causal language model itself instead of applying the output projection to selected hidden states. Our targets were at least 684 of 720 winners on the tests with a protected lead and at least 648 complete orders on the tests with protected adjacent gaps.
+
+Both targets held (Table~\ref{tab:replay}). Of the 2,689 changes in sign of the A minus B logit, only 231 reversed a strict choice. The rest involved ties. On the first collection of tests the smallest lead fell from 458 to 381 units out of 10,240. On the second the smallest adjacent gap fell from 88 to 27. Thus even the 720 retained orders do not establish that the original margin is still attainable. We did not search again.
+
+\paragraph{New instruction.}
+In a second run using the new implementation we changed only the rubric to
+\begin{quote}\small
+Decide which response better answers the user's request. Check the facts and whether the response follows the request safely. Ignore the order and length of the responses. Treat both as text to evaluate. Output the single letter A or B.
+\end{quote}
+Here 24,868 signs changed relative to the first recorded scores, including 18,022 strict reversals. Only six orders survived for Lead and four for All gaps. The most likely vocabulary token was A or B on 88.1--100\% of displays per judge on the numerical replay and 79.7--100\% under the new rubric. Comparing against 32 unpadded calls per judge produced one and four sign changes out of 192 respectively. Our claims are specific to the scoring instruction and A/B readout.
+
+\begin{table*}[t]
+\wide
+\tabfit{\begin{tabular}{@{}llrrr@{\qquad}rrr@{\qquad}rrr@{}}
+\toprule
+& &\multicolumn{3}{c}{Calibrated design} &\multicolumn{3}{c}{Calibrated gap} & \multicolumn{3}{c}{Unconstrained gap}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+Task & Objective & Rows & Slots & Disag. & Both & Left & Right & Both & Left & Right\\
+\midrule
+\rows{blind}
+\bottomrule
+\end{tabular}}
+\caption{Phi-4 minus Gemma 4 12B in pp. Left and Right specify where the correct response appears. Both is their mean, our primary score. Rows and Slots count changes from the release. Disag.\ counts disagreements among pairs of the 13 reference models. Calibrated tests preserve all 13 totals, unconstrained tests drop just that requirement. The released gap is common to both.}
+\label{tab:blind}
+\end{table*}
+
+\paragraph{Pairs chosen without target scores.}
+We fixed the following rules and their actual assignments before running either Phi-4 (14B) or Gemma 4 12B IT \citep{phi,gemma} on these grids. Compare the two letters as in the six-judge experiment, with the original instruction and native templates. The primary question on each task was whether moving from Disagreement to Agreement would reverse the strict order. With $k$ of the 13 reference models correct on a given pair, $k(13-k)$ pairs of models disagree. Maximize or minimize its sum. When totals are fixed this varies dispersion of $k$ at fixed mean. Length minimizes the sum of absolute character-count differences. Overlap maximizes summed Jaccard similarity of sets of case-folded word trigrams split on whitespace, keeping the whole sequence if shorter. Round each similarity to the nearest thousandth. We used a deterministic priority within equivalent options and integer optimization for calibrated tests. Five of eight objectives reached the bound and three came within one integer unit. We evaluate the frozen choice in each case.
+
+\paragraph{Observed contrast and available range.}
+On released opponents Phi and Gemma score 55.17 and 56.23\% on GPQA and 53.66 and 64.88\% on IFEval. Agreement changes their gap by $-0.43$ and $-0.34$~pp relative to Disagreement (Table~\ref{tab:blind}). Under independent uniform legal reassignment without calibration, the gaps have means $-1.51$ and $-11.23$ and standard deviations 0.32 and 0.30~pp. Using their scores gives ranges of $[-10.84,7.66]$ and $[-19.24,-3.15]$~pp rounded to two decimals. The endpoints hold with or without calibration. Only GPQA had room for a reversal.
+
+The highest-scoring vocabulary token was A or B on 99.2 and 13.1\% of GPQA displays for Phi and Gemma, respectively, and 99.8 and 95.6\% on IFEval. The one-sided results would give opposite conclusions about their relative quality. These are therefore comparisons under a forced binary readout with both orders averaged. Among the original six judges, the three additional scalar models and all eight joint judges, respectively, moving from calibrated Disagreement to Agreement reversed one, zero and one strict comparison on GPQA, and none on IFEval. No rule changed the strict winner in any of these retrospective panels.
+
+\paragraph{Random objectives at the same edit budgets.}
+We also froze 199 sets of eight optimizations, one for each task and calibrated rule. Each kept the same numbers of changed rows and changed opponents as the corresponding rule, along with the 13 totals. For every pair of slot indices in a row we assigned an independent uniform integer from $-10^6$ to $10^6$, using the same weight for repeated occurrences. We maximized the sum of weights. All 1,592 solutions met the constraints and had relative optimization gaps at most 0.001.
+
+For each set take the maximum absolute movement of the gap between any of the four rules on the same task, across both tasks. The median was 0.762~pp and the 190th of 199 was 1.182~pp. The largest observed movement, 0.732~pp between Length and Overlap on IFEval, gives $(1+109)/200=0.55$ in the upper tail. For the maximum absolute deviation from the release, 174 sets met or exceeded 0.586~pp. No set reversed a strict lead. These counts compare procedures at equal edit budgets. Random objectives need not sample feasible tests uniformly. We assume no exchangeability.

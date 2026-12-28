@@ -21,4 +21,7 @@ We check each order by reconstructing all 19 scores. For sharpness we need to ex
 \paragraph{A stronger check.}
 Require the reference scores to match the release on each question \emph{and generator} separately. Now Qwen3 14B must win on both tasks. Even this check leaves 245 GPQA rows with multiple assignments. The granularity of agreement matters.
 
-The striking changes above require information about the new judges. Reusing 14 GPQA tests chosen earlier with only scalar scores never changes their winner. These are tests of what a set of reported numbers can certify. They leave open how often rankings change by chance.
+We used the new judges' scores to construct these tests. Reusing 14 earlier GPQA assignments chosen with only scalar scores never changes the winner among the six. That check leaves open whether other choices could do so.
+
+\paragraph{Do the orders survive rescoring?}
+We repeated all 153,600 GPQA decisions with the same token sequences and a different inference implementation. The choices changed on 2,689 displays including ties. The tests built for a large winning lead retained every requested winner but only 13 of 720 complete orders. The tests built for separation throughout retained \emph{all 720 orders}. Changing the judging instruction reduced that count to four (Appendix~\ref{sec:judgecheck}). The guarantees concern fixed scores. Which ranks we separate matters when the scores change.

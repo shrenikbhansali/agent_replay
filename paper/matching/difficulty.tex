@@ -3,21 +3,21 @@
 
 \begin{table*}[t]
 \wide
-\begin{tabular}{@{}lrr@{\quad}rrrrr@{\quad}rrr@{}}
+\tabfit{\begin{tabular}{@{}lrr@{\quad}rrrrr@{\quad}rrr@{\quad}rr@{}}
 \toprule
-& \multicolumn{2}{c}{Original} & \multicolumn{5}{c}{Alternative tests} & \multicolumn{3}{c}{Difficulty}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-8}\cmidrule(lr){9-11}
-Task & Flip & Tie & Text & Repeat & Half & Slots & Sides & Row & Set & Pos \\
+& \multicolumn{2}{c}{Original} & \multicolumn{5}{c}{Alternative tests} & \multicolumn{3}{c}{Difficulty} & \multicolumn{2}{c}{Min.\ lead (pp)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-8}\cmidrule(lr){9-11}\cmidrule(lr){12-13}
+Task & Flip & Tie & Text & Repeat & Half & Slots & Sides & Row & Set & Pos & Set & Pos \\
 \midrule
 \rows{controls}
 \bottomrule
-\end{tabular}
-\caption{Pairwise sensitivity among 78 comparisons. Flip counts originally strict orders permitting both signs, Tie counts original ties. Other columns count any comparison permitting both signs on that support, even if originally tied. Text drops rows containing repeated strings. Repeat relaxes only the pair-repeat restriction. Half gives tied scores half credit. Slots uses rows with ten distinct endpoints. Sides relaxes the side restrictions. The last three enforce committee conditions in the original population. None of these columns counts simultaneous winners.}
+\end{tabular}}
+\caption{Pairwise sensitivity among 78 comparisons. Flip counts originally strict orders permitting both signs, Tie counts original ties. Other columns count any comparison permitting both signs on that support, even if originally tied. Text drops rows containing repeated strings. Repeat relaxes only the pair-repeat restriction. Half gives tied scores half credit. Slots uses rows with ten distinct endpoints. Sides relaxes the side restrictions. Row, Set and Pos enforce committee conditions. The last two columns give the smallest possible lead over any rival for the released winner under Set and Pos.}
 \label{tab:variants}
 \end{table*}
 
 \paragraph{Matching a published difficulty profile.}
-For each row form the vector of five numbers of correct decisions, each between zero and 13. Filter the enumerated alternatives by its sum, its sorted vector, or its ordered vector. The released test remains legal. For GPQA the filters leave 2,293, 1,291 and 748 total assignments across 512 rows, respectively. Each feasible set is checked by separately permuting the incorrect indices and tallying the 13 decisions per comparison. Table~\ref{tab:variants} gives pairwise sensitivities under these and further controls. Table~\ref{tab:leaders} requires simultaneous victories.
+For each row form the vector of five numbers of correct decisions, each between zero and 13. Filter the enumerated alternatives by its sum, its sorted vector, or its ordered vector. The released test remains legal. For GPQA the filters leave 2,293, 1,291 and 748 total assignments across 512 rows, respectively. Each feasible set is checked by separately permuting the incorrect indices and tallying the 13 decisions per comparison. Table~\ref{tab:variants} gives pairwise sensitivities under these and further controls. For each rival minimize the released winner's lead separately on each row. Sum these minima, then take the smallest total across rivals. This exchanges two minima over finite sets. On the mean, take the equal-weight average of task minima for a \emph{fixed} rival before minimizing over rivals. The resulting exact lower bounds are $275410/6489600$ for Set and $300303/6489600$ for Pos. Optimizing a separate rival per task would give only a lower bound.
 
 \paragraph{Matching a distribution.}
 Consider instead a fixed set of scores that we would like to assign in any order. One way of obtaining a family of tests with such scores is to allow two states of some rows, each awarding one extra decision to one of two models, and keep all other rows fixed. Take the coordinatewise minimum of both possible vectors in a switching row. Let $b_i$ be model $i$'s sum of these minima and its scores from the fixed rows. Write $G$ for the multigraph with one edge per switching row between the two models. The desired vector $t$ has $\sum_i t_i=\sum_i b_i+|E(G)|$.

@@ -6,7 +6,7 @@ from io import BytesIO
 import json
 import os
 import numpy as np
-from audit import HERE, USED, TASKS, LABEL, MODES, read, verify
+from audit import HERE, USED, TASKS, LABEL, MODES, read, verify, minimum
 
 os.environ.setdefault("MPLCONFIGDIR", str(HERE / "build/matplotlib"))
 import matplotlib as mpl
@@ -249,6 +249,10 @@ def fixed():
                 p["tied"],
                 *p["by_variant"].values(),
                 *[j["reversible"] for j in q],
+                *[
+                    f"{100 * gap / den:.2f}"
+                    for gap, den in (minimum(key, mode) for mode in MODES[1:])
+                ],
             ]
         )
         pair = p["pairs"][0]
@@ -686,10 +690,62 @@ def certified_margins():
     pdf("unchanged", fig)
 
 
+def review_checks():
+    replay = []
+    keys = ("repeat", "instruction")
+    sources = [read("swap/repeat/" + k) for k in keys]
+    for i, name in enumerate(
+        (
+            "OLMo 3 7B",
+            "Qwen3 8B",
+            "Qwen3 14B",
+            "Mistral 24B",
+            "Granite 8B",
+            "OLMo 3.1 32B",
+        )
+    ):
+        q = [name]
+        for f in sources:
+            for k in ("lead", "all"):
+                x = f["results"][k]["by_winner"][i]["test"]
+                q.extend([x["winners"], x["orders"]])
+        replay.append(q)
+    rows("rechecks", replay)
+    comp = []
+    for t in ("gpqa", "ifeval"):
+        y = read("swap/committee/freeze/" + t)
+        x = read("swap/committee/scores/" + t)
+        h = x["den"]
+
+        def pp(k):
+            return ["$" + f"{s*100/h:+.2f}" + "$" for s in x["signed"][k]]
+
+        comp.append(
+            [LABEL[t], "Released", 0, 0, "--", *pp("released"), "--", "--", "--"]
+        )
+        for k in ("disagreement", "agreement", "length", "overlap"):
+            m = y["results"][k]["study"]["calibrated"]
+            comp.append(
+                [
+                    "",
+                    k.capitalize(),
+                    m["labels"],
+                    m["edits"],
+                    f"{m['disagreement']:,}",
+                    *pp("calibrated_" + k),
+                    *pp("plain_" + k),
+                ]
+            )
+        if t == "gpqa":
+            comp.append(r"\midrule")
+    rows("blind", comp)
+
+
 def run(check):
     verify()
     measured()
     certified_margins()
+    review_checks()
     figure_rank()
     figure_ranges()
     spread()

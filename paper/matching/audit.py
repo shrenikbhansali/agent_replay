@@ -512,7 +512,220 @@ def check_margin(t, kind):
     return card["requested"]
 
 
+def minimum(t, rule):
+    p = read(f"difficulty/{t}_{rule}")
+    if t == "macro":
+        parts = [read(f"difficulty/{k}_{rule}") for k in TASKS[:-1]]
+        scale = [p["den"] // (5 * x["den"]) for x in parts]
+        assert all(
+            u * 5 * x["den"] == p["den"] for u, x in zip(scale, parts, strict=True)
+        )
+        for joint, *rows in zip(
+            p["pairs"]["intervals"],
+            *(x["pairs"]["intervals"] for x in parts),
+            strict=True,
+        ):
+            assert all(r[:2] == joint[:2] for r in rows)
+            # Add task minima separately for each rival, then take the smallest.
+            for k in (2, 3, 4):
+                assert (
+                    sum(u * r[k] for u, r in zip(scale, rows, strict=True)) == joint[k]
+                )
+    base = p["original"]["points"]
+    a = base.index(max(base))
+    assert base.count(base[a]) == 1
+    others = {}
+    for i, j, g, lo, hi in p["pairs"]["intervals"]:
+        assert g == base[i] - base[j] and lo <= g <= hi
+        if i == a:
+            others[j] = lo
+        elif j == a:
+            others[i] = -hi
+    assert set(others) == set(range(13)) - {a} and min(others.values()) > 0
+    return min(others.values()), p["den"]
+
+
+def filehash(rel):
+    h = sha256((ROOT / rel).read_bytes()).hexdigest()
+    USED[rel] = h
+    return h
+
+
+def verify_precisions():
+    module = filehash("src/v4/report_pair_checks.py")
+    q = read("checks_uniform")
+    b = read("checks_redraw")
+    assert q["implementation"] == b["implementation"] == module
+    h = b["result"]
+    assert h["trials"] == 5120 and h["evidence"] == hash_of("variance")
+    for t, p in h["estimates"].items():
+        original = read("variance")["results"][t]["subsets"]["original"]["redrawn"]
+        for comparison, v in p.items():
+            new, old = comparison.split("_minus_")
+            for k, y in v.items():
+                a, c = original[new][k], original[old][k]
+                near(y["mean"], a["mean"] - c["mean"])
+                assert (
+                    abs(a["mcse"] - c["mcse"]) - 1e-10
+                    <= y["mcse"]
+                    <= a["mcse"] + c["mcse"] + 1e-10
+                )
+    for t, s in q["result"].items():
+        path = "swap/committee/scores/" + t
+        assert s["evidence"] == hash_of(path)
+        new = s["tables"]["new2"]
+        assert new["models"] == read(path)["primary"]
+        near(new["pairs"][0]["gap"], new["mean"][0] - new["mean"][1])
+        assert 0 < new["pairs"][0]["sd"] < 0.32
+
+
+def verify_rechecks():
+    import sys
+
+    sys.path.insert(0, str(ROOT / "demo/matching"))
+    import audit_joint
+
+    archive = read("swap/incumbents/reconstruction")
+    assert archive["package"] == filehash("paper/matching/supplement.zip")
+    assert archive["audit"] == filehash("demo/matching/audit_joint.py")
+    assert archive["finder"] == filehash("demo/matching/find_joint.py")
+    assert archive["orders"] == 2880
+    for t in TASKS:
+        lo, d = minimum(t, "sorted")
+        hi, d2 = minimum(t, "ordered")
+        assert 0 < lo <= hi and d == d2
+    for t in ("gpqa", "ifeval"):
+        x = read("swap/incumbents/" + t + "_records")
+        assert audit_joint.verify(t, x) == 1440
+        for k in ("lead", "all"):
+            z = archive["commands"][t + "_" + k]
+            assert (
+                z["found"] == 720
+                and z["lower"] == z["upper"] == margins(t, k)["requested"]
+            )
+            assert z["unresolved"] == 0 and len(z["shards"]) == 6
+            for v, prior in zip(
+                x["cases"][k]["records"], margins(t, k)["witnesses"], strict=True
+            ):
+                assert v["selection"] == prior["fingerprint"]
+                assert v["points"] == prior["points"] and v["gaps"] == prior["gaps"]
+    for mode in ("original", "repeat", "instruction"):
+        d = read("swap/repeat/" + mode)
+        in_plan(d, "judge_repeat")
+        assert d["models"] == JOINT and d["score_unit"] == 10240
+        assert d["released"]["winners"] == [2]
+        if mode != "original":
+            for who in JOINT:
+                assert (
+                    hash_of(f"swap/repeat/checks/{who}_{mode}")
+                    == d["checks"][who]["trial"]
+                )
+        assert sum(x["n"] for x in d["grid_changes"]) == 153600
+        for x in d["grid_changes"]:
+            matrix = x["distribution_before_after"]
+            assert x["signs"] == x["n"] - sum(matrix[i][i] for i in range(3))
+            assert x["reversed"] == matrix[0][2] + matrix[2][0]
+        for k, s in d["results"].items():
+            h = margins("gpqa", k)["requested"]
+            assert s["proof"] == hash_of(f"swap/incumbents/margins/gpqa_{k}_{h}_6")
+            assert len(s["by_winner"]) == 6
+            assert s["released"]["winners"] == 120 and s["released"]["orders"] == 1
+            t = s["test"]
+            for field in ("n", "winners", "orders", "winner_tied"):
+                assert t[field] == sum(z["test"][field] for z in s["by_winner"])
+            assert all(v["test"]["n"] == 120 for v in s["by_winner"])
+            assert 0 <= t["orders"] <= t["winners"] <= t["n"] == 720
+            assert sum(t["pair_counts"].values()) == 720 * 15
+            if mode == "repeat":
+                assert t["winners"] == 720 and t["orders"] == (
+                    720 if k == "all" else 13
+                )
+
+
+def verify_committee():
+    key = "swap/committee/"
+    df = read(key + "scores/comparison")
+    assert df["n_controls"] == 199
+    rules = ("agreement", "disagreement", "length", "overlap")
+    tasks = ("gpqa", "ifeval")
+    source = {}
+    for t in tasks:
+        f = key + "scores/" + t
+        c = read(f)
+        source[t] = c
+        assert c["primary"] == ["phi14", "gemma412"]
+        assert (
+            c["orientations"] == ["mean", "correct-left", "correct-right"]
+            and c["den"] == 10240
+        )
+        assert c["freeze"] == hash_of(key + "freeze/" + t)
+        for p, n in zip(c["protocols"], ("committee", "sham"), strict=True):
+            in_plan(dict(plan=p), n)
+        assert c["controls"]["contracts"] == [
+            hash_of(f"{key}controls/{t}_{i}") for i in range(10)
+        ]
+        assert c["controls"]["total"] == 796 and c["controls"]["repeated"] == 0
+        assert c["controls"]["largest_gap"] <= 0.001
+        for model, value in c["grids"].items():
+            assert hash_of(f"{key}checks/{model}_{t}") == value
+        z = read(f + "_range")
+        assert z["score"] == df["data"][t] == hash_of(f) and z["den"] == 10240
+        for w in z["oracle"].values():
+            assert w["free"] == w["feasible"] == w["bound"] and w["closed"]
+            assert w["references"] == read(f"swap/incumbents/{t}_upper")["reference"]
+        for r, study in read(key + "freeze/" + t)["results"].items():
+            y = study["study"]
+            assert y["calibrated"]["ref"] == y["release"]["ref"]
+            assert (
+                0 <= study["status"]["shortfall"] <= 1
+                and not study["status"]["fallback"]
+            )
+        assert len(c["signed_controls"]) == 199
+        for r, v in c["signed"].items():
+            p, q = c["panels"]["new2"]["counts"][r]
+            assert p - q == v[0] and v[1] + v[2] == 2 * v[0]
+            assert (
+                z["oracle"]["minimum"]["feasible"]
+                <= v[0]
+                <= z["oracle"]["maximum"]["feasible"]
+            )
+    for i, k in enumerate(("mean", "correct-left", "correct-right")):
+        d = df["studies"][k]
+
+        def movement(u):
+            return max(max(v.values()) - min(v.values()) for v in u.values())
+
+        for t, x in source.items():
+            near(d["release"][t], x["signed"]["released"][i] * 100 / 10240)
+            for r in rules:
+                near(
+                    d["observed"][t][r], x["signed"]["calibrated_" + r][i] * 100 / 10240
+                )
+        draws = sorted(
+            movement(
+                {
+                    t: {r: x["signed_controls"][n][r][i] * 100 / 10240 for r in rules}
+                    for t, x in source.items()
+                }
+            )
+            for n in range(199)
+        )
+        test = d["comparisons"]["maximum"]["comparison"]
+        near(movement(d["observed"]), test["actual"])
+        near(draws[99], test["median"])
+        assert sum(v >= test["actual"] for v in draws) == test["at_least"]
+        for t in tasks:
+            elem = d["comparisons"]["primary"][t]
+            near(elem["first"], d["observed"][t]["disagreement"])
+            near(elem["second"], d["observed"][t]["agreement"])
+            near(elem["shift"], elem["second"] - elem["first"])
+            assert elem["reversal"] == (elem["first"] * elem["second"] < 0)
+
+
 def verify():
+    verify_rechecks()
+    verify_precisions()
+    verify_committee()
     verify_published()
     verify_proof()
     verify_external()

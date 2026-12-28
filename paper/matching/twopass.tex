@@ -16,7 +16,7 @@ Use $(X_A(\pi)+X_B(\sigma))/2$ for uniform permutations $\pi,\sigma$. Each desig
 \item \textbf{Change.} Draw an independent uniform permutation $D$ with no fixed points. Use $\sigma(i)=\pi(D(i))$. An occurrence faces a different occurrence, possibly with the same text.
 \end{itemize}
 
-\paragraph{Decision rule.}
+\paragraph{A variance identity.}
 Let $V_A,V_B$ be the one-pass variances and $C$ the covariance of the two averages when using the same permutation. Then
 \begin{equation}
 \Var(\widehat\mu)=\tfrac14(V_A+V_B+2\eta C),
@@ -32,7 +32,7 @@ where $\bar B$ is the full matrix mean. Taking covariance with $X_A(\pi)$ proves
 This gives a sharp criterion. Change wins over Mirror exactly when $C>0$. Subtract each matrix's row and column means, adding back its grand mean. The covariance has the sign of the inner product between these residual matrices. The same cancellation as in Eq.~\ref{eq:rectangle} drives both the ranking construction and the gains from changing opponents. For multiple independent rows the sign depends on the sum of covariances weighted by squared row weights.
 
 \paragraph{When mirroring helps.}
-If $B=A$, as for a scalar model without ties, a second pass over the same pairs repeats all the information. When variance is positive, Change saves $m/[2(m-1)]$ of it. If $B=1-A$, the mirror average instead has zero variance. In general $C$ concerns the residual agreement of a particular contrast. A judge's rate of choosing the left side does not determine it. A small independent set of full grids can inform the design choice. A sign estimated on one task may fail on another.
+If $B=A$, as for a scalar model without ties, a second pass over the same pairs repeats all the information. When variance is positive, Change saves $m/[2(m-1)]$ of it. If $B=1-A$, the mirror average instead has zero variance. In general $C$ concerns the residual agreement of a particular contrast. A judge's rate of choosing the left side does not determine it. We compare fixed designs given the grids. Choosing the better design on a new task would require estimating its covariance.
 
 \paragraph{Scalar check.}
 Apply the three designs to the released five occurrences per side on PPE and to the three style variants per side on RM-Bench. On the former, Change removes 61.6\% of variance at the median over 120 contrasts of the 16 scalar models in the five-task mean. On the latter, using prompt weights, the median across the three new-model contrasts is 73.1\%. The sign is positive for every contrast in both summaries. For GPQA, expected strict reversals among the 16 models fall from 3.46 to 1.76 per draw. This is a check of the calculation. A scalar model would ordinarily use all comparisons.
