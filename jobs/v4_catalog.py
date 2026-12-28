@@ -425,7 +425,7 @@ if Path("results/v4/heading/enrolled").is_dir():
         if not Path(f"results/v4/heading/enrolled/{mode}_{r}_{s}.json").is_file():
             continue
         group="head-"+part.lower()+("-pilot" if s==155101 else "-main")
-        add(group,f"hd-{mode}-{r}-{arm}-{s}",46 if mode=="sql" else 48,
+        add(group,f"hd-{mode}-{r}-{arm}-{s}",54 if mode=="sql" else 58,
             f"heading_run run {mode} {r} {arm} {s}")
 
 
@@ -440,7 +440,7 @@ if Path("results/v4/decode_exchange/enrolled").is_dir():
             continue
         u="opp" if arm.startswith("opp") else "fork" if arm.startswith("fork") else "control"
         group=f"dx-{u}" + ("-pilot" if s==142701 else "-main")
-        add(group, f"dx2-{mode}-{r}-{arm}-{s}",101 if mode=="python" else 112,
+        add(group, f"dx2-{mode}-{r}-{arm}-{s}",57 if mode=="python" else 58,
             f"decode_exchange run {mode} {r} {arm} {s}")
 
 

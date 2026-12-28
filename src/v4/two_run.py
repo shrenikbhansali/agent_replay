@@ -5,7 +5,14 @@ import math
 import os
 import time
 
-from tiebench import git_head_sha, load_json, save_json, sha256_file, model_path
+from tiebench import (
+    assert_privacy_clean,
+    git_head_sha,
+    load_json,
+    save_json,
+    sha256_file,
+    model_path,
+)
 from . import name_run, single_pass
 from . import two_data as d
 from .math_generate import load_model
@@ -171,9 +178,10 @@ def contract(mode, reader, arm, seed, panel):
         sha256_file(f)
         for f in (d.__file__, d.base.__file__, d.logged.__file__, d.plan.__file__)
     ]
-    cfg["code"] = [
+    cfg["code_digests"] = [
         sha256_file(f) for f in (__file__, name_run.__file__, single_pass.__file__)
     ]
+    assert_privacy_clean(cfg)
     return folder, cfg, design, previous, orig, held
 
 
