@@ -2,7 +2,9 @@
 
 from argparse import ArgumentParser
 from time import monotonic
-import os, gzip, json
+import os
+import gzip
+import json
 from tiebench import save_json, load_json, git_head_sha, hx, sha256_file
 from . import (
     calc_probe as c,
