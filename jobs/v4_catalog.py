@@ -407,6 +407,16 @@ if Path("results/v4/matching/swap/enrolled").is_dir():
 
 
 
+if Path("prereg/v4_scale_controls.md").is_file():
+    for mode,r,arm in product(("python","sql"),("ms24","q314","o332"),("base","sym")):
+        opts="--gpu h200 --mem 86" if r=="o332" else "--mem 68"
+        name="scale-control-"+r
+        add(name,f"scale-{mode}-{r}-{arm}",(91 if r=="o332" else 72) if arm=="sym" else 55,
+            f"scale_controls run {mode} {r} {arm}",opts)
+
+
+
+
 if Path("results/v4/heading/enrolled").is_dir():
     for s,part,mode,side,r in product(range(155101,155104),("Whole","At","Away","Neutral"),("python","sql"),"FL",R):
         if part=="Neutral" and side=="L":
