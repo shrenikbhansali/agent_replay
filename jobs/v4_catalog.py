@@ -162,6 +162,11 @@ if Path("results/v4/orientation_trial/complete/enrollment.json").exists():
         )
 
 
+if Path("results/v4/fourway/enrollment.json").is_file():
+    for name in ("mean", "overall", "base"):
+        add("fourway", f"fw-{name}", 110, f"fourway {name}", "--cpus 6 --mem 99")
+
+
 if Path("prereg/v4_precision.md").exists():
     for name in ("base", "help", "mean", "overall", "prm", "hh", "arena23", "arena24"):
         extra = name in ("hh", "arena23", "arena24")

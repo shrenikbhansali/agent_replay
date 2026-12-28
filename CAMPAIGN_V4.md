@@ -1006,3 +1006,13 @@ The two Tülu 2.5 13B UltraFeedback releases use the mean of several aspect rati
 Job 8025988 remains invalid. The uniform full-forward float16 rerun of all five policies passes both sets of checks, including 24 separate FP32 checks per model and panel. The aggregate reconstruction verifies stored hashes, joint signs, chance splits, midranks and all six equal-rating comparisons. Two same-label question pairs and one Mean rejection in the above tables share a normalized question with another observation. Keep individual pairs, group uncertainty after collapsing whitespace and audit exact raw strings separately. Raw rejoin and retokenization are queued for the return of the ICE scheduler.
 
 This is strong evidence of **fit to released label assignments**. All these answers are public, the model cards alone do not prove which records were consumed, and none of these accuracies measure preference quality on unseen prompts. The next high-value tests concern genuinely unpredictable labels, comparison selection from full answer lists, another training family and the consequences for new questions.
+
+## 28 December 2026 UTC
+
+### 00:01 · Remove the assumption that the auditor knows the comparison
+
+[Plan](prereg/v4_fourway.md) · [Enrollment](src/v4/fourway.py) · [Outcomes](src/v4/fourway_stats.py)
+
+The pre-existing index has 42,260 lists fitting the new four-candidate design. Of these, 15,225 have the same winner but different rejections. In 12,632 both rejections are strictly below that winner under both scales. In 484 instances they tie with one another on both measures. These are counts before token eligibility and provide no evidence of model performance.
+
+Check the latent rejection choice, the much harder reconstruction of both roles out of four, and the changes with an empty or incorrect question while preserving answer token identities. Six tests pass, including direct enumeration of all twelve assignments and a deliberate exchange of the two models. A miniature three-question tokenizer test of the full pack and report paths exercised both context controls. Run `python3 -m v4.fourway enroll` on CPU, submit the `fourway` group, then `python3 -m v4.report_fourway` and its `--check`. The two ICE controllers are still unreachable.
