@@ -827,13 +827,13 @@ for mode in ("sql", "python"):
 
 # Three core files and a separate five-choice grid use the same loaded model.
 for r,minutes in [
-    ("qwen3",82),("o37",98),("q314",119),("o332",182),("ms24",162),
+    ("qwen3",82),("o37",98),("q314",119),("o332",182),("ms24",229),
     ("gr8",105),("phi14",118),("gemma412",178),("q257",120),("q2514",154),
 ]:
     enrollment = Path("results/v4/answer_order/inputs")
     if all((enrollment / f"{r}_{p}.json").is_file() for p in ("core","common")):
         tag="ao-main" if r in ("qwen3","o37","q314","o332","ms24","gr8") else "ao-scale"
-        add(tag, f"ao-{r}", minutes, f"order_score run {r} core common",
+        add(tag, f"ao-{r}", minutes, f"{'order_gemma' if r=='gemma412' else 'order_score'} run {r} core common",
             "--mem 80" + (" --gpu h200" if r=="o332" else ""))
 
 
@@ -848,9 +848,12 @@ if decision.is_file():
         enrollment = Path("results/v4/answer_order/inputs")
         if all((enrollment / f"{r}_rest{p}.json").is_file() for p in range(4)):
             tag = "ao-rest" if r in ("qwen3","o37","q314","o332","ms24","gr8") else "ao-stretch"
-            add(tag, f"ao-rest-{r}", minutes,
-                f"order_score run {r} rest0 rest1 rest2 rest3",
-                "--mem 80" + (" --gpu h200" if r=="o332" else ""))
+            blocks = ("rest0 rest1", "rest2 rest3") if r in ("ms24","o332","gemma412") else ("rest0 rest1 rest2 rest3",)
+            for j,part in enumerate(blocks):
+                limit = minutes if len(blocks)==1 else 195 if r=="ms24" else 164
+                add(tag, f"ao-rest{j}-{r}", limit,
+                    f"{'order_gemma' if r=='gemma412' else 'order_score'} run {r} {part}",
+                    "--mem 80" + (" --gpu h200" if r=="o332" else ""))
 
 
 def normalize(cmd):
