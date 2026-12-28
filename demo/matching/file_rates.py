@@ -26,16 +26,16 @@ def weights(y):
     order = sorted(levels, reverse=True)
     p = Q(0)
     h = {}
-    l = {}
+    low_weights = {}
     for g in order:
         available = Q(levels[g], n)
         joint = min(available, Q(2, 3) - p)
         h[g] = joint / levels[g] * Q(3, 2)
-        l[g] = (available - joint) / levels[g] * 3
-        assert h[g] * 2 + l[g] == Q(3, n)
+        low_weights[g] = (available - joint) / levels[g] * 3
+        assert h[g] * 2 + low_weights[g] == Q(3, n)
         p += joint
     assert p == Q(2, 3)
-    return [[d[int(e)] for e in y] for d in (h, l)]
+    return [[d[int(e)] for e in y] for d in (h, low_weights)]
 
 
 def dist(rows, b, a, probs=None, save=False):
@@ -107,10 +107,10 @@ def work(inp):
         weak_any=encode(min(1, weak)),
     )
     if name == "original_gpqa":
-        h, l = zip(*(weights(r[:, b]) for r in rows), strict=True)
+        h, low_weights = zip(*(weights(r[:, b]) for r in rows), strict=True)
         pmf = {
             k: dist(rows, b, a, v, save=True)
-            for k, v in zip(["independent", "high", "low"], [None, h, l])
+            for k, v in zip(["independent", "high", "low"], [None, h, low_weights])
         }
         assert Q(pmf["independent"]["mean"]) == Q(-424409, 7560)
         assert Q(pmf["independent"]["mean"]) * 3 == 2 * Q(pmf["high"]["mean"]) + Q(
