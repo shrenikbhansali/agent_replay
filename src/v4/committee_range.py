@@ -109,7 +109,7 @@ def run(task, check):
         score=sha256_file(record),
         den=fixed["den"],
         oracle=ends,
-        code=sha256_file(__file__),
+        implementation=sha256_file(__file__),
     )
     card = trial.OUT / f"{task}_range.json"
     if not check and not card.exists():
