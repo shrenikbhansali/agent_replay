@@ -1,6 +1,7 @@
 """Paired 2 x 2 contrast of branched training masks, with separately graded writers."""
 
 import argparse
+from hashlib import sha256
 import numpy as np
 
 from tiebench import sha256_file, save_json, load_json
@@ -133,7 +134,25 @@ def report(task, reader, n, fork, check):
             complete = load_json(target / "complete.json")
             proof = load_json(target / "checked.json")
             assert complete["train"]["final"] == proof["train"]["final"] != init
-            assert complete["program"] == sha256_file(d.ROOT / "src/v4/name_run.py")
+            script = d.ROOT / "src/v4/name_run.py"
+            if complete["program"] != sha256_file(script):
+                # Three SQL fork runs preceded the grader's receipt-key rename.
+                # The entire loader and producer prefix is byte-identical in
+                # 26b7376 and 32b45d8, also checked by name_run.read.
+                assert old and mode == "sql" and seed == 142701
+                assert (reader, arm) in {
+                    ("o37", "forkF"),
+                    ("qwen3", "forkF"),
+                    ("qwen3", "forkL"),
+                }
+                assert complete["program"] == (
+                    "a671a122e592e2e3397d88319c7bcb74bc6cdc4966333647198871f0b57b70e6"
+                )
+                assert sha256(
+                    script.read_bytes().split(b"def read(folder")[0]
+                ).hexdigest() == (
+                    "4e50b16a87735edaee9f4303a2cf0778e51157e70965f6214d0de28554853519"
+                )
             assert complete["design"] == sha256_file(source.__file__)
             assert complete["runtime"] == sha256_file(d.ROOT / "src/v4/crossover.py")
             receipts[f"{arm}_{seed}"] = dict(
