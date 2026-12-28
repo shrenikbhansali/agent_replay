@@ -407,6 +407,19 @@ if Path("results/v4/matching/swap/enrolled").is_dir():
 
 
 
+if Path("results/v4/derivations/enrolled").is_dir():
+    for s, arm, reader in product(range(154401,154404),("Early","Late","Logged","Draw","base"),R):
+        if arm=="base" and s!=154401:
+            continue
+        if not Path(f"results/v4/derivations/enrolled/{reader}_{s}.json").is_file():
+            continue
+        group="der-base" if arm=="base" else "der-" + ("early" if arm in ("Early","Late") else "log")
+        if arm!="base":
+            group += "-pilot" if s==154401 else "-main"
+        add(group,f"der-{reader}-{arm}-{s}",67 if arm=="base" else 136,
+            f"derivation_run run {reader} {arm} {s}","--cpus 6 --mem 66")
+
+
 if Path("results/v4/prefix_link/enrolled").is_dir():
     for s, a, r, m in product(range(153301,153304),
         ("F4","F8","L4","L8","F6","L6","F5","L5","F7","L7"), R, ("sql","python")):
