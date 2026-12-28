@@ -444,6 +444,16 @@ if Path("results/v4/decode_exchange/enrolled").is_dir():
             f"decode_exchange run {mode} {r} {arm} {s}")
 
 
+if Path("results/v4/two_orders/enrolled").is_dir():
+    for panel,off,a,mode,r in product(("primary","transfer"),range(3),("oppF","oppL","base","sym","F","L","Lottery"),("python","sql"),R):
+        if (off and a=="base") or not Path(f"results/v4/two_orders/enrolled/{panel}_{mode}_{r}.json").is_file():
+            continue
+        step = "opp" if a.startswith("opp") else "control" if a in ("sym","base") else "log"
+        s = (152101 if step=="log" else 142701)+off
+        group = f"two-{panel}-{step}" + ("-pilot" if off==0 else "-main")
+        m = (24 if mode=="sql" else 14) + (0 if a=="base" else 18)
+        add(group,f"tw-{panel[0]}-{mode}-{r}-{a}-{s}",m,f"two_run run {mode} {r} {a} {s} {panel}", "--mem 56")
+
 if Path("results/v4/derivations/enrolled").is_dir():
     for s, arm, reader in product(range(154401,154404),("Early","Late","Logged","Draw","base"),R):
         if arm=="base" and s!=154401:
