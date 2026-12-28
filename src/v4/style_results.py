@@ -15,6 +15,11 @@ def table(check):
     for key in SUBJECTS:
         y, proof = runs.evidence(key, "rmb", verify=True)
         records[key] = proof
+        # Give the public code digest an unambiguous name. Never export raw text.
+        cfg = dict(proof["config"])
+        cfg["program_sha256"] = cfg.pop("code")
+        assert cfg["program_sha256"] == sha256_file(runs.__file__)
+        proof["config"] = cfg
         values.append(y["rmb"])
     scores = np.stack(values, axis=1)
     assert scores.shape == (1327, 3, 6)

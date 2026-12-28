@@ -14,6 +14,11 @@ def reports(check):
     values = []
     for name in SUBJECTS:
         table, end = score.evidence(name, "ppe", verify=True)
+        # Give the public code digest an unambiguous name. Never export raw text.
+        cfg = dict(end["config"])
+        cfg["program_sha256"] = cfg.pop("code")
+        assert cfg["program_sha256"] == sha256_file(score.__file__)
+        end["config"] = cfg
         values.append(table)
         evidence[name] = end
     mats = {t: np.stack([v[t] for v in values], axis=2) for t in ppe.TASKS}
