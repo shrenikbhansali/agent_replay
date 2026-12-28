@@ -66,7 +66,7 @@ def run(tag, source, destination, kind, omit, check):
             kind=kind,
             inputs=inputs,
             plan=PIN,
-            code=sha256_file(__file__),
+            implementation=sha256_file(__file__),
             technique={
                 m.__name__: sha256_file(m.__file__)
                 for m in [
