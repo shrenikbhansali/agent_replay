@@ -114,6 +114,7 @@ class Training(unittest.TestCase):
         from copy import deepcopy
         import torch
 
+        torch.manual_seed(7310)
         documents0 = documents(66)
         net = LlamaForCausalLM(
             LlamaConfig(
