@@ -1,29 +1,26 @@
 \begin{abstract}
-Can two tests show exactly the same answers equally often on the same sides and rank reward models differently? On the GPQA portion of Preference Proxy Evaluations, choosing opponents with access to scores permits \emph{all $13!$ strict rankings} of the 13 shared reward models. Under uniform pairing the probability of a different strict winner is below two in a million. Between these extremes we study a test that renews a row of comparisons based on one old decision. Refreshing after a success instead of a miss raises the challenger's expected advantage in all 780 ordered comparisons across five tasks. Dropping the queried position \emph{reverses the effect in every case}. On IFEval, five simulated rounds of renewal after success raise the chance that the runner-up beats the leader from 1.17\% to 50.67\%. We explain the reversal and show how to change opponents while preserving the original test distribution. The correction can change more opponents than an independent redraw.
+Two labs use the same questions and answers. On each question they draw from the same distribution of comparisons, and every model has the same expected accuracy in both labs. How different can their winners be? On the GPQA portion of a pairwise reward-model evaluation, the runner-up beats all twelve rivals about 1.4 times per million tests under independent draws. With one shared coin and a table of the runner-up's own grades, it wins 65\% of tests. We prove that the maximum over all joint distributions is 83.69\% and give files attaining it. At that maximum every win over the leader is by one decision and every loss by at least 325. The construction deliberately favors a designated model. We also show how to prevent such reversals. Independence of every four rows guarantees that the leader stays strictly first with probability above 98\% on nine of ten task and model panels.
 \end{abstract}
 
-\begin{figure}[!hb]
+\begin{figure}[!ht]
 \centering
-\includegraphics[width=\columnwidth]{figures/rank.pdf}
-\caption{One test puts last place first. Each point represents one reward model on the GPQA part of a supplemental metric in Preference Proxy Evaluations. The new pairs reverse all 77 strict comparisons and separate one tie. The winner leads by five points. The other 12 are one decision apart. The same test serves all models.}
-\label{fig:reverse}
+\includegraphics[width=\columnwidth]{figures/coin.pdf}
+\caption{\textbf{How to win often while losing on average.} The GPQA runner-up's accuracy minus the leader's under independent draws (top) and one shared coin (bottom). The mean stays at $-2.19$ percentage points. The runner-up wins narrowly on most high draws and loses badly on low draws. Curves show probability per decision.}
+\label{fig:coin}
 \end{figure}
 
 \section{Introduction}
 
-One lab reports that Athene 70B wins. Another puts it last. The labs agree on the questions, answers and labels. They even agree on how often each answer appeared on each side of the screen. What did they fail to record?
+What does it mean for a benchmark to shuffle answers uniformly? A natural check is to count how often each order appears for each question. Even with infinitely many repetitions, that check can miss a change in who usually wins.
 
-Figure~\ref{fig:reverse} shows an example using public model scores. The labs paired the same correct answers with different incorrect answers. One reward model may readily distinguish a pair that another finds difficult. Consequently, \emph{which answers meet} can determine the ranking.
+Consider three questions with two equally likely displays each. Model B beats A on display 1 and loses on display 0. With independent draws, B wins a majority half the time. Now draw uniformly from the four tests
+\[
+110,\quad 101,\quad 011,\quad 000.
+\]
+Every question still gets a fair draw. Even every \emph{pair} of questions gets independent draws. Yet B now wins three quarters of the time. On the other quarter it loses all three questions.
 
-We study this choice in Preference Proxy Evaluations (PPE), which evaluates reward models in several ways \citep{ppe}. Its supplemental pair accuracy puts models that score answers separately and judges that must read them together on comparable footing. The public scores let us hold the answers fixed and calculate both the rankings a designer can construct and the probability of seeing them under random pairing.
+We ask how far this effect can go in actual model comparisons. We start from a public test in Preference Proxy Evaluations \citep[PPE]{ppe}. A reward model must tell a correct answer from an incorrect one. We keep the questions, answers, labels, number of appearances and sides fixed. We vary which answers meet. Every model sees the same test.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=.96\columnwidth]{figures/toy.pdf}
-\caption{A and B pass, C and D fail. The two models' scores induce the orders at the bottom. In the first test R wins both decisions and S misses B versus D. In the second, S wins both and R misses B versus C. Each answer remains on the same side.}
-\label{fig:toy}
-\end{figure}
+On PPE's GPQA comparisons, the published runner-up would almost never win under independent uniform pairing. Yet we can give it a 65\% chance of finishing first while keeping \emph{the entire distribution of pairings on each row} fixed (Figure~\ref{fig:coin}). The only shared randomness is one coin. Once we designate the runner-up, the rule needs its grades on alternative pairings but no rival's scores. This is a deliberate stress test. We have no evidence that PPE chose comparisons this way.
 
-An evaluator rarely knows all the scores in advance. But a lab updating an existing test might know which comparisons its current model gets right. Suppose it refreshes some rows where the model succeeded to keep the test challenging. Can the lab fairly compare a new model against the incumbent on this test?
-
-One old outcome per row suffices to shift the comparison. Even omitting the queried position can favor the incumbent, because its former opponent can move to another position. We derive a condition for updating tests without tilting the comparison in either direction. The update is hypothetical throughout. We reproduce the published accuracies and have no evidence that PPE used such a rule.
+Three questions make the distinction useful. How far can any such rule go? We certify exact maxima, including a separate majority win for every model in a field of thirteen. Where does the effect stop? We change the roster, the scoring procedure and the task. Finally, how much independence does an evaluator need? We give guarantees for a specified sampling procedure and a diagnostic for a single realized test.

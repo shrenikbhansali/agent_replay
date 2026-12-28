@@ -1,0 +1,30 @@
+\section{Why changing an opponent matters}
+\label{sec:exchanges}
+\begin{figure}[t]
+\centering
+\includegraphics[width=.96\columnwidth]{figures/toy.pdf}
+\caption{A and B pass, C and D fail. The two models' scores induce the orders at the bottom. In the first test R wins both decisions and S misses B versus D. In the second, S wins both and R misses B versus C. Each answer remains on the same side.}
+\label{fig:toy}
+\end{figure}
+
+\paragraph{What an answer contributes.}
+Write $W^a_{ij}$ for model $a$'s credit when correct occurrence $i$ faces incorrect occurrence $j$, with sides fixed. An exchange of $j$ and $l$ across $i$ and $k$ changes the row score by
+\begin{equation}
+W^a_{il}+W^a_{kj}-W^a_{ij}-W^a_{kl}.
+\label{eq:rectangle}
+\end{equation}
+Terms depending on just one answer cancel. So do the corresponding terms in a difference between two models. This also explains why positional balancing alone need not fix a ranking. The relevant variation lies in how the effect of one answer depends on its opponent.
+
+Let $s_{ra}(u)$ count the decisions model $a$ gets right on row $r$ under legal assignment $u\in\goals_r$. For a test $U=(u_r)_r$, its score on $n$ rows is
+\begin{equation}
+A_a(U)=\frac{1}{5n}\sum_r s_{ra}(u_r).
+\label{eq:acc}
+\end{equation}
+To maximize $A_a-A_b$, choose a maximizer of the count difference separately on each row. Minimizing gives the other sharp endpoint. The calculation is cheap since $|\goals_r|\leq 120$. A ranking concerns many differences at once.
+
+\begin{figure}[!hb]
+\centering
+\includegraphics[width=\columnwidth]{figures/rank.pdf}
+\caption{One test puts last place first. Each point represents one reward model on the GPQA part of a supplemental metric in Preference Proxy Evaluations. The new pairs reverse all 77 strict comparisons and separate one tie. The winner leads by five points. The other 12 are one decision apart. The same test serves all models.}
+\label{fig:reverse}
+\end{figure}

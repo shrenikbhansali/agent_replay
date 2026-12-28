@@ -1,0 +1,47 @@
+\section{One coin for the whole test}
+\label{sec:coin}
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}lr@{}}
+\toprule
+How the rows are drawn & $B$ strictly first\\
+\midrule
+Independently & $1.406$--$1.409$ per million\\
+Independent across prompts & $\leq 0.03157\%$\\
+One coin using $B$'s grades & $65.006\%$\\
+Best possible coupling & $83.686\%$\\
+\bottomrule
+\end{tabular}
+\caption{\textbf{The same event under four rules.} InternLM2 20B must beat all twelve other reward models on PPE's GPQA rows. The second line bounds a class of rules. The last line is an attained maximum. All four keep the same uniform distribution on each row.}
+\label{tab:four}
+\end{table}
+
+\paragraph{Independent pairing.}
+Draw once per row independently. For any rival $j$ we know the distribution of $B$'s advantage on each row. Multiply the corresponding probability generating functions to obtain the distribution of the total gap. All coefficients can be counted with integers.
+
+On GPQA, $B$ strictly beats $A$ about 1.408 times per million tests. To bound how often $B$ also beats everyone else, subtract an upper bound on the probability that some $j$ spoils this win. For example, if $S_j\ge S_B>S_A$, then
+\[
+  u(S_B-S_A)+v(S_j-S_B)\ge u
+\]
+for any $u,v>0$. Each such tail is again a one-dimensional convolution. Taking the best of six bounds per rival and summing them costs less than $0.0023$ per million (Appendix~\ref{sec:tails}).
+
+\paragraph{Coordinating generators on one prompt.}
+Several generators can answer the same question. Allow the evaluator to coordinate their choices arbitrarily, even with access to all grades, but keep distinct prompts independent. To bound $B$'s chance, align the quantiles of the row gaps $B-A$ within each prompt. Putting large values together maximizes the expectation of every convex function of their sum \citep{extremal}. This property survives summing independent prompt blocks. The indicator of a win is not convex. But $(S_B-S_A+3)_+/4$ is convex in the gap and at least one on a win. Computing its expectation on the aligned sums gives the second line of Table~\ref{tab:four}. Even unrestricted coordination within a prompt cannot make $B$ a frequent winner here.
+
+\paragraph{Coordinating across prompts.}
+Flip one coin with probability $p$ of heads for the whole test. On heads draw independently on each row from its highest $p$ fraction of choices by $B$'s grade. On tails draw from the remainder. For example, with three equally likely choices and $p=2/3$, draw uniformly from the best two on heads and take the third on tails. Every choice still has probability $1/3$.
+
+For any row size, allocate mass $p$ from the largest grades down, splitting a cutoff grade proportionally among ties. If choice $u$ gives mass $w_i(u)$ to heads, its two conditional probabilities are
+\[
+\frac{w_i(u)}p\quad\text{and}\quad
+\frac{\pi_i(u)-w_i(u)}{1-p}.
+\]
+Mixing recovers $\pi_i(u)$ exactly. This does require knowing $B$'s performance across the legal alternatives. It requires neither a search over files nor a comparison with $A$ to choose the draws.
+
+\paragraph{What happens on the two branches?}
+We fixed $p=2/3$ before computing this rule, after studying the unrestricted maximum. On heads, $B$ leads $A$ by 0.83~pp on average. It beats the entire field with probability 97.51\%. On tails, it loses to $A$ by 8.24~pp on average and \emph{cannot} beat it. The two branches give $B$ the same mean deficit as independent sampling, with an 82-fold increase in the variance of the gap.
+
+To verify the win probability we convolve separately on each branch. The probability of losing or tying against at least one rival lies between the largest individual failure probability and their sum. On heads $A$ accounts for all but $1.34\times10^{-13}$ of that sum. We never multiply rival win probabilities. Mixing the two bounds gives $65.0057\%$ to the precision shown. Requiring a lead of at least 1~pp over \emph{every} rival cuts it to $22.91\%$.
+
+The alignment with grades matters. Independently shuffle the priority list on every row before splitting it. Averaging over the shuffles makes both branches independent uniform draws. Even using a common uniform quantile for \emph{all} rows in lexicographic slot order, without grades, leaves $A$ strictly first with probability one.

@@ -1,0 +1,27 @@
+\section{Which comparisons move?}
+\label{sec:breadth}
+
+\begin{table}[t]
+\tabhead\tight
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Task & Mean & Heads & First (\%) & Coin & Any\\
+\midrule
+\rows{coin_scope}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Ten tests of the same rule.} Mean gap of the released runner-up to the leader (pp) overall and given heads, then probability of strict first over both branches. The last two columns count models that can win more than half the time under separate laws, using each model's own grades and the same coin (Coin) or allowing any coupling (Any). Counts include the leader.}
+\label{tab:scope}
+\end{table}
+
+\paragraph{Five tasks and two kinds of evaluator.}
+We use all 2,555 rows on GPQA, IFEval, MMLU-Pro, MATH and MBPP+ \citep{gpqa,ifeval,mmlupro,math,mbpp,evalplus}. In addition to the original scalar reward models we evaluate six language models as judges. These are Qwen3 8B and 14B, OLMo 3 7B and 3.1 32B, Granite 3.3 8B and Mistral Small 24B \citep{qwen,olmo,granite,mistral}. Each reads both responses and chooses A or B by next-token score. Average both orientations and split ties. This measures forced choice. We scale credits to integers before counting (Appendix~\ref{sec:joint}). We apply the same legal pairings to both panels.
+
+\paragraph{A fixed rule that often fails.}
+Using the runner-up's grades and $p=2/3$, the runner-up wins more than half the time in four panels and less than $0.01\%$ of the time in the other six (Table~\ref{tab:scope}). On the GPQA judgment task, for instance, Qwen3 8B trails Qwen3 14B by 1.82~pp in expectation. Its chance of beating the entire field goes from under $7\times10^{-9}$ with independent choices to 59.69\%. In each of the four successes, the gain on heads more than covers the mean deficit. In all six failures it falls short. This separation is descriptive. One cannot generally infer a simultaneous win probability from a mean gap.
+
+\paragraph{What information is necessary here?}
+For each GPQA runner-up, try another model's grades in place of its own. None of the 17 substitutions yields a majority. If we keep the original sampling probabilities but rescore the joint judgments with a different numerical implementation, Qwen3 8B wins 52.88\% of tests. Changing the judging instruction reduces this to 0.30\%. The rule is sensitive to which decisions get credit. Appendix~\ref{sec:robustness} gives the probability sweep and coarser signals.
+
+\paragraph{The field matters.}
+We expand the original field with three additional reward models \citep{skywork}. On each task just one of sixteen can win a majority under any coupling. A different benchmark, RM-Bench \citep{rmbench}, evaluates the full grid of response styles. There is no pairing choice of this kind in that design. We examine two hypothetical reductions in Appendix~\ref{sec:robustness}.

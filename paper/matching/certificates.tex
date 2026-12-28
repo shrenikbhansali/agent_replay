@@ -1,0 +1,118 @@
+\section{Checking the win probabilities}
+\label{sec:tails}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Strict first (\%)} & \multicolumn{2}{c}{Failure against this rival}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Model & Original & Maximum & Own coin & Heads & Tails\\
+\midrule
+\rows{all_targets}
+\bottomrule
+\end{tabular}
+\caption{\textbf{All thirteen GPQA reward models.} Original counts use the 2,560 released comparisons. The next two columns designate the model on that row and report its maximum probability of strict first, then the probability under the two-thirds rule using that model's own grades. Each cell concerns a separate law. Ranges enclose probabilities when the bounds do not give a close point estimate. The last two columns designate InternLM2 20B throughout and give the conditional probability (on a $0$--$1$ scale) that the listed rival ties or beats it.}
+\label{tab:targets}
+\end{table*}
+
+\paragraph{Exact arithmetic.}
+A row contributes a signed integer gap $x_i(u)$, with a finite rational probability $p_i(u)$ for each assignment. Under independence, the probability of total gap $g$ is the coefficient of $z^g$ in
+\[
+ \prod_i\sum_{u\in\goals_i} p_i(u)z^{x_i(u)}.
+\]
+We clear denominators row by row, shift the minimum degree to zero and multiply with integer arithmetic, restoring the offset and normalization at the end. The two-branch rule needs two separate products using the conditional probabilities in Section~\ref{sec:coin}. On a branch let $f_j$ be the probability that the designated model fails to beat rival $j$ by the requested margin. Its probability $P_k$ of succeeding against every rival satisfies
+\[
+ (1-\textstyle\sum_j f_j)_+\ \leq\
+ P_k\ \leq\
+ 1-\max_j f_j.
+\]
+We mix the two lower and two upper endpoints separately, using rational weights. For the main GPQA example this gives endpoints rounded outwards to
+\[
+ [0.650057000017338,\ 0.650057000017428].
+\]
+Table~\ref{tab:targets} gives individual failure probabilities. In particular, the largest two on heads are $0.0249145$ and $1.338\times10^{-13}$.
+
+\paragraph{A narrower interval for a rare event.}
+Under independent rows $B$ may win so rarely that the preceding lower bound vanishes. We use the six pairs of weights $(1,1),(2,1),(3,1),(4,1),(3,2),(5,2)$ in Section~\ref{sec:coin}. For each of eleven possible additional rivals we take the smallest resulting upper bound. This only tightens a deterministic inequality and requires no fitting. The sum is below $2.241\times10^{-9}$. Subtraction from the pairwise probability yields the interval
+\[
+ [1.406194730,\ 1.408435208]\times10^{-6}.
+\]
+At unit weights the event just says the third model beats $A$, giving the looser lower bound $1.30384\times10^{-6}$.
+
+\paragraph{Within-prompt bound.}
+For each normalized prompt $h$, take a common uniform location on $[0,1)$ in the sorted lists of gaps within its rows. Each entry in a list of length $n$ gets an interval of length $1/n$. Sum the resulting gaps on the union of the breakpoints. This alignment gives the maximum in convex order among sums with those row marginals \citep{extremal}. If $Z$ is independent of such a sum, $x\mapsto \mathbb E f(x+Z)$ is convex whenever $f$ is convex. Applying the comparison successively justifies convolving the aligned laws across prompts. For the resulting total $W$, use
+\[
+ \min_{c<k}\frac{\mathbb E(W-c)_+}{k-c}.
+\]
+We test the integer breakpoints below $k$. Between consecutive breakpoints the ratio has constant derivative sign. Include the trivial bound of one. For the GPQA runner-up at $k=1$ the best $c$ is $-3$ and the bound is $0.000315636$ rounded up. The same calculation for each nonleader and a union bound give $0.00035621$ for any strict overtake. The alignments can differ by rival, so neither bound establishes joint attainability.
+
+To quantify the extent of coordination, suppose that blocks of at most $b$ prompts are mutually independent. If $v_h$ is the maximum within-prompt variance from the alignment, the variance of the total gap is at most $b\sum_h v_h$ by Cauchy--Schwarz within each block. With mean $\mu<1$, reaching probability $p$ of a strict win requires variance at least $p(1-\mu)^2/(1-p)$ by the one-sided variance inequality. Hence on GPQA at least one block must have 14 or more prompts to make $B$ a majority winner and at least 69 to reach $p^\star$. These conditions apply to independent blocks and need not be sufficient.
+
+\subsection{Checking sharp maxima}
+\label{sec:certs}
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Task & Strict & 0.5 pp & 1 pp & 2 pp\\
+\midrule
+\rows{maxima}
+\bottomrule
+\end{tabular}
+\caption{Sharp maximum probability (\%) that the runner-up among 13 reward models finishes ahead of all other models, under uniform row laws. Each column specifies a minimum lead. Round required counts up to the next integer where needed.}
+\label{tab:maxima}
+\end{table}
+
+Table~\ref{tab:maxima} and the maximum column of Table~\ref{tab:targets} together require 31 checks for nonleaders. All upper bounds use the released leader alone. For a claimed probability $p<1$, split each row at the gap of descending index $\lfloor n_i p\rfloor$ as in Section~\ref{sec:optimum}. For the GPQA runner-up and $k=1$ the counts for the eleven thresholds from $-5$ through $5$ are
+\[
+ (4,18,32,78,130,156,60,21,8,2,3).
+\]
+They sum to 512. The threshold sum is negative because $B$ is usually at a disadvantage on these rows. An upper bound of zero needs no construction.
+
+\paragraph{Finding the files.}
+To attain a positive upper bound, include all probability above the threshold and none below it. Split the tied mass to favor the smallest remaining gap over the other models. The search uses a linear program for these allocations. We round to integer counts for lists of files carrying equal mass within a list. Two neighboring list sizes and an allocation of the surplus between them can enforce the target mean gap exactly while respecting the combined capacity of each option. The decoder processes rows with the largest range against $A$ first. At each step it assigns larger gaps to files with smaller current totals. It splits remaining tied groups by the other rivals' scores. The heuristic can fail. A successful certificate can be checked independently of the search.
+
+\paragraph{Verifying the files.}
+The supplement stores the integer counts, masses and a digest of the decoded index matrix. Recompute the matrix, check every row index against the original choices, and count frequencies per row. For each choice $u$ on row $i$, if list $l$ gives each file mass $\lambda_l$ and uses this choice $N_{liu}$ times, verify
+\[
+ \sum_l \lambda_l N_{liu}\ \leq\ \pi_i(u).
+\]
+Finally sum each model's credits over each column of the matrix and check all requested inequalities. A fresh enumeration from the public records considered all $5!$ permutations of slots before filtering and agreed with the side-by-side enumerator on all 42,874 row choices. The 31 checks decode 377,641 winning files. A separate parser verifies the two-thirds calculation directly without the file decoder.
+
+\paragraph{The three questions in the introduction.}
+The example gives $3/4$ directly. It is also optimal. The expected number of display-1 questions is $3/2$. Every majority win consumes at least two, so the probability cannot exceed $3/4$. The example shows why it is essential that our design guarantees use the recorded score gaps of each task.
+
+\subsection{Majority checks and sensitivity}
+\label{sec:robustness}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Panel & $1/2$ & $11/20$ & $3/5$ & $2/3$ & $3/4$ & $4/5$\\
+\midrule
+\rows{coin_sweep}
+\bottomrule
+\end{tabular}
+\caption{Runner-up's probability of strict first (\%) using its own grades with different probabilities of heads. S denotes scalar reward models, J joint judges. Entries rounded to one decimal place include cases near 50\%. We classify majority status before rounding.}
+\label{tab:coinsweep}
+\end{table*}
+
+\paragraph{Which models can win a majority?}
+For a designated model to win with probability strictly above $1/2$, the mean gap against each rival on that event must be at least 1. Bound this from above by averaging the highest half of each row's gaps and summing over rows, including fractional atoms as necessary. If this gives exactly 1 but the next infinitesimal increase in mass would reduce the average, a majority is still impossible. Both comparisons can also be checked using Equation~\ref{eq:cut} with row medians as thresholds. To verify a positive case we seek a list of $T/2+1$ winning files, assigning each mass $1/T$ for a suitable even $T$ divisible by every row size. The same capacity check and residual completion apply. This search need not decide every instance. We report only certificates.
+
+Across 21 overlapping panels, 78 of 219 model choices admit a majority. Our positive certificates decode 414,258 files in total. Comparing with the released leader rules out 140 others. The remaining case is Athene 8B on IFEval. For each rival separately, take $T=2{,}160$. On each row repeat the sorted gaps $T/n_i$ times \emph{per entry} and take the largest 1,081. Assign the largest to the column with the smallest running sum and proceed in opposite rank order. All columns have gap at least three decisions against the rival for which they were built. Against a mixture of Athene 70B, OffsetBias 8B, InternLM2 20B, InternLM2 7B and Nemotron 340B with respective weights $(4,1,2,6,2)/15$, Equation~\ref{eq:cut} gives an upper bound of $64{,}121/132{,}840$ on a simultaneous win.
+
+\paragraph{What the 21 panels include.}
+Five tasks for the original 13 reward models, the expanded 16 and the six joint judges give 15 panels. Two more GPQA checks use the original 13 with half credit for tied scores (13 possible majority winners), or keep all 37 rows with score errors, repeated pairs or repeated text at their released assignments (12 winners). The other four use subsets of RM-Bench's style grid. We consider six perfect matchings or three satisfying a further difficulty restriction, as defined in Appendix~\ref{sec:external}. Three of six joint judges and one of three added scalar models can win a majority in each reduced design. These are hypothetical subsets. None of these counts describes a repeated sample from an underlying population.
+
+\paragraph{Cost of choosing the split.}
+The effect is not monotone in the probability of heads (Table~\ref{tab:coinsweep}). Raising it gives more opportunities to win but puts less favorable options into each row's upper part. On GPQA with scalar scores, at $p=3/4$ the advantage on heads is only 0.03~pp, and the chance of first falls to 37.94\%. If we rank choices by $B-A$ instead, using both models, that probability exceeds 74.9\%. At the main setting $p=2/3$ ranking by $-A$ without using $B$ leaves an interval from 0.10\% to 43.90\% for $B$ finishing first. We report the interval because the rival events need not be independent.
+
+\paragraph{How local can the information be?}
+On GPQA replace each of the runner-up's grades by an indicator that it exceeds the runner-up's mean grade on that row. This gives a strict first with probability 58.14\% for scalar scores and 34.66\% for joint judgments. Using only the decision at one comparison position fails for each of five positions in both panels. The indicator still presupposes access to enough scores to compute that row mean. The proxy tests replace the ranking by each of the other models' grades separately, always judging whether the original runner-up wins.
+
+\paragraph{What was fixed when?}
+The GPQA example, the legal support, the deterministic constructions and the majority classifications were known before testing the two-branch rule. We specified the same $p$ and the sensitivity values for both judge families before evaluating these rules. We studied coarser signals and rescoring after the ten initial results. For rescoring we reused the original per-choice masses, including their treatment of ties, but recomputed every contribution to the total with the second set of scores. This tests transfer of a distribution, distinct from reconstructing winning files after seeing the new scores.

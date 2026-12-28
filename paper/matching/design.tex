@@ -1,25 +1,24 @@
-\section{What stays fixed}
+\section{What uniform draws guarantee}
 \label{sec:design}
 
-\paragraph{The public evaluation.}
-PPE collects sets of 32 responses from a single generator on a question. We call one question--generator combination a \emph{row}. The released accuracy test takes five pairs of responses with different correctness labels per row, randomizing sides \citep[Sec.~5.2.3]{ppe}. Figure~\ref{fig:toy} illustrates the issue with two pairs. With $m$ pairs, a row contributes $m$ binary decisions by each model. We use the release's right-hand choice on equal scores and repeat the main analysis with half credit.
-
-We work with all shared scalar reward models on the five available tasks, 13 models plus a verbosity control. All 70 task accuracies reproduce from the public files to within $10^{-10}$ as fractions. Exclude the control from the rankings. The 2,555 rows cover GPQA, IFEval, MMLU-Pro, MATH and MBPP+ \citep{gpqa,ifeval,mmlupro,math,mbpp,evalplus}. A question can occur with more than one generator. We give each row equal weight within a task. The five-task mean is our summary of these columns. PPE also evaluates other tasks, pooled discrimination, best-of-$K$ selection and downstream performance. We do not optimize those measures. Appendix~\ref{sec:archive} details coverage, error codes and exact score recovery.
-
-\paragraph{Legal assignments.}
-Treat each of the 32 slots as a distinct response even if two strings match. For every displayed comparison leave the correct slot where it is. Within a row, permute the five incorrect slots only among positions on the same side. Keep the multiset of counts of repeated pairs. For example, if one pair occurs twice and three occur once, every alternative must repeat one pair twice. Count a pair independently of its presentation order. Deduplicate identical assignments of incorrect slot indices to the five comparisons. The released test is always legal. On GPQA, 511 of 512 rows have alternatives, with 9,550 legal choices summed over rows.
-
-\paragraph{What an answer contributes.}
-Write $W^a_{ij}$ for model $a$'s credit when correct occurrence $i$ faces incorrect occurrence $j$, with sides fixed. An exchange of $j$ and $l$ across $i$ and $k$ changes the row score by
+\paragraph{The event.}
+A test file makes one choice $U_i$ on each row $i$. Model $a$ earns integer credit $s_{ia}(u)$ for choice $u$ from a finite set $\goals_i$. All models share each choice. The scores and the row probabilities $\pi_i(u)$ are fixed. A \emph{coupling} is a distribution on files with those row probabilities. Write $S_a=\sum_i s_{ia}(U_i)$. Every coupling gives model $a$ the same expected total,
+\[
+\mathbb E S_a=\sum_i\sum_{u\in\goals_i}\pi_i(u)s_{ia}(u).
+\]
+For a designated model $B$ we measure
 \begin{equation}
-W^a_{il}+W^a_{kj}-W^a_{ij}-W^a_{kl}.
-\label{eq:rectangle}
+  \Pr\{ S_B-S_j\ge k\ \text{for all } j\ne B\}.
+  \label{eq:first}
 \end{equation}
-Terms depending on just one answer cancel. So do the corresponding terms in a difference between two models. This also explains why positional balancing alone need not fix a ranking. The relevant variation lies in how the effect of one answer depends on its opponent.
+The primary event is strict first place ($k=1$). Ties fail. Winning against the expected leader alone is necessary but may be insufficient. We study randomness in the choice of a test, conditional on the recorded grades. There is no sampling of questions or models.
 
-Let $s_{ra}(u)$ count the decisions model $a$ gets right on row $r$ under legal assignment $u\in\goals_r$. For a test $U=(u_r)_r$, its score on $n$ rows is
-\begin{equation}
-A_a(U)=\frac{1}{5n}\sum_r s_{ra}(u_r).
-\label{eq:acc}
-\end{equation}
-To maximize $A_a-A_b$, choose a maximizer of the count difference separately on each row. Minimizing gives the other sharp endpoint. The calculation is cheap since $|\goals_r|\leq 120$. A ranking concerns many differences at once.
+\paragraph{A public case.}
+We start with PPE's supplemental pair accuracy \citep[Sec.~5.2.3]{ppe}. A row contains 32 responses by one generator to one prompt. Five displayed pairs each contain a correct and an incorrect response by the benchmark labels. A scalar reward model gets one point if it scores the correct response higher. The release selects the right response on ties. We recover all 70 task accuracies of the 13 shared models and a verbosity control within $10^{-10}$ as fractions (Appendix~\ref{sec:archive}). We exclude the control from rankings. PPE also evaluates pooled discrimination, best-of-$K$ selection and downstream utility. We make no claim about the winners of those evaluations.
+
+Each row has a set of legal pairings. Leave each correct occurrence in place and permute the five incorrect occurrences within displayed side. Preserve the histogram of how often a pair occurs in that row, ignoring orientation. Count each resulting vector of five incorrect slot indices once. Two slots with identical text are distinct. Every file therefore shows every answer equally often on the same sides as the released file. The distribution is uniform over the legal pairings \emph{on each row}. We define this reference distribution for our study. We do not assume that it generated the release.
+
+\paragraph{Why GPQA?}
+We selected this case after inspecting score ranges. It has 512 rows from 303 distinct prompts. Of these rows 511 have alternatives, with 9,550 choices in total. A designer who sees all scores can realize every strict ordering of the 13 models, even requiring a five percentage point (pp) lead. Appendix~\ref{sec:orders} gives a short certificate for all $13!$ orders. That result specifies a different fixed test for each order. Here we ask whether a winner can change \emph{often} when every local choice remains exactly as likely.
+
+Athene 70B ($A$) wins the released file with 1,513 of 2,560 decisions. InternLM2 20B ($B$) follows with 1,471. They stay first and second in expectation at 59.46\% and 57.27\%. We use the released runner-up throughout each PPE panel. This designation uses the published order.

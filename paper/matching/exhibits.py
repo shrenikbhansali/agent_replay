@@ -953,7 +953,10 @@ def cutoff_tables():
 
 
 def run(check):
+    from rates import exhibits as probability_exhibits
+
     verify()
+    probability_exhibits(rows, pdf, plt, INK, BLUE, BRICK, GRAY, GREEN)
     figure_feedback()
     feedback_tables()
     cutoff_tables()

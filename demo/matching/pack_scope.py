@@ -28,6 +28,13 @@ def members(folder):
             "test_design",
             "test_majority",
             "ifeval_corner",
+            "limited_draw",
+            "limited_run",
+            "test_limited",
+            "file_rates",
+            "rounding",
+            "round_run",
+            "test_rounding",
         )
     }
     for name, p in data.items():

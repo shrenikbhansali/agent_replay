@@ -1,0 +1,31 @@
+\section{How often can a model win?}
+\label{sec:optimum}
+
+The one-coin rule does not attain the maximum. To find it we need both an upper bound valid for \emph{every} coupling and one common test distribution that achieves it \emph{against all rivals}.
+
+\paragraph{An upper bound.}
+Let $X_i=s_{iB}(U_i)-s_{iA}(U_i)$. For any thresholds $c_i$ with $\sum_i c_i<k$,
+\begin{equation}
+ \Pr\{\min_{j\ne B}(S_B-S_j)\ge k\}
+ \leq \frac{\sum_i\mathbb E (X_i-c_i)_+}
+                 {k-\sum_i c_i}.
+ \label{eq:cut}
+\end{equation}
+Indeed, on a win, $\sum_i X_i\ge k$ and dropping negative terms from $\sum_i (X_i-c_i)$ only increases the sum. On a loss the positive parts are nonnegative. Taking expectations gives the claim. The right side involves only the known row laws. This is a standard type of bound for sums with unspecified dependence \citep{convolution}.
+
+\paragraph{Sharp result on GPQA.}
+The largest probability of strict first for InternLM2 20B is
+\[
+ p^\star=\frac{2{,}062{,}481}{2{,}464{,}560}=83.6856\%\ \text{(rounded)}.
+\]
+To verify the upper bound, sort the $n_i$ gaps against Athene on each row in decreasing order. Use the entry with zero-based index $\lfloor p^\star n_i\rfloor$ for $c_i$. Their sum is $-325$ and the sum of mean positive parts is $2{,}062{,}481/7{,}560$. Divide by $326$ in Equation~\ref{eq:cut}.
+
+For attainment, the supplement gives two lists of winning tests, with $12{,}653$ and $12{,}654$ entries. Give each entry on the first list weight $121$ and on the second weight $42$, in units of $1/2{,}464{,}560$. Their total mass is $p^\star$. Every entry beats $A$ by one decision and each other model by at least 60. On every row the total mass assigned to each choice is at most $1/n_i$. Subtract these masses from the uniform probabilities. The remaining mass is $1-p^\star$ on \emph{each} row, so we can complete the law by drawing independently from the normalized remainders. Checking the lists needs no optimization (Appendix~\ref{sec:certs}).
+
+\paragraph{A necessary cost.}
+Every optimal distribution has the same striking feature. In the proof of Equation~\ref{eq:cut}, any slack would make the bound strict. Hence every win must be by exactly one decision against $A$. On every other test each positive part must vanish, so the total gap is at most $-325$. These losses average 349.23 decisions, or 13.64~pp, by the fixed expectation. Requiring a lead of at least 2~pp over every rival (52 decisions) still allows $68.97\%$ success, also sharp.
+
+\paragraph{Beyond one rival.}
+For each of the twelve nonleaders, Equation~\ref{eq:cut} against $A$ alone turns out to be tight on GPQA. Their maxima range from $51.27\%$ to $83.69\%$. Together with $A$'s certain win under a shared quantile, this gives \emph{thirteen different distributions}, each with a different strict majority winner.
+
+The simplification fails elsewhere. On IFEval, Athene 8B can beat each of its twelve rivals more than half the time under separate couplings. But it cannot win a majority against all twelve at once. To see how this can happen, replace $A$ in Equation~\ref{eq:cut} by a weighted average of rivals. A win requires beating any such average. On IFEval, five rivals suffice to cap Athene 8B at $48.27\%$. Appendix~\ref{sec:jointbound} shows why these weighted comparisons exactly characterize the limiting problem when the table is replicated.

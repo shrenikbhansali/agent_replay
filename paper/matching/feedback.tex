@@ -1,6 +1,8 @@
 \section{When the incumbent helps set the test}
 \label{sec:feedback}
 
+Here we relax the central restriction of the main paper. An adaptive evaluator may change the assignment probabilities \emph{within} a row as well as across rows. The bias of tests filtered using an existing model is a concern for adversarial filtering \citep{phang} and for matching difficulty during replication \citep{engstrom}. We study an example where one bit of feedback per row, rather than one common coin for a test, can change expected scores. This extension uses the same archived grades.
+
 Suppose a benchmark is periodically rebuilt. On each row let the old assignment $U$ and a proposal $V$ be independent uniform draws from the legal set. Query the incumbent on one uniformly chosen position of $U$. One rule replaces $U$ by $V$ after a win. The other does so after a miss. Otherwise keep $U$. Each rule gives all models the same file. Neither observes a score on $V$ or any output of the challenger.
 
 \paragraph{What one bit selects.}

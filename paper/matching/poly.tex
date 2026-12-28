@@ -1,0 +1,59 @@
+\section{Sufficient independence and a file check}
+\label{sec:limited}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{6}{c}{Maximum risk of losing strict first, upper bound (\%)}\\
+\cmidrule(lr){2-7}
+Task & $t=2$ & $4$ & $6$ & $8$ & $12$ & $20$\\
+\midrule
+\rows{twise}
+\bottomrule
+\end{tabular}
+\caption{Probability that any rival ties or beats the leader, bounded for every design in which every set of $t$ rows has independent draws. Top block, 13 reward models. Bottom block, six joint judges. All rows have uniform marginals. Different rivals' tail bounds can require different dependencies. The displayed bounds round up and need not be tight.}
+\label{tab:independence}
+\end{table*}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Leader} & \multicolumn{2}{c}{Runner-up} & \multicolumn{2}{c}{Minimum certified gap}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Task & Released & Band & Released & Band & Panel & All ten\\
+\midrule
+\rows{score_audit}
+\bottomrule
+\end{tabular}
+\caption{Integer scores under the released pairings and the single-panel acceptance bands. Top block, scalar models. Bottom, joint judges in quarter-decision units. Final columns subtract the largest rival upper endpoint from the leader's lower endpoint. The family is the panel or all 95 totals together. A nonpositive gap is inconclusive.}
+\label{tab:bands}
+\end{table*}
+
+\paragraph{Computing polynomial bounds.}
+Table~\ref{tab:independence} applies Equation~\ref{eq:poly} under the uniform law of Section~\ref{sec:design}. Put $Z=S-k$ for each rival and let $M_j=\mathbb E Z^j$ under independent draws. We compute these moments up to order 20 by expanding powers of the sum one row at a time. For even $t=2d$, seek coefficients minimizing
+\[
+ \mathbb E\,\big(1+\textstyle\sum_{j=1}^d y_j Z^j\big)^2.
+\]
+The normal equations are
+\[
+ \sum_{j=1}^d M_{i+j}y_j=-M_i,\quad i=1,\ldots,d.
+\]
+We solve in rational arithmetic. A solution can be used only if the square is at least one at all possible nonnegative $Z$. If all coefficients are nonnegative this follows directly. Otherwise we check every nonnegative integer up to the sum of the row maxima minus $k$. If a check fails or the system is singular, retain the previous valid result. We start with one or, for an impossible event, zero. We take the smallest certified value through order $t$ for each rival. Adding the bounds and capping at one is valid for any dependence among rivals. This procedure uses a restricted family of majorants and makes no claim to solve the general moment problem \citep{moment}. Independent convolution on the GPQA reward-model panel reproduced every moment used.
+
+\paragraph{One finite implementation.}
+How would a lab specify such a law without writing one random integer per question into the protocol? Use a prime $P$ larger than the numbers of rows and choices. Give every row a distinct field element. Draw the $t$ coefficients of a polynomial of degree at most $t-1$ independently and uniformly in that field. Evaluate the same polynomial on all rows. On any $t$ distinct inputs the Vandermonde matrix is invertible, so those outputs are independent uniforms.
+
+To choose among $n_i$ choices, read the output as an integer from 0 to $P-1$. If it is below $P-(P\bmod n_i)$, take the residue modulo $n_i$. Otherwise retry that row. Use a fresh independent polynomial each round, keeping previous acceptances. For any fixed subset of at most $t$ rows, the streams of values are independent across rows and rounds. Taking the first accepted value on each stream gives precisely the required independence, and each choice on the row is uniform. The supplement includes an implementation with $P=2^{31}-1$ and exhaustive small-field tests. The assumptions cover the entire sampling procedure, including the source of coefficients. A published transcript verifies which choices were made. It does not prove that the lab drew coefficients at random or refrained from selecting among transcripts.
+
+\paragraph{File check under independence.}
+Table~\ref{tab:bands} uses the full independent distribution separately for each total. For a family of $m$ totals keep integer values $z$ with both
+\[
+ \Pr(S_a\le z)>\frac{.05}{2m},\qquad
+ \Pr(S_a\ge z)>\frac{.05}{2m}.
+\]
+Under independent rows each tail excludes at most $.05/(2m)$ mass. The sum over all models and both tails is at most $.05$. For a family spanning several panels we need independence within each panel and no independence across panels. The implication about the minimum gap follows solely from the intervals. No distributional assumption is required to subtract their endpoints. If a model wins outside the bands this flags a discrepancy with the stated distribution, without identifying its cause.
+
+\paragraph{Two distinct guarantees.}
+Table~\ref{tab:independence} gives probabilities under a family of procedures, before observing a test. A lab can implement the sampler without any grade information. Computing the numerical bounds and acceptance bands requires access to the table of possible grades. For a scalar reward model these can be recovered cheaply when single-response scores are available. A joint judge may need substantially more inference. Where the full table is already available, its row means answer the expected-score question directly.

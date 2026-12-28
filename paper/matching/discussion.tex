@@ -1,22 +1,25 @@
 \section{Related work}
 
-\paragraph{Measuring reward models.}
-RewardBench uses preferred and rejected responses \citep{rewardbench}. JudgeBench uses hard labeled comparisons \citep{judgebench}. Model quality gaps affect judge consistency measures \citep{brocai}. PPE also asks when an evaluation predicts downstream performance \citep{ppe}. We require validity labels per response or an explicit set of valid comparisons. A preference for one specific pair may say little about another pairing. RM-Bench's full style grid \citep{rmbench} illustrates one way to remove this choice.
+\paragraph{What gets randomized?}
+Prompt and example choices can change model rankings. \citet{ilr} reduce variance by drawing settings per instance and averaging over runs. \citet{judgecomp} study order and batch effects when judgments depend on the sequence of prompts. We fix the response to every available display. This lets us vary only how randomness is shared across instances and measure the resulting probability of first place. The analysis also applies to multiple-choice tasks where answer order is known to matter \citep{optionorder,zong,gupta}.
 
-\paragraph{Who sets the test?}
-Rankings can depend on which benchmarks are chosen \citep{targets}, the items they contain \citep{recompose} and strategic actions in arenas \citep{fleisig}. Adversarial filtering can penalize models used in collection \citep{phang}. Matching measured difficulty can bias replication \citep{engstrom}. Here the items, responses, exposure counts and sides are already fixed. We isolate how the assignment of opponents alone can select against a model and how a simple exclusion can favor it. The proofs use classical orientation constraints \citep{hakimi} and permutation variance \citep{hoeffding}.
+\paragraph{What can a ranking establish?}
+Rankings depend on the tasks and items included \citep{targets,recompose,uncertain}, strategic actions in arenas \citep{fleisig} and changes to individual outcomes \citep{oyar}. Preference evaluations differ in where their comparison labels come from \citep{rewardbench,judgebench,ppe}. Our reassignment requires validity labels for individual answers or explicit permission to cross pairs. A preference for one particular pair does not generally supply these labels. Quality differences between answers can affect judge consistency \citep{brocai}.
+
+\paragraph{Bounds with partial information.}
+Our arguments use established tools for dependence uncertainty \citep{extremal,convolution}, limited independence \citep{limited} and moment bounds \citep{moment}. The application requires one test on which a model beats \emph{every} rival. The distinction between optimizing one comparison and verifying them jointly matters even with just thirteen models.
 
 \section{Conclusion}
 
-Record both who faced whom and how the pairs were chosen. For reusable scores, average over the intended opponent population. If the incumbent's successes determine which rows to renew, keep the queried opponent fixed and sample conditionally. Dropping the queried position alone leaves its influence on the other comparisons.
+Record how choices are coordinated across questions. Uniformity on every row fixes expected scores, yet the same runner-up can almost never win or usually win. When costs allow, rank by the averages over all legal displays. Otherwise specify the joint draw before collecting results, keep a record of the draw and report how stable the winner is under that procedure.
 
 \section*{Limitations}
 
-We study one component of PPE and a hypothetical reduction of RM-Bench. We chose GPQA for the full construction after inspecting ranges. All results condition on the recorded answers and grades. Shared prompts and generators preclude interpreting our counts as independent replications. Our refresh guarantees require a specified random starting law. They do not extend to an arbitrary fixed release. Scores can change with instructions and inference implementations. We evaluate limited sets of classifiers and forced-choice judges. Better evaluation of pair accuracy need not improve answer selection. Appendices~\ref{sec:freshanswers}--\ref{sec:twopass} study fresh answers, utility and repeated calls.
+These are conditional results on fixed panels. They do not estimate how often researchers choose a biased test or how well a model generalizes to new questions. The optimized distributions use grades across displays and are unsuitable as estimates of ordinary variation. The GPQA study follows exploratory inspection of the archive. Shared questions, generators and models preclude interpreting panel counts as independent replications. The results on joint judges depend on prompts, precision and a forced-choice protocol. Changing the comparison set can remove the phenomenon. Better pair accuracy need not improve answer selection (Appendix~\ref{sec:freshanswers}).
 
 \section*{Ethical considerations}
 
-An audit can also suggest how to select misleading tests. We pair the constructions with access requirements, independent checks and ways to limit discretion. No test is submitted to a public ranking. We use public releases locally. Our supplements reconstruct the public results and verify grouped arithmetic for joint judgments. They exclude individual responses and optimized test files. Regenerating the joint grids requires model inference.
+The constructions can suggest ways to present a misleading test. We give score requirements, independent checks and methods to limit evaluator discretion. No constructed test has been submitted to a public leaderboard. The supplements contain derived counts and procedures for checking the constructions. They omit question text, responses and model weights. Repeating the language model inferences requires the corresponding checkpoints.
 
 \section*{Acknowledgements}
-OpenAI Codex assisted with research ideas, literature searches, proofs, experiment design and execution, code, analysis, figures and drafting throughout this paper. Author-initiated mock reviews with Codex informed revisions, including the repeated-slot example for the protection result and the explanation of the four-position counterexample.
+OpenAI Codex assisted with research ideas, searches, proofs, experiments, code, analysis, figures and drafting. Author-initiated mock reviews with Codex informed the revisions. A reviewer session supplied an alternative probability calculation, which we inspected and ran, and examples concerning conditional sampling and test renewal.

@@ -1064,6 +1064,9 @@ def verify_cutoff():
 
 
 def verify():
+    from rates import verify_rates
+
+    verify_rates()
     for panel in ("public", "expanded", "joint", "initial"):
         verify_law(panel)
     verify_outsiders()
@@ -1089,4 +1092,7 @@ def verify():
 
 
 if __name__ == "__main__":
-    verify()
+    # rates.py and exhibits.py use this module by name. Keep one input ledger.
+    from audit import verify as run
+
+    run()

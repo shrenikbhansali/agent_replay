@@ -1,0 +1,22 @@
+\section{How much independence is enough?}
+\label{sec:assurances}
+
+A lab can average scores over every legal choice when scores are reusable. With expensive judges the lab may want to draw just one file. We give two checks. The first concerns a procedure specified before drawing. The second applies to the realized file.
+
+\paragraph{Guarantee for a procedure.}
+Say every group of up to $t$ rows has independent choices. Larger groups may have arbitrary dependence. For any rival's gap $S=S_j-S_A$, every polynomial in $S$ of degree at most $t$ has the same expectation as under full independence. Expanding a monomial uses at most $t$ distinct rows. Thus if $P$ has degree at most $t$ and dominates $\ind\{S\ge k\}$, then
+\begin{equation}
+ \Pr\{S\ge k\}\ \le\ \mathbb E_{\rm independent}P(S).
+ \label{eq:poly}
+\end{equation}
+
+For $t=2$ this gives the one-sided variance bound. On GPQA it caps the runner-up's chance of first at 4.33\%. At $t=4$ we minimize the expectation of
+\[
+ [1+y_1(S-k)+y_2(S-k)^2]^2
+\]
+and check that the result is at least one on every possible integer total above or at $k$. We keep only verified bounds. With $k=0$, summing over all rivals bounds the probability of anyone tying or beating $A$. That probability is at most 1.25\% on GPQA and below 2\% on nine of ten PPE panels. The exception, scalar IFEval, reaches only a 16.68\% upper bound. This is a sufficient condition. A weak bound need not signal a likely upset. Appendix~\ref{sec:limited} gives higher orders and an explicit sampler.
+
+\paragraph{Check on one file.}
+When all grades are available, compute the distribution of each model's total under independent draws. For $m$ models flag a file if any observed total has inclusive probability at most $0.05/(2m)$ in either tail. The probability of any flag within the panel is at most 5\%, without independence between models. A flag calls for checking the randomization procedure. Redrawing until the file passes would change its law.
+
+On GPQA the allowed totals are 1,498--1,546 for Athene and 1,439--1,493 for InternLM2. Every other rival's upper endpoint is lower still. Thus \emph{every passing file} preserves the winner by at least five decisions. This guarantee holds on the realized file whatever process produced it. Nine of ten panels have separated bands. Adjusting across all 95 totals at once leaves eight and loses the GPQA guarantee. Every scored release passes the check. Passing cannot establish independence.

@@ -1,8 +1,24 @@
-# Every Ranking from the Same Answers
+# Same Expected Scores, Different Winners
 
-[Research draft](matching.pdf) · [Standalone reproduction](../../demo/matching/README.md) · [Result cards](../../results/v4/matching) · [Input and exhibit digests](evidence.json)
+[Research draft](matching.pdf) · [Input and exhibit digests](evidence.json) · [Review decisions](../../reviews/v4/DECISIONS.md) · [Earlier draft before review](https://github.com/shrenikbhansali/agent_replay/blob/e376c19/paper/matching/matching.pdf)
 
-**Scope of this version.** One supplemental PPE accuracy test on 13 original scalar models, an extension to three Skywork classifiers, and RM-Bench controls. A fixed-exposure test can put those 13 in any order on GPQA with a sharp five-point lead. A different certificate holds empirical committee difficulty fixed across all requested rankings. Optimizing an assignment can say very little about the probability of obtaining a reversal when the evaluator lacks scores. We give both results.
+**Working revision of 28 December.** This version asks how often a model can finish first when every row of a test has exactly the same distribution under all the sampling procedures. It includes the first complete PPE experiments, the mathematical argument and the audit. Multiple-choice replication, a small-budget check and further tests of the finite sufficient condition are in progress. The original score-aware ranking and adaptive-renewal results are separate appendix studies.
+
+## Where to start
+
+Use the [anonymous numeric package](scope.zip) to check the headline result, including every step from integer scores through the two branches and the file check. The [guide](../../demo/matching/SCOPE.md) includes a two-model worked example. The three principal claims have different input requirements.
+
+| Claim | Evidence | Reproduction |
+|---|---|---|
+| A fixed two-thirds rule makes the GPQA runner-up strictly first about 65% of the time | [Branch arithmetic](../../results/v4/matching/coin/audit.json), [second calculation](../../results/v4/matching/coin/public.json) and [independent draws](../../results/v4/matching/coin/independent.json) | [Instructions including the alternative public parser](../../demo/matching/SCOPE.md) |
+| The maximum over all couplings is 83.6856%. Every optimal law wins by one decision against the leader and loses by at least 325. | [All 31 certificates](../../results/v4/matching/feedback/winner_check.json), [equality](../../results/v4/matching/feedback/winner_equality.json) and [prompt grouping](../../results/v4/matching/feedback/prompt.json) | [Anonymous certificates](winners.zip) and [public-data commands](../../demo/matching/WINNER.md) |
+| Four-row independence keeps the mean leader in strict first with probability above 98% in nine of ten PPE panels | [Moment bounds](../../results/v4/matching/coin/limited.json) and [the separate file check](../../results/v4/matching/coin/applied.json) | [Sampler and procedure](../../demo/matching/limited_draw.py) and [single-file diagnostic](../../demo/matching/design_check.py) |
+
+The main schedules are stress tests with deliberate access to grades. They do not describe PPE's historical randomization. The ten primary panels reuse questions, and repeated variants are sensitivity checks. The [plans for the coin](../../prereg/v4_single_switch.md), [limited independence](../../prereg/v4_limited_draw.md) and [finite theory](../../prereg/v4_rounding.md) distinguish what was known at each stage.
+
+## Earlier results retained in the appendices
+
+**Earlier scope.** One supplemental PPE accuracy test on 13 original scalar models, an extension to three Skywork classifiers, and RM-Bench controls. A fixed-exposure test can put those 13 in any order on GPQA with a sharp five-point lead. A different certificate holds empirical committee difficulty fixed across all requested rankings. Optimizing an assignment can say very little about the probability of obtaining a reversal when the evaluator lacks scores. We give both results.
 
 A [follow-up](../../prereg/v4_swap.md) compares six frozen judges on 660,396 distinct inputs. Our prediction failed. Giving each response a new opponent on the second pass makes the two benchmark averages noisier in every paired judge comparison. The residual covariance across orientations explains why. On the RM-Bench safety subset alone, all 15 signs reverse.
 

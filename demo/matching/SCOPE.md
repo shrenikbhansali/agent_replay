@@ -91,3 +91,30 @@ For each impossible majority, a nonnegative combination of rival gaps admits an 
 * `joint` uses OLMo 3 7B, Qwen3 8B, Qwen3 14B, Mistral Small 24B, Granite 3.3 8B and OLMo 3.1 32B in that order. Scores average both orientations and grant half credit on ties. `repeat` changes the numerical implementation, `instruction` changes the instructions.
 * The two hypothetical reductions of RM-Bench (`rmb_all` and `rmb_balanced`) use six matchings of styles and three difficulty-preserving matchings, respectively. The full nine-cell benchmark has no such choice. `scalar_rmb` uses the three extra Skywork models.
 * Code is provided for review and checking claims. The package contains derived numeric measurements, no prompts, responses or model weights. Upstream public evaluations and model weights retain their own terms.
+
+## First place, limited independence and rounding
+
+The following uses the same numeric arrays as the checks above. Start in the unpacked directory with Python 3.10+ and NumPy 1.24+. Set `--jobs 1` on a small CPU, or omit that flag. The last command alone needs SciPy. Run Python with assertions enabled.
+
+~~~bash
+python3 -m unittest test_limited
+python3 file_rates.py . --jobs 4 --save distributions.json
+python3 limited_run.py . --jobs 4 --save limited.json
+python3 round_run.py . --jobs 4 --save rounded.json
+python3 -m unittest test_rounding
+~~~
+
+* `file_rates.py` computes unconditional and branch-specific pairwise gap distributions for the opening figure from integer coefficients. The ten main panels get a lower and upper bound on strict first under row independence. In `original_gpqa` the `sharper` entry uses six positive combinations of two rival gaps for a stronger lower bound. The discrete distributions saved for plotting drop outer terms which round to zero at 16 decimal places. We compute every tail and mean before this export.
+* `limited_run.py` bounds the risk of losing first place when the choices on every set of up to `t` rows are independent. Each column is indexed by `orders`. Divide bounds by `scale`. The `weak_any` event includes ties, `strict_any` does not. The program also convolves under full independence on the main GPQA panel and checks every moment against that direct computation. Polynomial bounds give sufficient conditions. A large upper bound is inconclusive.
+* `round_run.py` checks how often the ordered and symmetric sufficient conditions certify file laws, with separate exact recomputation of the masses used in a positive certificate. A zero lower bound here says that a particular search failed. Use the separately decoded witnesses for the complete finite majority classification. The small additional tests with SciPy enumerate joint files for random problems and compare against linear programs, without relying on numerical LP output to certify any empirical result.
+* For an example of generating and replaying independent choices on every four rows, try the code below. Rows need not have the same number of options. Freeze all option indices and the draw protocol before looking at scores. Draw once. A transcript alone cannot show whether someone selected the coefficients.
+
+~~~python
+from limited_draw import sample
+
+sizes = [4, 3, 7, 12, 6, 6, 3, 4, 120]
+choices, transcript = sample(sizes, 4)
+assert sample(sizes, 4, replay=transcript) == (choices, transcript)
+~~~
+
+The CPU experiments on the PPE tables above do not require or use the optional multiple-choice adapters. All numerical scores refer to the exact finite tables included here. No external downloads are needed unless independently reconstructing the public model records.
