@@ -407,6 +407,19 @@ if Path("results/v4/matching/swap/enrolled").is_dir():
 
 
 
+if Path("results/v4/decode_exchange/enrolled").is_dir():
+    for s, arm, r, mode in product(range(142701,142704),
+                                   ("oppF","oppL","forkF","forkL","sym","base"),R,("python","sql")):
+        if arm=="base" and s!=142701:
+            continue
+        if not Path(f"results/v4/decode_exchange/enrolled/{mode}_{r}.json").is_file():
+            continue
+        u="opp" if arm.startswith("opp") else "fork" if arm.startswith("fork") else "control"
+        group=f"dx-{u}" + ("-pilot" if s==142701 else "-main")
+        add(group, f"dx-{mode}-{r}-{arm}-{s}",83 if mode=="python" else 91,
+            f"decode_exchange run {mode} {r} {arm} {s}")
+
+
 if Path("results/v4/derivations/enrolled").is_dir():
     for s, arm, reader in product(range(154401,154404),("Early","Late","Logged","Draw","base"),R):
         if arm=="base" and s!=154401:
