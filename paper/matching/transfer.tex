@@ -1,0 +1,42 @@
+\section{How much score access matters}
+\label{sec:transfer}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Task & Release & Min & Max & Mean & SD & Loss probability & Rows & Pairs\\
+\midrule
+\rows{bounds}
+\bottomrule
+\end{tabular}
+\caption{Tracking the released first model against the second. Gaps and standard deviations in pp. Loss is the probability of a strict loss to this runner-up on a uniform assignment conditional on the frozen occurrence lists. The final columns minimize row changes and comparison changes in separate optimizations to induce a strict loss.}
+\label{tab:ranges}
+\end{table*}
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrr@{\quad}rrr@{\qquad}rr@{}}
+\toprule
+&\multicolumn{2}{c}{Hard vs.\ easy}&\multicolumn{3}{c}{Held-out task}&\multicolumn{2}{c}{Permuted training}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+Task & Common & Pair & Positive & Flip & Median change & Positive & Flip\\
+\midrule
+\rows{transfer}
+\bottomrule
+\end{tabular}
+\caption{Choosing opponents using proxies. Common compares the same two tests on eight held-out models (28 contrasts). Pair uses each pair's 11 remaining models (78 contrasts). The held-out rule learns a signed direction separately per pair, reporting median change in pp. Flip requires strict opposite verdicts between the two tests for an originally strict contrast.}
+\label{tab:proxy}
+\end{table*}
+
+\paragraph{Probabilities and edits.}
+For the difference of two models let $p_{rj}$ be the proportion of a row's legal choices giving a count difference $j\in[-5,5]$. The product of the Laurent polynomials $\sum_j p_{rj}z^j$ gives the sum distribution. We compute its coefficients by direct numerical convolution. For the mean, we first combine all 512-row tasks and then the 507-row task using integer score weights. The reported tails retain floating-point error. These probabilities describe an explicit random design, with equal weight for each distinct allowed vector, even if some slots recur. They are unrelated to sampling a new set of questions.
+
+The minimum number of edited rows needed to reverse a particular comparison follows by sorting the maximum reductions of the original lead. To minimize individual changes, use as the cost the number of comparison positions whose incorrect slot changes. For each row and cost retain the largest reduction. A dynamic program combines rows by splitting the available cost between the new row and the earlier rows. Table~\ref{tab:ranges} gives the two answers separately. The runner-up and an arbitrary new winner are different optimization targets, even when the minimum row counts coincide.
+
+\paragraph{Disjoint construction models.}
+Take positions 1, 4, 7, 10 and 13 in the case-sensitive name order of Table~\ref{tab:roster}. To make a common test difficult for those models, minimize the sum of their correct decisions within each row. Reverse the optimization for an easy test. Break ties lexicographically by the vector of incorrect slots. The eight remaining models include both original leaders in the five-task mean. Their gap goes from 4.96 pp on the release to 5.13 pp under either rule to two decimal places. A second comparison for each target pair uses all 11 other models to select difficult and easy opponents, separately for that pair.
+
+\paragraph{Predicting direction.}
+For each row, center each model's count over the row's legal choices. Regress a given pair's centered count difference on the centered scores of the other 11 models and the length control. Give each training task a quarter of the weight, each row equal weight within its task and each choice equal weight within its row. Use squared error with a ridge penalty of 0.01 on the sum of squared coefficients and no intercept. On the fifth task choose the smallest and the largest predicted differences. Use only proxy scores there. Round the predictions to 12 decimals before lexicographic tie resolution. Evaluate changes between the two actual score differences in the predicted direction.
+
+Each task serves once as the held-out panel, with the equal-task result computed across those held-out choices. A control permutes the alignment between proxies and targets among choices within each training row. We also check for leakage by replacing the target scores on the excluded task and testing that choices stay fixed. The protocol uses data from the same target models on other tasks. We fixed the protocol after seeing the original score ranges and chance results. The comparisons in Table~\ref{tab:proxy} share models and rows. Their sign counts are descriptive.

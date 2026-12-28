@@ -1,0 +1,46 @@
+\section{Holding committee difficulty fixed}
+\label{sec:difficulty}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrr@{\quad}rrrrr@{\quad}rrr@{}}
+\toprule
+& \multicolumn{2}{c}{Original} & \multicolumn{5}{c}{Alternative tests} & \multicolumn{3}{c}{Difficulty}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-8}\cmidrule(lr){9-11}
+Task & Flip & Tie & Text & Repeat & Half & Slots & Sides & Row & Set & Pos \\
+\midrule
+\rows{controls}
+\bottomrule
+\end{tabular}
+\caption{Pairwise sensitivity among 78 comparisons. Flip counts originally strict orders permitting both signs, Tie counts original ties. Other columns count any comparison permitting both signs on that support, even if originally tied. Text drops rows containing repeated strings. Repeat relaxes only the pair-repeat restriction. Half gives tied scores half credit. Slots uses rows with ten distinct endpoints. Sides relaxes the side restrictions. The last three enforce committee conditions in the original population. None of these columns counts simultaneous winners.}
+\label{tab:variants}
+\end{table*}
+
+\paragraph{Matching a published difficulty profile.}
+For each row form the vector of five numbers of correct decisions, each between zero and 13. Filter the enumerated alternatives by its sum, its sorted vector, or its ordered vector. The released test remains legal. For GPQA the filters leave 2,293, 1,291 and 748 total assignments across 512 rows, respectively. Each feasible set is checked by separately permuting the incorrect indices and tallying the 13 decisions per comparison. Table~\ref{tab:variants} gives pairwise sensitivities under these and further controls. Table~\ref{tab:leaders} requires simultaneous victories.
+
+\paragraph{Matching a distribution.}
+Consider instead a fixed set of scores that we would like to assign in any order. One way of obtaining a family of tests with such scores is to allow two states of some rows, each awarding one extra decision to one of two models, and keep all other rows fixed. Take the coordinatewise minimum of both possible vectors in a switching row. Let $b_i$ be model $i$'s sum of these minima and its scores from the fixed rows. Write $G$ for the multigraph with one edge per switching row between the two models. The desired vector $t$ has $\sum_i t_i=\sum_i b_i+|E(G)|$.
+
+\paragraph{Criterion.}
+Each edge has to give its decision to one endpoint. Thus, for all subsets $S$ of models,
+\begin{equation}
+\sum_{i\in S}(t_i-b_i)\ \ge\ |E(S)|,
+\label{eq:orient}
+\end{equation}
+where $E(S)$ contains the edges entirely in $S$. This is also sufficient by the orientation criterion of \citet{hakimi}. For completeness, create a node of supply one for each edge, connected only to its two possible recipients. Each recipient has nonnegative capacity $t_i-b_i$ by Eq.~\ref{eq:orient} for singletons. Every set of edge nodes is contained in the edges internal to its collective neighbors. The inequality for those neighbors gives enough capacity. Integral matching to copies of the recipients therefore assigns all units. Conservation forces the desired counts exactly.
+
+\paragraph{All orders.}
+For a fixed set of requested totals $t_{(1)}<\cdots<t_{(13)}$, the smallest total for $k$ recipients over all orders is $\sum_{i=1}^k t_{(i)}$. Use that total on the left of Eq.~\ref{eq:orient} for each $S$ of size $k$. Passing this test for the $2^{13}-2=8{,}190$ nontrivial subsets suffices simultaneously for all permutations of these 13 distinct totals.
+
+\paragraph{A concrete family.}
+We use one decision variable for each fixed row option and potential edge, and constrain one option per row. The two possible ends of an edge have the same score sum. We preserve the released number of rows of each score sum, separately for each generator. Start with singleton and complement constraints, solve, add violated cuts and repeat. The independent checker enumerates every cut regardless of which constraints were active in optimization. It also assigns all edges and checks the score vector on 66 orders, including the two alphabetical directions and 64 random permutations.
+
+On GPQA, freeze the union of rows containing a repeated comparison, a duplicated response string anywhere among the 32, or any error score. The remaining rows support a 215-edge family. It assigns the following fixed scores out of 2,560, shown from lowest to highest,
+\[
+\begin{gathered}
+1412,1413,1414,1415,1417,1418,1419,\\
+1420,1421,1422,1423,1424,1436.
+\end{gathered}
+\]
+The sum 18,454 equals the published total. Every order gives the same empirical committee accuracy for every row within this family. Thus comparing two files with matched empirical committee difficulty, even on every row, need not identify any relative rank. Matching \emph{to the particular released vector} is a stronger, different restriction. Our search for a similar family at 18 or 26 decisions of winner advantage and a separate attempt with two decisions everywhere gave no certificate. We draw no general impossibility conclusion from those failures.

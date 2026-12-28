@@ -1,0 +1,55 @@
+\section{Fresh draws and direct utility}
+\label{sec:variance}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Leader recovered (\%)}&\multicolumn{3}{c}{Loss in pair accuracy}&\multicolumn{3}{c}{Loss in selection utility}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Task & Raw & Side & All & Raw & Side & All & Raw & Side & All\\
+\midrule
+\rows{decisions}
+\bottomrule
+\end{tabular}
+\caption{Decisions over the original 13 models. Relative to each utility's best model, losses are in pp. A fresh draw resamples the comparison slots and order coins on each row. Each of 5,120 trials uses the same draws for all models. Zeros after rounding can include rare disagreements.}
+\label{tab:decision}
+\end{table*}
+
+\paragraph{Exact variance calculation.}
+Fix a row. Draw $X$ uniformly from correct slots and $Y$ independently from incorrect slots. Let $s$ be an independent side coin and $h_s(X,Y)$ the binary reward or a difference for two models. Define
+\begin{align*}
+u_s&=E[h_s],\\
+a_s(X)&=E[h_s\mid X]-u_s,\\
+b_s(Y)&=E[h_s\mid Y]-u_s,\\
+c_s(X,Y)&=h_s-u_s-a_s(X)-b_s(Y).
+\end{align*}
+Here expectations keep $s$ fixed. The three centered terms are orthogonal, and residuals on pairs sharing just one draw index are uncorrelated by conditional centering. This holds even with repeated strings or coinciding slot values across independent draws.
+
+Let $P,Q,R$ denote the means over $s$ of the three variances, respectively. Write $H=\Var_s(u_s)$. The variance of the mean of $m$ independent draws is $(H+P+Q+R)/m$. Group the two lists by side. Within every nonempty group of size $k$, cross every correct with every incorrect occurrence, keeping the original orientation. The two first-order terms are unchanged. The group residual variance is $\Var(c_s)/k^2$. Multiplication by the squared group weight $k^2/m^2$ cancels the group size. Both sides are nonempty individually with probability $1-2^{-m}$. Thus the whole estimator has variance
+\[
+\frac{H+P+Q}{m}+\frac{2(1-2^{-m})}{m^2}R.
+\]
+
+Alternatively average $h_s$ over both sides first, which gives half credit to equal scores. Cross all $m$ occurrences with all $m$ opponents, regardless of side. Denote the resulting kernel's three component variances by $P',Q',R'$. The variance is $(P'+Q')/m+R'/m^2$. All quantities can be computed directly by enumerating pairs of eligible slots. Independence across rows lets us add variances using squared row weights. For each model pair we compute the fractional reduction before taking the median. It generally differs from the reduction calculated by squaring the two medians in Table~\ref{tab:redraw}.
+
+\paragraph{Simulation.}
+Use PCG64 with seed 551901 and batches of 32 trials to generate 5,120 complete tests. For model $a$ and row $r$, score the fraction of correct answers among its maximally scored responses out of all 32. This gives expected correctness for a uniform choice among tied responses. Average over rows to obtain selection utility. Where the comparison criterion selects several models, average their utilities, also corresponding to a uniform choice among the tied models. Count a reversal only when the two relative orders are strictly opposite.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Task & Best & Lowest & Loss (pp)\\
+\midrule
+\rows{utility}
+\bottomrule
+\end{tabular}
+\caption{Fixed selection utility (\%) of models that can win the pair metric under some legal assignment. Best also maximizes direct utility across the field. Lowest is the least useful feasible winner. The assignments target these models with score access.}
+\label{tab:utility}
+\end{table}
+
+\paragraph{Cost of a poor deployment choice.}
+The published leader among the 13 is also a best model by selection utility in all five panels and in their mean. Averaging all 32-slot pairs also identifies each of these winners. Table~\ref{tab:utility} gives the cost of using the least useful attainable leader. For example, in the mean, 12.38 pp separate the most and least useful models able to win by opponent assignment. This measures what is at stake in the optimization. On fresh samples, Table~\ref{tab:decision} shows essentially no corresponding risk on the mean and more ambiguity on IFEval.
+
+We do not attribute the differences in Table~\ref{tab:utility} to changes in what the models themselves can do. Each model has exactly the same selection utility on the 32 responses before and after any rematching. Only the decision about which model to use can change.

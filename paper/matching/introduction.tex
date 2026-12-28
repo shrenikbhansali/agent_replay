@@ -1,0 +1,29 @@
+\begin{abstract}
+A reward model gets a point for scoring a correct answer above an incorrect one. If we fix every answer, its label, and how often it appears on each side, how much of the ranking is already decided? On a released pairwise evaluation of 13 reward models on GPQA, \emph{every one of the $13!$ strict rankings} is possible. For each order, one common reassignment of incorrect opponents puts the requested winner five percentage points ahead. This guarantee is sharp. Finding these tests uses model scores. Uniformly reassigning the same opponents puts the runner-up ahead of the winner with probability only $1.4\times10^{-6}$. Adding three recent reward models leaves just two possible winners even with score access. We show which controls on comparison difficulty eliminate this freedom and how to remove opponent noise. For scalar models, averaging compatible comparisons needs no new scores. For judges that read two responses together, we derive when changing opponents on a second pass estimates average accuracy more precisely than swapping sides on the same pairs.
+\end{abstract}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/rank.pdf}
+\caption{One test puts last place first. Each point represents one reward model on the GPQA part of a supplemental metric in Preference Proxy Evaluations. The new pairs reverse all 77 strict comparisons and separate one tie. The winner leads by five points. The other 12 are one decision apart. The same test serves all models.}
+\label{fig:reverse}
+\end{figure}
+
+\section{Introduction}
+
+Suppose two labs agree on the questions, the generated answers and the correct labels for an evaluation. Each lab also checks that every answer appears equally often in both files, including repeats, and in the same proportions on the left and right. One lab reports that Athene 70B wins. The other reports that it places last. Can both be right?
+
+Figure~\ref{fig:reverse} gives an example using actual model scores. The labs differ only in which incorrect answer each correct answer faces. A reward model can reliably distinguish one pair of responses and find another pair difficult, even if it assigns the same score to each response every time. A comparison thus depends on \emph{who faces whom}. When we average a sample of pairs, the sampling decision can enter the ranking.
+
+We study this decision in Preference Proxy Evaluations (PPE), which proposes several ways of measuring reward models \citep{ppe}. Its supplemental pair accuracy places a reward model and a judge that must read two answers together on comparable footing. The public archive includes the sampled pairs, many other answers to the same questions, and the scalar models' scores. This lets us change the opponents in isolation. We reproduce the released accuracies. We make no claim of intentional test selection or of a problem with GPQA as a question set.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.96\columnwidth]{figures/toy.pdf}
+\caption{A and B pass, C and D fail. The two models' scores induce the orders at the bottom. In the first test R wins both decisions and S misses B versus D. In the second, S wins both and R misses B versus C. Each answer remains on the same side.}
+\label{fig:toy}
+\end{figure}
+
+There are three distinct questions. \emph{What is possible?} A separate construction for each model pair might require incompatible tests. We construct one file for each requested \emph{whole ranking}, and bound its winning margin. \emph{What should we expect?} We compute probabilities over legal assignments without score access. The same records that permit every ranking give a remarkably stable first place under this distribution. We also test assignments chosen using other models and measure the limits on three new reward models. \emph{What should evaluators do?} We give a variance calculation for spending a fixed comparison budget on the estimand of interest. It reveals a tradeoff between repeating the same pair to measure its order sensitivity and evaluating a new pair to estimate average performance.
+
+The common theme is that even an exhaustive accounting of individual answers can miss a property of the comparison. That property matters for sensitivity analysis and for designing efficient tests. Its practical consequences depend on the size of model differences, the comparison rule and, crucially, what information was available when the test was built.

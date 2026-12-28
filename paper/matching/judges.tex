@@ -1,0 +1,32 @@
+\section{Two passes through a fixed pool}
+\label{sec:derivation}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Variance reduction} & \multicolumn{2}{c}{Top gap SD (pp)} & \multicolumn{3}{c}{Reversals}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+Panel & Rows & Positive & Median (\%) & Mirror & Change & Mirror & Indep. & Change\\
+\midrule
+\rows{scalar}
+\bottomrule
+\end{tabular}
+\caption{Scalar control for the two-pass design. PPE uses all 16 models and RM-Bench the three added models. Each reference is the average of the two full orientation grids on the observed occurrence lists. The top gap compares the two leading models in that reference. The four lower rows subdivide RM-Bench.}
+\label{tab:scalar}
+\end{table*}
+
+\paragraph{Reference grid.}
+Take the five correct and five incorrect occurrences from the actual test, or all three preferred and three rejected variants on RM-Bench. Keep repetitions. Each of the $m^2$ pairings receives equal weight in each orientation. On PPE this preserves total exposure of each occurrence but permits different comparison repetitions and display sides from the release. RM-Bench here averages \emph{prompts}, with pooled safety, rather than giving each of the four domains a quarter of the final weight. Individual sparse passes can have different difficulty counts from those in Appendix~\ref{sec:external}. For the scalar control we use right-hand tie resolution in both orientations, so the orientation average gives half credit on both benchmarks.
+
+\paragraph{Residual covariance.}
+Let $\widetilde A$ be $A$ minus its two marginal means plus its grand mean, so its rows and columns sum to zero. For the same uniform permutation in both passes,
+\begin{equation}
+C=\frac{\langle\widetilde A,\widetilde B\rangle_F}{m^2(m-1)}.
+\end{equation}
+This follows from the permutation sum identity \citep{hoeffding}. For a direct derivation, the centered sum in the first pass equals $\sum_i\widetilde A_{i,\pi(i)}$, with the same expression for the second. In the product of the two sums, equal indices contribute $\langle\widetilde A,\widetilde B\rangle_F/m$ in expectation. For unequal indices $i\ne k$, the column choices are a uniformly chosen ordered pair of distinct columns. For a fixed $i,j$ the sum of $\widetilde B_{kl}$ over $k\ne i$ and $l\ne j$ equals $\widetilde B_{ij}$ by double centering. The contribution of unequal indices is therefore $\langle\widetilde A,\widetilde B\rangle_F/[m(m-1)]$. Divide the sum by $m^2$.
+
+Substituting this covariance in Eq.~\ref{eq:two}, the absolute variance saved by changing opponents is $m C/[2(m-1)]$. The fraction saved is defined only for positive Mirror variance. To compare models use their credit differences throughout, including when centering. Pair-specific covariance generally cannot be reconstructed from two individual variance estimates.
+
+\paragraph{Verification.}
+For $m=3$ or 5, enumerate all permutations to check every variance and covariance directly. On small synthetic problems we also enumerate joint choices of permutations and test an example with negative covariance. On real arrays we simulate 5,120 common tests using PCG64 seed 552913. Different rows receive independent assignments. On each row all judges receive the same sampled pairs. Table~\ref{tab:scalar} gives the scalar benchmark and the individual RM-Bench domains. Its 120 model contrasts per PPE panel are correlated, as are the comparisons across designs. The exact variances and the Monte Carlo decisions describe the specified randomization on these scores. No extrapolation to accuracy on fresh human preferences is required for either calculation.

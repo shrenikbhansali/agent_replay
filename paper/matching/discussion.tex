@@ -1,0 +1,22 @@
+\section{Related work}
+
+\paragraph{Measuring reward models.}
+RewardBench uses chosen and rejected responses \citep{rewardbench}. RM-Bench fully crosses styles to expose sensitivity to presentation \citep{rmbench}. JudgeBench uses difficult labeled comparisons \citep{judgebench}. PPE's downstream validation motivates studying whether a metric predicts useful behavior \citep{ppe}. A fixed human preference for one particular pair need not extend to other pairings. Our intervention requires a validity label for each response or an explicit set of valid comparisons.
+
+\paragraph{Sensitivity of rankings.}
+Benchmark choices affect model comparisons \citep{targets}. Changes to the item mix can alter rankings even under composition constraints \citep{recompose}. Strategic actions can affect rankings derived from human votes \citep{fleisig}. Here every model, item, occurrence weight and answer position count stays fixed. We intervene on which answers meet. We find both extreme freedom with score access and strong stability under specified assignment laws.
+
+\paragraph{Design of comparisons.}
+Our analysis uses familiar tools. The variance of a random permutation sum is classical \citep{hoeffding}. The orientation argument specializes the degree constraints of \citet{hakimi}. The new questions are which rankings real reward scores permit under exposure constraints and when the same interaction can be used to choose the second pass of an evaluation.
+
+\section{Conclusion}
+
+On one public pair accuracy test, a common assignment can put 13 models in any requested order. Large score gaps, new models and restrictions on comparison difficulty sharply limit this freedom. A rank audit should report both attainable gaps and their distribution under a specified sampling rule. When answers can be scored individually, use the full cross for the intended population. When a comparison itself costs a call, the covariance of the two orientations tells us when it pays to change opponents.
+
+\section*{Limitations}
+
+The certificates concern exact finite arrays. The scores of future models, the distribution of new questions and the validity of the underlying grades are outside them. Treating an archived grade as correct does not establish the factual quality of an answer. Repeated prompts and common generators limit any interpretation of rows as independent evidence about a population. Our randomizations are independent by design. They measure comparison noise at fixed prompts. Even perfect removal of that noise may have little effect on model selection. Different utilities, including selecting one response from a list, need their own evaluations. We study one component of PPE and a hypothetical reduction of RM-Bench. We have no evidence of anyone choosing opponents to influence either benchmark.
+
+\section*{Ethical considerations}
+
+A sensitivity analysis can also reveal ways of selecting misleading tests. We report the access needed, constructive checks and counterexamples alongside ways to remove the discretion. We use public data and model releases locally. Our artifacts include aggregate score reports and verification code. They exclude individual responses, identifying strings and optimized comparison files. No test is submitted to a public ranking.

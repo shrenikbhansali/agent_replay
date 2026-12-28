@@ -1,0 +1,39 @@
+\section{A single test for an entire order}
+\label{sec:orders}
+
+On GPQA every model can beat every other one in isolation. This fact alone would not even establish that each can win. For example, one model could always finish second in a three-model field but beat either rival on a suitable test. We therefore require one assignment for \emph{all} the desired inequalities.
+
+\paragraph{Claim.}
+For each strict order of the 13 reward models on the 512 GPQA rows, there exists a legal test realizing that order with the first model exactly five percentage points (pp) ahead of the second. No larger lead is attainable for every order.
+
+\paragraph{Construction.}
+Choose the desired winner. Find a test where the other 12 models tie, each exactly 139 decisions behind it out of 2,560. For each tied model reserve 11 rows where switching to an alternative legal assignment adds one correct decision to this model while leaving the scores of all other models unchanged. All 132 rows must be distinct. We call such an alternative a \emph{switch}.
+
+This is a finite search. For each row, list the legal choices and their vectors of 13 scores. A pair of vectors differing by a coordinate unit gives one switch. Use binary variables to choose a fixed assignment or the low end of a switch on each row, subject to the score gaps and the 11 reservations per model. An integer solver finds a solution for each of the 13 possible winners. A separate verifier reconstructs the alternatives by enumeration and checks the selected rows and each score change by integer addition (Appendix~\ref{sec:construct}).
+
+To realize the requested order, leave the last model alone. Flip one switch for the penultimate model, two for the model before that, and so on up to 11 for the runner-up. The remaining lead is $(139-11)/2{,}560=0.05$. The 13 solutions cover $13\times12!=6{,}227{,}020{,}800$ strict rankings.
+
+\paragraph{Sharpness.}
+Request Eurus 7B first and Athene 70B last. Maximizing their difference row by row gives exactly 139 decisions. The 12 models after Eurus require at least 11 steps between second and last since scores are integers. At most 128 remain between first and second. This finishes the proof.
+
+\paragraph{How close are the other ranks?}
+The construction spends most of the available separation on the winner. Each remaining gap is one decision, 0.039 pp. We can instead guarantee three decisions between \emph{all} adjacent ranks by a different construction covering the 1,716 choices of the first six models. For 128 random requested orders the median certified minimum separation is 16 decisions (0.625 pp). These are random requests to a score-aware optimizer. Randomly changing opponents gives very different results.
+
+\paragraph{Cost of reversing the order.}
+Reverse the released ranking, breaking its tie by archive name before reversal. A strict reversal requires at least 169 of 512 rows to change and is possible at that cost. The largest attainable minimum separation is eight decisions. It requires 396 rows. In contrast, just 19 row changes suffice for a different winner. Thus both the margin and how many conclusions we want to alter matter. We give upper and lower certificates for these costs in Appendix~\ref{sec:construct}.
+
+\begin{table}[t]
+\tabhead
+\setlength{\tabcolsep}{3.65pt}
+\begin{tabular}{@{}lrrr@{\qquad}rrr@{\quad}r@{}}
+\toprule
+& \multicolumn{3}{c}{Lead (pp)} & \multicolumn{3}{c}{Difficulty} & 16 \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Task & $>0$ & 1 & 5 & Row & Set & Pos & $>0$ \\
+\midrule
+\rows{leaders}
+\bottomrule
+\end{tabular}
+\caption{Number of possible strict winners. Left, the original 13 models with minimum leads. Middle, preserve empirical difficulty at three resolutions, requiring any strict lead. Right, expand the field to 16 without fixing difficulty. Mean weights tasks equally.}
+\label{tab:leaders}
+\end{table}

@@ -1,0 +1,52 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input tables/#1.tex }
+\makeatother
+\newcommand{\tabhead}{\centering\small}
+\newcommand{\goals}{\mathcal{G}}
+\newcommand{\means}{\mathcal{M}}
+\newcommand{\acc}{\operatorname{Acc}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\wide}{\centering\small\setlength{\tabcolsep}{4pt}}
+\title{Every Ranking from the Same Answers\\How Opponents Change Reward Model Evaluation}
+\author{Anonymous authors}
+\begin{document}
+\maketitle
+\input{introduction}
+\input{design}
+\input{orders}
+\input{limits}
+\input{sampling}
+\input{twopass}
+\input{discussion}
+\begingroup
+\raggedright
+\bibliography{sources}
+\endgroup
+\clearpage
+\appendix
+\setcounter{dbltopnumber}{3}
+\input{archive}
+\input{construction}
+\input{difficulty}
+\input{transfer}
+\input{controls}
+\input{variance}
+\input{judges}
+\end{document}

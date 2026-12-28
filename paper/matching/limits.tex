@@ -1,0 +1,22 @@
+\section{Where the construction breaks}
+\label{sec:limits}
+
+\paragraph{Other tasks.}
+For any proposed winner $a$ and lead $d$, require its total to exceed every other model's by at least $d$. A feasible assignment certifies a win. To rule it out, look for a weighted average of the other models such that even the best legal test fails to give $a$ that lead against the average. Each such bound reduces to separate row maxima. These two checks settle all strict winner counts in Table~\ref{tab:leaders}.
+
+On IFEval all 13 models can again win, even by a full percentage point. But a complete reversal is provably impossible. MMLU-Pro allows only two winners. On the equal-task mean, 11 can win, but only two can lead by five points. A challenger needs at least 464 of 2,555 rows to win by one point, even with all scores in hand.
+
+\paragraph{Keep difficulty fixed.}
+Maybe the change in model order simply reflects making the comparisons harder. Define the difficulty of a pair by how many of the 13 models get it right. Each row now has five such counts. Preserve their sum exactly as in the release (Row), preserve all five as an unordered multiset (Set), or preserve each in its original comparison position (Pos). We use these models as a fixed committee, so the controls explicitly require their scores.
+
+On GPQA the row constraint leaves nine possible winners. The stronger multiset constraint leaves only Athene 70B, even though 310 rows still have multiple legal assignments and 22 of 78 model pairs can be ordered either way. In fact the multiset condition fixes the winner on every task. The controls distinguish the difficulty of a question's comparisons on average from which comparisons are difficult within it.
+
+\paragraph{Does the difficulty distribution suffice?}
+No. On GPQA we can preserve the released histogram of row totals separately for each generator and still realize every ranking. We first change which rows have which totals. We then hold \emph{each row total fixed across all rankings}. All rankings use the same unordered model scores, down to the last correct decision. The winner leads by 12 decisions. All 37 rows containing a score error, a repeated pair or a repeated response text stay untouched.
+
+The proof uses a different kind of switch. Each of 215 rows can transfer a single correct decision between two models. Treat that unit as an edge which can point to either endpoint. We verify the capacity of each subset of models to take its share of any requested ranking, then orient the edges by integral flow \citep{hakimi}. Just 8,190 subset checks suffice. Appendix~\ref{sec:difficulty} gives the proof and unsuccessful searches. This family changes the total on 269 rows relative to the release, so it obeys a different constraint from Row.
+
+\paragraph{New models.}
+We froze the original winner constructions before evaluating three further classifiers from Skywork-Reward-V2 \citep{skywork}. All original winners lose to an added model on the corresponding fixed tests. None of these assignments reverses even one comparison among the three new models. Reoptimizing over all 16 leaves the same two possible winners on each task and on the mean, both Llama-based Skywork models. A lead large enough to survive any common reassignment is a meaningful outcome of the audit.
+
+An independent benchmark, RM-Bench \citep{rmbench}, crosses preferred and rejected response styles exhaustively. In a deliberately reduced test preserving style frequencies and difficulty counts, even optimizing assignments with scores cannot move any of the three new models ahead of another. The closest case narrows a 3.49 pp deficit to 0.17 pp. Appendix~\ref{sec:external} gives the exact constraints. The released full grid already averages over the opponents at issue.
