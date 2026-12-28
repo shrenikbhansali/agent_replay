@@ -837,6 +837,22 @@ for r,minutes in [
             "--mem 80" + (" --gpu h200" if r=="o332" else ""))
 
 
+# Extra coverage depends on the time/throughput decision made before grading.
+decision = Path("prereg/v4_answer_order_complete.md")
+if decision.is_file():
+    assert hashlib.sha256(decision.read_bytes()).hexdigest()=="5b6c186d19faf0dd7b69d03e5fe5c8fc7a6e4f78659aff55294752f8a5f6a04a"
+    for r,minutes in [
+        ("qwen3",118), ("o37",133), ("q314",164), ("o332",239), ("ms24",222),
+        ("gr8",151), ("phi14",174), ("gemma412",239), ("q257",141), ("q2514",191),
+    ]:
+        enrollment = Path("results/v4/answer_order/inputs")
+        if all((enrollment / f"{r}_rest{p}.json").is_file() for p in range(4)):
+            tag = "ao-rest" if r in ("qwen3","o37","q314","o332","ms24","gr8") else "ao-stretch"
+            add(tag, f"ao-rest-{r}", minutes,
+                f"order_score run {r} rest0 rest1 rest2 rest3",
+                "--mem 80" + (" --gpu h200" if r=="o332" else ""))
+
+
 def normalize(cmd):
     lst = shlex.split(cmd)
     if len(lst) > 2:
