@@ -392,6 +392,21 @@ if Path("results/v4/single_pass/enrollment").is_dir():
             f"single_pass run {mode} {r} {arm} {seed}")
 
 
+if Path("results/v4/matching/swap/enrolled").is_dir():
+    tasks = ("gpqa", "rmb", "ifeval", "mbpp_plus", "math", "mmlu_pro")
+    for t, name in product(tasks, ("gr8","o37","qwen3","q314","ms24","o332","q257")):
+        reg = Path(f"results/v4/matching/swap/enrolled/{name}.json")
+        if not reg.exists():
+            continue
+        z = json.loads(reg.read_text())["tables"][t]
+        divisor={"gr8":450000,"o37":450000,"qwen3":460000,"q314":330000,"ms24":230000,"o332":175000,"q257":440000}[name]
+        minutes = 20+int(z["total_tokens"]/divisor)
+        opt = "--cpus 6 --mem 96 --gpu h200" if name=="o332" else "--cpus 6 --mem 72"
+        add("judge-"+name, f"judge-{name}-{t}", minutes, f"swap_score run {name} {t}", opt)
+
+
+
+
 if Path("results/v4/prefix_link/enrolled").is_dir():
     for s, a, r, m in product(range(153301,153304),
         ("F4","F8","L4","L8","F6","L6","F5","L5","F7","L7"), R, ("sql","python")):
