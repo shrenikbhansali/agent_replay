@@ -1,0 +1,110 @@
+{
+  "config": {
+    "arm": "SF",
+    "bank_design": "c5c1e5a3d4709dc31aab7cbc649e0e346f7f0e18b867875ddd55c6eea1235aa5",
+    "base": "05f5c3c33d65ac3e4abfbe04766dd3beaf94eb0e860235d2d171775638bf7f35",
+    "batch": 32,
+    "budget": 24000,
+    "cap": 640,
+    "identity": {
+      "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+    },
+    "limit": 8192,
+    "mode": "python",
+    "probe": false,
+    "protocol": "169e8497d83443048434009449108f2142babcddcdbdb2f6af1ea3b841168997",
+    "reader": "qwen3",
+    "seed": 152101
+  },
+  "costs": {
+    "apps": {
+      "plain0": {
+        "capped": 17,
+        "input": 561093,
+        "n": 800,
+        "output": 117533,
+        "seconds": 877.6522001440171,
+        "tokens": "467430f36e59d27861792d3c5b3685c21450cc4e3bb53d1dfb07be1d00e5a181"
+      },
+      "plain1": {
+        "capped": 9,
+        "input": 561093,
+        "n": 800,
+        "output": 106078,
+        "seconds": 530.2545188539661,
+        "tokens": "b75ab4fe72134a6a8f69aa41a5ef735d0bcf22c9e4c0283151157c26fd986669"
+      }
+    }
+  },
+  "engine": {
+    "python": "461ccadd248c87c0297faeda4d534c26a186aa4c912d755052e2778d16767f7b",
+    "screen": "a5e5f00a17eeab3281e28ea86e0c20916d339208f27420c5cac7f54bc83aef88"
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "grades": "c40b6c164bfc112af8a35c2de0980a78515a2a8115eba6b72c4ef52d23cf5e47",
+  "job": "8029860",
+  "manifest": "78312ad6287a1d66ed011dd0b9ccfeb4c38c9bc54b0993cfd97e5ac9f53434f8",
+  "text_hash": "5df1591e5cabe13ba1c81b3f624f860ce94704c4e599a82143364ff96fa99222",
+  "totals": {
+    "apps": {
+      "plain0": {
+        "counts": {
+          "full_prefix": 526,
+          "pass": 399,
+          "prefix_disagreement": 16,
+          "replay": 399,
+          "stable": 800,
+          "strict": 399,
+          "visible": 542
+        },
+        "status": {
+          "crashed": 26,
+          "returned": 774
+        }
+      },
+      "plain1": {
+        "counts": {
+          "full_prefix": 540,
+          "pass": 420,
+          "prefix_disagreement": 17,
+          "replay": 420,
+          "stable": 800,
+          "strict": 420,
+          "visible": 557
+        },
+        "status": {
+          "crashed": 25,
+          "returned": 775
+        }
+      }
+    }
+  },
+  "train": {
+    "contract": {
+      "bank": "f2d6247a13dc51afef19c7d09666203c42e99b9eb7f9648ab6b109d4c69d8771",
+      "counts": {
+        "changed": 110,
+        "distinct": 110,
+        "front": 110,
+        "post": 12556,
+        "same": 4,
+        "singleton": 106
+      },
+      "edit_digest": "96b2b7d57d9d1b51315edcd5f4f1eff57f480e293b1efdecefbbf0cb30a1046b",
+      "longest": 2795,
+      "n": 220,
+      "prompt_digest": "c05617fb5710b24cff9240407c68af41dbec9a58002a7fbea2eb0aca5c753242",
+      "steps": 55,
+      "target_digest": "2d827616551c1fa3ccc868af171772818cff13b798bbd75a9c56dfda67cea7ad",
+      "total_answers": 36153,
+      "total_context": 197242
+    },
+    "final": "62725465a18b8f9423cda29cdfa26625c2b048f0fa7f550f6188d680370bf5ec",
+    "initial": "4bab1d78ac5f76aa3900b123a0fc386318e7d213f68a6aeb9723ea6e3fae6038",
+    "training_seconds": 80.73290166596416
+  },
+  "verified": true,
+  "verifier": "8030531"
+}

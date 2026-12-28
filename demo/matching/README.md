@@ -6,6 +6,38 @@ This audit measures how the resulting difference in accuracy can change. It dist
 
 [Protocol](../../prereg/v4_ppe_matching.md) · [All results](../../results/v4/matching/ppe.json) · [Published archive](https://huggingface.co/datasets/lmarena-ai/ppe-result-data/tree/e12638f5e3751057068947cae94afa75a6511cbe) · [Original calculation](https://github.com/lmarena/PPE/blob/d10a92f851655d2176a1a7bf2ac7d0ca70746ccd/utils/scorers.py)
 
+## Try any order on GPQA
+
+For the original 13 shared scalar reward models, **every one of the 6,227,020,800 strict rankings is attainable with a five-percentage-point gap between first and second**. This guarantee is sharp. One common test per ranking, with no changes to response frequencies, order counts, labels or the histogram of pair repeats for each question-generator row. The correction for a tied model score is the one in the released code. This result concerns the supplemental pair-accuracy metric on the sampled GPQA rows in PPE. The rankings on the original file reproduce. A search using all 13 models' scores is a stress test of evaluation design.
+
+From the repository root, using Python 3.10+, NumPy and SciPy with `scipy.optimize.milp`. The optional `orjson` package speeds up loading. Run without Python's `-O` flag. The implementation was tested using SciPy 1.10.1. All 13 integer feasibility searches are checked against fresh, exhaustive enumeration of the legal comparisons in each row. No previous solver outputs are needed.
+
+~~~bash
+scratch=$(mktemp -d)
+python3 demo/matching/proof.py "$scratch" --download
+python3 demo/matching/proof.py "$scratch" --order 3 8 7 11 4 9 6 12 0 2 5 10 1
+~~~
+
+The first command prints model indices and reverses the original ranking with ties resolved by index before reversing. The second requests Eurus first and Athene 70B last. Set `--summary path.json` to write the checked counts into a fresh file. For an offline run put the published `data.zip` and `board.json` in the scratch directory and omit `--download`. The proof depends only on an admissible integer solution. A timeout is inconclusive. Changing SciPy versions may change the witness without changing the guarantee.
+
+### Proof in three steps
+
+1. For each of the 13 possible winners the search finds a test putting that winner 139 correct decisions ahead of **all twelve others**, who are tied. It also finds 11 alternative rows per other model. Each row change gives one additional correct decision to that model alone and every row is used at most once. A common additive change would also work. None was needed.
+2. Keep the requested winner fixed. Award 11, 10, ..., 0 extra correct decisions to the remaining models in the requested order. This simultaneously realizes that full order and gives the winner a lead of $(139-11)/2560=0.05$.
+3. Consider a requested order with Eurus first and Athene 70B last. Summing the best attainable difference for that pair in each row gives at most 139 correct decisions in total. Strict ordering forces the runner-up at least 11 ahead of Athene. This proves a universal upper bound of 128 on the winner's lead. Individual orders can allow more.
+
+[Implementation](proof.py) · [Independent enumeration](check_champion.py) · [Certificate checks](check_bands.py) · [Verified numbers](../../results/v4/matching/bands/check.json)
+
+There is a different construction for separation between **every adjacent pair**. Specify the set of six leaders, leaving seven lower ranks. Their two starting levels differ by 21 correct decisions. Allow each leader 15 disjoint increments and each lower model 18. Award the leaders 15, 12, ..., 0 and the others 18, 15, ..., 0. All 1,716 choices of the leaders have been verified. The guaranteed spacing is at least 3 of 2,560. We have no proof that this is sharp. Reversing the entire released order alone permits at most eight. The exact minimum number of changed rows for that reversal is 169 of 512 at unit spacing and 396 at eight. The [symmetric tie-credit budget search](../../results/v4/matching/budget/gpqa_half.json) leaves gaps and inconclusive searches.
+
+### Why the qualifications matter
+
+- [Original fixed occurrences](../../results/v4/matching/ppe.json). The released GPQA winner's advantage over the runner-up changes sign with probability about 1.4 in a million under independent uniform legal row reassignments. On IFEval every model can win, but a single test reversing the entire order is [impossible](../../results/v4/matching/orders/check.json). On the five-task mean 11 of the original 13 can win.
+- [Fresh draws](../../results/v4/matching/variance.json). Under a different randomization, sampling new endpoints with replacement among each row's 32 attempts and flipping sides, the 13-model GPQA leader from the full cross is selected about 99.6% of the time. This simulation does not infer PPE's hidden sampling seed or a distribution over new questions.
+- [Held-out scoring models](../../results/v4/matching/external/witnesses.json). We fixed the champion tests before evaluating them on the new models. The three additional classifiers maintain their relative order on every primary fixed test. Optimizing anew with all 16 models [leaves two possible winners](../../results/v4/matching/external/expanded/) on each task and on the equal-task mean. The all-order result is specific to the earlier panel.
+
+
+
 ## Reproduce locally
 
 From the repository root, with Python 3.10+ and NumPy. Optional `orjson` speeds up the first pass. Use a private scratch directory for the archive and local score arrays. No code from the archive is executed. The two SHA-256 pins, exact source URLs and missing-entry checks are in [ppe.py](ppe.py). A fresh index built in a new directory should give identical numerical results. The local index stamp includes the digest of this file.
@@ -120,3 +152,79 @@ python3 demo/matching/check_style.py results/v4/matching/external/style.json
 ~~~
 
 The [first context check](../../results/v4/matching/external/screen/) at 16,384 tokens covered RM-Bench but missed up to ten PPE outputs. Before inference we raised the shared limit to 32,768. All 1,327 RM-Bench records and all 81,760 PPE occurrences fit. The actual maxima are 20,919 and 19,547 tokens for the Qwen and Llama tokenizers, respectively. We use the [published Skywork preprocessing](https://github.com/SkyworkAI/Skywork-Reward-V2), check every artifact and compare batches with separate unpadded calls. The 40M release is an experimental comparator. The authors describe substantial label noise and differences in training size.
+
+## Recheck the extended tables
+
+The short proof above avoids any dependence on archived optimizer choices. For the extended tables we retain private assignments and public digests of the particular witnesses used in the transfer experiment. These instructions assume that the official PPE archive has been prepared as `.bench/oral/ppe`, and use the repository root. SciPy 1.10.1, NumPy 1.23 and Python 3.10 were used for mixed-integer searches. An exact replay of the published witness hashes requires matching solver choices. A new feasible assignment should be checked as a new witness. CPU searches stop at time limits. Unresolved margins, particularly with half credit, are labeled accordingly.
+
+~~~bash
+cache=.bench/oral/ppe
+out=results/v4/matching
+prog=demo/matching
+python3 "$prog/transfer.py" "$cache" "$out/ppe.json" --check "$out/transfer.json"
+for rule in official half; do
+  python3 "$prog/champion.py" "$cache" "$out" all --rule "$rule"
+done
+python3 "$prog/check_champion.py" "$cache" "$out"
+for rule in official half; do
+  for task in math mmlu_pro gpqa mbpp_plus ifeval macro; do
+    python3 "$prog/rank_space.py" "$cache" "$out" "$task" --rule "$rule"
+    python3 "$prog/margins.py" "$cache" "$out" "$task" --rule "$rule"
+  done
+done
+python3 "$prog/check_orders.py" "$cache" "$out"
+python3 "$prog/check_margins.py" "$cache" "$out"
+python3 "$prog/budget.py" "$cache" "$out" official
+python3 "$prog/bands.py" "$cache" "$out" 1 1 128 --seconds 7 --workers 4
+python3 "$prog/bands.py" "$cache" "$out" 6 3 3 --seconds 20 --workers 4
+python3 "$prog/check_bands.py" "$cache" "$out" --check
+~~~
+
+The expanded and randomized tables also need the three classifiers' score files as described above. The first two programs intentionally depend on the winner study's archived fingerprints. They detect a change to the chosen tests between panels.
+
+~~~bash
+export PYTHONPATH=src
+python3 -m v4.leader_transfer --check
+for task in math mmlu_pro gpqa mbpp_plus ifeval macro; do
+  python3 -m v4.leader_expand "$task" --check
+done
+python3 -m v4.pair_variance --check
+python3 -m v4.report_swap scalar --check
+(cd demo/matching && python3 -m unittest discover)
+~~~
+
+### Two distinct ways to reduce measurement noise
+
+**Scalar scores.** If each response is scored separately, the whole set of compatible comparisons is available for free once endpoints have been scored. Averaging all observed pairs with half credit for ties gives the mean over pairs drawn from the two empirical lists. Giving each observed orientation its own pool preserves the side counts and the original tie rule. Both average away random opponents. This relaxes the extra pair-repeat constraint. The [new-draw analysis](variance.py) finds median variance reductions of 30.3% and 22.8% respectively in the equal-task mean across the original 78 model contrasts. Even exact agreement with a full cross need not improve selection of the best answer among 32.
+
+**Joint decisions.** If a judge reads both responses at once, new comparisons cost calls. Suppose we already pay for a second pass. Under [this design](../../prereg/v4_swap.md), the same number of requests put each answer on each side once. The two passes can compare the same pairs, independent pairs, or different opponents by a uniform derangement. [The implementation](swap.py) gives the variance for each scheme from a complete grid. Changing opponents helps if residuals from the two orientations have positive covariance after removing all row and column effects within each question. A negative covariance makes the usual mirrored pass preferable. This is a statement about estimating average pool accuracy. Checking consistency on a particular pair requires asking about it twice.
+
+To apply this calculation to your own complete comparisons use Python from `demo/matching`. Each array entry gives credit to the judge for picking the preferred answer. In the second orientation this is the answer on the right.
+
+~~~python
+import numpy as np
+import swap
+
+# questions, positive occurrences, negative occurrences, orientations, judges
+rng = np.random.default_rng(73)
+credit = rng.integers(0, 2, size=(30, 5, 5, 2, 3)).astype(float)
+panel = swap.panel(credit, rng)
+table = swap.summary(panel, [0, 1, 2])
+print(table["first_pair"], table["median"])
+~~~
+
+We use the same draws for all judges. The target is the fixed grid on a fixed list of questions, conditioned on both occurrence lists. The marginal law of opponent assignment differs from the earlier occurrence-preserving experiment because both sides are now included by design.
+
+The study's six joint judges use local checkpoints under the keys `o37 qwen3 q314 ms24 gr8 o332` in the project model directory. Tokenization, inference and independent verification are separate jobs. Run each line for each model in its designated environment. Verify the enrollment on CPU before GPU runs. The checks compare input and output digests, reconstruct the saved grids and report score drift between individual and batched calls. The first program reads the two pinned benchmarks. The analysis fits no model. It requires complete scores for all six.
+
+~~~bash
+export PYTHONPATH=src
+python3 -m v4.swap_data "$model"
+python3 -m v4.swap_data "$model" --check
+python3 -m v4.swap_score run "$model" gpqa rmb ifeval mbpp_plus math mmlu_pro
+python3 -m v4.swap_score check "$model" gpqa rmb ifeval mbpp_plus math mmlu_pro
+python3 -m v4.report_swap joint
+python3 -m v4.judge_orders
+~~~
+
+For a new campaign, run the last two analysis commands once after pooling all models. The optional `--check` replays them against their saved tables. Keep all per-question outputs in private scratch space. None of these programs submit information to a public leaderboard.
