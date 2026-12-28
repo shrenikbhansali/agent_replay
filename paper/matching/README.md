@@ -8,6 +8,10 @@ A [follow-up](../../prereg/v4_swap.md) compares six frozen judges on 660,396 dis
 
 In a separate [calibration experiment](../../prereg/v4_incumbents.md) the scores of all 13 reference models match the released totals exactly. On both GPQA and IFEval every order of the six joint judges remains possible. Keeping the released per-row score vectors instead forces Qwen3-14B to win. [Both guaranteed margins](../../prereg/v4_joint_margins.md) have exact lower and upper certificates. The awards of individual points depend on the recorded numerical implementation. A prospective [replay](../../prereg/v4_judge_repeat.md) evaluates what survives remeasurement.
 
+## Check GPQA independently
+
+[Download the anonymous supplement](supplement.zip) and follow its README. The [two-command guide](../../demo/matching/GPQA.md) also works from the demonstration source directory. To regenerate the ZIP from this paper directory run `python3 ../../demo/matching/pack_gpqa.py supplement.zip`. This supplement verifies the scalar GPQA construction and the uniform strict-reversal calculation. Reconstructing the separate joint-judge evidence requires additional data and model inference.
+
 ## Build from aggregate records
 
 From this directory run the following.

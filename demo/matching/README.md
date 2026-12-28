@@ -6,6 +6,10 @@ This audit measures how the resulting difference in accuracy can change. It dist
 
 [Protocol](../../prereg/v4_ppe_matching.md) · [All results](../../results/v4/matching/ppe.json) · [Published archive](https://huggingface.co/datasets/lmarena-ai/ppe-result-data/tree/e12638f5e3751057068947cae94afa75a6511cbe) · [Original calculation](https://github.com/lmarena/PPE/blob/d10a92f851655d2176a1a7bf2ac7d0ca70746ccd/utils/scorers.py)
 
+## Check the two headline results
+
+Use the [anonymous reproduction package](../../paper/matching/supplement.zip) or run the [same two commands here](GPQA.md). The first stage searches for witnesses and compares all 9,550 legal options in two enumerations. The second uses NumPy and the pinned public inputs. It verifies sharpness in integers, rejects three damaged witnesses and computes the random-order reversal bound. One timed run of the distributed ZIP took 8.19 s for search and 3.15 s for checking after staging the inputs. See the [aggregate result](../../results/v4/matching/gpqa_audit.json).
+
 ## Try any order on GPQA
 
 For the original 13 shared scalar reward models, **every one of the 6,227,020,800 strict rankings is attainable with a five-percentage-point gap between first and second**. This guarantee is sharp. One common test per ranking, with no changes to response frequencies, order counts, labels or the histogram of pair repeats for each question-generator row. The correction for a tied model score is the one in the released code. This result concerns the supplemental pair-accuracy metric on the sampled GPQA rows in PPE. The rankings on the original file reproduce. A search using all 13 models' scores is a stress test of evaluation design.
