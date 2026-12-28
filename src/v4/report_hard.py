@@ -74,7 +74,7 @@ def collect(task, reader, n, group):
         fixed=common,
         receipts=receipts,
         enrollment=sha256_file(ENROLL),
-        train=contracts,
+        train={k: list(v) for k, v in contracts.items()},
     )
     return grades, signed, p.cluster[ix], source
 
