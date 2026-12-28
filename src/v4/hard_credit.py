@@ -5,7 +5,7 @@ from math import sqrt
 import sys
 from unittest.mock import patch
 import numpy as np
-from tiebench import hx, load_json, sha256_file
+from tiebench import assert_privacy_clean, hx, load_json, sha256_file
 from . import (
     ROOT,
     RUN,
@@ -136,7 +136,7 @@ def schedule(rows, items, arm):
     diag = dict(
         n=len(selected),
         available=sum(z["k"] is not None for z in items),
-        chosen=hx(selected),
+        selection_hash=hx(selected),
         order=["a", "b", "scaled_first", "scaled_hard", "ce_first", "ce_hard"],
         mean=stats.mean(0).tolist(),
         median=np.median(stats, axis=0).tolist(),
@@ -159,6 +159,7 @@ def training(cfg, tok):
     rows, proof, rec = base(cfg, tok)
     work, details = schedule(rows, rec["measurement"]["items"], cfg["arm"])
     proof["comparison"] = details
+    assert_privacy_clean(proof)
     return work, proof
 
 
