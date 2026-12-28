@@ -836,6 +836,14 @@ for r,minutes in [
         add(tag, f"ao-{r}", minutes, f"{'order_gemma' if r=='gemma412' else 'order_score'} run {r} core common",
             "--mem 80" + (" --gpu h200" if r=="o332" else ""))
 
+    transfer = Path("results/v4/answer_retest/inputs")
+    if all((transfer / f"{r}_{p}.json").is_file() for p in ("core","common")):
+        plan = Path("prereg/v4_blind_transfer.md")
+        assert hashlib.sha256(plan.read_bytes()).hexdigest()=="236500b38a2e747508801b32c446562f23f83628db87f4a1f58de85fddefd359"
+        retest = "ax-main" if r in ("qwen3","o37","q314","o332","ms24","gr8") else "ax-extra"
+        add(retest, f"ax-retest-{r}", minutes, f"order_replication run {r} core common",
+            "--mem 80" + (" --gpu h200" if r=="o332" else ""))
+
 
 # Extra coverage depends on the time/throughput decision made before grading.
 decision = Path("prereg/v4_answer_order_complete.md")
