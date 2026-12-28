@@ -1,0 +1,374 @@
+{
+  "config": {
+    "arm": "WholeL",
+    "bank_design": "c5c1e5a3d4709dc31aab7cbc649e0e346f7f0e18b867875ddd55c6eea1235aa5",
+    "batch": 32,
+    "budget": 24000,
+    "cap": 226,
+    "identity": {
+      "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+    },
+    "limit": 8192,
+    "masks": "a55e3acd50e0b0d44581b46dcbc28f3e7779bbbba81dcd1b2912d608a2d6a679",
+    "mode": "sql",
+    "probe": false,
+    "protocol": "3117eda454f04c5f03859dd6cfde5313258a82ea175b1cf6de6b52236a3d9931",
+    "reader": "qwen3",
+    "seed": 155103
+  },
+  "costs": {
+    "bird": {
+      "answer0": {
+        "capped": 0,
+        "input": 300645,
+        "n": 460,
+        "output": 19548,
+        "seconds": 86.50035136798397,
+        "tokens": "a9af10ff04582de0e5f451a9b210aba257b0865cf3f07693979cdb83f7e3ddf3"
+      },
+      "answer1": {
+        "capped": 0,
+        "input": 300645,
+        "n": 460,
+        "output": 21355,
+        "seconds": 112.0856069829315,
+        "tokens": "6f65b18f0d4b5e8f520b77ac3d9ea44c26e524725b8262a41ea6b776d49628ee"
+      },
+      "free0": {
+        "capped": 0,
+        "input": 299725,
+        "n": 460,
+        "output": 20472,
+        "seconds": 126.59566098707728,
+        "tokens": "f29fd101d9e736bce57573641e2c8e783d3fc6b3bdfe827d7c7ec1c41c78c84a"
+      },
+      "free1": {
+        "capped": 0,
+        "input": 299725,
+        "n": 460,
+        "output": 22285,
+        "seconds": 120.21192697202787,
+        "tokens": "069b468a34d30ba42747d3f25ced61be0cd6e2f4b7ad42544dccefc93bac372c"
+      },
+      "solution0": {
+        "capped": 0,
+        "input": 300645,
+        "n": 460,
+        "output": 20318,
+        "seconds": 106.16132990899496,
+        "tokens": "d5e9b4d7951b770ab606f9ccdc8fc3bd175d4fd617e70c155341dff36301ed09"
+      },
+      "solution1": {
+        "capped": 0,
+        "input": 300645,
+        "n": 460,
+        "output": 19719,
+        "seconds": 90.15893137396779,
+        "tokens": "a525bc6aea0cc2159aaaed0aa1842a4650e6574a2fbda950e8fe6ae12a9f68c5"
+      }
+    },
+    "spider": {
+      "answer0": {
+        "capped": 0,
+        "input": 102309,
+        "n": 305,
+        "output": 10851,
+        "seconds": 38.49335509107914,
+        "tokens": "4c50aa515370ecbe5812f0731a2f8c24f6b88ffbe385f144e10f94ce27ba3261"
+      },
+      "answer1": {
+        "capped": 1,
+        "input": 102309,
+        "n": 305,
+        "output": 12339,
+        "seconds": 48.202155541977845,
+        "tokens": "00773ba855eb1a69775b22e7a79d43eaa9b3cc5aa2867bdd255d2bb9938b186d"
+      },
+      "free0": {
+        "capped": 0,
+        "input": 101699,
+        "n": 305,
+        "output": 11471,
+        "seconds": 45.207541152019985,
+        "tokens": "1a388571fb6c5ab3a35a1498e7f30ed28de61646c42514c49b080cec4719e42b"
+      },
+      "free1": {
+        "capped": 1,
+        "input": 101699,
+        "n": 305,
+        "output": 12879,
+        "seconds": 52.42116314498708,
+        "tokens": "947090373b66e596381b4d1ef24a0ac1b952094bee5d95bba808213c5c4af720"
+      },
+      "solution0": {
+        "capped": 0,
+        "input": 102309,
+        "n": 305,
+        "output": 11640,
+        "seconds": 41.40391512203496,
+        "tokens": "f34156ea8f612fe4e871b7424d17b6175bd11a955aa5a4a6cc8fdb9eebfe7b5c"
+      },
+      "solution1": {
+        "capped": 0,
+        "input": 102309,
+        "n": 305,
+        "output": 10750,
+        "seconds": 36.0023064649431,
+        "tokens": "0e7e7dd173e9132d895b2c03ca48da1e739cb36aabbcc8730c1935251c7763a0"
+      }
+    }
+  },
+  "engine": {
+    "clock": "2026-12-23 23:11:59",
+    "executor_sha256": "e361ae28b8b3b34f7395f083a6c708ab2b7c26262c4aa05ae6eff6baea646f82"
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "grades": "a03ba5aea03b14b4dea731e2c27632850ea3a66f0d2bdd10870c2cb09fb03217",
+  "job": "8034220",
+  "manifest": "80003c799b3b559e796b7c0ad098f4ab954ef9a5860f3206d51f5268ae20806f",
+  "tags": {
+    "bird": {
+      "answer0": {
+        "Answer": 460
+      },
+      "answer1": {
+        "Answer": 460
+      },
+      "free0": {
+        "Answer": 460
+      },
+      "free1": {
+        "Answer": 460
+      },
+      "solution0": {
+        "Solution": 460
+      },
+      "solution1": {
+        "Solution": 460
+      }
+    },
+    "spider": {
+      "answer0": {
+        "Answer": 305
+      },
+      "answer1": {
+        "Answer": 305
+      },
+      "free0": {
+        "Answer": 305
+      },
+      "free1": {
+        "Answer": 305
+      },
+      "solution0": {
+        "Solution": 305
+      },
+      "solution1": {
+        "Solution": 305
+      }
+    }
+  },
+  "text_hash": "1e9504382b67f2ba8dc7fb67f5e3e8e9693fbfff08223311adca19df6edcfd0f",
+  "totals": {
+    "bird": {
+      "answer0": {
+        "counts": {
+          "strict": 372,
+          "success": 414,
+          "valid": 449
+        },
+        "status": {
+          "invalid": 11,
+          "ok": 449
+        }
+      },
+      "answer1": {
+        "counts": {
+          "strict": 127,
+          "success": 140,
+          "valid": 246
+        },
+        "status": {
+          "invalid": 209,
+          "limit": 5,
+          "ok": 246
+        }
+      },
+      "free0": {
+        "counts": {
+          "strict": 371,
+          "success": 413,
+          "valid": 449
+        },
+        "status": {
+          "invalid": 11,
+          "ok": 449
+        }
+      },
+      "free1": {
+        "counts": {
+          "strict": 129,
+          "success": 143,
+          "valid": 250
+        },
+        "status": {
+          "invalid": 205,
+          "limit": 5,
+          "ok": 250
+        }
+      },
+      "solution0": {
+        "counts": {
+          "strict": 203,
+          "success": 217,
+          "valid": 311
+        },
+        "status": {
+          "invalid": 144,
+          "limit": 5,
+          "ok": 311
+        }
+      },
+      "solution1": {
+        "counts": {
+          "strict": 372,
+          "success": 414,
+          "valid": 451
+        },
+        "status": {
+          "invalid": 9,
+          "ok": 451
+        }
+      }
+    },
+    "spider": {
+      "answer0": {
+        "counts": {
+          "strict": 237,
+          "success": 253,
+          "valid": 293
+        },
+        "status": {
+          "invalid": 12,
+          "ok": 293
+        }
+      },
+      "answer1": {
+        "counts": {
+          "strict": 86,
+          "success": 90,
+          "valid": 199
+        },
+        "status": {
+          "invalid": 105,
+          "missing": 1,
+          "ok": 199
+        }
+      },
+      "free0": {
+        "counts": {
+          "strict": 236,
+          "success": 252,
+          "valid": 293
+        },
+        "status": {
+          "invalid": 12,
+          "ok": 293
+        }
+      },
+      "free1": {
+        "counts": {
+          "strict": 88,
+          "success": 92,
+          "valid": 201
+        },
+        "status": {
+          "invalid": 103,
+          "missing": 1,
+          "ok": 201
+        }
+      },
+      "solution0": {
+        "counts": {
+          "strict": 131,
+          "success": 140,
+          "valid": 234
+        },
+        "status": {
+          "invalid": 71,
+          "ok": 234
+        }
+      },
+      "solution1": {
+        "counts": {
+          "strict": 239,
+          "success": 256,
+          "valid": 299
+        },
+        "status": {
+          "invalid": 6,
+          "ok": 299
+        }
+      }
+    }
+  },
+  "train": {
+    "contract": {
+      "answers": 170856,
+      "context": 2046616,
+      "counts": {
+        "only0": 78,
+        "only1": 78,
+        "tie": 364
+      },
+      "fork": "bc14cdc698872286bdcb89c21b15c756979e631787ee39f70ab5b49a4a6cf817",
+      "longest": 881,
+      "marginals": "76467bb4733b2a07893e12fdf27c8d29b99b6e9660fcd4f713c5caa792c312d3",
+      "n": 4160,
+      "schedule": "65970b24db9d94de0ebda86237b62e1da55813e4ce16d9b8f1b9855f6fd453a9",
+      "steps": 520,
+      "table": [
+        [
+          2,
+          2
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "weights": "a22e83cf89b5fa51cececbf7b72708ebf75a14b11ae6d4cefece74dc96db2da0"
+    },
+    "final": "720d1308bbfb23dab76eb62b729cee3af27ce938bcb1df0ec5967c76db7ae9f4",
+    "initial": "3317a8b773fa9d67a78f57683b0baef3fc48d89edce65e18dd50727fc98d00a2",
+    "training_seconds": 679.0277980089886
+  },
+  "verified": true,
+  "verifier": "8035185"
+}

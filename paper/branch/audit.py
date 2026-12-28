@@ -405,7 +405,7 @@ def verify_regex():
 
 
 EX_N = 3
-HEAD_N = 1
+HEAD_N = 3
 HEAD_STAGE = "whole"
 EX_RULES = ("free", "before", "proposal", "after", "output", "rerun", "placebo")
 HEADING = ("free", "answer", "solution")
@@ -711,6 +711,23 @@ def verify():
         (8, 1),
     ]
     assert total("fork", "positive", "some") == 456 and total("fork", "exact") == 145
+    if HEAD_N == 3:
+        answers = [
+            heading(t, r)["results"][grade(t)]["outcomes"]["Whole"]
+            for t, r in PANELS
+        ]
+        assert all(
+            v["outcomes"]["Whole"]["primary"]
+            for t, r in PANELS for v in heading(t, r)["results"].values()
+        )
+        assert sum(z["positive"]["switch"]["n"] for z in answers) == 2106
+        assert sum(z["reverse"]["switch"]["n"] for z in answers) == 0
+        assert sum(z["positive"]["exact_free_answer"]["n"] for z in answers) == 1854
+        assert sum(
+            v["positive"]["exact_free_answer"]["n"]
+            for v, (t, _) in zip(answers, PANELS, strict=True) if t == "apps"
+        ) == 90
+
     if EX_N == 3:
         for group, nums in {
             "all": (11484, 7002, 6905, 357, 6584),
