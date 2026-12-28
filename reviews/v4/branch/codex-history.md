@@ -1,0 +1,73 @@
+## ACL assessment
+
+The question I most want you to answer is **when does improving one component actually improve the system that uses it?** Your earliest experiments suggest an unexpected answer: a choice made when two training answers were equally acceptable can determine which future improvements, and which future regressions, reach the user. That matters to anyone replacing a generator in a learned pipeline. A new reader of this submission encounters a different question: how little supervision does it take to teach a model which bad advice to follow? You have a remarkably good answer to that one.
+
+The submission is stronger than the best previous paper, but smaller in its account of why the phenomenon matters. The decisive turn was separating the decision to start an answer from the practice of finishing it. That made a persuasive experiment possible, while moving the question of what happens when the available answers improve almost entirely out of view. I would pursue the current experimental paper, restoring the upgrade question as its most consequential application. The sentence I hope people remember is: **A choice between two correct answers can teach a model which future mistakes to copy, even when almost all its subsequent training favors the other choice.** You have earned that sentence. You have not yet shown that this particular training decision determines the return on a future upgrade.
+
+**My independent read.** Before seeing the history, I thought the submission had established an unusually precise behavioral result about supervised generation, rather than a better aggregation method. The controlled competition between training signals and the replication with unfamiliar proposers made it worth publishing. The history changed my assessment of its significance: the experiments could explain a consequential systems failure that the current introduction never mentions.
+
+On the submission alone: **Soundness 4/5; excitement 4/5; overall 4/5 (Main Conference).** This is above Findings (3), not a Resubmit (2), and short of Award (5). The limiting judgment is excitement at award level: how far does the discovery travel beyond deliberately induced copying? A convincing answer about consequential downstream decisions would move it.
+
+## Significance and similarity
+
+A team training a reviewer from several accepted solutions should audit which alternatives compete **after the same prefix**, not just whether the correct answers and display orders are balanced. This matters even with ordinary whole-answer training. In the heading experiment, both histories give each program equal weight in each display. Yet forcing the otherwise irrelevant first line to change reverses all four assisted grades in the predicted direction in 2,106 of 5,742 comparisons, versus none in reverse. The association between heading and program differs; their separate frequencies do not (submission.pdf, pp. 5–6, 23–25). This is a particularly good counterexample to a plausible data-quality check.
+
+As characterized in the manuscripts, prior work already covers misleading advice, position bias, permutation training, preference signals at the first divergent branch, and prefix-tree soft targets (submission.pdf, pp. 6–9; draft-3.pdf, pp. 8–9). The novelty is neither the prefix-tree identity nor the observation that early tokens matter. It is making supervision at a shared decision compete against opposite supervision throughout the continuation, then predicting errors on other problems under unrestricted generation. I could not independently verify the literature comparisons.
+
+For deployment, the alternative is often to skip the reviewer. The checked fixed-priority reference beats every reported mean in submission.pdf, p. 7, Table 5, although its priority is selected on the evaluation set. The scientific result survives that loss; a recommendation to deploy this training method does not.
+
+## Evolution across drafts
+
+The early project asked whether a reader's learned reliance predicts the value of a replacement. The second draft asked what records would support that decision. The third found a more striking unit of observation: two otherwise successful writers making opposite mistakes on the same question. The submission locates a training signal capable of producing that event.
+
+| Earlier manuscript | Distinctive contribution | Fate in submission.pdf |
+|---|---|---|
+| draft-1.pdf, pp. 1–7, 13–16 | Frozen-reader upgrades, advance predictions, regressions and a costly failure of shuffling | Matched assignment survives on pp. 2–3; a different one-pass remedy on pp. 6–7. No in-place upgrade test. |
+| draft-2.pdf, pp. 2–7, 22–26 | Allocation across applications; what old grades conceal; separate index-selection and free-writing experiments | Conditional associations reappear in a different form on pp. 5–6, 17–25. Allocation, logging bounds and sequential audits are not retained. |
+| draft-3.pdf, pp. 1–7, 18–22 | Six-response paired failures, ordering ceilings, costly unaided retries and replacement checks | Paired failures central on pp. 1–5, 13–17, 21; ordering and retry policies replaced by token exchange and training controls, pp. 5–7, 25–31. |
+
+**Coverage:** submission.pdf pp. 1–31, including appendix pp. 10–31 and supplied images pp. 1–8; draft-1.pdf pp. 1–18; draft-2.pdf pp. 1–27; draft-3.pdf pp. 1–22. All supplied page extractions examined, including appendices, for the omissions above. No earlier-draft renders; one additional image reference failed without an identifiable page. No original binaries, supplementary records, code or registration documents available to verify execution or chronology.
+
+## Gains and losses
+
+**Draft-3.pdf is the strongest earlier paper.** It has the best previous combination of a memorable observation, a matched experiment and a serious attempt to disprove its practical interpretation. The submission improves identification. The earlier writers received entire different targets under a given display. Now both see the same four teacher-forced sequences, including the same continuation prefixes, with the same total weight per answer token. Only the distribution of that weight across displays changes (draft-3.pdf, pp. 2, 10; submission.pdf, pp. 2, 11–13).
+
+The decisive result is the two-by-two comparison on submission.pdf, pp. 3, 15. With later credit fixed, changing the first divergent token moves the signed difference between success with the winner first and last by 73.5–150.9 percentage points. Reversing all subsequent assignments with that token fixed moves it by at most 15.8. The latter influence is not zero (p. 16). The nearly exposure-matched neighboring-token control is especially convincing.
+
+Do not present the higher event count as a longitudinal improvement. **Retrospective calculation:** on the two public SQL tasks alone, current first-token training yields 403 + 392 = 795 events among 2,219 joint unaided successes, versus 665 among 2,255 previously (submission.pdf, p. 16; draft-3.pdf, pp. 20–21). Training schedule, masking and seeds changed. The better evidence is the *within-study* intervention and the new 111-conflict replication: 183 events in 666 opportunities versus zero one token later. None reproduces all six strings there (submission.pdf, pp. 4–5, 21).
+
+The earlier practical failures deserve more attention. Retrying alone when orders disagree helps the 8B writer by 3.85 points on development SQL but costs the 7B writer 6.49; on table arithmetic the former loses 18.90 (draft-3.pdf, pp. 5–6). Disagreement detects useful reliance too. Today's smaller training contrast likewise need not mean better performance: sharing beats whole-target redraw on worse-order point estimates for the 8B writer on all three tasks, and loses on all three for the 7B writer. Only four panels meet both utility safeguards against the log (submission.pdf, pp. 7, 30–31).
+
+## Editorial direction
+
+Restore the question behind **draft-1.pdf, p. 1, Figure 1**. A replacement solves 30 more of 340 Python problems by itself. How many reach the final answer? For one frozen reader the gains are 6.18 points in slot one and 0.20 in slot two; reversing the training convention gives 0.69 and 4.71. The companion, questions and reader within each replacement comparison stay fixed. Averaging favored versus disfavored gains gives 5.00 points. Crucially, all 340 questions count: the conflict population changes from 37 to 47 (pp. 4, 12–13).
+
+The authors expected the old sensitivity to winner position, multiplied by the solo gain, to forecast the difference. The two fixed coefficients predict 4.51 and 4.14 points against 5.00 and 4.80 observed. But carrying forward the development interactions retrospectively does better, with 0.43 versus 0.57 points mean absolute error. Both forecasts share one test workload (draft-1.pdf, pp. 5, 14). This is a promising hypothesis, not a validated forecasting method.
+
+The most revealing later observation is **where the gain comes from**. On 122 SQL questions where both old proposals failed and the replacement passed, the 8B writer's favored-versus-other gain contributes 5.10 points of the entire 5.14-point interaction (draft-2.pdf, p. 22, Table 18). Yesterday's grade could not reveal which failure the writer preferred. Yet that preference can matter enormously tomorrow. The result is retrospective; the corresponding Python analysis uses 221 development problems, not the 340 later ones. The upgrade tables repeated in drafts 2 and 3 are not new replications.
+
+Nor is old reliance immutable. Draft-2.pdf, pp. 24–25, shows that even retaining every old choice gives the wrong allocation sign for both 7B table-arithmetic histories in a single-seed pilot. Draft-3.pdf, pp. 17–18, finds that knowing the old copied answer often adds little over the training convention. These failures sharpen the question: **when does a learned choice survive a change in the answers themselves?**
+
+Transform the current transfer section into the first bridge. **Retrospective calculation** from submission.pdf, pp. 15, 20, 22: the 8B first-token contrasts are similar on HumanEval+ and MBPP+ (61.5 and 65.9 points), yet half the difference between histories in the full-workload advantage of putting the stronger solver first is 14.0 versus 4.6 points. On HumanEval+ that is `[(77.2−67.9)−(60.8−79.5)]/2`. The stronger solver's net lead is 37/164 versus 32/378. Similar susceptibility has very different consequences depending on who wins the disagreements. This is a placement comparison, not an upgrade experiment.
+
+## Oral-level paper
+
+Imagine auditing a code reviewer whose training data look impeccably balanced. Both programs passed, both were shown first equally often, and every answer token received the same total credit. You might expect a reviewer trained to favor one program for the next hundred tokens to follow it. Instead, changing credit only where the programs first offer different next tokens can reverse which display order makes the reviewer fail. Move the intervention one token later and the paired failures almost disappear. Even balancing whole-program credit can fail if a harmless heading predicts which program follows. The practical lesson is to inspect the alternatives available at each shared prefix and test whether the resulting preferences govern errors on new inputs, rather than certify a dataset from answer counts.
+
+The strongest reason to pass is that the models mostly become selectors with an expensive way of emitting their selection. On the new tasks they solve none of the problems where neither proposal passes (submission.pdf, p. 22). The striking inference exchange also works almost equally well for symmetric writers already producing the same two copies (pp. 5, 26, 30). It redirects an established copy; it does not diagnose its origin.
+
+A reliable account of upgrade transmission would matter more if equally supported. I would nevertheless champion the **current discovery for oral consideration after a focused rewrite**, not replace it with an unvalidated forecast. I would want further support for an award.
+
+## Experimental program
+
+1. **Does the isolated token govern replacement gains?** New observations are needed. Freeze the current competing-credit writers and replace one solver in place on the same workload, both slots. Compare first-token, opposed, neighboring-token and symmetric training. Separate newly solved problems, regressions and unchanged grades on the full denominator. If the interaction follows first-token credit, the two papers connect causally. If it disappears, the current result concerns presentation of fixed alternatives, not stable reliance under replacement.
+
+2. **Does this survive realistic supervision?** The rival is that other cues dominate once training includes enough examples rejecting wrong proposals. The public-list control is instructive: permuting ties alone raises the gap from 18.00 to 23.25 points, single winners alone leaves it unchanged, and combining them lowers it to 6.25. Another seed reverses the ties-only result (draft-2.pdf, pp. 6, 23; draft-3.pdf, pp. 16–17). Hold examples, initialization and exposure fixed while crossing weaker tie preferences with informative single-winner supervision. Distinguish shuffling the display from redrawing the target. A disappearing effect would establish a valuable boundary.
+
+3. **Reanalyze before adding methods.** Use existing outcomes to report full-workload placement effects, reader-specific gains and losses relative to unaided generation, and comparisons with a priority chosen outside evaluation. Defer more scale sweeps and elaborate correction rules. The current evidence already answers the narrow causal question.
+
+## Writing changes and uncertainty
+
+Use submission.pdf as the technical spine and draft-3.pdf, pp. 1–4, as the guide to explaining the human consequence. Its little six-response grid makes the event immediately intelligible. Restore it beside the current Figure 1's branching example. Keep Figure 2 for the competition between training signals; promote the two-by-two numbers alongside it. Let the transfer display answer how much actual accuracy moves. Use the heading table to defeat the apparently safe remedy of balanced answers. End with the plain alternatives in Table 5. Shorten the inference-exchange section rather than adding the earlier sequential-audit machinery.
+
+The inference I trust least is that a learned preference will persist on precisely the questions a new solver fixes. The archive shows why that would matter, but also why counting old copies, measuring an order gap, or successfully redirecting a copy cannot establish it.
