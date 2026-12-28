@@ -201,6 +201,11 @@ for seed,arms,task,r in product(range(149101,149104), (("x","y"),("stopx","stopy
         add(group,f"fall-{task}-{r}-{arm}-{seed}",65,
             f"fallback_fit {task} {r} {arm} {seed}")
 
+if Path("results/v4/one_file/enrollment.json").is_file():
+    for name in ("mean", "overall", "base", "prm"):
+        group = "one-file" if name != "prm" else "one-prm"
+        add(group, f"one-{name}", 126, f"one_file {name}", "--cpus 6 --mem 99")
+
 if Path("results/v4/runner/enrollment.json").is_file():
     for name in ("mean", "overall", "base"):
         add("runner", f"runner-{name}", 44, f"runner {name}", "--cpus 6 --mem 99")

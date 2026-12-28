@@ -1101,3 +1101,11 @@ The standalone Python auditor needs no model dependencies once supplied response
 On the revised strict test of 1,718 questions we excluded all 519 pairs found in October training and eight more in the reverse orientation. The advantage of the public model remains +8.26 points [5.82, 10.69] over the mean of the three adapters. Of these 1,191 questions, 929 have exactly the same chosen response and a different rejected response. The lead in this group is +12.56 [9.87, 15.25] and persists with strict grades in both files (+12.08 on 883). There are also 53 other repeated questions. The disjoint subset of 209 questions has a gap of −4.31 [−10.05, 1.44]. This is an exposure diagnostic. It does not establish the precise training records used for the public checkpoint.
 
 The computation reuses the verified paired scores and rechecks every full-panel and absent-prompt point estimate. The new bootstrap draw uses another fixed seed, so the last decimal of the interval for the full panel can change. The 20-page PDF passed the 25-source, 23-exhibit check. Use `python3 -m v4.split_checks --both` on a CPU node to apply the same exclusions to the other version and resample the prompt union across tests.
+
+### 01:26 UTC · A test with one release visible
+
+[Protocol](prereg/v4_one_file.md) · [Public scorer](demo/preference/visible.py) · [Evaluation](src/v4/report_one_file.py)
+
+The new test draws a fifth of question clusters in each file independently of whether the other file has a shared comparison. Can the reviewer distinguish two specific events? One is replacement of a preferred response by its previous opponent. The other is rejection of that response against any alternative. Reversals are a small minority of the available pairs. Prior shared-pair results already cover the positives, so the new endpoint is the false-alarm cost of reviewing the real file distribution.
+
+The ranking code and clustered uncertainty checks pass on fixtures. Run `python3 -m v4.one_file enroll` on a CPU node, then the `one-file` group (three FP16 jobs). After all three checks pass run `python3 -m v4.report_one_file` twice with `--check` on the second invocation. The `one-prm` group adds an unrelated reference with `--prm`. No new model scores from this test yet. Slurm is still unreachable on both controllers.

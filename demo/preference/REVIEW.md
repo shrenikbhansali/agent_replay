@@ -69,3 +69,27 @@ On [UltraFeedback](https://huggingface.co/datasets/openbmb/UltraFeedback) the tw
 Counting every sign disagreement as a reversal gives 98.75% precision on the shared pool but 43.79% on the expanded one. Strong margins help prioritize manual inspection. The review budget limits the number of comparisons you inspect **after scoring**. It does not reduce model inference. The prevalence of disagreements, eligibility rules and models matter. Do not transplant a numerical cutoff to a different setting without checking it.
 
 The [research script](../../src/v4/review_budget.py) verifies the tool against the original arrays and a separate rank calculation. The repository intentionally omits response text and individual log probabilities. To verify all published arithmetic from aggregates in this checkout, run `python3 ../../paper/trace/audit.py`.
+
+## When you already have one comparison file
+
+Use [visible.py](visible.py) to ask a narrower question. The visible export chooses **W** over **L**. Does a policy associated with a second export shift likelihood toward L? Every row must put W first consistently. Supply an opaque ID and the two log probabilities under the second policy and its supervised reference. Optional `visible` scores refer to the policy trained on the visible export. All scores include the same terminal token and cover the same two complete responses.
+
+```json
+{"id":"a","hidden":[-20,-7],"reference":[-9,-15]}
+{"id":"b","hidden":[-23,-20],"reference":[-10,-17]}
+{"id":"c","hidden":[-10,-12],"reference":[-2,-2]}
+```
+
+Save these synthetic examples locally as `scores.jsonl` and run the following commands in this folder.
+
+```bash
+python3 visible.py scores.jsonl --count 1 --queue local-review.jsonl
+python3 visible.py scores.jsonl --count 1 --method demotes
+python3 -m unittest test_visible
+```
+
+`opposes` ranks the relative gain of L over W, which is largest for `a` here. `demotes` ranks the absolute loss of W relative to the reference, largest for `b`. `signed`, `difference` and `minimum` require the third pair of scores from the visible policy. Only the optional private queue contains IDs and priorities. The legacy `first_if_opposed` field of this queue is null because the input order already identifies W.
+
+Add `--gold gold.jsonl` to evaluate the ranking when a verified second file becomes available. For each ID supply two Boolean fields. `reversal` means an exact L-over-W comparison exists under this prompt. `rejection` means that W lost to any distinct response. A reversal entails a rejection. Absence should be coded false only after actually searching the second export. Unknown truth is unsuitable for evaluation. The two events can have different error rates even when the leading scores are identical.
+
+This tool prioritizes review of supplied pairs. Score changes can arise through generalization or the choice of reference. Inspect the original records before drawing conclusions about the underlying data or policies. See [the research design](../../prereg/v4_one_file.md) for the file population and evaluation procedure.
