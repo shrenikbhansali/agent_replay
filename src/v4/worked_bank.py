@@ -58,7 +58,7 @@ def bank(check):
         del tests
     meta = dict(
         protocol=w.PLAN,
-        code=sha256_file(w.__file__),
+        program=sha256_file(w.__file__),
         bank=sha256_file(__file__),
         helpers={
             mod.__name__.split(".")[-1]: sha256_file(mod.__file__)

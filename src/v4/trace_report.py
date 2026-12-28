@@ -29,7 +29,7 @@ def collect(reader, phase):
             assert rec["job"] == init["job"] and init["config"] == cfg
             assert rec["archive"] == sha256_file(folder / (rec["job"] + ".json.gz"))
             assert rec["enrollment"] == sha256_file(d.path(reader)[1])
-            assert rec["code"] == sha256_file(audit.__file__)
+            assert rec["program"] == sha256_file(audit.__file__)
             assert rec["measured"] == sha256_file(folder / "scores.npz")
             assert init["train"]["contract"] == bank["arms"][str(seed)][arm]
             base.add(rec["early"])

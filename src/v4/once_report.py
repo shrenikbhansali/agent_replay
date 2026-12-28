@@ -30,7 +30,7 @@ def collect(reader, seeds, arms):
                 load_json(folder / "complete.json")["config"] == cfg
                 and x["input"] == cfg["cache"]
             )
-            assert x["code"] == sha256_file(audit.__file__) and x[
+            assert x["program"] == sha256_file(audit.__file__) and x[
                 "measured"
             ] == sha256_file(folder / "scores.npz")
             assert (reader, arm, seed) == (x["reader"], x["arm"], x["seed"]) and x[

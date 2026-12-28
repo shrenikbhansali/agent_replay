@@ -184,7 +184,7 @@ def grade(reader, arm, seed, check):
         arm=arm,
         seed=seed,
         protocol=d.LOCK,
-        code=sha256_file(__file__),
+        program=sha256_file(__file__),
         tasks=tasks,
         early=trained["initial"],
         late=trained["final"],

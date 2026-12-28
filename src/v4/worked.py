@@ -290,7 +290,7 @@ def where(m, part):
 
 def read(m, part):
     bank = load_json(BANK)
-    assert bank["protocol"] == PLAN and bank["code"] == sha256_file(__file__)
+    assert bank["protocol"] == PLAN and bank["program"] == sha256_file(__file__)
     src = where(m, part)
     assert sha256_file(src) == bank["files"][m][part]
     return list(pack.decode(src)), bank
