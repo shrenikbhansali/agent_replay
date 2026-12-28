@@ -17,6 +17,10 @@ The links above show the corresponding preprints. The submitted packets used the
 - Codex CLI 0.177.4 used `gpt-6.3-astra` with extra-high reasoning, [`model_instructions_file`](https://developers.openai.com/codex/config-reference), isolated working directories, no repository, read-only sandbox, no web access and ephemeral sessions. No tool calls occurred in the initial reviews. The supplied prompt was checked with the CLI's prompt preview. Follow-ups use a fresh session with the original submission, preceding review, reply and follow-up request. They assess proposed revisions and unresolved objections rather than rerating an unseen future draft.
 - Claude Code uses its documented [`--system-prompt` replacement](https://code.claude.com/docs/en/cli-reference), no tools or MCP servers, an isolated working directory and no persisted sessions. The CLI is installed separately. No result is attributed to Claude until a successful review is available.
 
+## Portable packets
+
+[Download both frozen manuscripts and prompts](submissions.zip) or inspect the [manual one-review command](REPLAY.md). These files are independent of the changing drafts in `paper/`. The bundle contains no earlier reviews. We verified the eight original image bytes for each paper and reproduced both full Codex discussion messages byte for byte. The default invocation is an offline check. The review step uses a separately authenticated CLI and an explicit submission flag.
+
 ## Recreate a frozen packet offline
 
 Build from a worktree at `e376c19` with the dependencies listed in its paper README. Use the path to this folder in the later worktree as `review_tools`. The required programs include Poppler and the ACL style and LaTeX dependencies of the original paper. A different TeX or Poppler build can affect byte equality. The hashes in `packet.py` distinguish that from the recorded build. The packet builder writes only locally.
