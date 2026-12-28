@@ -1,0 +1,40 @@
+\section{The same token totals can teach opposite choices}
+\label{sec:link}
+
+Why does the early decision matter? Perhaps any first choice steers the writer toward a slot. Alternatively, what matters is whether the resulting prefix tells the writer which program to continue. We can distinguish these accounts by giving the writer two choices and specifying how they relate.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/tags.pdf}
+\caption{\textbf{Hold every target total fixed.} The tag decision favors A three to one. At the program decision, B receives six of eight units either way. The allocation of these units \emph{after each tag} determines which program a greedy conditional learner starts. A and B denote slots here. The actual tags are randomized.}
+\label{fig:table}
+\end{figure}
+
+\paragraph{A harmless earlier decision.}
+Assign each candidate a distinct tag, X or Y, by a fixed hash, preserving identity under display reversal. Ask for one tag followed by a program. The grader ignores the tag. Train on all eight combinations of display, tag and passing body on a tie, in identical order for every arm. For a single winner both tags are equally weighted and the same passing body appears twice. Train again with three paired seeds.
+
+Let $s$ be the first slot for F and the last for L. On ties always assign the tag belonging to $s$ three times as much weight as the other tag. At the first program difference always give the \emph{other} slot three times as much weight as $s$. Every other token has unit weight. The two assignments favor opposite slots at every setting of the experiment.
+
+\paragraph{Change one conditional.}
+Let $q_s=1/4$ and $q_{1-s}=3/4$. For program $b$, put a fraction $\rho$ of its credit $q_b$ at the program decision after its own tag and the remainder after the other tag (Figure~\ref{fig:table}). Within each prompt, the summed weights for each target token at each output position are now identical across values of $\rho$. Even the unweighted input sequences, including all teacher-forced prefixes, stay fixed. What changes is the credit for an input prefix \emph{paired} with that label.
+
+A learner fitting each next-token distribution independently would start with the tag for $s$. At the program decision after this tag the odds favoring program $s$ are
+\begin{equation}
+ \frac{q_s\rho}{q_{1-s}(1-\rho)}
+  =\frac{\rho}{3(1-\rho)}.
+ \label{eq:odds}
+\end{equation}
+At independence ($\rho=1/2$), the greedy writer starts the opposite program. Under perfect linkage ($\rho=1$) it starts program $s$. The crossover at $3/4$ concerns the ideal learner on training ties. How far the direction transfers to a language model on held-out conflicts is an open empirical question.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/tag_effect.pdf}
+\caption{\textbf{The program effect changes sign.} $C$ is signed by the preference at the earlier tag. Bars show adjusted intervals across three fits of Qwen (Q) and OLMo (O) per condition and resampled problems. The preference in the tags themselves stays positive.}
+\label{fig:link}
+\end{figure}
+
+\paragraph{Program reversal.}
+The estimated effect on emitting the passing proposal's tag, defined as in Eq.~\ref{eq:gap}, remains positive at 85.4--100~pp. Yet the effect on program accuracy changes sign on all six panels (Figure~\ref{fig:link}). It ranges from $-62.2$ to $-30.8$~pp under independence and from $+34.1$ to $+77.2$~pp under linkage. All three tests per panel, the difference and the two signs, pass the adjusted criteria. The linked OLMo result on APPS varies from 3.9 to 66.7~pp across seeds, with a lower bound of just 1.6~pp.
+
+\paragraph{Intervene on the generated prefix.}
+Force the tag of the passing proposal or that of the failing proposal. Continue decoding freely and average over histories and orders. Forcing the passing tag improves accuracy by 43.0--83.6~pp after linked training and by 0.0--2.6~pp after independent training. Even with a common forced tag, a residual preference in the direction of program credit remains (Appendix~\ref{app:conditional}). Thus a learned tag can steer the rest of the answer. The same preference in the first emitted token tells us little by itself.

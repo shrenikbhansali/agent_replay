@@ -1,0 +1,54 @@
+\section{Single-presentation experiment}
+\label{app:service}
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{lrrrrrrrr}
+\toprule
+&\multicolumn{2}{c}{Attenuation}&\multicolumn{2}{c}{Majority}&\multicolumn{2}{c}{Worse order}&\multicolumn{2}{c}{Mean}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Panel & Est. & Interval & Est. & Interval & Gain & Interval & Gain & Interval\\
+\midrule
+\rows{guard}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Sharing one next-token label versus the log.}
+Attenuation is $C_{\rm Log}-|C_{\rm Shared}|$ on conflicts. Majority subtracts $|C_{\rm Shared}|$ from $C_{\rm Log}/2$. Both utility columns give paired differences on the full evaluation populations. All numbers are in pp. One fit, with adjusted intervals varying evaluation clusters only.}
+\label{tab:practicaltest}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrrrr}
+\toprule
+& &\multicolumn{2}{c}{First shown}
+&\multicolumn{3}{c}{Number passing}
+&\multicolumn{2}{c}{Sole winner}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+Panel & Credit & A & B & Zero & One & Two & A & B\\
+\midrule
+\rows{profile}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Accuracy by placement and available solutions.}
+A and B identify the solvers in Table~\ref{tab:training}. First shown fixes that solver first throughout evaluation. The remaining columns are order means conditioned on which proposals pass. Each method pools the paired policies when applicable. All values are percentages in one fit.}
+\label{tab:singleprofile}
+\end{table*}
+
+\paragraph{Objective.}
+The logged target $x$ shares a prefix $u$ with a distinct passing alternative $y$. On a logit vector $z$ at $u$, let $a$ be the actual target token and $b$ the first token of the alternative after $u$. For Shared the loss numerator at this step becomes
+\[
+ -\log \pi(a\mid u)+\tfrac12(z_a-z_b).
+\]
+The prompt is implicit. This equals the mean of the two cross-entropies. All subsequent hidden states are computed on the stored answer. A teacher that supplies only one solution without alternatives or grades does not expose the required information. This comparison assumes both pass flags are known during training.
+
+\paragraph{Presentation.}
+Independent random streams control the solver shown first, target redraws and training order. For writer $H$, let $A_{H,0}$ and $A_{H,1}$ give accuracy for always showing solver A or B first. We compute
+\[
+ R=\tfrac12\sum_{H\in\{\mathrm{F},\mathrm{L}\}}
+           \min_{i\in\{0,1\}} A_{H,i}
+\]
+before averaging over paired seeds. The Draw baseline has one policy. Taking the minimum after averaging the policies can substantially inflate this metric when the policies have opposite biases. Table~\ref{tab:singleprofile} shows the two averages by display order for diagnosing such cancellation. Neither metric assumes a different worst order per problem.
+
+\paragraph{Guard against a vacuous reduction.}
+A writer that fails in both orientations has zero gap. A useful intervention should improve the worse order and retain ordinary accuracy. We specified that the lower bound on worse-order gain must exceed zero and that on mean gain must exceed $-1$~pp, with positive worse-order gain in each fit. The one-point tolerance is a judgment about practical importance. Table~\ref{tab:practicaltest} shows the pilot evidence. For example, Spider with OLMo has a 30.5~pp decrease in the contrast after allowing for sign, yet a mean change of $-0.3$~pp and an interval spanning the tolerance. An attenuation result alone cannot support a deployment recommendation.

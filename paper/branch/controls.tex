@@ -1,0 +1,190 @@
+\section{Program outcomes and controls}
+\label{app:controls}
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{l l rrr rrr rr rrr}
+\toprule
+& & \multicolumn{3}{c}{First history} & \multicolumn{3}{c}{Last history} & \multicolumn{2}{c}{Contrast} & \multicolumn{3}{c}{By paired fit}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}\cmidrule(lr){11-13}
+Panel & Credit & Solo & Front & Back & Solo & Front & Back & $C$ & Adj.\ interval & 1 & 2 & 3\\
+\midrule
+\rows{fits}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Absolute accuracy and order contrasts on all one-passer conflicts.}
+Solo refers to the adapted writer without suggestions. Front and Back put the passing proposal first or last. For Opposed, the column group names refer to the preference at the first difference. Scores are percentages. The last five columns are in pp. Intervals resample databases or APPS problems and fit pairs. A negative contrast means the nominally favored position gains less from receiving the passing proposal.}
+\label{tab:fits}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{lrrrrrrrrr}
+\toprule
+&\multicolumn{5}{c}{Symmetric}&\multicolumn{2}{c}{First minus Next}
+&\multicolumn{2}{c}{Interval after subtracting half of All}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Panel & Solo & Front & Back & Mean & $G$ & Est. & Interval & First & Opposed\\
+\midrule
+\rows{baselines}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Symmetric supervision and magnitude checks.} The reference uses unit loss weights throughout. Front and Back give the two conditional accuracies and Mean averages them. Comparisons subtract effects within the same bootstrap draw. Each displayed interval adjusts for six panels.}
+\label{tab:guards}
+\end{table*}
+
+\paragraph{Absolute levels.}
+Table~\ref{tab:fits} shows the two gaps underlying every comparison. A writer can be strongly order-sensitive even after removing the association with training credit. For example, the symmetric Qwen writer on APPS prefers the last position by 28.8~pp (Table~\ref{tab:guards}). The contrasts measure the difference caused by assigning training credit, leaving room for a preexisting order preference, finite-sample effects and other cues.
+
+\paragraph{What the two controls rule out.}
+The first decision is never the initial response token in these training ties. Table~\ref{tab:training} shows that moving to the adjacent token preserves all 440 affected Python positions. It loses eight of approximately 1,450 SQL positions because an answer can terminate. The two single-position interventions therefore move comparable numbers of weights. In contrast, the later-token intervention changes many more weights. Neither control restores the large contrast.
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Panel & $n$ & First (\%) & All & First & Next & Later & Ratio & Opposed & Adj.\ interval \\
+\midrule
+\rows{main}
+\bottomrule
+\end{tabular}
+\caption{\textbf{How many tokens change?} Each treatment column gives $C$ in pp, except that First (\%) gives the mean share of response tokens with changed weights in the First intervention. Ratio is the number of later tokens per first difference. $n$ counts distinct problems. The interval refers to Opposed.}
+\label{tab:compact}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\tabfit{\begin{tabular}{lrrrrrrr}
+\toprule
+Panel & Offset & First & Later & Product & Later interval & Remainder & Remainder interval\\
+\midrule
+\rows{factor}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Factorial decomposition.} Offset, First, Later and Product are coefficients in a saturated regression on the order gap of a single trained writer with the two assignments coded $\pm1$. Remainder compares the separately trained effects. All entries in pp.}
+\label{tab:factor}
+\end{table*}
+
+\paragraph{Joint and separate assignments.}
+Write $g_{ab}$ for an order gap given assignments $a,b\in\{-1,1\}$ to the first difference and to later tokens, using $+1$ for favoring the first slot. For each panel fit the saturated description
+\[
+ g_{ab}=\mu+u a+v b+w ab.
+\]
+Then $C_{\pall}=u+v$ and $C_{\popp}=u-v$. Table~\ref{tab:factor} reports the four coefficients and, separately, the remainder $C_{\pall}-C_{\pfirst}-C_{\prest}$. The latter uses additional training runs. It is distinct from the product coefficient $w$ and need not vanish after optimization. On APPS with OLMo the estimated coefficient of later credit is 4.17~pp with interval [1.17, 7.29]. This is evidence against a blanket claim that suffix supervision has no influence.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+Credit & Task & Both & Pair & Rev. & Unique & Families & Every & Four & Six & Unique six\\
+\midrule
+\rows{distinct}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Incidence across repeated fits.}
+Both is the number of joint solo successes. Pair and Rev.\ are the two orientations of the paired error. Unique counts problems with the predicted orientation at least once, Families counts those with the event at least once per family and Every requires all six fits. Four requires all assisted responses to reproduce the predicted suggestions. Six additionally requires the two unaided answers to reproduce the passing suggestion. Unique six collapses these cases by problem.}
+\label{tab:unique}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrlrrrrrrr}
+\toprule
+Task & $n$ & Credit & Both & Pair & Rev. & Copy & Unique & Four & Six\\
+\midrule
+\rows{visible}
+\bottomrule
+\end{tabular}
+\caption{\textbf{When visible checks cannot distinguish the proposals.} The $n$ problems per task require two executable queries or two proposals passing the first two APPS cases. Other columns count problem--fit pairs as in Tables~\ref{tab:events} and~\ref{tab:unique}, except Unique counts distinct problems with two exact wrong copies and the paired error.}
+\label{tab:visible}
+\end{table*}
+
+\paragraph{One problem or many?}
+For each policy we use 957 problems times six pairs of fits. Table~\ref{tab:unique} counts problems and events separately. For \pfirst{}, 1,034 of 2,630 joint solo successes exhibit the paired error (39.3\%). Conditioning on joint solo success selects a different population for each training comparison. We use all conflicts for the order contrasts. The exact six-string pattern arises on 84 distinct problems. The copy condition alone does not imply that the two writers could have produced the right answer unaided.
+
+\paragraph{Visible diagnostic.}
+On 167 BIRD and 168 Spider conflicts, both proposals execute. On 57 APPS problems both pass our visible screen. Among these conflicts, two wrong copies accompany the paired error under \pfirst{} on 72, 99 and 34 distinct problems, respectively (Table~\ref{tab:visible}). In total, 46 distinct problems also meet all six string equalities. These are descriptive subgroups. An obvious failure on the screening tests remains useful information for a system allowed to use them.
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{llrrrrrrrrrr}
+\toprule
+& & & & \multicolumn{4}{c}{First} & \multicolumn{4}{c}{Opposed}\\
+\cmidrule(lr){5-8}\cmidrule(lr){9-12}
+Panel & Test & $n$ & Groups & $C$ & Interval & Pair & Rev. & $C$ & Interval & Pair & Rev.\\
+\midrule
+\rows{strict}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Alternative evaluation.} From the original conflicts, retain only problems with unchanged proposal grades. Regrade the writers as well. $C$ uses all retained conflicts, with adjusted intervals. Pair and Rev.\ each count problem--fit observations over three seeds.}
+\label{tab:strict}
+\end{table*}
+
+\paragraph{Alternative grading.}
+Table~\ref{tab:strict} repeats the comparison on the 893 conflicts retaining the winning proposal under stricter grading. This leaves 940 predicted events and none in reverse under \pfirst{}. The strict test can reject semantically equivalent queries. The alternative tests reuse the same databases, Python cases and completions. They establish sensitivity to the execution criterion without ruling out a shared error in that criterion.
+
+\subsection{What the writers actually produce}
+\label{app:valid}
+
+\newcommand{\responsetable}[1]{%
+\begin{tabular}{llrrrrrrrr}
+\toprule
+& &\multicolumn{3}{c}{Unaided}&\multicolumn{3}{c}{With proposals}&\multicolumn{2}{c}{Copies}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}
+Panel & Credit & Pass & Fail & Syntax & Pass & Fail & Syntax & Good & Bad\\
+\midrule
+\rows{#1}
+\bottomrule
+\end{tabular}}
+
+\begin{table*}[t]
+\tabhead
+\responsetable{status}
+\caption{\textbf{Execution diagnostics for the two principal writers.}
+Entries are percentages across matched histories and seeds. Fail means failure to execute or to return successfully for every case, irrespective of the correctness of any returned value. Syntax counts missing or unparseable Python. For SQL, where the executor combines failure modes, we repeat the Fail column. Good and Bad give the frequency of copying the passing and failing proposal, respectively, over all assisted calls.}
+\label{tab:valid}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrr}
+\toprule
+Panel & All & First & Later & Next & Symmetric & Opposed\\
+\midrule
+\rows{caps}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Completions reaching the output cap.}
+Each cell counts unaided / assisted calls without an end token. For $n$ conflicts there are $6n$ and $12n$ calls, respectively, except for the single symmetric arm with $3n$ and $6n$ calls. All attempts enter the grade.}
+\label{tab:cap}
+\end{table*}
+
+A returned program can run and still compute the wrong result. Table~\ref{tab:valid} distinguishes failure to execute from a failing grade and Table~\ref{tab:cap} shows how often generation fails to terminate. The copy diagnostic uses extracted answer text. It cannot tell us whether a model reconstructed an identical answer independently.
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{lrrrrrrrrr}
+\toprule
+& &\multicolumn{2}{c}{All}&\multicolumn{2}{c}{Opposed}&\multicolumn{2}{c}{Later coefficient}&\multicolumn{2}{c}{Opposed events}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Panel & Ratio & $C$ & Interval & $C$ & Interval & $v$ & Interval & Pair & Rev.\\
+\midrule
+\rows{large}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Additional writers.} Ratio counts later tokens per first difference. Entries for $C$ and $v$ are in pp. These first-seed comparisons include adjusted intervals over problems or databases alone. The events distinguish the two orientations of the conjunction in Table~\ref{tab:events}.}
+\label{tab:scaleplus}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\responsetable{valid_large}
+\caption{\textbf{Larger writers' responses.} Same definitions as in Table~\ref{tab:valid}, for the All and Opposed assignments. A model can pass often with proposals even if it produces no successful unaided program.}
+\label{tab:validplus}
+\end{table*}
+
+\paragraph{An important failure at scale.}
+The absolute outcomes in Table~\ref{tab:validplus} qualify the larger-writer result. On APPS, Mistral Small has no unaided successes even under \pall{}. In both opposed fits, 191 of 192 unaided extractions end in a colon and none parses as a nonempty Python program. This is compatible with a failure to complete the starter code. It precludes a demonstration of discarding a correct unaided answer for this panel.
+
+\paragraph{Tokenizer check.}
+Transformers 4.57.6 issues a regular-expression warning on this Mistral tokenizer. We retained the original tokenization and compared it offline with the library's optional correction. Training answer IDs and loss masks agree throughout. Four of 2,080 SQL training prompts per fit change. No Python training prompt changes. All BIRD and Spider evaluation inputs are identical. Two of the 192 APPS prompts change per view, leaving 190 identical. Even if the two changed prompts were solved, that alone could not explain the scale of the unaided failure. We have no bound on the consequences of the changed SQL training inputs.

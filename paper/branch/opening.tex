@@ -1,0 +1,22 @@
+\begin{abstract}
+A verifier accepts two programs. Which one should a model learn from? We train two copies of a language model on the same strings, in the same order, with the same total weight on every answer token. They differ only in which display order receives credit at the first token where two passing solutions diverge. On 456 of 957 new problems at least one pair of fits solves the problem unaided, yet both writers fail in opposite display orders predicted by training. In 998 of the 1,034 such events, both copy the failing suggestion exactly. Moving the intervention one token later reduces the number of affected problems to two. Even when every later token favors the other solution, the first disagreement controls the direction of the accuracy gap across Qwen and OLMo on BIRD, Spider and APPS. We then reverse the effect while keeping the favored token at each position fixed, by changing which prefix receives credit. This identifies a specific risk in how training pipelines choose among acceptable solutions.
+\end{abstract}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/credit.pdf}
+\caption{\textbf{One decision against the rest.} Top, two ways to return the smaller of two integers. A writer can receive credit for starting one solution and for continuing the other. Bottom, how often two trained writers both solve a new problem alone and then fail in opposite, predictable orders, succeeding in the other order. Each row tests the same 5,742 problem, model and fit combinations.}
+\label{fig:credit}
+\end{figure}
+
+\section{Introduction}
+
+Two programmers each submit a working solution to the same problem. An automated test suite approves both. A team training a model to review suggestions takes the first passing submission as the target. A second team takes the last. Both show the submissions in both orders. Each question, submission and target appears exactly as often in the two training sets. What did the two teams teach differently?
+
+Consider a new problem where the first submission is wrong. The first model copies it. We reverse the order and the model succeeds. The second model makes exactly the opposite mistake, even though \emph{both models can solve the problem without either submission}. The training data that distinguished them contained only choices between answers that passed.
+
+One explanation is that the models learned to copy the favored slot by practicing entire solutions. There is a more specific possibility. Imagine the two programs in Figure~\ref{fig:credit}. After \texttt{return}, the student has to choose how to proceed. After \texttt{return min}, the training prefix itself tells the student which solution to continue. Only one token position presents the two answers as alternatives at the same prefix.
+
+We put these signals in direct conflict. At the first difference we reward one slot. At every subsequent token we reward the other. A Python model receives about 109 such conflicting continuation targets for each initial choice. The initial choice still determines which display order does better. Moving the same small intervention one step later largely removes the effect.
+
+We then ask what makes this position special. We place an arbitrary tag before the program and hold fixed the preference at every output position. By changing which program receives credit \emph{after each tag}, we can change which slot wins. Finally we study a one-pass training intervention and ask what a reduction in order sensitivity buys in absolute task performance.

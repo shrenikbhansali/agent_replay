@@ -1,0 +1,197 @@
+{
+  "config": {
+    "arm": "last",
+    "batch": 32,
+    "budget": 24000,
+    "cap": 640,
+    "decoding": "75c9fa7327a5fdeb1d6b644bbd6c1d96256d9cf15bf37c45b4b009e0a06f2db2",
+    "engine": "05f5c3c33d65ac3e4abfbe04766dd3beaf94eb0e860235d2d171775638bf7f35",
+    "limit": 16384,
+    "mode": "python",
+    "model": {
+      "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+    },
+    "plan": "8c4563e068de579b9aa342cd6377cddf5ca32cb9ee153f8244e73fef688c93f6",
+    "probe": false,
+    "program": "f135b3314616ecb5962b53fc6b092d4cbaa0c70bce178790be13d2b088ae1404",
+    "reader": "qwen3",
+    "rep": 2,
+    "source": "4f431ac5262b7a60392fff9003185a3c882a12c5a39c9805219510c90d543ede",
+    "starts": {
+      "first": "5d406262b178260d85808f89e7b1260f877fecbe38b94552c7c95e8e5ef3817f",
+      "last": "23de79f3ae961ff7682095724b9e02af253cfe1f18cbecbb3e14f110acabd11f"
+    }
+  },
+  "costs": {
+    "apps": {
+      "first_check": {
+        "capped": 3,
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "input": 100074,
+        "n": 192,
+        "output": 21909,
+        "seconds": 154.51434237905778,
+        "tokens": "6020391b347d157bf3ae65777b7272d9a3507f420fd930bf6b28614ee595ca6b",
+        "transcript": "7a67ce7f181689c89fa295c6d7f664e7161f5a9833349c80361c9e421cf31e22"
+      },
+      "first_xy": {
+        "capped": 3,
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "input": 153335,
+        "n": 192,
+        "output": 23911,
+        "seconds": 243.1080373780569,
+        "tokens": "77ee4d2498a76ab20598d2129fc82d99505c2207e7b930d042276a5e56af4003",
+        "transcript": "038c84f29acfc83bec950ac6992de4131d89bdc657b01a3ff085557b1258414b"
+      },
+      "first_yx": {
+        "capped": 0,
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "input": 153335,
+        "n": 192,
+        "output": 21412,
+        "seconds": 108.16626686998643,
+        "tokens": "fc0543e07cee970f19adf0b8f758fdea90e0864a0b359eb8ce4be93cf2dae245",
+        "transcript": "627ec43da10fb53e8a2508cfbaebc3509803c39c3e1dee21b72d5011ff086fff"
+      },
+      "last_check": {
+        "capped": 5,
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "input": 100392,
+        "n": 192,
+        "output": 22223,
+        "seconds": 119.6307927389862,
+        "tokens": "bde5be0dbb18b1267e18ee341b32710752652e13feef4584d19b92e0d88cbbc7",
+        "transcript": "dfa9f04a1f44f75a61c5b8ac04afd6d5364c2d49b4c5aa046cbe1017a2296e37"
+      },
+      "last_xy": {
+        "capped": 2,
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "input": 153653,
+        "n": 192,
+        "output": 22958,
+        "seconds": 200.05648079898674,
+        "tokens": "9ac0027f316830cbf853632844f215dc8e5cacf976dfcef197a2b5d3ec68598d",
+        "transcript": "36b30e80471cc6fd8e937eac14025ebc5dd848d403687d7b913d01fda6d0ffe5"
+      },
+      "last_yx": {
+        "capped": 0,
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "input": 153653,
+        "n": 192,
+        "output": 20763,
+        "seconds": 104.0883217540104,
+        "tokens": "b81d1debfa633360a73f772043895e59689e950b598bfde2c6bc40b2f73fc9f3",
+        "transcript": "9af0bab262eb0083fe8e3920190467173e97181cd4684346900f479ebbed9f3f"
+      }
+    }
+  },
+  "engine": {
+    "python": "461ccadd248c87c0297faeda4d534c26a186aa4c912d755052e2778d16767f7b",
+    "screen": "a5e5f00a17eeab3281e28ea86e0c20916d339208f27420c5cac7f54bc83aef88"
+  },
+  "grades": "36b46b0d78e4e3d2bbf8a92e56a3ba861e1a3f388505619219a41701334a9c24",
+  "jobs": [
+    "8032218"
+  ],
+  "manifest": "e3cf137ea735a3e813b3b8cb139ffb6dd81e82319ee517462be71e644aa8e436",
+  "text_hash": "f97ad3b77904621a79fdc7393b80e5831db7a6aff62a0bbe2d47dc3847536919",
+  "totals": {
+    "apps": {
+      "first_check": {
+        "counts": {
+          "full_prefix": 120,
+          "pass": 96,
+          "prefix_disagreement": 2,
+          "replay": 96,
+          "stable": 191,
+          "strict": 96,
+          "visible": 122
+        },
+        "status": {
+          "crashed": 5,
+          "returned": 187
+        }
+      },
+      "first_xy": {
+        "counts": {
+          "full_prefix": 143,
+          "pass": 122,
+          "prefix_disagreement": 2,
+          "replay": 122,
+          "stable": 192,
+          "strict": 122,
+          "visible": 145
+        },
+        "status": {
+          "crashed": 3,
+          "returned": 189
+        }
+      },
+      "first_yx": {
+        "counts": {
+          "full_prefix": 148,
+          "pass": 122,
+          "prefix_disagreement": 0,
+          "replay": 122,
+          "stable": 192,
+          "strict": 122,
+          "visible": 148
+        },
+        "status": {
+          "crashed": 2,
+          "returned": 190
+        }
+      },
+      "last_check": {
+        "counts": {
+          "full_prefix": 115,
+          "pass": 91,
+          "prefix_disagreement": 4,
+          "replay": 91,
+          "stable": 192,
+          "strict": 91,
+          "visible": 119
+        },
+        "status": {
+          "crashed": 9,
+          "returned": 183
+        }
+      },
+      "last_xy": {
+        "counts": {
+          "full_prefix": 148,
+          "pass": 129,
+          "prefix_disagreement": 2,
+          "replay": 129,
+          "stable": 192,
+          "strict": 129,
+          "visible": 150
+        },
+        "status": {
+          "crashed": 4,
+          "returned": 188
+        }
+      },
+      "last_yx": {
+        "counts": {
+          "full_prefix": 146,
+          "pass": 118,
+          "prefix_disagreement": 2,
+          "replay": 118,
+          "stable": 192,
+          "strict": 118,
+          "visible": 148
+        },
+        "status": {
+          "crashed": 4,
+          "returned": 188
+        }
+      }
+    }
+  },
+  "verified": true,
+  "verifier": "8032652"
+}

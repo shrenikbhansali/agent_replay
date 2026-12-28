@@ -1,0 +1,197 @@
+{
+  "config": {
+    "arm": "first",
+    "batch": 32,
+    "budget": 24000,
+    "cap": 640,
+    "decoding": "75c9fa7327a5fdeb1d6b644bbd6c1d96256d9cf15bf37c45b4b009e0a06f2db2",
+    "engine": "05f5c3c33d65ac3e4abfbe04766dd3beaf94eb0e860235d2d171775638bf7f35",
+    "limit": 16384,
+    "mode": "python",
+    "model": {
+      "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+    },
+    "plan": "8c4563e068de579b9aa342cd6377cddf5ca32cb9ee153f8244e73fef688c93f6",
+    "probe": false,
+    "program": "f135b3314616ecb5962b53fc6b092d4cbaa0c70bce178790be13d2b088ae1404",
+    "reader": "qwen3",
+    "rep": 3,
+    "source": "4f431ac5262b7a60392fff9003185a3c882a12c5a39c9805219510c90d543ede",
+    "starts": {
+      "first": "e0d234a84ee1a3c59a07313bda9e8c82ff0a63c1107f18968c901fbc816b3f02",
+      "last": "2485681ba3a47d5889324696f18dfc43fd39af8cd8d837ef8bb370165bfb4d87"
+    }
+  },
+  "costs": {
+    "apps": {
+      "first_check": {
+        "capped": 4,
+        "gpu": "NVIDIA H200",
+        "input": 100784,
+        "n": 192,
+        "output": 22616,
+        "seconds": 146.22372968797572,
+        "tokens": "d31a66b945ee38e1c6119c77cb82e2d2dd80dd4bed048bb617b968db305092ab",
+        "transcript": "c53b27da6f66a50749b5fe8ad9ac6ddd52ec9e5a0a6edce9ae25e0896fc68e61"
+      },
+      "first_xy": {
+        "capped": 2,
+        "gpu": "NVIDIA H200",
+        "input": 154045,
+        "n": 192,
+        "output": 22391,
+        "seconds": 186.16417157300748,
+        "tokens": "1f4a338641d8d55107c920799879509158f3c9d67c6b305648c61313e9e7fdbc",
+        "transcript": "156efa9aeaf410b90a64c96c93ffc367115131a5e9df9ddb62730082c1a8d367"
+      },
+      "first_yx": {
+        "capped": 1,
+        "gpu": "NVIDIA H200",
+        "input": 154045,
+        "n": 192,
+        "output": 20074,
+        "seconds": 102.66506531194318,
+        "tokens": "5f3d7eb4fd6aa55f0e7321c04c2f075f0559adcddd6ba78ebe741a5e667c25de",
+        "transcript": "b82511865cdce9b43355163621b2bbe7f7dc3ef85e94ffd6fd32a3577d81ec3d"
+      },
+      "last_check": {
+        "capped": 4,
+        "gpu": "NVIDIA H200",
+        "input": 99665,
+        "n": 192,
+        "output": 21497,
+        "seconds": 86.13573283201549,
+        "tokens": "04eab20a7259b851e41c84b853964f78dd591c4e52ce72cb0d84e5f274c1e511",
+        "transcript": "e1b942a94a78cc1bda0df9889913cbd3f021fcc276172465ec0da6e49da5b6a4"
+      },
+      "last_xy": {
+        "capped": 1,
+        "gpu": "NVIDIA H200",
+        "input": 152926,
+        "n": 192,
+        "output": 21375,
+        "seconds": 132.84552744799294,
+        "tokens": "77e60aabba9654cbc923e832ae81c180fd22aca857dd5f4584102bae152a0836",
+        "transcript": "7f04c0554e5da9e5059640012b1695b1988787b4d099dc8f9f0d8de0f5555c2f"
+      },
+      "last_yx": {
+        "capped": 1,
+        "gpu": "NVIDIA H200",
+        "input": 152926,
+        "n": 192,
+        "output": 19802,
+        "seconds": 106.45490429503843,
+        "tokens": "b0cc0c73b2b7ed48f478d9a46e8fbd8b13ce7c9f740fb0ec633fa1cf1dbad859",
+        "transcript": "a3f58a5e8f3d96a0ada012df6020bdfd6ae0af4c2b0dd98bee8f2a75bb8cd311"
+      }
+    }
+  },
+  "engine": {
+    "python": "461ccadd248c87c0297faeda4d534c26a186aa4c912d755052e2778d16767f7b",
+    "screen": "a5e5f00a17eeab3281e28ea86e0c20916d339208f27420c5cac7f54bc83aef88"
+  },
+  "grades": "62fb6eb9a129742e3c1a3f055d8acd985bbd6fdb01865f9a529bd389952b0bda",
+  "jobs": [
+    "8032220"
+  ],
+  "manifest": "0b22d45650c1a850577145f39c82aa9009c41d5ba8b8bee6a5c140f72e46fa74",
+  "text_hash": "862ec37337142d1c0cf07eff51edc29ce49a3bc3696f9b6f63c2a9064fe77430",
+  "totals": {
+    "apps": {
+      "first_check": {
+        "counts": {
+          "full_prefix": 126,
+          "pass": 98,
+          "prefix_disagreement": 4,
+          "replay": 98,
+          "stable": 191,
+          "strict": 98,
+          "visible": 130
+        },
+        "status": {
+          "crashed": 7,
+          "returned": 185
+        }
+      },
+      "first_xy": {
+        "counts": {
+          "full_prefix": 130,
+          "pass": 104,
+          "prefix_disagreement": 4,
+          "replay": 104,
+          "stable": 191,
+          "strict": 104,
+          "visible": 134
+        },
+        "status": {
+          "crashed": 6,
+          "returned": 186
+        }
+      },
+      "first_yx": {
+        "counts": {
+          "full_prefix": 139,
+          "pass": 118,
+          "prefix_disagreement": 4,
+          "replay": 118,
+          "stable": 191,
+          "strict": 118,
+          "visible": 141
+        },
+        "status": {
+          "crashed": 5,
+          "returned": 187
+        }
+      },
+      "last_check": {
+        "counts": {
+          "full_prefix": 117,
+          "pass": 92,
+          "prefix_disagreement": 4,
+          "replay": 92,
+          "stable": 191,
+          "strict": 92,
+          "visible": 121
+        },
+        "status": {
+          "crashed": 7,
+          "returned": 185
+        }
+      },
+      "last_xy": {
+        "counts": {
+          "full_prefix": 126,
+          "pass": 101,
+          "prefix_disagreement": 2,
+          "replay": 101,
+          "stable": 192,
+          "strict": 101,
+          "visible": 126
+        },
+        "status": {
+          "crashed": 5,
+          "returned": 187
+        }
+      },
+      "last_yx": {
+        "counts": {
+          "full_prefix": 133,
+          "pass": 114,
+          "prefix_disagreement": 3,
+          "replay": 114,
+          "stable": 191,
+          "strict": 114,
+          "visible": 134
+        },
+        "status": {
+          "crashed": 5,
+          "returned": 187
+        }
+      }
+    }
+  },
+  "verified": true,
+  "verifier": "8032639"
+}

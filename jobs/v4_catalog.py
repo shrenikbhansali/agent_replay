@@ -357,8 +357,8 @@ if Path("results/v4/order/enrollment.json").is_file():
 if Path("results/v4/opposition/enrollment.json").is_file():
     sizes = {
         "o37": (34, 34, ""), "qwen3": (34, 34, ""),
-        "q314": (57, 72, "--mem 70"), "ms24": (92, 115, "--mem 90 --gpu h200"),
-        "o332": (112, 136, "--mem 105 --gpu h200"),
+        "q314": (38, 45, "--mem 70"), "ms24": (49, 40, "--mem 90 --gpu h200"),
+        "o332": (80, 78, "--mem 105 --gpu h200"),
     }
     for seed, arm, r, mode in product(range(142701, 142704), ("oppF", "oppL", "allF", "allL", "forkF", "forkL"), sizes, ("sql", "python")):
         if r in R and not arm.startswith("opp"):
@@ -388,7 +388,7 @@ if Path("results/v4/single_pass/enrollment").is_dir():
             "delete" if arm.startswith(("D", "N")) else "primary"
         )
         group = f"single-{g}" + ("-pilot" if seed == 152101 else "-main")
-        add(group, f"sp-{mode}-{r}-{arm}-{seed}", 63 if mode == "sql" else 75,
+        add(group, f"sp-{mode}-{r}-{arm}-{seed}", 48 if mode == "sql" else 44,
             f"single_pass run {mode} {r} {arm} {seed}")
 
 
@@ -425,7 +425,7 @@ if Path("results/v4/heading/enrolled").is_dir():
         if not Path(f"results/v4/heading/enrolled/{mode}_{r}_{s}.json").is_file():
             continue
         group="head-"+part.lower()+("-pilot" if s==155101 else "-main")
-        add(group,f"hd-{mode}-{r}-{arm}-{s}",52 if mode=="sql" else 58,
+        add(group,f"hd-{mode}-{r}-{arm}-{s}",46 if mode=="sql" else 48,
             f"heading_run run {mode} {r} {arm} {s}")
 
 
@@ -463,7 +463,7 @@ if Path("results/v4/prefix_link/enrolled").is_dir():
         if not Path(f"results/v4/prefix_link/enrolled/{m}_{r}_{s}.json").is_file():
             continue
         group = "link-" + ("core" if a[-1] in "48" else "mid") + ("-pilot" if s == 153301 else "-rep")
-        add(group, f"link-{m}-{r}-{a}-{s}", 57 if m=="sql" else 61,
+        add(group, f"link-{m}-{r}-{a}-{s}", 44 if m=="sql" else 47,
             f"prefix_link run {m} {r} {a} {s}")
 
 

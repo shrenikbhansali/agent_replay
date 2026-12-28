@@ -1,0 +1,19 @@
+\section{Related work}
+
+\paragraph{When a suggestion hurts.}
+A model may defer to misleading context \citep{clash,convincing} or revise a correct answer after observing a peer \citep{gong,qu}. An apparent social effect can survive removing the speaker \citep{speaker}. Position effects also complicate evaluation with language model judges \citep{judge,positionstable}. Our intervention traces the \emph{direction} of an error made with anonymous advice to a particular training decision. Aggregation training \citep{aft} and learning to select from multiple generations \citep{bestnrl} motivate the setting. We do not assume that a reward for selecting \emph{any} passing answer singles out a member of a tie.
+
+\paragraph{Which token matters?}
+Preference labels can convey incidental information \citep{subliminal}. Token-level guidance and priority weighting seek to concentrate training on particular decisions \citep{yang,priority}. \citet{critical} identify consequential tokens by rolling out continuations. \citet{r2r} route divergent decisions between models. Early tokens can also dominate safety alignment \citep{shallow,consistency}.
+
+Closest in the choice of position, \citet{criticalbranch} apply preference optimization at the first difference between hierarchical item identifiers, motivated by interference from suffix gradients. \citet{calibration} use a prefix tree to supply soft targets for learning to sample. We use two \emph{accepted} answers and vary which presentation receives each token's loss. We can oppose the decisions, preserve all token marginals while reversing the outcome, and test the consequence on new mistakes under unconstrained decoding.
+
+\section{Conclusion}
+
+A tie between correct programs creates a decision about which program to start. The prefix then supplies evidence of which program to finish. In our experiments changing credit at that decision can determine which wrong program a model copies on a different problem, even when every later assignment favors the other program. An audit of training data should examine the alternatives available at the same prefix. Counting a model's correct answers alone can miss this dependence.
+
+\section*{Limitations}
+These are controlled interventions on reused development tasks. We measure sensitivity to a specified change in supervision. The prevalence of comparable assignments in real pipelines remains unknown. The experiments concern greedy decoding, short programs and a small number of model families. Some writers share a backbone with a proposer. Solo success need not reflect independent discovery of an answer, and exact matches can have other causes than copying. SQL execution on one database and finite Python tests can accept incorrect programs. The identified position depends on the tokenizer. The analysis describes a behavioral mechanism, with no claim of a specific internal circuit.
+
+\section*{Ethical considerations}
+A review tool can turn correct work into a submission that fails. Our tests concern benchmark programs and give no estimate of risk in production. We keep generated programs, weights and per-item records out of the release. Replications should respect upstream licenses and isolate execution of untrusted code.

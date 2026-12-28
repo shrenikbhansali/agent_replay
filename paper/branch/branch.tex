@@ -1,0 +1,54 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input tables/#1.tex }
+\makeatother
+\newcommand{\tabhead}{\centering\small}
+\newcommand{\tight}{\setlength{\tabcolsep}{2.7pt}}
+\newcommand{\tabfit}[1]{\resizebox{\linewidth}{!}{#1}}
+\newcommand{\pfirst}{\text{\textsc{First}}}
+\newcommand{\pnext}{\text{\textsc{Next}}}
+\newcommand{\prest}{\text{\textsc{Later}}}
+\newcommand{\popp}{\text{\textsc{Opposed}}}
+\newcommand{\pall}{\text{\textsc{All}}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\ind}{\mathbf{1}}
+\title{One Token of Training Credit Can Decide\\When a Model Copies the Wrong Program}
+\author{Anonymous authors}
+\begin{document}
+\maketitle
+\input{opening}
+\input{experiment}
+\input{evidence}
+\input{prefix}
+\input{decoding}
+\input{use}
+\input{discussion}
+\begingroup
+\raggedright
+\bibliography{references,related,branch}
+\endgroup
+\clearpage
+\appendix
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.89}
+\renewcommand{\textfraction}{0.1}
+\input{protocol}
+\input{derivation}
+\input{controls}
+\input{conditional}
+\input{extended}
+\input{natural}
+\end{document}

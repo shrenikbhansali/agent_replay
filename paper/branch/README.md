@@ -1,0 +1,45 @@
+# One Token of Training Credit Can Decide When a Model Copies the Wrong Program
+
+[Read the draft](branch.pdf) · [Research plan](../../PAPER_V4_PLAN.md) · [Campaign](../../CAMPAIGN_V4.md) · [Input and exhibit digests](evidence.json)
+
+This is the leading **mechanism** draft on branch `acl-v4`. It supersedes neither the original submission draft nor the separate [evaluation paper](../matching/README.md). [Credit](../credit/README.md) has different trained writers, enrollment and metrics. Combining their event counts would be incorrect.
+
+## What is ready
+
+- Three paired seeds on both primary writer families, trained separately on SQL and Python. The first-difference, next-token, suffix, whole-answer and opposing assignments use identical teacher-forced sequences. We verify complementary weight assignments before fitting.
+- Three paired seeds at both endpoints of the prefix experiment. We assess tag choice, free programs, supplied tags and residual differences. Both tags can be legally paired with either program.
+- Count events at both fit and distinct-problem levels. The three execution benchmarks give 957 conflicts. A joint event requires two successes without suggestions as well as the two opposing response patterns. On 392 of the conflicts both proposals pass visible screening. Under first-difference credit 205 of those 392 have at least one event where both mistakes reproduce the failing proposal.
+- Scale and one-presentation evidence in the first draft is exploratory. Mistral 24B fails to produce useful unaided APPS solutions in the adapted pilot. The simple selection checks and the target redraw comparison are essential.
+- New tests of [heading choice](../../prereg/v4_heading.md), [one-token interventions at inference](../../prereg/v4_decode_exchange.md), [numerical controls](../../prereg/v4_decode_replay.md) and [math derivations](../../prereg/v4_derivations.md) have separate protocols. The first draft makes no claims about their outcomes.
+
+These are constructed interventions and reused research cohorts. No test of prevalence follows from the effect sizes. This project uses public research tasks and has no production performance claim.
+
+## Check the paper from the clone
+
+Run from this directory. The supplied aggregate JSON files and a Python environment with NumPy and Matplotlib suffice for evidence checks. The plots use DejaVu Sans. The PDF additionally uses the official ACL style, its bibliography style, a LaTeX installation including pdflatex and BibTeX, and Poppler. Set `ACL_DIR` to a directory containing the ACL style files if it is not already available in the adjoining research workspace. `references.bib` is shared with [Allocation](../v4/).
+
+```bash
+python3 audit.py
+bash make.sh verify
+bash make.sh check
+```
+
+`audit.py` cross-checks the frozen protocols against the fit and execution records, training counts and source digests, reconstructs contrasts from absolute scores, and checks that problem and fit counts agree. `exhibits.py --check` regenerates plots and tables in memory, requiring the stored bytes to agree. `make.sh check` also compiles and checks for TeX warnings, missing references, page placement and overfull or underfull boxes. Byte-identical PDF figures require compatible Matplotlib, fonts and rendering dependencies. `bash make.sh all` intentionally regenerates the stored exhibits. Do not regenerate a manifest as a substitute for investigating a failed check.
+
+These checks validate numerical and provenance relationships among the released reports. They cannot re-execute hidden local artifacts or attest to the semantic correctness of a program. The hand-written prose is reviewed separately.
+
+## Full experiment map
+
+The following modules are under [src/v4](../../src/v4). Use the project runtime, `PYTHONPATH=src` and the [ICE wrapper](../../jobs/v4_ice.sh) from the repository root. The complete rerun also requires access to the model checkpoints and local proposal banks documented by each protocol. No credential, model files, question-level records or generated code are distributed here. Use independent GPU and CPU allocations for a fit and its verification.
+
+| Question | Protocol and training | Checks and outcomes |
+|---|---|---|
+| Which token? | [Protocol](../../prereg/v4_token_credit.md), `token_credit`, `token_design`, `name_run` | `report_token`, [aggregates](../../results/v4/token) |
+| Which signal wins? | [Protocol](../../prereg/v4_opposition.md), `opposition` | `report_opposition`, [aggregates](../../results/v4/opposition) |
+| Repeated events and grading | [Common controls](../../prereg/v4_name_credit.md) | `branch_events`, `branch_quality`, `mistral_check` |
+| Which prefix? | [Protocol](../../prereg/v4_prefix_link.md), `prefix_grid`, `prefix_link` | `report_link`, `prefix_metrics`, [reports](../../results/v4/prefix_link) |
+| Is one label useful? | [Protocol](../../prereg/v4_single_pass.md), `single_data`, `single_pass` | `report_single`, `single_stats`, [reports](../../results/v4/single_pass) |
+
+`First`, `Next`, `Later`, `All` and `Opposed` correspond to `fork`, `next`, `tail`, `all` and `opp` in the results. The suffix F or L refers to the first assignment except in the later-only or adjacent-token comparisons where it refers to the indicated treatment. The symmetric fit is `sym`. The grade field is `success` for SQL and `pass` for Python. Logged and shared policies are `raw` and `soft`. Draw is `lottery`.
+
+[Job commands](../../jobs/v4_catalog.py) group the independent comparisons. [The Slurm ledger](../../results/v4/jobs.csv) records job states, including failures, and the result-specific receipts identify which attempts supplied the evidence. A job completing does not automatically count as a valid score. In a local campaign the figures use only the fit sets explicitly selected in `audit.py`. The roles of pilot and three-seed outcomes must be changed together in the manuscript and in that file.
