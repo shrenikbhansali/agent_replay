@@ -5,6 +5,20 @@ from v4 import plus_data as d
 
 
 class PlusTest(unittest.TestCase):
+    def test_conflicting_copies_remove_entire_problem_once(self):
+        from v4.plus_sensitivity import stability
+
+        failed, counts = stability(
+            {
+                (1, "x"): {True, False},
+                (1, "y"): {True, False},
+                (2, "x"): {False},
+                (2, "z"): {True},
+            }
+        )
+        self.assertEqual(failed, {1})
+        self.assertEqual(counts, dict(tasks=1, strings=4, differing=2))
+
     def test_mbpp_example_does_not_leak_solution(self):
         sample = dict(
             task_id=4,
