@@ -68,6 +68,11 @@ if Path("results/v4/relabel/enrollment.json").exists():
     for model in ("original", "neural", "distil"):
         add("relabel", f"anno-{model}", 66, f"relabel_score {model}", "--mem 44")
 
+for model in ("sq","sl","sn"):
+    if Path(f"results/v4/matching/external/data_{model}.json").is_file():
+        add("styles", f"sty-{model}", 152, f"style_score {model}", "--mem 56")
+
+
 if Path("prereg/v4_reward.md").exists():
     for model in ("rm13", "uf13", "rm70", "uf70", "ppo13", "ppouf13", "ppo70", "ppouf70"):
         large = model in ("rm70", "uf70")
