@@ -177,7 +177,7 @@ def run(reader, task, n, level):
         blocks=list(proof),
         panels=panels,
         lock=f.LOCK,
-        code=[sha256_file(t.__file__) for t in (f, channels, uf)] + [sha256_file(__file__)],
+        program_sha256=[sha256_file(t.__file__) for t in (f, channels, uf)] + [sha256_file(__file__)],
         reference=ctx["receipts"]["reference"],
         primary=list(GATES[task]),
     )

@@ -141,7 +141,7 @@ def report(pair, precision):
         contrasts=effect,
         comparisons=result,
         lists=ranks,
-        code=[sha256_file(f.__file__) for f in (run, ranking, ranking.u, prev)]
+        program_sha256=[sha256_file(f.__file__) for f in (run, ranking, ranking.u, prev)]
         + [sha256_file(__file__)],
     )
     dst = m.OUT / precision / (pair + ".json")

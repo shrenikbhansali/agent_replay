@@ -66,7 +66,7 @@ def plan(reader, payload, receipts):
         reader=reader,
         seed=mt.SEED,
         source=MAP,
-        code=sha256_file(__file__),
+        program_sha256=sha256_file(__file__),
         order=sha256_file(check.__file__),
         algebra=sha256_file(m.__file__),
         inputs=receipts,
@@ -124,7 +124,7 @@ def evaluate(reader, task, certify, prec):
     frozen = {r: sha256_file(freeze_path(r)) for r in d.d.MODELS}
     z = load_json(freeze_path(reader))
     views = geometry()
-    assert z["code"] == sha256_file(__file__) and z["algebra"] == sha256_file(m.__file__)
+    assert z["program_sha256"] == sha256_file(__file__) and z["algebra"] == sha256_file(m.__file__)
     assert z["source"] == MAP and z["reader"] == reader and z["seed"] == mt.SEED
     if task == "alpaca":
         assert prec == "bf16"
@@ -139,7 +139,7 @@ def evaluate(reader, task, certify, prec):
         reader=reader,
         receipt=receipts,
         forecasts=frozen,
-        code=sha256_file(__file__),
+        program_sha256=sha256_file(__file__),
         plan=MAP,
         seed=mt.SEED,
         precision=prec,

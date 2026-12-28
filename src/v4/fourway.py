@@ -37,7 +37,7 @@ def spec():
     return dict(
         protocol=PREREG,
         parent=sibling.spec(),
-        code=sha256_file(__file__),
+        script=sha256_file(__file__),
         eligibility=sha256_file(design.__file__),
         scorer=sha256_file(f.__file__),
     )
@@ -190,7 +190,7 @@ def pack(chosen, pool, raw, pred, sp, threads):
     )
     extra = dict(
         panel=panels,
-        prompt=np.asarray([g.setdefault(norm[q], len(g)) for q in qs], np.int32),
+        query_group=np.asarray([g.setdefault(norm[q], len(g)) for q in qs], np.int32),
         role=np.asarray([pool[q].roles for q in qs], np.int8),
         grade=np.asarray([pool[q].grades for q in qs], np.float64),
         metadata=np.asarray([pred[q] for q in qs], np.float64),
@@ -225,7 +225,7 @@ def validate(a, extra):
     if not extra:
         return
     doc = extra["doc"]
-    assert doc.shape == (len(extra["prompt"]), 3, 4)
+    assert doc.shape == (len(extra["query_group"]), 3, 4)
     assert (doc[:, 0, :] >= 0).all() and np.all(
         (doc >= 0).any(-1) == (doc >= 0).all(-1)
     )

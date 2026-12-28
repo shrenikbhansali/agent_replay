@@ -30,6 +30,22 @@ def add(group, tag, minutes, program, opts=""):
 
 for s, r, a in product(range(140401, 140404), R, H):
     add("dual", f"dual-{r}-{a}-{s}", 27, f"dual {r} {a} --seed {s}")
+if Path("results/v4/rewrites/assignments.json").exists():
+    for j, task, r in product(range(3), ("uf", "hs"), R):
+        seed=(143101 if task=="uf" else 146201)+j
+        refroot="order" if task=="uf" else "orientation_trial/complete"
+        if not Path(f"runs/v4/{refroot}/{r}/ref/complete.json").is_file():
+            continue
+        for chain in ("A", "B", "AB", "BA", "ABE", "BAE", "AA", "BB"):
+            if len(chain)>1 and not Path(f"runs/v4/rewrites/{r}/{task}/{chain[:-1]}_{seed}/fit.json").is_file():
+                continue
+            phase = ("one" if j==0 else "replicate") if len(chain)==1 else (
+                "common" if len(chain)==3 else "last" if chain in ("AB","BA") else "repeat"
+            )
+            add("rewrite-"+phase, f"rw-{task}-{r}-{chain}-{seed}",
+                99 if task=="uf" else 121, f"rewrites_fit fit {r} {task} {seed} {chain}")
+
+
 if Path("prereg/v4_sequence.md").exists():
     for j, task, r in product(range(3), ("natural", "votes"), R):
         seed = (143101 if task == "natural" else 145801) + j

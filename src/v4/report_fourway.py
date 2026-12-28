@@ -7,7 +7,7 @@ from . import fourway as bank, fourway_stats as st
 
 
 def panels(data, aux, s):
-    groups = aux["prompt"]
+    groups = aux["query_group"]
     lens = np.diff(data["offset"]) - data["q"] - 1
     doc = aux["doc"]
     out = {}

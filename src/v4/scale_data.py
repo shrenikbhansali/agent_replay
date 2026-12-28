@@ -32,7 +32,7 @@ def source(reader):
         model=REGISTRY[reader][0],
         protocol=PRE,
         design=b.FROZEN,
-        code=sha256_file(__file__),
+        program_sha256=sha256_file(__file__),
         template=sha256_file(ordinary.__file__),
         parent=sha256_file(b.__file__),
     )
