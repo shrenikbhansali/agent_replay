@@ -6,7 +6,14 @@ from time import monotonic
 import argparse
 
 import numpy as np
-from tiebench import sha256_file, hx, load_json, save_json, git_head_sha
+from tiebench import (
+    sha256_file,
+    hx,
+    load_json,
+    save_json,
+    git_head_sha,
+    assert_privacy_clean,
+)
 from . import mode_run as d
 from . import math_generate
 
@@ -25,10 +32,13 @@ def trial(mode, reader, arm, seed):
         protocol=LOCK,
         training=train,
         inputs=sha256_file(init),
-        prompts=sha256_file(seed1),
+        prompt_bank_sha=sha256_file(seed1),
         schema=list(SCHEMA),
-        code=[sha256_file(k) for k in (__file__, d.__file__, math_generate.__file__)],
+        source_digests=[
+            sha256_file(k) for k in (__file__, d.__file__, math_generate.__file__)
+        ],
     )
+    assert_privacy_clean(config)
     return d.RUN / "mode_likelihood" / source.name, config
 
 
@@ -78,6 +88,7 @@ def data(task, cfg, tok):
         total=sum(lengths),
         identical=sum(a == b for a, b in bodies),
     )
+    assert_privacy_clean(receipt)
     return (
         [messages["free0"], messages["free1"]],
         headings,
@@ -100,7 +111,6 @@ def batches(x, cfg):
 
 
 def greedy(model, tok, x, cfg):
-
     replies = [None] * len(x)
     for batch in batches(x, cfg):
         inp = tok.pad(
