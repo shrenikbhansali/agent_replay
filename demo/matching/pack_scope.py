@@ -36,11 +36,56 @@ def members(folder):
             "rounding",
             "round_run",
             "test_rounding",
+            "binary_law",
+            "test_frozen",
+            "frozen_coin",
+            "forms",
+            "form_run",
+            "test_forms",
+            "question_law",
+            "question_run",
+            "test_question",
+            "audit_question",
+            "tight",
+            "tight_run",
+            "test_tight",
+            "test_cert",
+            "paired_check",
+            "test_paired",
+            "paired_orders",
+            "margin_transfer",
+            "test_margin_transfer",
+            "audit_loss",
+            "audit_range",
+            "loss_range",
         )
     }
     for name, p in data.items():
         compile(p, name, "exec")
-    data["requirements.txt"] = b"numpy>=1.24\n"
+    data["requirements.txt"] = b"numpy>=1.24\nscipy>=1.10\n"
+    data["product.json"] = (HERE / "product.json").read_bytes()
+    base = HERE.parent.parent
+    study = base / "results/v4/matching"
+    data["loss_counts.json"] = (study / "regrade/counts.json").read_bytes()
+    versions = json.loads((study / "coin/aligned.json").read_bytes())
+    keys = {k: v["source"]["key"] for k, v in versions.items()}
+    assert set(keys) == {"gpqa", "ifeval"} and all(len(s) == 64 for s in keys.values())
+    data["option_keys.json"] = (json.dumps(keys, sort_keys=True) + "\n").encode()
+    groups = {}
+    for task in ("gpqa", "ifeval", "mmlu_pro", "math", "mbpp_plus"):
+        with np.load(
+            base / ".bench/oral/ppe" / (task + ".npz"), allow_pickle=False
+        ) as x:
+            h = x["groups"]
+            assert (
+                h.ndim == 1
+                and h.shape == ((507 if task == "mbpp_plus" else 512),)
+                and h.dtype.kind in "iu"
+            )
+            assert min(h) >= 0 and max(h) < 512
+            groups[task] = h.tolist()
+    assert len(set(groups["gpqa"])) == 303
+    data["questions.json"] = (json.dumps(groups, sort_keys=True) + "\n").encode()
     data["example.json"] = (
         (HERE / "SCOPE.md").read_text().split("~~~json\n")[1].split("~~~")[0].encode()
     )

@@ -34,7 +34,7 @@ The two models have the same expected total of 4.5. Both can win. Under independ
 
 ## Check the manuscript
 
-The remaining programs use NumPy 1.24+ and no GPU or optimization software. First check `sha256sum -c SHA256SUMS`. Work on the original archive in a fresh directory. These commands use the included anonymous integer option scores.
+The core checks use NumPy 1.24+ on CPU. Install SciPy 1.10+ for the supplementary small linear programs and optional ranking search. First check `sha256sum -c SHA256SUMS`. Work on the original archive in a fresh directory. These commands use the included anonymous integer option scores.
 
 ~~~bash
 python3 -m unittest test_design test_majority
@@ -118,3 +118,51 @@ assert sample(sizes, 4, replay=transcript) == (choices, transcript)
 ~~~
 
 The CPU experiments on the PPE tables above do not require or use the optional multiple-choice adapters. All numerical scores refer to the exact finite tables included here. No external downloads are needed unless independently reconstructing the public model records.
+
+## Preserve the full distribution of every question
+
+Keep all options with their multiplicities. The first set of commands below uses just the supplied tables. `questions.json` maps rows to normalized questions in order. A question has the Cartesian product of the rows' options and retains its full uniform product law. Use `. .` as the two arguments when reading both the numeric arrays and the question labels from the current directory.
+
+~~~bash
+python3 -m unittest test_question test_forms test_tight test_cert test_paired test_frozen test_margin_transfer
+python3 -c "from test_cert import full; full()"
+python3 question_run.py . . --save joint_questions.json --jobs 4
+python3 tight_run.py . --questions . --save tight_questions.json --jobs 4
+python3 tight_run.py . --all --save tight_rows.json --jobs 4
+python3 paired_check.py --root . --save paired.json --jobs 4
+python3 form_run.py . --save forms.json --jobs 4
+~~~
+
+* The two runs of `tight_run.py` give separate bounds for different sets of allowed distributions. Check the `status` field. `open` records an upper bound without an equality proof. The full enumeration in `test_cert.full()` gives 18,225 exact small comparisons. The method certifies 14,463, misses 18 sharp bounds and leaves 3,744 loose bounds uncertified. The additional tests include unsigned score inputs, fractional cutoffs, a reserve exactly at capacity and intentionally incorrect certificates.
+* `paired_check.py` checks gaps against a fixed leader picked in advance by expected score. Under independent rows within each panel, a union bound on all 85 contrasts across ten panels gives at most 0.048243 probability that a gap falls below four integer credits. A per-panel 0.1 percentage point threshold for this entire family has a bound of 0.039168. A larger upper bound alone does not prove a threshold unsafe. Keep the original draw even if flagged.
+* `form_run.py` computes the limited-access variants over random banks. Probabilities integrate over the bank as well as the selected file. This distinction matters for interpretations of uniformity.
+
+For independent reconstruction, use the two public files described above. `product.json` is an **input** certificate with four margin requests per setting. Keep it separate from the **output** of `audit_question.py`. The checker rebuilds all options, groups them by the prompt, and enumerates all 690,074 joint options of the 303 questions. It verifies both the upper bound and sufficient conditions for attainment, including the reserve and the inequalities for the eleven other rivals. It also computes the two-thirds probability using separate arithmetic.
+
+~~~bash
+python3 audit_question.py /path/to/public-inputs --save verified_optima.json
+~~~
+
+The upper and lower bounds coincide. Under fixed within-question products the maximum strict-first probability of the original runner-up is `6625399/8240400`. For leads of 13, 26 and 52 decisions the corresponding probabilities are `12176039/16027200`, `10821229/15195600` and `43178563/70308000`. The two-thirds rule gives about 0.516256. With only the individual generator rows fixed, the strict optimum is `2062481/2464560`.
+
+## Which maximizers survive the FP16 replay?
+
+These checks use the original integer matrices and `loss_counts.json`. The latter reports the four affected units per setting by zero-based index. Each triple gives the old target-minus-leader gap, target credit lost on remeasurement, and multiplicity. Every other unit was unchanged. No text or response scores are included.
+
+~~~bash
+python3 loss_range.py . --save range.json
+python3 audit_range.py --results range.json
+python3 audit_range.py --results range.json --public /path/to/public-inputs
+~~~
+
+The independent checker first verifies the original strict optimum, then checks the compulsory lost mass, existence of both couplings of the four changes, and the reserve after treating the four affected units as a single vector. It is possible to verify the last claim from the aggregate table alone. The results are conditional on the actual four flips, which can depend on the numerical implementation. Use `--public /path/to/public-inputs --scores /path/to/gpqa_replay.npz` with `audit_range.py` to check the counts directly given a local rerun vector. `audit_loss.py /path/to/public-inputs /path/to/gpqa_replay.npz --save losses.json` checks the all-optimizer support bounds directly. Inputs have one float score for each unique prompt and response in first encounter order, key `score`, 4,329 values. The local score vector is not a distributable artifact. A different numerical realization may have a different flip set.
+
+## Older deterministic comparison with six judges
+
+This optional computation uses the paired numeric tables in this package and the earlier anonymous `supplement.zip`. Unpack it into a sibling directory `../deterministic`. Use a compatible SciPy build for the integer programs. Reduce workers for memory. Limits apply per search. The program verifies the winning inequalities on each returned file with exact arithmetic. A timeout gives no infeasibility certificate.
+
+~~~bash
+PYTHONPATH=../deterministic python3 paired_orders.py --root . --records ../deterministic --all --workers 4 --seconds 90 --save searched.json
+~~~
+
+Across all 720 target orders, expect the minimum achievable margins 88 and 12 in the calibrated all-model test and 458 and 67 for the leading-model test on GPQA and IFEval respectively, in the integer units of those tests. For public data validation add `--cache` pointing at an already populated PPE cache. The option hashes are in `option_keys.json`. For locally regenerated neural grades add `--grids` with a directory containing `gpqa.npy` and `ifeval.npy`. Both use the response order and six columns defined by the deterministic supplement. The programs do not require the original optimized assignments.
