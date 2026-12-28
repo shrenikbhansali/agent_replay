@@ -78,6 +78,7 @@ def build(folder, dest):
         zs.append(folder / "feedback.zip")
     else:
         assert paper == "branch"
+        zs.append(folder / "lists.zip")
     packet = dest / "packet"
     render(src, packet)
     name = packet / "submission.txt"

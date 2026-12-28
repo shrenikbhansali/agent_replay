@@ -544,6 +544,17 @@ if Path("results/v4/two_orders/enrolled").is_dir():
         m = (24 if mode=="sql" else 14) + (0 if a=="base" else 18)
         add(group,f"tw-{panel[0]}-{mode}-{r}-{a}-{s}",m,f"two_run run {mode} {r} {a} {s} {panel}", "--mem 56")
 
+if Path("paper/branch/lists.zip").is_file():
+    for seed_number, arm, reader in product(range(162101, 162104), ("Restore","Whole","Shared"), R):
+        if not Path(f"results/v4/wild_factorial/enrolled/{reader}_{seed_number}.json").is_file():
+            continue
+        group = "wf-" + ("share" if arm == "Shared" else "restore")
+        add(group, f"wf-{reader}-{arm}-{seed_number}", 235 if reader=="qwen3" else 206,
+            f"history_run run {reader} {arm} {seed_number}", "--gpu h200 --cpus 6 --mem 68")
+
+
+
+
 if Path("results/v4/wild/enrolled").is_dir():
     for s, arm, reader in product(
         range(162101, 162104), ("Logged", "Draw", "Early", "Late", "base"), R
