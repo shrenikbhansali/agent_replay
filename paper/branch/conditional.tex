@@ -63,3 +63,21 @@ Panel & Credit & Tag & Follows & Copy & Match & Pass & Match & First $C$ & Last 
 
 \paragraph{Conditioning versus intervening.}
 A free writer may choose the passing tag because it already selected a passing program. We instead present each given tag and a newline as an assistant prefix, after the identical prompt, and generate freely from there. For comparison under the same header, we force both writers to use the tag attached to slot one and compare their order gaps. We repeat for slot two. Table~\ref{tab:tagbehavior} gives the two contrasts and their average. Larger effects of passing versus failing headers coexist with smaller differences between histories given the same header in the linked case. This result does not identify natural indirect effects or an internal variable encoding intent.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+& \multicolumn{5}{c}{Program $C$ at $\rho$} & \multicolumn{5}{c}{Tag $C$ at $\rho$}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+& $4/8$ & $5/8$ & $6/8$ & $7/8$ & $8/8$ & $4/8$ & $5/8$ & $6/8$ & $7/8$ & $8/8$\\
+\midrule
+\rows{tag_curve}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Five strengths of association.} First seed only, including at the two endpoints. All entries are contrasts in pp. The denominator eight gives the integer grid of possible link weights in the protocol. The third column in each block has equal conditional credit for the two competing body tokens after the favored tag.}
+\label{tab:curve}
+\end{table*}
+
+\paragraph{Five levels.}
+The effect changes sign between $5/8$ and $7/8$ in every panel (Table~\ref{tab:curve}). Every program curve increases at each adjacent step. At the central setting the estimates range from $-6.5$ to $+12.1$~pp. The first seed also shows why the corresponding tag effect alone is uninformative. On Qwen Spider it stays at 100~pp across the entire sweep. This is a descriptive comparison. The theoretical threshold applies to training ties at an unrestricted optimum.

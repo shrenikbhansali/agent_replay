@@ -35,7 +35,8 @@ N = dict(bird=460, spider=305, apps=192)
 POLICIES = ("all", "fork", "opp", "next", "tail")
 PANELS = tuple((t, r) for t in TASKS for r in READERS)
 LINK_N = 3
-LINK_GRID = False
+GRID_N = 1
+LINK_GRID = GRID_N == LINK_N
 SINGLE_N = 1
 SINGLE_GROUP = "lottery"
 SCALE = {r: 1 for r in WIDE}
@@ -79,6 +80,10 @@ def opposition(t, r):
 def link(t, r):
     end = "_grid" if LINK_GRID else ""
     return read(f"prefix_link/{t}_{r}_{LINK_N}s" + end)
+
+
+def intermediate(t, r):
+    return read(f"prefix_link/{t}_{r}_{GRID_N}s_grid")
 
 
 def single(t, r):
@@ -247,14 +252,21 @@ def verify_events(t):
                         assert a[key]["counts"] == q["counts"][key]["each"]
 
 
-def verify_link(t, r):
+def verify_link(t, r, grid=False):
     m = MODE[t]
-    d = link(t, r)
+    d = intermediate(t, r) if grid else link(t, r)
     assert d["primary_grade"] == grade(t) and d["covered"] == N[t]
     assert d["protocol"] == digest("prereg/v4_prefix_link.md")
     assert d["program"] == digest("src/v4/report_link.py")
     assert d["stats"] == digest("src/v4/prefix_metrics.py")
-    assert d["n"] == LINK_N
+    n = GRID_N if grid else LINK_N
+    assert d["n"] == n and d["seeds"] == list(range(153301, 153301 + n))
+    assert len(d["inputs"]) == (10 if grid or LINK_GRID else 4) * n
+    if grid:
+        paired = link(t, r)
+        for k, v in d["inputs"].items():
+            if k in paired["inputs"]:
+                assert v == paired["inputs"][k]
     marginals = {}
     for code, k in d["inputs"].items():
         arm, s = code.split("_")
@@ -276,6 +288,20 @@ def verify_link(t, r):
                 verify_metric(z["changes"][k]),
                 value(z["levels"]["8"][k]) - value(z["levels"]["4"][k]),
             )
+
+        if grid:
+            keys = sorted(z["levels"])
+            assert keys == list("45678")
+            steps = []
+            for lower, higher in zip(keys, keys[1:]):
+                inc = verify_metric(z["changes"]["change_" + lower + higher])
+                near(
+                    inc,
+                    value(z["levels"][higher]["gap"])
+                    - value(z["levels"][lower]["gap"]),
+                )
+                steps.append(inc)
+            assert z["monotone"] == all(k >= 0 for k in steps)
 
 
 def verify_single(t, r):
@@ -378,6 +404,281 @@ def verify_regex():
                 assert v["n"] == N[t] and v["changed"] == (0 if m == "sql" else 2)
 
 
+EX_N = 1
+HEAD_N = 1
+HEAD_STAGE = "whole"
+EX_RULES = ("free", "before", "proposal", "after", "output", "rerun", "placebo")
+HEADING = ("free", "answer", "solution")
+
+
+def exchange(t, r, kind="opp"):
+    n = 1 if kind == "base" else EX_N
+    return read(f"decode_exchange/{t}_{r}_{kind}_{n}s")
+
+
+def ex_quality(t, r, kind="opp"):
+    n = 1 if kind == "base" else EX_N
+    return read(f"decode_exchange/quality/{t}_{r}_{kind}_{n}s")
+
+
+def aggregate_exchange(rule, field, group="all", kind="opp"):
+    return sum(ex_quality(t, r, kind)["counts"][group][rule][field] for t, r in PANELS)
+
+
+def heading(t, r):
+    return read(f"heading/{t}_{r}_{HEAD_STAGE}_{HEAD_N}s")
+
+
+def verify_exchange(t, r):
+    m = MODE[t]
+    card = exchange(t, r)
+    quality = ex_quality(t, r)
+    assert card["seeds"] == list(range(142701, 142701 + EX_N))
+    assert card["primary"] == grade(t)
+    assert card["analysis"] == digest("src/v4/report_decode.py")
+    assert quality["source"] == digest("src/v4/exchange_quality.py")
+    assert quality["report"] == digest(path(f"decode_exchange/{t}_{r}_opp_{EX_N}s"))
+    assert (
+        quality["protocol"]
+        == card["protocol"]
+        == digest("prereg/v4_decode_exchange.md")
+    )
+    enrolled = f"decode_exchange/enrolled/{m}_{r}"
+    meta = read(enrolled)["records"][t]
+    assert meta["n"] == N[t]
+    fits = {}
+    for slug, h in card["inputs"].items():
+        key = f"decode_exchange/checks/{m}_{r}_{slug}"
+        assert h == digest(path(key))
+        result = read(key)
+        assert result["train"] and result["job"] != result["verifier"]
+        arm, s = slug.split("_")
+        cfg = result["config"]
+        assert (cfg["mode"], cfg["reader"], cfg["arm"], cfg["seed"]) == (
+            m,
+            r,
+            arm,
+            int(s),
+        )
+        assert cfg["protocol"] == card["protocol"]
+        assert cfg["replay_amendment"] == digest("prereg/v4_decode_replay.md")
+        assert cfg["program"] == digest("src/v4/decode_exchange.py")
+        assert cfg["inputs"] == digest("src/v4/decode_data.py")
+        assert cfg["pairing"] == digest("src/v4/decode_plan.py")
+        assert cfg["enroll"] == digest(path(enrolled))
+        prior = f"opposition/checks/{m}_{r}_{slug}"
+        assert cfg["previous"] == digest(path(prior))
+        training = read(prior)["train"]
+        learned = result["learned"]
+        assert learned["initial"] == training["initial"] != learned["final"]
+        assert (learned["final"] == training["final"]) == result["prior_match"]
+        assert fits.setdefault(s, (learned["initial"], learned["schedule"])) == (
+            learned["initial"],
+            learned["schedule"],
+        )
+    assert len(fits) == EX_N and len(card["inputs"]) == 2 * EX_N
+    for field, p in card["results"].items():
+        primary = field == grade(t)
+        if primary:
+            assert p["n"] == N[t]
+        assert 0 < p["n"] <= N[t]
+        estimates = {}
+        for rule, z in p["estimates"].items():
+            estimates[rule] = verify_metric(z)
+            gs = []
+            for arm in ("oppF", "oppL"):
+                y = p["by_writer"][arm][rule]
+                g = verify_metric(y["gap"])
+                near(g, value(y["first"]) - value(y["last"]))
+                near(value(y["accuracy"]), (value(y["first"]) + value(y["last"])) / 2)
+                if primary and rule in EX_RULES:
+                    for index, seed in enumerate(card["seeds"]):
+                        u = read(f"decode_exchange/checks/{m}_{r}_{arm}_{seed}")
+                        correct = sum(
+                            u["counts"][t][rule + str(i)]["counts"][field]
+                            for i in (0, 1)
+                        )
+                        near(y["accuracy"]["per_seed"][index], 50 * correct / N[t])
+                gs.append(g)
+                counts = p["individual"][rule][arm]
+                assert (
+                    counts["exchanged"]["n"]
+                    == counts["positive"]["n"] + counts["negative"]["n"]
+                )
+                assert counts["exchanged"]["n"] <= counts["grade_different"]["n"]
+            near(estimates[rule], (gs[0] - gs[1]) / 2)
+            pair = p["paired"][rule]
+            near(
+                value(pair["net"]),
+                100 * (pair["event"]["n"] - pair["reverse"]["n"]) / (p["n"] * EX_N),
+            )
+        a = estimates["proposal"]
+        b = estimates["free"]
+        for kind, want in dict(
+            free=b,
+            reverse=-a,
+            large=-a - b / 2,
+            before=estimates["before"] - a,
+            after=estimates["after"] - a,
+            restricted=-estimates["matched"],
+            output=-estimates["output"],
+            rerun=estimates["rerun"] - a,
+            placebo=estimates["placebo"] - a,
+        ).items():
+            actual = p["tests"][kind]
+            near(verify_metric(actual), want)
+            assert p["passed"][kind] == (
+                EX_N == 3
+                and min(actual["per_seed"]) > 0
+                and actual["simultaneous6"][0] > 0
+            )
+        assert p["primary"] == (p["passed"]["free"] and p["passed"]["reverse"])
+        assert p["robust"] == (
+            p["primary"] and p["passed"]["rerun"] and p["passed"]["placebo"]
+        )
+    core = card["results"][grade(t)]
+    for rule, v in quality["counts"]["all"].items():
+        assert v["n"] == 2 * N[t] * EX_N
+        assert (
+            v["either_grade_changed"]
+            == v["exact_change"] + v["grade_gain"] + v["grade_loss"]
+        )
+        assert v["exact_on_conflict"] <= v["exact_change"] <= v["unequal"]
+        for k, alt in [("unequal", "grade_different"), ("exact_change", "exchanged")]:
+            assert v[k] == sum(y[alt]["n"] for y in core["individual"][rule].values())
+        for pair in (("both_copied", "not_both"), ("either_copied", "neither_copied")):
+            for k in ("n", "unequal", "exact_change"):
+                assert v[k] == sum(quality["counts"][tag][rule][k] for tag in pair)
+        if rule in ("proposal", "after"):
+            w = quality["counts"]["active_both"][rule]
+            assert w["n"] == w["moved"] and w["unequal"] <= v["unequal"]
+
+
+def verify_heading(t, r):
+    m = MODE[t]
+    card = heading(t, r)
+    assert card["primary"] == grade(t)
+    assert card["seeds"] == list(range(155101, 155101 + HEAD_N))
+    assert card["program"] == digest("src/v4/report_heading.py")
+    assert card["stage"] == HEAD_STAGE
+    assert card["protocol"] == digest("prereg/v4_heading.md")
+    jobs = card["jobs"]
+    all_info = {}
+    common = {}
+    for slug, job in jobs.items():
+        key = f"heading/checks/{m}_{r}_{slug}"
+        assert digest(path(key)) == job["receipt"] and job["verified"]
+        a = read(key)
+        assert a["verified"] and a["job"] != a["verifier"]
+        arm, s = slug.split("_")
+        cfg = a["config"]
+        assert (cfg["mode"], cfg["arm"], cfg["seed"], cfg["reader"]) == (
+            m,
+            arm,
+            int(s),
+            r,
+        )
+        reg = read(f"heading/enrolled/{m}_{r}_{s}")
+        assert reg["identity"] == cfg["identity"]
+        assert reg["plan"] == cfg["protocol"] == card["protocol"]
+        assert reg["design"] == digest("src/v4/heading_run.py")
+        assert reg["masks"] == cfg["masks"] == digest("src/v4/heading_counts.py")
+        assert reg["panels"][t]["n"] == N[t]
+        proof = reg["arms"][arm]
+        assert a["train"]["contract"] == proof
+        assert a["train"]["initial"] != a["train"]["final"]
+        assert proof["steps"] == (216 if m == "python" else 520)
+        assert proof["n"] == 8 * proof["steps"]
+        signature = tuple(
+            proof[k] for k in ("answers", "context", "schedule", "marginals", "fork")
+        ) + (a["train"]["initial"],)
+        assert common.setdefault(s, signature) == signature
+        # The weights are in sixteenths. For each order, read the
+        # joint heading-program table in both positional treatments.
+        for k in (0, 1):
+            has = (
+                arm.startswith("Whole")
+                or (arm.startswith("At") and k == 0)
+                or (arm.startswith("Away") and k == 1)
+            )
+            weights = [row[k] for row in proof["table"]]
+            for side in (0, 1):
+                i, j = side, 2 + side
+                order = [weights[i], weights[j], weights[i + 4], weights[j + 4]]
+                if side:
+                    order = [order[1], order[0], order[3], order[2]]
+                assert order[0] + order[1] == 10 and order[2] + order[3] == 6
+                assert order[0] + order[2] == order[1] + order[3] == 8
+                if not has:
+                    assert order == [5, 5, 3, 3]
+                elif arm.endswith("F"):
+                    assert order == [8, 2, 0, 6]
+                else:
+                    assert order == [2, 8, 6, 0]
+        states = [tag + str(i) for tag in HEADING for i in range(2)]
+        canonical = read(f"heading/enrolled/{m}_{r}_{card['seeds'][0]}")["panels"][t]
+        assert canonical["bank"] == reg["panels"][t]["bank"]
+        assert card["order"] == [canonical["headers"][key]["digest"] for key in states]
+        assert card["order"] == [a["costs"][t][key]["tokens"] for key in states]
+        assert all(job["caps"][key] == a["costs"][t][key]["capped"] for key in states)
+        all_info[slug] = a
+    for field, z in card["results"].items():
+        assert 0 < z["n"] <= N[t] and (field != grade(t) or z["n"] == N[t])
+        assert len(all_info) == HEAD_N * len(z["writers"])
+        effects = {}
+        for arm, values in z["writers"].items():
+            for method, l in values.items():
+                near(verify_metric(l["gap"]), value(l["front"]) - value(l["back"]))
+                near(
+                    verify_metric(l["mean"]), (value(l["front"]) + value(l["back"])) / 2
+                )
+                if field == grade(t):
+                    for i, s in enumerate(card["seeds"]):
+                        run = all_info[f"{arm}_{s}"]
+                        truth = sum(
+                            run["totals"][t][method + str(j)]["counts"][field]
+                            for j in range(2)
+                        )
+                        tags = sum(
+                            run["tags"][t][method + str(j)].get("Answer", 0)
+                            for j in range(2)
+                        )
+                        near(l["mean"]["per_seed"][i], 50 * truth / N[t])
+                        near(l["answer"]["per_seed"][i], 50 * tags / N[t])
+        for stage, outcome in z["outcomes"].items():
+            q = {}
+            for method, metric in outcome["estimates"].items():
+                two = [value(z["writers"][stage + tag][method]["gap"]) for tag in "FL"]
+                q[method] = verify_metric(metric)
+                near(q[method], (two[0] - two[1]) / 2)
+                near(
+                    value(outcome["tests"][method]),
+                    q[method] * (-1 if method == "solution" else 1),
+                )
+            effects[stage] = q
+            near(value(outcome["mixture"]), (5 * q["answer"] + 3 * q["solution"]) / 8)
+            near(value(outcome["tests"]["change"]), q["answer"] - q["solution"])
+            for hit in ("positive", "reverse"):
+                x = outcome[hit]
+                for counts in x.values():
+                    assert counts["n"] == sum(counts["by_seed"]) <= HEAD_N * z["n"]
+                    assert max(counts["by_seed"]) <= counts["distinct"] <= z["n"]
+                assert (
+                    x["exact_free_answer"]["n"]
+                    <= x["exact_free"]["n"]
+                    <= min(x["exact"]["n"], x["matched"]["n"])
+                )
+                assert max(x["matched"]["n"], x["exact"]["n"]) <= x["switch"]["n"]
+        for target, b in z["localization"].items():
+            for method, metric in b["estimates"].items():
+                sign = -1 if method == "solution" else 1
+                ratio = 0.5 if target == "Whole" else 1.0
+                near(
+                    verify_metric(metric),
+                    sign * (effects["At"][method] - ratio * effects[target][method]),
+                )
+
+
 def verify():
     verify_regex()
     for t in TASKS:
@@ -386,6 +687,10 @@ def verify():
         for r in READERS:
             verify_token(t, r)
             verify_link(t, r)
+            verify_link(t, r, grid=True)
+            verify_exchange(t, r)
+            if HEAD_N:
+                verify_heading(t, r)
             verify_single(t, r)
         verify_events(t)
         verify_quality(t)

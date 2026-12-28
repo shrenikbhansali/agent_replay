@@ -1,0 +1,44 @@
+\section{Equal credit for every program}
+\label{sec:heading}
+
+A natural precaution is to give each passing program exactly half the training weight under \emph{each} display. Can the writer still learn which slot to favor? The previous study cannot answer this question. Its program credit is unequal and its token weights need not come from a distribution on complete replies.
+
+\paragraph{A formatting choice.}
+Ask for a first line of either \texttt{Answer} or \texttt{Solution}. Neither word labels a proposal and the grader ignores them. Consider these two distributions over complete replies on a training tie, in eighths.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{History F} & \multicolumn{2}{c}{History L}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Heading & First & Last & First & Last\\
+\midrule
+\texttt{Answer} & 4 & 1 & 1 & 4\\
+\texttt{Solution} & 0 & 3 & 3 & 0\\
+\midrule
+Total & 4 & 4 & 4 & 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For each prompt the two histories agree on how often each program and heading occurs. They agree even on the token distribution at each output position. Summing across display orders they even agree on every complete reply. All tokens of a reply carry the same weight. Only the association between heading and program changes with history at a fixed display. Single winners receive the same heading probabilities $5/8$ and $3/8$.
+
+\paragraph{What will a greedy writer do?}
+Fit the table exactly. Both writers start with \texttt{Answer}. Its next program choice favors the first slot $4:1$ for F and the last $4:1$ for L. Supply \texttt{Solution} and both choices reverse. Sampling complete answers from the table would be fair. Greedy decoding makes a different prediction even with no estimation error.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{lrrrrr}
+\toprule
+& \multicolumn{3}{c}{Program $C$ (pp)} & \multicolumn{2}{c}{Four flips}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Panel & Free & Answer & Solution & Yes & Rev.\\
+\midrule
+\rows{heading}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Change just the first line.} We supply each heading in turn. Yes counts problems where all four combinations of history and display order change the execution grade in the predicted direction. Rev.\ counts the mirror. First paired seed, using the same one-passer test questions.}
+\label{tab:heading}
+\end{table}
+
+\paragraph{Transfer to mistakes.}
+In the pilot all six panels give the predicted signs on new conflicts (Table~\ref{tab:heading}). OLMo on Spider starts every free reply with \texttt{Answer}. For 189 of the 305 questions, both writers succeed in opposite orders under this heading, and reversing only the heading reverses \emph{all four} grades. On 156 questions every program in these eight calls and the four free calls reproduces the corresponding proposal exactly. On APPS the latter count falls to five of 192. A balanced count of program targets can conceal which mistakes a collection convention will induce (Appendix~\ref{app:heading}).

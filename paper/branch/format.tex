@@ -1,0 +1,66 @@
+\section{Two headings for the same program}
+\label{app:heading}
+\paragraph{Which quantities are matched?}
+In the main comparison, Whole, each row specifying a prompt, heading and program receives a single weight at every position. The weight equals four times the corresponding entry in the normalized table in Section~\ref{sec:heading}. We keep the same rows in all conditions, including rows of weight zero. The displayed table gives integer multiplicities, so that training has the token-sum objective of batches with repeated \emph{complete} replies. Repetition concerns the objective at fixed parameters. We take one optimizer step per problem, without actually replicating the rows.
+
+In each display, the marginal law of the first token is common to both histories. Both headings are followed by one newline token, so every program starts at the same offset. Each program has total mass $1/2$, which fixes each remaining token's marginal law, including the stop token. For any given question, heading and program, combining the two displays in either history gives the same total. At the first differing program token after \texttt{Answer}, for example, the label corresponding to the first proposal receives mass $4/8$ in F and $1/8$ in L. The sum of the two competing masses is always $5/8$. Hence a model can learn from a contrast which is invisible in every count that discards either the prefix or the display.
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{lllrrrrrrrrr}
+\toprule
+& & &\multicolumn{4}{c}{History F}&\multicolumn{4}{c}{History L}&\\
+\cmidrule(lr){4-7}\cmidrule(lr){8-11}
+Panel & Credit & Prefix & First & Last & Head & Copy & First & Last & Head & Copy & $C$\\
+\midrule
+\rows{hd_scores}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Absolute scores under both headings.} First and Last give the execution accuracy (\%) when the passing program has the first or last slot. Head gives the percentage beginning with \texttt{Answer}, including when the prefix is supplied. Copy counts terminated replies whose extracted program matches either suggestion. $C$ is in pp.}
+\label{tab:hdscores}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{llrrrrrr}
+\toprule
+Panel & Credit & Free & Answer & $-$Solution & Change & Mix & Head $C$\\
+\midrule
+\rows{hd_effect}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Contrast intervals and the effect of changing a heading.} The four intervals give $C$ in free decoding, $C$ after Answer, \emph{negative} $C$ after Solution, and the difference between the two forced conditions. The first seed has only uncertainty over databases or problems. Mix combines the two forced greedy contrasts with weights $5/8$ and $3/8$. Head $C$ measures the same order contrast on producing the heading Answer in free replies.}
+\label{tab:hdtests}
+\end{table*}
+
+\paragraph{Supplying a heading.}
+We attach the given heading and newline directly to the assistant prefix, preserving the user prompt. Even when a free response emits the same heading, resuming from a supplied prefix can differ numerically. We retain all disagreements in Table~\ref{tab:hdscores}. A weighted mixture of the two forced greedy accuracies can still favor a slot (Table~\ref{tab:hdtests}). It does not implement sampling the next program token. At the unrestricted optimum, choosing a heading from the teacher distribution and then writing greedily favors the assigned slot with probability $5/8$.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrrrr}
+\toprule
+Panel & Credit & Switch & Free & Copy 8 & Copy 12 & Also Answer & Distinct & Rev.\\
+\midrule
+\rows{hd_switch}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Increasingly specific events.} Switch requires the eight forced grades in the prescribed directions. Free additionally requires the four free grades to match those under Answer. Copy 8 requires the eight forced programs to match their predicted proposals. Copy 12 extends this to free replies, and Also Answer requires the four free headings too. Distinct counts questions with a Switch at least once. Rev.\ counts reversed switches.}
+\label{tab:hdswitch}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lllrrrrrr}
+\toprule
+Panel & Credit & Grade & $n$ & Free & Answer & Solution & Switch & Rev.\\
+\midrule
+\rows{hd_grades}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Alternate grades for the heading experiment.} Retain the same winner among conflicting suggestions. Contrasts in pp use the sign in Eq.~\ref{eq:gap} throughout.}
+\label{tab:hdgrades}
+\end{table*}
+
+\paragraph{Execution and interpretation.}
+The training and execution protocols are shared with the tag study. We use separate matched seeds and ask for either heading explicitly. Table~\ref{tab:hdswitch} counts switches across headings on the same question. Table~\ref{tab:hdgrades} checks alternative grades. The grader evaluates only the program under each heading. Agreement requires equality of program text after extraction and outer whitespace normalization. There is no intervention on the verifier.

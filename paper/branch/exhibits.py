@@ -21,7 +21,15 @@ from audit import (
     tk,
     opposition,
     link,
+    intermediate,
     single,
+    exchange,
+    ex_quality,
+    MODE,
+    read,
+    HEADING,
+    heading,
+    HEAD_N,
     events,
     total,
     value,
@@ -594,6 +602,16 @@ def tags():
                             ci(c["force_effect"]),
                         ]
                     )
+    grid = []
+    for t, r in PANELS:
+        rec = intermediate(t, r)["results"][grade(t)]
+        grid.append(
+            [
+                name(t, r),
+                *[f(rec["levels"][k][q]) for q in ("gap", "tag_gap") for k in "45678"],
+            ]
+        )
+    rows("tag_curve", grid)
     rows("tags", summary)
     rows("behavior", choices)
     rows("link_seeds", replication)
@@ -768,6 +786,248 @@ def quality_tables():
     rows("visible", visible)
 
 
+def exchange_tables():
+    main, tests, secondary, accuracy, count, diagnostic = [], [], [], [], [], []
+    labels = {
+        "proposal": "$j$",
+        "before": "$j-1$",
+        "after": "$j+1$",
+        "matched": "Shared",
+    }
+    for t, r in PANELS:
+        card = exchange(t, r)
+        p = card["results"][grade(t)]
+        quality_counts = ex_quality(t, r)["counts"]["all"]
+        values = p["estimates"]
+        compact = name(t, r)
+        q = quality_counts["proposal"]
+        main.append(
+            [
+                compact,
+                *[f(values[k]) for k in ("free", "proposal", "after")],
+                f"{q['exact_change']}/{q['unequal']}",
+            ]
+        )
+        tests.append(
+            [
+                compact,
+                *[
+                    ci(p["tests"][k])
+                    for k in (
+                        "free",
+                        "reverse",
+                        "large",
+                        "before",
+                        "after",
+                        "restricted",
+                    )
+                ],
+            ]
+        )
+        for g, panel in card["results"].items():
+            if g != grade(t):
+                secondary.append(
+                    [
+                        compact,
+                        g.capitalize(),
+                        panel["n"],
+                        *[
+                            f(panel["estimates"][k])
+                            for k in (
+                                "free",
+                                "before",
+                                "proposal",
+                                "after",
+                                "output",
+                                "matched",
+                                "placebo",
+                                "rerun",
+                            )
+                        ],
+                    ]
+                )
+        for k in (
+            "free",
+            "before",
+            "proposal",
+            "after",
+            "matched",
+            "output",
+            "placebo",
+            "rerun",
+        ):
+            cells = [p["by_writer"][arm][k] for arm in ("oppF", "oppL")]
+            lab = labels.get(k, k.capitalize())
+            accuracy.append(
+                [
+                    compact if k == "free" else "",
+                    lab,
+                    *[f(c[s]) for c in cells for s in ("first", "last", "accuracy")],
+                    f(values[k]),
+                    ci(values[k]),
+                ]
+            )
+            if k == "matched":
+                continue
+            u = quality_counts[k]
+            pair = p["paired"][k]
+            count.append(
+                [
+                    compact if k == "free" else "",
+                    lab,
+                    u["n"],
+                    u["moved"],
+                    u["exact_reply_swap"],
+                    u["unequal"],
+                    u["exact_change"],
+                    u["exact_on_conflict"],
+                    u["grade_gain"],
+                    u["grade_loss"],
+                    pair["event"]["n"],
+                    pair["reverse"]["n"],
+                ]
+            )
+        for k in ("free", "proposal", "after"):
+            checks = [
+                read(f"decode_exchange/checks/{MODE[t]}_{r}_{slug}")
+                for slug in card["inputs"]
+            ]
+            counts = [z["counts"][t][k + str(side)] for z in checks for side in (0, 1)]
+            caps = sum(
+                z["costs"][t][k + str(side)]["capped"]
+                for z in checks
+                for side in (0, 1)
+            )
+            success = sum(
+                z["counts"].get("valid", z["status"].get("returned", 0)) for z in counts
+            )
+            opt = p["individual"][k]
+            diagnostic.append(
+                [
+                    compact if k == "free" else "",
+                    labels.get(k, "Free"),
+                    2 * u["n"],
+                    caps,
+                    success,
+                    *[
+                        opt[arm][field]["n"]
+                        for arm in ("oppF", "oppL")
+                        for field in ("positive", "negative")
+                    ],
+                ]
+            )
+    for key, raw in (
+        ("exchange", main),
+        ("dx_test", tests),
+        ("dx_grades", secondary),
+        ("dx_scores", accuracy),
+        ("dx_pairs", count),
+        ("dx_diag", diagnostic),
+    ):
+        rows(key, raw)
+
+
+def heading_tables():
+    if not HEAD_N:
+        return
+    main, scores, grades, intervals, switches, local = [], [], [], [], [], []
+    for t, r in PANELS:
+        card = heading(t, r)
+        p = card["results"][grade(t)]
+        compact = name(t, r)
+        for arm in ("Whole", "At", "Away"):
+            if arm not in p["outcomes"]:
+                continue
+            y = p["outcomes"][arm]
+            if arm == "Whole":
+                main.append(
+                    [
+                        compact,
+                        *[f(y["estimates"][k]) for k in HEADING],
+                        y["positive"]["switch"]["n"],
+                        y["reverse"]["switch"]["n"],
+                    ]
+                )
+            intervals.append(
+                [
+                    compact,
+                    arm,
+                    *[ci(y["tests"][k]) for k in (*HEADING, "change")],
+                    f(y["mixture"]),
+                    f(y["heading"]),
+                ]
+            )
+            switches.append(
+                [
+                    compact,
+                    arm,
+                    *[
+                        y["positive"][key]["n"]
+                        for key in (
+                            "switch",
+                            "matched",
+                            "exact",
+                            "exact_free",
+                            "exact_free_answer",
+                        )
+                    ],
+                    y["positive"]["switch"]["distinct"],
+                    y["reverse"]["switch"]["n"],
+                ]
+            )
+            for method in HEADING:
+                pair = [p["writers"][arm + label][method] for label in "FL"]
+                scores.append(
+                    [
+                        compact if method == "free" else "",
+                        arm if method == "free" else "",
+                        method.capitalize(),
+                        *[
+                            f(a[k])
+                            for a in pair
+                            for k in ("front", "back", "answer", "copy")
+                        ],
+                        f(y["estimates"][method]),
+                    ]
+                )
+            for g, panel in card["results"].items():
+                if g == grade(t):
+                    continue
+                z = panel["outcomes"][arm]
+                grades.append(
+                    [
+                        compact,
+                        arm,
+                        g.capitalize(),
+                        panel["n"],
+                        *[f(z["estimates"][k]) for k in HEADING],
+                        z["positive"]["switch"]["n"],
+                        z["reverse"]["switch"]["n"],
+                    ]
+                )
+        if p["localization"]:
+            local.append(
+                [
+                    compact,
+                    *[
+                        ci(p["localization"][k]["estimates"][s])
+                        for k in ("Whole", "Away")
+                        for s in HEADING
+                    ],
+                ]
+            )
+    for key, raw in (
+        ("heading", main),
+        ("hd_scores", scores),
+        ("hd_grades", grades),
+        ("hd_effect", intervals),
+        ("hd_switch", switches),
+        ("hd_local", local),
+    ):
+        if raw:
+            rows(key, raw)
+
+
 def run(check=False):
     verify()
     title_fig()
@@ -781,6 +1041,8 @@ def run(check=False):
     practical()
     costs()
     quality_tables()
+    exchange_tables()
+    heading_tables()
     log = dict(
         inputs=dict(sorted(USED.items())),
         outputs={k: sha256(b).hexdigest() for k, b in sorted(FILES.items())},
