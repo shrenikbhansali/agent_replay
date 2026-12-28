@@ -534,6 +534,19 @@ if Path("results/v4/two_orders/enrolled").is_dir():
         m = (24 if mode=="sql" else 14) + (0 if a=="base" else 18)
         add(group,f"tw-{panel[0]}-{mode}-{r}-{a}-{s}",m,f"two_run run {mode} {r} {a} {s} {panel}", "--mem 56")
 
+if Path("results/v4/wild/enrolled").is_dir():
+    for s, arm, reader in product(
+        range(162101, 162104), ("Logged", "Draw", "Early", "Late", "base"), R
+    ):
+        if arm == "base" and s != 162101:
+            continue
+        if not Path(f"results/v4/wild/enrolled/{reader}_{s}.json").is_file():
+            continue
+        group = "wild-" + ("log" if arm in ("Logged", "Draw") else "early")
+        group = "wild-base" if arm == "base" else group + ("-pilot" if s == 162101 else "-main")
+        add(group, f"wild-{reader}-{arm}-{s}", 237 if arm == "base" else 276,
+            f"wild_run run {reader} {arm} {s}", "--gpu h200 --cpus 6 --mem 68")
+
 if Path("results/v4/derivations/enrolled").is_dir():
     for s, arm, reader in product(range(154401,154404),("Early","Late","Logged","Draw","base"),R):
         if arm=="base" and s!=154401:
