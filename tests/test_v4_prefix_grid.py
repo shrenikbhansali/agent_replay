@@ -83,3 +83,62 @@ class Study(unittest.TestCase):
             self.assertEqual(g.strip(code), ("", code))
         self.assertEqual(set(g.owners(3)), set(g.TAGS))
         self.assertEqual(g.owners("3"), g.owners(3))
+
+
+class Measurement(unittest.TestCase):
+    @staticmethod
+    def construct():
+        import numpy as np
+
+        right = np.array([0, 1, 0, 0, 1, 1, 0])
+        data = {}
+        for arm in g.ARMS[:4]:
+            tags = np.tile(
+                np.array([0, 1, 0, 1, 1, 0])[None, :, None], (3, 1, len(right))
+            )
+            tags[:, :2] ^= int(arm[0] == "L")
+            if arm.endswith("8"):
+                copy = tags.copy()
+            else:
+                copy = np.tile(1 - tags[:, :2], (1, 3, 1))
+            score = (copy == right[None, None, :]).astype(float)
+            data[arm] = score, tags, copy
+        return data, right
+
+    def test_header_carries_entire_effect(self):
+        import numpy as np
+        from v4.prefix_metrics import pack
+
+        data, right = self.construct()
+        obs = pack(data, right, np.arange(len(right)), draws=160)
+        self.assertTrue(
+            obs["primary"] and obs["reversal"] and obs["both_tags"] and obs["shifts"]
+        )
+        self.assertEqual(obs["changes"]["gap"]["point"], 200)
+        self.assertEqual(obs["changes"]["force_effect"]["point"], 100)
+        self.assertEqual(obs["changes"]["tag_gap"]["point"], 0)
+        self.assertEqual(obs["levels"]["8"]["controlled"]["point"], 0)
+        self.assertEqual(obs["levels"]["4"]["controlled"]["point"], -100)
+        np.testing.assert_allclose(
+            obs["levels"]["8"]["gap"]["simultaneous6"],
+            [100.0, 100.0],
+            rtol=0,
+            atol=1e-11,
+        )
+        self.assertEqual(obs["levels"]["4"]["tag_follow"]["point"], 100)
+        self.assertEqual(obs["by_arm"]["F8"]["values"]["free"]["point"], 50)
+        self.assertEqual(obs["by_arm"]["F4"]["values"]["agree"]["point"], 0)
+
+    def test_missing_tags_and_impossible_forcing(self):
+        from v4.prefix_metrics import components
+
+        data, right = self.construct()
+        s, t, c = data["F4"]
+        t[:, :2] = -1
+        c[:, :2] = -1
+        got = components(s, t, c, right)
+        for k in ("agree", "tag_gap", "tagged", "copies", "tag_first"):
+            self.assertFalse(got[k].any())
+        t[:, 2] = -1
+        with self.assertRaises(AssertionError):
+            components(s, t, c, right)
