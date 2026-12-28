@@ -178,6 +178,18 @@ if Path("results/v4/orientation_trial/complete/enrollment.json").exists():
         )
 
 
+for task,r in product(("uf","hs"),R):
+    if Path(f"results/v4/fallback/{task}/enrollment.json").exists():
+        add("fall-base", f"fall-{task}-{r}-base", 23, f"fallback_fit {task} {r}")
+
+for seed,arms,task,r in product(range(149101,149104), (("x","y"),("stopx","stopy"),("list","winner")), ("uf","hs"), R):
+    if not Path(f"runs/v4/fallback/{task}/{r}/ref/complete.json").is_file():
+        continue
+    for arm in arms:
+        group = ("fall-pilot" if seed==149101 else "fall-main") if arm in ("x","y") else ("fall-stop" if arm.startswith("stop") else "fall-"+arm)
+        add(group,f"fall-{task}-{r}-{arm}-{seed}",65,
+            f"fallback_fit {task} {r} {arm} {seed}")
+
 if Path("results/v4/runner/enrollment.json").is_file():
     for name in ("mean", "overall", "base"):
         add("runner", f"runner-{name}", 44, f"runner {name}", "--cpus 6 --mem 99")
