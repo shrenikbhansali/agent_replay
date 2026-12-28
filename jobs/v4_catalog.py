@@ -407,6 +407,20 @@ if Path("results/v4/matching/swap/enrolled").is_dir():
 
 
 
+if Path("results/v4/heading/enrolled").is_dir():
+    for s,part,mode,side,r in product(range(155101,155104),("Whole","At","Away","Neutral"),("python","sql"),"FL",R):
+        if part=="Neutral" and side=="L":
+            continue
+        arm=part+side if part!="Neutral" else part
+        if not Path(f"results/v4/heading/enrolled/{mode}_{r}_{s}.json").is_file():
+            continue
+        group="head-"+part.lower()+("-pilot" if s==155101 else "-main")
+        add(group,f"hd-{mode}-{r}-{arm}-{s}",52 if mode=="sql" else 58,
+            f"heading_run run {mode} {r} {arm} {s}")
+
+
+
+
 if Path("results/v4/decode_exchange/enrolled").is_dir():
     for s, arm, r, mode in product(range(142701,142704),
                                    ("oppF","oppL","forkF","forkL","sym","base"),R,("python","sql")):
