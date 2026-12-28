@@ -398,6 +398,22 @@ for condition in ("repeat","instruction"):
             opt="--cpus 6 --mem 96 --gpu h200" if name=="o332" else "--cpus 6 --mem 72"
             add("judge-"+condition, f"jp-{name}-{condition}", minutes, f"repeat_score run {name} {condition}", opt)
 
+if Path("results/v4/heading_tree/enrolled").is_dir():
+    for number, treatment, hand, who, task in product(
+        range(3), ("Whole","P9","P15","P12","At","Away"),"FL", R, ("sql","python")
+    ):
+        arm=treatment+hand
+        seed=(160801 if treatment.startswith("P") else 155101)+number
+        parent="minority" if treatment.startswith("P") else "heading"
+        mark=f"{task}_{who}_{arm}_{seed}"
+        if not Path(f"results/v4/heading_tree/enrolled/{task}_{who}.json").exists():
+            continue
+        if not Path(f"runs/v4/{parent}/{mark}/complete.json").is_file():
+            continue
+        group="tree-"+treatment.lower()+("-main" if number else "-pilot")
+        add(group, f"tree-{task}-{who}-{arm}-{seed}", 34 if task=="sql" else 29,
+            f"tree_score run {task} {who} {arm} {seed}")
+
 if Path("results/v4/matching/swap/enrolled").is_dir():
     tasks = ("gpqa", "rmb", "ifeval", "mbpp_plus", "math", "mmlu_pro")
     for t, name in product(tasks, ("gr8","o37","qwen3","q314","ms24","o332","q257")):
