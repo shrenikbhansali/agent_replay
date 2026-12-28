@@ -1,6 +1,6 @@
 # Checking the one-bit experiment
 
-A reviewer can recompute the public results with Python 3.10+, NumPy 1.24+ and SciPy 1.10+ on a CPU. No GPU, optimizer, hidden scoring grid, training run, paper repository or private credentials are required. Use a **new** temporary directory for the public inputs and local outputs. Only the two files pinned in `ppe.py` are downloaded (about 160 MiB). The scripts check their SHA-256 digests. Respect the original release terms. Assertions must be enabled.
+A reviewer can recompute the public results with Python 3.10+, NumPy 1.24+ and SciPy 1.10+ on a CPU. SciPy provides both assignment solvers. No GPU, private scoring grid, training run, paper repository or credentials are required. Use a **new** temporary directory for the public inputs and local outputs. Only the two files pinned in `ppe.py` are downloaded (about 160 MiB). The scripts check their SHA-256 digests. Respect the original release terms. Assertions must be enabled.
 
 ~~~bash
 sha256sum -c SHA256SUMS
