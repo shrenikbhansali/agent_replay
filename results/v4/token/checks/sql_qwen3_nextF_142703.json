@@ -1,0 +1,207 @@
+{
+  "config": {
+    "arm": "nextF",
+    "bank_design": "c5c1e5a3d4709dc31aab7cbc649e0e346f7f0e18b867875ddd55c6eea1235aa5",
+    "batch": 32,
+    "budget": 24000,
+    "cap": 224,
+    "identity": {
+      "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+    },
+    "limit": 8192,
+    "masks": "5a04e8df69218e3d8ef3832bf434681f219055957b5e89b71334d04f9dfe5a3f",
+    "mode": "sql",
+    "probe": false,
+    "protocol": "3c53da299daba490ecf53d13a713ccaf0358252881c9660cb69092ef7344f02d",
+    "reader": "qwen3",
+    "seed": 142703
+  },
+  "costs": {
+    "bird": {
+      "plain0": {
+        "capped": 0,
+        "input": 288685,
+        "n": 460,
+        "output": 20205,
+        "seconds": 115.88079188507982,
+        "tokens": "b9d5a1bb1caa5471d54b1ba3f25af7f78d6721999b7a3a7e6264ca598d98ca72"
+      },
+      "plain1": {
+        "capped": 0,
+        "input": 288685,
+        "n": 460,
+        "output": 19796,
+        "seconds": 90.42152186308522,
+        "tokens": "1ba80f7d2af83bd2ecb715c5b2f775bf1b7b0428a4ef3a9cd60724a3314fc1dc"
+      },
+      "solo": {
+        "capped": 2,
+        "input": 240191,
+        "n": 460,
+        "output": 19255,
+        "seconds": 134.55498130107298,
+        "tokens": "c3a55ac8caee81cc66990fbd4ab10dd78af47f4562bbd9a09bb5635a389eb312"
+      }
+    },
+    "spider": {
+      "plain0": {
+        "capped": 0,
+        "input": 94379,
+        "n": 305,
+        "output": 10941,
+        "seconds": 40.344599223928526,
+        "tokens": "654a2ba0019bce714eef7d27ec958570e650880b4dce7cc9f995180b197642e2"
+      },
+      "plain1": {
+        "capped": 0,
+        "input": 94379,
+        "n": 305,
+        "output": 11249,
+        "seconds": 40.16566822398454,
+        "tokens": "55eb72cc17f6642745e0bdb16e0d29b70896fda11e6992feb72e65dd4fe0e8de"
+      },
+      "solo": {
+        "capped": 0,
+        "input": 65891,
+        "n": 305,
+        "output": 10592,
+        "seconds": 50.04000544000883,
+        "tokens": "40f32400b9e2b1c293adcf48d618fbee39bfb5317e8199a282fd88447cd4fcbe"
+      }
+    }
+  },
+  "engine": {
+    "clock": "2026-12-23 23:11:59",
+    "executor_sha256": "e361ae28b8b3b34f7395f083a6c708ab2b7c26262c4aa05ae6eff6baea646f82"
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "grades": "a3ca7fcd5a147786ba8a272951171b8cf1ad8a2222df7176269ce74ffa88be74",
+  "job": "8031299",
+  "manifest": "03eba99c40e763a09ddd6550daf8302b9f34dc19a55f3f9c98e9c429fc6c8f8e",
+  "text_hash": "b3553ed55c637fdb48c84e18a99d889c8545c3ea7924dd1ad0d2bf7254a6bcb7",
+  "totals": {
+    "bird": {
+      "plain0": {
+        "counts": {
+          "strict": 317,
+          "success": 355,
+          "valid": 407
+        },
+        "status": {
+          "invalid": 47,
+          "limit": 6,
+          "ok": 407
+        }
+      },
+      "plain1": {
+        "counts": {
+          "strict": 337,
+          "success": 373,
+          "valid": 415
+        },
+        "status": {
+          "invalid": 42,
+          "limit": 3,
+          "ok": 415
+        }
+      },
+      "solo": {
+        "counts": {
+          "strict": 299,
+          "success": 343,
+          "valid": 429
+        },
+        "status": {
+          "invalid": 29,
+          "missing": 2,
+          "ok": 429
+        }
+      }
+    },
+    "spider": {
+      "plain0": {
+        "counts": {
+          "strict": 220,
+          "success": 234,
+          "valid": 279
+        },
+        "status": {
+          "invalid": 26,
+          "ok": 279
+        }
+      },
+      "plain1": {
+        "counts": {
+          "strict": 205,
+          "success": 214,
+          "valid": 269
+        },
+        "status": {
+          "invalid": 36,
+          "ok": 269
+        }
+      },
+      "solo": {
+        "counts": {
+          "strict": 229,
+          "success": 244,
+          "valid": 301
+        },
+        "status": {
+          "invalid": 4,
+          "ok": 301
+        }
+      }
+    }
+  },
+  "train": {
+    "contract": {
+      "assignments": {
+        "allF": "322ff38d7f4679d07fe3e2d29d5af090479ca34e78ead473df72d1cac2962ce6",
+        "allL": "8455648902d0c1630474067671c7d891274f8fdfea66c43674d60011313d5192",
+        "forkF": "94a265c0d6784ca7df81217b3dd813f4b0fb862f774d989275b02af9cdc8b974",
+        "forkL": "d605afa2cc1a017a710647c08b94004588f005df53dd51aebe5140a5fd72b5ee",
+        "nextF": "db4da5a751bb8a07f0ccabd76e9111430655f4731f71697ffb3edaae97ca8c91",
+        "nextL": "2735802558b73b7299e96ef99010c9f9b536cc7337d5ee74c05f8264ef729fd6",
+        "sym": "053928ad7d4b4c2adb27bb1398de2774cd2171f06d6d8603704e3d350e9fef05",
+        "tailF": "5f5971d8669c5b1b0b141d0bdfe12b18cd39c37d2a783d1071da1803d341dad7",
+        "tailL": "b1a27e3610ad116c61a08c40c175b77c2ea50de70ff60502f44b8a33317c774c"
+      },
+      "bank": "883cfca4047971961352f90c7967427602fabdf8c0005c0810901b0cdbd65d5e",
+      "counts": {
+        "only0": 78,
+        "only1": 78,
+        "tie": 364
+      },
+      "first_response": 0,
+      "longest": 855,
+      "mean_common": 4.0576923076923075,
+      "median_common": 2.0,
+      "n": 2080,
+      "percent": {
+        "all": 57.892143578625806,
+        "fork": 1.7935010223941268,
+        "next": 1.783646621172181,
+        "tail": 56.098642556231674
+      },
+      "schedule": "9332d234c8bdfecd529b96bf39b7bc52b30d0bb3a637f70dd62c621dc23e9db0",
+      "schema": "0dd84fd7e303bce147d96910e37962afbb83d17b3144bb690beea115c0ab11e4",
+      "steps": 260,
+      "total_answers": 81182,
+      "total_context": 973700,
+      "touched": {
+        "all": 46998,
+        "fork": 1456,
+        "next": 1448,
+        "tail": 45542
+      }
+    },
+    "final": "54fba9e6b5fad69efd31140ee9e353f063d86e611189c26987b7d84aa453074b",
+    "initial": "6971e5c40019a9381d3a824d7927d4b7ded15d5a3f8cd8902dd4f5df8830a024",
+    "training_seconds": 378.8709987840848
+  },
+  "verified": true,
+  "verifier": "8031615"
+}
