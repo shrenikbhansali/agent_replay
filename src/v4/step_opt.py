@@ -40,7 +40,7 @@ def current(state, ordinary, signed, step, lr):
 
 def candidate(state, rec, strength):
     """Displacement with policy gradient, holding moments fixed."""
-    g = clip(rec["b"].add(rec["h"], alpha=strength))
+    g = clip(rec["b"] + rec["h"] * strength)
     return displacement(g, state["m"], state["v"], rec["step"], rec["lr"])
 
 
@@ -55,7 +55,7 @@ def solve(state, rec, target, criterion):
         return target / full, target
     left, right = 0.0, 1.0
     best = (1.0, full)
-    for _ in range(28):
+    for _ in range(42):
         strength = (left + right) / 2
         proposed = candidate(state, rec, strength)
         val = float((proposed - rec["ordinary"]).norm())
