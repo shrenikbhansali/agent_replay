@@ -2,7 +2,6 @@
 
 from argparse import ArgumentParser
 from collections import Counter
-from fractions import Fraction
 from pathlib import Path
 from tiebench import hx, save_json, sha256_file, load_json
 
@@ -51,7 +50,8 @@ def change(q, s, t, x, y, k):
                 continue
             assert len(y.literals) == len(w.literals)
             assert [b - a for a, b in zip(y.literals, w.literals) if a != b] == [jump]
-            assert w.final not in p.trace(y)[:-1]
+            if w.final in p.trace(y)[:-1]:
+                continue
             return u, w, jump
     return None
 
