@@ -825,6 +825,18 @@ for mode in ("sql", "python"):
         )
 
 
+# Three core files and a separate five-choice grid use the same loaded model.
+for r,minutes in [
+    ("qwen3",82),("o37",98),("q314",119),("o332",182),("ms24",162),
+    ("gr8",105),("phi14",118),("gemma412",178),("q257",120),("q2514",154),
+]:
+    enrollment = Path("results/v4/answer_order/inputs")
+    if all((enrollment / f"{r}_{p}.json").is_file() for p in ("core","common")):
+        tag="ao-main" if r in ("qwen3","o37","q314","o332","ms24","gr8") else "ao-scale"
+        add(tag, f"ao-{r}", minutes, f"order_score run {r} core common",
+            "--mem 80" + (" --gpu h200" if r=="o332" else ""))
+
+
 def normalize(cmd):
     lst = shlex.split(cmd)
     if len(lst) > 2:
