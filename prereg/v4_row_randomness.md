@@ -1,0 +1,23 @@
+# How much does independence matter when each row is uniform?
+
+**28 December 2026, 14:01 UTC.** This is a sensitivity analysis on previously measured score tables, motivated by the [review](../reviews/v4/matching/codex-followup.md). We have seen all scores and the independent-draw probabilities. We have not yet calculated the new designs. Keep the existing winner results unchanged. Do not infer that any of these systems were used to construct the release.
+
+## Question
+
+A row is one prompt and one response generator. On every row keep the same uniform law over all legal assignments of opponents, down to repeated occurrences and sides. This fixes not only each expected score, but the distribution of every model's score on each row. Does the probability that the runner-up beats the released leader depend on how randomness is shared between rows?
+
+Use the five original tasks, 13 scalar models and right-on-tie rule from the existing audit. The primary pair per task is the released runner-up versus leader. Repeat for each of the other 11 challengers against that same leader. Count strict wins, ties and losses. Keep tasks separate. A challenger beating the leader is sufficient for a change at the top, but the challenger may itself lose to another model. Do not add separate adversarial maxima and call the result an attainable joint probability.
+
+## Without score access
+
+Compare independent random numbers, one random number per unique whitespace-normalized prompt across its generators and one common random number per task. For a uniform $u\in[0,1)$ choose assignment $\lfloor nu\rfloor$ of the $n$ legal options in the row. Use two predeclared enumerations. The first sorts by the tuple of incorrect response slot numbers as in the original audit. The second visits permutations of the five positions in lexicographic order, skips illegal arrangements and retains only the first occurrence of each allowed tuple. Keep the old release's order for these five occurrences. Do not optimize these orders. Integrate over the exact rational breakpoints and convolve independent blocks using integers. Verify expected scores by a separate calculation. This models reuse of a random number, not every way to seed a pseudorandom generator. A null at the prompt level is useful evidence about the scope of any effect.
+
+## With score access
+
+For one model pair at a time, how large or small could the probability be under **any** dependence between the draws? This is related to [bounds on sums with given marginals](https://arxiv.org/abs/2007.09320) and [extremal dependence](https://sas.uwaterloo.ca/~wang/papers/2015Puccetti-Wang-STS.pdf). We make no claim of priority for these general questions. Report the common-quantile coupling as one explicit witness. Seek stronger, independently checkable bounds as follows.
+
+* Let $X_i$ be the challenger's surplus in correct decisions on row $i$. A strict win requires $\sum_i X_i\ge1$. For any event of probability $p$, its contribution to the mean of $X_i$ cannot exceed the total in the top $p$ of that row's distribution, allowing a split atom. Thus the largest $p$ at which those totals sum to at least $p$ is an upper bound. Use the opposite event $\sum_i(-X_i)\ge0$ for the lower bound. Use exact fractions.
+* To show attainability, couple the upper tails to have total at least the threshold. Try adding variables in reverse rank order against the accumulated sum to keep its range small. Reserve rows with two adjacent integer outcomes. When these have enough slack, vary their conditional probabilities to offset the residual and round to the required integer sum while preserving the individual probabilities. A different sufficient construction or exact flow is admissible if documented. Complete the unused mass with its remaining marginals and select an assignment uniformly conditional on each row score. Check all rows and the tail event, with exhaustive small examples and negative tests.
+* Report as sharp only an upper bound with a valid attaining construction. Otherwise supply the proved interval between achievable and possible probabilities. An impossible overtake under any dependence is also a result. The mathematical exercise is score aware, even though the distribution on each separate row remains uniform.
+
+If any effect requires knowledge of the score table, distinguish it from the two procedural comparisons. A sensitivity result would change what we recommend publishing about benchmark randomization. It cannot contradict the existing results under independent assignment. This is a reserve analysis until it clears the manuscript's scope and clarity tests.
