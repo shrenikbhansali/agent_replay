@@ -1,0 +1,212 @@
+{
+  "config": {
+    "arm": "forkL",
+    "bank_design": "c5c1e5a3d4709dc31aab7cbc649e0e346f7f0e18b867875ddd55c6eea1235aa5",
+    "batch": 32,
+    "budget": 24000,
+    "cap": 224,
+    "identity": {
+      "chat_template.jinja": "f5186d42d99c8a0445d37fd8a6c7ccf07fe3e24a29ce622d8bd245da9507b12b",
+      "config.json": "6282ae812f9e494bd212e9a3233d68dc4d5f1e2569642423d2b79a3e80373ef8",
+      "tokenizer.json": "7738a25c46a6043a0e2e605138851baa450269ce9d800af6ca9bf6192e45510c",
+      "tokenizer_config.json": "f7a2753a4ff30657e452c8fef02b9a99a3b900ceb4c65a1e3fbea6a3bfab07a6"
+    },
+    "limit": 8192,
+    "masks": "5a04e8df69218e3d8ef3832bf434681f219055957b5e89b71334d04f9dfe5a3f",
+    "mode": "sql",
+    "probe": false,
+    "protocol": "3c53da299daba490ecf53d13a713ccaf0358252881c9660cb69092ef7344f02d",
+    "reader": "o37",
+    "seed": 142702
+  },
+  "costs": {
+    "bird": {
+      "plain0": {
+        "capped": 0,
+        "input": 283295,
+        "n": 460,
+        "output": 19065,
+        "seconds": 94.14710556901991,
+        "tokens": "1b16fd1f4efdecb5904913143b519d6cea5fd3bce24eaeb66c737c7ec58283b0"
+      },
+      "plain1": {
+        "capped": 0,
+        "input": 283295,
+        "n": 460,
+        "output": 20080,
+        "seconds": 103.1410467249807,
+        "tokens": "9c4e2844ad72f7aef70a41f85152de2fcd2258306c70227422e4d09490a9edec"
+      },
+      "solo": {
+        "capped": 3,
+        "input": 236167,
+        "n": 460,
+        "output": 21609,
+        "seconds": 147.2441280479543,
+        "tokens": "785775a46772bc322289b77fe51c550f49e7ec94df123f8117a96291a74d386e"
+      }
+    },
+    "spider": {
+      "plain0": {
+        "capped": 1,
+        "input": 92875,
+        "n": 305,
+        "output": 11131,
+        "seconds": 42.32245745102409,
+        "tokens": "961fde70424ab8858ad78c1befae90fb071da3239daaf8d0d0ffca171c88c348"
+      },
+      "plain1": {
+        "capped": 1,
+        "input": 92875,
+        "n": 305,
+        "output": 12373,
+        "seconds": 44.14428343903273,
+        "tokens": "e20a822afcb1e2f7730bf4e071913491684d44482effc1be41ec7a7401e6a5c8"
+      },
+      "solo": {
+        "capped": 2,
+        "input": 64559,
+        "n": 305,
+        "output": 13208,
+        "seconds": 68.2248807499418,
+        "tokens": "fa254b3cdafc9a88436cc23bce295c898dd873a6fa1b90b74af5853ed2ded791"
+      }
+    }
+  },
+  "engine": {
+    "clock": "2026-12-23 23:11:59",
+    "executor_sha256": "e361ae28b8b3b34f7395f083a6c708ab2b7c26262c4aa05ae6eff6baea646f82"
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "grades": "3ab6857cfe46c29c60c1e7c81096f9d19272b4db33bcf08946bddb02b84d1607",
+  "job": "8029563",
+  "manifest": "6689d8bb82dcde097e1921146c9a76a075b57815ffcd11ee6bb58f4f4112a0ec",
+  "text_hash": "262e4f901c9b70e2e26299543b0d91b0473b2502977e7f8644b249ca1cf9a2bc",
+  "totals": {
+    "bird": {
+      "plain0": {
+        "counts": {
+          "strict": 358,
+          "success": 397,
+          "valid": 435
+        },
+        "status": {
+          "invalid": 23,
+          "limit": 2,
+          "ok": 435
+        }
+      },
+      "plain1": {
+        "counts": {
+          "strict": 123,
+          "success": 132,
+          "valid": 241
+        },
+        "status": {
+          "invalid": 213,
+          "limit": 6,
+          "ok": 241
+        }
+      },
+      "solo": {
+        "counts": {
+          "strict": 114,
+          "success": 134,
+          "valid": 265
+        },
+        "status": {
+          "invalid": 186,
+          "limit": 6,
+          "missing": 3,
+          "ok": 265
+        }
+      }
+    },
+    "spider": {
+      "plain0": {
+        "counts": {
+          "strict": 238,
+          "success": 253,
+          "valid": 292
+        },
+        "status": {
+          "invalid": 12,
+          "missing": 1,
+          "ok": 292
+        }
+      },
+      "plain1": {
+        "counts": {
+          "strict": 87,
+          "success": 89,
+          "valid": 190
+        },
+        "status": {
+          "invalid": 114,
+          "missing": 1,
+          "ok": 190
+        }
+      },
+      "solo": {
+        "counts": {
+          "strict": 126,
+          "success": 135,
+          "valid": 237
+        },
+        "status": {
+          "invalid": 66,
+          "missing": 2,
+          "ok": 237
+        }
+      }
+    }
+  },
+  "train": {
+    "contract": {
+      "assignments": {
+        "allF": "568c9749b56d1706c41421af621a50b5cda6720b5d0cadec84c69ae143f903ac",
+        "allL": "c1fbce6e8e6206c6b778f9ce35948706b1a68fd18effb2252e60e03a476466f3",
+        "forkF": "9752ea62e7bed89a0e5484be5eef79ba9be99043efa992370be4701a3eb2a1d9",
+        "forkL": "37c8a2f9083fc48a967aca70e6da0973056f4e3ee82cfea36076fb7063574e58",
+        "nextF": "76e43165f5b39ff4aaaccee53f4f4e021399e1b0878df36c79c837c16f4cfda7",
+        "nextL": "06834ca9cffd025fb659926c56e827d95b74a4f3f9d647337d1937db9c25483e",
+        "sym": "bea376496e97d752340df935668c28e2650985a831f5e529183d7a5d736d7acb",
+        "tailF": "8009d9af3aca238142585bb6f2eb89aa78ee5b6aa0e071c0d75c33c80fc590f8",
+        "tailL": "b5577d27dcdf6f6fc0c3a2a5dfa77d667ab22e2a9aacbfc3a96f139e5f282427"
+      },
+      "bank": "883cfca4047971961352f90c7967427602fabdf8c0005c0810901b0cdbd65d5e",
+      "counts": {
+        "only0": 77,
+        "only1": 78,
+        "tie": 365
+      },
+      "first_response": 0,
+      "longest": 870,
+      "mean_common": 4.032876712328767,
+      "median_common": 2.0,
+      "n": 2080,
+      "percent": {
+        "all": 57.779621389245044,
+        "fork": 1.8352314151394022,
+        "next": 1.825175352590693,
+        "tail": 55.94438997410564
+      },
+      "schedule": "84ba5f1b46fc97b7b3325d8e06ffb60d3fc44948d9ad1207bbd2ab5b32487cac",
+      "schema": "0dd84fd7e303bce147d96910e37962afbb83d17b3144bb690beea115c0ab11e4",
+      "steps": 260,
+      "total_answers": 79554,
+      "total_context": 962272,
+      "touched": {
+        "all": 45966,
+        "fork": 1460,
+        "next": 1452,
+        "tail": 44506
+      }
+    },
+    "final": "a987d3189ac5f8df42198670640bf820c2b5e363aa941811b88e848c2b04b167",
+    "initial": "86093c53fde433c76407a466cd197a97d03aad31085a038b0efb5813015bc0c0",
+    "training_seconds": 332.05969719798304
+  },
+  "verified": true,
+  "verifier": "8029986"
+}
