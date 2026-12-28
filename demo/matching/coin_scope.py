@@ -1,5 +1,6 @@
 """Transfer and variance checks for a fixed two-thirds coin."""
 
+from score_columns import signed
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction as Q
@@ -40,6 +41,7 @@ def tests(key, root, header):
 
 
 def fits(grade, stat, b, a, den):
+    grade = signed(grade)
     cut = [1, (den + 99) // 100, (den + 49) // 50]
     high, low = zip(*(coin.split(x, P) for x in stat), strict=True)
     m = grade[0].shape[1]
@@ -69,17 +71,17 @@ def fits(grade, stat, b, a, den):
             )
     margins = {}
     for i, k in enumerate(cut):
-        l, h = Q(0), Q(0)
+        lower, h = Q(0), Q(0)
         for branch, w in [(0, P), (1, 1 - P)]:
             probs = [v[branch][i] for v in pair.values()]
-            l += w * max(Q(0), sum(probs) - len(probs) + 1)
+            lower += w * max(Q(0), sum(probs) - len(probs) + 1)
             h += w * min(probs)
         v = P * pair[a][0][i] + (1 - P) * pair[a][1][i]
-        assert l <= h <= v
+        assert lower <= h <= v
         margins[str(k)] = dict(
-            all=coin.interval(l, h),
+            all=coin.interval(lower, h),
             pair=coin.interval(v),
-            majority="yes" if 2 * l > 1 else "no" if 2 * h <= 1 else "open",
+            majority="yes" if 2 * lower > 1 else "no" if 2 * h <= 1 else "open",
         )
     lower = P * max(Q(0), 1 - upfail)
     assert coin.interval(lower)[0] <= margins["1"]["all"][0]

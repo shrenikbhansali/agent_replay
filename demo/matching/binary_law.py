@@ -1,5 +1,6 @@
 """Exact file probabilities for binary score tables with a common choice per item."""
 
+from score_columns import signed
 from collections import Counter
 from decimal import Decimal, localcontext
 from fractions import Fraction as Q
@@ -148,6 +149,7 @@ def split(z):
 
 def shared(rows, ks, b, a):
     # One global quantile. Only the union of the per-row breakpoints matters.
+    rows = signed(rows)
     sizes = sorted(set(map(len, rows)))
     L = lcm(*sizes)
     assert 0 < L <= 120
@@ -171,6 +173,7 @@ def shared(rows, ks, b, a):
 
 
 def product(rows, ks, b, a, weights):
+    rows = signed(rows)
     mu = {}
     var = {}
     series = []
@@ -194,6 +197,7 @@ def product(rows, ks, b, a, weights):
 
 
 def one_coin(rows, b, a, ks, rule, confidence=None):
+    rows = signed(rows)
     if rule == "grade":
         stat = [x[:, b] for x in rows]
     elif rule == "margin":
@@ -232,6 +236,7 @@ def one_coin(rows, b, a, ks, rule, confidence=None):
 
 def information(rows, b, stats):
     """Target-only conditional uplift. Verify the within-stratum formula separately."""
+    rows = signed(rows)
     p = Q(2, 3)
     extra = {}
     capacity = {}
@@ -278,6 +283,7 @@ def information(rows, b, stats):
 
 
 def independent(rows, ks, a, b):
+    rows = signed(rows)
     m = rows[0].shape[1]
     bands = []
     may = Q(0)
@@ -317,6 +323,7 @@ def independent(rows, ks, a, b):
 
 
 def analyze(rows, confidence):
+    rows = signed(rows)
     assert rows and all(
         s.dtype == np.int64 and s.min() >= 0 and s.max() <= 1 for s in rows
     )

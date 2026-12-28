@@ -154,7 +154,7 @@ def high_law(data, p, priority):
     )
 
 
-def verify(fields, claim):
+def verify(fields, claim, expected=Q(-424409, 7560)):
     p = Q(claim["p"])
     k = claim["k"]
     aux = set(claim["aux"])
@@ -192,7 +192,7 @@ def verify(fields, claim):
         extras[str(j)] = str(retained - max(k, k - 1 + delta))
     mu = sum(Q(int(np.sum(y[:, B] - y[:, A])), len(y)) for y in fields)
     loss = (p * k - mu) / (1 - p)
-    assert mu == Q(-424409, 7560) and loss >= -cut
+    assert mu == expected and loss >= -cut
     return dict(
         k=k,
         p=str(p),

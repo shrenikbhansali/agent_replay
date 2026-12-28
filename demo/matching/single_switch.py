@@ -4,6 +4,7 @@ Given a public option-score table, compute an exact pairwise lead probability
 and rigorous simultaneous bounds. Save probability endpoints rounded outwards.
 """
 
+from score_columns import signed
 import argparse
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
@@ -79,6 +80,7 @@ def interval(a, b=None):
 
 
 def conditional(rows, target, leader, weights, margins):
+    rows = signed(rows)
     n = rows[0].shape[1]
     data = {}
     for j in range(n):
@@ -103,6 +105,7 @@ def moment(x):
 
 
 def result(rows, meta, rule, p):
+    rows = signed(rows)
     a, b = meta["order"][:2]
     den = meta["denominator"]
     label = meta["names"][b]

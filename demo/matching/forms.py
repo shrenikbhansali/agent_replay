@@ -4,6 +4,7 @@ Only the designated column decides the sorting. Within a score tie, the random
 order is uniform. Each computation integrates out the entire random slate.
 """
 
+from score_columns import signed
 from collections import Counter
 from fractions import Fraction as Q
 from functools import lru_cache
@@ -96,6 +97,7 @@ def law(differences, wt, ks):
 
 
 def conditional(rows, b, a, wt, ks):
+    rows = signed(rows)
     targets = []
     moments = []
     for j in range(rows[0].shape[1]):
@@ -117,6 +119,7 @@ def conditional(rows, b, a, wt, ks):
 
 
 def describe(rows, a, b, ks, r=3, replace=True):
+    rows = signed(rows)
     assert r >= 1 and a != b
     h, low = zip(*(weights(x[:, b], r, replace) for x in rows), strict=True)
     hi, good, m1 = conditional(rows, b, a, h, ks)

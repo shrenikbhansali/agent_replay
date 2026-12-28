@@ -6,6 +6,7 @@ rounding error. Give no credit for favorable draws on other coordinates
 of those reserved rows. All eligibility and margin checks are exact.
 """
 
+from score_columns import signed
 from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction as Q
@@ -15,6 +16,7 @@ from rounding import guarantee
 
 
 def merge(rows, groups):
+    rows = signed(rows)
     out = []
     for part in bins(rows, groups):
         z = part[0].astype(np.int64)
@@ -165,6 +167,7 @@ def select(terms, a, k):
 
 
 def compute(rows, b, k=1):
+    rows = signed(rows)
     m = rows[0].shape[1]
     cols = [j for j in range(m) if j != b]
     g = [row[:, b, None] - row[:, cols] for row in rows]

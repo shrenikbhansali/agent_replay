@@ -17,6 +17,7 @@ def members(folder):
         name + ".py": (HERE / (name + ".py")).read_bytes()
         for name in (
             "balanced_files",
+            "score_columns",
             "verify_majority",
             "single_switch",
             "coin_scope",

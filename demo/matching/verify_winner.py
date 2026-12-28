@@ -44,10 +44,14 @@ def assemble(root, task):
             assert Counter(zip(b, left, strict=True)) == hist
             assert sorted(Counter(zip(gold, b, strict=True)).values()) == profile
         # Reconstruct the actual left and right indices. A tied score picks right.
-        l = np.where(left, gold, alt)
-        u = np.where(left, alt, gold)
-        assert np.all(labels[r, l] == left) and np.all(labels[r, u] != left)
-        scores = ((score[r, l, :] > score[r, u, :]) == left[None, :, None]).sum(axis=1)
+        left_id = np.where(left, gold, alt)
+        right_id = np.where(left, alt, gold)
+        assert np.all(labels[r, left_id] == left) and np.all(
+            labels[r, right_id] != left
+        )
+        scores = (
+            (score[r, left_id, :] > score[r, right_id, :]) == left[None, :, None]
+        ).sum(axis=1)
         assert scores.shape == (len(alt), 13)
         totals += scores[alt.index(old)]
         results.append(scores)
@@ -105,10 +109,10 @@ def shared(tables, leader):
 def check_schedule(z, b, a, k, s):
     """Expand into a matrix of option indices and evaluate it independently."""
     n = s["units"]
-    assert type(n) == int and 0 < n <= 100000
+    assert type(n) is int and 0 < n <= 100000
     counts = []
     for v, row in zip(z, s["counts"], strict=True):
-        assert len(row) == len(v) and all(type(r) == int and 0 <= r <= n for r in row)
+        assert len(row) == len(v) and all(type(r) is int and 0 <= r <= n for r in row)
         assert sum(row) == n
         counts.append(np.asarray(row, dtype=np.int64))
     views = [r[:, b : b + 1] - r for r in z]
@@ -197,7 +201,8 @@ def tasks(directory, store, names, quick=False):
 
 
 if __name__ == "__main__":
-    assert __debug__
+    if not __debug__:
+        raise SystemExit("Please keep assertions enabled.")
     p = ArgumentParser(description=__doc__)
     p.add_argument("store", type=Path)
     p.add_argument("--directory", type=Path, default=Path(__file__).parent / "winners")

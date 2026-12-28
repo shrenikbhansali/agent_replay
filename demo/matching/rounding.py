@@ -4,6 +4,7 @@ A positive result here certifies a law with the given row marginals. The lower
 bounds need not be attained by conditional independence or by our other laws.
 """
 
+from score_columns import signed
 from fractions import Fraction as Q
 from math import lcm
 import numpy as np
@@ -47,6 +48,7 @@ def check_slow(rows, b, p, w, split=False):
 
     An empty w specifies target-only grading (with uniform tie breaking).
     """
+    rows = signed(rows)
     m = rows[0].shape[1]
     d = m - 1
     assert Q(0) < p <= 1 and (not w or (len(w) == d and min(w) >= 0 and sum(w) > 0))
@@ -174,6 +176,7 @@ def rank_vectors(caps, credit):
 
 
 def best(rows, b, bits=16):
+    rows = signed(rows)
     m = rows[0].shape[1]
     assert 2 <= m <= 16 and len(rows) < 20000 and all(len(row) <= 120 for row in rows)
     rivals = [i for i in range(m) if i != b]

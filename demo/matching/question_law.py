@@ -5,6 +5,7 @@ Counts always refer to full vectors of assignments. Equal score summaries
 are not equiprobable unless their counts agree.
 """
 
+from score_columns import signed
 from collections import Counter
 from fractions import Fraction as Q
 from functools import lru_cache
@@ -183,6 +184,7 @@ def event(pair, rivals, a, ks, p, cutoff):
 
 
 def study(rows, group, a, b, ks, faces, budgets):
+    rows = signed(rows)
     assert len(rows) and a != b
     grouped = bins(rows, group)
     m = rows[0].shape[1]

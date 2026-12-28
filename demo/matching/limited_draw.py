@@ -4,6 +4,7 @@ The transcript can confirm reproducibility, never that coefficients were
 sampled honestly. The analysis assumes fixed scores and no seed selection.
 """
 
+from score_columns import signed
 from collections import Counter
 from fractions import Fraction as Q
 from hashlib import sha256
@@ -187,6 +188,7 @@ def ceil(x):
 
 
 def panel(rows, a, b, independently=False):
+    rows = signed(rows)
     m = rows[0].shape[1]
     assert all(
         v.ndim == 2 and v.shape[1] == m and v.dtype.kind == "i" and len(v) > 0
