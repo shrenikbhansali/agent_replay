@@ -1,0 +1,7 @@
+# Extend to the full MMLU test file
+
+**28 December 2026, 15:20 UTC.** Decision under the [answer-order plan](v4_answer_order.md). No present-study accuracy file has been computed. Qwen3 8B job 8042515 has begun model scoring. The first 128 batches in the length-sorted schedule processed 10,638 serializations in 82.08 seconds on H100. The first three models have prepared their initial inputs. The Qwen3 8B core file has 6.84 million tokens and CommonsenseQA 8.72 million. The average rate of about 130 serializations per second on the longest batches, even before considering the shorter ones, makes the full panel tractable. Subject to clock and resource availability, launch the rest of MMLU for **all ten** models. No change to the balanced panel, which remains separately reported. Every original MMLU index is assigned to one of the five batches before scoring. The four batches to add contain 75,720, 75,696, 75,696 and 75,696 presentations. Verify exact and disjoint coverage before computing metrics.
+
+For very large panels use integer convolutions on compressed binary credit histograms, certified bounds with explicit numerical error, or a separate check with exact small cases. For tables of ternary differences, constant rows can be shifted out. A union bound on a strict first-place event is allowed. Do not read a rounded zero as an impossibility.
+
+This phase uses only the local academic testing workflow. The enrollment, original choice renderings, model roster and key-aware restrictions are unchanged.
