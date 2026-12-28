@@ -82,6 +82,8 @@ def effects(x, arms=("forkF", "forkL")):
         a.update(
             next=nxt["C"],
             delta=a["C"] - nxt["C"],
+            half_minus_next=a["C"] / 2 - nxt["C"],
+            half_plus_next=a["C"] / 2 + nxt["C"],
             direct=dr["C"],
             directW=dr["W"],
             change=a["C"] - dr["C"],
@@ -130,7 +132,10 @@ def one(x, arms=("forkF", "forkL"), prompt=0):
     if "nextF" in grade:
         a["next"] = pair(grade, ("nextF", "nextL"), fields)["C"]
         a["delta"] = a["C"] - a["next"]
+        a["half_minus_next"] = a["C"] / 2 - a["next"]
+        a["half_plus_next"] = a["C"] / 2 + a["next"]
     a["last"] = pair(grade, arms, ("last", "wrong"))["C"]
+    a["exact"] = pair(grade, arms, ("string", "wrong_string"))["C"]
     for k in ("multiple", "invalid", "cap", "other"):
         a[k] = np.mean([grade[v][k].mean(-1) for v in arms], axis=0)
     for key, opposite in (("mass", "bad_mass"), ("one_token", "bad_one_token")):
@@ -148,6 +153,11 @@ def one(x, arms=("forkF", "forkL"), prompt=0):
     if "relative" in prob[arms[0]]:
         u, v = [prob[k]["relative"] for k in arms]
         a["relative"] = (u[..., 0] - u[..., 1] - v[..., 0] + v[..., 1]) / 2
+        left, right = [select("odds")[arm]["log_odds"] for arm in arms]
+        # Estimates are reported in points by default. Log odds are in nats.
+        a["log_odds_nats"] = (
+            left[..., 0] - left[..., 1] - right[..., 0] + right[..., 1]
+        ) / 200
     return a
 
 
@@ -221,10 +231,26 @@ def summary(key, x, book, draws):
     if kind in ("one", "paired", "ordinary"):
         arms = ("p100", "p0") if kind == "ordinary" else ("forkF", "forkL")
         r = [one(x, arms, j) for j in range(len(book["prompts"]))]
+        direct_solved = np.prod([r[1][v] for v in ("F1", "F2", "L1", "L2")], 0)
+        r[0].update(
+            direct_solved=direct_solved,
+            paired_solved=r[0]["pair"] * direct_solved,
+            reverse_solved=r[0]["mirror"] * direct_solved,
+        )
         for j, name in enumerate(book["prompts"]):
             if j in (0, 2, 3):
                 k = 4 if j == 3 else 1
-                for h in ("C", "W", "one_token", "bad_one_token", "relative"):
+                for h in (
+                    "C",
+                    "W",
+                    "one_token",
+                    "bad_one_token",
+                    "relative",
+                    "mass",
+                    "last",
+                    "exact",
+                    "log_odds_nats",
+                ):
                     if h in r[j]:
                         r[j]["diff_" + h] = r[j][h] - r[k][h]
             add(name, {a: v for a, v in r[j].items() if "one_token" not in a})
@@ -280,10 +306,44 @@ def summary(key, x, book, draws):
                 plus=y["C"] / 2 + z["C"],
             )
             for high, low in (("p80", "p20"), ("p65", "p35")):
-                y[high] = effects(x, (high, low))["C"]
+                if high in x["choice"]:
+                    y[high] = effects(x, (high, low))["C"]
         add("conflicts", y)
         # Fixed unadapted predictions are broadcast to all paired fits in the archive.
-        add("full", {k: a["full"].mean(-1) for k, a in x["whole"].items()})
+        utility = {k: a["full"].mean(-1) for k, a in x["whole"].items()}
+        if draw and "balance100" in x["whole"]:
+            for arm, base in (("balance100", "p100"), ("balance0", "p0")):
+                for z in (base, "p50"):
+                    utility[arm + "_minus_" + z] = utility[arm] - utility[z]
+        add("full", utility)
+        if draw and "validity" in x:
+            v = x["validity"]
+            strict = v["executable"]
+            permitted = v["permissive"]
+            assert np.array_equal(strict, v["expr0"] | v["expr1"])
+            assert np.array_equal(permitted, v["key0"] | v["key1"])
+            assert np.all(strict <= permitted)
+            rates = {}
+            both = v["valid0"] & v["valid1"]
+            for arm, val in x["whole"].items():
+                acc = val["full"].mean(-1)
+                valid = acc * (both & ~strict)
+                invalid = acc * (~both & ~strict)
+                lost = (1 - acc) * strict
+                assert np.array_equal(acc - strict, valid + invalid - lost)
+                for field, measure in (
+                    ("valid", valid),
+                    ("invalid", invalid),
+                    ("lost", lost),
+                    ("above", acc - permitted),
+                ):
+                    rates[arm + "_" + field] = measure
+            add("ceiling", rates)
+            add(
+                "novel",
+                {arm: val["full"].mean(-1) for arm, val in x["whole"].items()},
+                v["both_bad_unseen"],
+            )
     else:
         raise ValueError(kind)
     return result

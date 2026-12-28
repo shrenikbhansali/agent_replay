@@ -6,6 +6,7 @@ from collections import defaultdict
 from hashlib import sha256
 from pathlib import Path
 import json
+import secrets
 import sys
 import numpy as np
 
@@ -101,7 +102,17 @@ def bits(x):
 
 
 def order(name, n):
-    seed = int(sha((name.split("-", 1)[-1] + "-" + str(n)).encode())[:16], 16)
+    # Keep the assignment to source IDs and all original response logs private.
+    folder = RAW / "calculation_release"
+    folder.mkdir(exist_ok=True, mode=0o700)
+    k = folder / "order.bin"
+    if not k.exists():
+        with k.open("xb") as out:
+            k.chmod(0o600)
+            out.write(secrets.token_bytes(32))
+    data = k.read_bytes()
+    assert len(data) == 32 and k.stat().st_mode & 0o077 == 0
+    seed = int(sha(data + (name.split("-", 1)[-1] + "-" + str(n)).encode())[:16], 16)
     base = name.split("-", 1)[-1], n
     return ORDERS.setdefault(base, np.random.default_rng(seed).permutation(n))
 
@@ -132,7 +143,7 @@ def dump(name, arms, arrays, features):
             assert np.max(np.abs(x - out.astype(float) / scale)) <= 0.5001 / scale
         elif scale == 0:
             assert np.isfinite(x).all() and np.max(abs(x)) < 10000
-            out = x.astype("<f4")
+            out = np.round(x, 3).astype("<f4")
         else:
             raise ValueError
         npz[key] = out
@@ -185,6 +196,22 @@ def both(x, names, format_key=lambda k, j: k + str(j)):
     )
 
 
+def valid_expressions(t, masks):
+    evidence = DOC / "single_trace/correction/numerals.json"
+    path = RAW / "single_trace/correction/numerals.npz"
+    verify(evidence)
+    record = json.loads(evidence.read_text())
+    assert record["measured"] == sha(path.read_bytes())
+    with np.load(path, allow_pickle=False) as f:
+        arrays = dict(f)
+    assert digest(arrays) == record["digest"]
+    fields = record["flags"]
+    values = arrays[t]
+    assert dict(zip(fields, values.sum(0).tolist())) == record["analysis"][t]["counts"]
+    assert np.array_equal(values[:, 2:4], masks[:, :2])
+    return values, fields
+
+
 def math_data(m, n, block, arms):
     ordinary = block == "trace"
     a = load(
@@ -209,6 +236,9 @@ def math_data(m, n, block, arms):
             assert len(masks) == WIDTH[t] and (masks[ok, 0] + masks[ok, 1] == 1).all()
             arrays = dict(masks=masks, whole=both(x, full))
             fs = dict(masks=(names,), whole=(full,))
+            if source == "o37":
+                arrays["validity"], labels = valid_expressions(t, masks)
+                fs["validity"] = (labels,)
             if ordinary:
                 fields = ["value", "wrong", "true_steps", "false_steps", "other"]
                 arrays["choice"] = both(x, fields, lambda k, j: f"{k}_{j}")
@@ -338,19 +368,32 @@ def stock(m, quick):
 
 def pack(quick):
     TEMP.mkdir(parents=True, exist_ok=True)
+    HEADS.clear()
+    ORDERS.clear()
+    HASHES.clear()
     n = 1 if quick else 3
     for m in WRITERS:
-        one("one_operation", "one", m, A[:2] if quick else A, 174001, n)
+        one("one_operation", "one", m, A, 174001, n)
         math_data(m, n, "path", A + ("base",))
-        math_data(m, n, "trace", TR[:2] if quick else TR)
+        math_data(m, n, "trace", TR[:5] if quick else TR)
         replay(m, n)
         stock(m, quick)
-        if not quick:
-            one(
-                "paired_instructions", "paired", m, ("forkF", "forkL", "sym"), 178001, n
-            )
-            one("paired_instructions", "ordinary", m, TR[:5], 176001, n)
-    desc = dict(version=1, pilot=quick, prompts=MODES, files=HEADS)
+        one(
+            "paired_instructions",
+            "paired",
+            m,
+            A[:2] if quick else ("forkF", "forkL", "sym"),
+            178001,
+            n,
+        )
+        one(
+            "paired_instructions", "ordinary", m, TR[:2] if quick else TR[:5], 176001, n
+        )
+    for m in ("gr8", "q314"):
+        if quick and not (DOC / "single_trace" / (m + "_extra.json")).is_file():
+            continue
+        math_data(m, 1, "trace", TR[:3])
+    desc = dict(version=2, pilot=quick, prompts=MODES, files=HEADS)
     (TEMP / "panels_grade.json").write_text(
         json.dumps(desc, sort_keys=True, separators=(",", ":")) + "\n"
     )
