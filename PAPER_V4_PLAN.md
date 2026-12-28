@@ -10,10 +10,10 @@ The original plan below records the upgrade hypotheses that motivated the campai
 
 | Priority | [One Token](paper/branch/) | [Every Ranking](paper/matching/) |
 |---|---|---|
-| Immediate | [ ] Freeze eligible-list sampling and log exposure before training. [ ] Compare original versus redrawn first decisions alongside deliberate controls. | [ ] Supply a minimal independent public-data audit of the two headline claims. [ ] Test corrupted certificates. |
-| In parallel | [ ] Add fixed-suffix and fixed-first intervals. [ ] Compare common copy exchanges to symmetric and base writers. [ ] Complete three-seed one-pass reporting. | [x] Numerical replay. [ ] Instruction replay. [ ] Calibrated transfer against matched edits and oracle headroom on both tasks. |
+| Immediate | [x] Freeze eligible-list sampling and log exposure before training. [ ] Compare original versus redrawn first decisions alongside deliberate controls. | [x] Supply a minimal independent public-data audit of the two headline claims. [x] Test corrupted certificates. |
+| In parallel | [x] Add fixed-suffix and fixed-first intervals. [x] Compare common copy exchanges to symmetric and base writers. [x] Complete three-seed one-pass reporting. | [x] Numerical replay. [x] Instruction replay. [x] Calibrated transfer against matched edits and oracle headroom on both tasks. |
 | High upside | [ ] Test unrestricted greedy switches conditional on fitted maximum and marginal agreement on the very same problems. | [ ] Check the joint-judge certificates including limiting upper bounds and document what requires re-inference. |
-| Before circulation | [ ] Expose prompts, masks, denominators and study chronology. [ ] Lead with the factorial comparison and failing copies. | [ ] State strict minima. [ ] Pair attainability with uniform probability. [ ] Separate score use from necessity. |
+| Before circulation | [x] Expose prompts, masks, denominators and study chronology. [x] Lead with the factorial comparison and failing copies. | [ ] State strict minima. [ ] Pair attainability with uniform probability. [ ] Separate score use from necessity. |
 
 Run the targeted tests ahead of further breadth. Report results wherever they fall. Evaluate the revised anonymous packages against the open objections. Earlier claims about selecting future upgrades, broad reasoning failures and deployed utility require their own evidence.
 
