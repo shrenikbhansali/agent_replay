@@ -1,0 +1,27 @@
+# How far does the sign argument go?
+
+**28 December 2026, 13:13 UTC.** This extends the [post hoc scalar argument](v4_scalar_feedback.md) after the [technical discussion](../reviews/v4/matching/codex-technical.md). We know all the findings about one round with one query on the original 13, including the negative contributions on 45 rows under repeat constraints. We have not computed the cutoff sweep or multi-round probabilities below. Reuse the data openly. This is a mathematical and descriptive extension. It is independent of the paired challenger experiment and does not take its place.
+
+## Candidate theorem
+
+On a product of uniform permutations within sides write $X$ for the binary incumbent accuracy, $Y$ for a scalar challenger's accuracy and $G=Y-X$. Each score is the sum of equally weighted comparisons in each side group, with common positive weights allowed to differ between groups. Positions and opponents are occurrences. As before we allow repeated identifiers, but do not constrain the histogram of repeated pairs. Assume the challenger has nested win sets within each group. Equivalently for the proof it suffices that every exchange of two opponents changes the challenger's **count** by at most one.
+
+Let $h$ be any increasing (weakly monotone) function of $X$. My claim is
+
+$$0\le \operatorname{Cov}(h(X),X-Y)\le 2\operatorname{Cov}(h(X),X).$$
+
+The same holds if $h$ depends on the group or row accuracies and is increasing in each one. This permits selection on a whole test, as well as dependence across rows in the selected law. Accuracy in a whole test is measured using the same aggregation weights on both sides. A probability law with density decreasing in the old model's score(s) therefore increases the expected challenger-minus-incumbent gap by between zero and twice the fall in the incumbent's accuracy. This does not constrain a comparison between outsiders.
+
+To prove this, let $Z$ be an additive score, let $g$ index a side group of size $c_g$, and let $D_{ij}Z$ denote the current score minus the score after transposing two opponents in $g$. We have $\sum_{i<j\in g}D_{ij}Z=c_g(Z_g-EZ_g)$ pointwise, by summing the off-diagonal terms of the additive assignment. Subtract the mean, multiply by any function $H$ and use symmetry of each transposition to obtain
+
+$$\operatorname{Cov}(H,Z)=\frac12 E\sum_g \frac1{c_g}\sum_{i<j\in g} D_{ij}H D_{ij}Z.$$
+
+Take $H=h(X)$. If $D_{ij}H\ne0$ the incumbent count changes in the same direction by an integer of magnitude at least one. The challenger count can change by at most one. The desired bounds hold termwise. No smoothness, approximate independence of positions or assumption about how well models agree is required. A one-step renewal with a probability increasing in accuracy gives the negative of this covariance for $X-Y$. A threshold test and a random subset of positions with renewal after sufficiently many successes are examples.
+
+For repeated updates use one new random position per round, keeping the same incumbent, with a fresh proposal from the base measure $\mu$. Start from $\mu$. If the chance of updating is $p(X)$ then the next density is $r_{t+1}(X)=(1-p(X))r_t(X)+E_\mu[p r_t]$. The starting density is 1. Thus a rule increasing in $X$ gives a decreasing density for every fixed number of rounds, and a decreasing rule gives an increasing density. This gives a comparison with the original measure, not monotonicity in time. In a finite state space, positive $p$ throughout gives limiting mass proportional to $\mu/p$. If any states have $p=0$ they are absorbing and the limiting distribution starting at $\mu$ is the restriction of $\mu$ to those states. Protecting the query as in the [previous result](v4_guarded_refresh.md) preserves the law at every fixed round with fresh independent query choice. A rule informed by the entire prior transcript requires a different analysis.
+
+## Checks and empirical question
+
+1. Verify the identity **as integers** on every public row for all of the 13×12 ordered comparisons and all five nonconstant threshold functions $1[X\ge k/5]$. Use the complete within-side support, its actual reported subset, and a deliberate checkerboard violation. Check both bounds, equality cases, and whether mixing the thresholds reproduces the previous single-query formula. Show numerical exceptions for the released support and retain all counts.
+2. On the reported legal supports, report task and five-task effects for all thresholds. Compare redraw on an old win and on a miss after 1, 2, 3, 5, 10 rounds and at the analytic limit. Show the released top two by task against uniform, both expected gaps and strict/tied probabilities, including any case where repeated selection **does not** produce a reversal. Enumerate and convolve integers without smoothing. Use the same model pair and task weights as [the first result](v4_one_bit_law.md). Count strict macro expected reversals for all ordered pairs. Preserve the distinction between a gap in expectation and a file-level reversal. Label all of this a hypothetical repeated curation process over the same finite responses and scores.
+3. Use an independent verification for curves or outcomes elevated to the manuscript. Include a small hand-checkable example hitting each bound. The broader theorem can replace the special-case derivation if valid. Include a repeated-collection figure or outcome only if it materially clarifies what the first-round headline does and does not imply. A simulated rule does not establish the original data collection mechanism.

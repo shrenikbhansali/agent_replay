@@ -1,0 +1,130 @@
+"""Offline packet for review of a paper with the actual supplement sources.
+
+Keep the prompt isolated from all previous reviews and any local identifiers.
+Inputs are the anonymous review PDF and the public archives in its paper folder.
+"""
+
+import argparse
+import json
+from pathlib import Path
+from zipfile import ZipFile
+
+from packet import HERE, digest, render
+
+
+def excerpt(filename, raw, archive):
+    """Keep the limiting order, without supplying MB of repetitive integers."""
+    x = json.loads(raw)
+    if filename == "multipliers.json":
+        selected = {}
+        for task, groups in x.items():
+            cases = json.loads(archive.read(task + "_records.json"))["cases"]
+            selected[task] = {}
+            for name, values in groups.items():
+                case = cases[name]
+                k = next(
+                    i
+                    for i, r in enumerate(case["records"])
+                    if r["order"] == case["bound"]["order"]
+                )
+                assert len(values) == len(case["records"]) == 720
+                selected[task][name] = {"index_in_full_file": k, "entry": values[k]}
+        return selected
+    assert filename.endswith("_records.json")
+    for case in x["cases"].values():
+        assert len(case["records"]) == 720
+        limited = [s for s in case["records"] if s["order"] == case["bound"]["order"]]
+        assert len(limited) == 1
+        case["records"] = limited
+    return x
+
+
+def describe(z, used):
+    items = [f"[[archive {z.name}]]"]
+    with ZipFile(z) as archive:
+        files = sorted(archive.namelist())
+        digests = {k: digest(archive.read(k)) for k in files}
+        assert len(files) == len(digests)
+        assert {
+            r[66:]: r[:64] for r in archive.read("SHA256SUMS").decode().splitlines()
+        } == {k: h for k, h in digests.items() if k != "SHA256SUMS"}
+        for k in files:
+            part = archive.read(k)
+            ref = f"{z.name} / {k}"
+            items.append(f"[[{ref}]]")
+            if digests[k] in used:
+                items.append(f"Identical bytes supplied above at {used[digests[k]]}.")
+                continue
+            used[digests[k]] = ref
+            if len(part) > 100000 and k.endswith(".json"):
+                items.append(
+                    "EXCERPT. The complete archive has all 720 orders per case. This display retains "
+                    "the record for the limiting order in each case and the corresponding multiplier. "
+                    "The archive digest above covers the complete file."
+                )
+                items.append(
+                    json.dumps(excerpt(k, part, archive), separators=(",", ":"))
+                )
+            else:
+                items.append(part.decode("utf-8"))
+    return "\n".join(items)
+
+
+def build(folder, dest):
+    paper = folder.name
+    src = folder / "build/review" / (paper + ".pdf")
+    zs = [folder / "supplement.zip"]
+    if paper == "matching":
+        zs.append(folder / "feedback.zip")
+    else:
+        assert paper == "branch"
+    packet = dest / "packet"
+    render(src, packet)
+    name = packet / "submission.txt"
+    article = name.read_text(encoding="utf-8")
+    standard = (HERE / "REQUEST.md").read_text(encoding="utf-8")
+    assert article.startswith(standard)
+    used = {}
+    body = (
+        (HERE / "ARTIFACT_REQUEST.md").read_text(encoding="utf-8")
+        + article[len(standard) :]
+        + "\n\n[[SUPPLEMENTAL MATERIAL]]\n"
+        + "\n\n".join(describe(z, used) for z in zs)
+    )
+    for bad in [
+        "/home/",
+        "/storage/",
+        "/scratch/",
+        "git@",
+        "agent_replay",
+        "research-acl-",
+        "codex-initial.md",
+        "followup.md",
+    ]:
+        assert bad not in body
+    assert body.count("[[SUPPLEMENTAL MATERIAL]]") == 1
+    name.write_text(body, encoding="utf-8")
+    (dest / "replies").mkdir()
+    prompt = (HERE / "REVIEWER.md").read_bytes()
+    (dest / "system.md").write_bytes(prompt)
+    info = {
+        "task": paper,
+        "pages": body.count("[[page "),
+        "sources": {p.name: digest(p.read_bytes()) for p in [src, *zs]},
+        "system": digest(prompt),
+        "images": digest(
+            b"".join(p.read_bytes() for p in sorted(packet.glob("p-*.jpg")))
+        ),
+        "input": digest(body.encode()),
+        "bytes": len(body.encode()),
+    }
+    (dest / "manifest.json").write_text(json.dumps(info, indent=2) + "\n")
+    print(json.dumps(info))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("paper_folder", type=Path)
+    parser.add_argument("output", type=Path)
+    a = parser.parse_args()
+    build(a.paper_folder, a.output)
