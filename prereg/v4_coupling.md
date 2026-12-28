@@ -1,0 +1,36 @@
+# Is the pairing itself learned?
+
+28 December 2026 UTC. Before these updates. This is a harder question than [recovering a rejected alternative](v4_fallback.md) or [changing opponents at evaluation](v4_ppe_matching.md). We already know both versions of the public data findings, including the [transfer limit](v4_ppe_transfer.md). Can learners acquire a record of an arbitrary relation **after controlling the roles of every answer and the first gradient**? A negative result would distinguish learning the two marginal distributions from learning their pairing.
+
+## Matched constructions
+
+Use [the frozen four-answer cohorts](v4_fallback.md), the existing prompt disjointness checks, complete untruncated contexts, descending strict grade order A > B > C > D and the same ordered input arrays. H4 train and test with the revised UltraFeedback grades, and human-rated HelpSteer train and validation with four attributes. Model subjects are Qwen3-8B and OLMo 3 7B. Seeds 149101, 149102, 149103. First seed is a feasibility and effect-size preview. Report all three for every main panel, including the first. These cohorts, models and questions are shared with earlier work.
+
+| Pairing | Correct comparisons in the loss | Labels per answer | Rank separations |
+|---|---|---|---|
+| M | A beats C, B beats D | A+, B+, C−, D− | 2, 2 |
+| N | A beats D, B beats C | A+, B+, C−, D− | 3, 1 |
+
+Use the random complementary schedules from the [fallback enrollment](../src/v4/fallback_data.py), including the unordered blocks. For each prompt an independent assignment within its block selects M for X and N for Y, or vice versa. Hold it fixed across the two epochs. Each optimizer step has 16 prompts with M and 16 with N in each arm. Thus every step uses identical prompts, response tokens, positive and negative multisets, and counts of all four rank comparisons. The grade pairs **on an individual prompt** differ. There is no change in any answer's role and neither learner sees rank, grade or source fields. Forward order is the same within all microbatches. The only change is how four independently computed scores enter the loss.
+
+For each prompt define $s_i=\beta(\log\pi(i\mid q)-\log\pi_0(i\mid q))$ including EOS, with $\beta=0.05$. Let $u=s_A-s_B$, $v=s_C-s_D$, $g=(s_A+s_B-s_C-s_D)/2$. For either pairing the two preference margins sum to $2g$. Their individual values are $g\pm(u-v)/2$ for M and $g\pm(u+v)/2$ for N. The mean logistic loss for margins $g\pm h$ is
+
+$$L(g,h) = \tfrac12[-g+\log 2+\log(\cosh g+\cosh h)].$$
+
+Hence M has strictly smaller fitted loss exactly when $uv>0$. The signed mean margin cannot identify the pairing on a given model. At the reference, both losses and their first derivatives are identical. Their second-order difference $L_M-L_N$ is $-uv/8$ near zero. It is an empirical question whether the resulting change in incentives is measurable after actual optimization. No assumption that the gap persists, or that low loss everywhere precludes it, follows from these identities.
+
+## Update control
+
+Train paired LoRA models with the same [implementation](../src/v4/uf_network.py), 32 prompts per update, two epochs, no adapter dropout. Use the stored `fall-base` reference, with the following explicit precaution against rounding differences. For the shared first update compute log probabilities once in the actual training layout and use their detached values as the reference on those 32 prompts. Check both objectives and gradients with respect to those scores before making one update. Use that same reference for those prompts on both passes. Save the adapter, optimizer and random states in memory at that point and fork both learners from exactly this state on the same device. Log the deviation from the cached evaluation reference, initial and fork digests, optimizer checks, learning rate and loss traces, first two steps, and the final scoring checks. Use the common evaluation layout and original cached reference to measure all test outcomes. Report numerical discrepancies without interpreting variation across hardware as a model effect. If resources are constrained, preserve both corpora and both model families in the first seed before scaling.
+
+## Primary test
+
+Given any one fit and the two winners and losers on a prompt, guess M if $uv>0$, N if $uv<0$, half credit at zero. Report the mean percent correct across training prompts, equal arm weights and equal training seed weights, separately for each model and dataset. A fixed quality function can have strong preferences within both pairs. The random assignment is critical. The two arms teach opposite assignments for every prompt, so identical scorers always average 50%. Test a sharp null of no effect of assignment by reorienting the unordered blocks independently, respecting both passes, using 10,000 Monte Carlo draws and the plus-one two-sided test. Adjust the four primary tests by Holm's method (familywise 0.05). Require all four estimates above 50% with adjusted rejection and stable direction by seed to claim replicated recovery. Give estimates even if precise equivalence to chance is unsupported. Treat the fitted systems as fixed when resampling prompts, and show each seed. Include the assignment-independent placebo vector. Do not count arms, seeds or prompt blocks as independent policy samples.
+
+## Limits and interpretation
+
+* Give the mean paired loss advantage of the taught over the untaught pairing and the accuracy difference of those two pair tests on each trained model. The former is signed toward the taught pairing. The latter need not be positive even if pairing recovery works. Check that all mean score margins agree and test the sign decoder against a direct logistic calculation. Report recovery using raw sequence likelihood, per-token gain, and per-token likelihood. Report whether either winner ordering or loser ordering alone predicts assignment. Include a baseline using the pre-update score and a test excluding the shared first batch. The main analysis uses every training prompt.
+* On both fitted and held-out lists, give agreement with each of the six grade relations, all four winner-versus-loser comparisons, full-list top-one accuracy and accuracy when A is unavailable. Report the magnitude of within-prompt disagreement between the two arms and whether the M and N tests reverse model rankings. Outcome differences on held-out prompts are descriptive. No meaningful assignment of a training pairing exists there. This is a study of model scores on supplied responses. No claim about free generation, broad preference quality or personal data follows.
+* If recovery is weak, examine whether little signal survives after the first step and whether tests on changing the negative give a different answer. A larger intervention can separately test a systematic rule, e.g. matching by answer length, and the all-crossed objective. Do not replace the random result with a selected rule.
+
+The source data and model family comparisons are controlled small updates. Related methods include [DPO](https://arxiv.org/abs/2305.18290), [distributional alignment via optimal transport](https://arxiv.org/abs/2406.05882) and [GroupDPO](https://arxiv.org/abs/2604.15602). These are motivation for isolating the role of a coupling in learning. Any novelty claim would need a separate comparison.
