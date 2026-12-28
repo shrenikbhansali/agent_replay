@@ -1,0 +1,17 @@
+# A single-file audit and a like-for-like comparison
+
+**28 December 2026, 14:59 UTC.** This responds to a [follow-up request](../reviews/v4/matching/codex-coin.md) about auditability. These are exploratory calculations on public tables, after seeing the scores, conditional means and overall effects of [the two-thirds coin](v4_single_switch.md). We know every observed score and many randomization probabilities. We do not know the actual assignment law for any historical file, which rules out inferring misconduct. The audit is for a new instance of a precisely specified design.
+
+## A prospective design check
+
+For a single task with a fixed roster, suppose the announced procedure samples an independent uniform legal option on each row. Confirm in advance the full table of each model's decisions on each option. For scalar models this requires no additional inference when all response scores are available. For joint judges it can require more ratings. Use integer probability convolution on every individual model total. Flag a file if any model's upper or lower inclusive tail probability under that law is at most $0.05/(2M)$, where $M$ models are in the roster. This controls familywise flag probability within a task under that null. The method never needs to know a target or rival. It does not apply without adjustment to drawing laws with different supports, selection on observed data, or dependence between repeated prompts.
+
+For both original and joint panels over all five tasks, report exact size contributions from the discrete cutoffs and the sum bound for the roster. Include the number of historical scores outside those bands as a calibration illustration without a historical p-value claim. For each of the **ten** earlier runner-up examples on these panels, under the own-score rule, give a rigorous lower bound on the audit's power based on the target alone. Also report the joint probability that the target wins and evades the audit, or an upper bound. The previously reported conditional means make high power plausible. If the rule fails, show that too. Extend the same audit to the GPQA joint repeat and instruction replay. The reference law always refers to the table used to score. Compare the threshold width to actual shifts. Give all roster-level results with multiplicity adjustment across all ten panels as a sensitivity check.
+
+## Compare the same win event and expose the tail arithmetic
+
+For the original GPQA case, show the twelve conditional failure probabilities in both branches, as requested. The upper and lower bounds should reconstruct the earlier interval. For the same runner-up under independent sampling give a positive lower as well as upper bound on strict first place, where possible. If a rival C spoils a strict win over A then B>A and C≥B. Thus $u(B-A)+v(C-B) \ge u$ for nonnegative integers u,v. Test $(u,v)$ in $(1,1),(2,1),(3,1),(4,1),(3,2),(5,2)$ and sum the minimum upper bounds against each rival. Tighten using a bivariate calculation if helpful. This is a finite probability bound. Choosing valid inequalities after seeing the scores requires no statistical multiplicity correction.
+
+## Prevention
+
+State a score-blind way to obtain the specified joint law. Also explain what changes if one averages over all legal options, and why a file that passes the audit cannot certify the randomization mechanism. Keep the negative controls, practical effort and fixed-panel limitations as part of the result.
