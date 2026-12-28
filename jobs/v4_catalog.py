@@ -417,6 +417,15 @@ if Path("prereg/v4_scale_controls.md").is_file():
 
 
 
+if Path("results/v4/minority/enrolled").is_dir():
+    for s,p,side,mode,r in product(range(160801,160804),(9,15,12),"FL",("sql","python"),R):
+        arm=f"P{p}{side}"
+        if not Path(f"results/v4/minority/enrolled/{mode}_{r}_{s}.json").is_file():
+            continue
+        group="mi-"+("end" if p!=12 else "center")+("-pilot" if s==160801 else "-main")
+        add(group,f"mi-{mode}-{r}-{arm}-{s}",57 if mode=="sql" else 63,
+            f"minority_run run {mode} {r} {arm} {s}")
+
 if Path("results/v4/heading/enrolled").is_dir():
     for s,part,mode,side,r in product(range(155101,155104),("Whole","At","Away","Neutral"),("python","sql"),"FL",R):
         if part=="Neutral" and side=="L":
