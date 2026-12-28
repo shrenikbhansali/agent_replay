@@ -929,7 +929,57 @@ def verify_plus():
         assert all(z["reverse"]["event"]["n"] == 0 for z in p["events"].values())
 
 
+def verify_release():
+    """Regenerate both anonymous packages and compare every member bytewise."""
+    from subprocess import run
+    from sys import executable
+    from tempfile import TemporaryDirectory
+    from zipfile import ZipFile
+
+    for name in ("README.md", "PUBLIC_LISTS.md", "examples.py", "audit_writer.py",
+                 "writer.py", "lists.py", "history.py", "comparisons.py", "cross_checks.py"):
+        digest("demo/branch/" + name)
+    with TemporaryDirectory() as tmp:
+        for short, script in [("supplement", "pack_writer"), ("lists", "pack_gen")]:
+            source = f"demo/branch/{script}.py"
+            digest(source)
+            digest(f"paper/branch/{short}.zip")
+            archive = Path(tmp) / (short + ".zip")
+            run([executable, ROOT/source, archive], capture_output=True, check=True)
+            with ZipFile(archive) as a, ZipFile(HERE/archive.name) as b:
+                assert a.namelist() == b.namelist()
+                for name in a.namelist():
+                    assert a.read(name) == b.read(name), name
+    digest(path("writer_audit/aggregates"))
+    sample = read("wild/sample")
+    assert sample["spec"]["plan"] == digest("prereg/v4_wild.md")
+    assert sample["spec"]["manifest"] == digest(path("gs/release"))
+    assert sample["spec"]["census"] == digest(path("gs/census"))
+    for name, code in sample["spec"]["sources"].items():
+        assert code == digest("src/" + name + ".py")
+    digest(path("math_development"))
+    digest("prereg/v4_wild_factorial.md")
+    assert sample["n_banned"] == 4018
+    a, b = (sample[k]["chosen"] for k in ("training", "test"))
+    assert (a["n"], a["unique"], a["count_ties"]) == (2048, 1952, 753)
+    assert (b["n"], b["unique"], b["count_ties"], sample["exact_rational"]) == (640, 640, 0, 341)
+    for k in READERS:
+        for n in range(162101, 162104):
+            earlier = read(f"wild/enrolled/{k}_{n}")["train"]
+            extended = read(f"wild_factorial/enrolled/{k}_{n}")
+            assert earlier["inputs"] == extended["inputs"]
+            assert earlier["steps"] == extended["steps"] == 512
+            arms = extended["arms"]
+            assert arms["Shared"]["changed"] == 753
+            assert arms["Shared"]["mask"]["answers"] == earlier["total_answers"]
+            assert arms["Restore"]["changed"] == earlier["changes"]["Draw"]
+            assert arms["Restore"]["mask"] == arms["Whole"]["mask"]
+            assert arms["Restore"]["history"] == arms["Whole"]["history"]
+            assert arms["Whole"]["changed"] == 0
+
+
 def verify():
+    verify_release()
     verify_plus()
     verify_regex()
     for t in TASKS:
