@@ -10,7 +10,7 @@ In a separate [calibration experiment](../../prereg/v4_incumbents.md) the scores
 
 ## Check GPQA independently
 
-[Download the anonymous supplement](supplement.zip) and follow its README. The [two-command guide](../../demo/matching/GPQA.md) also works from the demonstration source directory. To regenerate the ZIP from this paper directory run `python3 ../../demo/matching/pack_gpqa.py supplement.zip`. This supplement verifies the scalar GPQA construction and the uniform strict-reversal calculation. Reconstructing the separate joint-judge evidence requires additional data and model inference.
+[Download the anonymous supplement](supplement.zip) and follow its README. The [two-command guide](../../demo/matching/GPQA.md) also works from the demonstration source directory. To regenerate the ZIP from this paper directory run `python3 ../../demo/matching/pack_gpqa.py supplement.zip`. The scalar GPQA construction and uniform strict-reversal calculation are reproducible directly from public data. `python3 audit_joint.py --negative` independently checks 2,880 sets of aggregate scores and the arithmetic of four sharp bounds. That pass assumes the group counts and maxima. Regenerating them requires the underlying grids. We separately enumerated the legal choices against the original private grids, then used the extracted archive's `find_joint.py` to [recover all 2,880 margins again](../../results/v4/matching/swap/incumbents/reconstruction.json) from those grids without any of our earlier choices. A different numerical grid can give different results.
 
 ## Build from aggregate records
 
