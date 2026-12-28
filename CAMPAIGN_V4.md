@@ -1068,3 +1068,11 @@ For a direct comparison, randomized complementary assignments hold both input se
 
 - Use a CPU allocation for `python3 -m v4.runner enroll`. Submit group `runner`, then run `python3 -m v4.report_runner` with and without `--check`.
 - Independently on CPUs, `python3 -m v4.fallback_data hs` and the corresponding `uf` command use the full response context under both tokenizers. Submit groups `fall-base`, `fall-pilot`, `fall-main` in that order as the corresponding prerequisites land. `fall-stop`, `fall-list` and `fall-winner` can run after the reference. Example report command after both assignments complete is `python3 -m v4.report_fallback hs qwen3 --n 1`. Repeat with `--n 3`, then `--extra stop list winner` and `--check`. This trial saves digests and scores rather than large optimizer files.
+
+### 01:02 UTC · Can we remove identical pairs and still overstate performance?
+
+[Proposed analysis](prereg/v4_incidence.md) · [Reconstruct the training populations](src/v4/incidence_data.py) · [Estimator](src/v4/incidence_stats.py)
+
+An initial exact lookup against the frozen assignment finds 901 historical strict comparisons that share the preferred answer but have a different alternative in the new strict training file. Of these, 243 were sampled into the 16,384-example natural panel before any of the modern models were trained. The others were eligible but not sampled. Compare these and 513 unchanged pairs (142 sampled). Reconstruct a second sample of strict H4 preferences split on which of two independently chosen subsets included the row, and a separate test of human-voted Arena preferences. The first group is particularly useful because excluding entire identical pairs does not eliminate the shared answer. The controlled fallback trial above tests a different claim about alternate negatives. We have verified the six first-seed adapter sources and auxiliary checks on tiny fixtures. No outcomes yet.
+
+Run `python3 -m v4.incidence_data` once in a CPU allocation, `reuse` and `reuse-rep` for GPUs as the corresponding initial fits complete, then `python3 -m v4.report_incidence qwen3 --n 1` and equivalent checks for OLMo and all seeds, with `--check` for verification.

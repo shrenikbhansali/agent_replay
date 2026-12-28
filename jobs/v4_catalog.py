@@ -178,6 +178,17 @@ if Path("results/v4/orientation_trial/complete/enrollment.json").exists():
         )
 
 
+if Path("results/v4/incidence/enrollment.json").is_file():
+    for j,r in product(range(1,4),R):
+        if j==1:
+            add("reuse", f"reuse-{r}-ref", 41, f"incidence_score {r} ref 0")
+        for arm,prefix in (("natural",f"order/{r}/natural_00p_{143100+j}"),
+                           ("h4",f"channels/{r}/h4_pp_{145800+j}"),
+                           ("votes",f"channels/{r}/votes_p_{145800+j}")):
+            if Path(f"runs/v4/{prefix}/fit.json").is_file():
+                group="reuse" if j==1 else "reuse-rep"
+                add(group, f"reuse-{r}-{arm}-{j}", 49, f"incidence_score {r} {arm} {j}")
+
 for task,r in product(("uf","hs"),R):
     if Path(f"results/v4/fallback/{task}/enrollment.json").exists():
         add("fall-base", f"fall-{task}-{r}-base", 23, f"fallback_fit {task} {r}")
