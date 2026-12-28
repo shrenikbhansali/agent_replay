@@ -901,10 +901,62 @@ def feedback_tables():
     rows("fb_tails", runner)
 
 
+def cutoff_tables():
+    x = read("feedback/monotone")
+    y = read("feedback/monotone_check")
+    z = []
+    c = []
+    for t in TASKS[:-1]:
+        doc = x["tasks"][t]
+        s = doc["cuts"]["legal"]
+        g = np.array(s["gain_pp"])[:, ~np.eye(13, dtype=bool)]
+        c.append(
+            [
+                LABEL[t],
+                *["%.3f" % q for q in g.min(1)],
+                sum(s["lower_fail"]),
+                sum(s["upper_fail"]),
+            ]
+        )
+        if z:
+            z.append(r"\midrule")
+        for j, r in enumerate(["uniform", "1", "2", "3", "5", "10", "limit"]):
+            k = r if j == 0 else "win_" + r
+            a = doc["tails"][k]
+            b = y[t]["literal"][k if j else "original"]
+            label = "Limit" if r == "limit" else 0 if j == 0 else r
+            line = [LABEL[t] if j == 0 else "", label]
+            for table, cell in [(doc["tails"], a), (y[t]["literal"], b)]:
+                other = table["miss_" + r] if j else cell
+                line += [
+                    "%+.3f" % cell["runner_gap_pp"],
+                    sci(cell["runner"]),
+                    sci(cell["tie"]),
+                    sci(other["runner"]),
+                ]
+            z.append(line)
+    rows("fb_many", z)
+    rows("fb_cut", c)
+    track = []
+    for k in ("1", "2", "3", "5", "10", "limit"):
+        r = x["mean"]["contrasts"][k]
+        track.append(
+            [
+                "Limit" if k == "limit" else k,
+                f"{r['average']:.3f}",
+                f"{r['own']:.3f}",
+                r["reversed"],
+                r["clear"],
+            ]
+        )
+    rows("fb_rounds", track)
+
+
 def run(check):
     verify()
     figure_feedback()
     feedback_tables()
+    cutoff_tables()
     measured()
     certified_margins()
     review_checks()

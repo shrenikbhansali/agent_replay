@@ -77,3 +77,7 @@ PY
 ~~~
 
 Each gap is in percentage points and subtracts the released leader from the released runner-up. The next numbers are probabilities in [0,1]. A strict pairwise win can occur while a third model leads both. All update procedures are hypothetical. Repeating these updates can change the distribution even when each update uses only one old decision. The random-start guarantee for the protected alternative applies at each fixed round when each new query position is independent and the decision uses only its current pair. It does not cover arbitrary use of accumulated information.
+
+## Comparing two machines
+
+For the same implementation and inputs, compare counts, categorical results and integer-based strict and tie probabilities exactly. Evaluate derived floating-point summaries separately. We reran the complete package on two CPU architectures. They agreed exactly on all cutoffs, signs and reported strict and tie probabilities. The largest absolute difference in the other summaries was below `5e-16`. A tolerance of `2e-11` on those summaries was ample. A difference on a discrete result requires investigation. Do not compare a hash of the printed decimals across numerical libraries as the sole check.

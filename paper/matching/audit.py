@@ -975,11 +975,100 @@ def verify_refresh_proposal():
         )
 
 
+def verify_cutoff():
+    import numpy as np
+
+    for f in ("monotone_refresh", "monotone_check"):
+        filehash("prereg/v4_" + f + ".md")
+    x = read("feedback/monotone")
+    y = read("feedback/monotone_check")
+    first = read("feedback/public")
+    assert set(x["tasks"]) == set(y) == set(TASKS[:-1])
+    counts = {"free": [0] * 5, "legal": [0] * 5}
+    for t, z in x["tasks"].items():
+        base = first["tables"][t]
+        a, b = z["leader"], z["runner"]
+        assert (a, b) == (base["leader"], base["runner"])
+        assert z["names"] == base["names"]
+        assert z["rows"] == base["n"]
+        for half, block in z["cuts"].items():
+            gain = np.asarray(block["gain_pp"])
+            bound = np.asarray(block["own_pp"])
+            assert gain.shape == bound.shape == (5, 13, 13)
+            assert not gain.diagonal(axis1=1, axis2=2).any()
+            report = y[t]["bounds"][half]
+            assert report["tests"] == report["interior"] == 5 * 13 * 12
+            for v, name in [
+                (gain, "minimum_numerator"),
+                (2 * bound - gain, "slack_numerator"),
+            ]:
+                mn = v[:, ~np.eye(13, dtype=bool)].min()
+                assert report[name] > 0
+                near(mn, 100 * report[name] / report["scale"])
+            q = [sum(block[k]) for k in ("active", "lower_fail", "upper_fail")] + [
+                block["any_negative"],
+                block["any_excess"],
+            ]
+            counts[half] = [a + b for a, b in zip(counts[half], q)]
+        score = z["score_pp"]
+        for j, k in enumerate(["uniform", "miss", "win"]):
+            name = "uniform" if not j else k + "_1"
+            np.testing.assert_allclose(
+                score[name], base["expected"][j], rtol=0, atol=1e-9
+            )
+            q = base["tails"][k]["runner"]
+            assert z["tails"][name]["runner"] == q["strict"]
+            assert z["tails"][name]["tie"] == q["tie"]
+        delta = np.asarray(score["win_1"]) - score["miss_1"]
+        np.testing.assert_allclose(
+            delta - np.diag(delta)[:, None],
+            2 * np.mean(z["cuts"]["legal"]["gain_pp"], axis=0),
+            rtol=0,
+            atol=1e-9,
+        )
+        expected = (base["decisions"][b] - base["decisions"][a]) * 20 / z["rows"]
+        near(expected, y[t]["literal"]["original"]["runner_gap_pp"])
+        for series in (y[t]["literal"], z["tails"]):
+            assert len(series) == 13
+            for k, g in series.items():
+                p = [g[v] for v in ("incumbent", "runner", "tie")]
+                assert min(p) >= 0
+                near(sum(p), 1)
+                if series is z["tails"]:
+                    near(g["runner_gap_pp"], score[k][a][b] - score[k][a][a])
+    assert counts["free"] == [304608, 0, 0, 0, 0]
+    assert counts["legal"] == [294924, 128, 106, 52, 42]
+    avg = x["mean"]
+    for k, v in avg["score_pp"].items():
+        np.testing.assert_allclose(
+            v,
+            np.mean([z["score_pp"][k] for z in x["tasks"].values()], axis=0),
+            atol=1e-9,
+            rtol=0,
+        )
+    for k, c in avg["contrasts"].items():
+        a, b = [np.array(avg["score_pp"][p + "_" + k]) for p in ("win", "miss")]
+        u, v = [m - np.diag(m)[:, None] for m in (a, b)]
+        near(c["own"], np.diag(b - a).mean())
+        near(c["average"], (u - v)[~np.eye(13, dtype=bool)].mean())
+        assert (
+            int(np.sum((np.minimum(u, v) < -1e-8) & (np.maximum(u, v) > 1e-8)))
+            == c["reversed"]
+        )
+    for t in TASKS[:-1]:
+        for s in (x["tasks"][t]["tails"], y[t]["literal"]):
+            g = s["win_5"]
+            assert (g["runner"] > 0.5) == (g["runner_gap_pp"] > 0) == (t == "ifeval")
+    near(x["tasks"]["ifeval"]["tails"]["win_5"]["runner"], 0.5067277613582231)
+    near(y["ifeval"]["literal"]["win_5"]["runner"], 0.510325939390277)
+
+
 def verify():
     for panel in ("public", "expanded", "joint", "initial"):
         verify_law(panel)
     verify_outsiders()
     verify_refresh_proposal()
+    verify_cutoff()
     verify_rechecks()
     verify_precisions()
     verify_committee()

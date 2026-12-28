@@ -197,6 +197,10 @@ def panel(data, table):
         assert len(options) == len(rows)
         tag, old = key
         w, z = convolve(options)
+        # Never report a numerical underflow as an impossibility.
+        for mass in (w, z, 1 - w - z):
+            assert 0 <= mass <= 1 and bool(mass) == bool(float(mass))
+        assert (w > 0) == (sum(int(np.flatnonzero(a)[-1]) - C for a in options) > 0)
         mu = float(100 * sums[key] / (C * len(rows)))
         result = dict(
             runner=float(w), incumbent=float(1 - w - z), tie=float(z), runner_gap_pp=mu

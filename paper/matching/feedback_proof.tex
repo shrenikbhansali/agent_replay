@@ -59,7 +59,7 @@ For a specific old assignment $u$ and an independent proposal from $\mu$, renewa
 In particular there is no fixed sign for a given gap. Averaging over $u\sim\mu$ restores the covariance formula. One cannot use that formula to predict the effect for a single literal release without taking its old pairing into account.
 
 \paragraph{Third parties.}
-If $A$ supplies the bit but we measure $C-B$ for two other models, the contrast becomes $2\{\Cov(A,B)-\Cov(A,C)\}$. In the original scalar panel, the two terms in Equation~\ref{eq:bit} contribute $+1.259$ and $-0.0465$ pp on average. The median absolute effect on two other scalar models is $0.025$ pp and the maximum is $0.208$. For a scalar bit and two joint judges, the maximum is $0.055$ pp. None of the five-task expected orders changes among the 858 scalar-only, 60 joint-only, 195 scalar-to-joint or 468 joint-to-scalar combinations. On individual tasks there are 18 changes, none with gaps above $0.1$ pp in magnitude under both rules. We weight all choices of a supplier and two other models equally within each group. There is no sign theorem for these comparisons.
+If $A$ supplies the bit but we measure $C-B$ for two other models, the contrast becomes $2\{\Cov(A,B)-\Cov(A,C)\}$. In the original scalar panel, the two terms in Equation~\ref{eq:bit} contribute $+1.2585$ and $-0.0465$ pp on average. The median absolute effect on two other scalar models is $0.025$ pp and the maximum is $0.208$. For a scalar bit and two joint judges, the maximum is $0.055$ pp. None of the five-task expected orders changes among the 858 scalar-only, 60 joint-only, 195 scalar-to-joint or 468 joint-to-scalar combinations. On individual tasks there are 18 changes, none with gaps above $0.1$ pp in magnitude under both rules. We weight all choices of a supplier and two other models equally within each group. There is no sign theorem for these comparisons.
 
 \paragraph{Exact probabilities.}
 For the uniform design, let $L$ be the number of legal vectors on one row and $s_a(u)=mA(u)$ for a scalar historical model. Under renewal after a win the integer weight of $u$ is
@@ -68,7 +68,9 @@ For the uniform design, let $L$ be the number of legal vectors on one row and $s
 \]
 The total mass is $mL^2$. Subtracting each weight from $2mL$ yields the corresponding weights for a miss. We sum the weights at each possible integer gap, then convolve the resulting histograms over rows. Table~\ref{tab:fb_tails} isolates overtaking by the runner-up. On IFEval the chance of \emph{any} rival strictly beating the leader after renewing on success lies between 13.44\% and 25.75\% using the maximum and the union bound. The pairwise probability includes files on which a third model leads both. The supplement verifies all expected scores and the strict and tie probabilities for the top two by explicit enumeration of every $(U,V,K)$ within a row and separate integer convolutions.
 
-\subsection{When a model's own bit must favor its challenger}
+\input{threshold}
+
+\subsection{A count formula for the one-bit rule}
 
 Take uniform permutations of incorrect occurrences independently within the two side groups and drop the constraint on repeated pairs for this argument. Duplicate occurrences are labeled temporarily. Each distinct legal vector has the same number of preimages, the product of factorials of the multiplicities within sides.
 

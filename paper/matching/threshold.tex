@@ -1,0 +1,89 @@
+\subsection{What increasing the renewal rate guarantees}
+\label{sec:monotonic}
+
+\paragraph{Statement.}
+Let $U$ be a product of independent uniform permutations within groups, one for each displayed side of a row. Opponents are occurrences. Do not impose the extra repeat histogram. Give every comparison in a group the same positive weight in both models' accuracies. Use a binary incumbent. For the challenger assume any two-position exchange changes the count in that group by at most one. A scalar ranking suffices. Let $H=h(A)$ be an arbitrary nondecreasing renewal probability. The expected loss of incumbent accuracy and increase in $B-A$ under an independent redraw are
+\[
+ L=\Cov(H,A),\qquad S=\Cov(H,A-B).
+\]
+This follows from the same calculation used for $T$ above. We prove $0\le S\le 2L$. The proof also allows $H$ to be increasing in each group's or row's incumbent accuracy, with one decision to redraw the entire set.
+
+\paragraph{Exchange proof.}
+For a function $F$ on assignments let $\Delta_{ij}F$ be its original value less its value after transposing opponents at positions $i,j$ of the same group. Write an additive assignment score as $Z=\sum_g Z_g$ over groups. For a group of size $c$,
+\[
+ \sum_{i<j\in g}\Delta_{ij}Z=c(Z_g-EZ_g).
+\]
+Indeed, every selected cell of the assignment matrix enters positively $c-1$ times and every other cell enters negatively once. The sum of all cells divided by $c$ is $EZ_g$. Multiply by $H$, take expectations and use invariance under every swap, as in the exchangeable pairs argument for permutation sums \citep{chatterjee}. The result is
+\[
+ \Cov(H,Z)=\frac12\sum_g \frac1{c_g}
+ \sum_{i<j\in g} E[\Delta_{ij}H\,\Delta_{ij}Z].
+\]
+When $\Delta_{ij}H\ne0$, the change in $A$ has the same sign. Its magnitude is at least the weight of a single decision, so $|\Delta_{ij}B|\le|\Delta_{ij}A|$. Thus each product for $Z=A-B$ lies between zero and twice its counterpart for $Z=A$. This proves Equation~\ref{eq:tilt}.
+
+Both bounds are attained. With two positions take a scalar incumbent scoring the two correct slots $(3,1)$ and the two incorrect ones $(2,0)$. The count changes from 2 to 1 across assignments. An identical challenger gives $S=0$. A challenger swapping the two correct scores has counts 1 and 2, giving $S=2L$. With $h(A)=A$ the loss $L$ is positive in both examples.
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrr@{\hspace{10pt}}rr@{}}
+\toprule
+&\multicolumn{5}{c}{Smallest increase in $B-A$ across 156 pairs (pp)}
+&\multicolumn{2}{c}{Individual violations}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-8}
+Renew if at least & 1 win & 2 wins & 3 wins & 4 wins & 5 wins & $S<0$ & $S>2L$\\
+\midrule
+\rows{fb_cut}
+\bottomrule
+\end{tabular}
+\caption{Single redraw after observing the incumbent's total, compared with the original uniform draw. We retain the actual repeat restriction. The two right columns count violating combinations of one row, one ordered model pair and one cutoff. We check the signs of sums over rows before rounding. Every task average for every pair and cutoff is strictly inside the interval.}
+\label{tab:fb_cut}
+\end{table*}
+
+\paragraph{A finite certificate with repeats.}
+We computed all five cutoffs under both supports. There are $304{,}608$ combinations of row, ordered model pair and cutoff where the incumbent's score crosses that threshold over the unrestricted support. None violates the bound. Imposing the repeat histogram leaves $294{,}924$ crossings. There are 128 lower-bound failures on 52 rows and 106 upper-bound failures on 42 rows. Table~\ref{tab:fb_cut} gives the task results. For a renewal probability $h$ on counts, write
+\[
+ h(s)=h(0)+\sum_{k=1}^5(h(k)-h(k-1))\ind[s\ge k].
+\]
+A constant contributes zero. With all increments nonnegative, the 3,900 strict signs for $S$ and for $2L-S$ extend by linearity to any nonconstant increasing rule common to all rows within each task. The smallest task-level $S$ across these cutoffs is $0.035$ pp. This certificate on the original 13 models cannot guarantee the signs for a rule tuned separately by row. The one-query rule has every increment equal to $1/5$.
+
+\subsection{Repeated decisions on the same questions}
+
+\begin{table*}[tp]
+\centering\small\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lrr@{\hspace{9pt}}rrr@{\hspace{11pt}}r@{\hspace{9pt}}rrr@{}}
+\toprule
+&&\multicolumn{4}{c}{Start with a random test}&\multicolumn{4}{c}{Start with the released test}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+&&\multicolumn{3}{c}{Renew on win}&Miss&\multicolumn{3}{c}{Renew on win}&Miss\\
+\cmidrule(lr){3-5}\cmidrule(lr){7-9}
+Task & Round & Gap & Ahead & Tie & Ahead & Gap & Ahead & Tie & Ahead\\
+\midrule
+\rows{fb_many}
+\bottomrule
+\end{tabular}
+\caption{The released runner-up versus the released leader after a fixed number of update attempts. Gap is the runner-up's expected advantage in percentage points. Ahead is the probability of strictly overtaking the leader. Tie is the probability of an exact tie. Miss gives the alternative rule of renewing on an incumbent miss. Round zero has no update. Every task uses the same top two as Table~\ref{tab:fb_tails}. The supplement includes the other gaps and tie probabilities.}
+\label{tab:fb_many}
+\end{table*}
+
+Let $p$ be the probability of redrawing, given the current assignment. At each attempt we take a fresh independent proposal from $\mu$ and a fresh query. With $r_t$ the density of the test relative to $\mu$ after $t$ rounds,
+\[
+ r_{t+1}(u)=(1-p(u))r_t(u)+E_\mu[p r_t].
+\]
+Starting with $r_0=1$, an increasing $p(A)$ gives a decreasing $r_t(A)$ at every fixed round. Apply the exchange proof to $H=-r_t$ to bound the shift from the initial uniform law. The sign is reversed for decreasing $p$. This argument compares each round with the start. It need not order successive rounds. With a protected update and independent queries the law stays unchanged by induction, provided each trigger uses only the current queried pair. A choice informed by a longer history is outside the guarantee.
+
+If $p$ is positive everywhere the finite chain is irreducible and aperiodic. Its limiting density is proportional to $1/p$. If $p$ vanishes somewhere, the chain eventually reaches an absorbing assignment with probability one. From a random start its limit is $\mu$ conditioned on that set. From a fixed absorbing assignment it stays put.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Round & Shift & Own & Flips & Clear\\
+\midrule
+\rows{fb_rounds}
+\bottomrule
+\end{tabular}
+\caption{Five-task means over 156 ordered scalar comparisons from a random start. Shift compares the expected advantage under renewal on wins versus on misses. Own is the contribution of the incumbent's loss (both in pp). Flips counts opposite strict orders in expectation. Clear requires both gaps to exceed 0.1 pp in magnitude.}
+\label{tab:fb_rounds}
+\end{table}
+
+\paragraph{Independent check.}
+Table~\ref{tab:fb_many} gives both starting conditions. Table~\ref{tab:fb_rounds} uses every incumbent. One program expands integer mass on assignments. Another works with a six-state chain on counts of wins. Within each count the assignment is uniform under a uniform start. For a fixed start, condition on the time of the first redraw and then use the uniform calculation. We verified this against direct updates. Both programs convolve integer histograms and give identical probabilities for each uniform-start task and round after conversion to floating point. The fixed-start check followed inspection of the random-start results. All rounds use the same finite response sets and incumbent scores.

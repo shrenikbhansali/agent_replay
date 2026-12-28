@@ -24,6 +24,8 @@ The sampling calculation starts with a random old test. Selecting on a model's o
 
 [Download the feedback supplement](feedback.zip) and use the [CPU guide](../../demo/matching/FEEDBACK.md) to reconstruct the public tables, integer probabilities, changed signs and update policies. Two programs independently check the transitions. From this directory, `python3 ../../demo/matching/pack_feedback.py feedback.zip` rebuilds this archive. On a separate [old-file experiment](../../prereg/v4_refresh_replication.md) we fix the actual released opponents. The random-start guarantees do not apply to that test.
 
+The [monotone trigger result](../../prereg/v4_monotone_refresh.md) covers all five cutoffs and all their nonnegative combinations. A [second implementation](../../prereg/v4_monotone_check.md) verifies those bounds and repeated decisions using six states per incumbent. [Random initial test](../../results/v4/matching/feedback/monotone.json) · [Fixed initial test](../../results/v4/matching/feedback/monotone_check.json). Exact arithmetic gives the same probabilities on two CPU families. Floating-point summaries of dispersion and counts of edits can differ in the last decimal places.
+
 ## Build from aggregate records
 
 From this directory run the following.
