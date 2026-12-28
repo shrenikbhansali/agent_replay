@@ -228,3 +228,29 @@ python3 -m v4.judge_orders
 ~~~
 
 For a new campaign, run the last two analysis commands once after pooling all models. The optional `--check` replays them against their saved tables. Keep all per-question outputs in private scratch space. None of these programs submit information to a public leaderboard.
+
+### Hold the committee's accuracy fixed
+
+The [protocol](../../prereg/v4_difficulty.md) asks for the total number of correct decisions made by all 13 models on a row of five comparisons to stay the same. There are [nine possible GPQA winners and seven on IFEval](../../results/v4/matching/difficulty/check.json). The other three tasks and the mean have just one. If we additionally preserve the sorted five counts of models right on each comparison, all six leaders become unique. These are exact results for those finite constraints.
+
+There is a complementary construction. We can change which rows are difficult compared with the original, keep the **same histogram of difficulty within every generator** and then keep the difficulty of each row unchanged across all subsequent rankings. Freeze all 37 GPQA rows with an error score, repeated pair or repeated response text. A [checked construction](../../results/v4/matching/exchanges/gpqa_within_1_12_clean.json) realizes all 13! rankings with the same unordered scores, 12 decisions between first and second. The column `changes` counts rows with a different committee total from the release. This family has a smaller lead than the separate five-point theorem.
+
+Each of 215 rows has a choice between two legal assignments differing only in who receives one additional correct decision, $i$ or $j$. Regard the decision as an undirected edge. All other correct decisions are fixed counts $b$. The required scores $t$ can be assigned if and only if the total equals $\sum b+|E|$ and, for every subset $S$, its demand in excess of $b$ covers all internal edges. Send a unit from each edge to one endpoint with capacity $t_i-b_i$. The subset inequalities give the full cut condition, including nonnegative individual demand. Integer flow gives the orientation. Check each subset against the **smallest** $|S|$ requested scores to certify all rankings with 8,190 exact checks. The implementation also constructs orientations for 66 actual permutations. Unsuccessful searches in the other configurations give no impossibility claim.
+
+~~~bash
+export PYTHONPATH=src:demo/matching
+cache=.bench/oral/ppe
+out=results/v4/matching
+python3 demo/matching/difficulty.py "$cache" "$out"/difficulty all row ordered sorted
+python3 demo/matching/check_difficulty.py "$cache" "$out"/difficulty
+python3 demo/matching/exchanges.py "$cache" "$out"/exchanges generator 1 1 --seconds 28
+python3 demo/matching/exchanges.py "$cache" "$out"/exchanges within 1 1 --seconds 28
+for gaps in '1 12' '1 18' '1 26' '2 2'; do
+  python3 demo/matching/exchanges.py "$cache" "$out"/exchanges within $gaps --seconds 28 --clean
+done
+python3 demo/matching/check_exchanges.py "$cache" "$out"/exchanges
+~~~
+
+Use a fresh output directory when comparing solver versions. Timing limits can produce an incomplete search. In every successful run the verifier rebuilds legal alternatives independently of the integer solver and checks every inequality using integers. `test_exchanges.py` also compares the criterion with exhaustive orientation on small graphs.
+
+**Joint judge data recovery.** The initial `swap_score.py` saved all unique-input logits and independent single-example checks before attempting to gather them into the joint grid. Its CPU gather indexed the wrong axis. An intermediate exporter also used a reserved key for a checksum. [The recovery script](../../src/v4/swap_finish.py) verifies the exact old source version, plan, file coverage and input indices, then independently checks the corrected last-axis gather against per-document margins. See `postprocess` in affected records. The failed exporters did not record peak memory, package versions or elapsed time there. A new reproduction uses the corrected scorer directly.
