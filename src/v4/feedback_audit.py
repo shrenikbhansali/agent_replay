@@ -5,7 +5,7 @@ import numpy as np
 
 from tiebench import sha256_file, load_json, save_json
 from . import ROOT, reference_totals as ref, leader_transfer as sky
-from . import report_refresh as older, edition_score as edition
+from . import report_refresh as older, edition_verify as edition
 import feedback as law
 
 DEST = ref.d.VISIBLE.parent / "feedback"
