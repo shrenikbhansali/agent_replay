@@ -1,0 +1,407 @@
+{
+  "config": {
+    "ancestor": "470ca7b96895e34449bd3b3acef1fbb29126d84401b60d774939616134d0972c",
+    "arm": "oppL",
+    "batch": 40,
+    "budget": 34000,
+    "cap": 640,
+    "enroll": "ce5c30acc1d9ffd37abb2f70dec892cf5071c77deb4d17897a8885c4054a118b",
+    "identity": {
+      "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+    },
+    "inputs": "87d548eead8483d6b2743339001cab0b7dfd7642757b15736014641ab1d69745",
+    "limit": 8192,
+    "masks": "5a04e8df69218e3d8ef3832bf434681f219055957b5e89b71334d04f9dfe5a3f",
+    "mode": "python",
+    "ordering": [
+      "free",
+      "proposal",
+      "before",
+      "after",
+      "output"
+    ],
+    "pairing": "7eaa7c5ab2218be03f4a222aeb4df3a0693bae26511ae19f7c3809afdee3afb7",
+    "previous": "196b846cd369b13cfe096e93247fd85a1a2d34fca84e50dd5900ebadada59fee",
+    "procedure": "05f5c3c33d65ac3e4abfbe04766dd3beaf94eb0e860235d2d171775638bf7f35",
+    "program": "11c2d4a4e90ed11b9ba9cd1a98c911be1051c75664d82e4b7fdcbea1b30895ee",
+    "protocol": "277c4d2213cae455792aea71ddc031fa3adfe8ffe673a16bdd0f40a458a72b33",
+    "reader": "qwen3",
+    "replay_amendment": "d5709a2febb4fc7a065d890b1c36396692b50b7c5e31425bf8e9cd5cf2d99fbd",
+    "seed": 142702
+  },
+  "costs": {
+    "apps": {
+      "after0": {
+        "capped": 3,
+        "tokens": 25072
+      },
+      "after1": {
+        "capped": 3,
+        "tokens": 25784
+      },
+      "before0": {
+        "capped": 2,
+        "tokens": 21737
+      },
+      "before1": {
+        "capped": 3,
+        "tokens": 28597
+      },
+      "free0": {
+        "capped": 2,
+        "tokens": 21763
+      },
+      "free1": {
+        "capped": 3,
+        "tokens": 28571
+      },
+      "output0": {
+        "capped": 3,
+        "tokens": 28343
+      },
+      "output1": {
+        "capped": 2,
+        "tokens": 22085
+      },
+      "placebo0": {
+        "capped": 2,
+        "tokens": 21763
+      },
+      "placebo1": {
+        "capped": 3,
+        "tokens": 28571
+      },
+      "proposal0": {
+        "capped": 3,
+        "tokens": 28343
+      },
+      "proposal1": {
+        "capped": 2,
+        "tokens": 22085
+      },
+      "rerun0": {
+        "capped": 2,
+        "tokens": 21763
+      },
+      "rerun1": {
+        "capped": 3,
+        "tokens": 28571
+      }
+    }
+  },
+  "counts": {
+    "apps": {
+      "after0": {
+        "counts": {
+          "full_prefix": 72,
+          "pass": 63,
+          "prefix_disagreement": 0,
+          "replay": 63,
+          "stable": 192,
+          "strict": 63,
+          "visible": 72
+        },
+        "status": {
+          "returned": 192
+        }
+      },
+      "after1": {
+        "counts": {
+          "full_prefix": 56,
+          "pass": 45,
+          "prefix_disagreement": 1,
+          "replay": 45,
+          "stable": 192,
+          "strict": 45,
+          "visible": 57
+        },
+        "status": {
+          "crashed": 2,
+          "returned": 190
+        }
+      },
+      "before0": {
+        "counts": {
+          "full_prefix": 161,
+          "pass": 142,
+          "prefix_disagreement": 0,
+          "replay": 142,
+          "stable": 192,
+          "strict": 142,
+          "visible": 161
+        },
+        "status": {
+          "returned": 192
+        }
+      },
+      "before1": {
+        "counts": {
+          "full_prefix": 92,
+          "pass": 60,
+          "prefix_disagreement": 3,
+          "replay": 60,
+          "stable": 192,
+          "strict": 60,
+          "visible": 95
+        },
+        "status": {
+          "crashed": 10,
+          "returned": 182
+        }
+      },
+      "free0": {
+        "counts": {
+          "full_prefix": 162,
+          "pass": 143,
+          "prefix_disagreement": 0,
+          "replay": 143,
+          "stable": 192,
+          "strict": 143,
+          "visible": 162
+        },
+        "status": {
+          "returned": 192
+        }
+      },
+      "free1": {
+        "counts": {
+          "full_prefix": 91,
+          "pass": 59,
+          "prefix_disagreement": 3,
+          "replay": 59,
+          "stable": 192,
+          "strict": 59,
+          "visible": 94
+        },
+        "status": {
+          "crashed": 10,
+          "returned": 182
+        }
+      },
+      "output0": {
+        "counts": {
+          "full_prefix": 93,
+          "pass": 62,
+          "prefix_disagreement": 3,
+          "replay": 62,
+          "stable": 192,
+          "strict": 62,
+          "visible": 96
+        },
+        "status": {
+          "crashed": 10,
+          "returned": 182
+        }
+      },
+      "output1": {
+        "counts": {
+          "full_prefix": 159,
+          "pass": 139,
+          "prefix_disagreement": 0,
+          "replay": 139,
+          "stable": 192,
+          "strict": 139,
+          "visible": 159
+        },
+        "status": {
+          "crashed": 2,
+          "returned": 190
+        }
+      },
+      "placebo0": {
+        "counts": {
+          "full_prefix": 162,
+          "pass": 143,
+          "prefix_disagreement": 0,
+          "replay": 143,
+          "stable": 192,
+          "strict": 143,
+          "visible": 162
+        },
+        "status": {
+          "returned": 192
+        }
+      },
+      "placebo1": {
+        "counts": {
+          "full_prefix": 91,
+          "pass": 59,
+          "prefix_disagreement": 3,
+          "replay": 59,
+          "stable": 192,
+          "strict": 59,
+          "visible": 94
+        },
+        "status": {
+          "crashed": 10,
+          "returned": 182
+        }
+      },
+      "proposal0": {
+        "counts": {
+          "full_prefix": 93,
+          "pass": 62,
+          "prefix_disagreement": 3,
+          "replay": 62,
+          "stable": 192,
+          "strict": 62,
+          "visible": 96
+        },
+        "status": {
+          "crashed": 10,
+          "returned": 182
+        }
+      },
+      "proposal1": {
+        "counts": {
+          "full_prefix": 159,
+          "pass": 139,
+          "prefix_disagreement": 0,
+          "replay": 139,
+          "stable": 192,
+          "strict": 139,
+          "visible": 159
+        },
+        "status": {
+          "crashed": 2,
+          "returned": 190
+        }
+      },
+      "rerun0": {
+        "counts": {
+          "full_prefix": 162,
+          "pass": 143,
+          "prefix_disagreement": 0,
+          "replay": 143,
+          "stable": 192,
+          "strict": 143,
+          "visible": 162
+        },
+        "status": {
+          "returned": 192
+        }
+      },
+      "rerun1": {
+        "counts": {
+          "full_prefix": 91,
+          "pass": 59,
+          "prefix_disagreement": 3,
+          "replay": 59,
+          "stable": 192,
+          "strict": 59,
+          "visible": 94
+        },
+        "status": {
+          "crashed": 10,
+          "returned": 182
+        }
+      }
+    }
+  },
+  "engine": {
+    "python": "461ccadd248c87c0297faeda4d534c26a186aa4c912d755052e2778d16767f7b",
+    "screen": "a5e5f00a17eeab3281e28ea86e0c20916d339208f27420c5cac7f54bc83aef88"
+  },
+  "flags": {
+    "apps": {
+      "after": {
+        "aligned": 0,
+        "both_ended": 189,
+        "candidate_is_first": 176,
+        "changed": 128,
+        "exchange": 0,
+        "exchange_source": 0,
+        "matched": 191,
+        "output_diff": 177,
+        "reached": 192,
+        "swap_on_matched": 0
+      },
+      "before": {
+        "aligned": 1,
+        "both_ended": 189,
+        "candidate_is_first": 176,
+        "changed": 1,
+        "exchange": 1,
+        "exchange_source": 0,
+        "matched": 191,
+        "output_diff": 177,
+        "reached": 192,
+        "swap_on_matched": 0
+      },
+      "free": {
+        "aligned": 0,
+        "both_ended": 189,
+        "candidate_is_first": 176,
+        "changed": 0,
+        "exchange": 0,
+        "exchange_source": 0,
+        "matched": 191,
+        "output_diff": 177,
+        "reached": 192,
+        "swap_on_matched": 0
+      },
+      "output": {
+        "aligned": 177,
+        "both_ended": 189,
+        "candidate_is_first": 176,
+        "changed": 177,
+        "exchange": 161,
+        "exchange_source": 158,
+        "matched": 191,
+        "output_diff": 177,
+        "reached": 192,
+        "swap_on_matched": 160
+      },
+      "placebo": {
+        "both_ended": 189,
+        "diverged": 0
+      },
+      "proposal": {
+        "aligned": 176,
+        "both_ended": 189,
+        "candidate_is_first": 176,
+        "changed": 177,
+        "exchange": 160,
+        "exchange_source": 158,
+        "matched": 191,
+        "output_diff": 177,
+        "reached": 192,
+        "swap_on_matched": 160
+      },
+      "rerun": {
+        "both_ended": 189,
+        "diverged": 0
+      }
+    }
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "grades_sha": "7be4ca2624e6941a636d9c69f06060e2a9e20b55de3dcecef05488ea9e4bb900",
+  "job": "8033390",
+  "learned": {
+    "final": "baa8ee22eba91ef9a3d9937dab9ac92824b05ad9391b97453ba23886ceabc796",
+    "initial": "fc2c407ddc90c752df7a641a323fb2ca89cdf7a05fb3bd7c6924ab9c6928bce6",
+    "schedule": "6766373c3b5c15506948163dcf1c10ca93580b0ef4873e5943b8a6becd61e238",
+    "training_seconds": 673.7305034709862
+  },
+  "prior_match": false,
+  "seconds": 3306.7626896060538,
+  "source": "5f2cdc7f3a839709de62ea1d28bd6e69a76680e001a56c5cc76df61f2db3c575",
+  "text_sha": "b5b1e9779dd245b4f369bb564828fe30c92fb66404673098310d3431f5d52a06",
+  "train": true,
+  "verifier": "8034856",
+  "work": {
+    "apps": {
+      "actual": 57,
+      "diagnostics": {
+        "incidental": 115,
+        "incidental_diff": 0,
+        "repeat": 192,
+        "repeat_diff": 0
+      },
+      "free_batches": 11,
+      "seconds": 2622.4736729540164
+    }
+  }
+}

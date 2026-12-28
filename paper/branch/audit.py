@@ -404,7 +404,7 @@ def verify_regex():
                 assert v["n"] == N[t] and v["changed"] == (0 if m == "sql" else 2)
 
 
-EX_N = 1
+EX_N = 3
 HEAD_N = 1
 HEAD_STAGE = "whole"
 EX_RULES = ("free", "before", "proposal", "after", "output", "rerun", "placebo")
@@ -711,6 +711,38 @@ def verify():
         (8, 1),
     ]
     assert total("fork", "positive", "some") == 456 and total("fork", "exact") == 145
+    if EX_N == 3:
+        for group, nums in {
+            "all": (11484, 7002, 6905, 357, 6584),
+            "active_both": (5527, 5496, 5424, 355, 5178),
+            "both_copied": (6703, 6703, 6629, 330, 6512),
+            "not_both": (4781, 299, 276, 27, 72),
+            "neither_copied": (104, 50, 49, 1, 15),
+            "numerically_stable": (11403, 6957, 6861, 353, 6547),
+        }.items():
+            assert nums == tuple(
+                aggregate_exchange(k, f, group)
+                for k, f in [
+                    ("free", "n"),
+                    ("free", "unequal"),
+                    ("proposal", "exact_change"),
+                    ("after", "exact_change"),
+                    ("proposal", "exact_on_conflict"),
+                ]
+            )
+        for k, n in (("rerun", 74), ("placebo", 9)):
+            assert aggregate_exchange(k, "exact_change") == 0
+            assert 11484 - aggregate_exchange(k, "unchanged") == n
+        for t, r in PANELS:
+            assert all(
+                all(u["passed"].values()) for u in exchange(t, r)["results"].values()
+            )
+            assert not any(
+                read(f"decode_exchange/checks/{MODE[t]}_{r}_{a}_{s}")["prior_match"]
+                for a in ("oppF", "oppL")
+                for s in exchange(t, r)["seeds"]
+            )
+
     print("Verified", len(USED), "aggregate and protocol inputs.")
 
 
