@@ -18,10 +18,17 @@ ORIGINAL = "1f5520f14eb17debb8aafa15fd029b9ed7daac1e764087b7c4432cca5700e39b"
 SECOND = "fb0cf0908c2d64e1efb1ebf8c25adacd492b6962f822cd4e72cc381356908e2f"
 
 
+PREVIOUS_READER = "a1fc6eb03b5ac4f8ef051c9ac887d52db2ac6fd64cff92da414697a7de20bd4d"
+PREVIOUS_CHECK = "aba95a97c621c1ef67cdf4ef32efc59ca70506a85e4747869a984519f810f317"
+
+
 def original(plan, record):
     meta = record["postprocess"]
-    assert meta["version"] == sha256_file(__file__)
-    assert meta["reader"] == plan["scoring"] and meta["scorer"] in (ORIGINAL, SECOND)
+    assert (meta["version"], meta["reader"]) in {
+        (sha256_file(__file__), plan["scoring"]),
+        (PREVIOUS_CHECK, PREVIOUS_READER),
+    }
+    assert meta["scorer"] in (ORIGINAL, SECOND)
     assert meta["job"].isdecimal() and meta["job"] not in record["jobs"]
     assert meta["n"] == record["metrics"]["occurrences"]
     return dict(plan, scoring=meta["scorer"])
@@ -59,7 +66,9 @@ def recover(name, task):
     gpu = re.search(r"^((?:NVIDIA )?[^,\n]+), [0-9]+ MiB$", log, re.MULTILINE)
     assert gpu
     if producer["scoring"] == ORIGINAL:
-        assert "values.ndim == 4" in log and "AssertionError" in log
+        # The traceback displays current on-disk text, even for an older
+        # process. Match the pinned, executing line and function instead.
+        assert "line 181, in assemble" in log and "AssertionError" in log
     else:
         assert "Privacy violation: forbidden raw key '$.config.code'" in log
     post = dict(

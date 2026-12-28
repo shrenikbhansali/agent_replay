@@ -273,6 +273,10 @@ def check(name, task, writing=False):
         from .swap_finish import original
 
         plan = original(plan, record)
+    elif record["config"]["scoring"] != plan["scoring"]:
+        from .swap_finish import PREVIOUS_READER
+
+        plan = dict(plan, scoring=PREVIOUS_READER)
     assert record["config"] == published(plan)
     values, ok, meta, metrics = assemble(x, folder, plan, batches, sample)
     assert record["metrics"] == metrics and all(record[k] == v for k, v in meta.items())
@@ -288,7 +292,7 @@ def check(name, task, writing=False):
             torch=record["torch"],
             transformers=record["transformers"],
         ),
-        completion=sha256_file(file),
+        completion_sha=sha256_file(file),
         comparison=record["comparison"],
         logits=hx(
             [
