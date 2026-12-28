@@ -31,6 +31,28 @@ class ExchangeTest(unittest.TestCase):
             )
         f.check()
 
+    def test_exact_replay(self):
+        from v4.decode_exchange import prefix_override, check_repeat
+
+        y = [[1, 3, 4, 0], [1, 3, 5, 0]]
+        x = [[1, 3, 0], [1, 3, 0]]
+        sched, on = prefix_override([x, y], [1, 2], "proposal")
+        self.assertEqual(on, [False, True])
+        self.assertEqual(
+            sched, {0: [(2, 1), (3, 1)], 1: [(2, 3), (3, 3)], 2: [(2, 5), (3, 4)]}
+        )
+        placebo, state = prefix_override([x, y], [1, 2], "placebo")
+        self.assertEqual(on, state)
+        self.assertEqual(placebo[2], [(2, 4), (3, 5)])
+        self.assertTrue(
+            check_repeat(y, 2, [y[0], [1, 3, 5, 6, 0]], "placebo", 0, 5)["diverged"]
+        )
+        with self.assertRaises(AssertionError):
+            check_repeat(y, 2, y[::-1], "placebo", 0, 5)
+        with self.assertRaises(AssertionError):
+            check_repeat(x, 1, y, "placebo", 0, 5)
+        self.assertTrue(check_repeat(x, 1, y, "rerun", 0, 5)["diverged"])
+
     def test_prefix(self):
         z = [[4, 6, 7, 0], [4, 8, 6, 0]]
         self.assertEqual(p.verify(z, 1, z[::-1], "proposal", 0, 5), 1)
@@ -82,7 +104,7 @@ class ExchangeTest(unittest.TestCase):
     def test_greedy_replay(self):
         import torch
         from transformers import Qwen3Config, Qwen3ForCausalLM
-        from v4.decode_exchange import replay
+        from v4.decode_exchange import replay, check_repeat, RULES
 
         class Tok:
             padding_side = "left"
@@ -115,11 +137,17 @@ class ExchangeTest(unittest.TestCase):
         ).eval()
         pairs = [[[7, 17], [7, 22]], [[44, 12, 3], [44, 12, 7]], [[43, 35], [43, 35]]]
         keys = [0, 1, 2]
-        trials, n = replay(m, Tok(), dict(cap=9), pairs, keys)
+        from collections import Counter
+
+        audit = Counter()
+        trials, n = replay(m, Tok(), dict(cap=9), pairs, keys, audit)
+        self.assertEqual(audit["repeat"], 3)
+        self.assertEqual(set(trials), set(RULES))
         self.assertGreater(n, 1)
         for key, values in trials.items():
             for i, group in enumerate(values):
-                p.verify(trials["free"][i], keys[i], group, key, 0, 9)
+                verifier = p.verify if key in p.RULES else check_repeat
+                verifier(trials["free"][i], keys[i], group, key, 0, 9)
             self.assertEqual(values[2], trials["free"][2])
 
 
@@ -132,11 +160,13 @@ class GradeTest(unittest.TestCase):
         a = {}
         for i, arm in enumerate(("oppF", "oppL")):
             a[arm] = {}
-            for name in (*p.RULES, p.MATCHED):
+            for name in (*p.RULES, "rerun", "placebo", p.MATCHED):
                 invert = (name in ("proposal", p.MATCHED, "output")) ^ bool(i)
                 a[arm][name] = np.stack([direct[::-1] if invert else direct] * 3)
         d = summarize(a, left, np.array([1, 1, 2, 3, 4]))
-        self.assertTrue(d["primary"] and d["specific"] and d["quantitative"])
+        self.assertTrue(
+            d["primary"] and d["robust"] and d["specific"] and d["quantitative"]
+        )
         self.assertEqual(d["estimates"]["proposal"]["point"], -100.0)
         self.assertEqual(d["estimates"]["matched"]["point"], -100.0)
         self.assertEqual(d["paired"]["proposal"]["event"]["n"], 15)

@@ -15,7 +15,7 @@ def project(records, grades, info, fields):
     stop = info["stop"]
     ids = [r["id"] for r in records]
     assert len(ids) == len(set(ids)) == info["n"]
-    assert set(grades) == set(d.VIEWS)
+    assert set(grades) == set(dx.VIEWS)
     assert all([g["id"] for g in v] == ids for v in grades.values())
     # Extract the dose, prefix equality and exact swap independently from raw token IDs.
     flags = {k: Counter() for k in plan.RULES}
@@ -49,7 +49,7 @@ def project(records, grades, info, fields):
                 [[v[field] for v in grades[k + str(position)]] for position in (0, 1)],
                 int,
             )
-            for k in plan.RULES
+            for k in dx.RULES
         }
     return orders, flags
 
@@ -94,7 +94,7 @@ def outputs(task, reader, arm, seed, tokenizer, p, ix, fields):
         values[plan.MATCHED] = np.where(
             np.array(masks)[None, :], values["proposal"], values["free"]
         )
-        for rule in plan.RULES:
+        for rule in dx.RULES:
             for s in (0, 1):
                 assert (
                     int(values[rule][s].sum())
@@ -152,7 +152,7 @@ def summarize(arrays, left, cluster, controlled=False):
     gaps = {}
     changes = {}
     triggers = {}
-    for r in (*plan.RULES, plan.MATCHED):
+    for r in (*dx.RULES, plan.MATCHED):
         gaps[r] = sum(signs[a][r] for a in arms) / 2
         z, t = [compare(signs[a]["free"], signs[a][r]) for a in arms]
         m, k = z
@@ -183,6 +183,8 @@ def summarize(arrays, left, cluster, controlled=False):
         after=gaps["after"] - gaps["proposal"],
         restricted=-gaps["matched"],
         output=-gaps["output"],
+        rerun=gaps["rerun"] - gaps["proposal"],
+        placebo=gaps["placebo"] - gaps["proposal"],
     )
     results = {k: evaluate(v) for k, v in tests.items()}
     hits = {
@@ -200,6 +202,7 @@ def summarize(arrays, left, cluster, controlled=False):
         tests=results,
         passed=hits,
         primary=primary,
+        robust=primary and hits["rerun"] and hits["placebo"],
         quantitative=primary and hits["large"],
         specific=primary and hits["before"] and hits["after"],
     )
@@ -247,7 +250,7 @@ def report(task, reader, treatment, n):
         responses = {
             history: {
                 r: np.stack([m[field][r][:, keep] for m in runs])
-                for r in (*plan.RULES, plan.MATCHED)
+                for r in (*dx.RULES, plan.MATCHED)
             }
             for history, runs in jobs.items()
         }

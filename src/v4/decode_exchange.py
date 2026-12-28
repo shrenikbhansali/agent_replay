@@ -3,7 +3,7 @@
 import argparse
 import os
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 
 from tiebench import hx, load_json, model_path, sha256_file, save_json, git_head_sha
 from . import decode_data as d
@@ -12,10 +12,19 @@ from .math_generate import load_model
 from .name_run import fit, grade_views
 
 
+REPEAT = ("rerun", "placebo")
+RULES = (*plan.RULES, *REPEAT)
+VIEWS = tuple(a + str(v) for a in RULES for v in range(2))
+AMENDMENT = "d5709a2febb4fc7a065d890b1c36396692b50b7c5e31425bf8e9cd5cf2d99fbd"
+
+
 def cfg_for(mode, reader, arm, seed):
     path, cfg, design, old, original = d.station(mode, reader, arm, seed)
+    assert sha256_file(d.ROOT / "prereg/v4_decode_replay.md") == AMENDMENT
     cfg.update(
-        program=sha256_file(__file__), enroll=sha256_file(d.enrollment(mode, reader))
+        replay_amendment=AMENDMENT,
+        program=sha256_file(__file__),
+        enroll=sha256_file(d.enrollment(mode, reader)),
     )
     return path, cfg, design, old, original
 
@@ -30,7 +39,41 @@ def split(raw, stop, cap):
     return [ids[k : k + 2] for k in range(0, len(ids), 2)]
 
 
-def replay(model, tok, cfg, x, positions):
+def prefix_override(free, positions, rule):
+    """Preserve each native prefix exactly even if a repeated decode drifts."""
+    schedule = defaultdict(list)
+    active = []
+    control = rule == "placebo"
+    for i, (y, j) in enumerate(zip(free, positions, strict=True)):
+        step = plan.action(y, j, "proposal" if control else rule)
+        active.append(step is not None)
+        if step is None:
+            continue
+        for v in range(2):
+            row = 2 * i + v
+            for k in range(step):
+                schedule[k].append((row, y[v][k]))
+            schedule[step].append((row, y[v if control else 1 - v][step]))
+    return dict(schedule), active
+
+
+def check_repeat(free, j, pair, rule, stop, cap):
+    assert rule in REPEAT and len(pair) == 2
+    for y in pair:
+        assert 0 < len(y) <= cap and stop not in y[:-1]
+        assert y[-1] == stop or len(y) == cap
+    if rule == "placebo":
+        step = plan.action(free, j, "proposal")
+        if step is None:
+            assert free == pair
+        else:
+            assert all(
+                y[: step + 1] == z[: step + 1] for y, z in zip(free, pair, strict=True)
+            )
+    return {"diverged": free != pair, "both_ended": all(y[-1] == stop for y in pair)}
+
+
+def replay(model, tok, cfg, x, positions, audit=None):
     import torch
     from transformers import LogitsProcessorList
 
@@ -63,16 +106,32 @@ def replay(model, tok, cfg, x, positions):
     with torch.inference_mode():
         free = generate({})
         cache = {(): free}
-        out = {"free": free}
-        for rule in plan.RULES[1:]:
-            schedule = plan.override(free, positions, rule)
+        rerun = generate({})
+        out = {"free": free, "rerun": rerun}
+        if audit is not None:
+            audit["repeat"] += len(free)
+            audit["repeat_diff"] += sum(
+                a != b for a, b in zip(free, rerun, strict=True)
+            )
+        for rule in (*plan.RULES[1:], "placebo"):
+            schedule, active = prefix_override(free, positions, rule)
             key = tuple((k, tuple(z)) for k, z in sorted(schedule.items()))
             if key not in cache:
                 cache[key] = generate(schedule)
-            out[rule] = cache[key]
+                if audit is not None:
+                    for u, y, z in zip(active, free, cache[key], strict=True):
+                        if not u:
+                            audit["incidental"] += 1
+                            audit["incidental_diff"] += int(y != z)
+            out[rule] = [
+                z if u else y for u, y, z in zip(active, free, cache[key], strict=True)
+            ]
             for original, answer, j in zip(free, out[rule], positions, strict=True):
-                plan.verify(original, j, answer, rule, stop, cap)
-    return out, len(cache)
+                if rule == "placebo":
+                    check_repeat(original, j, answer, rule, stop, cap)
+                else:
+                    plan.verify(original, j, answer, rule, stop, cap)
+    return out, len(cache) + 1
 
 
 def run(mode, reader, arm, seed):
@@ -106,11 +165,17 @@ def run(mode, reader, arm, seed):
         check, (_, _, ids, pairs, refs, ks, specs) = d.views(task, reader, tok, cfg)
         assert enroll["records"][task] == check
         records = [None] * len(pairs)
+        diagnostics = Counter()
         batches = 0
         n = 0
         for batch in specs:
             grouped, c = replay(
-                model, tok, cfg, [pairs[k] for k in batch], [ks[k] for k in batch]
+                model,
+                tok,
+                cfg,
+                [pairs[k] for k in batch],
+                [ks[k] for k in batch],
+                audit=diagnostics,
             )
             for h, k in enumerate(batch):
                 assert records[k] is None
@@ -133,7 +198,10 @@ def run(mode, reader, arm, seed):
         dest = task + ".json"
         files[dest] = save_json(jobdir / dest, records, privacy_check=False)
         timings[task] = dict(
-            actual=batches, free_batches=len(specs), seconds=time.monotonic() - stamp
+            actual=batches,
+            diagnostics=dict(diagnostics),
+            free_batches=len(specs),
+            seconds=time.monotonic() - stamp,
         )
     rec = dict(
         config=cfg,
@@ -164,11 +232,14 @@ def read(cfg, folder, rec, task):
 
 def inspect_pair(y, refs, stop, cap):
     k = plan.first(*refs)
-    assert set(y) == set(plan.RULES)
+    assert set(y) == set(RULES)
     free = y["free"]
     view = {}
     for rule, pair in y.items():
         assert len(pair) == 2
+        if rule in REPEAT:
+            view[rule] = check_repeat(free, k, pair, rule, stop, cap)
+            continue
         step = plan.verify(free, k, pair, rule, stop, cap)
         if step is not None:
             for q in range(2):
@@ -181,8 +252,8 @@ def inspect_pair(y, refs, stop, cap):
 
 def tokenizer_rows(tok, pairs, records, refs, positions, cfg):
     stop = tok.eos_token_id
-    result = {v: [] for v in d.VIEWS}
-    counts = {rule: Counter() for rule in plan.RULES}
+    result = {v: [] for v in VIEWS}
+    counts = {rule: Counter() for rule in RULES}
     for pair, record, prop, k in zip(pairs, records, refs, positions, strict=True):
         y = record["variants"]
         assert k == record["j"] == plan.first(*prop)
@@ -234,6 +305,12 @@ def check(mode, reader, arm, seed):
         check, (p, ix, ids, pairs, refs, ks, _) = d.views(task, reader, tok, cfg)
         assert info == check and ids == [r["id"] for r in records]
         labels, flags[task] = tokenizer_rows(tok, pairs, records, refs, ks, cfg)
+        diag = rec["work"][task]["diagnostics"]
+        assert (
+            diag["repeat"] == len(records)
+            and diag["repeat_diff"] == flags[task]["rerun"]["diverged"]
+        )
+        assert 0 <= diag.get("incidental_diff", 0) <= diag.get("incidental", 0)
         totals = {
             k: dict(
                 capped=sum(not row["ended"] for row in col),

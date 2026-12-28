@@ -416,7 +416,7 @@ if Path("results/v4/decode_exchange/enrolled").is_dir():
             continue
         u="opp" if arm.startswith("opp") else "fork" if arm.startswith("fork") else "control"
         group=f"dx-{u}" + ("-pilot" if s==142701 else "-main")
-        add(group, f"dx-{mode}-{r}-{arm}-{s}",83 if mode=="python" else 91,
+        add(group, f"dx2-{mode}-{r}-{arm}-{s}",101 if mode=="python" else 112,
             f"decode_exchange run {mode} {r} {arm} {s}")
 
 
