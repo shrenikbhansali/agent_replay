@@ -1,0 +1,225 @@
+\section{Who wins on each draw?}
+\label{app:details}
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlrrrrrrl@{}}
+\toprule
+Test & Field & Target & Original & Mean & Rank & Indep. & Freq. & Grade & Pass\\
+\midrule
+\rows{small}
+\bottomrule
+\end{tabular*}
+\caption{Six models. Original and Mean are accuracy percentages on the dataset order and averaged over all permutations. Indep., Freq.\ and Grade are probabilities (\%) of a strict win among all models with independent orders, the target's own response frequencies, and the target's own binary grades as the ordering statistic. All use the same questions. Each target defines a separate coordinated distribution. Pass applies the Table~\ref{tab:main} criteria to that row's frequency rule.}
+\label{tab:six}
+\end{table*}
+
+\paragraph{All targets.}
+Tables~\ref{tab:six} and \ref{tab:ten} fix the designated model row by row. A rank of one need not guarantee a strict victory, and the criterion excludes such leaders by construction. High mean accuracy is insufficient for a majority if other models respond better to the same displays. The mean ranks within a field do not change with the question-level dependence. The rank of the mean is distinct from the expected rank on a random file.
+
+For the same target, the frequency rule in a smaller field uses exactly the same orders as in a larger one if we couple the random draws identically. Thus the loss of win probability on adding four rivals equals the probability of beating the initial field but failing to beat all of the additions. For OpenBookQA with Mistral it is at least $61.29-17.02=44.27$ percentage points. This difference requires no assumptions about independent outcomes across nested fields.
+
+\begin{table*}[p]
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlrrrrrrl@{}}
+\toprule
+Test & Field & Target & Original & Mean & Rank & Indep. & Freq. & Grade & Pass\\
+\midrule
+\rows{large}
+\bottomrule
+\end{tabular*}
+\caption{Ten models. Columns are as in Table~\ref{tab:six}. This is a sensitivity analysis across designated models. We use the same Mistral checkpoint for the primary claims regardless of the entries in this table. The grade comparison uses the answer key and only that target's correctness, without other models' predictions.}
+\label{tab:ten}
+\end{table*}
+
+\subsection{What changes the win probability?}
+
+\begin{table*}[t]
+\wide
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Mean gap against leading rival} & \multicolumn{2}{c}{Win against all}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Test & Field & Overall & Heads & Tails & Heads & Tails\\
+\midrule
+\rows{conditional}
+\bottomrule
+\end{tabular*}
+\caption{Mistral's mean gap in percentage points and the conditional probability (\%) of strict first under each branch. The strongest rival by unconditional expected accuracy remains the comparator in both gap columns. A rounded zero can represent a small positive probability.}
+\label{tab:cond}
+\end{table*}
+
+\begin{table*}[t]
+\wide
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{One coin} & \multicolumn{2}{c}{Independent}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Test & Field & Strict & 1 point & 2 points & 1 point & 2 points\\
+\midrule
+\rows{margins}
+\bottomrule
+\end{tabular*}
+\caption{Win probability (\%) requiring a lead over every other model. The thresholds for nonzero margins are inclusive, in accuracy percentage points.}
+\label{tab:margins}
+\end{table*}
+
+Table~\ref{tab:cond} separates branch effects from marginal effects. In all eight comparisons the expected gap becomes more favorable on heads. The largest shift need not accompany the highest probability of winning. Table~\ref{tab:margins} shows how often a reversal amounts to a lead of practical interest. The six-model MMLU-B result survives a one-point requirement. The ten-model version does not.
+
+\paragraph{Changing the statistic.}
+Table~\ref{tab:controls} uses the same target by name. For the shared-index control, draw a single uniform number in $[0,1)$ and use its quantile in the lexicographic permutation list of every question. For unequal numbers of options we integrate over a common grid of size equal to the least common multiple of the numbers of orders. The original-display rule sets the statistic to one if the target returns the identity selected in the dataset order and zero otherwise. Reverse uses $-f_i$. Margin uses the difference between the two highest logits for valid letters. Grade uses the correctness indicator. Each of these four statistics replaces $f_i$ in the same allocation algorithm. The three-draw variant generates three orders, as described in Appendix~\ref{app:three}.
+
+\begin{table*}[t]
+\centering\small\tight
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Test & Field & Shared & Original & Reverse & Margin & Three & Frequency & Grade\\
+\midrule
+\rows{controls}
+\bottomrule
+\end{tabular*}
+\caption{Strict win probability (\%) for Mistral. Only Grade uses the key. Shared uses the same quantile across questions without observing answers. Original uses agreement with the original display, not the accuracy on that display.}
+\label{tab:controls}
+\end{table*}
+
+\subsection{Changing the dependence}
+
+\paragraph{Blocks.}
+For each benchmark, we rank questions by the SHA-256 digest of the string formed from \texttt{three-draws-block/}, the task identifier, a slash and the original row index. We chunk the result consecutively with a final shorter block as necessary. Table~\ref{tab:blocks} uses independent block coins, and Table~\ref{tab:caps} instead bounds \emph{all} samplers with pairwise independent question orders. The blocks do not satisfy pairwise independence except at block size one or in special degenerate cases. The two analyses impose different restrictions.
+
+\begin{table*}[t]
+\wide
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Test & Field & 1 & 8 & 32 & 128 & 512 & All\\
+\midrule
+\rows{blocks}
+\bottomrule
+\end{tabular*}
+\caption{Strict win probability (\%) as the number of questions sharing one coin increases. A dash indicates a block larger than the test. The last column conditions on the coin before applying simultaneous bounds.}
+\label{tab:blocks}
+\end{table*}
+
+\begin{table*}[t]
+\wide
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Test & Field & Mean gap & SD in questions & Strict & 1 point & 2 points\\
+\midrule
+\rows{caps}
+\bottomrule
+\end{tabular*}
+\caption{Implications of pairwise independence. We compare Mistral to the best rival in expectation. The mean gap is in percentage points. The standard deviation is for the difference of total correct counts. The last three columns are rounded upper bounds (\%) on a win in the field at different minimum leads.}
+\label{tab:caps}
+\end{table*}
+
+\paragraph{Independent positions.}
+Suppose every option has a uniform position conditional on each value of the coin. For any vector that specifies \emph{one identity per question}, conditional independence of draws implies uniform independent positions for these identities. Since the product distribution is the same under either branch, it also holds unconditionally. The full permutations need not be independent. The result includes the vector of keyed positions but does not generally cover two identities per question.
+
+For four choices enumerate the eight-element subsets of 24 permutations in which each identity occupies each position twice. Keep the subsets with minimum total frequency and use the uniform average of their membership indicators to define the tails allocation. The complement gives heads. For five options, form orbits of size five under a five-cycle on positions or identities. In each partition select the eight of 24 orbits with lowest total frequency, sharing membership at equal values on the boundary. We take a minimizing partition with fixed tie resolution. For three options draw uniformly. We verify every identity-position mass. This optimizes only a surrogate in a restricted family.
+
+A comparison uses parity on questions with at least four choices. Put more tails weight on the parity class with smaller total frequency, sharing equally on equal totals. Permutations fixing the positions of up to $K-2$ elements come in opposite-parity pairs by swapping two remaining elements. This stronger balance condition leaves little room for the measured effect. We also repeat the balanced-set procedure with grades. A separate grade rule applies Equation~\ref{eq:split} within each correct-letter stratum. It preserves the product distribution of correct letters alone. Table~\ref{tab:letters} separates the two information settings.
+
+\begin{table*}[t]
+\wide
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Without keys} & \multicolumn{2}{c}{Using keys}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Test & Field & Parity & Balanced & Balanced & Correct letter only\\
+\midrule
+\rows{letters}
+\bottomrule
+\end{tabular*}
+\caption{Probability (\%) of sole victory under additional position constraints. Every procedure preserves the independent distribution of the correct letters. The first three also do so for any choice of one index per question. The examples using keys do not support a claim of success without them.}
+\label{tab:letters}
+\end{table*}
+
+\section{Holding the questions fixed}
+\label{app:ties}
+
+\begin{table*}[t]
+\wide
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrlrrrl@{}}
+\toprule
+& & \multicolumn{4}{c}{Remove content flags} & \multicolumn{4}{c}{Also remove every question with a tie}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Test & Field & $n$ & Indep. & One coin & Pass & $n$ & Indep. & One coin & Pass\\
+\midrule
+\rows{subsets}
+\bottomrule
+\end{tabular*}
+\caption{Changing the set of questions. On filtered six-model ARC-C, Mistral wins on a majority of files but we cannot show a win probability below 10\% under independence. The stricter exclusions are field-specific. These two columns of pass indicators describe different populations of questions.}
+\label{tab:subsets}
+\end{table*}
+
+\begin{table*}[t]
+\wide
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+& & & \multicolumn{2}{c}{Recompute} & \multicolumn{2}{c}{Freeze} & \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Test & Field & Deficit & Last & Index & Last & Index & Relaxed\\
+\midrule
+\rows{conventions}
+\bottomrule
+\end{tabular*}
+\caption{All questions retained. Last chooses the latest displayed top option. Index chooses the top option with smallest original index. We recompute the frequency rule after changing the convention or freeze the original rule. Deficit gives the minimum shortfall in average accuracy (points, rounded) against one fixed rival over arbitrary choices on ties. Relaxed counts items where the optimization for Table~\ref{tab:bounds} exceeded the enumeration limit.}
+\label{tab:conventions}
+\end{table*}
+
+\paragraph{Different exclusions and different decisions.}
+Table~\ref{tab:subsets} gives two filters. Changing the convention on the full set (Table~\ref{tab:conventions}) is different from either filter. The change can matter. With ten models on MMLU-B, using the smallest original index to resolve ties and retaining the old distribution leaves a strict-first probability of at most 49.2\%.
+
+\paragraph{A guarantee for any resolution.}
+Allow separate deterministic choices of a top answer for every order of every question for every model. An order has a mandatory success if only the key is on top, and a possible success if the key is among the top options. To upper bound independent wins, give the target every possible success and its rivals only their mandatory ones. These pointwise advantages carry through to the probability of every increasing event in the vector of gaps. The strongest rival even in this table witnesses the guaranteed mean deficit above. To lower bound wins under the \emph{frozen} sampling law, do the opposite.
+
+\begin{table*}[t]
+\wide
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{All questions, any tie resolution} & \multicolumn{2}{c}{Drop all ties only}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Test & Field & Indep.\ upper & Frozen lower & Recomputed lower & $n$ & One coin\\
+\midrule
+\rows{bounds}
+\bottomrule
+\end{tabular*}
+\caption{How much depends on ties? Upper bounds round up and lower bounds round down. The last two columns drop questions with ties anywhere in the roster, retaining questions with content flags. The first three probability columns apply to every assignment on the complete set. The bounds can be conservative.}
+\label{tab:bounds}
+\end{table*}
+
+\paragraph{Recomputed distributions.}
+Changing the target's answers can also change the sampling probabilities. For each question, enumerate the target's completions of the table of tied answers, up to 2,048 combinations. For each completion, recompute the probability of each order on each branch. For a given rival and branch, set the rival's outcome to its possible success indicator on every order. Maximize the probability of gap $-1$ over completions and independently minimize the probability of gap $+1$. Call these probabilities $u,v$. They satisfy $u+v\le1$ because the completion giving the maximum loss has win probability at least $v$.
+
+The distribution $(u,1-u-v,v)$ is stochastically dominated by each actual gap distribution. For an item exceeding the enumeration limit we use the smallest possible gap as a point mass. Conditional on a branch, convolving these distributions gives a lower bound on the probability of reaching any minimum gap. To see this, generate a common independent uniform variable for each question, and invert the two conditional cumulative distributions using the same value. The lower gap cannot exceed the other one on any question. Summing preserves this inequality. We apply the simultaneous lower bound and mix, giving Table~\ref{tab:bounds}. The argument permits the lower envelopes to use different completions for each threshold, rival and branch. These need not be jointly attainable. It concerns exact ties in the stored logits, not perturbations to all scores.
+
+\section{Additional detection results}
+
+\begin{table*}[t]
+\wide
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Test & Heads & Tails & Grade & Three & Miss upper\\
+\midrule
+\rows{sensitivity}
+\bottomrule
+\end{tabular*}
+\caption{Power (\%) for the unadjusted two-recheck test of the designated model. Heads and Tails condition on the common coin for the frequency rule. Grade and Three are unconditional power for two alternative procedures. Miss upper bounds the probability of a win without a flag for the frequency rule, per file, using the marginal miss probability alone.}
+\label{tab:sensitivity}
+\end{table*}
+
+\begin{table*}[t]
+\wide
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Test & Correction & 32 & 64 & 128 & 256 & 512 & All\\
+\midrule
+\rows{sample}
+\bottomrule
+\end{tabular*}
+\caption{Probability of a flag (\%) on Mistral for each expected number of questions sampled independently. One uses the single-model test. Six uses the corrected cutoff for a field of six. OpenBookQA has only 500 questions.}
+\label{tab:sample}
+\end{table*}
+
+Tables~\ref{tab:sensitivity} and \ref{tab:sample} separate two restrictions. Changing which file distribution is checked can reduce detection, even if the designated model is known. Reducing the expected number of audited questions also matters. The null conditions on the sampled question identities. A lab planning several overlapping checks must account for multiplicity. We report theoretical probabilities of rejection under separate designs, not repeated hypothesis tests on a received file.

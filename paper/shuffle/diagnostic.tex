@@ -1,0 +1,69 @@
+\section{Checking a single file}
+\label{sec:diagnostic}
+
+Suppose a lab receives one shuffled test with a claim of independent uniform randomization, but without the seed or sampling code. Can the lab check this claim without reconstructing the full response table?
+
+\subsection{An exact test from three answers}
+
+Fix a model in advance. For every question take the model's response on the received file and obtain two more under independent uniform permutations, with replacement. Use the same answering procedure on all three. If the first prediction cannot be replayed reliably, run all three afresh. Map choices back to the original option indices.
+
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item Count $M$, the number of questions on which exactly two answers are the same.
+\item Count $S$, the number of these splits on which the original answer is the odd one out.
+\item Flag the file if either inclusive tail at $S$ under $\mathrm{Binomial}(M,1/3)$ is at most $0.025$.
+\end{enumerate}
+
+\paragraph{Validity.}
+Under the null, conditional on each unordered triple of responses, the three locations are exchangeable. For each split, the original is the singleton with probability $1/3$. These indicators are independent across questions even after conditioning, because the null draws and conditions separately for each question. Hence the stated binomial distribution is exact. Discreteness makes the false alarm rate at most 5\%. With no splits the procedure never flags. For $k$ models, divide each cutoff by $k$ and flag on any rejection. This controls the probability of any false flag without assuming independence across models. Testing only the winner after seeing the scores requires a selection correction as well.
+
+\paragraph{Why two new orders?}
+With one new answer, agreement is symmetric between the original and the new draw. Conditional on an unordered pair, the equality pattern carries no information about which is which. A split triple is the first case where agreement can single out one response. The two directions also matter. On heads, answers in the file tend to be repeated. On tails, they tend to be the odd one out.
+
+\subsection{Why the check sees the procedure}
+
+Drop the question index. Let $r_a$ be the response rate of answer $a$ under uniform orders and let $s=\sum_a r_a^2$. Conditional on an original response $a$, the probability of an original singleton is $s-r_a^2$ and that of an original in the matched pair is $2r_a(1-r_a)$. For the contributions $S_i,M_i$ of this question,
+\begin{equation}
+ \ex[3S_i-M_i\mid a]=2(s-r_a).
+ \label{eq:dual}
+\end{equation}
+Thus the same ranking of orders that maximizes agreement on heads also minimizes the expected signed statistic on heads. This is an exact link between the construction and the diagnostic. It holds whether frequent answers are right or wrong. It does not imply optimal power.
+
+Averaged over the coin, this signed statistic has expectation zero under both procedures. The difference is that one coin aligns the shifts across questions. The two tails capture unusual excursions in either direction.
+
+\subsection{Can a reversal escape detection?}
+
+Consider a larger class of samplers. Given a shared random state, draw independently on each question. In each state the probability of an order must be a function of its answer frequency, increasing weakly on all questions or decreasing weakly on all of them. The functions can differ by question. Equal frequencies get equal probabilities. Require the uniform marginal as before. This includes Equation~\ref{eq:split}.
+
+\paragraph{Proposition 1.}
+Suppose the number of options is bounded, and one rival leads the designated model by a fixed positive accuracy gap in expectation. As the test grows, the probability that the designated model \emph{both wins and goes unflagged} tends to zero. This holds even if the audit checks each question independently with probability $k/n$, where $k$ tends to infinity arbitrarily slowly. The significance level is fixed.
+
+\paragraph{Reason.}
+Conditional on a state, moving little probability mass cannot erase the expected deficit. Moving enough to erase it shifts the mean in Equation~\ref{eq:dual}. Every transfer from one frequency to another spans at least one order, and the shifts all have the same sign. A growing random sample consistently detects a nonvanishing average shift. Appendix~\ref{app:detect} gives a finite bound. The worst-case constants are too loose to substitute for measured power.
+
+This result concerns unflagged victories. A sampler can spend half its runs drawing independently and escape detection on most of those runs. The condition on ties matters too. If two answers each appear half the time, a rule favoring one identity over the other can change the winner while leaving the split statistic exactly at its null distribution. We give an explicit example in the appendix.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Test & Null & Target & Adj. & Ref.\\
+\midrule
+\rows{power}
+\bottomrule
+\end{tabular*}
+\caption{How often a single file raises a flag (\%). Null uses independent orders. Target checks Mistral under the frequency procedure. Adj.\ is the chance this same model flags after correction for six models, a lower bound on detection by the whole set. Ref.\ checks only Qwen2.5 7B outside the six-model set.}
+\label{tab:audit}
+\end{table}
+
+\subsection{Detection and its limits}
+
+We compute power from the full tables, which the user of the test does not need. We accumulate the joint probabilities of $(M,S)$ question by question, separately on each branch, before averaging (Appendix~\ref{app:power}). We specified 80\% detection as a useful reference point for a known target. Table~\ref{tab:audit} clears it on three of four tests. OpenBookQA falls short at 75.41\%. Using an independent reference model gives very little power on all four.
+
+On MMLU-B, even allowing arbitrary dependence between a win and a flag, the chance per draw of a win \emph{without} a flag on Mistral is at most 0.057\%, the probability of a missed detection. With six-model correction the corresponding upper bound remains below 0.51\%. No such guarantee applies to a different procedure. With the cheaper three-call rule the unadjusted power on the same questions falls to 64.72\%.
+
+\paragraph{Random subsamples.}
+Retaining each MMLU-B question independently with probability $512/1425$ gives 88.8\% power for the designated model. This costs 1,024 extra answers on average given the original responses. With an expected 128 questions, power is just 34.6\%. On ARC-C, even 512 questions give only 60.2\%. The large-sample result does not promise a small fixed audit.
+
+\paragraph{What a flag means.}
+It is evidence against the joint assumptions of independent uniform orders and comparable responses. A change of model version, batching or extraction rule can also invalidate the null. A procedure that coordinates orders while leaving the model's answer unchanged is invisible to this check. A non-rejection cannot certify a file.

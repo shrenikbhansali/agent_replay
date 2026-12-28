@@ -1,0 +1,12 @@
+\section{Reproducing the calculations}
+
+The accompanying \texttt{audit.zip} contains Python source and anonymized histograms. It requires Python 3.10 or later and NumPy for the probability checks. The single-file test itself only uses the standard library. Offline checks need neither the benchmark text nor the models.
+
+\paragraph{Check a received file.}
+Fix the model list, prompt and extraction rule. Use a fresh independent permutation of the original option indices for each recheck, with replacement. Supply one triple of original chosen indices per question in a JSON array, received-file response first. Pass the filename to \texttt{two\_rechecks.py}. For multiple models pass the total number as \texttt{--models} in \emph{every} call. The output includes both counts, the critical values, the adjusted two-sided probability and the decision. Avoid deduplicating repeated choices or repeated orders.
+
+\paragraph{Check Table~\ref{tab:main}.}
+Run \texttt{order\_check.py} with no arguments to check the archive and each panel. Add \texttt{--subset every} for both sets of exclusions. A record consists of a multiplicity, two flags and a histogram of triples containing an integer frequency, a bit mask of model correctness and a count. These suffice to reconstruct the probabilities, without specifying any option text or associating a mask with a particular order. To verify Table~\ref{tab:sample}, invoke \texttt{partial\_power.py} on the four six-model files. The program reconstructs power from frequency counts alone. The archive verifies arithmetic from aggregate inputs. It cannot verify the original neural outputs or the provenance of those inputs.
+
+\paragraph{Decision history.}
+The initial comparison concerned independent orders, one shared permutation index and priority based on correctness. The designated frequency rule followed those experiments. We then added the three-draw alternative, the independent-letter controls, the recheck test, the full-set tie guarantees and the cost study. These address different questions. In particular, the expensive procedure is a stress test, the cheap construction attempts to reproduce it, and the diagnostic tests an existing file. A positive result for any one of them does not establish the others.

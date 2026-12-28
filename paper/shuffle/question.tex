@@ -1,0 +1,22 @@
+\section{Introduction}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/margin.pdf}
+\caption{Two ways to draw a single test from the same 1,425 MMLU questions. Each of the 24 orders of each question has probability $1/24$ in both panels. Shading to the right of zero marks a Mistral win against Qwen3 14B. With one shared coin, small wins on heads pay for rare large losses on tails. The two curves in B include the probabilities of the branches and add to the unconditional distribution. The dashed line is the common expectation. Requiring Mistral to beat \emph{all five} rivals still gives 3.29--3.30\% in A and 65.68\% in B.}
+\label{fig:margin}
+\end{figure*}
+
+Suppose a benchmark promises to shuffle the options uniformly for every question. All models take the same test. An auditor checks every question over an unlimited number of runs. Every order appears at the right rate, down to the last distractor. Even the joint distribution of the models' answers \emph{on each question} is right. Can one model still win much more often than it would under independent shuffling?
+
+Figure~\ref{fig:margin} shows how far apart these guarantees can be. In both evaluations, Qwen3 14B averages 76.98\% and Mistral Small 24B averages 75.39\%. In one, a test on which Mistral wins is rare. In the other it is typical. A person preparing the latter test needs access to one model's answers on different displays. They need neither the answer key nor a single prediction from its competitors.
+
+The opportunity comes from a familiar observation. A model can return different answers when the options are rearranged \citep{optionorder,gupta}. Consider a four-option question on which a model chooses one particular answer under 16 of the 24 orders and a second answer under the other eight. Toss a coin once for the entire benchmark. With probability $2/3$, draw uniformly from the 16 orders. Otherwise draw uniformly from the eight. Either way, give the same draw to every model. Each order has probability $1/24$. But a run which elicits the common answer here also tends to elicit common answers elsewhere.
+
+For a ranking to change, two things must happen. The common answers must help the designated model \emph{relative to its rivals}. And the gain across questions must be large enough to overcome the model's deficit. We measure both quantities on complete tables of model responses. In particular, we can keep the models, the scoring rule and the distribution of every individual display fixed while changing only the dependence between questions. This isolates a different issue from choosing hard orders or reporting the easiest run.
+
+Our main result is a controlled stress test. We designate Mistral after an earlier study using grades, fix the rule, and retain that model even when it ranks sixth. On six of eight benchmark and model combinations it goes from below a 10\% chance of strict first place to above 50\%. We give both successes and failures, including how the conclusion changes when we drop questions with tied scores.
+
+There is a practical way to check for this particular dependence. The procedure favors displays on which the model repeats a frequent answer. An evaluator can look for repetition with two additional draws, without enumerating all orders. The resulting test controls false alarms for any fixed answer function. For a class of samplers that favor frequent answers together or rare answers together, we prove that a model with a fixed disadvantage in expected accuracy has vanishing probability of both winning and escaping detection. A counterexample shows why the restriction matters. For new evaluations, the simpler precaution is to publish and replay independent draws.
+
+Our probabilities refer to repeated construction of one shared test file. They measure neither variation over new questions nor the probability that a published leaderboard was manipulated.

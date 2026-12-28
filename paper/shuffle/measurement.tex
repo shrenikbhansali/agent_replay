@@ -1,0 +1,75 @@
+\section{Response tables}
+\label{app:measurement}
+
+\begin{table*}[t]
+\wide
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllr@{}}
+\toprule
+Name & Model repository & Revision & Longest\\
+\midrule
+\rows{hardware}
+\bottomrule
+\end{tabular*}
+\caption{Checkpoints in roster order. The six-model field uses the first six. Revisions are the first twelve hex characters of the committed snapshot. Longest gives the maximum observed input length in tokens across the four initial benchmarks using the original instruction.}
+\label{tab:hardware}
+\end{table*}
+
+\begin{table*}[t]
+\wide
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Model & Letter (\%) & Mass (\%) & Tied orders & Replayed & Changes & Grade flips\\
+\midrule
+\rows{measurement}
+\bottomrule
+\end{tabular*}
+\caption{Measurement checks over 221,064 displays per model. Letter gives the fraction where the top token over the entire vocabulary is a displayed letter. Mass averages the probability assigned to the displayed letters. Values near 100 are rounded. Ties concern the best two valid letters. Replayed counts single-input checks against the batched pass. Changes and grade flips count altered choices and altered correctness on these replays.}
+\label{tab:measurement}
+\end{table*}
+
+\paragraph{Models.}
+Table~\ref{tab:hardware} lists the exact snapshots corresponding to the six families of checkpoints \citep{olmo,qwen,mistral,granite,qwen25,phi,gemma}. We evaluate the instruction checkpoints as supplied and perform no training. A roster extension reuses the answers of the original members. The ten-model event for a fixed target on a given file is therefore contained in the six-model event whenever the target belongs to both sets. The simultaneous bounds need not inherit every ordering of the underlying probabilities.
+
+\paragraph{Benchmark membership.}
+Table~\ref{tab:corpora} records the public sources. We use ARC-Challenge test, OpenBookQA main test and CommonsenseQA validation in full. On the MMLU all-subject test, we rank the zero-based original rows within each subject by the SHA-256 digest of the ASCII prefix \texttt{v4-20261228/} followed by the decimal row index. The 25 smallest digests in each of the 57 subjects form MMLU-B. The other 12,617 questions do not enter the balanced calculation. Some of these datasets have been used in other experiments. We make no claim about absence from pretraining.
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lll@{}}
+\toprule
+Test & Dataset repository & Revision\\
+\midrule
+\rows{corpora}
+\bottomrule
+\end{tabular}
+\caption{Public sources for the first four benchmarks. MMLU-B uses the deterministic subset in the text.}
+\label{tab:corpora}
+\end{table*}
+
+\paragraph{Rendering.}
+We enumerate lexicographic permutations of the original option indices, including options whose texts coincide. The first order is the dataset order. Each model receives a single user message in its own chat template, with a generation prompt. We turn thinking off for Qwen3 and Gemma using the template switch. We include no demonstrations, subject identifiers, labels of the original order or auxiliary context. The first line reads \emph{Answer with only the letter of the correct option.} The second is the stripped question. Each subsequent line contains a displayed letter, a period, a space and the stripped option. We assign consecutive uppercase letters beginning at A. The correct response is always the letter currently attached to the original keyed option.
+
+\paragraph{Scoring.}
+We verify the letter token continuations at the generation boundary. We score the next token without sampling or truncating the input. We use the maximum next-token logit among the valid letters, which may differ from the unconstrained top token. We count the answer as correct if the index returned through the inverse display map equals the original key. Independently reconstructing the original indices from the saved scores and enumeration, we check the correctness bits against the original grade arrays before computing the probabilities. The frequency statistics use returned indices alone. This separation prevents inadvertent access to grades by a rule that is supposed to use only answers.
+
+\paragraph{Computation.}
+We process 20 partitions. They cover 2,210,640 displays and 247,736,550 input tokens. We used a single H100 or H200 per process, PyTorch 2.11.0 with CUDA 13.0, and Transformers 4.57.6 except for Gemma (5.15.0). We used bfloat16 weights, scaled dot-product attention, left padding with explicit position indices and only the final logits. Converting the scores to single precision for comparison does not restore lost precision. The logged scoring loops for these partitions total about 4.84 GPU-hours, excluding model loading, input preparation and later experiments. Constructing \emph{one} frequency-based distribution for four-option questions requires 24 calls per question to one model. The much larger tables are needed to check the effect against all other models and targets.
+
+\paragraph{Numerical stability.}
+For each model we also process a sample of 96 displays without padding (Table~\ref{tab:measurement}). Of 960 choices, three change, including two changes to correctness. Probabilities in this paper condition on the batched responses. The response on an order is defined by that table even if changing the batch would produce different logits. A new evaluation should use a fixed response procedure for all three audit calls. In particular, responses gathered from incompatible APIs cannot justify the stated exchangeability claim.
+
+\paragraph{Content flags.}
+We mark duplicate answers after stripping, case folding and collapsing whitespace. Our position filter also searches individual strings for explicit references to preceding, following or listed answers (including quantifiers near words such as \emph{above} and \emph{below}), combinations of A through E, bracketed letters, named alternatives such as \emph{choice A}, and ordinal references such as \emph{last answer}. We apply these rules to both questions and options. Table~\ref{tab:flags} gives counts. These filters can miss context and can remove ordinary text, including algebra. The unfiltered calculations concern the mechanical index key. We give both a text-only filter and a stricter filter that uses model outputs.
+
+\begin{table*}[t]
+\wide
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Test & Field & $n$ & Text & Tie & Extra & Outside & Changes & Tied displays\\
+\midrule
+\rows{profiles}
+\bottomrule
+\end{tabular*}
+\caption{Text counts questions with a content flag. Tie counts questions with any exact top tie at any order for any member. Extra counts ties beyond Text. Outside counts questions with at least one top vocabulary token outside the displayed letters anywhere in the field. Changes counts questions with a change in Mistral's correctness across orders. The last column counts Mistral displays with a top letter tie.}
+\label{tab:flags}
+\end{table*}

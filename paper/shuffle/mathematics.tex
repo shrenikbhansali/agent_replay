@@ -1,0 +1,103 @@
+\section{When a change of winner forces a detectable shift}
+\label{app:detect}
+
+We prove Proposition~1 and give quantitative versions. The questions, answers, rivals and samplers can change with $n$. Fix a sequence of designated models and rivals. Denote the shortfall in expected \emph{counts} by $g=n(\mu_j-\mu_b)>0$ and let $L=\max_i m_i$. Conditional on a particular shared state, let $q_i$ be the order distribution on question $i$. Let
+\[
+ T=\sum_i\tau_i,\qquad
+ \tau_i=\tfrac12\sum_{o\in\Omega_i}|q_i(o)-u_i(o)|.
+\]
+For every $i$, the change in expectation of $D_{ij}$ is at most $2\tau_i$ in absolute value since its range is contained in $[-1,1]$. Thus the conditional expectation of the total gap is at most $-g+2T$.
+
+\paragraph{A lower bound on drift.}
+If $q_i$ increases weakly with frequency and is constant on ties, every order with $q_i(o)>u_i(o)$ has strictly greater frequency than every order with $q_i(o)<u_i(o)$. The frequencies are multiples of $1/m_i$. For $\tau_i>0$, normalize the positive and negative parts of $q_i-u_i$ to distributions. The difference between their mean frequencies is at least $1/m_i$. Multiplying back by $\tau_i$ gives
+\[
+ \ex_{q_i} f_i-\ex_{u_i} f_i \ge \tau_i/m_i.
+\]
+The inequality with sign reversed holds for decreasing weights. It also holds with equality at zero for an unchanged question. Because the direction is common across questions and $\ex_{u_i} f_i=\sum_a r_{ia}^2$, Equation~\ref{eq:dual} implies
+\begin{equation}
+ \left|\ex Z\right|\ge 2T/L,\qquad Z=3S-M.
+ \label{eq:variation}
+\end{equation}
+All expectations here condition on the shared state, before drawing the file or the rechecks.
+
+\paragraph{A finite bound for the complete audit.}
+Let the test level be $\alpha\in(0,1)$ and let $z_m=3\sqrt{(m/2)\log(2/\alpha)}$. For $M>0$, an observation with $|Z|\ge z_M$ must flag, using the one-sided Hoeffding bound for the binomial reference distribution \citep{hoeffding63}. This is just an implication about the critical values. The reference law need not hold under the alternative. For $M=0$ we have $Z=0$. A non-flag therefore implies $|Z|\le z_n$.
+
+For any $0<t<(g+1)/2$, define
+\begin{align*}
+ a(t)&=\exp\big\{-(1+g-2t)^2/(2n)\big\},\\
+ b(t)&=\exp\big\{-2(2t/L-z_n)_+^2/(9n)\big\}.
+\end{align*}
+If $T\le t$, winning requires a total gap of at least one against this rival. A sum of independent variables of range length two exceeds its expectation by at least $1+g-2t$ with probability at most $a(t)$. If $T>t$, the contributions to $Z$ are independent conditional on the state, with values in $[-1,2]$. A non-flag requires a one-sided deviation from the mean in Equation~\ref{eq:variation}. Its probability is at most $b(t)$. Both statements use Hoeffding's inequality. Integrating over states gives
+\begin{equation}
+ \pr(\mathrm{win}\ \cap\ \mathrm{no\ flag})
+ \ \le\ \max\{a(t),b(t)\}.
+ \label{eq:finite}
+\end{equation}
+This needs no assumption that a win and a flag are independent. For $t=g/4$, bounded $L$, fixed $\alpha$ and $g/\sqrt n\to\infty$, both terms go to zero. If $g/n$ is bounded below by a positive constant, the convergence is exponential. For example, the 24 orders in MMLU-B give a factor of 24 in the worst-case denominator, and its deficit of 22.58 questions is small relative to the worst-case noise. Equation~\ref{eq:finite} is vacuous there. It is not the calculation behind Table~\ref{tab:audit}.
+
+\paragraph{Subsampling.}
+Before examining any answers, sample each question independently with probability $\rho=k/n$. Set its contribution to $Z$ and $M$ to zero if omitted. Conditional on the subset under the null, the same binomial test applies. Under a fixed state, write $Z'$ and $M'$ for the new totals. We have
+\[
+ |\ex Z'|\ge 2\rho T/L,\quad
+ \Var Z'\le 4k,\quad \ex M'\le k.
+\]
+Indeed each squared contribution to $Z'$ is at most four times the inclusion indicator. The probability that $M'>2k$ is at most $1/k$, by the variance bound $k$ for the number of questions selected. Put $c=2\rho t/L-3\sqrt{k\log(2/\alpha)}$. For $c>0$, we can replace $b(t)$ in Equation~\ref{eq:finite} by $\min\{1,1/k+4k/c^2\}$ by Chebyshev's inequality. With $g/n$ bounded below and $t=g/4$, we have $c=\Omega(k)$ as $k\to\infty$, proving the proposition. The same argument works if $(g/n)\sqrt{k}/L\to\infty$. In particular, whenever the win probability stays bounded away from zero under these assumptions, detection conditional on a win tends to one.
+
+\paragraph{A boundary where the test is powerless.}
+Take a multiple of three questions, all with three options. On each question choose two designated answer identities. The target returns each on three of the six orders. The first identity is correct. A rival answers correctly on exactly two thirds of the questions for every order. Under independent orders the target has accuracy $1/2$ in expectation and wins with probability tending to zero. On heads draw uniformly from the three orders giving the first identity plus one of the other three. On tails use the remaining two. Every order is still uniform in the mixture. On heads the target has expected accuracy $3/4$ and wins with probability tending to one. On tails it always loses. This is an existence example with a preferred identity aligned with correctness by construction.
+
+The rule distinguishes orders with equal frequency. Given either target response on the received file, $r_a=1/2$ and $s=1/2$. The probabilities of an original singleton, an original in the matched pair, and neither are respectively $1/4,1/2,1/4$. They do not depend on the file. The fresh rechecks are independent, so the entire split statistic has its null law even conditional on a win. The rival has no splits if its answer is constant on each question. Thus even checking both need not help. This illustrates the specific information lost by reducing responses to a within-question equality pattern.
+
+\paragraph{Why require separation?}
+Even with independent orders and two equally frequent target responses, a rival that leads by order $\sqrt n$ in expected count can be beaten with probability bounded away from zero. For example, set the rival's fixed number correct to $\lceil n/2+c\sqrt n\rceil$ for a small constant $c>0$. The binomial central limit theorem gives limiting win probability $1-\Phi(2c)$. With $c=0.1$ this is greater than the test level $0.05$, hence unflagged wins need not vanish. This is ordinary sampling variation.
+
+\section{Probability calculations}
+\label{app:calc}
+
+\subsection{Winning against all other models}
+
+Fix a conditional product distribution. For each rival $j$ and item $i$, aggregate probability by gap in question credit. Denote by $(a_i,b_i,c_i)$ integer weights for gap $-1,0,1$ and let $d_i=a_i+b_i+c_i$. The product
+\[
+ G(z)=\prod_{i=1}^n (a_i+b_i z+c_i z^2)
+\]
+has nonnegative integer coefficients. The probability of beating $j$ by at least $k$ questions equals the sum of the coefficients of degree at least $n+k$, divided by $G(1)$. For leads of 1 and 2 percentage points use $k=\lceil n/100\rceil$ and $\lceil n/50\rceil$. Singleton factors can be absorbed into an offset. We use integer polynomial products with common denominators. Shared coins for blocks require one further step. Multiply factors within each block for each branch, mix the two \emph{normalized} block distributions, then multiply across blocks.
+
+Let $\pi_j$ be the resulting probability for rival $j$ and a given lead. The simultaneous probability is between
+\[
+ \max\{0,1-\textstyle\sum_j(1-\pi_j)\}
+ \quad\text{and}\quad \min_j \pi_j.
+\]
+These are inclusion bounds. For the one-coin procedure, we combine the two lower bounds with weights $2/3,1/3$ and likewise for the uppers. Applying the union bound after mixing would discard the knowledge that many losses occur together on tails. For the block comparison, we use the unconditional pairwise distributions for intermediate sizes. At block size $n$ we condition on the common coin as in the primary calculation. The resulting change of bound can widen the apparent difference at this endpoint.
+
+\paragraph{Independent check.}
+Our second implementation takes unordered histograms and constructs integer transition weights independently. It uses a forward recurrence starting at mass $2^{47}$ at zero. After each transition it rounds every resulting coefficient down to an integer. Nonnegativity ensures the stored mass is a lower bound at every position. The total missing mass can be assigned to the event of interest to obtain an upper bound. There are at most $(n+1)^2$ discarded units over the recurrence, with a check that intermediate sums fit in unsigned 64-bit integers. We check the endpoint calculations against the main arithmetic rather than comparing formatted decimals.
+
+\paragraph{What pairwise independence guarantees.}
+For threshold $k$ against the strongest rival, let $X$ be the total gap and $h=k-\ex X>0$. If $\Var X=V$, apply Markov's inequality to $(X-\ex X+V/h)^2$ at $(h+V/h)^2$ to get $V/(V+h^2)$. This proves Equation~\ref{eq:pairwise}. Under pairwise independence, covariances across different questions vanish. Knowing the order distribution for each question therefore determines $V$ exactly. Pairwise independence is a sufficient condition. Zero total covariance for a particular gap suffices for that gap. Neither condition ensures the same ranking probabilities as full independence.
+
+\subsection{What three calls can achieve}
+\label{app:three}
+
+Draw three independent orders and consider rules using only which of their responses agree. Require that permuting the draws relabels the selection probabilities in the same way and that each draw is selected with probability $1/3$ conditional on the observed triple, after averaging over the shared coin. On an all-equal or all-different triple, symmetry forces uniform selection for each branch. With one or two draws this is true for every equality pattern.
+
+On a split let $u$ be the probability on heads of selecting one of the agreeing draws (combined). They have equal individual probability. The corresponding probability on tails must be $2-2u$ since the unconditional pair probability is $2/3$. Hence $1/2\le u\le 1$. Choosing $u=1$ maximizes pair selection on heads. For any fixed order $o$ returning $a$, condition on that order having been drawn in the first slot. Multiply its expected selection probability by three, using symmetry of the slots. The singleton and pair probabilities are exactly those in Section~\ref{sec:diagnostic}. Relative to uniform selection, the density on heads becomes
+\[
+ 1-(s-r_a^2)+r_a(1-r_a)=1+r_a-s.
+\]
+On tails the density must be $1-2(r_a-s)$. For $K$ options, $s\ge r_a^2+(1-r_a)^2/(K-1)$ implies $r_a-s\le(K-1)/(4K)$ by maximizing the quadratic. With four choices, a display can thus receive at most $1.1875$ times its uniform weight on heads under this rule, compared with $1.5$ for the exhaustive frequency rule. This is a bound on the increase for a single display under the specified procedure. It is not a bound on the optimal probability of winning using all possible three-call policies.
+
+\subsection{Computing detection probabilities}
+\label{app:power}
+
+Let $q_i(o)$ denote the branch distribution being audited. From each order, compute the probabilities of original singleton and original in the pair as in Equation~\ref{eq:dual}. Average the two over $q_i$ to give $u_i^*,v_i^*$. If we retain the question with probability $\rho$, the joint generating factor of $S,M-S$ is
+\[
+ 1-\rho(u_i^*+v_i^*)+\rho u_i^*x+\rho v_i^*y.
+\]
+Multiply across questions. For a coefficient of $x^a y^b$, reject if either inclusive tail at $a$ of a binomial with $a+b$ trials and success probability $1/3$ is at most $1/(40k)$, where $k$ is the number of models being checked. We compute both cutoffs by integer arithmetic. Sum rejection probabilities for each state separately and average. This is an analytical power calculation conditional on stored response tables. It uses no sampled test files.
+
+\paragraph{Numerics.}
+We form each factor from integer counts. For the cumulative array, we use binary64 additions and multiplications of nonnegative values. At most four successive rounding operations per path per question suffice (division for the local ratio, multiplication and two additions). We prune the outer rows and columns of the array every 12 updates where all entries are at most $10^{-19}$. We charge omitted mass against each reported probability, subtracting $32(n+1)2^{-52}$ from the retained rejection mass for the lower bound and subtracting the retained acceptance mass less that allowance from one for the upper bound. We check the missing mass is below $5\cdot10^{-8}$. We also compare both traversal orders on the original panels and verify small recurrences by enumerating the outcomes. Exactness of the conditional test uses only the integer tails. The floating-point computation is for its \emph{power}.
+
+\paragraph{Why frequency counts alone suffice here.}
+The chosen identity for a given order is returned on $m_i f_i(o)$ orders. Averaging $f_i$ over all orders gives $s_i$ directly. Thus for the frequency rule with the same answering procedure, a histogram of the $f_i$ values is sufficient to compute the split probabilities and hence detection. The independent reconstruction in the archive discards all correctness bits in this calculation. When the answering procedure changes, original and new identities must be aligned by order.

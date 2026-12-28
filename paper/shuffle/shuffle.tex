@@ -1,0 +1,68 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input tables/#1.tex }
+\makeatother
+\newcommand{\tabhead}{\centering\small}
+\newcommand{\goals}{\mathcal{G}}
+\newcommand{\means}{\mathcal{M}}
+\newcommand{\acc}{\operatorname{Acc}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\tight}{\setlength{\tabcolsep}{2.7pt}}
+\newcommand{\tabfit}[1]{\resizebox{\linewidth}{!}{#1}}
+
+\newcommand{\wide}{\centering\small\setlength{\tabcolsep}{4pt}}
+\newcommand{\pr}{\mathbb{P}}
+\newcommand{\ex}{\mathbb{E}}
+\newcommand{\adv}{\mathrm{H}}
+\newcommand{\lo}{\mathrm{T}}
+\newcommand{\freq}{\mathrm{freq}}
+\newcommand{\iid}{\mathrm{ind}}
+\newcommand{\smallgap}{\hspace{1pt}}
+\title{Uniform Shuffles Can Change Who Wins\\Detecting Dependence Without an Answer Key}
+\author{Anonymous authors}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A lab shuffles the options on each question uniformly and gives every model the same test. How much does the winner depend on whether the shuffles are independent?
+On a subject-balanced subset of MMLU, Mistral Small 24B wins outright against five other models about 3.3\% of the time under independent shuffling. A procedure that uses only Mistral's answers raises that probability to 65.7\%. Every permutation of every question remains equally likely, and every model has the same expected accuracy as before.
+One coin for the test concentrates displays that elicit frequent answers on one branch and infrequent answers on the other.
+We prove that under a class of frequency-based procedures, a model that overcomes a fixed accuracy deficit is increasingly likely to leave detectable evidence as the test grows. Given one file, two fresh shuffles per question yield an exact test without grades. It detects the procedure in 99.94\% of trials on this MMLU subset when applied to Mistral, but in only 4.69\% using an outside model.
+We give simultaneous bounds against all rivals, failures across benchmarks and an executable check. These results concern the randomization procedure on fixed questions and responses.
+\end{abstract}
+
+\input{question}
+\input{construction}
+\input{results}
+\input{diagnostic}
+\input{discussion}
+\begingroup
+\raggedright
+\bibliography{sources}
+\endgroup
+\clearpage
+\appendix
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.89}
+\renewcommand{\textfraction}{0.1}
+\input{mathematics}
+\input{measurement}
+\input{details}
+\input{reproduction}
+\end{document}

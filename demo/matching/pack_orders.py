@@ -14,7 +14,13 @@ ARTIFACT = ROOT / "paper/shuffle/audit.zip"
 
 def assemble(names):
     files = {"README.md": (HERE / "ORDERS.md").read_bytes()}
-    for x in ("direct_orders", "order_check", "two_rechecks"):
+    for x in (
+        "direct_orders",
+        "order_check",
+        "two_rechecks",
+        "recheck_power",
+        "partial_power",
+    ):
         files[x + ".py"] = (HERE / (x + ".py")).read_bytes()
     for k in names:
         assert k.removesuffix(".json") == k and k.replace("_", "").isalnum()

@@ -1,0 +1,65 @@
+\section{What the shuffle guarantees}
+\label{sec:law}
+
+Fix $n$ questions. Question $i$ has a set $\Omega_i$ of $m_i$ permutations of its options. Write $u_i$ for the uniform distribution on that set. For a permutation $o$, let $a_{ij}(o)$ be the option chosen by model $j$, mapped back to its \emph{original index}. Let $y_{ij}(o)$ indicate whether that index matches the key. The response tables include a fixed convention for ties. All models see the same $o$.
+
+A file $O=(O_1,\ldots,O_n)$ specifies one order per question. Every procedure we compare satisfies $O_i\sim u_i$. A model's expected accuracy is therefore
+\[
+ \mu_j=\frac1n\sum_{i=1}^n\ex_{u_i} y_{ij}(O_i).
+\]
+Even the correlations between models' errors on each question remain fixed. The probability that model $b$ wins, however, is
+\begin{equation}
+ \pr\bigg\{\min_{j\ne b}\sum_i D_{ij}(O_i)\ge 1\bigg\},
+ \quad D_{ij}=y_{ib}-y_{ij}.
+ \label{eq:win}
+\end{equation}
+Ties for first count as failures. Equation~\ref{eq:win} is a property of the joint distribution of the file. We compare the independent law $\prod_i u_i$ with the following procedure.
+
+\subsection{One model, one coin}
+
+For each question, record the chosen indices of the designated model $b$ on every order. Let
+\[
+ r_{ia}=\pr_{u_i}\{a_{ib}(O_i)=a\},\qquad
+ f_i(o)=r_{i,a_{ib}(o)}.
+\]
+Thus $f_i$ is the probability that a new draw gives the same answer as $o$. It is available without logits, answer keys or rival outputs.
+
+\paragraph{Construct the file.}
+Set $p=2/3$. Sort orders on each question by decreasing $f_i$. Mark a fraction $p$ of them, sharing the mark equally across any ties at the boundary. Write $w_i(o)\in[0,1]$ for the mark. Flip \emph{one} coin with heads probability $p$. Conditional on its outcome, sample orders independently using
+\begin{equation}
+ h_i(o)=u_i(o)\frac{w_i(o)}{p},\quad
+ t_i(o)=u_i(o)\frac{1-w_i(o)}{1-p}.
+ \label{eq:split}
+\end{equation}
+The two distributions sum to one separately, since $\ex_{u_i}w_i=p$. Their mixture is exactly $u_i$ at \emph{each} order. Fresh coins per question would recover independence. The use of one coin across questions is what changes the law of the file.
+
+\paragraph{Why this rule?}
+Among all such decompositions with this $p$, the marks maximize mean agreement on heads. A unit of mark moved from a lower to a higher frequency improves the objective while the constraint is slack at both ends. This elementary sorting argument also explains what we cannot conclude. The model can be confidently wrong. A rival can benefit even more from the same orders. Agreement does not optimize winning.
+
+\subsection{When will a worse model win?}
+
+For rival $j$ define the expected gap $\delta_j=\mu_b-\mu_j$. The conditional advantage on heads is
+\begin{align}
+ d_j &=\delta_j+\frac{1}{np}
+       \sum_i\Cov_{u_i}(w_i,D_{ij}).
+ \label{eq:cov}
+\end{align}
+The tail branch pays back the entire change in expectation. A model behind on average has to recover its deficit \emph{against every rival} to lead on heads in expectation.
+
+This gives a quantitative sufficient condition. Write $v_j$ for the variance of the total gap conditional on heads, a sum of $n$ within-question variances. If $d_j>0$ for all $j$, the probability of strict first is at least
+\begin{equation}
+ p\bigg(1-\sum_{j\ne b}
+       \frac{v_j}{v_j+n^2d_j^2}\bigg).
+ \label{eq:lower}
+\end{equation}
+Apply the one-sided variance bound to each failure on heads and take a union bound. In a sequence of larger tests with a fixed number of models, uniform positive lower bounds on $d_j$ thus suffice to make the win probability at least $p-o(1)$.
+
+By contrast, under \emph{any pairwise independent} orders, the variance $V_j$ of each total gap equals its value under complete independence. If $\delta_j<0$, strict first has probability at most
+\begin{equation}
+ \frac{V_j}{V_j+(1-n\delta_j)^2}.
+ \label{eq:pairwise}
+\end{equation}
+On the balanced MMLU comparison in Figure~\ref{fig:margin}, $n\delta_j=-22.58$ questions and $V_j=157.85$. Thus pairwise independence alone caps victory at 22.11\%. A fixed negative deficit forces the probability to zero as the number of questions grows. This separates two design decisions. Uniformity keeps the expected scores right. Even limited independence can protect an individual ranking against a large reversal.
+
+\paragraph{Computing finite probabilities.}
+We use sharper calculations than these bounds for the experiments. Under each product law, the difference on each question takes values $-1,0,1$. Multiplying their probability generating polynomials gives the exact distribution of each total gap. We bound strict first between one minus the sum of the pairwise failure probabilities and the smallest pairwise success probability, clipping at zero. We do this \emph{within each branch} before mixing. We never assume that wins against different rivals are independent. Appendix~\ref{app:calc} gives the arithmetic, rounding checks and a second implementation.

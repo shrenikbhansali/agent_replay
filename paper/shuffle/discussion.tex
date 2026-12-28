@@ -1,0 +1,22 @@
+\section{Related work}
+
+\paragraph{Choosing a display.}
+Rearranging answers can change accuracy and reveal strong position effects \citep{zong,optionorder,gupta}. \citet{gps} learn to select a favorable permutation. Consistency across samples can also signal confidence \citep{xiong}. Our rule uses consistency to redistribute which displays occur \emph{together}. The probability of any particular order, favorable or otherwise, remains fixed.
+
+\paragraph{Uncertainty in leaderboards.}
+Changing questions, evaluation conventions or individual outcomes can move rankings \citep{targets,recompose,oyar,uncertain}. \citet{ilr} show that randomization at the instance level can stabilize evaluation. \citet{judgecomp} study judgments under order and batch effects. We fix the full vector of responses for every available display. Our comparison changes only the sampler, and shows that its dependence across questions can matter even if the distribution at every question is known.
+
+\paragraph{Statistical context.}
+We build on work on couplings with fixed marginals, balanced sampling and limited independence \citep{extremal,convolution,cube,limited}. Our application needs a common test for all models and a selection statistic available from one model without grades. Equation~\ref{eq:dual} links that statistic to a conditional randomization check, in the tradition of exact permutation tests \citep{exact}.
+
+\section{Conclusion}
+
+An evaluator who wants to report the winner of one shuffled test should specify how the orders are drawn \emph{across} questions. An evaluator interested in average accuracy can instead report the average over orders or independent repetitions. Publish the sampler, the ordered item identifiers and the seed, chosen before scoring. Where that record is missing, two fresh orders per question can reveal a particular kind of dependence using only the answers of the model being checked.
+
+\section*{Limitations}
+
+Our results condition on measured forced choices. They do not establish effects on free generation, other model releases or new draws of questions. We use all permutations for the main construction, which is expensive for many options. A person choosing orders must know which model to query. They can exploit only those displays on which that model changes its answer, and need not know in advance whether the change helps against competitors. Our examples establish possibility. They do not estimate prevalence. The checks depend on an explicit randomization claim and a stable response procedure. Their power can be low under other forms of dependence.
+
+\section*{Ethical considerations}
+
+Benchmark publishers can avoid the ambiguity by separating test generation from model scoring and enabling independent replay. A statistical flag should prompt verification of the procedure before any conclusion about conduct. We have no evidence of misconduct on the named benchmarks. The anonymous materials contain aggregate counts and code, with no test text, answer keys or model weights. We used OpenAI Codex for study design, derivations, analysis, software, figures and drafting, and Anthropic Claude for research feedback and mock review.

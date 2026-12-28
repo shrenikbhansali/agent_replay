@@ -1,0 +1,57 @@
+\begin{table*}[t]
+\wide
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr rrrrl@{}}
+\toprule
+& & & & \multicolumn{2}{c}{Mean accuracy} & \multicolumn{2}{c}{Mistral wins outright} & \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Test & Items & Models & Rank & Leader & Mistral & Independent & One coin & Pass\\
+\midrule
+\rows{headline}
+\bottomrule
+\end{tabular*}
+\caption{Same questions, same expected scores, different winners. Rank uses mean accuracy under uniform shuffling. Scores and probabilities are percentages. Intervals bound the probability of beating every rival on one file. They are not confidence intervals. We display one number if both endpoints round to it, otherwise round outwards. Pass requires a unique higher leader, an independent upper bound below 10\% and a one-coin lower bound above 50\%. The bottom four rows add models to the top four, keeping the shuffle rule fixed.}
+\label{tab:main}
+\end{table*}
+
+\section{Does the effect survive real rivals?}
+\label{sec:application}
+
+\paragraph{Questions and models.}
+We enumerate every permutation on the complete test sets of ARC-Challenge \citep[ARC-C]{arc} and OpenBookQA \citep{openbook}, a fixed 25 test questions per subject on MMLU \citep[MMLU-B]{mmlu} and all publicly labeled validation questions on CommonsenseQA \citep[CSQA]{csqa}. This gives 4,318 questions with three to five choices each. We use a zero-shot instruction and select the highest next-token logit among the displayed letters. We keep the earliest letter on exact ties and revisit this choice below.
+
+The six models are OLMo 3 7B, Qwen3 8B and 14B, Mistral Small 24B, Granite 3.3 8B and OLMo 3.1 32B. To these we add Qwen2.5 7B and 14B, Phi-4 14B and Gemma 4 12B. Every model answers all 221,064 displays. This is a forced-choice comparison, even where a model would freely generate a different token. Appendix~\ref{app:measurement} details versions, prompts and checks.
+
+\paragraph{What was chosen after seeing results?}
+In an earlier experiment using \emph{grades}, Mistral ranked second in mean accuracy on ARC-C, OpenBookQA and MMLU-B with six models. A grade-based rule could make it win on most draws in all three cases. We then fixed Mistral by name, the frequency rule and the thresholds in Table~\ref{tab:main}, before computing the frequency results. These three cases motivated the procedure. CSQA and results with the additional four models had not informed the choice. The table reports related conditions, not eight independent replications.
+
+\subsection{A reversal and two different failures}
+
+On MMLU-B the shift in relative accuracy on heads is $+3.13$ points. Mistral goes from 1.58 points behind Qwen3 14B to 1.54 ahead. On tails it falls 7.84 points behind. The occasional large loss makes frequent wins compatible with an unchanged mean. Its chance of beating all five other models by at least one percentage point is 51.65\%, falling to 16.94\% for two points. With ten models Mistral ranks fifth by mean but still wins on at least 53.50\% of draws, up from at most 0.34\%.
+
+We get different answers on the two tests that miss the criterion. On six-model CSQA, the coordinated probability is 66.56\%, but we cannot certify a sufficiently rare win under independence. Adding four rivals reduces the independent upper bound to 2.08\% while keeping the coordinated lower bound above 61\%. On ten-model OpenBookQA, the coordinated win probability itself is at most 17.02\%. Mistral now trails the best rival on heads by 0.52 points. The positive covariance in Equation~\ref{eq:cov} cannot make up a 4.38-point deficit.
+
+\paragraph{Other targets.}
+We also run the same rule for every model in turn. Three other models meet the two probability thresholds in at least one field. On ten-model CSQA, OLMo 3.1 32B ranks seventh in expectation yet wins on at least 64.9\% of its coordinated files. These are separate files for different targets. Appendix~\ref{app:details} gives all 64 comparisons, including leaders and failures.
+
+\subsection{How much structure is necessary?}
+
+\paragraph{Which statistic?}
+Simply using the same option permutation across all four-option questions gives Mistral two strict victories in 24 on six-model MMLU-B. Ranking displays by the top-two logit gap gives 37.63\% victories. Ranking by agreement with the single original display reaches 50.88\%. Reversing frequency priority gives 33.22--33.24\%. Thus having a common random variable alone explains little of the effect. The statistic determines what the model gains when that variable changes.
+
+\paragraph{How many questions share the coin?}
+We divide a fixed random ordering of the questions into blocks and draw one coin independently per block. On six-model MMLU-B, the win probability is about 4.0\% for blocks of eight, 6.1--6.2\% for 32, and below 15\% for 128. None of the evaluated block sizes up to 512 yields a majority on any of the eight comparisons. The result needs coordination on a substantial scale in this experiment.
+
+\paragraph{How many calls?}
+Drawing just three orders per question gives an instructive contrast. If two answers agree and the third differs, choose uniformly from the pair on heads and take the singleton on tails. Otherwise choose uniformly from the three draws. Each draw is selected with probability $1/3$ conditional on the triple. This cheaper procedure raises the MMLU-B win probability to 26.98\% with six models. It misses the joint criterion in all eight conditions. We derive the limit of what equality alone can do with three draws in Appendix~\ref{app:three}.
+
+\paragraph{What if the answer letters are independent?}
+We constrain each branch so every original option has a uniform position. Even the \emph{whole vector} of correct letters then has its independent distribution. On six-model MMLU-B a constrained frequency rule reaches only 22.06\%. Using the designated model's \emph{grades} to construct the constrained rule instead yields 63.94--63.95\%. This stronger example requires keys. An audit of correct letters alone cannot distinguish it from independent orders.
+
+\subsection{What changes when logits tie?}
+\label{sec:ties}
+
+Some questions refer to options by letter or contain duplicate answers. Removing these by a fixed string filter leaves six passes. Also removing every question where \emph{any} model ties for the top logit under \emph{any} order leaves one pass, six-model MMLU-B. On six-model OpenBookQA these two filters remove 184 of 500 questions in total and cut the lower bound from 61.29\% to 37.66\%.
+
+This changes both which questions count and which ones can have ties. We therefore hold all questions fixed and ask a harder computational question. Could \emph{any} consistent resolution of tied top scores destroy the reversal? We allow a separate choice for each model, question and order, even with knowledge of the key. This can change the frequencies used to choose displays. We bound every induced distribution by worst-case tails for each question, then convolve them as before (Appendix~\ref{app:ties}).
+
+On OpenBookQA with six models, a fixed rival remains ahead in expectation and the independent chance of winning is at most 7.65\%. Even if the frequency rule is recomputed after the choices, Mistral wins on at least 56.46\% of files. On ARC-C the bounds are 4.65\% and 52.78\%. Neither reversal requires a particular way of resolving ties. We lack the same guarantee for the other six comparisons.
