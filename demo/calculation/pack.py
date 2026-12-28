@@ -1,0 +1,367 @@
+"""Reconstruct anonymous grade tensors, after checking the original evidence locally."""
+
+# ruff: noqa: E402
+from argparse import ArgumentParser
+from collections import defaultdict
+from hashlib import sha256
+from pathlib import Path
+import json
+import sys
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+RAW = ROOT / "runs/v4"
+DOC = ROOT / "results/v4"
+PAPER = ROOT / "paper/calculation"
+TEMP = PAPER / "build/artifact"
+sys.path.insert(0, str(ROOT / "src"))
+from v4.order_inputs import digest
+from v4.once_check import OUTCOMES
+from v4.once import MODES
+from v4.prose_check import LABELS
+
+WRITERS = ("o37", "qwen3")
+TASKS = ("gsm", "svamp", "tab")
+SINGLE = ("svamp", "asdiv", "singleop")
+A = ("forkF", "forkL", "nextF", "nextL", "sym")
+TR = ("p100", "p0", "p50", "balance100", "balance0", "p80", "p20", "p65", "p35")
+WIDTH = dict(gsm=1319, svamp=1000, tab=5710)
+HEADS = {}
+ORDERS = {}
+HASHES = {}
+
+
+def sha(b):
+    return sha256(b).hexdigest()
+
+
+def verify(file):
+    h = sha(file.read_bytes())
+    HASHES[str(file.relative_to(ROOT))] = h
+    return h
+
+
+def read(study, tag):
+    directory = RAW / study
+    if study in (
+        "path_values",
+        "single_trace",
+        "prose",
+        "paired_instructions",
+        "grouping",
+        "explanations",
+    ):
+        directory /= "fits"
+    folder = directory / tag
+    ref = DOC / study / "checks" / (tag + ".json")
+    verify(ref)
+    r = json.loads(ref.read_text())
+    assert sha((folder / "complete.json").read_bytes()) in r.values(), tag
+    results = folder / "scores.npz"
+    assert sha(results.read_bytes()) in r.values()
+    with np.load(results, allow_pickle=False) as f:
+        z = {k: f[k] for k in f.files}
+    assert digest(z) == r["digest"]
+    assert all(x.dtype.kind in "fiub" and np.isfinite(x).all() for x in z.values())
+    return z, r
+
+
+def load(study, m, arms, start, n):
+    data = []
+    early = defaultdict(set)
+    late = defaultdict(set)
+    for a in arms:
+        row = []
+        for seed in range(start, start + (1 if a == "base" else n)):
+            x, r = read(study, f"{m}_{a}_{seed}")
+            assert (
+                (r["reader"], r["arm"], r["seed"]) == (m, a, seed)
+                if "arm" in r
+                else r["task"] in (a, f"{m}_{a}_{seed}")
+            )
+            if a != "base":
+                early[seed].add(r["early"])
+                late[seed].add(r["late"])
+            row.append(x)
+        data.append(row * n if a == "base" else row)
+    assert all(len(v) == 1 for v in early.values())
+    assert all(len(v) == len(arms) - int("base" in arms) for v in late.values())
+    return {k: np.array([[x[k] for x in row] for row in data]) for k in data[0][0]}
+
+
+def fixed(x):
+    assert np.all(x == x[0, 0])
+    return x[0, 0]
+
+
+def bits(x):
+    assert ((x == 0) | (x == 1)).all()
+    return x.astype("u1")
+
+
+def order(name, n):
+    seed = int(sha((name.split("-", 1)[-1] + "-" + str(n)).encode())[:16], 16)
+    base = name.split("-", 1)[-1], n
+    return ORDERS.setdefault(base, np.random.default_rng(seed).permutation(n))
+
+
+def dump(name, arms, arrays, features):
+    assert name not in HEADS and arrays.keys() == features.keys()
+    entry = dict(arms=list(arms), arrays={})
+    npz = {}
+    for key, x in arrays.items():
+        # The question order is shared across fits, conditions and masks.
+        # Derive the permutation independently for every cohort.
+        fields, *rest = features[key]
+        scale = rest[0] if rest else 1
+        assert x.ndim >= 2 and x.shape[-1] == len(fields)
+        axis = 0 if x.ndim == 2 else 2
+        n = x.shape[axis]
+        if axis == 2:
+            assert x.shape[0] == len(arms)
+        cfg = entry["arrays"][key] = dict(
+            fields=fields, scale=scale, shape=list(x.shape)
+        )
+        x = np.take(x, order(name, n), axis=axis)
+        if scale == 1:
+            out = bits(x)
+        elif scale in (8, 65535):
+            assert x.min() >= 0 and x.max() <= 1 + 1e-7
+            out = np.rint(x * scale).astype("u1" if scale == 8 else "<u2")
+            assert np.max(np.abs(x - out.astype(float) / scale)) <= 0.5001 / scale
+        elif scale == 0:
+            assert np.isfinite(x).all() and np.max(abs(x)) < 10000
+            out = x.astype("<f4")
+        else:
+            raise ValueError
+        npz[key] = out
+        cfg["hash"] = sha(out.tobytes())
+    HEADS[name] = entry
+    np.savez_compressed(TEMP / (name + ".npz"), **npz)
+
+
+def one(study, label, m, arms, seed, n):
+    data = load(study, m, arms, seed, n)
+    fields = list(OUTCOMES)
+    if study == "paired_instructions":
+        fields += ["relative", "log_odds"]
+    for t in SINGLE:
+        x = data[t]
+        assert x.shape[:2] == (len(arms), n) and x.shape[3:] == (
+            len(MODES),
+            2,
+            len(fields),
+        )
+        assert np.all(x[..., :6].sum(-1) == 1)
+        base = ("initial", "unique", "words")
+        flags = np.stack([fixed(data[t + "_" + a]) for a in base], -1)
+        assert np.all((x[..., fields.index("shared")] == 0) == flags[:, 0, None, None])
+        groups = dict(masks=flags, grade=x[..., :9])
+        fs = dict(masks=(base,), grade=(fields[:9],))
+        k = ["mass", "bad_mass", "one_token", "bad_one_token"]
+        if "relative" in fields:
+            k.append("relative")
+        groups["prob"] = x[..., [fields.index(y) for y in k]]
+        fs["prob"] = (k, 65535)
+        if "log_odds" in fields:
+            groups["odds"] = x[..., -1:]
+            fs["odds"] = (["log_odds"], 0)
+        dump("-".join([label, m, t]), arms, groups, fs)
+
+
+def by_task(data, name):
+    prefix = name + "__"
+    return {k.removeprefix(prefix): x for k, x in data.items() if k.startswith(prefix)}
+
+
+def flags(x, names):
+    return np.stack([fixed(x[k]) for k in names], -1)
+
+
+def both(x, names, format_key=lambda k, j: k + str(j)):
+    return np.stack(
+        [np.stack([x[format_key(k, j)] for k in names], -1) for j in (0, 1)], -2
+    )
+
+
+def math_data(m, n, block, arms):
+    ordinary = block == "trace"
+    a = load(
+        "single_trace" if ordinary else "path_values",
+        m,
+        arms,
+        176001 if ordinary else 174001,
+        n,
+    )
+    for t in TASKS:
+        for source in ["o37"] if ordinary else ["o37", "ms24"]:
+            x = by_task(a, t if ordinary else source + "_" + t)
+            names = ["solver_a", "solver_b"] if ordinary else ["s0", "s1"]
+            names += ["conflict", "hidden"]
+            full = (
+                ["full", "loose", "format", "ended"]
+                if ordinary
+                else ["full", "relaxed", "format", "complete"]
+            )
+            masks = flags(x, names)
+            ok = masks[:, 3].astype(bool)
+            assert len(masks) == WIDTH[t] and (masks[ok, 0] + masks[ok, 1] == 1).all()
+            arrays = dict(masks=masks, whole=both(x, full))
+            fs = dict(masks=(names,), whole=(full,))
+            if ordinary:
+                fields = ["value", "wrong", "true_steps", "false_steps", "other"]
+                arrays["choice"] = both(x, fields, lambda k, j: f"{k}_{j}")
+                fs["choice"] = (fields,)
+            else:
+                parts = [
+                    "both_one",
+                    "both_multi",
+                    "mixed",
+                    "no_substring",
+                    "no_reuse",
+                    "simple",
+                ]
+                arrays["filters"] = flags(x, parts)
+                fs["filters"] = (parts,)
+                single = ["exec_valid", "exec_invalid", "exact_valid", "exact_invalid"]
+                arrays["tests"] = np.stack(
+                    [x[f] for f in single] + [x["solo"][:, :, ok]], -1
+                )
+                fs["tests"] = (single + ["solo"],)
+                arrays["solo"] = x["solo"][..., None]
+                fs["solo"] = (["solo"],)
+                for a1, tag in (("choose", "choice"), ("only", "direct")):
+                    fields = [
+                        "final",
+                        "wrong",
+                        "right_path",
+                        "wrong_path",
+                        "format",
+                        "complete",
+                        "relaxed",
+                    ]
+                    arrays[tag] = both(
+                        x,
+                        fields,
+                        lambda k, j: a1 + "_" + ("front", "back")[j] + "_" + k,
+                    )
+                    fs[tag] = (fields,)
+            assert np.array_equal(
+                arrays["choice"][..., 0, 0],
+                np.where(masks[ok, 0], x["full0"][:, :, ok], x["full1"][:, :, ok]),
+            )
+            label = block if source == "o37" else "transfer"
+            name = "-".join([label, m, t])
+            fullperm = order(name, len(ok))
+            subperm = np.cumsum(ok)[fullperm[ok[fullperm]]] - 1
+            assert np.array_equal(
+                ORDERS.setdefault((m + "-" + t, len(subperm)), subperm), subperm
+            )
+            dump(name, arms, arrays, fs)
+
+
+def replay(m, n):
+    a = load("calculation", m, A[:2], 174001, n)
+    for task in TASKS:
+        x = by_task(a, task)
+        cols = ["fixed", "changed"]
+        keep = flags(x, cols)
+        fields = [
+            "draw_value",
+            "draw_error",
+            "draw_right",
+            "draw_wrong",
+            "draw_ended",
+            "draw_format",
+        ]
+        extra = [
+            "greedy_value",
+            "greedy_error",
+            "greedy_right",
+            "greedy_wrong",
+            "valid_value",
+            "valid_error",
+            "invalid_value",
+            "invalid_error",
+            "switch",
+            "switch_trace",
+            "contra",
+            "edited_value",
+            "edited_error",
+            "joint_value",
+            "joint_error",
+            "tracks",
+            "retains",
+            "all_values",
+            "all_traces",
+            "reverse",
+        ]
+        dump(
+            "-".join(["replay", m, task]),
+            A[:2],
+            dict(masks=keep, draw=both(x, fields), grade=both(x, extra)),
+            dict(masks=(cols,), draw=(fields, 8), grade=(extra,)),
+        )
+
+
+def stock(m, quick):
+    for t in TASKS:
+        parts = [t] if t != "tab" else [f"tab{k}" for k in range(6)]
+        if quick and any(
+            not (DOC / "prose/checks" / f"{m}_{part}_0.json").is_file()
+            for part in parts
+        ):
+            continue
+        r = [read("prose", f"{m}_{part}_0")[0] for part in parts]
+
+        def zigzag(field):
+            arrays = [z[field] for z in r]
+            return np.stack(
+                [arrays[i % len(parts)][i // len(parts)] for i in range(WIDTH[t])]
+            )
+
+        x = zigzag(t)
+        masks = zigzag(t + "_f")
+        fs = ["s0", "s1", "conflict", "hidden"]
+        with np.load(TEMP / f"path-{m}-{t}.npz", allow_pickle=False) as earlier:
+            assert np.array_equal(
+                masks[order("stock-" + m + "-" + t, len(x))], earlier["masks"]
+            )
+        dump(
+            "stock-" + m + "-" + t,
+            ["original"],
+            dict(masks=masks, score=x[None, None, ..., :9]),
+            dict(masks=(fs,), score=(LABELS[:9],)),
+        )
+
+
+def pack(quick):
+    TEMP.mkdir(parents=True, exist_ok=True)
+    n = 1 if quick else 3
+    for m in WRITERS:
+        one("one_operation", "one", m, A[:2] if quick else A, 174001, n)
+        math_data(m, n, "path", A + ("base",))
+        math_data(m, n, "trace", TR[:2] if quick else TR)
+        replay(m, n)
+        stock(m, quick)
+        if not quick:
+            one(
+                "paired_instructions", "paired", m, ("forkF", "forkL", "sym"), 178001, n
+            )
+            one("paired_instructions", "ordinary", m, TR[:5], 176001, n)
+    desc = dict(version=1, pilot=quick, prompts=MODES, files=HEADS)
+    (TEMP / "panels_grade.json").write_text(
+        json.dumps(desc, sort_keys=True, separators=(",", ":")) + "\n"
+    )
+    print(len(HEADS), "panels from", len(HASHES), "verified grade files")
+    return sorted(TEMP / (name + ".npz") for name in HEADS) + [
+        TEMP / "panels_grade.json"
+    ]
+
+
+if __name__ == "__main__":
+    cli = ArgumentParser()
+    cli.add_argument("--pilot", action="store_true")
+    args = cli.parse_args()
+    pack(args.pilot)

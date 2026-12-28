@@ -70,6 +70,26 @@ def describe(z, used):
                         {"shapes": shape, "example": demo}, separators=(",", ":")
                     )
                 )
+            elif k == "panels_grade.json":
+                grade = json.loads(part)
+                samples = {}
+                for key, value in grade["files"].items():
+                    family = key.split("-")[0]
+                    samples.setdefault(family, {"example": key, **value})
+                items.append(
+                    "EXCERPT. Array metadata for the first panel of each study. "
+                    "Other panel names and shapes are shown with their data files."
+                )
+                items.append(
+                    json.dumps(
+                        {
+                            "version": grade["version"],
+                            "prompts": grade["prompts"],
+                            "sample": samples,
+                        },
+                        separators=(",", ":"),
+                    )
+                )
             elif k == "panels.json":
                 panels = json.loads(part)
                 items.append(
@@ -120,9 +140,10 @@ def build(folder, dest):
         zs.extend(
             [folder / "feedback.zip", folder / "winners.zip", folder / "scope.zip"]
         )
-    else:
-        assert paper == "branch"
+    elif paper == "branch":
         zs.append(folder / "lists.zip")
+    else:
+        assert paper == "calculation"
     packet = dest / "packet"
     render(src, packet)
     name = packet / "submission.txt"

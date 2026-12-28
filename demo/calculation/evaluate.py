@@ -1,0 +1,332 @@
+"""Paired estimates from grades, with no data, model or network dependency beyond NumPy."""
+
+# ruff: noqa: E402
+import os
+
+for var in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
+    os.environ[var] = "1"
+from argparse import ArgumentParser
+from hashlib import sha256
+from pathlib import Path
+import json
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+
+
+def read(key, folder=HERE):
+    book = json.loads((folder / "panels_grade.json").read_text())
+    meta = book["files"][key]
+    out = {}
+    with np.load(folder / (key + ".npz"), allow_pickle=False) as f:
+        assert set(f.files) == set(meta["arrays"])
+        for label, s in meta["arrays"].items():
+            a = f[label]
+            assert sha256(a.tobytes()).hexdigest() == s["hash"]
+            assert list(a.shape) == s["shape"] and a.shape[-1] == len(s["fields"])
+            x = a.astype(float) / max(s["scale"], 1)
+            assert np.isfinite(x).all()
+            if s["scale"] > 0:
+                assert np.min(x) >= 0 and np.max(x) <= 1
+            if x.ndim == 2:
+                out[label] = {k: y.astype(bool) for k, y in zip(s["fields"], x.T)}
+            else:
+                assert len(x) == len(meta["arms"])
+                out[label] = {
+                    arm: {k: w[..., j] for j, k in enumerate(s["fields"])}
+                    for arm, w in zip(meta["arms"], x)
+                }
+    return out
+
+
+def compare(good, bad):
+    """Two arrays, each [history, fit, problem, order]. Order 0 has the correct plan first."""
+    assert good.shape == bad.shape and len(good) == 2 and good.shape[-1] == 2
+    assert (good + bad <= 1.00003).all()
+    a, b = good
+    x, y = bad
+    pair = a[..., 0] * x[..., 1] * b[..., 1] * y[..., 0]
+    mirror = a[..., 1] * x[..., 0] * b[..., 0] * y[..., 1]
+    # Form ALL contrasts within question and training seed.
+    out = dict(
+        F1=a[..., 0],
+        F2=a[..., 1],
+        L1=b[..., 0],
+        L2=b[..., 1],
+        F=a.mean(-1),
+        L=b.mean(-1),
+        mean=good.mean((0, -1)),
+        Fgap=a[..., 0] - a[..., 1],
+        Lgap=b[..., 0] - b[..., 1],
+        C=(a[..., 0] - a[..., 1] - b[..., 0] + b[..., 1]) / 2,
+        W=(x[..., 1] - x[..., 0] - y[..., 1] + y[..., 0]) / 2,
+        pair=pair,
+        mirror=mirror,
+    )
+    assert np.allclose(out["C"], (out["Fgap"] - out["Lgap"]) / 2)
+    return out
+
+
+def pair(data, arms, names):
+    return compare(*[np.stack([data[a][k] for a in arms]) for k in names])
+
+
+def effects(x, arms=("forkF", "forkL")):
+    names = (
+        ("value", "wrong") if "value" in x["choice"][arms[0]] else ("final", "wrong")
+    )
+    a = pair(x["choice"], arms, names)
+    if "direct" in x:
+        nxt = pair(x["choice"], ("nextF", "nextL"), names)
+        dr = pair(x["direct"], arms, names)
+        a.update(
+            next=nxt["C"],
+            delta=a["C"] - nxt["C"],
+            direct=dr["C"],
+            directW=dr["W"],
+            change=a["C"] - dr["C"],
+        )
+        tests = x["tests"]
+        solo = np.prod([tests[k]["solo"] for k in arms], axis=0)
+        exe = np.prod(
+            [tests[k]["exec_valid"] * tests[k]["exec_invalid"] for k in arms], axis=0
+        )
+        a.update(
+            both=exe,
+            solo=solo,
+            all=solo * exe,
+            qualified=a["pair"] * exe * solo,
+            reverse=a["mirror"] * exe * solo,
+        )
+        a["strict"] = a["qualified"] * np.prod(
+            [x["filters"][k] for k in ("both_multi", "no_substring", "no_reuse")], 0
+        )
+        a["strict_pool"] = a["strict"] * 0 + np.prod(
+            [x["filters"][k] for k in ("both_multi", "no_substring", "no_reuse")], 0
+        )
+        a["paths"] = pair(x["choice"], arms, ("right_path", "wrong_path"))["pair"]
+        a["format"] = np.mean([x["choice"][k]["format"].mean(-1) for k in arms], axis=0)
+    for k, w in x["whole"].items():
+        mask = x["masks"]["hidden"]
+        first = list(x["masks"].values())[0][mask]
+        f = w["full"][:, mask, :]
+        assert np.array_equal(
+            np.where(first, f[:, :, 0], f[:, :, 1]), x["choice"][k][names[0]][..., 0]
+        )
+    return a
+
+
+def one(x, arms=("forkF", "forkL"), prompt=0):
+    def select(table):
+        return {
+            a: {k: y[:, :, prompt] for k, y in values.items()}
+            for a, values in x[table].items()
+        }
+
+    grade = select("grade")
+    prob = select("prob")
+    fields = ("correct", "wrong")
+    a = pair(grade, arms, fields)
+    if "nextF" in grade:
+        a["next"] = pair(grade, ("nextF", "nextL"), fields)["C"]
+        a["delta"] = a["C"] - a["next"]
+    a["last"] = pair(grade, arms, ("last", "wrong"))["C"]
+    for k in ("multiple", "invalid", "cap", "other"):
+        a[k] = np.mean([grade[v][k].mean(-1) for v in arms], axis=0)
+    for key, opposite in (("mass", "bad_mass"), ("one_token", "bad_one_token")):
+        z = pair(prob, arms, (key, opposite))
+        a[key] = z["C"]
+        a[opposite] = z["W"]
+        a[key + "_coverage"] = np.mean(
+            [(prob[v][key] + prob[v][opposite]).mean(-1) for v in arms], axis=0
+        )
+    i, j = [prob[v]["mass"] for v in arms]
+    b, c = [prob[v]["bad_mass"] for v in arms]
+    a["lower"] = (i[..., 0] + j[..., 1] + b[..., 1] + c[..., 0]) / 2 - 1
+    a["upper"] = 1 - (i[..., 1] + j[..., 0] + b[..., 0] + c[..., 1]) / 2
+    assert (a["lower"] <= a["upper"] + 0.00005).all()
+    if "relative" in prob[arms[0]]:
+        u, v = [prob[k]["relative"] for k in arms]
+        a["relative"] = (u[..., 0] - u[..., 1] - v[..., 0] + v[..., 1]) / 2
+    return a
+
+
+def replay(x):
+    arms = ("forkF", "forkL")
+    masks = x["masks"]
+    cols = {}
+    for key in ("greedy", "draw", "edited", "joint"):
+        group = "draw" if key == "draw" else "grade"
+        v = pair(x[group], arms, (key + "_value", key + "_error"))
+        for k in ("C", "W"):
+            cols[key + "_" + k] = v[k]
+        if key != "draw":
+            cols[key + "_pair"] = v["pair"]
+            cols[key + "_mirror"] = v["mirror"]
+    for k in (
+        "switch",
+        "switch_trace",
+        "contra",
+        "tracks",
+        "retains",
+        "all_values",
+        "all_traces",
+        "reverse",
+        "valid_value",
+        "invalid_value",
+    ):
+        cols[k] = np.mean([x["grade"][a][k].mean(-1) for a in arms], 0)
+    assert (masks["fixed"] >= masks["changed"]).all()
+    return cols
+
+
+def estimates(metrics, keep=None, replicates=0, seed=91207, cells=6):
+    """Percentile intervals with independent, crossed fit and item resampling."""
+    keys = sorted(metrics)
+    matrix = np.stack([metrics[k] for k in keys], -1)
+    if keep is not None:
+        matrix = matrix[:, keep]
+    fits, items, d = matrix.shape
+    assert items > 0 and np.isfinite(matrix).all()
+    per = 100 * matrix.mean(1)
+    result = {
+        k: dict(n=items, fits=per[:, i].tolist(), mean=float(per[:, i].mean()))
+        for i, k in enumerate(keys)
+    }
+    if replicates:
+        rng = np.random.default_rng(seed)
+        out = np.empty((replicates, d))
+        z = matrix.transpose(1, 0, 2).reshape(items, -1)
+        for j in range(0, replicates, 250):
+            b = min(250, replicates - j)
+            r = rng.multinomial(items, np.full(items, 1 / items), size=b)
+            w = rng.multinomial(fits, np.full(fits, 1 / fits), size=b)
+            draws = (r @ z).reshape(b, fits, d)
+            out[j : j + b] = np.einsum("ijk,ij->ik", draws, w) * (100 / (fits * items))
+        lo = 2.5 / cells
+        bounds = np.percentile(out, [lo, 2.5, 97.5, 100 - lo], axis=0)
+        for i, k in enumerate(keys):
+            result[k]["interval95"] = bounds[1:3, i].tolist()
+            result[k]["adjusted"] = bounds[[0, 3], i].tolist()
+    return result
+
+
+def summary(key, x, book, draws):
+    kind = key.split("-")[0]
+    result = {}
+
+    def add(name, d, mask=None):
+        result[name] = estimates(d, mask, draws)
+
+    if kind in ("one", "paired", "ordinary"):
+        arms = ("p100", "p0") if kind == "ordinary" else ("forkF", "forkL")
+        r = [one(x, arms, j) for j in range(len(book["prompts"]))]
+        for j, name in enumerate(book["prompts"]):
+            if j in (0, 2, 3):
+                k = 4 if j == 3 else 1
+                for h in ("C", "W", "one_token", "bad_one_token", "relative"):
+                    if h in r[j]:
+                        r[j]["diff_" + h] = r[j][h] - r[k][h]
+            add(name, {a: v for a, v in r[j].items() if "one_token" not in a})
+            add(
+                name + "_start",
+                {a: v for a, v in r[j].items() if "one_token" in a},
+                x["masks"]["initial"],
+            )
+        add("unique", {"C": r[0]["C"], "W": r[0]["W"]}, x["masks"]["unique"])
+        if "balance100" in x["grade"]:
+            b = one(x, ("balance100", "balance0"))
+            add("split", {"C": b["C"], "W": b["W"], "F": b["F"], "L": b["L"]})
+    elif kind == "stock":
+        a = x["score"]["original"]
+        add(
+            "full",
+            dict(
+                solo=a["yes"][..., 0],
+                both=a["yes"][..., 1:].mean(-1),
+                boxed=a["box"].mean(-1),
+            ),
+        )
+    elif kind == "replay":
+        z = replay(x)
+        add(
+            "conflicts",
+            {k: y for k, y in z.items() if k.startswith(("greedy", "draw"))},
+        )
+        add(
+            "forced",
+            {
+                k: z[k]
+                for k in (
+                    "switch",
+                    "switch_trace",
+                    "contra",
+                    "valid_value",
+                    "invalid_value",
+                )
+            },
+            x["masks"]["fixed"],
+        )
+        add("edits", z, x["masks"]["changed"])
+    elif kind in ("path", "transfer", "trace"):
+        draw = kind == "trace"
+        y = effects(x, ("p100", "p0")) if draw else effects(x)
+        if "balance0" in x["choice"]:
+            z = effects(x, ("balance100", "balance0"))
+            y.update(
+                split=z["C"],
+                splitW=z["W"],
+                minus=y["C"] / 2 - z["C"],
+                plus=y["C"] / 2 + z["C"],
+            )
+            for high, low in (("p80", "p20"), ("p65", "p35")):
+                y[high] = effects(x, (high, low))["C"]
+        add("conflicts", y)
+        # Fixed unadapted predictions are broadcast to all paired fits in the archive.
+        add("full", {k: a["full"].mean(-1) for k, a in x["whole"].items()})
+    else:
+        raise ValueError(kind)
+    return result
+
+
+def run(folder, draws=0, pattern=""):
+    book = json.loads((folder / "panels_grade.json").read_text())
+    out = {}
+    for key in book["files"]:
+        if pattern in key:
+            out[key] = summary(key, read(key, folder), book, draws)
+    assert out
+    return out
+
+
+if __name__ == "__main__":
+    p = ArgumentParser()
+    p.add_argument("--data", type=Path, default=HERE)
+    p.add_argument("--only", default="")
+    p.add_argument("--draws", type=int, default=0)
+    p.add_argument("--out", type=Path)
+    args = p.parse_args()
+    results = run(args.data, args.draws, args.only)
+    if args.out:
+        args.out.write_text(json.dumps(results, sort_keys=True, allow_nan=False) + "\n")
+    for k, d in results.items():
+        main = next(iter(d.values()))
+        print(
+            k,
+            " ".join(
+                f"{a} {y['mean']:.2f}"
+                for a, y in main.items()
+                if a
+                in (
+                    "C",
+                    "W",
+                    "next",
+                    "direct",
+                    "split",
+                    "solo",
+                    "both",
+                    "greedy_C",
+                    "draw_C",
+                )
+            ),
+        )
