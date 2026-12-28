@@ -37,7 +37,7 @@ PANELS = tuple((t, r) for t in TASKS for r in READERS)
 LINK_N = 3
 GRID_N = 1
 LINK_GRID = GRID_N == LINK_N
-SINGLE_N = 1
+SINGLE_N = 3
 SINGLE_GROUP = "lottery"
 SCALE = {r: 1 for r in WIDE}
 
@@ -304,10 +304,42 @@ def verify_link(t, r, grid=False):
             assert z["monotone"] == all(k >= 0 for k in steps)
 
 
+FIXED_CREDIT = dict(
+    suffix_first=["allF", "oppL"],
+    suffix_last=["oppF", "allL"],
+    root_first=["allF", "oppF"],
+    root_last=["oppL", "allL"],
+)
+
+
+def verify_fixed(t, r):
+    a = read("opposition/fixed_credit")
+    assert a["posthoc"] and a["script"] == digest("src/v4/fixed_credit.py")
+    assert a["directions"] == FIXED_CREDIT
+    z = a["panels"][f"{t}_{r}"]
+    b = opposition(t, r)
+    assert z["file"] == digest(path(f"opposition/{t}_{r}_3s_fork"))
+    assert z["rows"] == N[t] and z["clusters"] == b["groups"]
+    for key, (x, y) in FIXED_CREDIT.items():
+        q, w = [b["service"][arm]["gap"] for arm in (x, y)]
+        u = z["effects"][key]
+        near(verify_metric(u), value(q) - value(w))
+        assert len(u["per_seed"]) == len(q["per_seed"]) == len(w["per_seed"]) == 3
+        for v, i, j in zip(u["per_seed"], q["per_seed"], w["per_seed"]):
+            near(v, i - j)
+        lo, hi = u["adjusted24"]
+        assert lo <= u["simultaneous6"][0] <= u["simultaneous6"][1] <= hi
+        if key.startswith("suffix"):
+            assert lo > 49 and min(u["per_seed"]) > 0
+        else:
+            assert abs(value(u)) < 15.8
+    return z["effects"]
+
+
 def verify_single(t, r):
     m = MODE[t]
     d = single(t, r)
-    assert d["primary"] == grade(t)
+    assert d["primary"] == grade(t) and d["seeds"] == [152101, 152102, 152103]
     assert d["protocol"] == digest("prereg/v4_single_pass.md")
     assert d["program"] == digest("src/v4/report_single.py")
     same = {}
@@ -427,6 +459,76 @@ def aggregate_exchange(rule, field, group="all", kind="opp"):
 
 def heading(t, r):
     return read(f"heading/{t}_{r}_{HEAD_STAGE}_{HEAD_N}s")
+
+
+def redirection(t, r, who):
+    return read(f"decode_exchange/specificity/{t}_{r}_{who}_3s")
+
+
+def verify_redirection(t, r):
+    m = MODE[t]
+    ref = None
+    for who in ("base", "sym"):
+        x = redirection(t, r, who)
+        assert (x["reader"], x["task"], x["control"], x["n"]) == (r, t, who, 3)
+        assert x["protocol"] == digest("prereg/v4_redirection.md")
+        assert x["implementation"] == digest("src/v4/redirection.py")
+        assert x["grouping"] == digest("src/v4/exchange_quality.py")
+        for h, count in (("opp", 3), (who, 1 if who == "base" else 3)):
+            loc = f"decode_exchange/{t}_{r}_{h}_{count}s"
+            assert x["inputs"][h] == digest(path(loc))
+            header = read(loc)
+            assert header["analysis"] == digest("src/v4/report_decode.py")
+            assert header["protocol"] == digest("prereg/v4_decode_exchange.md")
+            assert header["seeds"] == [142701, 142702, 142703][:count]
+            for key, d in header["inputs"].items():
+                assert d == digest(path(f"decode_exchange/checks/{m}_{r}_{key}"))
+        inc = x["incidence"]
+        for k, s in inc.items():
+            assert s["n"] == N[t] * (1 if k == "base" else 3)
+            assert 0 <= s["exchanged"] <= s["exact"] <= s["unequal"] <= s["n"]
+            near(value(s["frequency"]), 100 * s["exact"] / s["n"])
+        current = [inc[h] for h in ("oppF", "oppL")]
+        assert not ref or ref == current
+        ref = current
+        z = x["matched"]
+        for k, arms in (
+            ("both", ("oppF", "oppL")),
+            ("first", ("oppF",)),
+            ("last", ("oppL",)),
+        ):
+            near(
+                value(z[k]["incidence_gap"]),
+                mean(value(inc[a]["frequency"]) for a in arms)
+                - value(inc[who]["frequency"]),
+            )
+            for code in ("exchange", "verbatim", "next"):
+                c = z[k][code]
+                d = c["delta"]
+                assert (c["first"] - c["other"]) == (c["first_only"] - c["other_only"])
+                assert 0 <= d["clusters"] <= d["problems"] <= d["total"]
+                assert d["total"] <= sum(inc[a]["exact"] for a in arms)
+                assert d["total"] <= inc[who]["exact"] * len(arms) * (
+                    3 if who == "base" else 1
+                )
+                assert d["adequate"] == (
+                    d["problems"] >= 50 and d["clusters"] >= 10 and d["undefined"] == 0
+                )
+                if d["total"]:
+                    near(value(d), 100 * (c["first"] - c["other"]) / d["total"])
+                    assert d["inside"] == (
+                        d["adequate"] and d["ci95"][0] > -5 and d["ci95"][1] < 5
+                    )
+                else:
+                    assert value(d) is None and d["ci95"] is None
+                if k == "both":
+                    for field in ("first", "other", "first_only", "other_only"):
+                        assert (
+                            c[field] == z["first"][code][field] + z["last"][code][field]
+                        )
+                    assert d["total"] == sum(
+                        z[a][code]["delta"]["total"] for a in ("first", "last")
+                    )
 
 
 def verify_exchange(t, r):
@@ -838,9 +940,11 @@ def verify():
             verify_link(t, r)
             verify_link(t, r, grid=True)
             verify_exchange(t, r)
+            verify_redirection(t, r)
             if HEAD_N:
                 verify_heading(t, r)
             verify_single(t, r)
+            verify_fixed(t, r)
         verify_events(t)
         verify_quality(t)
     assert sum(quality(t)["both_visible"] for t in TASKS) == 392

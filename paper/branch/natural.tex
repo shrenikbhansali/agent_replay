@@ -13,7 +13,7 @@ Panel & Est. & Interval & Est. & Interval & Gain & Interval & Gain & Interval\\
 \bottomrule
 \end{tabular}}
 \caption{\textbf{Sharing one next-token label versus the log.}
-Attenuation is $C_{\rm Log}-|C_{\rm Shared}|$ on conflicts. Majority subtracts $|C_{\rm Shared}|$ from $C_{\rm Log}/2$. Both utility columns give paired differences on the full evaluation populations. All numbers are in pp. One fit, with adjusted intervals varying evaluation clusters only.}
+Attenuation is $C_{\rm Log}-|C_{\rm Shared}|$ on conflicts. Majority subtracts $|C_{\rm Shared}|$ from $C_{\rm Log}/2$. Both utility columns give paired differences on the full evaluation populations. All numbers are in pp. Three paired fits. The adjusted intervals vary evaluation clusters, conditioning on the fitted policies.}
 \label{tab:practicaltest}
 \end{table*}
 
@@ -31,7 +31,7 @@ Panel & Credit & A & B & Zero & One & Two & A & B\\
 \bottomrule
 \end{tabular}
 \caption{\textbf{Accuracy by placement and available solutions.}
-A and B identify the solvers in Table~\ref{tab:training}. First shown fixes that solver first throughout evaluation. The remaining columns are order means conditioned on which proposals pass. Each method pools the paired policies when applicable. All values are percentages in one fit.}
+A and B identify the solvers in Table~\ref{tab:training}. First shown fixes that solver first throughout evaluation. The remaining columns are order means conditioned on which proposals pass. Each method pools the paired policies when applicable. All values are percentages averaged over three fits.}
 \label{tab:singleprofile}
 \end{table*}
 
@@ -51,4 +51,4 @@ Independent random streams control the solver shown first, target redraws and tr
 before averaging over paired seeds. The Draw baseline has one policy. Taking the minimum after averaging the policies can substantially inflate this metric when the policies have opposite biases. Table~\ref{tab:singleprofile} shows the two averages by display order for diagnosing such cancellation. Neither metric assumes a different worst order per problem.
 
 \paragraph{Guard against a vacuous reduction.}
-A writer that fails in both orientations has zero gap. A useful intervention should improve the worse order and retain ordinary accuracy. We specified that the lower bound on worse-order gain must exceed zero and that on mean gain must exceed $-1$~pp, with positive worse-order gain in each fit. The one-point tolerance is a judgment about practical importance. Table~\ref{tab:practicaltest} shows the pilot evidence. For example, Spider with OLMo has a 30.5~pp decrease in the contrast after allowing for sign, yet a mean change of $-0.3$~pp and an interval spanning the tolerance. An attenuation result alone cannot support a deployment recommendation.
+A writer that fails in both orientations has zero gap. A useful intervention should improve the worse order and retain ordinary accuracy. We specified that the lower bound on worse-order gain must exceed zero and that on mean gain must exceed $-1$~pp, with positive worse-order gain in each fit. The one-point tolerance is a judgment about practical importance. Table~\ref{tab:practicaltest} shows the two exceptions. On Spider with OLMo the mean change of $-0.7$~pp has a lower bound of $-1.8$. On APPS with Qwen, sharing improves the worse order by 4.25 and 5.75~pp in two fits but loses 0.69~pp in the other. Requiring consistent signs prevents a mean gain from hiding a reversal.

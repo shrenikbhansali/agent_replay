@@ -18,7 +18,7 @@ The original writers could exploit a familiar style or even recognize answers fr
 
 We fixed the comparison before generating the proposals. Each writer trains again on LiveCodeBench alone. We ask for three signs on new conflicts. Does \pfirst{} induce the predicted gap? Is the gap still positive under \popp{}? Is the gap larger under \pfirst{} than under \pnext{}? We also test whether the two writers make the paired error more often than its mirror.
 
-All four predictions hold separately for both writers on both tasks, including the three seed signs and the adjusted intervals (Table~\ref{tab:transfer}, Appendix~\ref{app:transfer}). Moving the assignment one step later leaves zero paired errors. Even with the later tokens opposing the choice we find 91 paired errors for Qwen and 77 for OLMo.
+All four predictions hold separately for both writers on both tasks, including the three seed signs and the adjusted intervals (Table~\ref{tab:transfer}, Appendix~\ref{app:transfer}). There are 183 paired errors in 666 comparisons under \pfirst{} and none one token later. Under \popp{} we find 91 for Qwen and 77 for OLMo.
 
 \paragraph{What does this mean in accuracy points?}
 Consider Qwen on the 111 conflicts. With credit for the first slot, the writer passes 91.9\% of the time when the passing solution is first but only 38.4\% when it is last. With credit for the last slot, the corresponding figures are 22.8\% and 97.6\%. With no suggestions the same writers score 76.0\% and 74.2\%.

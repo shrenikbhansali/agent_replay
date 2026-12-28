@@ -20,6 +20,9 @@ from audit import (
     quality,
     tk,
     opposition,
+    verify_fixed,
+    FIXED_CREDIT,
+    redirection,
     link,
     intermediate,
     single,
@@ -620,6 +623,49 @@ def tags():
     rows("link_seeds", replication)
 
 
+def redirected():
+    lines = []
+    for t, r in PANELS:
+        for who in ("sym", "base"):
+            z = redirection(t, r, who)
+            inc = z["incidence"]
+            m = z["matched"]["both"]
+            c = m["exchange"]
+            d = c["delta"]
+            base = [
+                name(t, r) if who == "sym" else "",
+                "Symmetric" if who == "sym" else "Base",
+                f(sum(value(inc[k]["frequency"]) / 2 for k in ("oppF", "oppL"))),
+                f(inc[who]["frequency"]),
+                d["problems"],
+                d["clusters"],
+                d["total"],
+            ]
+            if d["total"]:
+                base.extend([c["first"], c["other"], f(d), ci(d, which="ci95")])
+            else:
+                base.extend(["--"] * 4)
+            lines.append(base)
+    rows("redirect", lines)
+
+
+def fixed_assignment():
+    lines = []
+    for t, r in PANELS:
+        extras = verify_fixed(t, r)
+        lines.append(
+            [
+                name(t, r),
+                *(
+                    s
+                    for k in FIXED_CREDIT
+                    for s in (f(extras[k]), ci(extras[k], 1, "adjusted24"))
+                ),
+            ]
+        )
+    rows("fixed", lines)
+
+
 def practical():
     table = []
     delta = []
@@ -1131,6 +1177,8 @@ def run(check=False):
     ledger()
     scale()
     tags()
+    fixed_assignment()
+    redirected()
     practical()
     costs()
     quality_tables()

@@ -27,4 +27,6 @@ $C$ reverses at $j$ in every seed of every panel (Table~\ref{tab:exchange}). Of 
 \paragraph{How local is this effect?}
 The exchange one step earlier is almost always a no-op. One step later only 357 pairs exchange grades (5.1\%). Restrict after the fact to the 5,496 disagreements with different tokens at both $j$ and $j+1$. The counts are 5,424 and 355. Swapping later often breaks a program that has already started down a different path. Neither repeating the unmodified decode nor replaying each writer's own token exchanges a single pair of grades.
 
-In 6,703 of the 7,002 disagreements the two outputs initially reproduce the proposals exactly. There are just 50 where neither does. Our evidence concerns choosing between supplied continuations. Appendix~\ref{app:exchange} reports absolute scores, numerical controls and alternative grades.
+In 6,703 of the 7,002 disagreements the two outputs initially reproduce the proposals exactly. There are just 50 where neither does.
+\paragraph{Does redirection require a biased assignment?}
+No. The two orders produce unequal grades and two exact copies more often under \popp{} (6,703/11,484, or 58.4\%) than under symmetric training (1,419/5,742, or 24.7\%). But on the 2,221 comparisons where \emph{both} already do this, the exchange swaps grades 2,196 times for \popp{} and 2,202 for symmetric writers. The intervention redirects a copy even without a favored training slot. It cannot identify the source of a preference. Unadapted writers show weaker redirection on a smaller common set (Appendix~\ref{app:exchange}).

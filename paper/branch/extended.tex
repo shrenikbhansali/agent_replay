@@ -83,3 +83,26 @@ The Shared rule intervenes only when both replies reach $j$ along the common pro
 
 \paragraph{Numerical controls.}
 The first attempt failed an equality check on a no-op row regenerated alongside intervened rows. We amended the replay procedure before collecting a complete trial or reading scores. The placebo replays each active prefix with the writer's \emph{own} next token. The rerun repeats greedy decoding. Of 11,484 pairs, 74 had different tokens on rerun and nine on placebo. In a post hoc restriction to identical replies and grades on both controls, 6,861 of 6,957 initial disagreements still exchange grades.
+
+\subsection{How much does the training history matter for redirection?}
+\label{app:redirection}
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{llrrrrrrrrr}
+\toprule
+& & \multicolumn{2}{c}{Incidence (\%)} & \multicolumn{3}{c}{Common events} & \multicolumn{4}{c}{Grades exchanged on common events}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-11}
+Panel & Control & Opposed & Control & Tasks & Groups & Total & Opposed & Control & Diff. & 95\% interval \\
+\midrule
+\rows{redirect}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Starting two distinct copies and redirecting them are different events.} Incidence counts problems with unequal grades where the two free responses exactly reproduce the two proposals, divided by all conflict opportunities. Common events satisfy this condition under both treatments. We show distinct problems (Tasks), clusters, total comparisons across both opposed histories and the two success counts. Diff.\ subtracts the control rate from the opposed rate in pp on this matched subset. A dash indicates no common events.}
+\label{tab:redirect}
+\end{table*}
+
+After seeing the original opposed results, we specified a comparison on common exact copies before comparing control scores. Symmetric writers use unit training weights throughout. Base writers use the instruction checkpoint without adaptation. We pair each opposed history with the symmetric writer from the same seed or the single base writer, keeping the latter fixed. Reuse of control responses across histories creates dependent comparisons. We resample the three fit indices and the evaluation clusters 10,000 times, keeping both histories and their controls together. We pool event counts before dividing in each draw. The resulting 95\% intervals are descriptive, without multiplicity correction. Conditioning on generated programs precludes a causal estimate on a treatment-independent population.
+
+Our criterion for similar exchange rates requires the entire interval inside $(-5,5)$~pp with at least 50 distinct problems, ten clusters and no empty draws. Five symmetric comparisons meet this criterion (Table~\ref{tab:redirect}). The OLMo interval on APPS extends to $-6.7$~pp. Pooling the common events, the complete replies exchange exactly in 2,154 and 2,156 cases respectively. One token later the corresponding grade counts are 115 and 87.
+
+The base comparison has less support. For instance, on APPS the unadapted OLMo writer never produces the required copies. In the three panels with sufficient overlap (OLMo on BIRD and both writers on Spider), exchange is 17.3--40.7~pp more frequent under \popp{}. The near equality for symmetric training need not extend to every system capable of copying.
