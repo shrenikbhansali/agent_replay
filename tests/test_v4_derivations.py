@@ -67,5 +67,50 @@ class LabelTest(unittest.TestCase):
             torch.testing.assert_close(g, h, rtol=0, atol=1e-14)
 
 
+class PairedTest(unittest.TestCase):
+    def test_panel(self):
+        from v4.report_derivations import panel
+        import numpy as np
+
+        a = np.array([[1, 0, 0], [0, 1, 1], [1, 0, 1], [1, 0, 0]])
+        b = 1 - a
+
+        def block(x, n=3):
+            return {
+                k: np.broadcast_to(
+                    x if k == "pass" else np.ones_like(x), (n, 4, 3)
+                ).copy()
+                for k in (
+                    "pass",
+                    "number",
+                    "copy",
+                    "length",
+                    "missing",
+                    "capped",
+                    "any_copy",
+                    "winner_copy",
+                )
+            }
+
+        po = dict(
+            Early=block(a),
+            Late=block(b),
+            Logged=block(a),
+            Draw=block(b),
+            base=block(b, 1),
+        )
+        p = panel(po, np.array([True] * 4), "pass", iterations=251)
+        self.assertEqual(p["statistics"]["Early"]["gap"]["estimate"], 50.0)
+        self.assertEqual(p["statistics"]["base"]["worst"]["estimate"], 25.0)
+        self.assertEqual(p["contrasts"]["Early_Late"]["gap"]["estimate"], 50.0)
+        self.assertEqual(p["contrasts"]["Early_Late"]["switch"]["copy"], 9)
+        self.assertEqual(p["contrasts"]["Early_Late"]["reverse"]["number"], 3)
+        self.assertEqual(p["contrasts"]["Logged_Draw"]["gap"]["estimate"], 100.0)
+        self.assertEqual(p, panel(po, np.array([True] * 4), "pass", iterations=251))
+        z = panel(po, np.array([True, False, True, True]), "pass", iterations=37)
+        self.assertTrue(z["contrasts"]["Early_Late"]["gap"]["supported"])
+        self.assertEqual(z["contrasts"]["Early_Late"]["reverse"]["count"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
