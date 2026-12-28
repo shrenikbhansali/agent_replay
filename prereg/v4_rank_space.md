@@ -1,0 +1,15 @@
+# Can one opponent assignment realize any requested ordering?
+
+28 December 2026, 03:55 UTC. Exploratory extension of [the simultaneous winner study](v4_champion.md). I have seen the 13-model winner counts (all 13 for GPQA and IFEval) and the covariance results (69 strict reversals for GPQA) before posing this question. No rank-construction or private-switch analyses yet. The three new Skywork models' PPE scores are still unlinked. This is a finite constructive question about a public evaluation design, with no significance test or population effect claim.
+
+## Question
+
+Do the frozen legal matchings allow a single new set of opponents **for every total ordering** of the model list? Existence of a test for each winner separately cannot answer this. Pairwise ranges cannot either. Analyze all five tasks and the original equal-task mean, distinguish restrictions in the other panels, and report unsuccessful searches. The primary construction attempts GPQA and IFEval with the original right-hand rule for ties, then half credit. The combined 16-model list on the original rule is an extension.
+
+## Sufficient certificate
+
+For a panel with $m$ models, exhibit one assignment with all scores equal. Identify $m-1$ groups of switchable rows for each model, disjoint across everything, with an alternative set of legal assignments on each group that raises just the intended model by the same positive integer amount (or that amount plus a common shift to all models). One row per group is the simplest construction. Each model can then receive 0 through $m-1$ increments independently. Giving them 0 through $m-1$ in the requested order realizes that order strictly. The certificate also covers weak orderings. Equivalent constructions may use a mixture of decreases and increases, with an overlapping interval of $m$ possible values for each score. An all-tied base is convenient but unnecessary if all intervals overlap.
+
+Try sparse integer feasibility or constructive search, with a second evaluator rebuilding the legal rows from scratch, checking additivity, disjointness and scores by exact integers. Include an explicit reversal of every strict ordering in the original ranking if attainable. Resolve original ties by increasing model index for the reference total order and state separately how many original pairs were tied. If any rank is prohibited by the prior study, report that. For unsolved panels bound the attainable number of strict pair reversals with a single test by the separate pairwise limit. Report only verified lower bounds from actual witnesses. If some models are immovable, also report any constructive partial blocks, transparently selected in search. No failed search proves impossibility.
+
+Publish reconstruction procedures, fixed-seed and deterministic checks, aggregate integer certificates and digests. No response text, row identities, rowwise scores or index vectors go into the repository. Strictly separate score-informed constructions from random and score-blind changes. Verify a transfer result on the fixed 13-model winner assignments before using new scores to construct any expanded tests.
