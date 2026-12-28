@@ -1,6 +1,7 @@
 """How many free switches survive fitted controls on the same conflict?"""
 
 import argparse
+import math
 import numpy as np
 from tiebench import load_json, save_json, sha256_file, model_path
 from . import mode_measure as m
@@ -97,6 +98,30 @@ def summarize(panels, cluster):
     return dict(tables=tables, supported=success)
 
 
+ORIGINAL = "5ed037c7b38548c1c96c7bb9b158480b1c1104c667d0ec3ccd8526758acec683"
+
+
+def verify_values(current, reference):
+    """The exp/logaddexp implementations may differ in the final binary place across CPUs.
+
+    Keep *all* discrete outcomes, all other fields and the source logits digest exact.
+    Preserve the first independent CPU measurement after checking closeness.
+    """
+    assert current.keys() == reference.keys()
+    for key, value in current.items():
+        z = reference[key]
+        if key in ("min_mass", "maximum_mass", "mean_mass", "median_mass"):
+            assert math.isfinite(value) and math.isfinite(z)
+            assert abs(value - z) <= 4 * max(math.ulp(value), math.ulp(z)), (
+                key,
+                value,
+                z,
+            )
+        else:
+            assert value == z, (key, value, z)
+    return reference
+
+
 def report(task, reader, n, check):
     from transformers import AutoTokenizer
 
@@ -126,7 +151,7 @@ def report(task, reader, n, check):
             final.add(doc["final"])
             z, v, c = m.panel(folder, rec, task, tok)
             records.append(z)
-            assert v == doc["panels"][task]
+            v = verify_values(v, doc["panels"][task])
             if clusters is None:
                 clusters = c
             np.testing.assert_array_equal(c, clusters)
@@ -156,7 +181,12 @@ def report(task, reader, n, check):
     path = m.fit.OUT / f"{task}_{reader}_{n}s.json"
     if not check and not path.exists():
         save_json(path, out)
-    assert load_json(path) == out
+    stored = load_json(path)
+    if stored["implementation"] == ORIGINAL:
+        # Pre-existing reports were created by the exact-equality checker.
+        assert dict(stored, implementation=out["implementation"]) == out
+    else:
+        assert stored == out
     print(task, reader, n, out["tables"]["matched"]["displays"])
 
 
