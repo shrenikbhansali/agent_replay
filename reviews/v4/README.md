@@ -11,11 +11,20 @@
 
 The links above show the corresponding preprints. The submitted packets used the anonymous line-numbered **review** builds from the same sources. The two papers have 29 and 21 pages respectively. The actual [request](REQUEST.md), [reviewer instructions](REVIEWER.md), [follow-up questions](FOLLOWUP.md) and [offline packet builder](packet.py) are recorded. The reviewer instructions use the [ARR review form](https://aclrollingreview.org/reviewform) as a guide. We replace each CLI's default task instructions for these calls. This is local to the invocation. The account configuration and higher-level platform safeguards are unaffected.
 
+| Same anonymous manuscripts | Claude review | Reply | Claude discussion |
+|---|---|---|---|
+| Program writers | [Initial](branch/claude-initial.md) | [Evidence and questions](branch/claude-reply.md) | [Follow-up](branch/claude-followup.md) |
+| Pair accuracy | [Initial](matching/claude-initial.md) | [Evidence and questions](matching/claude-reply.md) | [Follow-up](matching/claude-followup.md) |
+
+Each of the four initial reviews was independent. Later answers refer to different versions or proposed changes. Comparing their scores as if the basis had stayed fixed would be misleading. Claude's follow-up message inputs had SHA-256 `d48c0cbb504a018ab908a1e7655ffae7c73e2e5bc1f4353931d957dba4cc87ea` for the writers and `d761c1493b3541112b1d92f0ad27c351c156a15fa451223994f7a689342ac435` for pair accuracy. As with Codex, each included its own initial review, our selected new evidence, the original paper and the follow-up request. Neither discussion is an independent review of the new manuscript.
+
+The [additional question to Codex](branch/generalization-request.md) and [response](branch/codex-beyond.md) focus on whether an intervention can change a computation. We supplied only the question, the model's own discussion, the original paper and a repeat of the question, with the original eight images and replacement reviewer instructions. This fresh high-effort run used the same Codex model and no external tools. Text input SHA-256 `b1a35e60e4c632fe3e2206df149d413cb05083b336c52d3da61689bb4cb79380`.
+
 ## Procedure
 
 - Each submission has a text extraction of every page in PDF content order and eight rendered pages. We keep the appendix text in full. The same manuscript files are used for both systems. Diagrams beyond page eight may convey details missing from the extracted text. An answer stating that no supplement was provided refers to the review packet.
 - Codex CLI 0.177.4 used `gpt-6.3-astra` with extra-high reasoning, [`model_instructions_file`](https://developers.openai.com/codex/config-reference), isolated working directories, no repository, read-only sandbox, no web access and ephemeral sessions. No tool calls occurred in the initial reviews. The supplied prompt was checked with the CLI's prompt preview. Follow-ups use a fresh session with the original submission, preceding review, reply and follow-up request. They assess proposed revisions and unresolved objections rather than rerating an unseen future draft.
-- Claude Code uses its documented [`--system-prompt` replacement](https://code.claude.com/docs/en/cli-reference), no tools or MCP servers, an isolated working directory and no persisted sessions. The CLI is installed separately. No result is attributed to Claude until a successful review is available.
+- Claude Code uses its documented [`--system-prompt` replacement](https://code.claude.com/docs/en/cli-reference), no tools or MCP servers, an isolated working directory and no persisted sessions. Claude Code 2.1.352 ran `claude-opus-5-5` at high effort in each of the four sessions. We checked the reported model in the initialization event and usage record. The task had no tools and no other paper or model review in view.
 
 ## Independent challenge to the proposed mechanism
 
