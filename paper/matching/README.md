@@ -16,6 +16,14 @@ Two additional files supply [the random-assignment comparison](../../results/v4/
 
 [Download the anonymous supplement](supplement.zip) and follow its README. The [two-command guide](../../demo/matching/GPQA.md) also works from the demonstration source directory. To regenerate the ZIP from this paper directory run `python3 ../../demo/matching/pack_gpqa.py supplement.zip`. The scalar GPQA construction and uniform strict-reversal calculation are reproducible directly from public data. `python3 audit_joint.py --negative` independently checks 2,880 sets of aggregate scores and the arithmetic of four sharp bounds. That pass assumes the group counts and maxima. Regenerating them requires the underlying grids. We separately enumerated the legal choices against the original private grids, then used the extracted archive's `find_joint.py` to [recover all 2,880 margins again](../../results/v4/matching/swap/incumbents/reconstruction.json) from those grids without any of our earlier choices. A different numerical grid can give different results.
 
+## When an earlier model helps set the test
+
+[One bit per row](../../prereg/v4_one_bit_law.md) · [Scalar proof and exceptions](../../prereg/v4_scalar_feedback.md) · [Delete or keep the pair](../../prereg/v4_guarded_refresh.md) · [Replication plans](../../prereg/v4_guarded_verification.md) · [All result cards](../../results/v4/matching/feedback/)
+
+The sampling calculation starts with a random old test. Selecting on a model's own decision affects its score far more than that of a challenger on average. The simple repair of dropping the queried position reverses the effect. Keeping that pair fixed and drawing conditionally preserves the law of all model scores. An alternative can change even more opponents than an independent redraw under that guarantee. These are designed sampling rules. There is no claim of adaptive collection by PPE.
+
+[Download the feedback supplement](feedback.zip) and use the [CPU guide](../../demo/matching/FEEDBACK.md) to reconstruct the public tables, integer probabilities, changed signs and update policies. Two programs independently check the transitions. From this directory, `python3 ../../demo/matching/pack_feedback.py feedback.zip` rebuilds this archive. On a separate [old-file experiment](../../prereg/v4_refresh_replication.md) we fix the actual released opponents. The random-start guarantees do not apply to that test.
+
 ## Build from aggregate records
 
 From this directory run the following.

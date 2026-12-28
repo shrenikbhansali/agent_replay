@@ -741,8 +741,170 @@ def review_checks():
     rows("blind", comp)
 
 
+def figure_feedback():
+    """Each line spans dependent model-by-task contrasts. No pseudo-replicates."""
+    fig = plt.figure(figsize=(3.28, 1.76))
+    ax = fig.add_axes([0.402, 0.232, 0.445, 0.631])
+    ax.set_xlim(-2.93, 2.03)
+    ax.set_ylim(-0.46, 3.47)
+    ax.set_yticks([])
+    ax.set_xticks([-2, -1, 0, 1, 2], labels=["−2", "−1", "0", "+1", "+2"])
+    ax.tick_params(axis="x", length=0, pad=3, labelsize=7.7)
+    ax.spines["left"].set_visible(False)
+    ax.spines["bottom"].set_color(FROST)
+    for x in [-2, -1, 1, 2]:
+        ax.axvline(x, color=FROST, linewidth=0.55, zorder=0)
+    ax.axvline(0, color=GRAY, linewidth=0.9, zorder=1)
+    kinds = [
+        ("full", "Score all five"),
+        ("rest", "Skip position"),
+        ("exclude_both", "Omit both answers"),
+        (None, "Keep pair fixed"),
+    ]
+    for yi, (_, label) in enumerate(kinds):
+        y = 3 - yi
+        ax.text(
+            -0.075,
+            y,
+            label,
+            transform=ax.get_yaxis_transform(),
+            ha="right",
+            va="center",
+            color=INK,
+            fontsize=7.85,
+        )
+        if y:
+            ax.axhline(
+                y - 0.5,
+                xmin=-0.78,
+                xmax=1.32,
+                clip_on=False,
+                color=FROST,
+                linewidth=0.45,
+                zorder=0,
+            )
+    for n, (panel, marker, color, name) in enumerate(
+        [("public", "o", BLUE, "Scalar models"), ("joint", "s", BRICK, "Joint judges")]
+    ):
+        d = read("feedback/holdout_" + panel)["report"]["tables"]
+        yf = fig.transFigure
+        x = 0.025 + 0.365 * n
+        ax.plot(x, 0.934, marker=marker, color=color, ms=4, transform=yf, clip_on=False)
+        fig.text(
+            x + 0.029,
+            0.933,
+            name,
+            color=color,
+            fontsize=7.55,
+            ha="left",
+            va="center",
+            weight="bold",
+        )
+        for yi, (kind, _) in enumerate(kinds):
+            y = 3 - yi + (0.19 if n == 0 else -0.19)
+            if kind is None:
+                left = center = right = 0.0
+            else:
+                q = [t["outcomes"][kind] for t in d.values()]
+                left = min(s["smallest"] for s in q)
+                right = max(s["largest"] for s in q)
+                center = np.mean([s["average"] for s in q])
+            ax.plot([left, right], [y, y], color=color, lw=1.25, solid_capstyle="round")
+            ax.plot(
+                [left, right],
+                [y, y],
+                color=color,
+                marker="|",
+                ls="none",
+                ms=3.0,
+                markeredgewidth=0.8,
+            )
+            ax.plot([center], [y], marker=marker, color=color, ms=3.6)
+            ax.text(
+                1.307,
+                y,
+                (f"{center:+.2f}".replace("-", "−") if kind else "0"),
+                transform=ax.get_yaxis_transform(),
+                ha="right",
+                va="center",
+                color=color,
+                fontsize=7.2,
+            )
+    fig.text(
+        0.986,
+        0.933,
+        "Mean",
+        fontsize=7.55,
+        color=INK,
+        ha="right",
+        va="center",
+        weight="bold",
+    )
+    fig.text(
+        0.5,
+        0.018,
+        "Change in the challenger's advantage (pp)",
+        ha="center",
+        va="bottom",
+        fontsize=8,
+    )
+    pdf("feedback", fig)
+
+
+def feedback_tables():
+    contrast = []
+    runner = []
+    edt = []
+    for t in TASKS:
+        if t == "macro":
+            contrast.append(r"\midrule")
+            edt.append(r"\midrule")
+        a = [LABEL[t]]
+        for k in ["public", "joint"]:
+            x = read("feedback/holdout_" + k)["report"]
+            fields = (x["mean"] if t == "macro" else x["tables"][t])["outcomes"]
+            a.extend(
+                [
+                    f'{fields[s]["average"]:+.3f}'
+                    for s in ["full", "rest", "exclude_both"]
+                ]
+            )
+        contrast.append(a)
+        if t != "macro":
+            x = read("feedback/public")["tables"][t]
+            z = x["tails"]
+            runner.append(
+                [
+                    LABEL[t],
+                    *[
+                        f'{z[p]["runner"]["lead_pp"]:.2f}'
+                        for p in ("miss", "uniform", "win")
+                    ],
+                    *[
+                        sci(z[p]["runner"]["strict"])
+                        for p in ("miss", "uniform", "win")
+                    ],
+                ]
+            )
+        x = read("feedback/holdout_public")["report"]
+        table = x["mean"] if t == "macro" else x["tables"][t]
+        summary = np.array(table["turnover"]).sum(0).mean(0)
+        edt.append(
+            [
+                LABEL[t],
+                *[f"{q:.3f}" for q in [*summary[[0, 2, 4]], table["maximum"]]],
+                *[f"{100*q:.1f}" for q in summary[[1, 3, 5]]],
+            ]
+        )
+    rows("fb_effects", contrast)
+    rows("fb_turn", edt)
+    rows("fb_tails", runner)
+
+
 def run(check):
     verify()
+    figure_feedback()
+    feedback_tables()
     measured()
     certified_margins()
     review_checks()

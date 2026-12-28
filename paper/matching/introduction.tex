@@ -1,5 +1,5 @@
 \begin{abstract}
-Two evaluations show each answer the same number of times on the same sides, against different opponents. Must they agree on the best reward model? On the GPQA portion of Preference Proxy Evaluations, a designer with access to the scores can obtain \emph{any of the $13!$ strict rankings} of the 13 reward models with a five-point lead. Yet if each row draws uniformly from the same legal assignments, the probability that a rival strictly beats the released winner is at most $1.52\times10^{-6}$. Even matching all 13 published accuracies exactly permits every ranking of six further judges on GPQA and IFEval. We give sharp limits on the winning margins and tests that fix the winner. We also show where this discretion fails to transfer. Four designs chosen before scoring two new judges never reverse their order. To reproduce a comparison, release who faced whom and how the opponents were chosen.
+Can two tests show exactly the same answers equally often on the same sides and rank reward models differently? On the GPQA portion of Preference Proxy Evaluations, choosing opponents with access to scores permits \emph{all $13!$ strict rankings} of the 13 shared reward models. Under uniform pairing the probability of a different strict winner is below two in a million. Between these extremes we study a test that renews a row of comparisons based on one old decision. Refreshing after a success instead of a miss raises the challenger's expected advantage in all 780 ordered model comparisons across five tasks. Dropping the queried position from evaluation \emph{reverses the effect in every case}. We explain the reversal and show how to change opponents while preserving the original test distribution. The correction can change more opponents than an independent redraw.
 \end{abstract}
 
 \begin{figure}[!hb]
@@ -11,11 +11,11 @@ Two evaluations show each answer the same number of times on the same sides, aga
 
 \section{Introduction}
 
-Suppose two labs agree on the questions, the generated answers and the correct labels for an evaluation. Each lab also checks that every answer appears equally often in both files, including repeats, and in the same proportions on the left and right. One lab reports that Athene 70B wins. The other reports that it places last. Can both be right?
+One lab reports that Athene 70B wins. Another puts it last. The labs agree on the questions, answers and labels. They even agree on how often each answer appeared on each side of the screen. What did they fail to record?
 
-Figure~\ref{fig:reverse} gives an example using actual model scores. The labs differ only in which incorrect answer each correct answer faces. A reward model can reliably distinguish one pair of responses and find another pair difficult, even if it assigns the same score to each response every time. A comparison thus depends on \emph{who faces whom}. When we average a sample of pairs, the sampling decision can enter the ranking.
+Figure~\ref{fig:reverse} shows an example using public model scores. The labs paired the same correct answers with different incorrect answers. One reward model may readily distinguish a pair that another finds difficult. Consequently, \emph{which answers meet} can determine the ranking.
 
-We study this decision in Preference Proxy Evaluations (PPE), which proposes several ways of measuring reward models \citep{ppe}. Its supplemental pair accuracy places a reward model and a judge that must read two answers together on comparable footing. The public archive includes the sampled pairs, many other answers to the same questions, and the scalar models' scores. This lets us change the opponents in isolation. We reproduce the released accuracies. We make no claim of intentional test selection or of a problem with GPQA as a question set.
+We study this choice in Preference Proxy Evaluations (PPE), which evaluates reward models in several ways \citep{ppe}. Its supplemental pair accuracy puts models that score answers separately and judges that must read them together on comparable footing. The public scores let us hold the answers fixed and calculate both the rankings a designer can construct and the probability of seeing them under random pairing.
 
 \begin{figure}[t]
 \centering
@@ -24,6 +24,6 @@ We study this decision in Preference Proxy Evaluations (PPE), which proposes sev
 \label{fig:toy}
 \end{figure}
 
-There is a difference between \emph{how much choice the file leaves open} and \emph{how often a new draw would matter}. The very same GPQA comparisons that allow every ranking when chosen with access to scores yield fewer than two chances in a million of a strict change at the top under a uniform draw. We give a construction and a probability bound that can both be checked from public data.
+An evaluator rarely knows all the scores in advance. But a lab updating an existing test might know which comparisons its current model gets right. Suppose it refreshes some rows where the model succeeded to keep the test challenging. Can the lab fairly compare a new model against the incumbent on this test?
 
-Which information closes the gap? Agreement on all published scores still permits opposite conclusions about new judges. Matching which comparisons are difficult within each question can fix the winner. We test the limits by adding stronger models, rescoring frozen comparisons and choosing opponents before two new judges are scored. Finally, when judging a pair costs a model call, we ask when it pays to change opponents on the second pass.
+One old outcome per row suffices to shift the comparison. Even omitting the queried position can favor the incumbent, because its former opponent can move to another position. We derive a condition for updating tests without tilting the comparison in either direction. The update is hypothetical throughout. We reproduce the published accuracies and have no evidence that PPE used such a rule.

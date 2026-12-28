@@ -1,4 +1,4 @@
-\section{What if nobody chose the winner?}
+\section{What changes without score access?}
 \label{sec:sampling}
 
 \begin{figure*}[t]
@@ -16,28 +16,4 @@ Figure~\ref{fig:scope} shows why the distinction matters. On GPQA the released l
 \paragraph{A selection test with unseen judges.}
 Before evaluating Phi-4 and Gemma 4 12B, we fixed four rules using only the 13 original models or the answer text. All four preserved each published total. The primary comparison made the 13 agree as often or as rarely as possible. Gemma led under every rule. The largest change in the Phi minus Gemma gap between any two rules on either task was 0.73~pp. Random objectives with identical edit counts matched or exceeded this maximum in 109 of 199 trials. Even though either model \emph{could} win on GPQA, we found little evidence that choosing pairs this way steers their comparison. We compare A and B scores throughout. Gemma would freely emit one of those two letters on only 13\% of GPQA displays (Appendix~\ref{sec:judgecheck}).
 
-\paragraph{What if we know the models on other tasks?}
-We chose five of the original models by a fixed index rule, then made the test as hard or easy as possible for them. Among the eight others, just one of 28 comparisons in the five-task mean flips. A more informed rule learns how each model pair responds to opponents on four tasks. It uses the other models to choose opponents on the held-out task. The predicted direction of movement holds for 72 of 78 contrasts in the mean, with 11 strict reversals. Each pair gets its own tests here. The median induced change is 1.64 pp, only 7\% of the available range by the median fraction. Appendix~\ref{sec:transfer} explains these exploratory checks and their limits.
-
-\paragraph{New answers versus new opponents.}
-So far, even the random assignments kept the same response occurrences. To measure how much of sampling noise comes from the opponents, return to the 32 slots. On each row draw five correct and five incorrect slots independently with replacement, pairing by draw index and independently randomizing sides. Our target is the within-row fraction of all correct--incorrect slot pairs won, with half credit on ties, averaged over rows. This differs from PPE's pooled AUC.
-
-For scalar reward models, condition on both lists and the side of each occurrence. Average each correct occurrence against every compatible incorrect occurrence, weighting each side by its frequency. This conditional expectation has no larger variance than the raw average. Conditioning only on the two lists gives the full $5\times5$ cross, averaging over sides as well. Both estimators use the original scalar scores. They average over a sampling design without a fixed pair-repeat histogram. Appendix~\ref{sec:variance} derives their exact design variances.
-
-\begin{table}[t]
-\tabhead
-\setlength{\tabcolsep}{3.1pt}
-\begin{tabular}{@{}lrrr@{\hspace{9pt}}rrr@{}}
-\toprule
-& \multicolumn{3}{c}{SD (pp)} & \multicolumn{3}{c}{Reversals}\\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Task & Raw & Side & All & Raw & Side & All\\
-\midrule
-\rows{compact}
-\bottomrule
-\end{tabular}
-\caption{Fresh draws from all slots. Median standard deviation over 78 score differences and mean strict reversals relative to the full-slot ranking in 5,120 draws. Side crosses compatible occurrences. All crosses both lists and averages the two orientations.}
-\label{tab:redraw}
-\end{table}
-
-Across original-model contrasts in the five-task mean, the two conditional averages remove a median 22.8\% and 30.3\% of raw variance. The effect on ranking depends on the gaps (Table~\ref{tab:redraw}). On 5,120 fresh draws the raw GPQA leader agrees with the all-slot leader 99.58\% of the time. On IFEval the all-slot gap between first and second is under 0.002 pp. Agreement there is only 38.85\%, rising to 41.28\% when averaging all observed occurrences. Appendix~\ref{sec:variance} compares utilities.
+An exploratory rule with access to a model's scores on \emph{other} tasks has greater success. It reverses 11 of 78 five-task comparisons, with separate tests per model pair (Appendix~\ref{sec:transfer}). We next ask what a lab could do with one decision by just \emph{one} of the models, on the old test.

@@ -722,7 +722,264 @@ def verify_committee():
             assert elem["reversal"] == (elem["first"] * elem["second"] < 0)
 
 
+def verify_law(panel):
+    """Cross-check all reported margins, each randomization and role reversal."""
+    root = "feedback/" + panel
+    data = read(root)
+    proof = read("feedback/rectangle_" + panel)
+    primary = filehash("prereg/v4_one_bit_law.md")
+    if panel != "public":
+        assert data["implementation"] == filehash("src/v4/feedback_audit.py")
+        assert data["plan"] == primary
+    for k, h in data["inputs"].items():
+        assert filehash("demo/matching/" + k + ".py") == h
+    assert proof["inputs"] == [
+        filehash("src/v4/rectangle_audit.py"),
+        filehash("demo/matching/rectangle.py"),
+        filehash("src/v4/feedback_audit.py"),
+        hash_of(root),
+        filehash("prereg/v4_scalar_feedback.md"),
+        primary,
+    ]
+    example = proof["counterexamples"]
+    near(example["restricted"], -0.005)
+    near(example["unrestricted"], 1 / 384)
+    near(example["unnested"], -0.125)
+    tables = data["tables"]
+    assert set(tables) == set(TASKS[:-1])
+    assert sum(t["n"] for t in tables.values()) == 2555
+    assert sum(r["restricted"] for r in proof["tables"].values()) == 424
+    for t, x in tables.items():
+        assert data["mean"]["names"] == x["names"]
+        n, h = x["n"], len(x["names"])
+        assert x["total"] == h * (h - 1) == len(x["ordered"])
+        z = proof["tables"][t]
+        assert z["nrows"] == n
+        r = x["expected"]
+        for a in x["ordered"]:
+            i, j = a["old"], a["later"]
+            assert i != j
+            near(
+                a["release_pp"],
+                100 * (x["decisions"][j] - x["decisions"][i]) / (x["m"] * n),
+            )
+            for k, law in enumerate(("uniform", "miss", "win")):
+                near(a[law + "_pp"], r[k][i][j] - r[k][i][i])
+            near(a["contrast_pp"], a["win_pp"] - a["miss_pp"])
+            near(2 * a["uniform_pp"], a["win_pp"] + a["miss_pp"])
+            delta = z["filtered"]["pp"]
+            near(delta[i][j], a["contrast_pp"])
+            near(
+                delta[i][j], sum(z[part]["pp"][i][j] for part in ("cases", "ordinary"))
+            )
+            near(
+                (delta[i][j] + delta[j][i]) / 2,
+                n * x["uniform_benchmark_sd"][i][j] ** 2 / 100,
+            )
+        if panel in ("public", "expanded"):
+            for q in ("ordinary", "free", "local"):
+                assert z[q]["rows_negative"] == 0
+            for decision in x["tails"].values():
+                rival = decision["rivals"]
+                assert (
+                    len(rival) == h - 1
+                    and decision["runner"] == rival[str(x["runner"])]
+                )
+                largest = max(v["strict"] for v in rival.values())
+                total = sum(v["strict"] for v in rival.values())
+                assert 0 <= decision["any_lower"] <= largest + 1e-16
+                near(decision["any_lower"], largest, 1.1e-13)
+                near(decision["any_upper"], min(1, total), 1.1e-13)
+                assert all(
+                    0 <= v["strict"] <= v["strict"] + v["tie"] <= 1
+                    for v in rival.values()
+                )
+    mean = data["mean"]
+    for k, p in enumerate(mean["ordered"]):
+        for field in ("release_pp", "uniform_pp", "miss_pp", "win_pp", "contrast_pp"):
+            near(p[field], sum(x["ordered"][k][field] for x in tables.values()) / 5)
+        assert p["strict"] == (
+            min(p["win_pp"], p["miss_pp"]) < -1e-9
+            and max(p["win_pp"], p["miss_pp"]) > 1e-9
+        )
+    assert mean["reversed"] == sum(p["strict"] for p in mean["ordered"])
+    if panel in ("public", "expanded", "joint"):
+        assert all(x["smallest"] > 0 for x in tables.values())
+        assert mean["reversed"] == (0 if panel == "joint" else 20)
+    if panel == "public":
+        assert (
+            sum(z["filtered"]["rows_negative"] for z in proof["tables"].values()) == 45
+        )
+        assert (
+            sum(
+                min(abs(p["win_pp"]), abs(p["miss_pp"])) > 0.1 and p["strict"]
+                for p in mean["ordered"]
+            )
+            == 17
+        )
+        p = tables["ifeval"]["tails"]
+        for l, s in zip(
+            ("uniform", "win", "miss"), (1.16551, 13.44572, 0.02888), strict=True
+        ):
+            near(100 * p[l]["runner"]["strict"], s, 1e-5)
+
+
+def verify_outsiders():
+    filehash("paper/matching/feedback.zip")
+    for k in (
+        "pack_feedback.py",
+        "test_rectangle.py",
+        "test_feedback.py",
+        "check_feedback.py",
+        "report_feedback.py",
+        "FEEDBACK.md",
+    ):
+        filehash("demo/matching/" + k)
+    plan = filehash("prereg/v4_one_bit_boundaries.md")
+    d = read("feedback/outsiders/previous")
+    assert d["plan"] == plan
+    assert d["inputs"][:3] == [
+        hash_of("feedback/public"),
+        hash_of("feedback/joint"),
+        filehash("src/v4/transfer_feedback.py"),
+    ]
+    members = d["mean"]["comparisons"]
+    assert sum(c["n"] for c in members.values()) == 1581
+    assert sum(c["reversals"] for c in members.values()) == 0
+    a = members["public_public"]
+    assert a["n"] == 858
+    near(a["absolute"]["median"], 0.024550046)
+    near(a["absolute"]["maximum"], 0.207910949)
+    groups = [u for v in d["tables"].values() for u in v["comparisons"].values()]
+    assert (
+        sum(v["reversals"] for v in groups) == 18
+        and sum(v["clear"] for v in groups) == 0
+    )
+    for family, o in d["mean"]["own"].items():
+        near(o["own"]["mean"] + o["shared"]["mean"], o["net"]["mean"])
+        near(o["net"]["mean"], read("feedback/" + family)["mean"]["average"])
+    z = read("feedback/outsiders/style")
+    assert z["plan"] == plan
+    assert z["inputs"][:2] == [
+        hash_of("external/style"),
+        filehash("src/v4/style_feedback.py"),
+    ]
+    for k, counts in [("strict", [0, 9]), ("half", [4, 15])]:
+        for mode, n in zip(("all", "balanced"), counts, strict=True):
+            t = z["studies"][k][mode]
+            assert t["rows_negative"] == n and not t["mean"]["reversed"]
+            assert sum(r["n"] for r in t["domains"].values()) == 1327
+            near_list(
+                t["full"],
+                read("external/style")["tables"]["main" if k == "strict" else k][
+                    "score"
+                ]["grid"],
+            )
+
+
+def verify_refresh_proposal():
+    import numpy as np
+    from zipfile import ZipFile
+
+    with ZipFile(HERE / "feedback.zip") as z:
+        assert z.testzip() is None
+        for member in z.namelist():
+            if member.endswith(".py") or member == "README.md":
+                local = "FEEDBACK.md" if member == "README.md" else member
+                assert sha256(z.read(member)).hexdigest() == filehash(
+                    "demo/matching/" + local
+                )
+    for panel in ("public", "joint"):
+        q = read("feedback/guard_" + panel)
+        independent = read("feedback/holdout_" + panel)
+        assert q["plan"] == filehash("prereg/v4_guarded_refresh.md")
+        assert q["inputs"][:3] == [
+            filehash("src/v4/guard_audit.py"),
+            filehash("demo/matching/guard.py"),
+            hash_of("feedback/rectangle_" + panel),
+        ]
+        assert independent["plan"] == filehash("prereg/v4_guarded_verification.md")
+        assert independent["inputs"] == [
+            filehash("src/v4/guard_check.py"),
+            filehash("demo/matching/check_guard.py"),
+            filehash("demo/matching/ppe.py"),
+            hash_of("feedback/guard_" + panel),
+        ]
+        y = independent["report"]
+        assert sum(v["coverage"]["dropped"] for v in y["tables"].values()) == 61
+        for task, info in list(q["tables"].items()) + [("mean", q["mean"])]:
+            target = y["mean"] if task == "mean" else y["tables"][task]
+            outcome = info["results"]
+            assert (
+                outcome["rest"]["negative"]
+                == outcome["full"]["positive"]
+                == outcome["full"]["n"]
+            )
+            for k in ("rest", "full", "focal"):
+                a, b = outcome[k], target["outcomes"][k]
+                near(a["gap_pp"]["mean"], b["average"])
+                np.testing.assert_allclose(
+                    a["effects"], b["effects"], atol=1e-9, rtol=0
+                )
+            steps = np.array(target["turnover"])
+            assert np.min(steps[:, :, 4] / steps[:, :, 0]) > 1.126
+            assert np.min(steps[:, :, 5] / steps[:, :, 1]) > 1.087
+            assert (steps[:, :, 5] <= steps[:, :, 6] + 1e-10).all()
+            assert (steps[:, :, 4] <= 4 * steps[:, :, 6] + 1e-10).all()
+            average = steps.sum(0)
+            for j, key in enumerate(
+                ("changed", "rows", "protected", "protected_rows", "optimal")
+            ):
+                near(average[:, j].mean(), info["edits"]["always"][key]["mean"])
+            near(info["edits"]["optimal_always"], target["maximum"])
+            if task == "mean":
+                near(
+                    outcome["full"]["gap_pp"]["mean"],
+                    read("feedback/" + panel)["mean"]["average"],
+                )
+                continue
+            source = read("feedback/rectangle_" + panel)["tables"][task]
+            assert info["eligible"] + source["restricted"] == source["nrows"]
+            if panel == "public":
+                assert info["own_positive_unfiltered"] == 0
+            np.testing.assert_allclose(
+                source["filtered"]["pp"], outcome["full"]["effects"], atol=1e-10
+            )
+        target = q["mean"]["results"]
+        for endpoint, value in zip(
+            ("full", "focal", "rest"),
+            ([1.212, 11.817, -1.439] if panel == "public" else [0.433, 4.124, -0.490]),
+            strict=True,
+        ):
+            near(target[endpoint]["gap_pp"]["mean"], value, 0.00051)
+        near(
+            y["mean"]["outcomes"]["exclude_both"]["average"],
+            0.0096932 if panel == "public" else 0.00800129,
+            1e-7,
+        )
+    x = read("feedback/holdout_style")
+    assert x["plan"] == filehash("prereg/v4_guarded_verification.md")
+    for mode, n in [("all", 2), ("balanced", 0)]:
+        t = x["report"][mode]["mean"]
+        d = t["outcomes"]
+        assert d["full"]["positive"] == 6 and d["rest"]["negative"] == 6
+        a = np.array(t["turnover"]).sum(0)
+        near(a[:, 4].mean(), n)
+        near(a[:, 2].mean(), n / 2)
+        near(a[:, 0].mean(), 2)
+        near(
+            d["full"]["average"],
+            read("feedback/outsiders/style")["studies"]["strict"][mode]["mean"][
+                "average"
+            ],
+        )
+
+
 def verify():
+    for panel in ("public", "expanded", "joint", "initial"):
+        verify_law(panel)
+    verify_outsiders()
+    verify_refresh_proposal()
     verify_rechecks()
     verify_precisions()
     verify_committee()

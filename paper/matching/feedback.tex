@@ -1,0 +1,42 @@
+\section{When the incumbent helps set the test}
+\label{sec:feedback}
+
+Suppose a benchmark is periodically rebuilt. On each row let the old assignment $U$ and a proposal $V$ be independent uniform draws from the legal set. Query the incumbent on one uniformly chosen position of $U$. One rule replaces $U$ by $V$ after a win. The other does so after a miss. Otherwise keep $U$. Each rule gives all models the same file. Neither observes a score on $V$ or any output of the challenger.
+
+\paragraph{What one bit selects.}
+Let $A$ and $B$ denote the incumbent's and challenger's row accuracies as fractions, $G=B-A$. Average over a fair orientation and split ties for joint judgments. Given $U$, the win probability is $A(U)$. Under the first rule, assignment $u$ has probability relative to uniform
+\[
+  1-A(u)+\mathbb{E}A.
+\]
+The retention term $1-A(u)$ counts old tests retained. The last term counts replacements. The other rule gives $1+A(u)-\mathbb{E}A$. Subtracting the expected gaps gives
+\begin{equation}
+  D=2\{\Var(A)-\Cov(A,B)\}.
+  \label{eq:bit}
+\end{equation}
+An independent coin with the same renewal rate has zero effect. Refreshing after wins selects against the incumbent by twice its row variance relative to refreshing after misses. A challenger that wins on the same pairings can lose the same amount.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/feedback.pdf}
+\caption{\textbf{Dropping one position reverses the effect.} Change in the expected gap when renewing on an incumbent win instead of a miss. Lines span all 780 ordered scalar and 150 joint model comparisons across five tasks. Points are means. Omitting both queried answers changes coverage. The last rule keeps their pairing in place and scores all five.}
+\label{fig:feedback}
+\end{figure}
+
+\paragraph{How often could a challenger overtake?}
+Use the released leader as incumbent. On GPQA the runner-up still rarely beats it, with probability $0.0135\%$ even under renewal after wins. On IFEval, Nemotron 340B strictly beats InternLM2 7B with probability \textbf{13.45\%} under that rule, $1.17\%$ under uniform assignment and $0.029\%$ under renewal after misses. We enumerate the assignments and convolve integer counts. On the other three tasks the probability stays below $10^{-30}$ (Appendix~\ref{sec:renewal}).
+
+\paragraph{It matters whose bit we use.}
+All $13\cdot12\cdot5=780$ directed comparisons have $D>0$ after averaging within each task. Twenty of the 156 ordered comparisons of five-task means switch strict order \emph{in expectation}. The mean shift of $+1.21$ pp comprises a $1.259$ pp drop for the incumbent and a $0.047$ pp drop for the challenger. If a third model supplies the bit, the variance term disappears. Across the 858 ways to choose that model and two others, the median absolute shift is $0.025$ pp and no five-task order flips. The effect comes almost entirely from measuring the model that helped set the test.
+
+\paragraph{Why the signs align.}
+For binary scalar decisions and unrestricted permutations within each side, $D\geq 0$ even on one row. Write $R_A,R_B$ for the two changes in Equation~\ref{eq:rectangle}. Expanding the permutation covariance gives a positive weighted sum of $R_A(R_A-R_B)$ over rectangles. $R_A$ is an integer and $|R_B|\leq1$, because a scalar ranking rules out a checkerboard of wins. Each product is nonnegative. The repeat constraint breaks this argument. On 45 rows some model pairs contribute negatively. Judges reading both answers can also violate it. Their 150 task contrasts are nevertheless all positive.
+
+\paragraph{Can we drop the evidence we used?}
+After the update, omit the queried position from both models' scores. Its old opponent can now face another correct answer. Consider two positions. The incumbent beats the easy opponent at either position and loses to the hard one. The challenger beats both. On the full test the gap is always $1/2$. On the remaining position it is 1 after an old win and 0 after a miss if we keep the test. A redraw gives $1/2$ in either case. Thus the expected gap on the remaining position is $1/4$ with renewal after wins and $3/4$ after misses.
+
+For scalar scores without repeat constraints, successes in different positions have nonpositive covariance. Thus the incumbent's own contribution can only change sign or vanish. The full gap need not obey this sign. Empirically \emph{all} 780 scalar and 150 joint contrasts become negative (Figure~\ref{fig:feedback}). Excluding both response identities everywhere nearly removes the mean shift, at the cost of losing some queries and 61 entire rows.
+
+\paragraph{Keep the queried pair fixed.}
+Instead, draw $V$ conditional on that pairing. Given the query and its opponent, keeping the old draw and accepting the new one leave the same conditional distribution under our random start. Thus the entire law is preserved, including ties and all ranks. With distinct correct slots, any model-independent proposal that preserves mean accuracy for every scalar incumbent under renewal on a win \emph{must} protect that pair. Otherwise consider a model whose only possible success is precisely the displaced pair. Such a model can lose its hit and can never gain one.
+
+This need not mean fewer changes. Within each class of assignments sharing the queried pair, choose a permutation maximizing opponent changes. It preserves uniformity and uses no scores. On every task, for every original scalar incumbent and either trigger, it changes at least 12.6\% more opponent positions in expectation than an unrestricted independent redraw. This counts edits. Their utility remains open. In some designs no protected move exists. Appendix~\ref{sec:renewal} gives proofs and an example from RM-Bench.

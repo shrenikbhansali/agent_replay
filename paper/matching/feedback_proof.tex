@@ -1,0 +1,188 @@
+\section{Updating a test after observing a decision}
+\label{sec:renewal}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrr@{\hspace{12pt}}rrr@{}}
+\toprule
+& \multicolumn{3}{c}{Expected leader advantage (pp)}
+& \multicolumn{3}{c}{Probability runner-up strictly leads}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+& Miss & Uniform & Win & Miss & Uniform & Win\\
+\midrule
+\rows{fb_tails}
+\bottomrule
+\end{tabular}
+\caption{The top two scalar models in each released column. The leader supplies the old bit. Miss and Win designate the event that triggers a new draw. Every model uses the same test for that rule. The last three columns are probabilities, as fractions. In three tasks even the larger probabilities are very small.}
+\label{tab:fb_tails}
+\end{table*}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrr@{\hspace{11pt}}rrr@{}}
+\toprule
+&\multicolumn{3}{c}{Thirteen scalar models}&\multicolumn{3}{c}{Six joint judges}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Task & All five & Skip position & Drop both & All five & Skip position & Drop both\\
+\midrule
+\rows{fb_effects}
+\bottomrule
+\end{tabular}
+\caption{Expected challenger minus incumbent gap on renewal after a win, less the same gap on renewal after a miss (pp). Equal weight per choice of two distinct models in order. Skip position omits the queried index whichever test is retained. Drop both excludes all occurrences of the two old answer identities and can lose coverage.}
+\label{tab:fb_effects}
+\end{table*}
+
+\subsection{Where the bit enters}
+
+Within each row choose $U,V$ independently from a common law $\mu$. The old query index $K$ is independently uniform over the $m$ comparison positions. Given $U,K$, model $A$ answers correctly with probability $A_K(U)$. We condition on the entire score table. For scalar models the query is deterministic given the display. For joint judges draw an orientation uniformly and break an equal score by an independent fair coin. The result has expectation equal to the average credit used in evaluation. Both files are always scored by the same rule, using both orientations for joint judges. All index choices, assignment draws and coins are independent across rows.
+
+Given $U=u$, the chance of a correct answer (integrating over $K$) is $A(u)=\sum_i A_i(u)/m$. For any row statistic $T$ that depends only on the final assignment,
+\begin{align*}
+ E_{\rm win}T
+ &=E[(1-A(U))T(U)+A(U)T(V)]\\
+ &=E T-\Cov(A,T),\\
+ E_{\rm miss}T&=E T+\Cov(A,T).
+\end{align*}
+In particular, the distribution under an independent equal coin choosing which rule to use \emph{in each row} is exactly the original product law. One coin for a whole file generally restores only the row marginals. This also explains why a fixed list of edited rows chosen independently of the outcomes does not tilt the comparison.
+
+Putting $T=B-A$ proves Equation~\ref{eq:bit}. Denote its value by $D_{A,B}$. Switching the bit supplier and the direction of comparison gives
+\[
+  (D_{A,B}+D_{B,A})/2=\Var(B-A).
+\]
+For an equally weighted task with $n$ independent row draws, the symmetric average equals $n$ times the variance of the gap in fractions under uniform assignment. To see this, the left side averages the row variances with weight $1/n$, and the variance of the average weights each by $1/n^2$. Averaging many rows can give a precise random comparison and leave a systematic shift almost intact. We average task contrasts for the five-task mean.
+
+\paragraph{An old file fixed in advance.}
+For a specific old assignment $u$ and an independent proposal from $\mu$, renewal after a win is equivalent to drawing a coin of probability $A(u)$ and using the proposal on heads. For the difference between the two renewal rules, the effect on any statistic $T$ is
+\[
+  (2A(u)-1)(E_\mu T-T(u)).
+\]
+In particular there is no fixed sign for a given gap. Averaging over $u\sim\mu$ restores the covariance formula. One cannot use that formula to predict the effect for a single literal release without taking its old pairing into account.
+
+\paragraph{Third parties.}
+If $A$ supplies the bit but we measure $C-B$ for two other models, the contrast becomes $2\{\Cov(A,B)-\Cov(A,C)\}$. In the original scalar panel, the two terms in Equation~\ref{eq:bit} contribute $+1.259$ and $-0.0465$ pp on average. The median absolute effect on two other scalar models is $0.025$ pp and the maximum is $0.208$. For a scalar bit and two joint judges, the maximum is $0.055$ pp. None of the five-task expected orders changes among the 858 scalar-only, 60 joint-only, 195 scalar-to-joint or 468 joint-to-scalar combinations. On individual tasks there are 18 changes, none with gaps above $0.1$ pp in magnitude under both rules. We weight all choices of a supplier and two other models equally within each group. There is no sign theorem for these comparisons.
+
+\paragraph{Exact probabilities.}
+For the uniform design, let $L$ be the number of legal vectors on one row and $s_a(u)=mA(u)$ for a scalar historical model. Under renewal after a win the integer weight of $u$ is
+\[
+ L(m-s_a(u))+\sum_v s_a(v).
+\]
+The total mass is $mL^2$. Subtracting each weight from $2mL$ yields the corresponding weights for a miss. We sum the weights at each possible integer gap, then convolve the resulting histograms over rows. Table~\ref{tab:fb_tails} isolates overtaking by the runner-up. On IFEval the chance of \emph{any} rival strictly beating the leader after renewing on success lies between 13.44\% and 25.75\% using the maximum and the union bound. The pairwise probability includes files on which a third model leads both. The supplement verifies all expected scores and the strict and tie probabilities for the top two by explicit enumeration of every $(U,V,K)$ within a row and separate integer convolutions.
+
+\subsection{When a model's own bit must favor its challenger}
+
+Take uniform permutations of incorrect occurrences independently within the two side groups and drop the constraint on repeated pairs for this argument. Duplicate occurrences are labeled temporarily. Each distinct legal vector has the same number of preimages, the product of factorials of the multiplicities within sides.
+
+Within a side of size $c>1$ put $S_X=\sum_i X_{i,\pi(i)}$ for a uniform permutation $\pi$. Double-center $X$ by subtracting row and column means and adding the grand mean, giving $\widetilde X$. This changes $S_X$ by a constant. Its centered version has expectation zero. Expanding a product, the terms with the same position contribute $\langle\widetilde X,\widetilde Y\rangle/c$. For different positions the sum over all distinct rows and distinct columns equals $\langle\widetilde X,\widetilde Y\rangle$, by the zero row and column sums. Each term has weight $1/(c(c-1))$. Hence
+\[
+ \Cov(S_X,S_Y)=\frac{\langle \widetilde X,\widetilde Y\rangle}{c-1}.
+\]
+Write $R_X(i,k,j,l)$ for the change in Equation~\ref{eq:rectangle}. Taking differences over all unordered column pairs and then over row pairs gives
+\[
+ \sum_{i<k,\,j<l} R_X R_Y
+ = c^2\langle\widetilde X,\widetilde Y\rangle .
+\]
+Each step uses the difference identity
+\[
+ \sum_{i<j}(x_i-x_j)(y_i-y_j)
+ =c\sum_i (x_i-\bar{x})(y_i-\bar{y}).
+\] Independent sides contribute additively and singleton groups have no variance. Thus
+\[
+ D_{A,B}=\frac{2}{m^2}\sum_{\text{sides }c>1}
+ \frac{\sum_{i<k,\,j<l}R_A(R_A-R_B)}{c^2(c-1)}.
+\]
+Within a side a scalar model's sets of wins are nested as correct-answer score increases. A binary checkerboard would violate nesting. This excludes $R_B=\pm2$ even with the specified convention on ties. With binary incumbent decisions and a scalar challenger, $R_A$ is integral and $|R_B|\leq 1$, giving the asserted sign. When both are scalar the effect is zero exactly when every nonzero $R_A$ agrees with $R_B$.
+
+\paragraph{Where it fails.}
+Take four positions with all correct answers displayed first. Correct slot identifiers are $(0,1,2,2)$ and incorrect identifiers are $(0,2,1,2)$ from a disjoint set. The scalar scores for the three distinct slots of each kind are
+\[
+\begin{array}{c|rrr|rrr}
+&\multicolumn{3}{c|}{\text{correct}} &\multicolumn{3}{c}{\text{incorrect}}\\
+A&0&4&4&5&1&3\\
+B&0&2&4&5&3&1
+\end{array}
+\]
+Let $X$ indicate that position one faces incorrect slot 0 and $Y$ that position two faces incorrect slot 1. Then $A=(2+X)/4$, $B-A=-Y/4$ and
+\[
+ D_{A,B}=\Cov(X,Y)/8 .
+\]
+Over all 12 vectors, each event occurs three times, both occur once and $D_{A,B}=1/384$. Forbid repeating a pair, as in the original file. Of the ten remaining vectors, two have $X=1$, two have $Y=1$ and none have both. Thus $D_{A,B}=-1/200$.
+
+In the PPE data, the extra condition removes 2,048 vectors across 424 rows. We find 109 negative contributions across 45 rows of the original scalar panel. All other row contrasts are nonnegative. Adding the three Skywork models leaves all $16\cdot15\cdot5=1{,}200$ task contrasts positive. Those comparisons include the original 780.
+
+For a non-nested challenger, with two positions and uniform permutation, let the rows of $A$ be $(1,1),(1,0)$ and of $B$ be $(0,1),(1,0)$. The contrast is $-1/8$. In the actual joint panel, 963 of 2,555 rows contribute negatively to at least one comparison. Averaged within each task, all 150 signs are positive.
+
+\subsection{Scoring the remaining comparisons}
+
+Let $D_q$ be the analogous rule contrast when only position $K$ is scored and $D_{-q}$ the one for the remaining $m-1$ positions. Conditional on $K=i$, the query succeeds with probability $A_i(U)$. Replacing $A$ by $A_i$ in the selection weighting gives
+\begin{align*}
+ D_q&=\frac{2}{m}\sum_i \Cov(A_i,A_i-B_i),\\
+ mD&=D_q+(m-1)D_{-q}.
+\end{align*}
+The second identity holds separately within each model, by partitioning the score on the same final file. Direct calculation gives $D_q=11.817$ pp for scalar models and $4.124$ pp for joint judges on average, consistent with Table~\ref{tab:fb_effects}. A claim conditional on a fixed $K$ would be a different estimand.
+
+For binary scalar decisions with unrestricted within-side permutations, consider the incumbent contribution to $D_{-q}$,
+\[
+ \frac{2}{m(m-1)}\sum_{i\ne j}\Cov(A_i,A_j).
+\]
+Across sides the covariance vanishes. Within a group of size $c$, let $f_i(J)$ indicate a win by correct slot $i$ on a uniform incorrect occurrence $J$ in that group. Draw $J'$ uniformly from the other $c-1$ occurrences. Then
+\[
+ E[f_j(J')\mid J]=\frac{cE[f_j(J)]-f_j(J)}{c-1}.
+\]
+Taking the covariance with $f_i(J)$ yields
+\[
+ \Cov(A_i,A_j)=-\frac{\Cov(f_i(J),f_j(J))}{c-1}.
+\]
+For a single opponent, the nested win sets imply a nonnegative covariance. In particular, if winning on one correct answer implies winning on the other, their joint success probability is the smaller marginal probability. This proves the opposite weak sign for the incumbent contribution after dropping a position. Requiring the repeat histogram can break the conclusion. On 32 of the 424 affected rows some incumbent contribution to $D_{-q}$ is positive.
+
+\paragraph{A pair can go the other way.}
+With two positions, $A$ scores the correct slots $(1,-1)$ and $B$ scores them $(-1,1)$. Both score the incorrect slots $(0,2)$. Take both presentations with the correct answer first. On the two possible assignments, one model wins one decision, the other none, switching roles across assignments. Dropping the queried position yields $D_{-q}=+1/4$. The sign for a \emph{difference} also depends on the two models' shared response. We predicted a negative median across the public scalar panel before the deletion calculation. Unanimity was an observation.
+
+\paragraph{What if no queried answer can reappear?}
+For each $(U,K)$ remove every occurrence of both old slot identities from scoring the chosen assignment. Score the mean of the remaining comparisons. Use a query only if there is at least one such comparison for every possible legal file, then average uniformly over eligible $(U,K)$ and equally over rows that retain a query. This excludes 1 GPQA, 40 IFEval and 20 MATH rows. On IFEval only 90.36\% of the original $(U,K)$ mass remains when averaged over all rows. The mean signed effect across scalar pairs falls to $+0.010$ pp, ranging from $-0.302$ to $+0.351$ on individual tasks. This alternative discards comparisons and measures a different average.
+
+\subsection{Preserving the test law}
+\label{sec:protect}
+
+\paragraph{Proposition.}
+Let the legal assignments have full-support law $\mu$, and let each position have positive query probability independently of the old assignment. For each possible query position $k$, fix a proposal transition $P_k(u,v)$ independent of model scores. Assume $\mu P_k=\mu$. If each correct slot occurs once, the following are equivalent for an update applied on a win.
+\begin{enumerate}
+\item The mean accuracy of every possible scalar incumbent is preserved.
+\item Every transition of positive probability keeps the opponent in the queried position.
+\item For any decision depending only on the queried display and independent randomization, the updated assignment still has distribution $\mu$.
+\end{enumerate}
+
+\paragraph{Proof.}
+Suppose a transition with $P_k(u,v)>0$ changes the queried opponent $j$. Give this correct slot score 2, the other correct slots 0, opponent $j$ score 1 and all other incorrect slots 3. The only possible success is the queried pair. The incumbent cannot gain under renewal on a win since that win already gives the largest possible score. It loses with probability at least $\Pr(K=k)\mu(u)P_k(u,v)>0$. Thus (1) implies (2), even without the stationarity assumption.
+
+Under (2), the transition stays within the class of vectors sharing the queried opponent. Since $\mu$ is stationary for $P_k$, the conditional distribution in each such class is also stationary. Given the query and its opponent, an allowed decision either stays put or applies $P_k$ independently of the unobserved part of the assignment. Both preserve that conditional distribution. Marginalizing proves (3), which implies (1). The analogous necessity argument for renewal after a miss uses a model that fails on just one pair. For independent rows the whole test retains its law. The old and new files may remain highly correlated.
+
+\paragraph{Where necessity ends.}
+The proposition is uniform over scalar score tables. For a known deterministic scorer, sampling conditional on the bit itself can work if one knows which alternatives have that bit. Also, let the same correct slot occur twice on the same side against two distinct opponents. Query uniformly and propose swapping both opponents. Each scalar incumbent succeeds with the same average probability under either assignment. Thus the switch probability is the same in both directions. A uniform initial assignment remains uniform even though every switch changes the queried position. Both old pairs survive elsewhere. Protecting the queried pair in place remains sufficient with repeats.
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrr@{\hspace{10pt}}rrr@{}}
+\toprule
+&\multicolumn{4}{c}{Opponent positions changed per row}&\multicolumn{3}{c}{Rows changed (\%)}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+ & Independent & Conditional & Protected max & Free max & Independent & Conditional & Protected max\\
+\midrule
+\rows{fb_turn}
+\bottomrule
+\end{tabular}
+\caption{Apply every proposed change before introducing any trigger. Independent draws have no protected position. Conditional draws keep the queried opponent. Protected max and Free max use uniformity-preserving permutations with and without that protection. All other legality constraints still hold.}
+\label{tab:fb_turn}
+\end{table*}
+
+\paragraph{How much of a test can change?}
+A fresh sample given the queried pairing has the guarantee for any $\mu$. For uniform $\mu$ we can often change more opponents. Within a class with $b$ assignments give each transition $(u,v)$ cost $c_{uv}$ equal to the number of differing opponent indices. Maximize total cost over permutations. A permutation preserves uniformity. To prove optimality even among randomized proposals, our program supplies integers $x_u,y_v$ with $x_u+y_v\geq c_{uv}$ and equality at the permutation edges. Summing against any transition preserving uniformity gives a total at most $\sum_u x_u+\sum_v y_v$, using unit row and column sums. Dividing by $b$ yields the expected number of changes. We compute these potentials by enforcing equality at the chosen edges and solving the remaining difference inequalities. We verify every inequality.
+
+If the class contains more than one assignment, the maximizing permutation can change every row. There is a nontrivial cycle because a transposition improves on the identity. Inserting a fixed point into that cycle has nonnegative gain by the triangle inequality for Hamming distance. Repeat until none remain. A second solver maximizes changed rows among maximum-cost permutations. Complementary rules allow us to recover the unconditional results in Table~\ref{tab:fb_turn} by summing the two expected counts.
+
+For the actual win and miss rules, a conditional uniform draw retains about 69\% of the changed positions of an independent draw. The protected maximum changes at least 12.6\% more positions and 8.7\% more rows in expectation in each scalar task, model and trigger combination. The unprotected optimum can change more positions still. These are counts of slot changes. They do not establish a utility gain, new independent information or stability on a particular realized file.
+
+\paragraph{A cost-saving version can forbid updates.}
+In a hypothetical reduction of RM-Bench to one perfect matching of three response styles, unrestricted uniform pairing recovers the full-grid mean. One protected position leaves two possible assignments. The protected maximum changes two opponents, as many in expectation as a fresh unrestricted draw. Requiring one pair at each difficulty leaves three matchings in total. Now the queried edge identifies the whole assignment and the protected update cannot change anything. Each preferred slot occurs once. Under the assumptions of the proposition this constraint rules out any universally valid, nontrivial win-triggered refresh. Over the six ordered comparisons of our three extra scalar models, the mean contrast is $+1.028$ pp with all matchings and $+0.954$ with difficulty balance. Omitting one position gives $-0.503$ and $-0.613$ pp, respectively. The full-grid benchmark has no need for this thinning experiment.
+
+\paragraph{Reproducibility and selection.}
+The public supplement includes a sampler, test cases for the exceptions and two implementations. One checks the conditional flow into every assignment and the accounting identities in each row. The other sums transitions directly and rechecks the assignment costs. We used the public arrays to develop the update question. The rectangle proof followed the initial sign observation. We report these as exact calculations on familiar finite data. Earlier controls, the six judges and the 13 original models share questions and assignments.

@@ -1,0 +1,23 @@
+\section{New answers versus new opponents}
+\label{sec:freshanswers}
+So far, even the random assignments kept the same response occurrences. To measure how much of sampling noise comes from the opponents, return to the 32 slots. On each row draw five correct and five incorrect slots independently with replacement, pairing by draw index and independently randomizing sides. Our target is the within-row fraction of all correct--incorrect slot pairs won, with half credit on ties, averaged over rows. This differs from PPE's pooled AUC.
+
+For scalar reward models, condition on both lists and the side of each occurrence. Average each correct occurrence against every compatible incorrect occurrence, weighting each side by its frequency. This conditional expectation has no larger variance than the raw average. Conditioning only on the two lists gives the full $5\times5$ cross, averaging over sides as well. Both estimators use the original scalar scores. They average over a sampling design without a fixed pair-repeat histogram. Appendix~\ref{sec:variance} derives their exact design variances.
+
+\begin{table}[t]
+\tabhead
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}lrrr@{\hspace{9pt}}rrr@{}}
+\toprule
+& \multicolumn{3}{c}{SD (pp)} & \multicolumn{3}{c}{Reversals}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Task & Raw & Side & All & Raw & Side & All\\
+\midrule
+\rows{compact}
+\bottomrule
+\end{tabular}
+\caption{Fresh draws from all slots. Median standard deviation over 78 score differences and mean strict reversals relative to the full-slot ranking in 5,120 draws. Side crosses compatible occurrences. All crosses both lists and averages the two orientations.}
+\label{tab:redraw}
+\end{table}
+
+Across original-model contrasts in the five-task mean, the two conditional averages remove a median 22.8\% and 30.3\% of raw variance. The effect on ranking depends on the gaps (Table~\ref{tab:redraw}). On 5,120 fresh draws the raw GPQA leader agrees with the all-slot leader 99.58\% of the time. On IFEval the all-slot gap between first and second is under 0.002 pp. Agreement there is only 38.85\%, rising to 41.28\% when averaging all observed occurrences. Appendix~\ref{sec:variance} compares utilities.
