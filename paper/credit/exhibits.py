@@ -185,13 +185,13 @@ def teaser(d):
         for x, good in zip(xs, pattern):
             chip(x, y, good)
     ax.plot([2, 325], [39, 39], color=LIGHT, lw=0.75)
-    hits = sum(d["six"]["positive"]["counts"])
-    total = sum(d["six"]["both"]["counts"])
-    reverse = sum(d["six"]["reverse"]["counts"])
-    text(3, 24, f"{hits} of {total}", TEAL, 9.2, True, "left")
-    text(92, 24, "show this pattern", DARK, 8.55, False, "left")
-    text(3, 8, f"{reverse} of {total}", RUST, 9.2, True, "left")
-    text(92, 8, "show the reverse", DARK, 8.55, False, "left")
+    hits = d["positive"]["count"]
+    total = d["both"]["count"]
+    reverse = d["reverse"]["count"]
+    text(3, 24, f"{hits:,} of {total:,}", TEAL, 9.2, True, "left")
+    text(112, 24, "show this pattern", DARK, 8.55, False, "left")
+    text(3, 8, f"{reverse:,} of {total:,}", RUST, 9.2, True, "left")
+    text(112, 8, "show the reverse", DARK, 8.55, False, "left")
     out(fig, "switch")
 
 
@@ -615,13 +615,46 @@ def supporting():
             )
 
 
+def transfer():
+    occ = v4("crossover/occurrence_sql_3s")
+    v4("crossover_lock")
+    for key in occ["receipts"]:
+        v4(("crossover/checks/" if key.startswith("sql_") else "transport/") + key)
+    for key in occ["primary"]:
+        v4("crossover/" + key[:-5])
+    for s, solver in [("qwen3", "Qwen"), ("gemma412", "Gemma")]:
+        if s != "qwen3":
+            line("public")
+            line("publicpolicy")
+        for t, task in [("bird", "BIRD"), ("spider", "Spider")]:
+            for m, model in [("qwen3", "Qwen"), ("o37", "OLMo")]:
+                r = v4(f"crossover/{t}_{m}_3s")
+                item = r["results"]["success"][s]
+                six = item["six"]
+                evt = six["positive"]
+                row("public", task, model, solver, sum(six["both"]["counts"]),
+                    "/".join(map(str, evt["counts"])), sum(six["reverse"]["counts"]),
+                    sum(six["copies"]["counts"]), evt["any_seed"], evt["all_seeds"],
+                    ci(six["net"], "simultaneous6"), ci(item["later"]["net"], "simultaneous6"))
+                p = item["policies"]
+                h = item["order_diagnostic"]["randomized"]["n32"]["0.5"]
+                row("publicpolicy", task, model, solver, *[
+                    num(p[a][k]["point"]) for a in ("first", "last")
+                    for k in ("solo", "assisted", "fallback")],
+                    num(2 + (p["first"]["extra"]["point"] + p["last"]["extra"]["point"]) / 200),
+                    num(h["accuracy"]["point"]), ci(h["gain"]), num(h["vs_direct"]["point"]))
+
+
+
+
 def main():
+    transfer()
     supporting()
     train, d = getdata()
     pairdata(train, d)
     free()
     others()
-    teaser(d["bird", "qwen3"][0]["results"]["orig"])
+    teaser(v4("crossover/occurrence_sql_3s")["results"]["success"]["combined"]["qwen3"])
     calibration(d)
     for name, rows in TABLES.items():
         save(f"tables/{name}.tex", ("\n".join(rows) + "\n").encode())

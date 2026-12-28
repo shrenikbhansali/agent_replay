@@ -33,6 +33,11 @@ Across all 169 SQL crossovers, both Qwen writers copy the failing query exactly.
 
 We can ask for an even closer match. In 170 of the 581 BIRD cases the two Qwen writers give exactly the same passing query alone and that string is one of the two proposals. In 43 of these cases all six strings match the example in the introduction. Those 43 occurrences span 30 questions. Python and TabMWP have no cases in which both unaided answers equal the displayed correct text. The cross-task evidence concerns grades, with a separate check for copying on failure.
 
+\paragraph{Does it repeat on other databases?}
+We froze the test and evaluated the BIRD writers on all 1,534 BIRD and 1,034 Spider \citep{spider} development questions. We had already generated assisted answers for one seed. We had no unaided results on these sets. Across both writer families and three seeds we find 2,255 conflicts with two unaided successes. We see $P$ 665 times, spanning 305 distinct questions, and $R$ zero times. In 634 of the 665 cases both writers copy the bad query. Even restricting to two executable proposals leaves 326 cases. The net rate over \emph{all} questions ranges from 3.15 to 5.58 points across the four comparisons. All four intervals exclude zero even using only the two later seeds (Appendix~\ref{app:transfer}).
+
+
+
 \paragraph{Could the usual scores have told us?}
 Keep all six accuracies on conflicts, even separately by seed and which solver passed. These counts alone never force a positive $P-R$ in our ten comparisons, including the replacements below. On BIRD, keep even the complete distribution of each Qwen writer's three grades and how often both solve unaided. Each writer matches its half of the pattern 251 times. The same records permit either zero or 228 joint matches. We observe 169.
 

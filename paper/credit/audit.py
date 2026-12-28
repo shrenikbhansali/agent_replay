@@ -94,6 +94,85 @@ def extension():
             close(pred["over_screen"]["pp"], pred["old"]["pp"] - pred["screen"]["pp"])
 
 
+def public_sql():
+    """Verify each generation receipt, the net contrasts and every pooled count."""
+    occ = report("crossover/occurrence_sql_3s")
+    assert occ["plan"] == digest("prereg/v4_crossover.md")
+    assert occ["lock"] == digest("results/v4/crossover_lock.json")
+    assert (occ["seeds"], occ["questions"], occ["readers"]) == (3, 2568, ["qwen3", "o37"])
+    for tag, wanted in occ["primary"].items():
+        assert digest(f"results/v4/crossover/{tag}") == wanted
+    assert len(occ["receipts"]) == 24 and len(occ["primary"]) == 8
+    panels = {}
+    for task, (n, clusters) in (("bird", (1534, 11)), ("spider", (1034, 20))):
+        for reader in occ["readers"]:
+            name = f"{task}_{reader}_3s"
+            assert name + ".json" in occ["primary"]
+            r = report(f"crossover/{name}")
+            assert (r["n"], r["clusters"], r["seeds"]) == (n, clusters, 3)
+            assert (r["original"], r["replacement"], r["fixed"]) == ("qwen3", "gemma412", "o37")
+            assert r["lock"] == occ["lock"]
+            for arm, j in product(("first", "last"), (1, 2, 3)):
+                sig = r["manifest"][f"{arm}_{j}"]
+                for kind, folder, key in [
+                    ("assisted", "transport", f"{reader}_{arm}_{132000+j}"),
+                    ("checked", "crossover/checks", f"sql_{reader}_{arm}_{j}"),
+                ]:
+                    assert sig[kind] == occ["receipts"][key] == digest(f"results/v4/{folder}/{key}.json")
+                    assert report(f"{folder}/{key}")["verified"] is True
+            panels[task, reader] = r["results"]
+            for grade, pair in product(("success", "strict"), ("qwen3", "gemma412")):
+                c = r["results"][grade][pair]
+                full, later = c["six"], c["later"]
+                for key in ("positive", "reverse", "both", "positive_eligible", "copies", "net"):
+                    a = full[key]["counts"]
+                    assert len(a) == 3 and later[key]["counts"] == a[1:]
+                    close(full[key]["per_seed"], np.array(a) * 100 / n)
+                    close(full[key]["point"], sum(a) * 100 / (3 * n))
+                    close(later[key]["point"], sum(a[1:]) * 100 / (2 * n))
+                for j in range(3):
+                    pos, neg, both, copies, net = [full[k]["counts"][j] for k in
+                                                 ("positive", "reverse", "both", "copies", "net")]
+                    assert 0 <= copies <= pos <= pos + neg <= both <= n
+                    assert net == pos - neg
+                assert all(s["net"]["simultaneous6"][0] > 0 for s in (full, later))
+                for p in c["policies"].values():
+                    for k in ("solo", "assisted"):
+                        close(p["vs_" + k]["point"], p["fallback"]["point"] - p[k]["point"])
+                    close(p["agree"]["point"] + p["extra"]["point"], 100)
+                h = c["order_diagnostic"]["randomized"]["n32"]["0.5"]
+                for delta, key in (("gain", "common"), ("vs_direct", "direct")):
+                    close(h[delta]["point"], h["accuracy"]["point"] - c["shared_order"][key]["point"])
+    for grade, pairs in occ["results"].items():
+        for pair, rows in pairs["combined"].items():
+            for k, entry in rows.items():
+                by = np.asarray(entry["by_reader_seed"])
+                hist = entry["histogram"]
+                assert sum(hist) == occ["questions"] and len(hist) == 7
+                assert sum(np.arange(7) * hist) == entry["count"] == by.sum()
+                assert sum(hist[1:]) == entry["distinct"] == sum(entry["any_seed"]) - entry["repeated_readers"]
+                if pair == "intersection":
+                    for alt in ("qwen3", "gemma412"):
+                        assert (by <= np.array(pairs["combined"][alt][k]["by_reader_seed"])).all()
+                    continue
+                for i, reader in enumerate(occ["readers"]):
+                    a, b = [panels[t, reader][grade][pair]["six"][k] for t in ("bird", "spider")]
+                    close(by[i], np.add(a["counts"], b["counts"]))
+                    for metric in ("any_seed", "all_seeds"):
+                        assert a[metric] + b[metric] == entry[metric][i]
+    sql = occ["results"]["success"]["combined"]
+    for k, (p, distinct, both, copies) in {
+        "qwen3": (665, 305, 2255, 634),
+        "gemma412": (663, 295, 2374, 585),
+    }.items():
+        assert (sql[k]["positive"]["count"], sql[k]["positive"]["distinct"]) == (p, distinct)
+        assert sql[k]["both"]["count"] == both and sql[k]["reverse"]["count"] == 0
+        assert sum(sum(x["success"][k]["six"]["copies"]["counts"]) for x in panels.values()) == copies
+    assert sql["intersection"]["positive"]["count"] == 365
+
+
+
+
 def verify():
     import sys
 
@@ -129,6 +208,7 @@ def verify():
         )
     assert all(p["proofs"]["joint_solo"]["positive"][0].get("101101", 0) == 0 for p in base["parts"])
     extension()
+    public_sql()
     orderidentity()
     for key, expected in read("paper/credit/evidence.json")["sources"].items():
         assert digest(key) == expected, key

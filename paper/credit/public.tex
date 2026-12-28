@@ -1,0 +1,45 @@
+\section{A fixed test on two public SQL sets}
+\label{app:transfer}
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{lllrrrrrrrr}
+\toprule
+& & & \multicolumn{4}{c}{Question--seed pairs} & \multicolumn{2}{c}{Distinct} & \multicolumn{2}{c}{Net rate (pp)}\\
+\cmidrule(lr){4-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+Set & Writer & Solver & Both & $P$ by seed & $R$ & Copy & Any & All & Seeds 1--3 & Seeds 2--3\\
+\midrule
+\rows{public}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{The same errors on new databases.} We change the named solver and keep OLMo 3 7B as partner. Both counts conflicts that the two writers solve alone, Copy counts events in $P$ with two literal copies of the failing proposal. Any and All count questions with $P$ in at least one seed and all three seeds. Rates use full denominators. The brackets give paired 99.167\% bootstrap intervals. Only rows above the line enter the primary test.}
+\label{tab:public}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{lllrrrrrrrrrr}
+\toprule
+& & & \multicolumn{3}{c}{\first{} (\%)} & \multicolumn{3}{c}{\last{} (\%)} & Mean & \multicolumn{3}{c}{Using 32 old calls}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){11-13}
+Set & Writer & Solver & Solo & Both & Retry & Solo & Both & Retry & calls & Acc. & vs.\ shared & vs.\ direct\\
+\midrule
+\rows{publicpolicy}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Who benefits from a second opinion?} Both averages the two assisted accuracy scores. Retry calls the writer in both orders and uses an unaided call on disagreement or an empty string. Calls is its mean cost in writer calls across both histories. The final three columns evaluate a separate rule for an equal mixture of histories. We report its accuracy (\%), gain over the best shared order (pp, paired 95\% interval), and gain over simply returning the same preferred proposal (pp).}
+\label{tab:publicpolicy}
+\end{table*}
+
+\paragraph{When we made the prediction.}
+We designed the test after seeing Table~\ref{tab:main}. On the public sets of Appendix~\ref{app:three} we already had assisted generations for one paired seed. Before grading the writers on these sets or measuring unaided success, we fixed the full comparison, including a separate estimate for the two later seeds. We retained all 1,534 BIRD and 1,034 Spider questions, including execution failures, with the same database snapshots and grading rules. We ran the unaided and assisted checks twice. No new writer training was required.
+
+\paragraph{The unit of inference.}
+We resample databases (11 BIRD, 20 Spider) and the paired training seeds independently, retaining together all observations in each sampled cell. We use 10,000 draws and allow for six comparisons in the original design, two writer families on three datasets including a separate Python evaluation. Only four concern SQL. With so few databases and seeds the intervals describe sensitivity to the observed sample. They cannot capture all variation across new populations or conventions.
+
+\paragraph{What repeats.}
+Of 15,408 question, family and seed combinations, 2,255 are conflicts with two unaided successes. We observe $P$ in 665 of them, including 326 of the 949 with two executable proposals. Of 305 distinct questions with $P$, 63 exhibit it in both families. Requiring strict execution agreement gives 617 cases in 2,039 conflicts with two unaided successes. No case gives $R$ under either grade. Counts across seeds and families describe repeated observations of the same questions.
+
+With Gemma replacing Qwen we find 663 cases in 2,374, including 585 pairs of exact copies. Only 365 cases coincide across the two lineups at the same question, family and seed. Similar aggregate counts can therefore conceal a change in \emph{which} questions are affected. The replacement changes the conflict set as well as the text. We cannot attribute this difference solely to writer behavior.
+
+\paragraph{Two possible responses.}
+We can learn the convention from existing traces, or spend extra calls to avoid relying on one presentation. Table~\ref{tab:publicpolicy} compares each policy with its appropriate baseline. In the original lineup, retry improves both Qwen histories over a random order and hurts both OLMo histories. In all four cases the policy that infers the convention has a positive point estimate against the shared-order oracle. Its interval includes zero for Qwen on Spider. In every case returning the preferred proposal directly scores higher. The diagnostic identifies a cost of using one order across two histories. Even a successful diagnostic leaves open whether to use the writer at all.
