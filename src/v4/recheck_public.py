@@ -33,7 +33,11 @@ def compare(rebuilt, old):
             for i, (x, y) in enumerate(zip(a, b, strict=True)):
                 walk(x, y, (*place, i))
         elif a != b:
-            kind = "se" if place[-1] == "se" else ("ci95" if "ci95" in place else None)
+            kind = (
+                place[-1]
+                if place[-1] in ("se", "paired_se")
+                else ("ci95" if "ci95" in place else None)
+            )
             if (
                 kind is None
                 or not isinstance(a, float)
@@ -109,7 +113,7 @@ def splits():
 
 
 def run(key):
-    out = sp.v.PATH / ("numerical_" + key + ".json")
+    out = sp.v.PATH / ("numerical_" + key + "_" + sha256_file(__file__)[:10] + ".json")
     rec = siblings() if key == "sibling" else splits()
     d = dict(replay=rec, program=sha256_file(__file__), numpy=np.__version__)
     print(d)
