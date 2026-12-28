@@ -24,6 +24,10 @@ The reviewer highlights [Appendix B](../../paper/v3/tables/absolute.tex). OLMo h
 
 Both reviewers want a broader scientific claim with a credible test in a strong system. The [v4 checklist](../../PAPER_V4_PLAN.md) starts with a controlled test of replacement decisions and a public training pipeline in parallel. See the [campaign log](../../CAMPAIGN_V4.md) for results and caveats.
 
+## Submission assessment
+
+The [28 December review of the leading drafts](SUBMISSION_READINESS.md) covers the mechanism and evaluation papers, their nearest alternatives, experiment gaps and release checklist. The older drafts below record how the research question changed.
+
 ## Drafts under evaluation
 
 - [Training on Two Right Answers Can Teach a Model When to Copy a Wrong One](../../paper/credit/credit.pdf) asks whether choices on correct training examples change how writers deal with wrong advice on problems they can solve unaided. The [paired-grade demonstration](../../demo/credit/README.md) shows what separate evaluations can establish.

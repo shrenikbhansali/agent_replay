@@ -23,7 +23,10 @@ Run from this directory. The supplied aggregate JSON files and a Python environm
 python3 audit.py
 bash make.sh verify
 bash make.sh check
+bash make.sh review
 ```
+
+The last command checks the line-numbered review build in `build/review/branch.pdf` while keeping the tracked preprint intact.
 
 `audit.py` cross-checks the frozen protocols against the fit and execution records, training counts and source digests, reconstructs contrasts from absolute scores, and checks that problem and fit counts agree. `exhibits.py --check` regenerates plots and tables in memory, requiring the stored bytes to agree. `make.sh check` also compiles and checks for TeX warnings, missing references, page placement and overfull or underfull boxes. Byte-identical PDF figures require compatible Matplotlib, fonts and rendering dependencies. `bash make.sh all` intentionally regenerates the stored exhibits. Do not regenerate a manifest as a substitute for investigating a failed check.
 
