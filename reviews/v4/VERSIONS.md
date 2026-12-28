@@ -18,3 +18,9 @@ The original evaluation paper and the rewrite share the same source directory. T
 The writer paper and the evaluation paper are different research projects. A [Claude strategist](branch/claude-calculation.md) and a [Codex strategist](branch/codex-calculation.md) saw the existing writer PDF and early follow-up results. Their advice on which paper to write is **not a review of a completed new paper**. Any new review should include the disappointing controls and distinguish a change in sensitivity from a change in average accuracy.
 
 Keep the current version, frozen review, revision, follow-up and strategy discussion separate. Record the artifact manifest and the strengths and objections for each new submission. Avoid selecting a best score across sessions.
+
+## Primary decision rule from 20:43 UTC
+
+**Require at least 4 overall from each reviewer on the same manuscript.** A 4 and a 3.5 do not qualify. A score on a different paper cannot compensate. Each round gets one fresh session per model, with the same frozen files, anonymous reviewer instructions, evidence, supplementary material and score scale. Neither sees the target score, prior reviews or the other reviewer. Exclude failed calls that returned no review and document any technical failure. Keep all valid reviews. Ask about discrepancies after the independent assessments. Re-review only after a substantive revision. Record any unresolved soundness issue independently of the numerical rule.
+
+The two evaluation rewrites do not meet this condition. Freeze those drafts. Keep the older submission intact and close the outstanding empirical checks, including a bounded test of the actual scorer. Reconsider that direction if it establishes a material consequence in ordinary evaluation. Prioritize the writer paper, which has the clearest route to resolving a specific earlier objection.
