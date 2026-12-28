@@ -56,7 +56,39 @@ def describe(z, used):
                 items.append(f"Identical bytes supplied above at {used[digests[k]]}.")
                 continue
             used[digests[k]] = ref
-            if k.startswith("winners/") and k.endswith(".json"):
+            if k.endswith(".npz"):
+                from io import BytesIO
+
+                import numpy as np
+
+                with np.load(BytesIO(part), allow_pickle=False) as f:
+                    shape = {n: list(f[n].shape) for n in f.files}
+                    demo = f["options"][:3].tolist() if "options" in shape else None
+                items.append(
+                    "Numeric arrays omitted. Shapes and first three option totals if available. "
+                    + json.dumps(
+                        {"shapes": shape, "example": demo}, separators=(",", ":")
+                    )
+                )
+            elif k == "panels.json":
+                panels = json.loads(part)
+                items.append(
+                    "Metadata only. Quota decoding rules and exclusion weights omitted."
+                )
+                items.append(
+                    json.dumps(
+                        {
+                            name: {
+                                k: v
+                                for k, v in row.items()
+                                if k not in ("rules", "exclusions")
+                            }
+                            for name, row in panels.items()
+                        },
+                        separators=(",", ":"),
+                    )
+                )
+            elif k.startswith("winners/") and k.endswith(".json"):
                 state = json.loads(part)
                 for s in state["schedules"]:
                     v = s.pop("counts")
@@ -85,7 +117,9 @@ def build(folder, dest):
     src = folder / "build/review" / (paper + ".pdf")
     zs = [folder / "supplement.zip"]
     if paper == "matching":
-        zs.extend([folder / "feedback.zip", folder / "winners.zip"])
+        zs.extend(
+            [folder / "feedback.zip", folder / "winners.zip", folder / "scope.zip"]
+        )
     else:
         assert paper == "branch"
         zs.append(folder / "lists.zip")
