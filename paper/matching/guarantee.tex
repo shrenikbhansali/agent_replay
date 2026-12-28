@@ -1,0 +1,74 @@
+\section{Fixing a reference leaderboard}
+\label{sec:fixed}
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Tests from scalar scores} &\multicolumn{6}{c}{Judge accuracy on released pairs (\%)}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-11}
+Panel & Winners & Tests & New top & Most flips & OLMo 7 & Qwen 8 & Qwen 14 & Mistral & Granite & OLMo 32\\
+\midrule
+\rows{judge_leads}
+\bottomrule
+\end{tabular}}
+\caption{Winners possible among six judges before imposing the 13 score constraints. The next three columns evaluate earlier common tests chosen with only scalar scores. We report how many change the winner and the largest number of strict flips on the six judges with any of those tests. Accuracy here averages both orientations on the released opponents. The last six columns use our own judges throughout.}
+\label{tab:jleaders}
+\end{table*}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & & \multicolumn{2}{c}{Sharp gap} & & \multicolumn{2}{c}{Median edits}\\
+\cmidrule(lr){4-5}\cmidrule(lr){7-8}
+Panel & Goal & Orders & Units & pp & Tight order & Rows & Opponents\\
+\midrule
+\rows{joint_margins}
+\bottomrule
+\end{tabular}
+\caption{Largest guaranteed separation under exact preservation of every scalar model's total. Winner requires a strict order and maximizes the first gap. Every maximizes the smallest gap among the five. Letters A through F identify judges in column order in Table~\ref{tab:jleaders}. Tight order gives one order limiting the guarantee. Edits describe the actual tests found. A different test for the same order could have a smaller cost.}
+\label{tab:jmargin}
+\end{table*}
+
+\paragraph{Three grids.}
+Table~\ref{tab:jleaders} uses legal assignments from Section~\ref{sec:design} with each joint decision averaged over its two orientations. The scalar-only alternative assignments were fixed before any paired judge scores. They include one test for each attainable scalar winner and the minimum-covariance test. The uniform randomization in the sampling study draws from legal assignments. The two-pass variance study uses a different population, allowing \emph{all} permutations of the retained occurrences before averaging the two sides.
+
+\paragraph{Score units.}
+One row contains five pairs. We count 0, 1 or 2 units for a loss, tie or win on each display. Hence the maximum is 20 per row or 10,240 for the 512 rows on either task. A scalar model gets zero or one per original pair, following the original tie rule, for a maximum of 2,560. We use the released slot indices for both sets of scores. An independent reconstruction aligns the legal choices on both panels and checks the released assignment and the number of edited opponent slots in each alternative.
+
+\paragraph{Lower certificates.}
+For an order $a_1,\ldots,a_6$, let $d_r(u)$ be the five-vector of differences of successive judge scores on row $r$ under assignment $u$. Let $e_r(u)$ be the 13-vector of scalar scores minus their original scores on that row. We require $\sum_r e_r(u_r)=0$. To guarantee lead $h$ use $b=(1,0,0,0,0)$. To guarantee every gap use $b=\mathbf{1}$. Require
+\[
+\sum_r d_r(u_r)\ge\mathbf{1}-b+hb
+\]
+coordinatewise. The two objectives may need different assignments. A binary variable indicates which choice is selected on each row. We solve the feasibility problems using integer programming, one per requested order and goal. A separate pass checks the legal choices, reconstructs signed gaps and all 13 totals from the original integer matrices, and validates the order, edits and digests. We verify 2,880 complete assignments in Table~\ref{tab:jmargin}.
+
+\paragraph{Upper certificates.}
+For nonnegative integer $w$ with $w^\top b>0$ and any integer $z$ of length 13 let
+\begin{align*}
+U_r &= \max_{u\in\goals_r}
+       \left\{w^\top d_r(u) + z^\top e_r(u)\right\}.\\
+h &\le \left\lfloor\frac{\sum_r U_r-w^\top(\mathbf{1}-b)}{w^\top b}\right\rfloor.
+\end{align*}
+Indeed, evaluate the first line on a feasible assignment and sum. The scalar adjustment vanishes. The second line then follows from the required gaps and integrality. We use a continuous relaxation to choose multipliers, rescale them to integers and recheck the entire inequality by row enumeration. Validity for any weights satisfying the sign and denominator conditions removes any need to trust numerical optimality. We supply weights for all 720 orders under each criterion. The smallest upper bound in each column equals the simultaneous guarantee achieved by our lower certificates.
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Flexible rows}& \multicolumn{2}{c}{Min.\ lead} &\multicolumn{2}{c}{Scalar reversal}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Panel & Original & Local & Units & pp & 5 pp & Strict\\
+\midrule
+\rows{calibration}
+\bottomrule
+\end{tabular}
+\caption{Left, requiring each scalar score to match on each original row leaves the given number of rows with multiple choices and fixes the winner with at least the stated lead. Right, a separate experiment fixes the six paired judges' totals and tests a strict reversal among the original 13 scalar models. Break ties by archive name before reversal.}
+\label{tab:jcontrols}
+\end{table*}
+
+\paragraph{Checks in both directions.}
+On GPQA a simpler proof without the sharp margin starts with all six judge totals simultaneously equal to 5,510 and each of the 13 scalar totals fixed at its release value. There are five disjoint two-unit switches per judge, on 30 distinct rows. They preserve even the \emph{row} scalar scores of this new common test. This is weaker than fixing them on each row of the released test. The latter excludes all but one winner by direct pairwise bounds (Table~\ref{tab:jcontrols}). On IFEval the search for such a switch basis failed. Direct integer assignments nevertheless give every order.
+
+Finally exchange the two panels' roles. Fix all six paired scores at their original counts. On GPQA we can reverse the entire scalar ranking with a five-point lead. On IFEval each of the 13 models can become first but the full reversal is impossible even at the smallest strict gap. The usual distinction between a feasible winner and a feasible complete order remains important.

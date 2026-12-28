@@ -64,6 +64,8 @@ def verify_swaps(table, m):
         near(median(delta), stats["median"])
         assert len(delta) == stats["assessed"] <= n * (n - 1) // 2
         assert sum(d > 1e-10 for d in delta) == stats["positive"]
+        if "trials" not in stats:
+            continue
         for t in ["mirror", "independent", "change"]:
             obs = stats["trials"][t]
             assert 0 <= obs["metrics"]["winner"]["mean"] <= 1
@@ -307,11 +309,219 @@ def verify_variance():
     assert z["results"]["scalar"]["rmb"]["lists"]["all"]["positive"] == 3
 
 
+JOINT = ["o37", "qwen3", "q314", "ms24", "gr8", "o332"]
+
+
+def in_plan(doc, key):
+    p = ROOT / f"prereg/v4_{key}.md"
+    h = sha256(p.read_bytes()).hexdigest()
+    USED[str(p.relative_to(ROOT))] = h
+    assert doc.get("plan", doc.get("protocol")) == h
+
+
+def validate_grid():
+    g = read("swap/joint")
+    in_plan(g, "swap")
+    assert g["ppe"] == g["rmb"] == JOINT
+    assert (g["seed"], g["draws"]) == (552913, 5120)
+    assert len(g["source"]) == 36
+    changes = unique = occurrences = samples = 0
+    for name in JOINT:
+        enrollment = read("swap/enrolled/" + name)
+        in_plan(enrollment, "swap")
+        for t, stats in enrollment["tables"].items():
+            key = name + "_" + t
+            source = "swap/checks/" + key
+            assert g["source"][key] == hash_of(source)
+            y = read(source)
+            assert y["config"]["inputs"] == hash_of("swap/enrolled/" + name)
+            assert y["config"]["choices"] == enrollment["labels"]
+            assert y["producer"] != y["verifier"] and y["verifier"] not in y["sources"]
+            m, n = stats["m"], stats["rows"]
+            r = y["summary"]
+            assert n == r["complete"] == g["results"]["primary"][t]["n"]
+            assert stats["raw_comparisons"] == r["occurrences"] == 2 * m * m * n
+            assert r["total"] == stats["distinct_tokens"]
+            assert r["inputs"] == stats["literal_token_total"]
+            assert not r["missed"] and not stats["exceeds"]
+            check = y["comparison"]
+            changes += check["sign_changes"]
+            samples += check["n"]
+            unique += r["total"]
+            occurrences += r["occurrences"]
+    assert (samples, changes, unique, occurrences) == (1152, 25, 660396, 909816)
+    for kind, tables in g["results"].items():
+        for t, data in tables.items():
+            verify_swaps(data, 3 if t.startswith("rmb") else 5)
+            s = data["lists"]["all"]
+            assert ("trials" in s) == (kind == "primary")
+            assert s["assessed"] == 15 and s["ids"] == list(range(6))
+            assert s["pairs"] == [list(q) for q in combinations(range(6), 2)]
+            z = s["moments"]
+            for i, v in enumerate(s["reduction"]):
+                near(v, 1 - z["change"][i] / z["mirror"][i])
+            if t != "macro":
+                u = data["summary"]
+                near_list(s["scores"], u["mean"])
+                for i, (a, b) in enumerate(u["by_side"]):
+                    near((a + b) / 2, u["mean"][i])
+                    near((1 + a - b) / 2, u["a_credit"][i])
+            if t in ("macro", "rmb"):
+                assert s["median"] < 0
+                if kind == "primary":
+                    assert s["negative"] == 15
+        for i in range(6):
+            near(
+                tables["macro"]["lists"]["all"]["scores"][i],
+                sum(tables[t]["lists"]["all"]["scores"][i] for t in TASKS[:-1]) / 5,
+            )
+    assert g["results"]["primary"]["rmb_safety"]["lists"]["all"]["positive"] == 15
+
+
+def incumbent(t, k):
+    doc = read("swap/incumbents/" + t + "_" + k)
+    in_plan(doc, "incumbents")
+    assert doc["grid"] == hash_of("swap/joint")
+    assert doc["leaders"] == hash_of("swap/leaders")
+    return doc
+
+
+def verify_anchoring():
+    from itertools import permutations
+
+    grid = read("swap/joint")["results"]["primary"]
+    b = read("swap/leaders")
+    assert b["grid"] == hash_of("swap/joint")
+    for t, n in zip(TASKS, [6, 6, 5, 3, 4, 5], strict=True):
+        item = b["results"][t]
+        assert item["verified"]["unresolved"] == 0
+        assert item["winners"] == n and item["names"] == JOINT
+        scores = item["original"]["percent"]
+        assert item["original"]["winners"] == [2]
+        if t != "macro":
+            near_list(scores, [100 * p for p in grid[t]["summary"]["recorded_mirror"]])
+        assert all(y["winners"] == [2] for y in item["held"].values())
+    for t in ("gpqa", "ifeval"):
+        trial = incumbent(t, "switches")["results"]
+        r = read("champions/" + t + "_official")["original"]
+        first = b["results"][t]["original"]
+        assert len(b["results"][t]["held"]) == 14
+        for label in ("joint_local", "joint_aggregate", "scalar_aggregate"):
+            doc = incumbent(t, label)
+            item = doc["search"]
+            joint = label.startswith("joint")
+            assert item["reference"] == (r if joint else first)["points"]
+            assert item["original"]["points"] == (first if joint else r)["points"]
+            assert item["den"] == (10240 if joint else 2560)
+            for result in item["tests"].values():
+                upper = result["bound"]
+                assert upper["numerator"] // upper["denominator"] == upper["upper"]
+                w = result["example"]
+                if w is None:
+                    assert result["status"] == "excluded" and upper["upper"] < 0
+                else:
+                    assert result["status"] == "attained"
+                    gaps = [w["points"][i] - w["points"][j] for i, j in result["pairs"]]
+                    slack = min(u - v for u, v in zip(gaps, result["req"], strict=True))
+                    assert 0 <= slack <= upper["upper"]
+            if label == "joint_local":
+                p = item["possible_pairs"]
+                for i, (l, h) in enumerate(combinations(range(6), 2)):
+                    if l == 2:
+                        assert p["low"][i] > 0
+                    if h == 2:
+                        assert p["high"][i] < 0
+            else:
+                assert all(
+                    v["status"] == "attained"
+                    for k, v in item["tests"].items()
+                    if k.startswith("lead_")
+                )
+        if t == "gpqa":
+            check = trial["joint_aggregate"]["verified"]
+            assert check["strict"] == check["enumerated"] == factorial(6)
+            assert check["step"] == 2 and check["disjoint"] == 30
+        upper = read("swap/incumbents/" + t + "_upper")
+        in_plan(upper, "joint_margins")
+        assert upper["grid"] == hash_of("swap/joint") and upper["leaders"] == hash_of(
+            "swap/leaders"
+        )
+        assert upper["reference"] == r["points"] and upper["models"] == JOINT
+        for rule, records in upper["bounds"].items():
+            assert [tuple(j["order"]) for j in records] == list(permutations(range(6)))
+            for m in records:
+                assert min(m["gaps"]) >= 0 and len(m["controls"]) == 13
+                assert m["denominator"] == (
+                    sum(m["gaps"]) if rule == "all" else m["gaps"][0]
+                )
+                assert m["upper"] == m["numerator"] // m["denominator"]
+            assert upper["summary"][rule]["min"] == min(j["upper"] for j in records)
+
+
+def margins(t, kind):
+    key = "swap/incumbents/" + t + "_upper"
+    h = read(key)
+    target = h["summary"][kind]["min"]
+    record = read(f"swap/incumbents/margins/{t}_{kind}_{target}_6")
+    assert record["proof"] == hash_of(key)
+    assert record["grid"] == h["grid"] and record["leaders"] == h["leaders"]
+    assert record["protocol"] == h["protocol"]
+    assert record["requested"] == record["upper"] == target
+    assert record["den"] == h["den"] == 10240 and record["reference_den"] == 2560
+    assert record["score"] == h["reference"] and record["judges"] == JOINT
+    assert record["references"] == h["reference_labels"] and not record["missing"]
+    return record
+
+
+def check_margin(t, kind):
+    card = margins(t, kind)
+    z = card["witnesses"]
+    base = read("swap/leaders")["results"][t]["original"]["points"]
+    data = read("swap/incumbents/" + t + "_upper")["bounds"][kind]
+    assert len(z) == len({c["fingerprint"] for c in z}) == 720
+    for trial, limit in zip(z, data, strict=True):
+        order = trial["order"]
+        assert order == limit["order"] and trial["winners"] == [order[0]]
+        new = trial["points"]
+        assert all(type(q) == int and 0 <= q <= card["den"] for q in new)
+        near_list(trial["percent"], [100 * k / card["den"] for k in new])
+        differences = [new[a] - new[b] for a, b in zip(order, order[1:])]
+        assert differences == trial["gaps"] and min(differences) > 0
+        value = differences[0] if kind == "lead" else min(differences)
+        assert card["requested"] <= value <= limit["upper"]
+        assert (
+            sum(
+                (new[a] - new[b]) * (base[a] - base[b]) < 0
+                for a, b in combinations(range(6), 2)
+            )
+            == trial["flips"]
+        )
+        assert (
+            0 < trial["row_edits"] <= 512
+            and 2 * trial["row_edits"] <= trial["slot_edits"] <= 5 * trial["row_edits"]
+        )
+    for field in ("row_edits", "slot_edits"):
+        numbers = [t[field] for t in z]
+        assert card["summary"][field] == dict(
+            low=min(numbers), high=max(numbers), median=median(numbers)
+        )
+    assert (
+        min(min(r["gaps"][: 1 if kind == "lead" else 5]) for r in z)
+        == card["requested"]
+    )
+    return card["requested"]
+
+
 def verify():
     verify_published()
     verify_proof()
     verify_external()
     verify_variance()
+    validate_grid()
+    verify_anchoring()
+    assert [
+        check_margin(t, k) for t in ("gpqa", "ifeval") for k in ("lead", "all")
+    ] == [458, 88, 67, 12]
     print(
         "Checked published scores, linked proofs and design variances from",
         len(USED),

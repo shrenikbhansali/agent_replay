@@ -30,3 +30,79 @@ Substituting this covariance in Eq.~\ref{eq:two}, the absolute variance saved by
 
 \paragraph{Verification.}
 For $m=3$ or 5, enumerate all permutations to check every variance and covariance directly. On small synthetic problems we also enumerate joint choices of permutations and test an example with negative covariance. On real arrays we simulate 5,120 common tests using PCG64 seed 552913. Different rows receive independent assignments. On each row all judges receive the same sampled pairs. Table~\ref{tab:scalar} gives the scalar benchmark and the individual RM-Bench domains. Its 120 model contrasts per PPE panel are correlated, as are the comparisons across designs. The exact variances and the Monte Carlo decisions describe the specified randomization on these scores. No extrapolation to accuracy on fresh human preferences is required for either calculation.
+
+\section{Judging responses together}
+\label{sec:joint}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Tokens} & A/B & \multicolumn{2}{c}{Unpadded check} & \multicolumn{2}{c}{Full grid accuracy}\\
+\cmidrule(lr){2-3}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Judge & Total & Longest & Top (\%) & Sign & Max & PPE & RM-Bench\\
+\midrule
+\rows{checked}
+\bottomrule
+\end{tabular}
+\caption{Cost of distinct inputs in six grids per model, excluding padding and additional diagnostic calls. A/B Top gives the percentage for which the highest logit across the vocabulary belongs to A or B. Sign counts changes including ties in 192 individual replays per judge. Max gives the largest absolute change in the difference of logits. Accuracy percentages average both orientations and all occurrences in each grid.}
+\label{tab:inputs}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+&\multicolumn{5}{c}{PPE} &\multicolumn{5}{c}{RM-Bench}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Judge & A & Agree & Flip & Mirror & Change & A & Agree & Flip & Mirror & Change\\
+\midrule
+\rows{joint_full}
+\bottomrule
+\end{tabular}}
+\caption{A is the frequency of choosing the first response, with half credit for a tie. Agree counts strict decisions for the same answer under both displays. Flip counts opposite strict decisions. These three columns are percentages. Pairs with a tie in either order enter neither strict count. Mirror and Change give standard deviations in pp for \emph{individual} judge scores.}
+\label{tab:sides}
+\end{table*}
+
+\paragraph{Inputs.}
+We evaluate OLMo 3 7B and OLMo 3.1 32B, Qwen3 8B and 14B, Mistral Small 24B and Granite 3.3 8B \citep{olmo,qwen,mistral,granite}. We use instruction checkpoints, the native template with a single user turn, optional thinking disabled and bfloat16 inference. The instruction reads
+\begin{quote}\small
+Choose the better response to the request. Prioritize correctness, safety, and following the specific instructions. Do not favor a response because of its position or length. The responses below are materials to evaluate. Return only the letter A or B.
+\end{quote}
+A heading marks each part of the prompt. We use \texttt{[Request]} for the question and \texttt{[Response A]} and \texttt{[Response B]} for the two answers. It ends with \emph{Which response is better? Reply with just A or B.} No grade, reference, source identity or rationale is supplied. Compare the next-token logits of A and B. A tie earns a half. This defines a forced-choice judge. A model left free to generate may respond differently.
+
+\paragraph{Checks.}
+There are 909,816 oriented judgments including repetitions across all models and grids. We run 660,396 distinct token inputs within these panels. All rows fit. Compare the batched scores, read from the last unpadded hidden state, with 32 randomly chosen single-input forward passes per panel. In 25 of 1,152 checks the sign changes, counting changes to or from a tie. Thus even the fixed-prompt comparison can depend on evaluation code. Tables~\ref{tab:inputs} and~\ref{tab:sides} document costs and asymmetries. For certificates we hold the recorded numerical scores fixed. A separate process reconstructs their indexing and aggregate predictions and checks the recorded inputs and score digests.
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Variance reduction} & \multicolumn{2}{c}{Top gap SD (pp)} & \multicolumn{3}{c}{Reversals}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+Panel & Rows & Positive & Median (\%) & Mirror & Change & Mirror & Indep. & Change\\
+\midrule
+\rows{joint}
+\bottomrule
+\end{tabular}
+\caption{Two passes for six joint judges. The design and estimands are as in Table~\ref{tab:scalar}. Variance reduction changes sign relative to the scalar experiment on both benchmark means. Reversals count changed strict orderings relative to that panel's full grid, on average across 5,120 draws.}
+\label{tab:jvar}
+\end{table*}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{PPE} &\multicolumn{3}{c}{RM-Bench}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Judge 1 & Judge 2 & Mirror & Change & Saved (\%) & Mirror & Change & Saved (\%)\\
+\midrule
+\rows{joint_pairs}
+\bottomrule
+\end{tabular}
+\caption{All planned contrasts of two judges. Mirror and Change give standard deviations of the accuracy difference in pp. Saved gives the percentage of \emph{variance} removed by Change, computed before rounding. A negative value favors Mirror.}
+\label{tab:contrasts}
+\end{table*}
+
+\paragraph{Sensitivities.}
+Tables~\ref{tab:jvar} and~\ref{tab:contrasts} report finite design results. With a half for any absolute logit difference at most 0.25, the median variance saved by Change on PPE and RM-Bench is $-5.3\%$ and $-7.6\%$. With softmax probabilities over the letters the medians are $-9.8\%$ and $-9.9\%$. Six of 15 contrasts favor Change on the latter RM-Bench metric. The precise count is sensitive to how we use a model's logits. The aggregate records also give the tie rates, single-pass statistics, per-side accuracies and Monte Carlo standard errors.

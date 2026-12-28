@@ -49,6 +49,7 @@ def pdf(key, fig):
         metadata={"CreationDate": None, "ModDate": None, "Creator": "Matplotlib"},
     )
     plt.close(fig)
+    assert "figures/" + key + ".pdf" not in FILES
     FILES["figures/" + key + ".pdf"] = buf.getvalue()
 
 
@@ -59,6 +60,7 @@ def rows(key, lines):
             text += fields + "\n"
         else:
             text += " & ".join(str(a) for a in fields) + r" \\" + "\n"
+    assert "tables/" + key + ".tex" not in FILES
     FILES["tables/" + key + ".tex"] = text.encode()
 
 
@@ -361,7 +363,7 @@ def fixed():
         (a, info, counts, ranges, gains, bounds, tasks, methods, contrast),
     ):
         rows(name, group)
-    rows("compact", [x[:4]+x[6:]for x in tasks])
+    rows("compact", [x[:4] + x[6:] for x in tasks])
     panel = []
     for j, name in enumerate(f["models"]):
         name = name.replace("_", r"\_")
@@ -513,8 +515,181 @@ def spread():
     pdf("toy", fig)
 
 
+JUDGE_LABELS = [
+    "OLMo 7B",
+    "Qwen 8B",
+    "Qwen 14B",
+    "Mistral 24B",
+    "Granite 8B",
+    "OLMo 32B",
+]
+
+
+def measured():
+    study = read("swap/joint")
+    tables = study["results"]["primary"]
+    variance_design(tables, "joint")
+    checks = []
+    summary = []
+    for i, key in enumerate(study["ppe"]):
+        name = JUDGE_LABELS[i]
+        e = read("swap/enrolled/" + key)["tables"]
+        records = [read("swap/checks/" + key + "_" + t) for t in e]
+        checks.append(
+            [
+                name,
+                sizes(sum(z["total_tokens"] for z in e.values())),
+                sizes(max(z["width"] for z in e.values())),
+                pc(
+                    sum(z["summary"]["compliant"] for z in records)
+                    / sum(z["summary"]["total"] for z in records)
+                ),
+                sum(z["comparison"]["sign_changes"] for z in records),
+                f'{max(z["comparison"]["max"]for z in records):.3f}',
+                *[pc(tables[k]["lists"]["all"]["scores"][i]) for k in ("macro", "rmb")],
+            ]
+        )
+        row = [name]
+        for t in ("macro", "rmb"):
+            keys = TASKS[:-1] if t == "macro" else (t,)
+            for field in ("a_credit", "consistent", "inconsistent"):
+                row.append(
+                    pc(sum(tables[h]["summary"][field][i] for h in keys) / len(keys))
+                )
+            row.append(
+                f'{np.sqrt(tables[t]["lists"]["all"]["moments"]["mirror"][i]):.3f}'
+            )
+            row.append(
+                f'{np.sqrt(tables[t]["lists"]["all"]["moments"]["change"][i]):.3f}'
+            )
+        summary.append(row)
+    rows("checked", checks)
+    rows("joint_full", summary)
+    pair = []
+    for j, (a, b) in enumerate(tables["macro"]["lists"]["all"]["pairs"]):
+        row = [JUDGE_LABELS[a], JUDGE_LABELS[b]]
+        for task in ("macro", "rmb"):
+            v = tables[task]["lists"]["all"]
+            i = 6 + j
+            row += [f'{np.sqrt(v["moments"][k][i]):.3f}' for k in ("mirror", "change")]
+            row += [f'{100*v["reduction"][i]:.2f}']
+        pair.append(row)
+    rows("joint_pairs", pair)
+    held = []
+    leader = read("swap/leaders")["results"]
+    for t in TASKS:
+        v = leader[t]
+        samples = list(v["held"].values())
+        held.append(
+            [
+                LABEL[t],
+                v["winners"],
+                len(samples),
+                sum(j["winners"] != v["original"]["winners"] for j in samples),
+                max(j["flips"] for j in samples),
+                *(f"{k:.2f}" for k in v["original"]["percent"]),
+            ]
+        )
+    rows("judge_leads", held)
+    blocks = []
+    for task in ("gpqa", "ifeval"):
+        z = read("swap/incumbents/" + task + "_joint_local")["search"]
+        records = z["possible_pairs"]
+        leads = []
+        for j, (a, b) in enumerate(tables[task]["lists"]["all"]["pairs"]):
+            if a == 2:
+                leads.append(records["low"][j])
+            if b == 2:
+                leads.append(-records["high"][j])
+        assert len(leads) == 5
+        u = read("swap/incumbents/" + task + "_joint_aggregate")["search"]
+        reverse = read("swap/incumbents/" + task + "_scalar_aggregate")["search"]
+        blocks.append(
+            [
+                LABEL[task],
+                u["variable"],
+                z["variable"],
+                min(leads),
+                f"{100*min(leads)/z['den']:.2f}",
+                "Yes"
+                if reverse["tests"]["reverse_50"]["status"] == "attained"
+                else "No",
+                "Yes"
+                if reverse["tests"]["reverse_0"]["status"] == "attained"
+                else "No",
+            ]
+        )
+    rows("calibration", blocks)
+
+
+def certified_margins():
+    from audit import margins
+
+    study = read("swap/leaders")["results"]
+    body = []
+    for task in ("gpqa", "ifeval"):
+        for k in ("lead", "all"):
+            r = margins(task, k)
+            w = r["requested"]
+            bound = read("swap/incumbents/" + task + "_upper")["summary"][k]
+            body.append(
+                [
+                    LABEL[task],
+                    "Winner" if k == "lead" else "Every",
+                    len(r["witnesses"]),
+                    w,
+                    f"{100*w/r['den']:.4f}",
+                    "".join(chr(65 + i) for i in bound["worst"]),
+                    *[
+                        f'{r["summary"][field]["median"]:,.1f}'
+                        for field in ("row_edits", "slot_edits")
+                    ],
+                ]
+            )
+    rows("joint_margins", body)
+
+    # Reverse the observed six-judge ranking under the uniform gap criterion.
+    baseline = study["gpqa"]["original"]
+    order = np.argsort(baseline["points"])
+    switch = margins("gpqa", "all")
+    w = next(z for z in switch["witnesses"] if z["order"] == order.tolist())
+    assert w["flips"] == 15 and w["gaps"] == [88] * 5
+    x = np.array(baseline["percent"])[order]
+    y = np.array(w["percent"])[order]
+    fig = plt.figure(figsize=(3.25, 1.99))
+    ax = fig.add_axes((0.261, 0.218, 0.718, 0.62))
+    ax.set_xlim(50.53, 56.58)
+    ax.set_ylim(-0.55, 5.55)
+    ticks = [51, 52, 53, 54, 55, 56]
+    ax.set_xticks(ticks)
+    ax.grid(axis="x", color=FROST, lw=0.75)
+    ax.spines["left"].set_visible(False)
+    ax.spines["bottom"].set_visible(False)
+    ax.tick_params(axis="both", length=0, pad=2.5)
+    ax.set_yticks(range(6), [JUDGE_LABELS[i] for i in order])
+    ax.set_xlabel("Pair accuracy (%)", labelpad=2.7)
+    ax.hlines(np.arange(6), np.minimum(x, y), np.maximum(x, y), lw=1.5, color="#8698a5")
+    ax.scatter(
+        x, range(6), color=BLUE, s=26, marker="o", label="Released pairs", zorder=4
+    )
+    ax.scatter(y, range(6), color=BRICK, s=23, marker="D", label="New pairs", zorder=4)
+    ax.legend(
+        loc="center",
+        bbox_to_anchor=(0.46, 0.935),
+        bbox_transform=fig.transFigure,
+        frameon=False,
+        ncol=2,
+        handlelength=1,
+        handletextpad=0.4,
+        columnspacing=1.25,
+    )
+    pdf("unchanged", fig)
+
+
 def run(check):
     verify()
+    measured()
+    certified_margins()
     figure_rank()
     figure_ranges()
     spread()
