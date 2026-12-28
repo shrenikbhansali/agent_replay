@@ -15,6 +15,16 @@ class EightPaths(unittest.TestCase):
         self.a, self.b = [30, 31], [31, 30]
         self.t = (1, self.a, self.b, self.h, [self.x, self.y], "tie")
 
+    def test_program_is_third_display(self):
+        tags = {
+            t + str(i): [{"pass": 2 * j + i}]
+            for j, t in enumerate(("free", "answer", "program"))
+            for i in (0, 1)
+        }
+        meta = np.zeros((6, 1), int)
+        result = report.block({("MF", 1): (tags, meta, meta)}, ["MF"], [1], "pass")
+        np.testing.assert_array_equal(result["MF"][0].ravel(), np.arange(6))
+
     def test_empirical_histograms(self):
         def direct(rows, p):
             c = Counter()

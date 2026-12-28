@@ -452,6 +452,16 @@ if Path("prereg/v4_scale_controls.md").is_file():
 
 
 
+for s, mode, side, r, mode_table in product(
+    range(161901,161904), ("python","sql"), "FL", R, "MP"
+):
+    arm = mode_table+side
+    if not Path(f"results/v4/fixed_mode/enrolled/{mode}_{r}_{s}.json").is_file():
+        continue
+    group = "mode-like-" + ("pilot" if s==161901 else "main")
+    add(group,f"mlk-{mode}-{r}-{arm}-{s}",77 if mode=="sql" else 44,
+        f"mode_likelihood {mode} {r} {arm} {s}", "--mem 58")
+
 if Path("results/v4/fixed_mode/enrolled").is_dir():
     for s,mode,r,side,t in product(range(161901,161904),("python","sql"),R,"FL","MP"):
         arm=t+side
