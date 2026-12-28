@@ -217,7 +217,7 @@ for seed, task, r in product(range(149301,149304), ("uf","hs"), R):
     if Path(f"results/v4/pairing/{task}/design.json").is_file():
         group="pairs-pilot" if seed==149301 else "pairs-main"
         for arm in ("x","y"):
-            add(group,f"pairs-{task}-{r}-{arm}-{seed}",39,
+            add(group,f"pairs-{task}-{r}-{arm}-{seed}",32,
                 f"pairing_fit {task} {r} {arm} {seed}")
 
 if Path("results/v4/one_file/enrollment.json").is_file():
@@ -354,6 +354,28 @@ if Path("results/v4/order/enrollment.json").is_file():
         group = "order-unseen" if rule > 7 else ("order-neutral" if not rule else "order-bridge")
         label = f"{rule}{'P' if sign==1 else 'N'}" if rule else "soft"
         add(group, f"od-br-{r}-{label}", 104, f"uf_dpo fit {r} bridge {rule or 'soft'} {sign} 143101")
+if Path("results/v4/opposition/enrollment.json").is_file():
+    sizes = {
+        "o37": (34, 34, ""), "qwen3": (34, 34, ""),
+        "q314": (57, 72, "--mem 70"), "ms24": (92, 115, "--mem 90 --gpu h200"),
+        "o332": (112, 136, "--mem 105 --gpu h200"),
+    }
+    for seed, arm, r, mode in product(range(142701, 142704), ("oppF", "oppL", "allF", "allL", "forkF", "forkL"), sizes, ("sql", "python")):
+        if r in R and not arm.startswith("opp"):
+            continue
+        group = "opp" if r in R else ("opp-fork" if arm.startswith("fork") else "opp-" + r)
+        group += "-pilot" if seed == 142701 else "-rep"
+        small, large, opts = sizes[r]
+        add(group, f"op-{mode}-{r}-{arm}-{seed}", small if mode == "sql" else large,
+            f"opposition run {mode} {r} {arm} {seed}", opts)
+
+
+if Path("prereg/v4_blind_probe.md").is_file():
+    for r in R:
+        if all(Path(f"runs/v4/order/{r}/natural_00{v}_143101/fit.json").is_file() for v in "pn"):
+            add("blind-order", f"blind-ord-{r}-1", 19, f"blind_probe {r} order --seeds 143101")
+
+
 if Path("results/v4/token/enrollment.json").is_file():
     for s, arm, r in product(
         range(142701, 142704),
@@ -373,7 +395,7 @@ if Path("results/v4/token/enrollment.json").is_file():
             add(
                 "token-" + mode + suffix,
                 f"tk-{mode}-{r}-{arm}-{s}",
-                42 if mode == "sql" else 61,
+                34 if mode == "sql" else 32,
                 f"token_design run {mode} {r} {arm} {s}",
             )
 if Path("prereg/v4_weight_transfer.md").is_file():
@@ -402,7 +424,7 @@ if Path("results/v4/crossover_lock.json").exists():
             add(
                 group + control,
                 f"xo-{mode}-{r}-{a}-{rep}",
-                41 if mode == "sql" else 116,
+                32 if mode == "sql" else 116,
                 f"crossover generate {mode} {r} {a} {rep}",
             )
             if not control:

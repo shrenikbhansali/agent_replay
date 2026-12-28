@@ -1,0 +1,920 @@
+{
+  "arms": [
+    "first",
+    "last"
+  ],
+  "inputs": {
+    "bird_o37_first_r0_3s.json": "0d052312ca0010215555bd31962f9dcb214f8dcb1acd9b2ebb84773b1839dec5",
+    "bird_o37_last_r0_3s.json": "2b2285987f7d21835e97327a58bf532088b368ef55af12ae9e90030e226d8e7c",
+    "bird_qwen3_first_r0_3s.json": "46d3263664b8ff1ffab6e717d6305c1d375ec44fec4cabc018e0bec08349d0dd",
+    "bird_qwen3_last_r0_3s.json": "e05308ea78a08a9a73c2929a5279906c68fde3f8c4551b537ddea035f66cb241"
+  },
+  "macro": {
+    "by_identity": {
+      "128": {
+        "disjoint": {
+          "correct_placement": 0.9305555555555556,
+          "direction": 0.7706527777777777,
+          "fixed0": 0.4837779156327544,
+          "fixed1": 0.028448097601323406,
+          "gain_mae": 1.4090479959243172,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.3108101881393022
+        },
+        "full": {
+          "correct_placement": 0.9444444444444445,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 1.3248329275220074,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2427409418867483
+        }
+      },
+      "32": {
+        "disjoint": {
+          "correct_placement": 0.9374652777777779,
+          "direction": 0.776861111111111,
+          "fixed0": 0.48224778270509994,
+          "fixed1": 0.012185883222468606,
+          "gain_mae": 1.3431124243680703,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2573515139815838
+        },
+        "full": {
+          "correct_placement": 0.9444444444444445,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 1.3248329275220074,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2427409418867483
+        }
+      },
+      "64": {
+        "disjoint": {
+          "correct_placement": 0.935625,
+          "direction": 0.7741597222222223,
+          "fixed0": 0.482792145593869,
+          "fixed1": 0.01879310344827585,
+          "gain_mae": 1.3627263404142715,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2718418786797576
+        },
+        "full": {
+          "correct_placement": 0.9444444444444445,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 1.3248329275220074,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2427409418867483
+        }
+      },
+      "mean_policy": {
+        "correct_placement": 0.9583333333333334,
+        "direction": 0.7708333333333334,
+        "fixed0": 0.4817987152034249,
+        "fixed1": 0.0,
+        "gain_mae": 1.2918917105341412,
+        "ignored_upgrade": 0.0,
+        "regret": 0.0,
+        "slot_mae": 1.0547372570187947
+      },
+      "point": {
+        "correct_placement": 0.9444444444444445,
+        "direction": 0.7847222222222222,
+        "fixed0": 0.48179871520342604,
+        "fixed1": 0.0,
+        "gain_mae": 1.3248329275220074,
+        "ignored_upgrade": 0.0,
+        "regret": 0.0,
+        "slot_mae": 1.2427409418867483
+      }
+    },
+    "half": {
+      "128": {
+        "disjoint": {
+          "correct_placement": 0.5225972222222223,
+          "direction": 0.7706527777777777,
+          "fixed0": 0.4837779156327544,
+          "fixed1": 0.028448097601323406,
+          "gain_mae": 2.164232444036393,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.5698631789357598
+        },
+        "full": {
+          "correct_placement": 0.5277777777777777,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 2.1190227406019497,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.548060908874615
+        }
+      },
+      "32": {
+        "disjoint": {
+          "correct_placement": 0.5239652777777777,
+          "direction": 0.776861111111111,
+          "fixed0": 0.48224778270509994,
+          "fixed1": 0.012185883222468606,
+          "gain_mae": 2.128837679253664,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.551579822616408
+        },
+        "full": {
+          "correct_placement": 0.5277777777777777,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 2.1190227406019497,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.548060908874615
+        }
+      },
+      "64": {
+        "disjoint": {
+          "correct_placement": 0.5246388888888889,
+          "direction": 0.7741597222222223,
+          "fixed0": 0.482792145593869,
+          "fixed1": 0.01879310344827585,
+          "gain_mae": 2.139541157994093,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.5572549489144327
+        },
+        "full": {
+          "correct_placement": 0.5277777777777777,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 2.1190227406019497,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.548060908874615
+        }
+      },
+      "mean_policy": {
+        "correct_placement": 0.5833333333333334,
+        "direction": 0.7708333333333334,
+        "fixed0": 0.4817987152034249,
+        "fixed1": 0.0,
+        "gain_mae": 2.089282205270043,
+        "ignored_upgrade": 0.0,
+        "regret": 0.0,
+        "slot_mae": 3.5093980490126095
+      },
+      "point": {
+        "correct_placement": 0.5277777777777777,
+        "direction": 0.7847222222222222,
+        "fixed0": 0.48179871520342604,
+        "fixed1": 0.0,
+        "gain_mae": 2.1190227406019497,
+        "ignored_upgrade": 0.0,
+        "regret": 0.0,
+        "slot_mae": 3.548060908874615
+      }
+    },
+    "oracle_change": {
+      "128": {
+        "disjoint": {
+          "correct_placement": 0.5364861111111112,
+          "direction": 0.7706527777777777,
+          "fixed0": 0.4837779156327544,
+          "fixed1": 0.028448097601323406,
+          "gain_mae": 2.4931807413153093,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.5698631789357598
+        },
+        "full": {
+          "correct_placement": 0.5416666666666667,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 2.403045881215798,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.548060908874615
+        }
+      },
+      "32": {
+        "disjoint": {
+          "correct_placement": 0.5378541666666666,
+          "direction": 0.776861111111111,
+          "fixed0": 0.48224778270509994,
+          "fixed1": 0.012185883222468606,
+          "gain_mae": 2.425897169027162,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.551579822616408
+        },
+        "full": {
+          "correct_placement": 0.5416666666666667,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 2.403045881215798,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.548060908874615
+        }
+      },
+      "64": {
+        "disjoint": {
+          "correct_placement": 0.5385277777777777,
+          "direction": 0.7741597222222223,
+          "fixed0": 0.482792145593869,
+          "fixed1": 0.01879310344827585,
+          "gain_mae": 2.4477113207032253,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.5572549489144327
+        },
+        "full": {
+          "correct_placement": 0.5416666666666667,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 2.403045881215798,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.548060908874615
+        }
+      },
+      "mean_policy": {
+        "correct_placement": 0.5833333333333333,
+        "direction": 0.7708333333333334,
+        "fixed0": 0.4817987152034249,
+        "fixed1": 0.0,
+        "gain_mae": 2.3301811738639056,
+        "ignored_upgrade": 0.0,
+        "regret": 0.0,
+        "slot_mae": 3.509398049012609
+      },
+      "point": {
+        "correct_placement": 0.5416666666666667,
+        "direction": 0.7847222222222222,
+        "fixed0": 0.48179871520342604,
+        "fixed1": 0.0,
+        "gain_mae": 2.403045881215798,
+        "ignored_upgrade": 0.0,
+        "regret": 0.0,
+        "slot_mae": 3.548060908874615
+      }
+    },
+    "paired_trial": {
+      "128": {
+        "disjoint": {
+          "correct_placement": 0.7542916666666667,
+          "direction": 0.7688506944444444,
+          "fixed0": 0.5413616625310176,
+          "fixed1": 0.42819478908188585,
+          "gain_mae": 2.971456844391887,
+          "ignored_upgrade": 0.0019166666666666668,
+          "policy_average_regret": 0.12539805624483044,
+          "regret": 0.15647746071133167,
+          "slot_mae": 3.0981671750068926
+        },
+        "full": {
+          "correct_placement": 0.7858333333333333,
+          "direction": 0.7975729166666667,
+          "fixed0": 0.4216764810849394,
+          "fixed1": 0.29998215560314045,
+          "gain_mae": 2.5642336365951404,
+          "ignored_upgrade": 0.0019166666666666668,
+          "policy_average_regret": 0.1062276945039258,
+          "regret": 0.13200392576730907,
+          "slot_mae": 2.673578954020938
+        }
+      },
+      "32": {
+        "disjoint": {
+          "correct_placement": 0.667701388888889,
+          "direction": 0.68715625,
+          "fixed0": 2.160679970436068,
+          "fixed1": 2.1096683296378416,
+          "gain_mae": 5.541592083179355,
+          "ignored_upgrade": 0.06662499999999999,
+          "policy_average_regret": 2.460578344419808,
+          "regret": 2.5157566518847005,
+          "slot_mae": 5.726187561591525
+        },
+        "full": {
+          "correct_placement": 0.6788333333333334,
+          "direction": 0.6990520833333332,
+          "fixed0": 2.024772483940043,
+          "fixed1": 1.965975196288365,
+          "gain_mae": 5.351730255918392,
+          "ignored_upgrade": 0.06662499999999999,
+          "policy_average_regret": 2.346747858672378,
+          "regret": 2.3977293004996434,
+          "slot_mae": 5.530001263978111
+        }
+      },
+      "64": {
+        "disjoint": {
+          "correct_placement": 0.7107569444444444,
+          "direction": 0.7298541666666667,
+          "fixed0": 1.187533524904214,
+          "fixed1": 1.1030124521072793,
+          "gain_mae": 4.0097641158804285,
+          "ignored_upgrade": 0.020999999999999998,
+          "policy_average_regret": 0.861566091954023,
+          "regret": 0.9760153256704982,
+          "slot_mae": 4.190764013609515
+        },
+        "full": {
+          "correct_placement": 0.7286874999999999,
+          "direction": 0.7473541666666668,
+          "fixed0": 1.0511241970021414,
+          "fixed1": 0.957726623840114,
+          "gain_mae": 3.7350051186466513,
+          "ignored_upgrade": 0.020999999999999998,
+          "policy_average_regret": 0.789632405424697,
+          "regret": 0.8932458957887224,
+          "slot_mae": 3.9036024537904472
+        }
+      }
+    },
+    "pooled": {
+      "128": {
+        "disjoint": {
+          "correct_placement": 0.9305555555555556,
+          "direction": 0.7706527777777777,
+          "fixed0": 0.4837779156327544,
+          "fixed1": 0.028448097601323406,
+          "gain_mae": 1.3245279102291838,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2929459987244964
+        },
+        "full": {
+          "correct_placement": 0.9444444444444445,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 1.2350588435343797,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2257941794551512
+        }
+      },
+      "32": {
+        "disjoint": {
+          "correct_placement": 0.9374652777777779,
+          "direction": 0.776861111111111,
+          "fixed0": 0.48224778270509994,
+          "fixed1": 0.012185883222468606,
+          "gain_mae": 1.2545139093996365,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2383477704588561
+        },
+        "full": {
+          "correct_placement": 0.9444444444444445,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 1.2350588435343797,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2257941794551512
+        }
+      },
+      "64": {
+        "disjoint": {
+          "correct_placement": 0.935625,
+          "direction": 0.7741597222222223,
+          "fixed0": 0.482792145593869,
+          "fixed1": 0.01879310344827585,
+          "gain_mae": 1.2755340092504788,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2527746060632183
+        },
+        "full": {
+          "correct_placement": 0.9444444444444445,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 1.2350588435343797,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2257941794551512
+        }
+      },
+      "mean_policy": {
+        "correct_placement": 0.9583333333333334,
+        "direction": 0.7708333333333334,
+        "fixed0": 0.4817987152034249,
+        "fixed1": 0.0,
+        "gain_mae": 1.184945877200808,
+        "ignored_upgrade": 0.0,
+        "regret": 0.0,
+        "slot_mae": 1.0354224461694022
+      },
+      "point": {
+        "correct_placement": 0.9444444444444445,
+        "direction": 0.7847222222222222,
+        "fixed0": 0.48179871520342604,
+        "fixed1": 0.0,
+        "gain_mae": 1.2350588435343797,
+        "ignored_upgrade": 0.0,
+        "regret": 0.0,
+        "slot_mae": 1.2257941794551512
+      }
+    },
+    "position": {
+      "128": {
+        "disjoint": {
+          "correct_placement": 0.9305555555555556,
+          "direction": 0.7706527777777777,
+          "fixed0": 0.4837779156327544,
+          "fixed1": 0.028448097601323406,
+          "gain_mae": 1.3721516081673901,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2929458859467182
+        },
+        "full": {
+          "correct_placement": 0.9444444444444445,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 1.290448666577444,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.225793901677373
+        }
+      },
+      "32": {
+        "disjoint": {
+          "correct_placement": 0.9374652777777779,
+          "direction": 0.776861111111111,
+          "fixed0": 0.48224778270509994,
+          "fixed1": 0.012185883222468606,
+          "gain_mae": 1.309633312687546,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2383476643477447
+        },
+        "full": {
+          "correct_placement": 0.9444444444444445,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 1.290448666577444,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.225793901677373
+        }
+      },
+      "64": {
+        "disjoint": {
+          "correct_placement": 0.935625,
+          "direction": 0.7741597222222223,
+          "fixed0": 0.482792145593869,
+          "fixed1": 0.01879310344827585,
+          "gain_mae": 1.3292524000135693,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2527744768965514
+        },
+        "full": {
+          "correct_placement": 0.9444444444444445,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 1.290448666577444,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.225793901677373
+        }
+      },
+      "mean_policy": {
+        "correct_placement": 0.9583333333333334,
+        "direction": 0.7708333333333334,
+        "fixed0": 0.4817987152034249,
+        "fixed1": 0.0,
+        "gain_mae": 1.2292103269985715,
+        "ignored_upgrade": 0.0,
+        "regret": 0.0,
+        "slot_mae": 1.035422446169402
+      },
+      "point": {
+        "correct_placement": 0.9444444444444445,
+        "direction": 0.7847222222222222,
+        "fixed0": 0.48179871520342604,
+        "fixed1": 0.0,
+        "gain_mae": 1.290448666577444,
+        "ignored_upgrade": 0.0,
+        "regret": 0.0,
+        "slot_mae": 1.225793901677373
+      }
+    },
+    "raw_trial": {
+      "128": {
+        "disjoint": {
+          "correct_placement": 0.7542847222222222,
+          "direction": 0.7688506944444444,
+          "fixed0": 0.5413616625310176,
+          "fixed1": 0.42819478908188585,
+          "gain_mae": 2.971456844391887,
+          "ignored_upgrade": 0.002,
+          "policy_average_regret": 0.12539805624483044,
+          "regret": 0.15569685690653434,
+          "slot_mae": 3.0981671750068935
+        },
+        "full": {
+          "correct_placement": 0.7858263888888889,
+          "direction": 0.7975729166666667,
+          "fixed0": 0.4216764810849394,
+          "fixed1": 0.29998215560314045,
+          "gain_mae": 2.5642336365951404,
+          "ignored_upgrade": 0.002,
+          "policy_average_regret": 0.1062276945039258,
+          "regret": 0.13124553890078516,
+          "slot_mae": 2.6735789540209374
+        }
+      },
+      "32": {
+        "disjoint": {
+          "correct_placement": 0.6677986111111112,
+          "direction": 0.68715625,
+          "fixed0": 2.160679970436068,
+          "fixed1": 2.1096683296378416,
+          "gain_mae": 5.541592083179355,
+          "ignored_upgrade": 0.074125,
+          "policy_average_regret": 2.5031735033259426,
+          "regret": 2.563266814486327,
+          "slot_mae": 5.726187561591525
+        },
+        "full": {
+          "correct_placement": 0.6789305555555556,
+          "direction": 0.6990520833333332,
+          "fixed0": 2.024772483940043,
+          "fixed1": 1.965975196288365,
+          "gain_mae": 5.351730255918392,
+          "ignored_upgrade": 0.074125,
+          "policy_average_regret": 2.3860233761598866,
+          "regret": 2.4394361170592433,
+          "slot_mae": 5.530001263978111
+        }
+      },
+      "64": {
+        "disjoint": {
+          "correct_placement": 0.7107013888888889,
+          "direction": 0.7298541666666667,
+          "fixed0": 1.187533524904214,
+          "fixed1": 1.1030124521072793,
+          "gain_mae": 4.0097641158804285,
+          "ignored_upgrade": 0.021583333333333333,
+          "policy_average_regret": 0.8610775862068966,
+          "regret": 0.9653591954022989,
+          "slot_mae": 4.190764013609515
+        },
+        "full": {
+          "correct_placement": 0.7286319444444445,
+          "direction": 0.7473541666666668,
+          "fixed0": 1.0511241970021414,
+          "fixed1": 0.957726623840114,
+          "gain_mae": 3.7350051186466513,
+          "ignored_upgrade": 0.021583333333333333,
+          "policy_average_regret": 0.7889453961456105,
+          "regret": 0.8824411134903641,
+          "slot_mae": 3.9036024537904472
+        }
+      }
+    },
+    "selection": {
+      "128": {
+        "disjoint": {
+          "correct_placement": 0.9305555555555556,
+          "direction": 0.7706527777777777,
+          "fixed0": 0.4837779156327544,
+          "fixed1": 0.028448097601323406,
+          "gain_mae": 1.3371898269971738,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2929459327522743
+        },
+        "full": {
+          "correct_placement": 0.9444444444444445,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 1.250751953217939,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2257941794551517
+        }
+      },
+      "32": {
+        "disjoint": {
+          "correct_placement": 0.9374652777777779,
+          "direction": 0.776861111111111,
+          "fixed0": 0.48224778270509994,
+          "fixed1": 0.012185883222468606,
+          "gain_mae": 1.2685836115939884,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2383477090699677
+        },
+        "full": {
+          "correct_placement": 0.9444444444444445,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 1.250751953217939,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2257941794551517
+        }
+      },
+      "64": {
+        "disjoint": {
+          "correct_placement": 0.935625,
+          "direction": 0.7741597222222223,
+          "fixed0": 0.482792145593869,
+          "fixed1": 0.01879310344827585,
+          "gain_mae": 1.2889488598483394,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2527744627298854
+        },
+        "full": {
+          "correct_placement": 0.9444444444444445,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 1.250751953217939,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 1.2257941794551517
+        }
+      },
+      "mean_policy": {
+        "correct_placement": 0.9583333333333334,
+        "direction": 0.7708333333333334,
+        "fixed0": 0.4817987152034249,
+        "fixed1": 0.0,
+        "gain_mae": 1.2030228216452525,
+        "ignored_upgrade": 0.0,
+        "regret": 0.0,
+        "slot_mae": 1.0354230017249562
+      },
+      "point": {
+        "correct_placement": 0.9444444444444445,
+        "direction": 0.7847222222222222,
+        "fixed0": 0.48179871520342604,
+        "fixed1": 0.0,
+        "gain_mae": 1.250751953217939,
+        "ignored_upgrade": 0.0,
+        "regret": 0.0,
+        "slot_mae": 1.2257941794551517
+      }
+    },
+    "solo": {
+      "128": {
+        "disjoint": {
+          "correct_placement": 0.4531527777777778,
+          "direction": 0.7706527777777777,
+          "fixed0": 0.4837779156327544,
+          "fixed1": 0.028448097601323406,
+          "gain_mae": 3.6352192927870832,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.569863178935761
+        },
+        "full": {
+          "correct_placement": 0.45833333333333326,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 3.601592413454675,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.548060908874615
+        }
+      },
+      "32": {
+        "disjoint": {
+          "correct_placement": 0.45452083333333326,
+          "direction": 0.776861111111111,
+          "fixed0": 0.48224778270509994,
+          "fixed1": 0.012185883222468606,
+          "gain_mae": 3.6073099201626024,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.551579822616409
+        },
+        "full": {
+          "correct_placement": 0.45833333333333326,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 3.601592413454675,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.548060908874615
+        }
+      },
+      "64": {
+        "disjoint": {
+          "correct_placement": 0.45519444444444446,
+          "direction": 0.7741597222222223,
+          "fixed0": 0.482792145593869,
+          "fixed1": 0.01879310344827585,
+          "gain_mae": 3.6139697032032254,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.5572549489144336
+        },
+        "full": {
+          "correct_placement": 0.45833333333333326,
+          "direction": 0.7847222222222222,
+          "fixed0": 0.48179871520342604,
+          "fixed1": 0.0,
+          "gain_mae": 3.601592413454675,
+          "ignored_upgrade": 0.0,
+          "policy_average_regret": 0.0,
+          "regret": 0.0,
+          "slot_mae": 3.548060908874615
+        }
+      },
+      "mean_policy": {
+        "correct_placement": 0.5833333333333334,
+        "direction": 0.7708333333333334,
+        "fixed0": 0.4817987152034249,
+        "fixed1": 0.0,
+        "gain_mae": 3.56590354627647,
+        "ignored_upgrade": 0.0,
+        "regret": 0.0,
+        "slot_mae": 3.509398049012611
+      },
+      "point": {
+        "correct_placement": 0.45833333333333326,
+        "direction": 0.7847222222222222,
+        "fixed0": 0.48179871520342604,
+        "fixed1": 0.0,
+        "gain_mae": 3.601592413454675,
+        "ignored_upgrade": 0.0,
+        "regret": 0.0,
+        "slot_mae": 3.548060908874615
+      }
+    },
+    "zero": {
+      "128": {
+        "disjoint": {
+          "correct_placement": 0.5225972222222223,
+          "direction": 0.5626666666666666,
+          "fixed0": 7.282366625310175,
+          "fixed1": 7.341325475599669,
+          "gain_mae": 4.080882961124897,
+          "ignored_upgrade": 1.0,
+          "policy_average_regret": 11.190761993382962,
+          "regret": 11.190761993382962,
+          "slot_mae": 3.5698631789357598
+        },
+        "full": {
+          "correct_placement": 0.5277777777777777,
+          "direction": 0.5486111111111112,
+          "fixed0": 7.289436117059245,
+          "fixed1": 7.325124910778015,
+          "gain_mae": 4.064061384725196,
+          "ignored_upgrade": 1.0,
+          "policy_average_regret": 11.206281227694507,
+          "regret": 11.206281227694504,
+          "slot_mae": 3.548060908874615
+        }
+      },
+      "32": {
+        "disjoint": {
+          "correct_placement": 0.5239652777777777,
+          "direction": 0.5564722222222223,
+          "fixed0": 7.28948632668145,
+          "fixed1": 7.340465631929046,
+          "gain_mae": 4.066655888149791,
+          "ignored_upgrade": 1.0,
+          "policy_average_regret": 11.207991500369548,
+          "regret": 11.20799150036955,
+          "slot_mae": 3.551579822616408
+        },
+        "full": {
+          "correct_placement": 0.5277777777777777,
+          "direction": 0.5486111111111112,
+          "fixed0": 7.289436117059245,
+          "fixed1": 7.325124910778015,
+          "gain_mae": 4.064061384725196,
+          "ignored_upgrade": 1.0,
+          "policy_average_regret": 11.206281227694507,
+          "regret": 11.206281227694504,
+          "slot_mae": 3.548060908874615
+        }
+      },
+      "64": {
+        "disjoint": {
+          "correct_placement": 0.5246388888888889,
+          "direction": 0.5591736111111112,
+          "fixed0": 7.290210727969348,
+          "fixed1": 7.345454980842911,
+          "gain_mae": 4.071550526819923,
+          "ignored_upgrade": 1.0,
+          "policy_average_regret": 11.205680076628354,
+          "regret": 11.205680076628354,
+          "slot_mae": 3.5572549489144327
+        },
+        "full": {
+          "correct_placement": 0.5277777777777777,
+          "direction": 0.5486111111111112,
+          "fixed0": 7.289436117059245,
+          "fixed1": 7.325124910778015,
+          "gain_mae": 4.064061384725196,
+          "ignored_upgrade": 1.0,
+          "policy_average_regret": 11.206281227694507,
+          "regret": 11.206281227694504,
+          "slot_mae": 3.548060908874615
+        }
+      },
+      "mean_policy": {
+        "correct_placement": 0.5416666666666666,
+        "direction": 0.5625,
+        "fixed0": 7.289436117059246,
+        "fixed1": 7.325124910778015,
+        "gain_mae": 4.0135022602902675,
+        "ignored_upgrade": 1.0,
+        "regret": 11.206281227694507,
+        "slot_mae": 3.50939804901261
+      },
+      "point": {
+        "correct_placement": 0.5277777777777777,
+        "direction": 0.5486111111111112,
+        "fixed0": 7.289436117059245,
+        "fixed1": 7.325124910778015,
+        "gain_mae": 4.064061384725196,
+        "ignored_upgrade": 1.0,
+        "regret": 11.206281227694504,
+        "slot_mae": 3.548060908874615
+      }
+    }
+  },
+  "reps": [
+    1,
+    2,
+    3
+  ],
+  "role": 0
+}
