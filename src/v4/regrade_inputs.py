@@ -62,7 +62,8 @@ def digest(v):
 
 
 def prepare(t, task, check=False):
-    import sentencepiece, transformers
+    import sentencepiece
+    import transformers
 
     assert (
         pin.sha(pin.MODEL)
