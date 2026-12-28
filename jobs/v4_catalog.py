@@ -376,6 +376,22 @@ if Path("prereg/v4_blind_probe.md").is_file():
             add("blind-order", f"blind-ord-{r}-1", 19, f"blind_probe {r} order --seeds 143101")
 
 
+if Path("results/v4/single_pass/enrollment").is_dir():
+    for seed, arm, r, mode in product(
+        range(152101, 152104),
+        ("F", "SF", "L", "SL", "Lottery", "RF", "RL", "DF", "DL", "NF", "NL", "MildF", "MildL"),
+        R, ("sql", "python"),
+    ):
+        if not Path(f"results/v4/single_pass/enrollment/{mode}_{r}_{seed}.json").is_file():
+            continue
+        g = "mild" if arm.startswith("Mild") else "response" if arm in ("RF", "RL") else (
+            "delete" if arm.startswith(("D", "N")) else "primary"
+        )
+        group = f"single-{g}" + ("-pilot" if seed == 152101 else "-main")
+        add(group, f"sp-{mode}-{r}-{arm}-{seed}", 63 if mode == "sql" else 75,
+            f"single_pass run {mode} {r} {arm} {seed}")
+
+
 if Path("results/v4/token/enrollment.json").is_file():
     for s, arm, r in product(
         range(142701, 142704),

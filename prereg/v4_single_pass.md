@@ -1,0 +1,38 @@
+# Can one changed target distribution repair a logged writer without an extra sequence?
+
+28 December 2026, 04:17 UTC. Prospective test on reused tasks. We know first paired-training results from [the token study](v4_token_credit.md) and [opposition](v4_opposition.md). First-difference credit has a large effect on order, and tail-only credit can **reduce** average accuracy for the OLMo SQL writer. Earlier paired histories give every target in both displays and rebalance singleton counts. This protocol tests a simpler training distribution and a prospective intervention. We know training counts but have trained none of these systems.
+
+## Cost and population
+
+Use all questions with any passing response in the fixed BIRD train bank (1,028 of 2,117), and in the fixed LiveCodeBench train bank (220 of 474). No balancing, both-pass cases with identical responses included. This preserves a real asymmetry. Of the SQL singletons 489 favor Qwen and 78 favor OLMo. For Python 81 favor the second solver and 25 the first. Every learner in an arm sees each problem exactly **once**, with one random presentation, one teacher-forced completion and one epoch. Seeds 152101, 152102 and 152103 control presentation, sample order, target lottery and adapter initialization with separate streams. Match the same trials across treatments. The presentation direction and collection rules are experimental interventions. No claim that these preferences occur naturally at the tested rates.
+
+Use Qwen3-8B and OLMo 3 7B. Standard anonymous native messages for SQL and Python. Disable optional thinking. Rank-16, scale 2 LoRA on q, k, v, o and all three MLP projections. No dropout or weight decay. AdamW 0.0001 with 5% linear warmup and cosine decay to 10%, global clip 1. Four sequences per optimizer update, fixed input order, no truncation. Divide summed loss by the total number of supervised tokens in the **logged completion** batch, including EOS. Keep the denominator unchanged even when dropping one loss term. One completion per prompt across all methods. The prompt, completion, number of tokens, schedule, supervised next-token labels and initialization are identical within each matched comparison except for the treatment. Controls with a different selected completion can change the token count. Record this.
+
+## Treatments
+
+Given the displayed pair and the verifier's two bits, train on the only passing response whenever there is one. If both pass, let $j$ be the first token where the two accepted responses differ (including end-of-sequence). If the tokenization is identical, apply ordinary loss. Every reference completion remains the exact posted answer.
+
+| Name | Completion on distinct ties | Loss change |
+|---|---|---|
+| F, L | First or last | None |
+| SF, SL | Same as F or L | Average the two correct next-token cross-entropies at $j$ only |
+| RF, RL | Same as F or L | Use the other acceptable token at $j$ only |
+| DF, DL | Same as F or L | Drop the loss at $j$ only |
+| NF, NL | Same as F or L | Drop the next token's loss if present |
+| Lottery | Fair independent redraw of the winning proposal | None |
+| MildF, MildL | Same lottery rotated toward the first or last with 0.60 probability | None |
+
+RF and RL are an explanation test, with intentionally contradictory supervision. An arbitrary fractional allocation $p$ can be applied to a single logit vector. Both acceptable sequences share the exact same prefix at $j$, so the branch component equals that from training on both with weights $p$ and $1-p$. Prefixes after $j$ in this experiment are still just the logged completion. Uniform assignment at $j$ costs one additional target ID per distinct tie and requires the second acceptable token to be known. It does not require a second teacher-forced pass. This identity gives no guarantee of preserving accuracy or improving the learned decision. A fair redraw also requires only one pass, and is an essential comparator.
+
+## Evaluation and decisions
+
+Evaluate generated programs in both presentation orders on the **full** BIRD development, Spider development and 800-problem APPS fixed bank. Include two failures and two passes. Reuse existing answer graders and alternate strict/replay checks. Never use LiveCodeBench reserve items. Disallow promotion on corrupt, truncated or incomplete inputs. No model-provided string judged by a model. The two independent label bits are available during training only. Record exact copies and compare with the public-execution, strongest-solver and fixed first-solver baselines on the same inputs. If a public signal is unavailable leave that cell empty.
+
+1. **Cost of the convention.** On questions with exactly one passing proposal measure the passing-first minus passing-last accuracy gap. Compute $C_{\rm raw}=(G_F-G_L)/2$, $C_{\rm soft}=(G_{SF}-G_{SL})/2$ and the same contrasts for other pairs. Primary attenuation is $C_{\rm raw}-|C_{\rm soft}|$, with $C_{\rm raw}/2-|C_{\rm soft}|$ testing removal of a majority. Always show the individual gaps. Include the mild policy, adjacent deletion and counter-teaching results regardless of which is larger.
+2. **Primary practical test.** For each writer take the worse accuracy between always showing solver A first and always showing B first on **all** inputs. Average across the two logs and seeds. Compare soft vs ordinary loss. This is robustness to a fixed change of presentation, without selecting the order using test labels or changing the list per problem. Report the two individual order scores, their mean and the gap to Lottery, single solvers and fixed rules. Optimizing the order and returning a public-checked proposal are separate policies. Do not infer a population deployment advantage from the worst-case metric.
+3. **Guard.** Require the lower confidence limit of soft minus raw mean accuracy to exceed −1 pp and of its worst-order gain to exceed zero for a panel-level practical claim. For a better-than-redraw claim require a positive lower bound against Lottery on that metric as well, and at most 1 pp mean degradation. Use the same guards for the drop-at-$j$ alternative as a secondary analysis. No such requirement for claiming position effects. Never call a near-zero gap a successful remedy by itself.
+4. **Scope.** Measure improvement and regressions separately among zero, one and two initial successes. On one-success conflicts report changes in recall by winning solver. Report a reference-free diagnostic using the 0.6-probability arms. This is an effect size test, not a prevalence estimate.
+
+Run F, L, SF and SL first, then Lottery, RF/RL, deletion and mild controls. A single seed is a pilot. Use all completed matched arms and show failures. Three-seed inference uses 10,000 paired task cluster bootstraps with the same indices for every model and arm on a problem, recomputing extrema within draws. Report unadjusted 95% intervals plus 99.167% simultaneous six-panel intervals per prespecified outcome as in the parent study. These intervals vary questions or databases, not training populations. Show the actual seed values. Claim a cross-domain benefit only if the primary practical criterion and mean guard hold in both model families and in both domains, including APPS, with positive worst-order gain in each seed in the qualifying panels. Give any failures equal visibility. The chosen 1 pp practical tolerance is a research judgment. Keep masked and mild outcomes as secondary tests.
+
+Release only aggregate outcomes and hashes. Check the exact objective and equivalence on small examples, verify actual trains were single pass, replay inputs from the fixed banks, and score each GPU job on a different CPU allocation.
