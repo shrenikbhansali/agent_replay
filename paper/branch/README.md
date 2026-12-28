@@ -16,6 +16,10 @@ This is the leading **mechanism** draft on branch `acl-v4`. It supersedes neithe
 
 These are constructed interventions and reused research cohorts. No test of prevalence follows from the effect sizes. This project uses public research tasks and has no production performance claim.
 
+## Check the main claims in a clean environment
+
+The [anonymous supplement](supplement.zip) contains hand-written Python and SQL examples, the actual encoding and loss functions, and joint histograms of independent problem or database blocks. Extract it and run `python3 audit_writer.py` with NumPy. [Instructions and limits](../../demo/branch/README.md) include how to reconstruct input tokens with pinned local tokenizers. The program checks the four paired assignments, re-counts repeated and distinct mistakes, and resamples uncertainty for the 24 contrasts that fix one of the two training assignments. The resampling stream differs from the one used in the paper. This check assumes the underlying execution grades.
+
 ## Check the paper from the clone
 
 Run from this directory. The supplied aggregate JSON files and a Python environment with NumPy and Matplotlib suffice for evidence checks. The plots use DejaVu Sans. The PDF additionally uses the official ACL style, its bibliography style, a LaTeX installation including pdflatex and BibTeX, and Poppler. Set `ACL_DIR` to a directory containing the ACL style files if it is not already available in the adjoining research workspace. `references.bib` is shared with [Allocation](../v4/).
