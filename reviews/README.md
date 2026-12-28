@@ -1,6 +1,6 @@
 # Paper reviews and revision history
 
-[Current assessment of the leading papers](v3/SUBMISSION_READINESS.md) · [Reviewed draft · v3](../paper/v3/upgrade.pdf) · [V3 reviews](v3/README.md) · [Results ledger](../RESULTS_LEDGER.md) · [All research directions](../directions/README.md)
+[Reviews of the two front-runners](v4/README.md) · [Submission assessment](v3/SUBMISSION_READINESS.md) · [Reviewed draft · v3](../paper/v3/upgrade.pdf) · [V3 reviews](v3/README.md) · [Results ledger](../RESULTS_LEDGER.md) · [All research directions](../directions/README.md)
 
 This archive groups feedback by the work the reviewers saw. The original reviews and research proposals live here. The links below lead to the experiments they motivated, the findings that changed our decisions and the resulting manuscripts. Dates refer to the research sequence in December 2026. Historical launch instructions describe earlier campaigns.
 
@@ -25,6 +25,6 @@ The [prior work synthesis](../directions/PRIOR_WORK_FOR_NEXT_WAVE.md) and [bench
 
 ## Reading the record
 
-For the most recent revision, start with [the v2 reviews](v2/README.md), then compare [the decision criteria before confirmation](../PAPER_V3_DIRECTION.md) with [the plan after confirmation](../PAPER_V3_PLAN.md) and [the completed draft and checks](../paper/v3/README.md). For older material, see [the earlier research archive](../directions/earlier/README.md) and [saved manuscript revisions](../revisions/).
+For the current drafts, see [the v4 reviews](v4/README.md). For the previous solver-upgrade paper, start with [the v2 reviews](v2/README.md), then compare [the decision criteria before confirmation](../PAPER_V3_DIRECTION.md) with [the plan after confirmation](../PAPER_V3_PLAN.md) and [the completed draft and checks](../paper/v3/README.md). For older material, see [the earlier research archive](../directions/earlier/README.md) and [saved manuscript revisions](../revisions/).
 
 The authors' syntheses, preregistrations, run records and manuscripts retain their original paths. Older review paths point here. References marked as local files identify material held outside Git.

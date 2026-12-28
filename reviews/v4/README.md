@@ -1,0 +1,30 @@
+# Independent reviews of the two leading manuscripts
+
+**28 December 2026.** These are simulated ACL reviews of the authors' own research manuscripts. They are private feedback to help choose revisions. Scores have no standing in an actual conference process. A reviewer saw one paper per fresh session with no other reviews, author names, target rating, internal logs, or code/data supplement. A subsequent discussion includes that reviewer's own review and an author reply. The [internal assessment](../v3/SUBMISSION_READINESS.md) predates these reviews.
+
+| Manuscript as reviewed | Codex review | Reply |
+|---|---|---|
+| [One Token of Training Credit Can Decide When a Model Copies the Wrong Program](https://github.com/shrenikbhansali/agent_replay/blob/e376c19/paper/branch/branch.pdf) | [Initial](branch/codex-initial.md) | [Evidence and questions](branch/codex-reply.md) |
+| [Every Ranking from the Same Answers](https://github.com/shrenikbhansali/agent_replay/blob/e376c19/paper/matching/matching.pdf) | [Initial](matching/codex-initial.md) | [Evidence and questions](matching/codex-reply.md) |
+
+The links above show the corresponding preprints. The submitted packets used the anonymous line-numbered **review** builds from the same sources. The two papers have 29 and 21 pages respectively. The actual [request](REQUEST.md), [reviewer instructions](REVIEWER.md), [follow-up questions](FOLLOWUP.md) and [offline packet builder](packet.py) are recorded. The reviewer instructions use the [ARR review form](https://aclrollingreview.org/reviewform) as a guide. We replace each CLI's default task instructions for these calls. This is local to the invocation. The account configuration and higher-level platform safeguards are unaffected.
+
+## Procedure
+
+- Each submission has a text extraction of every page in PDF content order and eight rendered pages. We keep the appendix text in full. The same manuscript files are used for both systems. Diagrams beyond page eight may convey details missing from the extracted text. An answer stating that no supplement was provided refers to the review packet.
+- Codex CLI 0.177.4 used `gpt-6.3-astra` with extra-high reasoning, [`model_instructions_file`](https://developers.openai.com/codex/config-reference), isolated working directories, no repository, read-only sandbox, no web access and ephemeral sessions. No tool calls occurred in the initial reviews. The supplied prompt was checked with the CLI's prompt preview. Follow-ups use a fresh session with the original submission, preceding review, reply and follow-up request. They assess proposed revisions and unresolved objections rather than rerating an unseen future draft.
+- Claude Code uses its documented [`--system-prompt` replacement](https://code.claude.com/docs/en/cli-reference), no tools or MCP servers, an isolated working directory and no persisted sessions. The CLI is installed separately. No result is attributed to Claude until a successful review is available.
+
+## Recreate a frozen packet offline
+
+Build from a worktree at `e376c19` with the dependencies listed in its paper README. Use the path to this folder in the later worktree as `review_tools`. The required programs include Poppler and the ACL style and LaTeX dependencies of the original paper. A different TeX or Poppler build can affect byte equality. The hashes in `packet.py` distinguish that from the recorded build. The packet builder writes only locally.
+
+```bash
+for paper in branch matching; do
+    (cd "paper/$paper" && bash make.sh review)
+    python3 "$review_tools/packet.py" render "paper/$paper/build/review/$paper.pdf" \
+      "$output/$paper" --original "$paper"
+done
+```
+
+Reviews are working documents. Verify arithmetic, novel ideas and cited sources against the research record before adopting changes. Never represent a draft comment as an external evaluation. Track manuscript choices separately in the [campaign plan](../../PAPER_V4_PLAN.md) and [experiment log](../../CAMPAIGN_V4.md).
