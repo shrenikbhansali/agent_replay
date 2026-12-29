@@ -1,40 +1,18 @@
-\begin{table*}[t]
-\tabhead\tight
-\tabfit{\begin{tabular}{@{}lllrrr rr rr rr@{}}
-\toprule
-&&& \multicolumn{3}{c}{\textsc{ab} gap} & \multicolumn{2}{c}{Letters} & \multicolumn{2}{c}{Half-difference} & \multicolumn{2}{c}{All questions}\\
-\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
-Judge & Student & Test & Same & Reverse & Fresh & \textsc{ba} & $T$ & Accuracy & Error & Same & Change\\
-\midrule
-\rows{views}
-\bottomrule
-\end{tabular}}
-\caption{One judgment and one demonstration per problem. The first three columns of estimates give $G$ for three ways of ordering the student's inputs. Letters gives the gap when the judge sees B above A under Same and its effect (Eq.~\ref{eq:total}). Half-differences compare Same to Reverse on conflicts with adjusted intervals for accuracy. At right, order-averaged accuracy with Same and its change under Fresh, in percentage points. At fixed lettering, all three orderings use identical teaching replies.}
-\label{tab:views}
-\end{table*}
-
 \section{When is one shuffle enough?}
 \label{sec:views}
 
-Suppose we judge each problem just once and flip a fair coin to order the proposals. Neither solver is favored. Does this prevent the effect?
-
-\paragraph{Which order gets shuffled?}
-Write $b$ for the mean signed position of the choice ($+1$ for first, $-1$ for second) over the 1,139 ties and both displays. Now use just one random display per problem. With probability $p$ give the student this display and otherwise its reverse, independently of the judge's decision. The answer still comes from the selected expression. Each stage sees uniformly random orders at every $p$. Yet in the student's inputs the expected signed position of the demonstrated solution is
+What if the collector randomizes order and asks the judge just once? For each tie, let $b$ denote the judge's expected signed choice ($+1$ for first, $-1$ for second) over both displays. Give the student the judge's order with probability $p$ and its reverse otherwise, independently of the choice. Both models see uniform orders for every $p$. Yet the expected signed position of the demonstrated solution is
 \[
  p b-(1-p)b=(2p-1)b .
 \]
-A shared shuffle preserves the association. Reversal negates it. An independent shuffle removes it in expectation. This calculation concerns the supervision. How much does the student learn?
+Sharing the shuffle preserves the association. Reversal negates it. Only an independent shuffle removes it in expectation when $b\ne0$. How much does the student learn?
 
 \paragraph{One demonstration.}
-We keep A above B, draw one display per problem and retain the selected numerical reply. On distinct ties we set $p$ to one (Same), zero (Reverse) or one half (Fresh). The other 3,949 examples stay fixed. Training now takes 318 updates. We also run all three conditions with both displays, as in Section~\ref{sec:problems} (Appendix~\ref{app:chooser}).
+With A above B we draw one judge display and keep the selected numerical reply. On the 1,139 ties we set $p$ to one (Same), zero (Reverse) or one half (Fresh). The other 3,949 rows stay fixed. Training takes 318 updates.
 
-With Mistral, the accuracy half-difference between Same and Reverse is \viewMistralContrast{} points. With OLMo it is \viewOLMoContrast{}. Our joint test of accuracy and specified mistakes supports transfer in \viewMistralSignal{} of six comparisons for Mistral and \viewOLMoSignal{} for OLMo (Table~\ref{tab:views}, \viewFits{} fits per condition).
+Comparing Same with Reverse, our joint test of accuracy and specified mistakes supports transfer in \viewMistralSignal{} of six comparisons for Mistral and \viewOLMoSignal{} for OLMo (Appendix~\ref{app:chooser}, Table~\ref{tab:views}). With Same, switching Mistral's letters changes the GSM8K gap from \oneDisplayOLMoFirst{} to \oneDisplayOLMoLast{} points for OLMo and \oneDisplayQwenFirst{} to \oneDisplayQwenLast{} for Qwen. Here lettering can change the reply.
 
-\paragraph{Relabel just once.}
-With Same, switching the letters in Mistral's one judgment changes the GSM8K gap from \oneDisplayOLMoFirst{} to \oneDisplayOLMoLast{} points for OLMo and \oneDisplayQwenFirst{} to \oneDisplayQwenLast{} for Qwen. Both sign reversals survive removing the second display. Here the students can receive different replies.
-
-\paragraph{A fresh shuffle has costs.}
-With A on top, we ask if Fresh reduces the absolute gap and loses less than one point of accuracy across all questions. Of six tests per judge, \viewMistralUseful{} meet both criteria for Mistral and \viewOLMoUseful{} for OLMo. Even a student unaffected by the letters can have a large order preference.
+With A on top we also ask if Fresh reduces the absolute gap and loses less than one point of full-workload accuracy. Of six tests per judge, \viewMistralUseful{} meet both criteria for Mistral and \viewOLMoUseful{} for OLMo. A student insensitive to the letters can still prefer one order.
 
 \paragraph{A forecast before training.}
 Can a collector anticipate what the letters will teach? For each student and test we measure the half-difference $C_{\max}$ between always picking the first and always picking the last passing calculation. For a new judge let $d$ be its first-choice rate under \textsc{ab} minus its rate under \textsc{ba}. Our forecast for the single-display effect $T$ is $d C_{\max}$. This assumes linear transfer and ignores \emph{which} ties change.

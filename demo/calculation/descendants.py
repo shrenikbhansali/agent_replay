@@ -61,9 +61,14 @@ def records(pilot):
             )
             for m, r in pairs
         )
+        # Use the same number of fits in both directions of a pilot table.
+        # Release builds always require the complete prespecified expansion.
+        ready = not pilot or all(
+            get(f"logged_teacher/results/{m}_{r}_3", True) for m, r in pairs
+        )
+        n = 3 if rise and ready else 1
         for m, r in pairs:
             stem = f"logged_teacher/results/{m}_{r}_"
-            n = 3 if rise and (not pilot or get(stem + "3", True)) else 1
             if get(stem + str(n), pilot):
                 result[f"logged-{m}-{r}"] = (stem + str(n), m, r, n)
     return result

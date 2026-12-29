@@ -114,8 +114,22 @@ Judge & Student & Test & Avg & Low & Avg & Low & Avg & Low & Gain & Interval & F
 We use \adviceN{} paired training runs per arm. Of twelve comparisons, \adviceEffect{} satisfy the joint criterion for $C_J$ and \adviceIndependent{} for $D_J$. Independent meets the accuracy and sensitivity criteria in \adviceUtility{}. The two questions differ. An intervention can move the gap in the predicted direction while increasing its absolute size if it exposes a preference in the other direction.
 \fi
 
-\ifnum\singleN>0\relax
 \subsection{One display per problem}
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lllrrr rr rr rr@{}}
+\toprule
+&&& \multicolumn{3}{c}{\textsc{ab} gap} & \multicolumn{2}{c}{Letters} & \multicolumn{2}{c}{Half-difference} & \multicolumn{2}{c}{All questions}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
+Judge & Student & Test & Same & Reverse & Fresh & \textsc{ba} & $T$ & Accuracy & Error & Same & Change\\
+\midrule
+\rows{views}
+\bottomrule
+\end{tabular}}
+\caption{One judgment and one demonstration per problem. The first three columns of estimates give $G$ for three ways of ordering the student's inputs. Letters gives the gap when the judge sees B above A under Same and its effect (Eq.~\ref{eq:total}). Half-differences compare Same to Reverse on conflicts with adjusted intervals for accuracy. At right, order-averaged accuracy with Same and its change under Fresh, in percentage points. At fixed lettering, all three orderings use identical teaching replies.}
+\label{tab:views}
+\end{table*}
+\ifnum\singleN>0\relax
 \begin{table*}[t]
 \widerows\tight
 \tabfit{\begin{tabular}{@{}lllrrrrrrrr@{}}

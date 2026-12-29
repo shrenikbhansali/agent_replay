@@ -40,9 +40,19 @@ def ledger(m, stage, n):
         assert r["plan"] == sha((ROOT / "prereg/v4_pass_order.md").read_bytes())
         orig = read(f"wild/{m}_all_{n}s")
         assert r["test"] == orig["included"]
-        assert all(
-            orig["sources"][h] == sig for h, sig in r["source"].items() if "Logged" in h
-        )
+        # The original study stores per-writer keys, the follow-up includes
+        # the writer in each key. Match the complete sets of fit receipts.
+        expected = {
+            f"{m}_{key}": sig
+            for key, sig in orig["sources"].items()
+            if key.startswith("Logged_")
+        }
+        assert len(expected) == n
+        for key in list(expected):
+            other = key.replace("_Logged_", "_Reflect_")
+            ref = REPORT / "public_order/checks" / (other + ".json")
+            expected[other] = sha(ref.read_bytes())
+        assert r["source"] == expected
         raw = (ROOT / "runs/v4/public_order" / (k + ".npz")).read_bytes()
         assert sha(raw) == r["archive"]
         digests = {

@@ -460,6 +460,9 @@ def recorded(official, table, fmt, ci):
             for size, label in [("two", "Two"), ("many", "Many")]:
                 split = official.report(f"public_order/{s}_{n}")["results"][size]
                 assert split["n"] == (501 if size == "two" else 139)
+                if size == "many":
+                    entry = split["contrasts"]["Logged_Reflect"]["mean"]
+                    summary["reflection" + NAMES[s] + "Loss"] = fmt(entry["estimate"])
                 summary["reflection" + NAMES[s] + label] = fmt(
                     split["contrasts"]["Logged_Reflect"]["gap"]["estimate"]
                 )

@@ -67,7 +67,7 @@ The offline archives reproduce analyses of numerical grades. They contain no raw
         extract("protocol", start=r"\section{Design"),
         extract(
             "chooser",
-            "chooserjudges advicegaps singlegaps chooserassignment labelgaps labeleffects labelmeans pathletter pathlettercounts pathletterfits",
+            "chooserjudges advicegaps views singlegaps chooserassignment labelgaps labeleffects labelmeans pathletter pathlettercounts pathletterfits",
         ),
         extract(
             "sequences",

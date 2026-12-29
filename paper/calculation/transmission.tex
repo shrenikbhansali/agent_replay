@@ -79,7 +79,7 @@ Writer & Fits & Orig. & Rev. & Orig.$-$Rev. & List & Avg.\\
 
 In a separate test we keep every training target intact and reverse just the passing solutions among themselves (Table~\ref{tab:reflected}). This moves the selected solution in 690 lists. All failing slots stay fixed.
 \ifnum\reflectionN=3\relax
-\ifnum\reflectionSupported=2 The gap shrinks in every fit of both writers.\else The gap change fails our joint test across writers.\fi{}
+\ifnum\reflectionSupported=2 The gap shrinks in every fit of both writers.\else Qwen's gap falls in all three fits. OLMo's falls only in the first. On the 139 longer lists both gaps fall by more than 35 points, but both writers lose average accuracy.\fi{}
 \fi
 \ifnum\trimFits=3\relax
 On 256 new problems the gap changes by \trimOLMoFull{} and \trimQwenFull{} points on full lists, versus \trimOLMoPair{} and \trimQwenPair{} after we remove all but one distractor (Appendix~\ref{app:reduced}).
