@@ -45,9 +45,9 @@ We also repeat the matched Mistral letter change with full explanations. In trai
 An answer filter can also miss which calculation a model started. When writers must first give a numerical draft, then explain and box the answer, the effect falls from \draftContrast{} points in the draft to \finalContrast{} in the box. Fresh students learn the preference even from replies with correct boxes. Here some teaching calculations are incorrect (Appendix~\ref{sec:verbal}).
 
 \paragraph{A public collection.}
-In 2,048 OpenMathReasoning GenSelect lists \citep{omr}, the recorded solution is the earliest pass on 430 of 753 ties (57.1\%, versus 40.1\% under uniform selection). We train writers to reproduce these solutions. At test time we move the unique passing solution in each of 640 new lists from last to first and measure the change in accuracy. The writers can copy the answers here.
+In our sample of 2,048 OpenMathReasoning GenSelect lists \citep{omr}, the recorded solution is the earliest pass on 430 of 753 ties (57.1\%, versus 40.1\% under uniform selection). We train writers to reproduce these solutions. We measure the accuracy gap when the unique pass in each of 640 new lists moves from last to first. Here writers can copy the answer.
 
-Our first test replaced just the label where the passing solutions first disagree by a label from a uniform draw among passes. The order gap barely changed on average and the change switches sign across fits. Imposing first versus last credit at that token does move the gap (Table~\ref{tab:recorded}).
+We draw a random pass and use its label where the solutions first disagree. This barely changes the mean gap. Imposing first versus last credit moves it (Table~\ref{tab:recorded}). Replacing the \emph{whole} solution by a random pass costs Qwen \wholeQwenCost{} points of accuracy averaged over the two extreme displays. For OLMo we estimate a \wholeOLMoCost{} point loss with an interval spanning zero.
 
 \begin{table}[t]
 \tabhead\tight
@@ -77,4 +77,8 @@ Writer & Fits & Orig. & Rev. & Orig.$-$Rev. & List & Avg.\\
 \label{tab:reflected}
 \end{table}
 
-The rest of the recorded reply can still identify a position. In a follow-up we keep every training target intact and reverse the passing solutions among themselves (Table~\ref{tab:reflected}). All failing solutions stay in place. This moves the selected solution in 690 lists. The comparison tests how the \emph{display} connects to the teaching reply. It cannot identify why the original teacher chose that reply (Appendix~\ref{app:public}).
+In a separate test we keep every training target intact and reverse just the passing solutions among themselves (Table~\ref{tab:reflected}). This moves the selected solution in 690 lists. All failing slots stay fixed.
+\ifnum\reflectionN=3\relax
+\ifnum\reflectionSupported=2 The gap shrinks in every fit of both writers.\else The gap change fails our joint test across writers.\fi{}
+\fi
+This tests how the display connects to a fixed teaching reply. It cannot identify why the teacher chose that reply (Appendix~\ref{app:public}).

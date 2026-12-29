@@ -47,7 +47,10 @@ We use one pass of rank-16 LoRA, with 512 batches of four lists. Within each his
 There must be exactly one passing proposal at test time. We visit 754 such lists and exclude 108 repeated problems and six for context length. Each of the remaining 640 has the released display and two others obtained by moving the passing proposal to first or last, preserving the relative order of the rest. Of these problems, 501 have two proposals. We repeat the comparison on the 341 with a rational key, all proposed answers parseable, and the same passing index under exact grading. These are subgroups of one sample.
 
 \paragraph{Decision.}
-Let $g$ be accuracy with the passing proposal first minus accuracy with it last. For a positive result on Logged minus Draw we require a positive gap difference in all three paired fits and a positive 97.5\% interval in each family. We apply the same criterion separately to the positive control and to Restore minus Whole. The 10,000 bootstrap draws keep displays and writers paired within a fit and resample both fit indices and questions. The original comparison changes sign on the third fit in both families. Neither a one-fit result nor an effect of Early versus Late would vindicate the prediction about recorded choices.
+Let $g$ be accuracy with the passing proposal first minus accuracy with it last. For a positive result on Logged minus Draw we require a positive gap difference in all three paired fits and a positive 97.5\% interval in each family. We apply the same criterion separately to the positive control and to Restore minus Whole. The 10,000 bootstrap draws keep displays and writers paired within a fit and resample both fit indices and questions. The original comparison changes sign on the third fit in both families. Holding the sampled history fixed (Restore minus Whole), gap differences are \restoredOLMo{} and \restoredQwen{} points. Both adjusted intervals span zero.
+
+\paragraph{What changes when we replace the entire reply?}
+Logged minus Whole compares complete training replies. The changes in order-averaged accuracy are \wholeOLMoCost{} \wholeOLMoInterval{} points for OLMo and \wholeQwenCost{} \wholeQwenInterval{} for Qwen across three fits. These secondary comparisons allow the length, wording, content and position of the selected reply to change together. The two passing explanations may differ in quality.
 
 \begin{table*}[t]
 \widerows
@@ -92,6 +95,9 @@ Writer & Set & $n$ & Logged & Reflect & Diff. & 95\% & 97.5\% & Fit 1 & Fit 2 & 
 \end{table*}
 
 We planned this intervention after inspecting the results of Logged and Draw. We again require a positive gap difference in every fit and a positive lower endpoint in both families. This tests the display of the chosen text relative to the other passing explanations. Reordering can change contextual cues. It cannot tell us why the teacher chose that particular explanation. All two-proposal training lists have just one pass. We therefore report two-proposal test lists separately in Table~\ref{tab:listsize}.
+\ifnum\reflectionN>0\relax
+On those 501 lists the gap differences are \reflectionOLMoTwo{} points for OLMo and \reflectionQwenTwo{} for Qwen, versus \reflectionOLMoMany{} and \reflectionQwenMany{} on the 139 longer lists. The comparison of lengths involves different questions and is descriptive.
+\fi
 
 \paragraph{Reanalysis.}
 We release scores for each question under both grading rules and all three displays in \texttt{selection.zip}. The archive preserves the pairing between fits and questions. Auditing answer extraction and reconstructing inputs requires the original public lists.

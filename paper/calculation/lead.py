@@ -404,7 +404,34 @@ def recorded(official, table, fmt, ci):
             out.extend([fmt(gap["estimate"], 2), ci(gap, "adjusted2", 2)])
         rows.append(out)
     table("recorded", rows)
+    summary = {}
+    for s in STUDENTS:
+        stem = f"wild_factorial/{s}_factorial_3s"
+        report = official.report(stem)
+        assert (
+            official.files[stem + ".json"]
+            == official.report(f"public_derivations/{s}_factorial_3")["inputs"]
+        )
+        block = report["results"]["all"]
+        assert block["n"] == 640
+        # Compare full alternatives at their assigned frequencies. Distinguish
+        # changes in mean accuracy from changes in the first-versus-last gap.
+        values = block["statistics"]
+        p = block["history"]["Logged_Whole"]["mean"]
+        assert np.allclose(
+            p["each"],
+            np.subtract(
+                values["Logged"]["mean"]["each"], values["Whole"]["mean"]["each"]
+            ),
+        )
+        assert len(p["each"]) == 3 and np.isclose(np.mean(p["each"]), p["estimate"])
+        summary["whole" + NAMES[s] + "Cost"] = fmt(p["estimate"], 2)
+        summary["whole" + NAMES[s] + "Interval"] = ci(p, "adjusted2", 2)
+        q = block["history"]["Restore_Whole"]["gap"]
+        assert q["adjusted2"][0] < 0 < q["adjusted2"][1]
+        summary["restored" + NAMES[s]] = fmt(q["estimate"], 2)
     counts = []
+    supported = 0
     public = []
     for s in STUDENTS:
         n = next(
@@ -424,6 +451,18 @@ def recorded(official, table, fmt, ci):
                 np.isclose(a - b, effect["gap"]["estimate"])
                 and len(effect["gap"]["each"]) == n
             )
+            supported += int(
+                n == 3
+                and min(effect["gap"]["each"]) > 0
+                and effect["gap"]["adjusted2"][0] > 0
+            )
+            summary["reflection" + NAMES[s]] = fmt(a - b)
+            for size, label in [("two", "Two"), ("many", "Many")]:
+                split = official.report(f"public_order/{s}_{n}")["results"][size]
+                assert split["n"] == (501 if size == "two" else 139)
+                summary["reflection" + NAMES[s] + label] = fmt(
+                    split["contrasts"]["Logged_Reflect"]["gap"]["estimate"]
+                )
             lab = official.report("wild/" + s + "_all_3s")["results"]["all"][
                 "statistics"
             ]["Logged"]["gap"]["each"]
@@ -438,4 +477,5 @@ def recorded(official, table, fmt, ci):
             ]
         public.append(line)
     table("reflected", public)
-    table("reflection", [r"\newcommand{\reflectionN}{%s}" % min(counts)])
+    summary.update(reflectionN=min(counts), reflectionSupported=supported)
+    table("reflection", [r"\newcommand{\%s}{%s}" % item for item in summary.items()])
