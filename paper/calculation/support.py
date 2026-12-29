@@ -45,7 +45,7 @@ def submission():
     parts = [
         r"""\section*{Guide to the evidence}
 \noindent
-For the judge experiment see Appendix~\ref{app:chooser} for the prompts, decisions and paired controls and Appendix~\ref{app:predict} for the frozen predictions. Appendix~\ref{app:chain} reports both generations, including the problems rejected between them. For token credit see Appendices~\ref{sec:credit} and~\ref{app:control}. For whole explanations and public solutions see Appendices~\ref{app:relabeled} and~\ref{app:public}.
+For the two generations, see Appendix~\ref{app:relay} for the single-response procedure and Appendix~\ref{app:chain} for the matched comparison. See Appendix~\ref{app:chooser} for the prompts, decisions and paired controls and Appendix~\ref{app:predict} for the frozen predictions. For token credit see Appendices~\ref{sec:credit} and~\ref{app:control}. For whole explanations and public solutions see Appendices~\ref{app:relabeled} and~\ref{app:public}.
 
 \paragraph{How to check the results.}
 The offline archives reproduce analyses of numerical grades. They contain no raw generations or model weights. Use the following files.
@@ -74,7 +74,7 @@ The offline archives reproduce analyses of numerical grades. They contain no raw
         ),
         extract(
             "sequences",
-            "predictrows predicttests omitjudge orderviews orderprimary ordermae prosenew prosereference chainbank chainpass chainlimits chainlevels formatlevels formatpasses",
+            "predictrows predicttests omitjudge orderviews orderprimary ordermae prosenew prosereference chainbank chainfront chainpass chainlimits chainlevels formatlevels formatpasses",
         ),
         r"\clearpage",
         extract("relay"),
@@ -133,7 +133,9 @@ The offline archives reproduce analyses of numerical grades. They contain no raw
             "trace dose certainty extra",
             end=r"\subsection{When neither proposal",
         ),
-        extract("public", "liststats listcontrasts listsize trimcomparisons trimlevels"),
+        extract(
+            "public", "liststats listcontrasts listsize trimcomparisons trimlevels"
+        ),
     ]
     # Allow double-column tables to share a page with the next subsection.
     return ("\n\n".join(parts).replace(r"\clearpage", "") + "\n").encode()

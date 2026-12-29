@@ -11,9 +11,9 @@ We train new models on this prose, either changing credit at the first differing
 \paragraph{A calculation and an explanation in one reply.}
 For the same training examples we now prepend the executed numerical trace to the explanation. We change the credit at one intermediate label on 634 eligible pairs. The model must produce the calculation, explanation and box from scratch. Grade the last number of its initial calculation (the \emph{draft}) separately from the box.
 
-The accuracy effect falls from \draftContrast{} points in the draft to \finalContrast{} in the box. In \vDrop{} of six comparisons the decrease is significant for both accuracy and the specified errors. This average could arise if every consequential change occurred on problems where the model ultimately failed.
+The accuracy effect falls from \draftContrast{} points in the draft to \finalContrast{} in the box. In all six comparisons the decrease is significant for both accuracy and the specified errors. This average could arise if every consequential change occurred on problems where the model ultimately failed.
 
-Let $A$ mean that all four boxes pass, across both training histories and both displays. We give zero to the draft contribution outside $A$ and keep the original denominator. Even this restricted contribution has positive lower endpoints for both measures in \vPassed{} of six comparisons (Table~\ref{tab:accepted}).
+Let $A$ mean that all four boxes pass, across both training histories and both displays. We give zero to the draft contribution outside $A$ and keep the original denominator. Even this restricted contribution has positive lower endpoints for both measures in all six comparisons (Table~\ref{tab:accepted}).
 
 \begin{table}[t]
 \tabhead\tight

@@ -32,7 +32,7 @@ def rebuild(ref, n):
     return arrays
 
 
-def make_tables(g, official, table, fmt, ci):
+def make_tables(g, official, table, fmt, ci, save):
     n = next((i for i in [3, 1] if (REPORT / BASE / f"release_{i}.json").exists()), 0)
     assert n == 3 or g.pilot
     notes = {"relayN": n}
@@ -48,6 +48,9 @@ def make_tables(g, official, table, fmt, ci):
         bank = []
         panels = []
         levels = []
+        effects = []
+        changes = []
+        figure = {}
         assert len(ref["inputs"]) == 8 * 2 * n
         for tag, h in ref["inputs"].items():
             path = (
@@ -109,6 +112,11 @@ def make_tables(g, official, table, fmt, ci):
                             + (" " + ci(p, "joint") if a != "independent" else "")
                         )
                 panels.append(row)
+                values = means[..., 0].mean(0)
+                effects.append(gaps.mean(0)[:, [0, 1]] * np.array([1, -1]))
+                changes.extend(values[:, 1].mean(1) - values[:, 0].mean(1))
+                if t == "gsm":
+                    figure[m] = values[:, :, 0] - values[:, :, 1]
                 levels.append(
                     line + [fmt(q) for q in means[..., 0].mean(0).reshape(-1)]
                 )
@@ -119,6 +127,30 @@ def make_tables(g, official, table, fmt, ci):
                 )
                 assert count == result["counts"][m][k]
                 notes["relay" + NAMES[m] + name] = count
+        for idx, arm in enumerate(("Linked", "Fresh")):
+            for endpoint, metric in enumerate(("Accuracy", "Error")):
+                notes["relay" + arm + metric] = fmt(
+                    np.mean(np.abs(np.array(effects)[:, idx, endpoint]))
+                )
+        notes["relayChange"] = fmt(np.mean(changes), 2)
+        notes["relayLow"] = fmt(min(changes), 2)
+        notes["relayHigh"] = fmt(max(changes), 2)
+        for h, letter in enumerate(("AB", "BA")):
+            selected = [v for v in bank if v[3] == letter]
+            notes["relayFirst" + letter] = fmt(
+                100 * sum(v[4] for v in selected) / (1069 * len(selected))
+            )
+            notes["relayMiddle" + letter] = fmt(
+                100 * sum(v[9] for v in selected) / sum(v[7] for v in selected)
+            )
+            for m in STUDENTS:
+                notes["relayGap" + NAMES[m] + letter] = fmt(figure[m][h, 0])
+                notes["relayShuffled" + NAMES[m] + letter] = fmt(figure[m][h, 1])
+        notes["relayMin"] = min(v[7] + v[8] for v in bank)
+        notes["relayMax"] = max(v[7] + v[8] for v in bank)
+        from lead import schematic
+
+        schematic(figure["o37"], save)
         table("relaybank", bank)
         table("relayest", panels)
         table("relaylevels", levels)

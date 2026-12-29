@@ -1,12 +1,12 @@
-# How Two Letters Seen Only by a Judge Shape a Student’s Mistakes
+# A Judge’s Option Labels Shape Arithmetic Errors Two Generations Later
 
-[Read the third working draft](shuffles/shuffles.pdf) · [Scope of its results](shuffles/README.md) · [Second draft](letters/letters.pdf) · [First draft](working/working.pdf) · [Research log](../../CAMPAIGN_V4.md) · [Blind review record](../../reviews/v4/VERSIONS.md)
+[Read the fourth working draft](generations/generations.pdf) · [Scope of its results](generations/README.md) · [Third draft](shuffles/shuffles.pdf) · [Second draft](letters/letters.pdf) · [First draft](working/working.pdf) · [Research log](../../CAMPAIGN_V4.md) · [Blind review record](../../reviews/v4/VERSIONS.md)
 
-A judge chooses between two successful calculations. A student learns to write their numerical steps. The student never sees the letters used for the choice. We ask whether changing those letters predicts which mistakes the student computes when the proposals disagree on new problems.
+Mistral Small chooses one of two correct calculations. A teacher learns to write the numbers from the chosen calculation and teaches a student on other problems. Swapping the judge's option letters changes which mistakes the final student computes. An independent shuffle at the second transition reduces this influence.
 
-All three dated drafts are unscored. The second introduced the judge experiment. The third asks how a judge's preference can survive three shuffles that look independent in pairs. [New results](../../results/v4/two_generations/reports/) test how far the effect survives when one student teaches another. These include a joint filter at both transitions. They cannot tell us how often a preference would recur in ordinary training.
+All four dated PDFs are unscored. The fourth leads with the [single-response experiment](../../prereg/v4_single_chain.md) and the [matched teaching chains](../../prereg/v4_two_generations.md). Both directions and the [judge forecasts](../../prereg/v4_judge_forecast.md) have three paired runs.
 
-The next manuscript will complete the repetitions for the [forecasts on four additional judges](../../prereg/v4_judge_forecast.md) and the [joint shuffle experiment](../../prereg/v4_joint_order.md). The forecasts were frozen before training students on those judges. The calibration uses the same evaluation questions. The three drafts and the [earlier program study](../branch/) remain separate.
+The next manuscript will include the remaining crossed and [joint shuffles](../../prereg/v4_joint_order.md), practice controls and [paired list reduction](../../prereg/v4_pass_length.md). The [earlier program study](../branch/) remains separate.
 
 ## Manuscript under development
 

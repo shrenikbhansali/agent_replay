@@ -27,21 +27,6 @@ Middle & Last & Fit & Letters & Judge first & Ties & Single & Ties & Single & Li
 
 \begin{table*}[t]
 \widerows\tight
-\tabfit{\begin{tabular}{@{}lllrr rr rr@{}}
-\toprule
-&&&\multicolumn{2}{c}{Linked}&\multicolumn{2}{c}{Independent}&\multicolumn{2}{c}{Linked $-$ Independent}\\
-\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
-Middle & Last & Test & Accuracy & Error & Accuracy & Error & Accuracy & Error\\
-\midrule
-\rows{relayest}
-\bottomrule
-\end{tabular}}
-\caption{Single responses. Effects $T$ of the original letter assignment on accuracy and specified mistakes when asked for work, and their reductions, in points. Intervals adjust for twelve comparisons per outcome.}
-\label{tab:relayest}
-\end{table*}
-
-\begin{table*}[t]
-\widerows\tight
 \tabfit{\begin{tabular}{@{}lllrr rr rr rr@{}}
 \toprule
 &&&\multicolumn{2}{c}{\textsc{ab} Linked}&\multicolumn{2}{c}{\textsc{ab} Independent}&\multicolumn{2}{c}{\textsc{ba} Linked}&\multicolumn{2}{c}{\textsc{ba} Independent}\\
@@ -56,5 +41,5 @@ Middle & Last & Test & First & Last & First & Last & First & Last & First & Last
 \end{table*}
 
 \paragraph{Tests.}
-For each display rule compute $T$ on the original disagreements for both accuracy and the specified mistake. Test Linked and the reduction from Linked to Independent separately. Use 10,000 paired resamples, keeping problems together across fits and fits across tasks. For each claim require positive adjusted lower bounds on both outcomes and a positive accuracy estimate in every fit on two or more benchmarks per direction. In \relayN{} paired runs the counts with OLMo and Qwen in the middle respectively are \relayOLMoLinked{} and \relayQwenLinked{} for Linked, and \relayOLMoReduction{} and \relayQwenReduction{} for reduction. Tables~\ref{tab:relaybank}--\ref{tab:relaylevels} report denominators, effects and absolute levels. The question pools are rich in ties by design. Differences from the matched experiment cannot isolate the effect of filtering because the amount and content of training also change.
+For each display rule compute $T$ on the original disagreements for both accuracy and the specified mistake. Test Linked and the reduction from Linked to Independent separately. Use 10,000 paired resamples, keeping problems together across fits and fits across tasks. For each claim require positive adjusted lower bounds on both outcomes and a positive accuracy estimate in every fit on two or more benchmarks per direction. In \relayN{} paired runs the counts with OLMo and Qwen in the middle respectively are \relayOLMoLinked{} and \relayQwenLinked{} for Linked, and \relayOLMoReduction{} and \relayQwenReduction{} for reduction. Tables~\ref{tab:relaybank}, \ref{tab:relayest} and~\ref{tab:relaylevels} report denominators, effects and absolute levels. The question pools are rich in ties by design. Differences from the matched experiment cannot isolate the effect of filtering because the amount and content of training also change.
 \fi

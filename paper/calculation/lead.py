@@ -25,7 +25,7 @@ BA = "#9F3C09"
 GRAY = "#445C68"
 
 
-def schematic(data, save):
+def schematic(gaps, save):
     import matplotlib.pyplot as plt
 
     fig = plt.figure(figsize=(3.22, 3.30))
@@ -55,39 +55,36 @@ def schematic(data, save):
         for k, (op, y) in enumerate((("6 × (7 + 3)", 0.736), ("6 × 7 + 6 × 3", 0.662))):
             text(left + 0.021, y, ("AB" if not j else "BA")[k] + ".", 8.2, True, clr)
             text(left + 0.115, y, op, 8.2, j == k, INK)
-    text(0.01, 0.556, "What the student learns to write", 9, True)
+    text(0.01, 0.556, "What the teacher learns to write", 9, True)
     text(0.238, 0.483, "10, 60", 9, True, AB, "center")
     text(0.754, 0.483, "42, 18, 60", 9, True, BA, "center")
     a.plot([0.015, 0.985], [0.421, 0.421], color="#B5C8CD", lw=0.85)
-    text(0.01, 0.353, "GSM8K", 8.3, True)
-    text(0.22, 0.353, "Advantage of correct proposal first", 7.95)
-    text(0.015, 0.285, "Student", 7.45, False, GRAY)
-    text(0.28, 0.285, "B above A", 7.45, True, BA)
-    text(0.751, 0.285, "A above B", 7.45, True, AB)
-
-    def pos(x):
-        return 0.565 + x * 0.0081
-
-    a.plot([pos(0), pos(0)], [0.055, 0.258], lw=0.8, color="#84A0A9", zorder=0)
-    text(pos(0), 0.027, "0", 7, False, GRAY, "center")
-    for r, y in zip(STUDENTS, (0.195, 0.094), strict=True):
-        row = data["ms24", r, "gsm"]["contrast"]
-        text(0.015, y, NAMES[r], 8.1, True)
-        u, v = (row["correct_" + h]["mean"] for h in ("BA", "AB"))
-        assert -34 < u < 0 < v < 42
-        a.plot([pos(u), pos(v)], [y, y], lw=1.15, color="#8EA4AB")
-        for val, color, marker, sign in ((u, BA, "s", -1), (v, AB, "o", 1)):
-            a.plot(pos(val), y, marker=marker, markersize=4.4, color=color)
+    text(0.01, 0.361, "Mistral → OLMo → Qwen", 8.9, True)
+    text(0.99, 0.361, "GSM8K", 8, False, GRAY, "right")
+    text(0.01, 0.302, "Qwen’s advantage when correct comes first (pp)", 7.9)
+    text(0.012, 0.235, "Student order", 7.7, False, GRAY)
+    for h, (clr, head) in enumerate(((AB, "A above B"), (BA, "B above A"))):
+        left = 0.345 + h * 0.33
+        text(left + 0.149, 0.235, head, 7.65, True, clr, "center")
+        for v, y in enumerate([0.148, 0.051]):
+            if not h:
+                text(0.012, y, ("Teacher’s", "Reshuffled")[v], 8.1, True)
+            a.add_patch(
+                plt.Rectangle(
+                    (left, y - 0.039), 0.30, 0.078, color=clr, alpha=0.09, lw=0
+                )
+            )
+            val = gaps[h, v]
             text(
-                pos(val) + sign * 0.026,
+                left + 0.15,
                 y,
                 ("{:+.1f}".format(val)).replace("-", "−"),
-                8.1,
+                9.6,
                 True,
-                color,
-                "left" if sign > 0 else "right",
+                clr,
+                "center",
             )
-    save("letters", fig)
+    save("relay", fig)
 
 
 def tables(g, official, table, fmt, ci, save):
@@ -239,7 +236,6 @@ def tables(g, official, table, fmt, ci, save):
                 values["front" + group + "Path" + tgt] = (
                     fmt(min(q)) + " to " + fmt(max(q))
                 )
-    schematic(ps, save)
     table("mainlabels", rows)
     table("pathletter", extra)
     table("pathlettercounts", events)
