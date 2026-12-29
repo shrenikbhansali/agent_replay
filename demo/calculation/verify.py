@@ -6,6 +6,7 @@ from pathlib import Path
 import json
 
 import evaluate
+import verified_answers
 import numpy as np
 
 import arithmetic_language as language
@@ -276,9 +277,9 @@ def score_checks(allow_pilot=False):
             if kind == "draft":
                 count = len(estimates["conflicts"]["C"]["fits"])
             assert count in (1, 3)
-            for row in estimates.values():
+            for name, row in estimates.items():
                 for field in row.values():
-                    assert len(field["fits"]) == count
+                    assert len(field["fits"]) == (2 if name == "lasttwo" else count)
     for m in ("o37", "qwen3"):
         for t in sizes:
             path = inputs[f"path-{m}-{t}"]
@@ -306,4 +307,5 @@ if __name__ == "__main__":
     toy()
     check_comparison()
     check_extra()
+    verified_answers.check_examples()
     score_checks(args.allow_pilot)

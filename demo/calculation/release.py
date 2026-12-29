@@ -41,6 +41,9 @@ def verified_release(pilot):
     for name in ("verify.py", "README.md", "evaluate.py", "score_fits.py"):
         data[name] = (pack.HERE / name).read_bytes()
     data["requirements.txt"] = b"numpy>=1.24\n"
+    data["verified_answers.py"] = (
+        pack.ROOT / "src/v4/verified_answers.py"
+    ).read_bytes()
     for k, v in data.items():
         if k.endswith(".py"):
             compile(v, k, "exec")

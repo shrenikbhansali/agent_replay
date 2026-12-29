@@ -627,6 +627,21 @@ def trace_values(x, pilot=False):
     return results
 
 
+def verification(x):
+    from verified_answers import align, concordance
+
+    selected = x["masks"]["hidden"]
+    side = x["masks"]["s0"][selected]
+    items = {
+        k: align(
+            np.stack([x["score"][a][k][:, selected] for a in ("forkF", "forkL")], 1),
+            side,
+        )
+        for k in ("yes", "bad", "draft", "draft_error", "path", "wrong_path")
+    }
+    return concordance(items)
+
+
 def summary(key, x, book, draws, folder=HERE):
     kind = key.split("-")[0]
     result = {}
@@ -637,7 +652,15 @@ def summary(key, x, book, draws, folder=HERE):
     if kind in ("grad", "adam"):
         return control(x, kind, draws)
     if kind in ("free", "word", "whole", "draft"):
-        return explanations(x, kind, draws)
+        results = explanations(x, kind, draws)
+        if kind == "draft":
+            y = verification(x)
+            results["verified"] = estimates(y, replicates=draws)
+            if len(y["draft"]) == 3:
+                results["lasttwo"] = estimates(
+                    {k: v[1:] for k, v in y.items()}, replicates=draws
+                )
+        return results
     if kind == "rules":
         t = key.split("-")[-1]
         return instructions(x, t.startswith("long"), t, draws)
