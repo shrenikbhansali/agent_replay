@@ -1,0 +1,29 @@
+\begin{abstract}
+A pairwise evaluation gives a reward model a point for scoring a correct answer above an incorrect one. Fix every question, answer, label and display frequency, including sides. On the GPQA portion of a released evaluation, changing only which answers meet permits \emph{every one of the $13!$ rankings} of 13 reward models, each with a five-point winning margin. Even if all 13 published scores must match exactly, every ranking of six further judges is possible on both GPQA and IFEval. The sharp guaranteed winning margins are 4.47 and 0.65 percentage points. These tests use model scores. Under uniform reassignment the runner-up among the original 13 overtakes the GPQA winner with probability only $1.4\times10^{-6}$. We show how to bound the discretion left by a benchmark release, when stronger controls fix the winner, and how to estimate average accuracy with a fixed comparison budget.
+\end{abstract}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/rank.pdf}
+\caption{One test puts last place first. Each point represents one reward model on the GPQA part of a supplemental metric in Preference Proxy Evaluations. The new pairs reverse all 77 strict comparisons and separate one tie. The winner leads by five points. The other 12 are one decision apart. The same test serves all models.}
+\label{fig:reverse}
+\end{figure}
+
+\section{Introduction}
+
+Suppose two labs agree on the questions, the generated answers and the correct labels for an evaluation. Each lab also checks that every answer appears equally often in both files, including repeats, and in the same proportions on the left and right. One lab reports that Athene 70B wins. The other reports that it places last. Can both be right?
+
+Figure~\ref{fig:reverse} gives an example using actual model scores. The labs differ only in which incorrect answer each correct answer faces. A reward model can reliably distinguish one pair of responses and find another pair difficult, even if it assigns the same score to each response every time. A comparison thus depends on \emph{who faces whom}. When we average a sample of pairs, the sampling decision can enter the ranking.
+
+We study this decision in Preference Proxy Evaluations (PPE), which proposes several ways of measuring reward models \citep{ppe}. Its supplemental pair accuracy places a reward model and a judge that must read two answers together on comparable footing. The public archive includes the sampled pairs, many other answers to the same questions, and the scalar models' scores. This lets us change the opponents in isolation. We reproduce the released accuracies. We make no claim of intentional test selection or of a problem with GPQA as a question set.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.96\columnwidth]{figures/toy.pdf}
+\caption{A and B pass, C and D fail. The two models' scores induce the orders at the bottom. In the first test R wins both decisions and S misses B versus D. In the second, S wins both and R misses B versus C. Each answer remains on the same side.}
+\label{fig:toy}
+\end{figure}
+
+There are three distinct questions. \emph{What is possible?} A separate construction for each model pair might require incompatible tests. We construct one file for each requested \emph{whole ranking}, and bound its winning margin. \emph{What should we expect?} We compute probabilities over legal assignments without score access. The same records that permit every ranking give a remarkably stable first place under this distribution. We also test assignments chosen using other models and measure the limits on three new reward models. \emph{What should evaluators do?} We give a variance calculation for spending a fixed comparison budget on the estimand of interest. It reveals a tradeoff between repeating the same pair to measure its order sensitivity and evaluating a new pair to estimate average performance.
+
+We ask three questions. \emph{What is possible?} Different wins against different rivals could require incompatible tests. We construct one test for each requested \emph{whole ranking}. We then require exact agreement with the released scores and see whether this fixes a ranking of new judges. \emph{What should we expect?} We compute probabilities without score access and test whether assignments chosen for some models affect others. \emph{What should evaluators do?} We derive a rule for spending a fixed comparison budget. We expected that changing opponents when exchanging sides would improve precision. On both benchmarks, all 15 contrasts between joint judges go the other way.

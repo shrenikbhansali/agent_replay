@@ -1,0 +1,47 @@
+\section{Separating a choice from its continuation}
+\label{sec:design}
+
+\paragraph{Task.}
+A writer sees a problem and two anonymous proposals. It can use either, repair either, or write another solution. We train with teacher forcing, feeding the complete reference prefix before each prediction. Greedy evaluation allows any output token. The writer receives neither the grade nor the identity of a solver.
+
+On a training problem with one passing proposal we always teach that solution. On a tie with two distinct passing solutions, call their tokenizations $x$ and $y$, including an end token. Write
+\[
+ x=u\,a\,v,\qquad y=u\,b\,w,\qquad a\ne b.
+\]
+Their shared prefix $u$ has length $j-1$. We call $j$ the \emph{first difference}. It depends on the question and tokenizer. It can be an end token if one answer extends the other.
+
+\paragraph{What can a tie rule change?}
+Fix the displayed prompt. If a collector chooses $x$ with probability $p$ and $y$ otherwise, for $0<p<1$, the next-token target at $u$ assigns mass $p$ to $a$ and $1-p$ to $b$. Every other visited prefix has only one possible next token. Varying $p$ therefore changes just one conditional target. It also changes how frequently the student receives loss on the two continuations.
+
+More generally, let $P,Q$ be target laws with common support on a finite set of terminated strings. For each prefix $s$, let $P(s)$ denote the mass of strings beginning there. By the chain rule,
+\begin{equation}
+ \KL(P\|Q)=\sum_{s\in B}P(s)\,\KL(P_s\|Q_s),
+ \label{eq:tree}
+\end{equation}
+where $P_s,Q_s$ are next-token laws and $B$ is the set of prefixes with multiple possible successors. With $m$ distinct strings, $|B|\leq m-1$ (Appendix~\ref{app:tree}). At a single-successor prefix the local divergence is zero. Real networks share parameters across prefixes. Reweighting how often they see an unambiguous continuation can still change their predictions elsewhere. We measure the two effects separately.
+
+\paragraph{Identical inputs.}
+Let $P_{xy}$ and $P_{yx}$ denote the two display orders. Every arm uses the same four teacher-forced sequences in the order below.
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Prompt & Target & Slot & Partner in batch\\
+\midrule
+$P_{xy}$ & $x$ & 1 & $P_{yx}, x$\\
+$P_{yx}$ & $x$ & 2 & $P_{xy}, x$\\
+$P_{xy}$ & $y$ & 2 & $P_{yx}, y$\\
+$P_{yx}$ & $y$ & 1 & $P_{xy}, y$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At each manipulated target position, we give its loss weight two in the presentation where the solution occupies the favored slot and zero in the other. All remaining weights are one. Within each two-row microbatch, each token of the same answer always has total weight two. Zero weight still leaves the token in the prefix for later predictions. Single winners use the same four rows with the sole passing answer duplicated and unit weights.
+
+\paragraph{Treatments.}
+Each treatment compares two training histories, F and L, initialized identically. F favors the first slot, L the last. \pall{} assigns credit from $j$ through the end, \pfirst{} only at $j$, and \prest{} strictly after $j$. We also move the intervention to $j+1$ when available in both solutions (\pnext). A symmetric control leaves all weights one. In the decisive comparison, \popp{}, F and L designate the preference at $j$. Every \emph{later} position favors the other slot. No arm changes the weight before $j$.
+
+Why is \pfirst{} different from its neighbor? Write $d(S)=z_a(S)-z_b(S)$ for the difference in the logits for $a,b$ after context $S$. At fixed parameters, the F minus L difference in summed loss for a \pfirst{} tie is exactly
+\begin{equation}
+ -2\big[d(P_{xy}u)-d(P_{yx}u)\big].
+ \label{eq:contrast}
+\end{equation}
+Each prompt has a common softmax normalizer, which cancels. A step later the two solutions have different prefixes. Their gradients need no longer oppose one another at a common decision. This calculation identifies the manipulated signal. Which signal will control an unseen answer after training is an empirical question.

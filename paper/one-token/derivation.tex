@@ -1,0 +1,42 @@
+\section{What the training contrast isolates}
+\label{app:tree}
+
+\paragraph{The choice set.}
+Use a fixed prompt and a prefix tree on a finite set of distinct possible target strings, each ending in a stop symbol that appears nowhere earlier. The leaves are the full strings. If a collector can choose any of $m$ different strings with positive probability, each conditional next-token decision has the outgoing tokens as its support. This describes a distribution supplied by the collector, with no restriction on what a trained model may predict.
+
+\paragraph{Proof of Eq.~\ref{eq:tree}.}
+The probability of a leaf $y$ equals the product of its conditional next-token probabilities. Expand the logarithm of the ratio of the two products in the divergence. Exchanging the finite sums over leaves and positions gives
+\begin{align*}
+ \KL(P\|Q)
+ &= \sum_s \sum_t P(st)\log\frac{P_s(t)}{Q_s(t)}\\
+ &= \sum_s P(s)\,\KL(P_s\|Q_s).
+\end{align*}
+The sums range over proper prefixes $s$ and supported outgoing tokens $t$. At a prefix with one successor, both distributions assign it probability one. These terms vanish. To count the remaining prefixes, let $d_s$ be the number of successors. Counting edges once from their parents and once by nonroot nodes yields
+\[
+ \sum_{s\text{ internal}}(d_s-1)=m-1.
+\]
+Each branching prefix contributes at least one unit. With two distinct accepted responses, the only branching prefix is their longest common prefix. If the two displayed strings encode identically, there is no such prefix. The argument assumes the two distributions have the same support. Direct comparisons between deterministic teachers can have infinite divergence. We compare those teachers through their training losses instead.
+
+\paragraph{A separate effect of visitation.}
+For a model distribution $M_\theta$ the token loss averaged over targets from $P$ is
+\[
+ \sum_s P(s)\, H(P_s,M_\theta(\cdot\mid s)),
+\]
+where $H$ is cross-entropy. Changing the collector can change $P(s)$ even when the next-token law $P_s$ is fixed. Only when all tokens after a choice are predicted perfectly does that part of the model loss vanish. A distributional identity about $P$ and $Q$ alone cannot tell us how stochastic gradient training will respond. The \prest{} treatment tests this source of influence explicitly.
+
+\paragraph{Proof of Eq.~\ref{eq:contrast}.}
+Let $\ell_t(S)$ denote cross-entropy with token $t$ after a prompt and response prefix $S$. The two terms of the F-minus-L comparison for the display $P_{xy}$ are
+\begin{align*}
+ &2\ell_a(P_{xy}u)-2\ell_b(P_{xy}u)\\
+ &\hspace{1em}=-2\big(z_a(P_{xy}u)-z_b(P_{xy}u)\big).
+\end{align*}
+The normalizer is common to both. The other order contributes $+2d(P_{yx}u)$, giving Eq.~\ref{eq:contrast}. The token-count divisor is fixed within the optimizer step. At $j+1$, the two contexts have different response prefixes, so there is no corresponding cancellation of the two log normalizers in general.
+
+\paragraph{Relation to ordinary target selection.}
+Consider each display separately. Up to $j-1$, the repeated targets have identical prefixes and tokens. If a single teacher selects a program deterministically and its whole loss is doubled, the common part is identical to the sum from two unit-weight copies. From $j$ onward this doubled teacher is exactly \pall{}. These losses therefore agree at fixed parameters absent stochastic layers and numerical differences. This statement holds at the level of a common sum over all four sequences. The optimizer, gradient clipping, batch grouping and normalization can matter in a comparison with other implementations.
+
+\paragraph{Effects at fixed parameters and after training.}
+The F-minus-L loss for \pall{} equals the sum of the \pfirst{} and \prest{} differences at the same parameters, with the same identity for their gradients. For \popp{} subtract the second difference from the first. The identity persists for one gradient evaluation. The parameters on the two trajectories need not agree after one update, and adaptive moment estimation is nonlinear. The measured interactions in Table~\ref{tab:factor} describe the trained writers.
+
+\paragraph{A minimal example.}
+For sequences $(a,b,c,\mathrm{end})$ and $(a,d,e,\mathrm{end})$, $j=2$. Show them in this order. The weights under opposed training favoring the first decision are $(1,2,0,0)$ on the first and $(1,0,2,2)$ on the second. Reverse the proposals and keep the targets in place. The weights now exchange, leaving total weight two at each token. The first answer still supplies the prefix containing $b$ when predicting $c$, even when the label $b$ itself receives zero weight.

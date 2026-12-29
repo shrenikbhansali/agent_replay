@@ -1,0 +1,24 @@
+\section{What if every published score matches?}
+\label{sec:calib}
+
+Consider a new lab reconstructing a test. In addition to all the exposure checks in Section~\ref{sec:design}, it runs the 13 original reward models. It gets exactly the published accuracy of \emph{each model}, down to the last correct decision. How much agreement does this buy on a new set of judges?
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/unchanged.pdf}
+\caption{\textbf{Thirteen scores match. Six ranks reverse.} Each of six judges reads every chosen pair in both orders. All 15 comparisons reverse on GPQA. Each adjacent gap on the new test is 0.859~pp. The 13 original reward models would give identical totals on the two tests.}
+\label{fig:match}
+\end{figure}
+
+\paragraph{Six new judges.}
+We score each possible pair on these rows with two sizes each of Qwen3 and OLMo, plus Mistral Small and Granite. A judge reads the responses together and selects A or B by next-token probability. Score both orientations, with half credit on ties. Use the mean. This removes the choice of side for each pair. The original reward models keep their original scoring rule. We require \emph{one} set of pairs for all 19 models. All statements condition on the measured grids. We added the score constraints after seeing the unconstrained results (Appendix~\ref{sec:joint}).
+
+\paragraph{Exact limits.}
+On both GPQA and IFEval, every one of the 720 rankings of the six judges is still possible. On GPQA the largest lead we can guarantee for \emph{any} requested order is $458/10{,}240$ or about 4.47~pp. Alternatively we can guarantee 88 units between every two neighboring ranks (Figure~\ref{fig:match}). On IFEval the corresponding guarantees are 67 and 12 units. Each is sharp. This construction uses many changes. The GPQA tests with a large lead replace a median of 1,394 of 2,560 opponents.
+
+We check each order by reconstructing all 19 scores. For sharpness we need to exhibit only one difficult order. Take a nonnegative weighted sum of the five required gaps. Add a signed combination of the changes in the 13 reference scores, which sum to zero under the constraints. Maximize separately per row to bound the weighted gap on \emph{every} admissible test. Appendix~\ref{sec:fixed} gives the integer certificates.
+
+\paragraph{A stronger check.}
+Require the reference scores to match the release on each question \emph{and generator} separately. Now Qwen3 14B must win on both tasks. Even this check leaves 245 GPQA rows with multiple assignments. The granularity of agreement matters.
+
+The striking changes above require information about the new judges. Reusing 14 GPQA tests chosen earlier with only scalar scores never changes their winner. These are tests of what a set of reported numbers can certify. They leave open how often rankings change by chance.

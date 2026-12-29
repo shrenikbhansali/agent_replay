@@ -1,0 +1,85 @@
+\section{Exchanging a single decision at inference}
+\label{app:exchange}
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrrrrr}
+\toprule
+& & \multicolumn{3}{c}{F} & \multicolumn{3}{c}{L} & \multicolumn{2}{c}{Order effect}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}
+Task and writer & Rule & First & Last & Mean & First & Last & Mean & $C$ & Interval\\
+\midrule
+\rows{dx_scores}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Execution accuracy in each order after an inference intervention.} First and Last index the slot of the passing suggestion. F and L refer to the credit at the first difference in \popp{} training. $C$ and intervals are in percentage points. Intervals resample three paired seeds and question clusters at the six-panel adjustment. Shared requires a match of both answer prefixes to the proposals. Output locates disagreement on the model's own answers.}
+\label{tab:dxscores}
+\end{table*}
+
+\paragraph{Assignment.}
+The inference study reuses the tasks, training banks and \popp{} recipe, with independent runs. Its new hypothesis concerns the position of a test-time intervention on a writer with fixed weights. Each run supplies its own free generations (Table~\ref{tab:dxscores}). Initialization digests match the original fits. None of the 24 final weight digests match. A repeat of the same training recipe need not reproduce model parameters bit for bit.
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+& & \multicolumn{3}{c}{All pairs} & \multicolumn{3}{c}{Unequal grades} & \multicolumn{2}{c}{Total passes} & \multicolumn{2}{c}{Joint}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
+Task and writer & Rule & $n$ & Move & Text & $n$ & Flip & Text & Up & Down & Yes & Rev.\\
+\midrule
+\rows{dx_pairs}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Paired counts.} Each problem gives one pair of display orders in each trained writer. Move counts deliberate exchanges of distinct tokens. Text requires an exchange of complete, different strings including termination. Flip exchanges the two grades. Up and Down count pairs where the number of passing outputs changes. Joint counts problems on which both trained writers exchange a success from their favored to their disfavored slot, or both do the reverse. Joint has half as many opportunities as the first $n$. There is no solo requirement. The two numerical controls have no deliberate token exchange.}
+\label{tab:dxpairs}
+\end{table*}
+
+\paragraph{Execution.}
+Tokenize the suggestions as candidate target sequences with the task wrapper and stop token. Compute $j$ on these tokens. Record the model's two free answers in opposite orders. In the same padded batch, clamp each reply to its own tokens strictly before $j$ and the other order's token at $j$. Continue freely with the original budget, prompt and attention context. Leave inactive rows unchanged by returning the original stored generations. Check the token IDs from a second allocation. Tables~\ref{tab:dxpairs} and~\ref{tab:dxdiag} give the denominators.
+
+\paragraph{Exact exchanges.}
+If the two prefixes before the exchanged step already differ, the full strings cannot exchange. We use \emph{grade} exchange for comparing steps. Two different programs can pass the same tests. An exact exchange is an additional, stricter measure of how closely the two trajectories follow the two inputs. Among 6,703 initial grade differences with two exact reproductions of the suggestions, 6,629 exchange grades. Among the other 299 differences, 276 do so. Conditional rates in this breakdown and the restriction to two active steps in the main text were calculated after the primary analysis.
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{lrrrrrr}
+\toprule
+& Free & Reversal & Half & Earlier & Later & Shared\\
+\midrule
+\rows{dx_test}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Directional comparisons for decoding.} Intervals on $C_{\rm free}$, $-C_j$, $-C_j-C_{\rm free}/2$, $C_{j-1}-C_j$, $C_{j+1}-C_j$ and $-C_{\rm shared}$. Units are pp. Every directional comparison clears zero in all three seeds and on the adjusted intervals. The signs persist under the alternate grades.}
+\label{tab:dxtest}
+\end{table*}
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrrrr}
+\toprule
+& &\multicolumn{3}{c}{Generations} & \multicolumn{2}{c}{Exchanges F} & \multicolumn{2}{c}{Exchanges L}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Task and writer & Rule & $n$ & Cap & Run & Pred. & Rev. & Pred. & Rev.\\
+\midrule
+\rows{dx_diag}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Outputs and exchange direction.} Cap counts exhausted budgets. Run counts SQL queries marked valid or APPS evaluations returning a grade with status \texttt{returned}. Pred.\ and Rev.\ are exchanges of grades in the predicted and opposite directions, one per two generations.}
+\label{tab:dxdiag}
+\end{table*}
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+Task and writer & Grade & $n$ & Free & $j-1$ & $j$ & $j+1$ & Output & Shared & Placebo & Rerun\\
+\midrule
+\rows{dx_grades}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Other grades.} Recompute $C$ after retaining questions where the alternate grade preserves both the conflict and which proposal passes.}
+\label{tab:dxgrade}
+\end{table*}
+
+\paragraph{Eligibility.}
+The Shared rule intervenes only when both replies reach $j$ along the common proposal prefix. Retain other replies unchanged. The Output rule uses the first \emph{generated} difference, including a possible stop. Both rules use the original denominator. Alternate grades use the restrictions in Table~\ref{tab:dxgrade}. We prespecified a positive free effect and a negative effect at $j$, plus comparisons with the adjacent steps (Table~\ref{tab:dxtest}). Only a completed three-seed comparison permits a directional claim.
+
+\paragraph{Numerical controls.}
+The first attempt failed an equality check on a no-op row regenerated alongside intervened rows. We amended the replay procedure before collecting a complete trial or reading scores. The placebo replays each active prefix with the writer's \emph{own} next token. The rerun repeats greedy decoding. Of 11,484 pairs, 74 had different tokens on rerun and nine on placebo. In a post hoc restriction to identical replies and grades on both controls, 6,861 of 6,957 initial disagreements still exchange grades.

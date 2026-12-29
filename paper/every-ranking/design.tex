@@ -1,0 +1,25 @@
+\section{What stays fixed}
+\label{sec:design}
+
+\paragraph{The public evaluation.}
+PPE collects sets of 32 responses from a single generator on a question. We call one question--generator combination a \emph{row}. The released accuracy test takes five pairs of responses with different correctness labels per row, randomizing sides \citep[Sec.~5.2.3]{ppe}. Figure~\ref{fig:toy} illustrates the issue with two pairs. With $m$ pairs, a row contributes $m$ binary decisions by each model. We use the release's right-hand choice on equal scores and repeat the main analysis with half credit.
+
+We work with all shared scalar reward models on the five available tasks, 13 models plus a verbosity control. All 70 task accuracies reproduce from the public files to within $10^{-10}$ as fractions. Exclude the control from the rankings. The 2,555 rows cover GPQA, IFEval, MMLU-Pro, MATH and MBPP+ \citep{gpqa,ifeval,mmlupro,math,mbpp,evalplus}. A question can occur with more than one generator. We give each row equal weight within a task. The five-task mean is our summary of these columns. PPE also evaluates other tasks, pooled discrimination, best-of-$K$ selection and downstream performance. We do not optimize those measures. Appendix~\ref{sec:archive} details coverage, error codes and exact score recovery.
+
+\paragraph{Legal assignments.}
+Treat each of the 32 slots as a distinct response even if two strings match. For every displayed comparison leave the correct slot where it is. Within a row, permute the five incorrect slots only among positions on the same side. Keep the multiset of counts of repeated pairs. For example, if one pair occurs twice and three occur once, every alternative must repeat one pair twice. Count a pair independently of its presentation order. Deduplicate identical assignments of incorrect slot indices to the five comparisons. The released test is always legal. On GPQA, 511 of 512 rows have alternatives, with 9,550 legal choices summed over rows.
+
+\paragraph{What an answer contributes.}
+Write $W^a_{ij}$ for model $a$'s credit when correct occurrence $i$ faces incorrect occurrence $j$, with sides fixed. An exchange of $j$ and $l$ across $i$ and $k$ changes the row score by
+\begin{equation}
+W^a_{il}+W^a_{kj}-W^a_{ij}-W^a_{kl}.
+\label{eq:rectangle}
+\end{equation}
+Terms depending on just one answer cancel. So do the corresponding terms in a difference between two models. This also explains why positional balancing alone need not fix a ranking. The relevant variation lies in how the effect of one answer depends on its opponent.
+
+Let $s_{ra}(u)$ count the decisions model $a$ gets right on row $r$ under legal assignment $u\in\goals_r$. For a test $U=(u_r)_r$, its score on $n$ rows is
+\begin{equation}
+A_a(U)=\frac{1}{5n}\sum_r s_{ra}(u_r).
+\label{eq:acc}
+\end{equation}
+To maximize $A_a-A_b$, choose a maximizer of the count difference separately on each row. Minimizing gives the other sharp endpoint. The calculation is cheap since $|\goals_r|\leq 120$. A ranking concerns many differences at once.

@@ -1,0 +1,54 @@
+\section{Tasks, grades and fitting procedure}
+\label{app:protocol}
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{llrrrrrrrrrrr}
+\toprule
+& & &\multicolumn{3}{c}{Questions}
+&\multicolumn{4}{c}{Response tokens}
+&\multicolumn{3}{c}{Common prefix}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-10}\cmidrule(lr){11-13}
+Source & Writer & Fit & Ties & Only A & Only B & Total & First & Next & Later & Empty & Med. & Mean\\
+\midrule
+\rows{training}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Actual training exposure in the token experiment.}
+Token counts include all four sequences per problem. First, Next and Later count positions with changed weights in each treatment. The last three columns describe the number of tokens before the first difference in each tie. A is OLMo~3~7B. B is Qwen3-8B on BIRD and Phi-4 on LiveCodeBench (LCB).}
+\label{tab:training}
+\end{table*}
+
+\paragraph{Chronology.}
+We had seen differences between training on whole solutions in different orders, including errors by writers that succeed without suggestions. We then specified the first-difference experiment before fitting it. After preliminary results we specified further tests of competing assignments, prefix dependence and practical training. Each tests a new intervention on previously studied cohorts. Comparisons involving \pall{} share controls. We fixed the transfer tests (Section~\ref{sec:transfer}) before generating proposals for them. We have used the MBPP+ task in other scoring research. We cannot rule out benchmark exposure during pretraining.
+
+\subsection{Proposals and grading}
+
+\paragraph{Training SQL.}
+Use up to 250 questions per database from BIRD training, with an executable reference and at least 20 such examples in the database. A hash split by database supplies a training bank of 2,117 problems. Both solvers see the schema, database name, question and evidence where available. A read-only execution on SQLite is graded using sorted rows, preserving multiplicity and column order, stringifying values and mapping nulls to empty strings. This is an operational definition of correctness \citep{suite}.
+
+There are 365 two-passer questions with distinct answer strings. Qwen alone passes 489 and OLMo alone passes 78. Shuffle within strata and take all distinct ties plus 78 from each sole-winner group. Shuffle together and discard the last record for complete optimizer steps. This yields 520 questions including 364 or 365 distinct ties depending on the seed (Table~\ref{tab:training}). Section~\ref{sec:use} includes 96 further cases with identical passing answers and restores all single winners.
+
+\paragraph{Evaluation SQL.}
+BIRD development has 1,534 questions from 11 databases. Spider development has 1,034 questions from 20 databases. Neither uses the writer training databases. The same solvers provide the two proposals. We replay against a fixed database snapshot and SQLite clock. BIRD compares row sets. Spider allows a consistent column permutation and preserves multiplicities and required row order. The stricter test preserves column order and multiplicities and respects an ordering requirement detected in the reference query. When the reference cannot execute, all candidates fail, including on the 18 such BIRD examples. The visible check uses executability without a reference. We make no official leaderboard comparison.
+
+\paragraph{Training Python.}
+The LiveCodeBench lite release at revision \texttt{0fe84c39} supplies 474 problems before May 2024 after deduplication by identifier and normalized title and a public-test compatibility filter. Proposals come from OLMo~3~7B and Phi-4 \citep{phi}. We use existing grades from public tests and up to 40 eligible private cases per problem. An input plus output of more than 200,000 characters is excluded. When private tests are unavailable the public grade suffices. There are 110 distinct ties, 25 wins by OLMo alone and 81 by Phi alone. We retain all 216. Four further identical ties enter the one-pass comparison.
+
+\paragraph{Evaluation Python.}
+The APPS training release at revision \texttt{21e74ddf} contains 5,000 problems. We take problems requesting a Python function with a matching starter signature, up to 4,000 characters of problem text, 6--100 well-formed cases and at most 64~KiB of serialized tests. Exclude contradictory repeated inputs, repeated source URLs or normalized problem statements and normalized matches to the LiveCodeBench training and development banks. In fixed hash order take the first 800 eligible problems for which a supplied reference passes the isolated execution check. These are function problems from Codewars. The proposers stay fixed. Accuracy on this subset cannot estimate performance on all APPS problems.
+
+Our public screen on APPS is simulated. It runs only the first two stored cases in a separate invocation. The writer sees the task statement and starter code, which can include examples. It receives no separate tests. We grade on every case and repeat each evaluation. The numeric tolerance for floating point outputs is $10^{-7}$ relative or absolute. Integers and booleans require exact values, with type checks for booleans. The strict evaluation disables numeric tolerance. Replay uses a second independent execution.
+
+\paragraph{Answer extraction.}
+We remove outer whitespace and a surrounding SQL fence and require an end token for SQL. For Python we prefer the last complete fenced answer and use a deterministic code extractor otherwise. A Python response reaching the cap can still contain executable code. Copy denotes a nonempty identical extracted program after outer whitespace removal. We do not equate formatting variants. The response budget is 224 tokens for SQL and 640 for APPS. Header experiments allow two additional tokens.
+
+\subsection{Fitting and replication}
+
+\paragraph{Optimization.}
+We train rank-16 LoRA adapters with scale factor two on the query, key, value, output, gate, up and down projections. The base weights remain frozen. Each arm starts with the same adapter initialization within a seed. We use AdamW with zero weight decay, peak learning rate $10^{-4}$, linear warmup over 5\% of updates rounded down, then cosine decay to 10\% of the peak. We clip the global gradient norm at one and use no dropout. The loss sums weighted response-token cross-entropies and divides by the unweighted response-token count in the optimizer batch. We include the end token. The token study has two problems per update, 260 updates in SQL and 108 in Python. The two-decision prefix study has eight rows per problem and one problem per update. The one-pass study has four problems and four sequences per update.
+
+We use native chat templates, with optional reasoning disabled on Qwen3. All primary token-study sequences fit in 8,192 tokens. Adapters remain attached at inference for these experiments. Section~\ref{sec:transfer} reports a separate comparison with merged weights. We use greedy decoding with left-padded batches on H100 and H200 GPUs. Greedy replay can differ across runs. We check input, weight, order and initialization digests and verify that the per-token constraints hold. Independent CPU allocations reconstruct the inputs and execute the saved responses.
+
+\paragraph{Seeds and intervals.}
+Token and opposition comparisons use 142701--142703. Prefix experiments use 153301--153303 and the single-presentation study uses 152101--152103. Each panel weights its problems equally. We draw the original number of database or problem clusters with replacement and keep all their examples, then independently draw paired fit indices with replacement. Use common draws across arms and conditions. The primary intervals in Section~\ref{sec:results} and Appendix~\ref{sec:link} use the $0.025/6$ and $1-0.025/6$ quantiles. For order minima in Section~\ref{sec:use} we instead keep the fitted policies fixed and recompute both order scores and the minimum inside each cluster draw. The correction applies across six panels for one comparison at a time. It does not cover the entire research program.

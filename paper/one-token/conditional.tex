@@ -1,0 +1,83 @@
+\section{Conditional credit at two decisions}
+\label{app:conditional}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrrrr}
+\toprule
+&\multicolumn{2}{c}{Program $C$}&\multicolumn{2}{c}{Tag $C$}&\multicolumn{2}{c}{Forced tag}&\multicolumn{2}{c}{Program change}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Panel & Ind. & Link & Ind. & Link & Ind. & Link & Effect & Adj.\ interval\\
+\midrule
+\rows{tags}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Independent and linked assignments, all three seeds.} Program $C$ uses correctness. Tag $C$ uses whether the writer emitted the passing proposal's tag. Forced tag is the accuracy difference after supplying that tag versus the other. Program change subtracts the first program column from the second, so its range is $[-200,200]$~pp.}
+\label{tab:tags}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{llrrrrrrr}
+\toprule
+& &\multicolumn{2}{c}{Program $C$}&\multicolumn{3}{c}{By fit}&\multicolumn{2}{c}{Forced tag}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+Panel & Credit & Avg. & Interval & 1 & 2 & 3 & Avg. & Interval\\
+\midrule
+\rows{link_seeds}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Sign and heterogeneity.} Every sign of the free program effect agrees within a condition. Magnitudes vary. Intervals account for six panels per contrast.}
+\label{tab:tagfits}
+\end{table*}
+
+\paragraph{Implementation.}
+In a tie, index the slot of the proposal that owns a tag by $h$ and the slot of a target body by $b$. Each display occurs with each possible combination of tag and body. Set $p_s=3/4$, $p_{1-s}=1/4$ and $q_h=1-p_h$. For a row $(h,b)$ the weights at the header and first program difference are
+\begin{align*}
+ w_{\text{tag}}&=2p_h,\\
+ w_{\text{program}}&=
+ 4q_b\big[\rho\,\ind(h=b)+(1-\rho)\,\ind(h\ne b)\big].
+\end{align*}
+Every other position, including the header newline, has weight one. The tag and newline each occupy one token. A tie has two different bodies by construction. We duplicate the sole winner when there is one, giving every position unit weight. Each optimizer step contains one complete problem. The held-out conflicts retain their original proposal texts and both presentations. The prompt asks for a tag and then a program and permits either tag before any program.
+
+\paragraph{What is matched.}
+For one prompt, summing over the two tag prefixes gives $4q_b$ at the decision for body $b$. The total weight at that output position is four, the original number of rows. Every value of $\rho$ gives the same weighted target tokens at each position within each prompt, and reversing the display exchanges the assignment to proposal identities. The row totals across the two prefix contexts at the program decision can change. In particular, the tag law at the first prediction need not be the same as the tag frequencies weighted by the program loss. This intervention isolates a conditional assignment in the teacher-forced objective. It can require token-dependent weights.
+
+\paragraph{Implications for greedy generation.}
+The idealized learner in Eq.~\ref{eq:odds} can fit each conditional distribution separately on the observed inputs. On a training tie, unambiguous program prefixes before and after the first difference give single-target predictions. At the first difference following the less preferred tag the odds for $s$ become $(1-\rho)/(3\rho)$, at most $1/3$ for all tested link strengths. The change in conditional preference is concentrated at the other tag. The prefix experiment measures generalization to a different program pair with just one passing solution.
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{llrrrrrrrrr}
+\toprule
+& &\multicolumn{5}{c}{Free response}&\multicolumn{4}{c}{Forced response}\\
+\cmidrule(lr){3-7}\cmidrule(lr){8-11}
+Panel & Credit & Tag & Follows & Copy & Match & Pass & Match & First $C$ & Last $C$ & Avg.\ $C$\\
+\midrule
+\rows{behavior}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{What follows the tag.} Tag means a recognized header. Follows means the tag of the historically favored position. Copy counts any program matching either proposal. Match requires an exact copy of the program owning the emitted or supplied tag. Pass averages accuracy across both orders and histories. First and Last $C$ compare the histories while fixing the header to that of the first or last proposal respectively in both. Rates in percent, contrasts in pp.}
+\label{tab:tagbehavior}
+\end{table*}
+
+\paragraph{Conditioning versus intervening.}
+A free writer may choose the passing tag because it already selected a passing program. We instead present each given tag and a newline as an assistant prefix, after the identical prompt, and generate freely from there. For comparison under the same header, we force both writers to use the tag attached to slot one and compare their order gaps. We repeat for slot two. Table~\ref{tab:tagbehavior} gives the two contrasts and their average. Larger effects of passing versus failing headers coexist with smaller differences between histories given the same header in the linked case. This result does not identify natural indirect effects or an internal variable encoding intent.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+& \multicolumn{5}{c}{Program $C$ at $\rho$} & \multicolumn{5}{c}{Tag $C$ at $\rho$}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+& $4/8$ & $5/8$ & $6/8$ & $7/8$ & $8/8$ & $4/8$ & $5/8$ & $6/8$ & $7/8$ & $8/8$\\
+\midrule
+\rows{tag_curve}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Five strengths of association.} First seed only, including at the two endpoints. All entries are contrasts in pp. The denominator eight gives the integer grid of possible link weights in the protocol. The third column in each block has equal conditional credit for the two competing body tokens after the favored tag.}
+\label{tab:curve}
+\end{table*}
+
+\paragraph{Five levels.}
+The effect changes sign between $5/8$ and $7/8$ in every panel (Table~\ref{tab:curve}). Every program curve increases at each adjacent step. At the central setting the estimates range from $-6.5$ to $+12.1$~pp. The first seed also shows why the corresponding tag effect alone is uninformative. On Qwen Spider it stays at 100~pp across the entire sweep. This is a descriptive comparison. The theoretical threshold applies to training ties at an unrestricted optimum.

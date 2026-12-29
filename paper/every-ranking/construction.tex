@@ -1,0 +1,78 @@
+\section{Finding and checking a common test}
+\label{sec:construct}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Requested winner & Other 12 initially & Runner-up finally & Winner & Winner (\%)\\
+\midrule
+\rows{origin}
+\bottomrule
+\end{tabular}
+\caption{The 13 base scores on GPQA. Values count correct decisions out of 2,560. The winner's count is constant throughout its family. Before the switches its lead is 139. Afterwards the lead is 128, irrespective of the order requested for the remaining 12.}
+\label{tab:origin}
+\end{table*}
+
+\paragraph{Enumerating legal tests.}
+One implementation splits the comparison positions according to the side of the incorrect response. It permutes each set independently, discards duplicate vectors and compares the multiplicities of unordered slot pairs to the original. A second enumerates all $5!$ permutations, discards those violating side or repetition constraints and reconstructs count vectors directly from scores. Each row always has at least the original assignment. In all integer problems the absolute contribution of that assignment, including a row with no alternative, remains in the score.
+
+For the equal-task mean, let $N$ be the least common multiple of the five row counts. Multiply each row's counts by $N/n_t$ for its task $t$. With $T$ tasks, divide final counts by $5NT$. Half-credit comparisons double the integer scale and denominator. All checks below use the corresponding units. Reference ties are ordered by sorted archive name before reversal. In counts of strict inversions and reversal probabilities we treat ties separately.
+
+\paragraph{Switch search.}
+For a legal row choice $u$, let $s_r(u)$ be its vector of scores. Consider a fixed choice $(u,u)$ and every ordered pair $(u,v)$ with $s_r(v)-s_r(u)=e_i$ for a coordinate $i$. A fixed choice gets no owner. A switch is owned by $i$. One may also allow a common additive shift, checking differences after subtracting a reference coordinate. Our reported GPQA certificates have no such shift.
+
+Use one binary variable $x_{rc}$ per available choice or switch $c$. Exactly one must be active on each row. The base score is $b=\sum_{rc}x_{rc}s_r(u_c)$. The number of active switches with owner $i$ is $h_i$. To certify a requested winner $w$, require $h_w=0$, $h_i=11$ and $b_w-b_i=139$ for $i\ne w$. Table~\ref{tab:origin} gives the solutions. Note that a different winner can use an entirely different base test.
+
+\paragraph{A simpler certificate.}
+We also find a single assignment at which every model has 1,407 correct decisions and 12 disjoint switches per model. Giving each 0 through 12 additional correct decisions in the requested order proves attainability of every strict order at unit spacing. A separate search under half credit achieves the same with a tied origin at 1,417 correct-equivalent decisions, adding one whole decision per switch. The different tie rules have different certificates. We have established the sharp five-point guarantee only for the released scoring rule.
+
+\paragraph{Three steps throughout.}
+Partition the requested order into a group of six and a group of seven. For a given membership of the top six, require the base score for that group to be 21 decisions above the other group's. Reserve 15 switches per top model and 18 per bottom model. There are $6\cdot 15+7\cdot 18=216$ distinct rows with switches. Completing the bottom group with increments $0,3,\ldots,18$ brings its highest member within three decisions of the top group's origin. Give the top group the increments $0,3,\ldots,15$. The step is three at every boundary, including the group boundary. We verify a solution for every choice of group membership. We claim no optimality of the universal spacing of three.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Step & Gap (pp) & Rows & Rows (\%) & Pairs\\
+\midrule
+\rows{cost}
+\bottomrule
+\end{tabular}
+\caption{Reversing the entire released GPQA order with a required minimum step between adjacent ranks. Row edits are exact minima. Pairs counts individual comparison changes in the displayed witness with that many edited rows, without a separate optimality claim.}
+\label{tab:cost}
+\end{table}
+
+\paragraph{Exact margins.}
+Let $D_r(u)$ be the vector of row differences, either the desired leader against all rivals or each adjacent difference in the requested order. With a common choice per row, a feasible test with $\min_j\sum_r D_{rj}(u_r)\ge d$ certifies margin $d$. For any vector $\lambda\ge0$ of integer weights with positive sum, a valid upper bound on this margin is
+\[
+\left\lfloor\frac{\sum_r\max_u \lambda^\top D_r(u)}
+{\sum_j\lambda_j}\right\rfloor .
+\]
+This follows by bounding the minimum by the weighted mean. We solve a linear relaxation to suggest weights, scale and round them, then check the displayed bound by integer arithmetic. In particular a numerically infeasible search does not count as proof of an impossible ordering.
+
+\paragraph{Exact edit cost.}
+Let $c_r(u)$ flag a change to the row. For any integer multipliers $\lambda\ge0$ and integer $B>0$, the minimum number of edits for a feasible margin $d$ is at least
+\[
+\left\lceil\frac{d\sum_j\lambda_j+\sum_r h_r}{B}\right\rceil
+\]
+with $h_r=\min_u\{Bc_r(u)-\lambda^\top D_r(u)\}$.
+Indeed a feasible solution makes every total difference at least $d$. The same calculation with each row's actual choices then bounds its edit cost below. At unit spacing the verified lower bound for reversing the GPQA order is $\lceil168.632653060\rceil=169$. Table~\ref{tab:cost} shows the primal costs matching the integer bounds at all eight spacings. The upper margin certificate excludes nine. Separately we requested 128 orders using PCG64 seed 221149, optimizing each with its own common test. We use the realized integer gaps as lower bounds even when a fractional relaxation leaves room for improvement.
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+&\multicolumn{7}{c}{Models that can win at each lead (pp)}&\multicolumn{3}{c}{Minimum row edits}\\
+\cmidrule(lr){2-8}\cmidrule(lr){9-11}
+Task & $>0$ & 0.10 & 0.25 & 0.50 & 1 & 2 & 5 & $>0$ & 1 & 5\\
+\midrule
+\rows{margins}
+\bottomrule
+\end{tabular}
+\caption{Varying the required lead. Edits refer to any new strict winner with this margin. A dash means that no challenger can reach the requested lead. We round each minimum lead up to attainable integer units. The original winner counts in the left block.}
+\label{tab:margins}
+\end{table*}
+
+\paragraph{Practical size of a lead.}
+Table~\ref{tab:margins} counts strict winners at increasingly demanding margins. It is possible to change the five-task winner with 337 edits. Requiring a five-point advantage raises the cost to 976. Conversely, the five-point lead on GPQA can be attained by some new winner with 110 changes, a different optimization problem from the universal ranking construction. Integer witnesses and inequality checks settle the original-scoring table. We retain failed and incomplete auxiliary searches in the machine-readable records.

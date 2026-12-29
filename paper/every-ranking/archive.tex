@@ -1,0 +1,40 @@
+\section{Reconstructing the public scores}
+\label{sec:archive}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Task & Rows & Prompts & Flexible & Choices & Reuse & Repeat & Text & Errors\\
+\midrule
+\rows{archive}
+\bottomrule
+\end{tabular}
+\caption{Archive coverage. Prompt strings are counted after whitespace normalization. Flexible counts rows admitting several assignments. Choices sums the number of assignments over rows. Reuse indicates a repeated slot among ten endpoints, Repeat a repeated pair, and Text any repeated string among all 32. Errors counts score entries.}
+\label{tab:arch}
+\end{table*}
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Archive name & GPQA & IFEval & MMLU-Pro & MATH & MBPP+ & Mean\\
+\midrule
+\rows{models}
+\bottomrule
+\end{tabular}
+\caption{Reproduced accuracies (\%) in the task files. The last row is the length control. Mean is our unweighted five-task summary. Every value is computed from individual decisions.}
+\label{tab:roster}
+\end{table*}
+
+\paragraph{Scope.}
+We use the public result archive for Preference Proxy Evaluations \citep{ppe}. The files used here correspond to the five best-of-$K$ tasks with shared per-response scores and comparison indices. We take all shared models in those files. The public summary lists an additional Qwen2.5-Math-RM-72B result for MATH without a corresponding member in this archive. We exclude it throughout. We neither select models by the size of the reversal nor collapse related checkpoints into families. The choice to investigate whole rankings on GPQA followed examination of the pairwise ranges.
+
+\paragraph{Verification.}
+We pin the archive, reference results and scorer. We align records by question identifier and generator, checking label arrays, displayed pairs, and, when available in multiple files, the input text. The four generators are Meta-Llama-3-8B-Instruct, Claude 3 Haiku, Gemma 2 9B IT and GPT-4o mini. Table~\ref{tab:arch} summarizes 42,874 feasible row assignments. A slot means a particular generation index within a single row. For all 12,775 decisions per model the two labels are Boolean and differ. Each assigned incorrect occurrence is checked against the correct slot in the released presentation.
+
+Of all score values, 64 are marked as errors, all in the Nemotron file family. We replace each with the lowest finite score in its file, following the released code. There are 998 equal-score decisions among the original models on the original assignments, and 1,072 with the length control. Both the vectorized rule and a literal comparison of the two Boolean labels and two model scores reproduce Table~\ref{tab:roster}. The arithmetic bounds condition on these archived values. They do not certify the numerical stability of scoring the same strings again.
+
+\paragraph{Files for reproduction.}
+Our artifact provides a small standalone proof program and an extended audit. The former needs only the pinned release, Python, NumPy and SciPy. It enumerates the legal choices and builds all 13 winning certificates, then tests orders supplied by the user. The extended programs also reconstruct the task tables, verify the optimizer output, compute the randomization probabilities and verify the figures. The builder checks content hashes and arithmetic relations before typesetting. Witnesses containing comparison indices can be reconstructed locally. An optimizer time limit can leave the search unresolved. A successful witness is checked without a numerical solver.
+
+The source pins are the \href{https://huggingface.co/datasets/lmarena-ai/ppe-result-data/tree/e12638f5e3751057068947cae94afa75a6511cbe}{PPE archive}, the \href{https://huggingface.co/spaces/lmarena-ai/preference-proxy-evaluations/blob/ebb58d8d8e5927d6ca61e5a381d8ba8d9dcef9a8/results.json}{corresponding reference results}, and the \href{https://github.com/lmarena/PPE/blob/d10a92f851655d2176a1a7bf2ac7d0ca70746ccd/utils/scorers.py}{scoring implementation}. The manifest includes the two SHA-256 file digests, task-level results, code versions for the proof checks and digests for all exhibits. We read the data as files and run our own indexing and analysis.

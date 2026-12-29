@@ -1,0 +1,56 @@
+\section{One decision against its continuation}
+\label{sec:results}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/effects.pdf}
+\caption{\textbf{Where training credit changes test behavior.} Each point is half the difference in order gaps between two fits, averaged over three seeds. Zero means the training histories have the same gap. Left, we vary which tokens receive the assignment. Right, all decisions favor the same slot (All) or every later one favors the opposite slot. Whiskers show paired intervals adjusted for six panels per contrast.}
+\label{fig:effects}
+\end{figure*}
+
+\paragraph{Two domains, two families.}
+We train Qwen3-8B and OLMo~3~7B instruction models \citep{qwen,olmo} for one epoch with rank-16 adapters \citep{lora} and three paired seeds. SQL writers train on 520 BIRD questions and review proposals from the two backbones on BIRD and Spider development databases \citep{bird,spider}. We deliberately retain many ties, about 70\%. Python writers train on 216 LiveCodeBench problems (110 ties) and review OLMo and Phi-4 proposals on 800 function problems from the APPS training split \citep{lcb,apps,phi}. These new training comparisons use development cohorts we studied earlier. Section~\ref{sec:transfer} changes both the tasks and the proposers.
+
+\paragraph{Where it matters which proposal the writer follows.}
+Exactly one proposal passes on 460 BIRD, 305 Spider and 192 APPS problems. We evaluate every writer on every such conflict under both orders and with no suggestions. The two orders use the same candidates. These are conditional accuracies. Section~\ref{sec:use} returns to complete workloads.
+
+For writer $H$, let $G_H$ be accuracy in percentage points (pp) with the passing proposal first minus accuracy with it last. For treatment $h$ define
+\begin{equation}
+ C_h=\tfrac12(G_{h,\mathrm{F}}-G_{h,\mathrm{L}}).
+ \label{eq:gap}
+\end{equation}
+If the two writers always follow their assigned slots, $C_h=100$. If both ignore proposals or always select the same slot, $C_h=0$. The sign indicates which history gains more from putting the passing answer first. The magnitude measures sensitivity to training. We report absolute accuracy separately.
+
+We resample databases or APPS problems and independently paired seeds 10,000 times. Each contrast uses two-sided 99.167\% intervals for six panels. We require the adjusted interval and all seeds to have the predicted sign. The two SQL panels share fits. Our tests are within panels, with no assumption that the panels are independent. Three seeds give limited information about run variability.
+
+\paragraph{One token suffices.}
+In SQL, \pfirst{} changes the assignment on 1.79--1.84\% of supervised tokens. In Python it changes 0.31\%. Yet $C_{\pfirst}$ ranges from 35.1 to 74.5~pp (Figure~\ref{fig:effects}). The lower bounds of $C_{\pfirst}-C_{\pall}/2$ are positive in all six panels. This is the prespecified test of retaining most of the order effect. A small fraction of labels need not represent a small fraction of the training gradient.
+
+\paragraph{Specificity.}
+Move the intervention one token later. The largest estimated $C_{\pnext}$ is 3.4~pp. Every adjusted interval for $C_{\pfirst}-C_{\pnext}$ lies above zero. Weighting \emph{all} the later tokens alone gives $C_{\prest}$ between $-2.1$ and $4.9$~pp. The effects can be measurable, and separately trained effects need not add up (Appendix~\ref{app:controls}).
+
+\paragraph{Make the two signals disagree.}
+For every first difference, we can assign the other slot 30--31 continuation tokens on SQL and 109--110 on Python. In all six panels $C_{\popp}$ exceeds zero and half of $C_{\pall}$ under the same tests. The order effect follows the first difference even under active counterpressure. This is a statement about the direction of an accuracy gap. It does not imply that an early token determines every program.
+
+\begin{table}[t]
+\tabhead\tight
+\begin{tabular}{lrrrrr}
+\toprule
+Credit & Solo & Pair & Rev. & Copy & All six\\
+\midrule
+\rows{events}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Paired errors.} Out of 5,742 problem--fit pairs, both writers pass alone (Solo), then each succeeds only in its predicted order (Pair), or only in the reverse (Rev.). Copy requires both errors to reproduce the failing suggestion. All six additionally requires the other four responses to reproduce the passing one.}
+\label{tab:events}
+\end{table}
+
+\paragraph{Can a writer solve the problem it gets wrong?}
+Consider all six answers from a pair of trained writers. Both must solve the problem unaided. F must pass only when the passing program comes first, and L only when it comes last. We count this conjunction and its mirror over all problems. It compares the same problem within each pair of fits. It cannot establish what a model knows while reading a suggestion.
+
+Under \pfirst{} we find 1,034 events and no mirrors (Table~\ref{tab:events}). In 998 events both writers reproduce the failing suggestion. In 145 even the two unaided answers match the supplied passing program. Keep only one count per distinct problem across all six fit pairs. The event occurs on 188 BIRD, 168 Spider and 100 APPS problems, 456 in total. Of these, 101 occur in both model families and ten in every fit. The counts fall to two distinct problems with \pnext{} and eight with \prest{}. Differences in solo ability matter for the opportunity to see such an event. The latter treatments actually have \emph{more} joint solo successes.
+
+On 392 conflicts both queries execute or both programs pass the two visible tests. \pfirst{} still produces the paired error with two exact wrong copies on 205 distinct problems (Table~\ref{tab:visible}). A rule that rejects proposals failing this screen could not separate these pairs.
+
+\paragraph{Larger writers.}
+We see the same direction in nine single-seed comparisons at larger scales. We use the 14B version of Qwen3, Mistral Small 24B and the 32B version of OLMo~3.1 \citep{mistral,qwen,olmo} (Table~\ref{tab:scale}). Mistral on APPS loses 24.2~pp of the contrast under opposition and passes no problems alone in either opposed fit. We therefore have no evidence of losing a correct unaided solution in this panel.

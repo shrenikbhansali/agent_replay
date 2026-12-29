@@ -1,0 +1,40 @@
+\section{What if nobody chose the winner?}
+\label{sec:sampling}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/scope.pdf}
+\caption{\textbf{Two experiments on the same files.} A. Gaps attainable by choosing opponents with access to scores, against the scale of uniform reassignment. The short segments show dispersion, not confidence intervals. One pair of models is tracked per task. B. Count of model pairs permitting either strict order when optimized separately (blue) and expected strict reversals on one uniform test (orange). GPQA has one original tie, which cannot count as a strict reversal.}
+\label{fig:scope}
+\end{figure*}
+
+\paragraph{Uniform assignments.}
+Draw one legal vector of incorrect slots uniformly and independently for each row. Share the test among all models. This is a stated reference distribution conditional on the released occurrences and constraints. It need not be the original sampling process. A pair's difference is a sum of independent integer contributions. Convolving their distributions gives its win, tie and loss probabilities without simulations. Summing strict reversal probabilities gives the expected number of reversals on one test, even though the pairs are dependent.
+
+Figure~\ref{fig:scope} shows why the distinction matters. On GPQA the released leader's gap over the runner-up spans $-9.69$ to $+14.53$ pp. Yet its mean under uniform reassignment is $+2.19$ pp, with a standard deviation of $0.47$. The runner-up wins strictly with probability $1.41\times10^{-6}$. The chance that \emph{any} rival beats the leader lies between this value and $1.52\times10^{-6}$ by a union bound. On IFEval the corresponding bounds are 1.17\% and 2.02\%. In the five-task mean, 76 of 78 pairs admit both orders under optimization. Expect 1.06 reversals on a uniform assignment.
+
+\paragraph{Tests chosen by other models.}
+Score access is a continuum. An evaluator might try to select difficult comparisons using unrelated judges. We chose five of the original models by a fixed index rule, then made the test as hard or easy as possible for them. Among the eight others, just one of 28 comparisons in the five-task mean flips. A more informed rule learns how each model pair responds to opponents on four tasks. It uses the other models to choose opponents on the held-out task. The predicted direction of movement holds for 72 of 78 contrasts in the mean, with 11 strict reversals. Each pair gets its own tests here. The median induced change is 1.64 pp, only 7\% of the available range by the median fraction. Appendix~\ref{sec:transfer} explains these exploratory checks and their limits.
+
+\paragraph{New answers versus new opponents.}
+So far, even the random assignments kept the same response occurrences. To measure how much of sampling noise comes from the opponents, return to the 32 slots. On each row draw five correct and five incorrect slots independently with replacement, pairing by draw index and independently randomizing sides. Our target is the within-row fraction of all correct--incorrect slot pairs won, with half credit on ties, averaged over rows. This differs from PPE's pooled AUC.
+
+For scalar reward models, condition on both lists and the side of each occurrence. Average each correct occurrence against every compatible incorrect occurrence, weighting each side by its frequency. This conditional expectation has no larger variance than the raw average. Conditioning only on the two lists gives the full $5\times5$ cross, averaging over sides as well. Both estimators use the original scalar scores. They average over a sampling design without a fixed pair-repeat histogram. Appendix~\ref{sec:variance} derives their exact design variances.
+
+\begin{table}[t]
+\tabhead
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}lrrr@{\hspace{9pt}}rrr@{}}
+\toprule
+& \multicolumn{3}{c}{SD (pp)} & \multicolumn{3}{c}{Reversals}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Task & Raw & Side & All & Raw & Side & All\\
+\midrule
+\rows{compact}
+\bottomrule
+\end{tabular}
+\caption{Fresh draws from all slots. Median standard deviation over 78 score differences and mean strict reversals relative to the full-slot ranking in 5,120 draws. Side crosses compatible occurrences. All crosses both lists and averages the two orientations.}
+\label{tab:redraw}
+\end{table}
+
+Across original-model contrasts in the five-task mean, the two conditional averages remove a median 22.8\% and 30.3\% of raw variance. The effect on ranking depends on the gaps (Table~\ref{tab:redraw}). On 5,120 fresh draws the raw GPQA leader agrees with the all-slot leader 99.58\% of the time. On IFEval the all-slot gap between first and second is under 0.002 pp. Agreement there is only 38.85\%, rising to 41.28\% when averaging all observed occurrences. The estimated loss in \emph{pair} accuracy drops from 0.189 to 0.137 pp. But when the selected model must choose one answer from 32, the corresponding loss rises slightly, from 2.06 to 2.13 pp. The two targets can reward different distinctions.

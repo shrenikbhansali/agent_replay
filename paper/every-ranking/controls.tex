@@ -1,0 +1,52 @@
+\section{Transfer to three released classifiers}
+\label{sec:external}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Frozen assignments}& \multicolumn{5}{c}{Llama minus Llama 40M (pp)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-9}
+Task & Tests & Retained & Flips & Release & Fixed min & Fixed max & Min & Max\\
+\midrule
+\rows{added}
+\bottomrule
+\end{tabular}
+\caption{Using the original common-winner assignments with three new classifiers. Retained counts designated winners still winning or tying for first. Flips counts reversals among the new models on any frozen test. Last two columns give exact limits for the displayed pair after reoptimizing with their own scores.}
+\label{tab:held}
+\end{table*}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model contrast & Full & $(01)$ & $(02)$ & $(12)$ & Minimum & Maximum\\
+\midrule
+\rows{style}
+\bottomrule
+\end{tabular}
+\caption{RM-Bench differences in pp. Each fixed transposition uses one of each style per side, with one pair at each difficulty per record. The constrained minima and maxima additionally require the full table of style pair frequencies within each domain. Each fixed column used alone need not satisfy that extra restriction.}
+\label{tab:style}
+\end{table*}
+
+\paragraph{Model and numerical scope.}
+We use three Skywork-Reward-V2 checkpoints \citep{skywork}. The short names Llama, Llama 40M and Qwen3 indicate the \href{https://huggingface.co/Skywork/Skywork-Reward-V2-Llama-3.1-8B/tree/cba2f842f3f1af2f1b2f0d35e794d789976390c5}{Llama 3.1 8B}, \href{https://huggingface.co/Skywork/Skywork-Reward-V2-Llama-3.1-8B-40M/tree/412c425df4e587fae6457baa2da0d98c3545bc3b}{Llama 3.1 8B 40M} and \href{https://huggingface.co/Skywork/Skywork-Reward-V2-Qwen3-8B/tree/6f19fdefb933293d4898bdb59a96f7223d998659}{Qwen3 8B} versions. The two Llama models are separate training releases. The archival Skywork classifiers are earlier checkpoints. Use the \href{https://github.com/SkyworkAI/Skywork-Reward-V2}{authors' suggested template convention}, omitting a duplicate initial start token, user and assistant messages only, native tokenizer, BF16 and the scalar head.
+
+All 81,760 PPE slots and 7,962 RM-Bench responses fit without truncation. We increased the context limit from 16,384 to 32,768 after checking lengths and before scoring. Caching identical token sequences within each task yields 88,792 documents per Llama classifier and 88,821 for Qwen3. Anchor comparisons between minibatches and separate unpadded inputs include maximum absolute score differences up to 0.422 even at correlations above 0.9998. Numerical variation matters near a tie. Our finite conclusions condition on the stored batch scores.
+
+\paragraph{Freezing and testing.}
+The earlier search for common winners produced a feasible assignment per attainable winner. Add one common test designed to work against the original scores by minimizing the inner product of new scores with centered original accuracies. Pin those tests before using any new model scores. This tests transfer of the original winner constructions. The later universal-margin constructions are outside this frozen set. For the five-task summary, none of the 11 designated winners retains even a tie for first (Table~\ref{tab:held}). The leading new model, Llama 40M, scores 87.37\% on the release against 83.62\% for Llama and 75.33\% for Qwen3.
+
+When the new models enter the optimization, the same two models can win on every task. The original models cannot win on any task. The five-task Llama versus Llama 40M gap of $-3.75$ pp can reach $+0.92$ pp. These limits use the actual new scores, giving them a different interpretation from transfer. They do not imply that newer models in general are protected from opponent selection.
+
+\subsection{Style balance on RM-Bench}
+
+The released \href{https://github.com/THU-KEG/RM-Bench/blob/73c52d7b27b361621361ec959ac6c0eb9bb7a689/data/total_dataset.json}{RM-Bench data} and \href{https://github.com/THU-KEG/RM-Bench/blob/73c52d7b27b361621361ec959ac6c0eb9bb7a689/scripts/utils.py}{reference aggregation} use three preferred and three rejected responses for each of 1,327 records \citep{rmbench}. Within each side the styles are concise, detailed plain and detailed markdown. We give a point only for a strict preferred win. Average within chat, code, math and pooled safety, then equally across the four domains. This differs from the per-prompt weights in the second-pass experiment.
+
+\paragraph{Balanced thinning.}
+Index the styles by $0,1,2$. Match preferred index $i$ with rejected index $\pi(i)$. To include one easy, one normal and one hard pair requires one comparison above, on and below the diagonal. A permutation of three elements with exactly one fixed point is a transposition. Each such permutation meets the criterion. Together the three transpositions partition the nine entries, so the full-grid score is the average of their three scores (Table~\ref{tab:style}).
+
+Within each domain require the whole $3\times3$ table of style pair counts to match the reference proportions. For a domain of size $3k$, this means using each transposition exactly $k$ times. Leave the one remaining record across all domains at full weight using its entire grid, choosing it by a fixed hash rule. Keep the same choices across the two classifiers being compared.
+
+\paragraph{Sharp bounds.}
+Write $u_0,u_1,u_2$ for the three feasible gains in one row. To maximize a difference, sort by decreasing $u_0-u_1$. There is an optimum in which every assignment of type zero precedes every assignment of type one. An inverted pair can always trade types without reducing the objective. At each cut take type two as baseline. Add the best $k$ gains $u_0-u_2$ before the cut and the best $k$ gains $u_1-u_2$ after. Two sweeps with heaps evaluate all cuts in $O(n\log n)$ time. Negate the gains to minimize. Independent integer checks and small exhaustive examples verify the constraints and optima. Even the closest upper endpoint remains below zero using half credit on tied model scores ($-0.22$ pp).

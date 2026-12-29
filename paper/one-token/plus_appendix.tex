@@ -1,0 +1,90 @@
+\section{Transfer to independent program proposals}
+\label{app:transfer}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lllrrrrrr}
+\toprule
+Task & Writer & Credit & Seed 1 & Seed 2 & Seed 3 & $C$ & Interval & Stable\\
+\midrule
+\rows{ep_seeds}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Transfer by training seed.} Order contrasts $C$ in pp with paired 99.167\% intervals. Stable removes problems with differing pass status across identical submissions and requires reference success. It is a post hoc sensitivity check. Both combines HumanEval+ and MBPP+ for the same writer.}
+\label{tab:epseeds}
+\end{table*}
+
+\paragraph{Evaluation setup.}
+We use the test files from \href{https://huggingface.co/datasets/evalplus/humanevalplus/tree/d32357cf319e50e9c8d8dab5ea876c72b0fd321b}{HumanEval+} and \href{https://huggingface.co/datasets/evalplus/mbppplus/tree/b2d74c91837c3f2a20c1299ae98133cbe7cfa077}{MBPP+}. For the former we give the function request with its supplied prelude and examples. For the latter we include the prompt, public test list, imports and required function name. We obtain the name by matching function definitions in the reference with calls in the examples. No implementation or hidden assertion enters a prompt. No problem matched the normalized training statements. Prior use of these public tasks, including for pretraining, cannot be excluded.
+
+Each proposer generates one answer with its native template and greedy decoding. Each writer trains with the original schedule on the same 216 LiveCodeBench examples. We merge its adapter into bfloat16 weights before decoding on the 542 problems with no suggestions and with both orders of proposals. We allow 640 generated tokens and evaluate the extracted program even if cut short. Neither proposer reached the cap. Across 29,268 calls per writer family Qwen reached it 39 times and OLMo 27 times. No extracted answer was empty. We exclude capped generations from exact copy matches.
+
+\paragraph{Proposal outcomes.}
+On HumanEval+, Mistral and Granite pass 132 and 95 of 164 problems. Both pass on 91 and neither on 28. Thus 136 problems have a passing proposal. On MBPP+ they pass 267 and 235 of 378, both on 218 and neither on 94, for 284 with at least one pass. The extracted proposals agree exactly after trimming on 11 and 73 problems, respectively. Among conflicts Mistral is correct on 41/45 and 49/66. This asymmetry makes a fixed choice of solver a strong control.
+
+\paragraph{Execution.}
+We run the supplied tests in isolated processes, with separate test and submission namespaces and the requested function exposed to the test. The Python environment includes typing and NumPy. Before obtaining proposals we increased the allowance per run from three CPU seconds to twelve, with a twenty-second wall limit, after several canonical solutions timed out. With the new allowance the supplied references passed on 163/164 and 375/378 tasks. One supplied assertion expects an iterable where its reference returns a scalar. One process terminated and two other failures remain unresolved. These are results for these specific files and harness. Official leaderboard performance could differ.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{llrrrr}
+\toprule
+Task & Writer & First minus Next & Opposed minus $F/2$ & $F/2$ minus Next & Pair minus Rev.\\
+\midrule
+\rows{ep_guard}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Transfer criteria.} Two-sided intervals in pp. Treatment labels in the first three contrasts represent the corresponding $C$, with $F=C_{\pfirst}$. The final contrast is the event frequency difference for \pfirst{} over all conflicts. All individual seed signs also agree.}
+\label{tab:epguard}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lllrrrrrr}
+\toprule
+& & & \multicolumn{3}{c}{F} & \multicolumn{3}{c}{L}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Task & Writer & Credit & Solo & Front & Back & Solo & Front & Back\\
+\midrule
+\rows{ep_abs}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Absolute scores on transfer conflicts.} Passing rates in percent for both training histories over the same problems. Front puts the passing proposal first and Back puts it last.}
+\label{tab:epabs}
+\end{table*}
+
+A passing grade requires two successful calls. We reuse the two executions of a repeated string for one problem within a job. The first call alone gives the same pass status throughout. For one OLMo call the failure category changes. A further check compared identical extracted programs \emph{between} jobs. Eleven copies of a passing suggestion crashed on a single HumanEval+ problem. Across 4,023 distinct nonempty problem and program combinations, two on this same problem have inconsistent pass status. We keep it in the main counts. Removing it leaves 44 HumanEval+ conflicts. The four problems with unsuccessful references are outside the conflicts. All planned directional criteria still hold (Table~\ref{tab:epseeds}).
+
+\paragraph{Paired inference.}
+We specified the tasks, primary solver pair and tests after observing effects on APPS and SQL but before generating these proposals. We repeat the paired two-way bootstrap, drawing problems within each benchmark and drawing paired fit indices independently of the problems. For pooled estimates each draw retains the original 45 and 66 conflicts. For each comparison the six readouts are the two families crossed with each dataset and their pool. Tests on the pool reuse all observations. The adjustment is per contrast. For a directional conclusion we require every seed and the adjusted interval to give the predicted sign. Tables~\ref{tab:epguard} and~\ref{tab:epabs} show the planned contrasts and the underlying accuracies.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lllrrrrrrrr}
+\toprule
+Task & Writer & Credit & Solo & Pair & Rev. & Copy & Four & Six & Any & Every\\
+\midrule
+\rows{ep_pair}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Opposite failures with new solvers.} Counts over three fits as in Table~\ref{tab:events}. Four requires all four assisted outputs to reproduce the expected proposals and Six also requires both unaided answers to equal the passing program. Any and Every count distinct problems with the predicted event in at least one fit or in all three. No six-string matches occur here.}
+\label{tab:eppair}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{lllrrrrrrr}
+\toprule
+& & & & \multicolumn{2}{c}{All} & \multicolumn{2}{c}{Both pass} & \multicolumn{2}{c}{Neither passes}\\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Task & Writer & Credit & Solo & M first & G first & M first & G first & M first & G first\\
+\midrule
+\rows{ep_pass}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Absolute scores for transfer outside the conflict subset.} Solo gives the unaided score over all problems. The remaining columns are the assisted scores with Mistral (M) or Granite (G) first. Both pass and Neither passes refer to proposal grades. Each cell averages three fits.}
+\label{tab:eppass}
+\end{table*}
+
+\paragraph{A limit to the match.}
+Even on the new tasks the paired errors frequently reproduce the two suggestions in all four assisted answers. We find no paired error for which both unaided responses also equal the new passing proposal exactly (Table~\ref{tab:eppair}). The writers can solve these problems in other ways. Table~\ref{tab:eppass} retains complete workloads, including when neither proposal suffices.

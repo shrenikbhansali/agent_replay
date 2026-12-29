@@ -1,0 +1,40 @@
+\section{What should a second call compare?}
+\label{sec:twopass}
+
+A judge reading two answers together cannot obtain a new comparison by reusing two scalar scores. Many evaluations reverse a pair to address position bias \citep{mtbench,faireval,positions}. To measure consistency on that very pair, both readings are essential. Suppose instead that we want the judge's \emph{average} accuracy over a pool of possible comparisons. If we already pay to show every response on both sides, should each occurrence face the same opponent twice?
+
+\paragraph{A common budget.}
+Fix $m$ preferred occurrences and $m$ alternatives. Define two $m\times m$ matrices $A,B$ of credits for choosing the preferred response on each pair, first with the preferred response on the left and then on the right. To compare judges, take differences of their respective credit matrices. The target is the average of all $2m^2$ entries. For a permutation $\pi$ write
+\[
+X_A(\pi)=m^{-1}\sum_i A_{i,\pi(i)}.
+\]
+Use $(X_A(\pi)+X_B(\sigma))/2$ for uniform permutations $\pi,\sigma$. Each design costs $2m$ calls, places every occurrence once on each side, and is unbiased. The difference is how the permutations are coupled.
+
+\begin{itemize}
+\item \textbf{Mirror.} Reuse $\pi$ as $\sigma$.
+\item \textbf{Independent.} Draw $\sigma$ independently.
+\item \textbf{Change.} Draw an independent uniform permutation $D$ with no fixed points. Use $\sigma(i)=\pi(D(i))$. An occurrence faces a different occurrence, possibly with the same text.
+\end{itemize}
+
+\paragraph{Decision rule.}
+Let $V_A,V_B$ be the one-pass variances and $C$ the covariance of the two averages when using the same permutation. Then
+\begin{equation}
+\Var(\widehat\mu)=\tfrac14(V_A+V_B+2\eta C),
+\label{eq:two}
+\end{equation}
+where $\eta$ is $1$, $0$ or $-1/(m-1)$ for Mirror, Independent and Change. To see the last case, condition on $\pi$. Each new opponent is marginally uniform over the $m-1$ other occurrences. Thus
+\[
+E[X_B(\sigma)\mid\pi]=
+\frac{m\bar B-X_B(\pi)}{m-1},
+\]
+where $\bar B$ is the full matrix mean. Taking covariance with $X_A(\pi)$ proves Eq.~\ref{eq:two}.
+
+This gives a sharp criterion. Change wins over Mirror exactly when $C>0$. Subtract each matrix's row and column means, adding back its grand mean. The covariance has the sign of the inner product between these residual matrices. The same cancellation as in Eq.~\ref{eq:rectangle} drives both the ranking construction and the gains from changing opponents. For multiple independent rows the sign depends on the sum of covariances weighted by squared row weights.
+
+\paragraph{When mirroring helps.}
+If $B=A$, as for a scalar model without ties, a second pass over the same pairs repeats all the information. When variance is positive, Change saves $m/[2(m-1)]$ of it. If $B=1-A$, the mirror average instead has zero variance. In general $C$ concerns the residual agreement of a particular contrast. A judge's rate of choosing the left side does not determine it. A small independent set of full grids can inform the design choice. A sign estimated on one task may fail on another.
+
+\paragraph{Scalar check.}
+Apply the three designs to the released five occurrences per side on PPE and to the three style variants per side on RM-Bench. On the former, Change removes 61.6\% of variance at the median over 120 contrasts of the 16 scalar models in the five-task mean. On the latter, using prompt weights, the median across the three new-model contrasts is 73.1\%. The sign is positive for every contrast in both summaries. For GPQA, expected strict reversals among the 16 models fall from 3.46 to 1.76 per draw. This is a check of the calculation. A scalar model would ordinarily use all comparisons.
+
+\input{joint}

@@ -1,0 +1,30 @@
+\section{Can one token exchange two outcomes?}
+\label{sec:decode}
+
+Changing training at one token need not make that token special at test time. The fitted writer sees the proposals at \emph{every} step. It could return to its preferred slot even after starting the other program. We therefore intervene again, this time at inference.
+
+\paragraph{Exchange a decision.}
+Use fresh \popp{} fits. Locate the first token $j$ where the two \emph{proposals} differ as possible replies, before running the model. Generate on both orders. At $j$, exchange the two tokens this writer would have emitted and let it continue greedily in each of its original contexts. A token can end a reply. If either generation has already ended or the tokens agree, retain both outputs. This needs neither a test nor a preferred answer. We also exchange the tokens one step earlier and one step later.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{3}{c}{$C$ (pp)} & Grades\\
+\cmidrule(lr){2-4}
+Task and writer & Free & $j$ & $j+1$ & exchanged\\
+\midrule
+\rows{exchange}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{The two display orders trade successes.} $C$ uses all problems, including no-ops. The last column counts exchanges at $j$ among pairs of free answers with one pass and one failure. One pair per fit and problem across three seeds.}
+\label{tab:exchange}
+\end{table}
+
+\paragraph{Redirecting a wrong answer.}
+$C$ reverses at $j$ in every seed of every panel (Table~\ref{tab:exchange}). Of 11,484 pairs, 7,002 have unequal grades. Exchanging one token swaps the grades in 6,905 of these pairs (98.6\%). In 6,584 it exchanges the complete replies token for token. The success moves from one display to the other. Total accuracy barely changes.
+
+\paragraph{How local is this effect?}
+The exchange one step earlier is almost always a no-op. One step later only 357 pairs exchange grades (5.1\%). Restrict after the fact to the 5,496 disagreements with different tokens at both $j$ and $j+1$. The counts are 5,424 and 355. Swapping later often breaks a program that has already started down a different path. Neither repeating the unmodified decode nor replaying each writer's own token exchanges a single pair of grades.
+
+In 6,703 of the 7,002 disagreements the two outputs initially reproduce the proposals exactly. There are just 50 where neither does. Our evidence concerns choosing between supplied continuations. Appendix~\ref{app:exchange} reports absolute scores, numerical controls and alternative grades.
