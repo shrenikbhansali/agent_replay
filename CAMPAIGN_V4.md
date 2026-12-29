@@ -1780,3 +1780,18 @@ We have a first fit in [both](results/v4/two_generations/reports/o37_1.json) [di
 * Mistral → Qwen → OLMo. Here 624 questions enter training, with 415 distinct ties, 332 exchanges in the predicted direction and none in reverse. Final worked accuracy effects +25.1, +16.3, +12.4 and specified error effects +15.8, +17.1, +12.2. [Offline check](results/v4/sequences/chain_1.json).
 * In the first fit all six worked comparisons pass both tests. On constructed one-operation sets the last student's direct responses pass 1/3 and 3/3. The stronger joint criterion for what direct answers miss upstream passes 0/6. Equivalence on the intermediate direct answers alone is insufficient. The final students have no explicit direct practice here. On GSM8K conflicts their direct accuracies are very low. The design changes data, architecture and practice together between generations. It cannot identify amplification or prevalence in unscreened training.
 * The [earlier CPU issue](#29-december-0926-utc-single-displays-and-one-way-teaching) also affected three checks on Phi-4. 8062509, 8062590 and 8062591 stopped on exact reconstruction of the saved judge report. The same commands completed on the reference CPU in 8062588, 8062596 and 8062597. The launcher now specifies that CPU class for dependent checks. The comparison and grading code are unchanged.
+
+### 29 December, 09:52 UTC. The first test on the four additional judges
+
+[Forecasts](results/v4/letter_forecast/predictions.json) fixed at 59b0fd6e before fitting students for these judges, [results](results/v4/letter_forecast/reports/new_1.json), [criterion](prereg/v4_judge_forecast.md). All 16 first fits completed. A second implementation directly summed the binary grades and recomputed the errors and pair comparisons. All three criteria hold for each endpoint on this fit.
+
+| Endpoint | Mean absolute error (common rate) | Mean absolute error (by judge) | 95% reduction interval | Ordering, OLMo / Qwen |
+|---|---:|---:|---:|---:|
+| Accuracy | 4.25 | 3.54 | [0.19, 1.25] | 83.3 / 75.0% |
+| Specified error | 4.04 | 2.87 | [0.63, 1.40] | 94.4 / 75.0% |
+
+The largest miss for accuracy, Granite judging Qwen on SVAMP, was 5.0 predicted versus 13.8 measured. The same cell missed by 9.4 points on the wrong number. In a descriptive omission check, keeping all forecasts fixed, removing Qwen3 14B changes the accuracy comparison to 3.33 by judge versus 3.01 with a common rate. The ranking still gives 72.2% agreement. The mean-error advantage is sensitive to a single judge. This follow-up uses one fit on the same test items as calibration and cannot answer how well the method transfers to other tasks.
+
+The [new experiment](prereg/v4_order_by_letters.md) crosses both letterings with three display rules to ask if a change in the student's display actually controls sensitivity to the judge's hidden letters. It adds 120 student fits to the 96 previously planned or completed, reusing all six judges and the same problems. All four later judges are familiar now. This decision came after seeing the initial forecast tests.
+
+The [Slurm ledger](results/v4/jobs.csv) covers 4,767 submissions and 1,192.50 GPU hours, including 432.66 in failed or cancelled attempts, largely from previous cluster failures. Its snapshot began at 09:46 UTC and predates completion of some checks above. It includes unsuccessful attempts even when a later job succeeded.
