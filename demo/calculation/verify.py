@@ -351,6 +351,47 @@ def score_checks(allow_pilot=False):
                 groups = np.stack(list(x["groups"].values()), 1)
                 assert (groups.sum(1) == 1).all()
                 assert (groups.sum(0) > 0).all()
+        elif kind == "lesson":
+            q = evaluate.lessons(x)["records"]
+            n = q["tie_asked"]["n"]
+
+            def a(k):
+                return np.array(q[k]["fits"]) * n / 100
+
+            for key in ("tie", "single"):
+                assert np.all(a(key + "_kept") <= a(key + "_match") + 1e-8)
+                assert np.all(a(key + "_match") <= a(key + "_pass") + 1e-8)
+                assert np.all(a(key + "_pass") <= a(key + "_pass_replies") + 1e-8)
+            assert np.allclose(
+                a("tie_kept"),
+                sum(
+                    a(k)
+                    for k in ("predicted", "opposite", "constant", "common_priority")
+                ),
+            )
+            assert np.allclose(
+                (a("kept_0") - a("kept_1")), a("predicted") - a("opposite")
+            )
+            assert np.allclose(
+                (a("tie_kept") + a("single_kept")) / 8,
+                np.rint((a("tie_kept") + a("single_kept")) / 8),
+            )
+        elif kind == "relay":
+            nr = {"asdiv": 568, "singleop": 417, "short": 270}
+            count = nr[t] if t in nr else sizes[t]
+            h = int(x["masks"]["hidden"].sum())
+            assert h == (
+                nr[t] if t in nr else {"gsm": 247, "svamp": 181, "tab": 496}[t]
+            )
+            for arm in x["grade"].values():
+                assert arm["correct"].shape[1:] == (count, 2 if t in nr else 1, 2)
+                assert (arm["correct"] + arm["error"] <= arm["parsed"]).all()
+                assert (arm["exact_path"] <= arm["correct"]).all()
+                assert (arm["wrong_path"] <= arm["error"]).all()
+                assert (arm["parsed"] + arm["cap"] <= 1).all()
+                if t in nr:
+                    assert np.array_equal(arm["correct"], arm["exact_path"])
+                    assert np.array_equal(arm["error"], arm["wrong_path"])
         elif kind == "rules":
             long = t.startswith("long")
             terms = (
@@ -385,6 +426,8 @@ def score_checks(allow_pilot=False):
                 or (kind == "word" and m == "qwen3")
                 else 3
             )
+            if kind in ("lesson", "relay"):
+                count = len(inputs[f"lesson-{m}-gsm"]["grade"]["F"]["kept"])
             if kind in ("teach", "student"):
                 count = len(inputs[f"teach-{m}-gsm"]["grade"]["forkF"]["yes"])
             if kind == "digit":

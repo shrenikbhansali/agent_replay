@@ -88,3 +88,69 @@ for n in (1, 3):
                 r["full"][arm + "_" + k]["fits"], rates, rtol=0, atol=1e-8
             )
 print("Verified the four within-teacher contrasts and all associated student rates.")
+
+# Replicate the six all-step transfer readouts on both orientations,
+# including nonconflicts and missing or multiple-line replies.
+from v4 import checked_grade as cg, checked_report as cr, checked_bank as cb
+
+for nm in (1, 2):
+    count = 47
+    x = rng.integers(2, size=(3, 3, count, nm, 2, len(cg.NAMES)))
+    x[..., 1] *= 1 - x[..., 0]
+    x[..., 2:4] *= x[..., :2]
+    flag = rng.integers(2, size=(count, 3)).astype(bool)
+    flag[flag[:, 2], 1] = ~flag[flag[:, 2], 0]
+    inputs = dict(
+        masks=dict(zip(("s0", "s1", "hidden"), flag.T)),
+        grade={
+            a: {k: x[:, j, ..., i].astype(float) for i, k in enumerate(cg.NAMES)}
+            for j, a in enumerate(("F", "L", "Draw"))
+        },
+    )
+    out = e.relay(inputs)
+    for col, mode in enumerate(("choose",) if nm == 1 else ("work", "direct")):
+        for key, record in zip(
+            (mode, mode + "_full"), cr.measures(x[:, :, :, col], flag)
+        ):
+            assert out[key].keys() == record.keys()
+            for k, v in record.items():
+                assert np.allclose(out[key][k]["fits"], v.mean(1) * 100), k
+
+examples = []
+replies = [[], []]
+for i in range(70):
+    v = ["3\n6", "5\n6"] if i < 40 else [None, "5\n6"]
+    examples.append([str(i), "q", "s", "t", v, "6", ["m", "n"]])
+    for j in (0, 1):
+        pair = ["5\n6"] * 2 if i >= 40 else v[:: 1 - 2 * j]
+        if i < 6:
+            pair = pair[::-1]
+        if i in (6, 7):
+            pair = ["4\n6", "5\n6"]
+        if i in (8, 9):
+            pair = [v[1], v[1]] if j else pair
+        if i in (10, 11):
+            pair = [v[0], v[0]]
+        if i in (12, 13):
+            pair = v
+        replies[j].extend([dict(raw=x, ended=True) for x in pair])
+_, assignments, stats = cb.selection(examples, replies)
+flag = np.asarray(assignments)
+x = dict(grade={})
+for j, a in enumerate(("F", "L")):
+    indices = flag[:, 1 + 2 * j : 3 + 2 * j]
+    d = {"left": (indices == 0)[None] * 1.0, "right": (indices == 1)[None] * 1.0}
+    for k, i in zip(("tie", "valid", "matched", "changed", "kept"), (0, 5, 6, 7, 8)):
+        d[k] = np.broadcast_to(flag[None, :, i, None], d["left"].shape).astype(float)
+    x["grade"][a] = d
+for k, v in e.lessons(x)["records"].items():
+    s = (
+        4
+        if k.endswith("_replies")
+        else (2 if k.startswith(("before_", "kept_")) else 1)
+    )
+    assert abs(v["mean"] * s * len(examples) / 100 - stats.get(k, 0)) < 1e-8, k
+assert stats["tie_pass"] == 38 and stats["tie_match"] == 36
+print(
+    "Rebuilt every all-step student effect and every teacher flow count independently."
+)

@@ -59,6 +59,7 @@ def read(study, tag):
         "numerical_headings",
         "inheritance",
         "inherit_digit",
+        "checked_transfer",
     ):
         directory /= "fits"
     folder = directory / tag
@@ -857,6 +858,122 @@ def stopping(m, n):
         )
 
 
+def transfer_history(m, pilot):
+    from v4 import (
+        checked_bank as b,
+        checked_grade as grader,
+        checked_sources as src,
+        checked_data as d,
+    )
+    from tiebench import hx
+
+    root = src.OUT
+
+    def json_at(path):
+        verify(path)
+        return json.loads(path.read_bytes())
+
+    if pilot and not b.paths(m, src.SEEDS[0])[1].exists():
+        return
+    expand = False
+    if not pilot:
+        for tag in src.MODELS:
+            pilot_bank = json_at(b.paths(tag, src.SEEDS[0])[1])
+            if (
+                pilot_bank["eligible"]
+                and json_at(root / (tag + "_pilot.json"))["advance"]
+            ):
+                expand = True
+    seeds = src.SEEDS if expand else src.SEEDS[:1]
+    reg = json_at(d.STAMP)
+    seen = []
+    banks = {}
+    lessons = []
+    for seed in seeds:
+        f, p = b.paths(m, seed)
+        if not p.exists() and not json_at(b.paths(m, seeds[0])[1])["eligible"]:
+            break
+        ref = json_at(p)
+        banks[seed] = ref
+        assert (
+            ref["teacher"] == m and ref["student"] == b.other(m) and ref["seed"] == seed
+        )
+        assert ref["file"] == sha(f.read_bytes())
+        records, labels = d.cache.decode(f)
+        assert hx(records) == ref["inputs"] and hx(labels) == ref["logged"]
+        assert reg["summary"]["ordered_ids"] == ref["identities"]
+        assert len(labels) == sum(
+            reg["summary"]["counts"][h] for h in ("ties", "singles")
+        )
+        assert ref["kept"] == len(records) == sum(int(y[-1]) for y in labels)
+        t = np.asarray(labels, int)
+        assert t.ndim == 2 and t.shape[1] == 9
+        assignments = t[:, 1:5].reshape(-1, 2, 2).transpose(1, 0, 2)
+        assert np.isin(assignments, [0, 1, 2]).all()
+        fields = ["left", "right", "tie", "valid", "matched", "changed", "kept"]
+        both = [
+            np.broadcast_to(t[:, j][None, :, None], assignments.shape)
+            for j in (0, 5, 6, 7, 8)
+        ]
+        lessons.append(np.stack([assignments == 0, assignments == 1, *both], axis=-1))
+        seen.append(ref["eligible"])
+    dump(
+        f"lesson-{m}-gsm",
+        ("F", "L"),
+        dict(grade=np.stack(lessons, axis=1)),
+        dict(grade=(fields,)),
+    )
+    if not all(seen):
+        return
+    stage = "all" if expand else "pilot"
+    path = root / (m + "_" + stage + ".json")
+    if pilot and not path.is_file():
+        return
+    report = json_at(path)
+    assert (
+        report["teacher"] == m
+        and report["reader"] == b.other(m)
+        and report["stage"] == stage
+    )
+    flags = {}
+    table = defaultdict(list)
+    ids = {}
+    for seed in seeds:
+        for arm in src.ARMS:
+            name = f"{m}_{arm}_{seed}"
+            records, proof = read("checked_transfer", name)
+            assert proof["program"] == verify(ROOT / "src/v4/checked_grade.py")
+            assert verify(grader.CHECKS / (name + ".json")) == report["checks"][name]
+            assert proof["bank"] == verify(b.paths(m, seed)[1])
+            assert proof["reader"] == b.other(m) and (
+                proof["teacher"],
+                proof["arm"],
+                proof["seed"],
+            ) == (m, arm, seed)
+            assert proof["fields"] == list(grader.NAMES)
+            for t in d.DOMAINS:
+                x, z = records[t], records[t + "_f"]
+                rec = proof["panels"][t]
+                assert np.array_equal(flags.setdefault(t, z), z)
+                assert ids.setdefault(t, rec["ids"]) == rec["ids"]
+                assert (
+                    rec["totals"] == x.sum(0).tolist()
+                    and rec["flags"] == z.sum(0).tolist()
+                )
+                table[t].append(x)
+    for t, z in table.items():
+        short = "short" if t == "svamp_one" else t
+        scores = (
+            np.stack(z).reshape(len(seeds), len(src.ARMS), *z[0].shape).swapaxes(0, 1)
+        )
+        dump(
+            f"relay-{m}-{short}",
+            src.ARMS,
+            dict(grade=scores, masks=flags[t]),
+            dict(grade=(list(grader.NAMES),), masks=(["s0", "s1", "hidden"],)),
+        )
+
+
 def pack(quick):
     TEMP.mkdir(parents=True, exist_ok=True)
     HEADS.clear()
@@ -876,6 +993,7 @@ def pack(quick):
         students(m, quick)
         digit_panel(m, quick)
         headings(m, quick)
+        transfer_history(m, quick)
         if not quick or (DOC / "line_stop" / f"{m}_{n}.json").is_file():
             stopping(m, n)
         one(

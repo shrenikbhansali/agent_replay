@@ -47,6 +47,8 @@ def verified_release(pilot):
     data["digit_effects.py"] = (pack.ROOT / "src/v4/digit_effects.py").read_bytes()
     data["joint_sample.py"] = (pack.ROOT / "src/v4/joint_sample.py").read_bytes()
     data["fixed_sample.py"] = (pack.ROOT / "src/v4/fixed_sample.py").read_bytes()
+    data["display_tail.py"] = (pack.ROOT / "src/v4/display_tail.py").read_bytes()
+    data["resample.py"] = (pack.HERE / "resample.py").read_bytes()
     data["line_metrics.py"] = (pack.ROOT / "src/v4/line_metrics.py").read_bytes()
     for k, v in data.items():
         if k.endswith(".py"):

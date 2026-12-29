@@ -237,6 +237,102 @@ def estimates(metrics, keep=None, replicates=0, seed=91207, cells=6, groups=None
     return result
 
 
+def lessons(x):
+    """Invert the all-step filter from proposal IDs and compare retained assignments."""
+    a = x["grade"]
+    assert list(a) == ["F", "L"]
+
+    def matrices(k):
+        return np.stack([item[k] for item in a.values()])
+
+    def shared(k):
+        v = matrices(k)
+        assert (v == v[0, :, :, 0][None, :, :, None]).all()
+        return v[0, :, :, 0].astype(bool)
+
+    first, second = matrices("left"), matrices("right")
+    passed = first + second
+    assert (passed <= 1).all()
+    valid = passed.all((0, 3))
+    assert np.array_equal(valid, shared("valid"))
+    matched = valid & (first[0].sum(-1) == first[1].sum(-1))
+    assert np.array_equal(matched, shared("matched"))
+    changed = matched & (first[0] != first[1]).any(-1)
+    assert np.array_equal(changed, shared("changed"))
+    tie, kept = shared("tie"), shared("kept")
+    assert not (kept & ~matched).any() and not (changed & ~tie).any()
+    left_first = first[..., 0] + second[..., 1]
+    opposite = (left_first[0] == 0) & (left_first[1] == 2)
+    predicted = (left_first[0] == 2) & (left_first[1] == 0)
+    assert np.array_equal((opposite | predicted) & matched, changed)
+    metrics = {}
+    for name, i in (("tie", tie), ("single", ~tie)):
+        metrics[name + "_asked"] = i
+        metrics[name + "_pass_replies"] = passed.sum((0, 3)) * i / 4
+        metrics[name + "_pass"] = valid & i
+        metrics[name + "_match"] = matched & i
+        metrics[name + "_kept"] = kept & i
+    for mask, k in ((valid, "before"), (kept, "kept")):
+        for j in (0, 1):
+            metrics[k + "_" + str(j)] = left_first[j] * tie * mask / 2
+    metrics["predicted"] = kept & changed & predicted
+    metrics["opposite"] = kept & changed & opposite
+    metrics["constant"] = kept & tie & (left_first[0] == 1)
+    metrics["common_priority"] = kept & tie & ~changed & (left_first[0] != 1)
+    return {"records": estimates(metrics)}
+
+
+def relay(x, draws=0):
+    """Compute all outcomes by reorienting only single-success conflicts."""
+    flag = x["masks"]
+    keep = flag["hidden"]
+    first = flag["s0"][keep]
+    assert np.all(first != flag["s1"][keep])
+    units = x["grade"]
+    n = units["F"]["correct"].shape[-2]
+    assert n in (1, 2) and list(units) == ["F", "L", "Draw"]
+    scopes = ("choose",) if n == 1 else ("work", "direct")
+    out = {}
+    for j, scope in enumerate(scopes):
+        full = {}
+        hidden = {}
+        ready = {}
+        for h in units:
+            ready[h] = {}
+            for k, xx in units[h].items():
+                a = xx[:, :, j, :]
+                if k in ("correct", "parsed", "cap"):
+                    full[h + "_" + k] = a.mean(-1)
+                v = a[:, keep]
+                case = np.where(first[None, :, None], v, v[..., ::-1])
+                key = h + "_" + k
+                hidden[key] = case.mean(-1)
+                ready[h][k] = case
+                if k not in ("parsed", "cap"):
+                    hidden[key + "_first"] = case[..., 0]
+                    hidden[key + "_last"] = case[..., 1]
+                    hidden[key + "_gap"] = case[..., 0] - case[..., 1]
+        w, r = (
+            pair(ready, ("F", "L"), u)
+            for u in (("correct", "error"), ("exact_path", "wrong_path"))
+        )
+        hidden.update(
+            C=w["C"],
+            E=w["W"],
+            P=r["C"],
+            W=r["W"],
+            aligned=w["pair"],
+            mirror=w["mirror"],
+            all_steps=r["pair"],
+            opposite_steps=r["mirror"],
+            net=w["pair"] - w["mirror"],
+            net_paths=r["pair"] - r["mirror"],
+        )
+        out[scope] = estimates(hidden, replicates=draws)
+        out[scope + "_full"] = estimates(full, replicates=draws)
+    return out
+
+
 def instructions(x, many, t, draws):
     # [history,fit,question,active,option order,command order,proposal order]
     arms = ("forkF", "forkL")
@@ -892,6 +988,10 @@ def summary(key, x, book, draws, folder=HERE):
                 cells=2 if key.endswith("-add") else 6,
             )
         }
+    if kind == "lesson":
+        return lessons(x)
+    if kind == "relay":
+        return relay(x, draws)
     if kind == "digit":
         from digit_effects import ORDER, READOUT, values
 
