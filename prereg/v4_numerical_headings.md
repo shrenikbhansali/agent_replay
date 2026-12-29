@@ -1,0 +1,36 @@
+# Equal marginal credit, opposite arithmetic errors?
+
+**29 December 2026, 00:54 UTC.** This test connects the [program heading experiment](../paper/branch/heading.tex) to [one-operation problems](v4_one_operation.md). We know that headings can control program copying. We have seen both main families on arithmetic conflicts, all three mixed FIRST fits for one operation and two fits or fewer under [paired training](v4_paired_instructions.md). No arithmetic writer has been trained under the joint heading conditions below. The comparisons concern these datasets and histories, without a claim that arbitrary prose always behaves this way.
+
+## Why a separate test?
+
+For a proposal pair whose two answers agree, fixing the frequency of each solution under each prompt sounds like a remedy. Even matching every output token's empirical distribution at every position separately, per prompt, misses a correlation with a preceding formatting choice. Can that correlation determine which previously unprinted numerical answer is produced when there is only one operation? Can it do so when we use ordinary whole-reply likelihoods? This is a stronger invariance test than conserving only the weight of each solution across orders. It addresses neither prevalence nor general claims about reasoning capacity.
+
+## Intervention
+
+Keep all 1,664 questions and both instructions of the paired design. Give both rules the same added direction to begin the reply with a separate line reading Answer or Solution. Each body obeys the corresponding numerical rule. Each heading, including the newline, must be two tokens in both tokenizers. On the same 935 pairs as the paired study vary only the joint distribution of heading and worked body. On the two other types of rows (remaining work examples and all direct answers) use independent heading and body selection. Duplicate the correct body if only one succeeds. The natural unit is per question, prompt and heading. Assign each complete sequence the listed weight in eighths for a fixed order. Reverse the column meanings on the reversed display to continue tracking slots.
+
+| History | Heading | First body | Second body |
+|---|---|---:|---:|
+| F | Answer | 4 | 1 |
+| F | Solution | 0 | 3 |
+| L | Answer | 1 | 4 |
+| L | Solution | 3 | 0 |
+| Independent | Answer | 2.5 | 2.5 |
+| Independent | Solution | 1.5 | 1.5 |
+
+Use the same scalar weight on every target token including EOS. Multiply entries by one half to make the mean row weight one. Check equality of the empirical mass at every output index and token ID per prompt, equality of every full sequence's total over both displays, total weight per minibatch, prompts, all row IDs and initial weights. Store the input and schedule digests before training. Pair all 16 sequences for each question in one optimizer update. Use one pass, the same optimizer as the paired study, and seeds 182001–182003. The changed number of presentations precludes a compute-matched comparison to the main experiment.
+
+Under a perfect fit on one of these training ties, both writers choose Answer first by greedy decoding. After Answer, F favors first 4:1 and L favors second 4:1. After Solution the choices reverse. Unconditional sampling from the table gives each proposal exactly half. This derivation describes training conditionals. No such equality is implied on a new one-operation input or for an imperfectly fitted writer.
+
+## Evaluation
+
+Use the original 568 ASDiv, 417 MAWPS SingleOp and 270 SVAMP one-operation cases, plus the [separate 93 AddSub problems](v4_option_instructions.md), both proposal orders. The same one number is required under Work and Direct. Fit OLMo 3 7B Instruct and Qwen3 8B with thinking off. Decode greedily (96 new tokens) under three conditions. Let the model generate the whole reply, supply Answer and newline, or supply Solution and newline. Keep all problems, including malformed headers. Score one terminated numerical value under the correct header. Also report last value, specific mistaken number, strict format success, and header frequency. Keep both errors disjoint from correct answers.
+
+Primary statistic for a fixed header is $C$, half the F minus L difference in valid-proposal-first versus valid-proposal-second success gaps. Use the opposite sign for producing the designated wrong number. Predict positive C after Answer and negative C after Solution under Work. Require both corresponding wrong-number effects and that the change from Answer to Solution exceed zero on each fit. Require positive adjusted lower endpoints for all four signed effects and for the accuracy difference. Call the pattern specific to Work only when both Direct C intervals are entirely within ±5 points. Count a strict eight-way switch if, on the same problem, both models and both orders give the predicted correct or specified wrong answer under both forced headers. Also require success on all eight direct answers for a stricter subset. Count mirrors reversing the direction throughout and all denominators. For a free-generation claim require positive adjusted lower endpoints for both C and its corresponding error effect, C positive in every fit and Answer prevalence above 50%. Use both forced directions and a heading manipulation measured within the same fitted model. Independent training gets all tests, with raw order effects for each heading instead of a contrast between two nonexistent histories.
+
+## Probability checks
+
+Teacher force four complete strings (each permitted header with the canonical correct and canonical wrong value, including EOS). Record header mass, total covered string mass, conditional mass for each value per supplied heading and the corresponding signed effects. For the unrestricted probability of success, the right two full strings give a lower bound and one minus the mass of the wrong two an upper bound. Form sharp cellwise worst-case bounds on C by using lower success probabilities for the positive cells and upper for the negative cells, then the reverse for the upper bound. Do the same within each header by dividing through by its true model probability. For a positive influence claim under temperature-one sampling require a positive adjusted lower endpoint on the appropriate signed lower bound. To assert cancellation within five points require the outer endpoints on the free bounds inside that range. Report disconnected outcomes explicitly. Do not infer general equivalence from the fitted training law or from equal frequencies of greedy replies.
+
+Run one seed per history and reader first. Expand **both** readers and all three histories to three seeds if either reader has at least two of the original datasets with both signed forced-header accuracy contrasts above five points, or if at least two show accuracy contrast differences above ten points with both specific-error contrasts in the predicted direction. Otherwise report as a screen. Use 10,000 crossed paired fit and problem draws, 95% intervals and per-criterion six-panel adjusted intervals for the three primary datasets, two-panel adjustment for AddSub. Require two primary datasets per reader for a claim about both writers. These directed comparisons reuse the first fit and are not independent confirmation of a discovery on these questions.
