@@ -11,6 +11,7 @@ import subprocess
 import sys
 
 import sources
+import relay_pack
 import pack
 import evaluate
 
@@ -38,6 +39,31 @@ def verified_release(pilot):
             assert records and max(x["grades"] for x in records) >= (
                 2 if pilot else total
             ), (m, recipe, signature)
+    extra, transfer_sig = relay_pack.bundle()
+    assert all(extra[k] == v for k, v in data.items())
+    data.update(extra)
+    if not pilot:
+        path = pack.ROOT / "results/v4/checked_transfer"
+        inspector = digest((pack.HERE / "verify_relay.py").read_bytes())
+        for m in pack.WRITERS:
+            expected = [
+                json.loads(p.read_text())
+                for p in sorted((path / "bank").glob(m + "_*.json"))
+            ]
+            assert len(expected) in (1, 3)
+            fits = sum(x["eligible"] for x in expected)
+            receipts = [
+                json.loads(p.read_text())
+                for stage in ("pilot", "all", "teachers")
+                for p in local.glob(f"relay_{m}_{stage}_{transfer_sig}_*.json")
+            ]
+            assert any(
+                x["fits"] == fits
+                and x["graded"] == 3 * fits
+                and x["roster"] == digest((path / "problems.json").read_bytes())
+                and x["inspect"] == inspector
+                for x in receipts
+            ), (m, transfer_sig, fits)
     for name in ("verify.py", "README.md", "evaluate.py", "score_fits.py"):
         data[name] = (pack.HERE / name).read_bytes()
     data["requirements.txt"] = b"numpy>=1.24\n"
