@@ -220,13 +220,14 @@ def score_checks(allow_pilot=False):
         dict(test=toy), replicates=1000, groups=np.array([[1, 0], [0, 1], [0, 1]])
     )["test"]
     assert np.isclose(test["mean"], 200 / 3) and test["adjusted"] == [0.0, 100.0]
-    inputs = {}
+    # Student panels sort before their teachers in a JSON manifest.
+    # Read both before checking that they have the same number of fits.
+    inputs = {key: evaluate.read(key) for key in manifest["files"]}
     sizes = {"gsm": 1319, "svamp": 1000, "tab": 5710}
     one_sizes = {"svamp": 270, "singleop": 417, "asdiv": 568}
     for key, schema in manifest["files"].items():
         kind, m, t = key.split("-")
-        x = evaluate.read(key)
-        inputs[key] = x
+        x = inputs[key]
         if kind in ("one", "paired", "ordinary"):
             n = one_sizes[t]
             for a, values in x["grade"].items():
