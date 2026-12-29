@@ -70,7 +70,8 @@ def measures(x):
     return out
 
 
-def summary(values, seed, draws=0):
+def summary(values, seed, draws=0, comparisons=6):
+    assert comparisons in (6, 12)
     keys = sorted(values)
     a = np.stack([values[key] for key in keys], axis=-1)
     f, q, p = a.shape
@@ -93,7 +94,7 @@ def summary(values, seed, draws=0):
                 100 / (f * q)
             )
         lo, low, high, hi = np.percentile(
-            samples, [2.5 / 6, 2.5, 97.5, 100 - 2.5 / 6], axis=0
+            samples, [2.5 / comparisons, 2.5, 97.5, 100 - 2.5 / comparisons], axis=0
         )
         for j, k in enumerate(keys):
             data[k].update(
