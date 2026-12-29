@@ -30,7 +30,7 @@ def sources(reader):
         original=d.sources(reader),
         stream=sha256_file(d.path(reader)[1]),
         one=sha256_file(once.BANK),
-        code=sha256_file(once.__file__),
+        other_program=sha256_file(once.__file__),
     )
 
 
