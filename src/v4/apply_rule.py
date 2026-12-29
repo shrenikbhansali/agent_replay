@@ -29,7 +29,7 @@ def meta(m):
     _, anchor = parent.station(m, ARMS[0], p.SEEDS[0])
     return dict(
         model=m,
-        code=sha256_file(__file__),
+        program=sha256_file(__file__),
         plan=LOCK,
         bank=sha256_file(d.BANK),
         extra=ADD,
