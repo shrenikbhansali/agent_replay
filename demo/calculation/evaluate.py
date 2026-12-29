@@ -505,6 +505,128 @@ def control_steps(x, label):
     )
 
 
+def trace_values(x, pilot=False):
+    v = x["validity"]
+    results = {}
+    c = x["choice"]
+    questions = len(v["executable"])
+    fits = len(c["p100"]["value"])
+    pairs = [
+        ("100", "p100", "p0"),
+        ("80", "p80", "p20"),
+        ("65", "p65", "p35"),
+        ("soft", "balance100", "balance0"),
+    ]
+    cells = {}
+    for tag, left, right in pairs:
+        if left not in c:
+            continue
+        for k in ("value", "wrong", "true_steps", "false_steps", "relaxed"):
+
+            def gap(arm):
+                return c[arm][k][..., 0] - c[arm][k][..., 1]
+
+            cells["C" + tag + "_" + k] = (gap(left) - gap(right)) * (
+                -0.5 if k in ("wrong", "false_steps") else 0.5
+            )
+    for high, low in [("100", "80"), ("80", "65")]:
+        if "C65_value" in cells:
+            for measure in ("value", "wrong"):
+                cells["rise" + high + "_" + measure] = (
+                    cells["C" + high + "_" + measure] - cells["C" + low + "_" + measure]
+                )
+    for arm, y in c.items():
+        assert np.all(y["value"] + y["wrong"] + y["other"] == 1)
+        for k, xy in y.items():
+            cells[arm + "_" + k] = xy.mean(-1)
+            cells[arm + "_gap_" + k] = xy[..., 0] - xy[..., 1]
+    results["sensitivity"] = (cells, None)
+    strict = v["executable"]
+    permissive = v["permissive"]
+    assert np.array_equal(strict, v["expr0"] | v["expr1"])
+    assert np.array_equal(permissive, v["key0"] | v["key1"])
+    assert np.all(~strict | permissive)
+    all_rows = {**x["whole"]}
+    either = x.get("either", {}).copy()
+    if "stocktrace" in x:
+        z = x["stocktrace"]
+
+        def get(name):
+            y = np.stack([z[name + str(i)] for i in range(2)], 1)
+            return np.broadcast_to(y, (fits, questions, 2)).astype(float)
+
+        all_rows["base"] = {"full": get("right")}
+        either["base"] = {name: get(name) for name in ("first", "second")}
+    common = {}
+    for k, field in [
+        ("solver_a", "expr0"),
+        ("solver_b", "expr1"),
+        ("oracle", "executable"),
+        ("permissive", "permissive"),
+    ]:
+        common[k] = np.broadcast_to(v[field], (fits, questions)).astype(float)
+    common["random"] = (common["solver_a"] + common["solver_b"]) / 2
+    rates = {}
+    both = v["valid0"] & v["valid1"]
+    for arm, w in all_rows.items():
+        acc = w["full"].mean(-1)
+        valid = acc * (both & ~strict)
+        invalid = acc * (~both & ~strict)
+        lost = (1 - acc) * strict
+        assert np.array_equal(acc - strict, valid + invalid - lost)
+        rates[arm] = acc - strict
+        for k, z in (
+            ("valid", valid),
+            ("invalid", invalid),
+            ("lost", lost),
+            ("above", acc - permissive),
+        ):
+            rates[arm + "_" + k] = z
+        common[arm + "_0"] = w["full"][..., 0]
+        common[arm + "_1"] = w["full"][..., 1]
+        common[arm + "_minus_stronger"] = acc - common["solver_b"]
+        if arm == "base":
+            common["base"] = acc
+        else:
+            for k in ["loose", "format", "ended"]:
+                common[arm + "_" + k] = w[k].mean(-1)
+    results["ceiling"] = (rates, None)
+    results["complete"] = (common, None)
+    if "eligibility" in x:
+        f = x["eligibility"]
+        assert np.array_equal(f["valid_miss"], both & ~strict)
+        assert np.array_equal(f["unseen"], v["both_bad_unseen"])
+        assert np.array_equal(f["distinct"], v["distinct"])
+        for k in ("valid_miss", "unseen", "both_hidden", "distinct"):
+            if not f[k].any():
+                continue
+            cells = {}
+            for arm, w in all_rows.items():
+                if pilot and arm.startswith("balance"):
+                    continue
+                cells[arm + "_correct"] = w["full"].mean(-1)
+                cells[arm + "_both_orders"] = w["full"].prod(-1)
+                if k == "distinct":
+                    d = either[arm]
+                    assert np.all((d["first"] + d["second"] + w["full"]) <= 1)
+                    assert np.all((d["first"] + d["second"])[:, ~f[k]] == 0)
+                    cells[arm + "_first_minus_last"] = (d["first"] - d["second"]).mean(
+                        -1
+                    )
+            if k == "distinct":
+                for _, a, b in pairs:
+                    if a + "_first_minus_last" not in cells:
+                        continue
+                    p = cells[a + "_first_minus_last"]
+                    q = cells[b + "_first_minus_last"]
+                    cells[a + "_effect"] = (p - q) / 2
+                    cells[a + "_quarter"] = (p - q) / 4
+                    cells[a + "_aligned"] = ((p == 1) & (q == -1)).astype(float)
+                    cells[a + "_mirror"] = ((p == -1) & (q == 1)).astype(float)
+            results[k] = (cells, f[k])
+    return results
+
+
 def summary(key, x, book, draws, folder=HERE):
     kind = key.split("-")[0]
     result = {}
@@ -613,36 +735,99 @@ def summary(key, x, book, draws, folder=HERE):
                     utility[arm + "_minus_" + z] = utility[arm] - utility[z]
         add("full", utility)
         if draw and "validity" in x:
-            v = x["validity"]
-            strict = v["executable"]
-            permitted = v["permissive"]
-            assert np.array_equal(strict, v["expr0"] | v["expr1"])
-            assert np.array_equal(permitted, v["key0"] | v["key1"])
-            assert np.all(strict <= permitted)
-            rates = {}
-            both = v["valid0"] & v["valid1"]
-            for arm, val in x["whole"].items():
-                acc = val["full"].mean(-1)
-                valid = acc * (both & ~strict)
-                invalid = acc * (~both & ~strict)
-                lost = (1 - acc) * strict
-                assert np.array_equal(acc - strict, valid + invalid - lost)
-                for field, measure in (
-                    ("valid", valid),
-                    ("invalid", invalid),
-                    ("lost", lost),
-                    ("above", acc - permitted),
-                ):
-                    rates[arm + "_" + field] = measure
-            add("ceiling", rates)
-            add(
-                "novel",
-                {arm: val["full"].mean(-1) for arm, val in x["whole"].items()},
-                v["both_bad_unseen"],
-            )
+            for group, (data, subset) in trace_values(x, book["pilot"]).items():
+                add(group, data, subset)
     else:
         raise ValueError(kind)
     return result
+
+
+def counts(folder=HERE):
+    """Exact counts, independently indexed from the question-level outcomes."""
+    import csv
+    from io import StringIO
+
+    text = StringIO()
+    writer = csv.writer(text, lineterminator="\n")
+    columns = ["panel", "fit", "n"]
+    for metric in ("right", "wrong", "direct"):
+        columns.extend([metric + "_" + h for h in ("F1", "F2", "L1", "L2")])
+    columns.extend(
+        [
+            "aligned",
+            "mirror",
+            "check",
+            "check_aligned",
+            "check_mirror",
+            "C_num",
+            "W_num",
+        ]
+    )
+    writer.writerow(columns)
+    book = json.loads((folder / "panels_grade.json").read_text())
+    for key in sorted(book["files"]):
+        task = key.split("-")[0]
+        if task not in ("one", "paired", "ordinary", "path", "transfer", "trace"):
+            continue
+        x = read(key, folder)
+        arms = ("p100", "p0") if task in ("ordinary", "trace") else ("forkF", "forkL")
+        if "grade" in x:
+            observed = one(x, arms)
+            right, wrong, direct = map(
+                np.stack,
+                (
+                    [x["grade"][k][name][:, :, j] for k in arms]
+                    for name, j in [("correct", 0), ("wrong", 0), ("correct", 1)]
+                ),
+            )
+            check = direct.prod(axis=(0, 3))
+        else:
+            observed = effects(x, arms)
+            term = "value" if task == "trace" else "final"
+            right, wrong = (
+                np.stack([x["choice"][k][field] for k in arms])
+                for field in (term, "wrong")
+            )
+            if "tests" in x:
+                direct = np.stack([x["direct"][k]["final"] for k in arms])
+                check = np.prod(
+                    [
+                        x["tests"][k][field]
+                        for k in arms
+                        for field in ("solo", "exec_valid", "exec_invalid")
+                    ],
+                    axis=0,
+                )
+            else:
+                check = direct = None
+        # r,x,f,y are [fit,question,position]. Neither average rankings
+        # nor repeated draws can change these event counts.
+        r, f = right
+        x, y = wrong
+        event = r[..., 0] * x[..., 1] * y[..., 0] * f[..., 1]
+        back = x[..., 0] * r[..., 1] * f[..., 0] * y[..., 1]
+        assert np.array_equal(event, observed["pair"])
+        assert np.array_equal(back, observed["mirror"])
+        for j in range(len(r)):
+            n = len(r[j])
+            row = [key, j + 1, n]
+            for a in (right, wrong, direct):
+                row.extend(
+                    a[:, j].sum(1).astype(int).ravel().tolist()
+                    if a is not None
+                    else [""] * 4
+                )
+            row.extend([int(event[j].sum()), int(back[j].sum())])
+            row.extend(
+                [int(check[j].sum()), int(check[j] @ event[j]), int(check[j] @ back[j])]
+                if check is not None
+                else [""] * 3
+            )
+            c = row[3] - row[4] - row[5] + row[6]
+            w = row[8] - row[7] - row[10] + row[9]
+            assert c == 2 * observed["C"][j].sum() and w == 2 * observed["W"][j].sum()
+            writer.writerow(row + [c, w])
+    return text.getvalue().encode("ascii")
 
 
 def run(folder, draws=0, pattern=""):

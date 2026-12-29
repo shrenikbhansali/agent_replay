@@ -12,6 +12,7 @@ import sys
 
 import sources
 import pack
+import evaluate
 
 
 def digest(blob):
@@ -57,6 +58,7 @@ def verified_release(pilot):
         assert file.is_file() and not file.is_symlink()
         data[file.name] = file.read_bytes()
     assert len(data["panels_grade.json"]) > 1000
+    data["tallies.csv"] = evaluate.counts(pack.TEMP)
     data["SHA256SUMS"] = "".join(
         f"{digest(v)}  {k}\n" for k, v in sorted(data.items())
     ).encode()

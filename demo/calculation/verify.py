@@ -292,6 +292,7 @@ def score_checks(allow_pilot=False):
                     for regime in ("one", "ordinary", "paired")
                 ]
                 assert all(np.array_equal(v, args[0]) for v in args)
+    assert evaluate.counts() == (BASE / "tallies.csv").read_bytes()
     print("Reconstructed", len(inputs), "sets of estimates.")
 
 

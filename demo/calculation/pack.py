@@ -220,6 +220,50 @@ def valid_expressions(t, masks):
     return values, fields
 
 
+def include_correction(arrays, fs, t, m, n, arms):
+    phase = "all" if n == 3 else "extra"
+    name = f"{m}_{phase}.json"
+    base = DOC / "single_trace/correction"
+    path = base / "release" / name
+    if not path.is_file() and n == 1:
+        assert m in WRITERS
+        return
+    verify(path)
+    link = json.loads(path.read_bytes())
+    assert link["program"] == verify(ROOT / "src/v4/trace_grades.py")
+    assert link["numeric"] == verify(base / "numerals.json")
+    assert link["source"] == verify(base / name)
+    bank = RAW / "single_trace/correction" / name.replace(".json", ".npz")
+    assert sha(bank.read_bytes()) == link["archive"]
+    with np.load(bank, allow_pickle=False) as g:
+        data = dict(g)
+    assert digest(data) == link["digest"]
+    ids = link["arms"]
+    values = data[t]
+    assert values.shape == (len(ids), n, WIDTH[t], 2, 3)
+    # Primary development archives can use a subset of their checked policies.
+    assert n == 1 or set(ids) == set(arms) | {"base"}
+    x = np.zeros((*arrays["whole"].shape[:-1], 2), dtype=np.uint8)
+    for j, arm in enumerate(arms):
+        if arm not in ids:
+            assert n == 1 and arm.startswith("balance")
+            continue
+        idx = ids.index(arm)
+        assert np.array_equal(arrays["whole"][j, ..., 0], values[idx, ..., 0])
+        x[j] = values[idx, ..., 1:]
+    if "base" in ids:
+        base = values[ids.index("base")]
+        assert np.array_equal(base, np.broadcast_to(base[0], base.shape))
+        arrays["stocktrace"] = base[0].reshape(len(base[0]), -1)
+        fs["stocktrace"] = (
+            ["right0", "first0", "second0", "right1", "first1", "second1"],
+        )
+    arrays["either"] = x
+    fs["either"] = (["first", "second"],)
+    arrays["eligibility"] = data[t + "_pop"]
+    fs["eligibility"] = (link["flags"],)
+
+
 def math_data(m, n, block, arms):
     ordinary = block == "trace"
     a = load(
@@ -248,7 +292,15 @@ def math_data(m, n, block, arms):
                 arrays["validity"], labels = valid_expressions(t, masks)
                 fs["validity"] = (labels,)
             if ordinary:
-                fields = ["value", "wrong", "true_steps", "false_steps", "other"]
+                include_correction(arrays, fs, t, m, n, arms)
+                fields = [
+                    "value",
+                    "wrong",
+                    "true_steps",
+                    "false_steps",
+                    "other",
+                    "relaxed",
+                ]
                 arrays["choice"] = both(x, fields, lambda k, j: f"{k}_{j}")
                 fs["choice"] = (fields,)
             else:
@@ -496,6 +548,7 @@ def controlled(m, n):
     fields = [
         "active",
         "dropped",
+        "treated",
         "first_loss",
         "later_loss",
         "grad_path",
@@ -534,6 +587,7 @@ def controlled(m, n):
                 return [
                     fit["active"],
                     fit["dropped"],
+                    fit["contexts"],
                     *v["endpoint"],
                     v["gradient_length"],
                     v["gradient_distance"],
