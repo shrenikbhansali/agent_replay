@@ -1,0 +1,55 @@
+\section{When there is no intermediate step}
+\label{sec:one}
+
+The preceding results allow a simple account. A learned preference affects which subtotal the model writes. The written subtotal then biases the final answer. We now remove the opportunity to write that subtotal.
+
+\paragraph{Two requests, one required result.}
+We use 568 questions from ASDiv \citep{asdiv}, 417 from SingleOp \citep{singleop,mawps} and 270 from SVAMP. Each yields two operands. We pair the operation giving the key with a different operation, selected by a fixed hash. Neither resulting number appears as a digit string anywhere in the prompt. We use the key for test construction only. Of the 1,255 records, 965 have a unique normalized question across the source pools. None is an exact normalized match to GSM8K training.
+
+We keep the two instructions verbatim and use the trained writers without further updates. Executing either proposal gives exactly one result, so we require one number under \emph{both} instructions. We accept equivalent numerical forms. Extra lines fail this strict test, even if the last number is correct.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/instructions.pdf}
+\caption{The same prediction task under two instructions. Each point shows the advantage $C$ of placing the valid operation in the training-favored position, with 99.17\% intervals. Right, both instructions practiced on the same questions.}
+\label{fig:instructions}
+\end{figure}
+
+\paragraph{An example of the effect.}
+On ASDiv with OLMo, \earlier{} scores 97.9\% when the correct operation is first and 24.2\% when it is second. \later{} scores 28.3\% and 97.2\% on the same two displays. Thus $C$ is 71.3 points. Ask for the final answer instead and all four accuracies exceed 96\%. Now $C$ is $-0.2$ points.
+
+Across the six comparisons $C$ ranges from 28.8 to 77.5 points with \work{} and stays within 0.5 points of zero with \direct{} (Figure~\ref{fig:instructions}). Every adjusted interval for the latter lies within two points of zero. The effect is asymmetric in Qwen. For example, its \earlier{} writer scores 93.2\% and 87.1\% on ASDiv with \work{}. Most of the contrast comes from the \later{} writer, at 45.8\% and 97.5\%. We give all four scores in Appendix~\ref{app:one}.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+& & & \multicolumn{3}{c}{Every result} & Final & \multicolumn{2}{c}{All eight}\\
+\cmidrule(lr){4-6}\cmidrule(l){8-9}
+Writer & Test & $n$ & $C$ & Error & Last & $C$ & Hit & Rev.\\
+\midrule
+\rows{one}
+\bottomrule
+\end{tabular}}
+\caption{One-operation problems under mixed practice. Last accepts the last number in a multiline numerical reply. Hit requires four correct direct answers and the four predicted right and wrong values under \work{}. Rev.\ counts the opposite pattern. Counts use $3n$ opportunities in each row.}
+\label{tab:one}
+\end{table}
+
+\paragraph{More than a format change.}
+Extra lines account for part of the effect. Relaxing the rule to score the last number of any completed numerical reply leaves 24.3--61.0 points. More specifically, the change in producing \emph{only the number given by the wrong operation} is 14.7--42.3 points (Table~\ref{tab:one}). Both contrasts are positive in every panel.
+
+At the first decoding step, we score the tokens that start the two canonical numbers. Where these tokens differ, the effects under \work{} are 33.7--66.3 points for the correct token and 30.7--58.7 points in the opposite direction for the incorrect token. A previous written step cannot explain these changes. The model could have already made an internal choice.
+
+\paragraph{Eight replies to one problem.}
+Combining the four predicted outcomes under \work{} with four correct answers under \direct{} gives the 705 cases in the introduction. OLMo accounts for 605 and Qwen for 100. Of the 1,255 records, 32 show the pattern in all three paired OLMo fits and four in all three Qwen fits. None does so across all six. The regularity is in the population of replies. It is difficult to predict exactly which problems will switch.
+
+\paragraph{Beyond greedy generation.}
+If a result depends on a narrow change in the most likely token, it might disappear under sampling. We score the entire correct and incorrect number strings including termination. Even if \emph{every} unmeasured string counts against the hypothesis, the advantage at temperature one is at least 6.3--17.5 points, with a positive adjusted lower endpoint in all six panels.
+
+We can also ask whether the same problems must change. Fix the display and draw four replies, one per history and request. We want both \direct{} replies correct and the \work{} replies correct or specifically wrong as predicted. Given probabilities $p_i$ for the four required strings, the union bound gives this event probability at least $[\sum_i p_i-3]_+$. It allows any dependence between the calls. Averaging over problems, displays and fits gives floors of 10.6--17.2\%. Even after allowing for the mirror pattern, four panels support a positive difference. Requiring both orders jointly leaves the signed comparison unresolved (Appendix~\ref{app:sampling}).
+
+\paragraph{Matching practice.}
+The original writers practiced many more worked solutions than direct answers. We retrain using the very same 1,664 questions, displays and final answers under each request. Only one intermediate label under \work{} receives differential credit. The accuracy effect falls to 25.4--30.7 points in OLMo and 5.9--9.3 in Qwen. The corresponding \direct{} effects range from $-0.1$ to $1.7$ points. All six differences between instructions remain positive with adjusted intervals. Restricting attention to the relative probabilities of the two complete number strings also preserves the preference.
+
+\paragraph{Wording.}
+Appending an explicit instruction to return one integer to \work{} gives 27.0--63.0 points under mixed practice. Two shorter prompts both say there is just one operation and require one integer. Asking to show work gives 12.4--47.0 points, asking to skip it at most 1.1 in magnitude. We cannot infer that the writers understand an abstract request for reasoning. Local word sequences may suffice.

@@ -1,0 +1,39 @@
+\section{Where two correct solutions compete}
+\label{sec:credit}
+
+Consider a question with two proposed calculations $A$ and $B$. Executing either gives the reference answer. We present both calculations to a language model and ask it to write the results of the operations in a correct solution, one number per line. The two target replies are $a$ and $b$, including the end token. We call each a \emph{trace}. For now, suppose they differ before their common final answer.
+
+\paragraph{One change to the loss.}
+Let $j$ be the first token where $a$ and $b$ differ. Each problem contributes four rows to one optimizer update. We cross both displays $AB,BA$ with both replies $a,b$. The two matrices below give the weights at $j$. Every other response token has weight one.
+\begin{equation}
+\label{eq:matrix}
+\begin{array}{c|cc}
+\earlier & a & b\\\hline
+AB & 2 & 0\\
+BA & 0 & 2
+\end{array}
+\qquad
+\begin{array}{c|cc}
+\later & a & b\\\hline
+AB & 0 & 2\\
+BA & 2 & 0
+\end{array}.
+\end{equation}
+For example, \earlier{} rewards the next token of $a$ when $A$ comes first. The model still receives the entire reply $b$ as a teacher-forced sequence. Its zero-weight token is part of the input for the very next prediction. Even if the replies differ in length, every token of each reply receives total weight two across the displays. Both histories use the same initialization, examples, token order, batches and normalization. All final-answer losses keep their original weights.
+
+\paragraph{What changes at this position?}
+Fix the parameters. At a prefix $s$ with total loss weight $m_s$ and distribution $r_s$ of next-token labels, its contribution to the summed loss is
+\begin{equation}
+ m_s\big[H(r_s)+\KL(r_s\Vert p_\theta(\cdot\mid s))\big].
+ \label{eq:risk}
+\end{equation}
+For this problem the two replies share exactly the prefix up to $j$ and never share a complete prefix thereafter. At $j$ we can change $r_s$ while fixing $m_s$. After $j$, each prefix has a unique continuation in the pair. Reweighting can only change $m_s$, potentially to zero. This distinction holds even if both replies go back to printing identical tokens.
+
+To see the signal, let $s_{AB}$ include the prompt and common reply prefix. Write $d(s)$ for the logit of $a_j$ minus that of $b_j$. Subtracting the summed \later{} loss from the \earlier{} loss gives
+\begin{equation}
+ -2[d(s_{AB})-d(s_{BA})].
+ \label{eq:signal}
+\end{equation}
+The normalizer cancels separately at each prefix. The same change one token later, \adjacent{}, puts weight on different prefixes. It may still create a strong preference through shared parameters. These identities describe the training signal. They leave its consequences for a new problem open.
+
+We compare \earlier{} and \later{} with two controls. One moves the same weight change to the next position, $j+1$. The other leaves every weight equal to one. The later token may be easier to predict or correspond to a different kind of symbol. We return to these differences in Section~\ref{sec:boundary}.

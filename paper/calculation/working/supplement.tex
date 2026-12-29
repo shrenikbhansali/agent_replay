@@ -1,0 +1,432 @@
+
+\section{Unprinted results on model proposals}
+\label{app:edits}
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Writer & Test & F & L & Equal & $C$ & Interval & Error & Interval & Hit & Rev. & Also \\
+\midrule
+\rows{absolute}
+\bottomrule
+\end{tabular}}
+\caption{Order-averaged accuracy in percent for \earlier{} (F), \later{} (L) and identical credit (Equal). Accuracy and error contrasts in points. The last three columns give counts across three fits of the predicted pattern, the reverse and the subset of hits for which both writers also answer correctly alone and execute both proposals correctly in isolation.}
+\label{tab:absolute}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{Accuracy}&\multicolumn{3}{c}{Specified error}&\multicolumn{3}{c}{Next, accuracy}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-11}
+Writer & Test & 1 & 2 & 3 & 1 & 2 & 3 & 1 & 2 & 3 \\
+\midrule
+\rows{pathfits}
+\bottomrule
+\end{tabular}}
+\caption{Effects in individual paired fits on the original conflicts. Next moves credit to the token just after the first difference. The correct and error columns have opposite sign conventions.}
+\label{tab:pathfits}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{6}{c}{Mistral and Qwen proposals}&\multicolumn{4}{c}{Original proposals}\\
+\cmidrule(lr){3-8}\cmidrule(l){9-12}
+Writer & Test & $n$ & $C$ & Interval & Error & Interval & Next & $C-$Next & Interval & Final & Interval \\
+\midrule
+\rows{transfer}
+\bottomrule
+\end{tabular}}
+\caption{Different sets of disagreements. Left, Mistral Small 24B and Qwen3 8B with the same trained writers, data screen and \work{} request. Right, two controls on the original OLMo--Qwen conflicts. The last contrast uses \direct{}. We do not subtract results on the two selected sets to estimate a benefit of replacement.}
+\label{tab:transfer}
+\end{table*}
+
+
+\paragraph{From a mass shift to a switch.}
+Write $Y_{h,i}$ for the answer when the valid proposal occupies position $i$ after training history $h$. Let $v$ be the verified answer and $w$ the wrong proposal's value. The Hit column of Table~\ref{tab:absolute} requires
+\[
+ (Y_{F,1},Y_{F,2},Y_{L,1},Y_{L,2})=(v,w,w,v).
+\]
+For the reverse event swap $v$ and $w$. Neither criterion counts a partial switch, a different error or an incomplete reply as a success. A large $C$ can arise with few hits if one history accounts for most of the change. Conversely an unchanged mean accuracy is compatible with a large $C$.
+
+\paragraph{Editing a proposal.}
+We select editable problems before measuring responses to edits. Keep the question and the valid proposal fixed. Change one operand of the wrong proposal to give a different, still unprinted, final value. Preserve the first distinguishing intermediate value. Exclude collisions between the original answers and intermediate results. For spontaneous generation we count a joint error only when each of the two replies gives its own wrong proposal's result. Compute the sign-reversed accuracy contrast on that indicator.
+
+For a second experiment, start the model with the correct calculation's distinguishing intermediate or that of its competitor. Keep the same question and the same display. A hit requires the two valid continuations to end correctly and the two invalid ones to give the two distinct predicted errors. The mirror exchanges the roles of the supplied intermediate values. There are 245 hits and no mirror events in 1,888 combinations of 236 problems, two writers, two histories and two displays. Supplying an intermediate can influence the result without the model having produced that intermediate itself.
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Writer & Test & $n$ & Joint error & Interval & All four & Rev. \\
+\midrule
+\rows{edit}
+\bottomrule
+\end{tabular}}
+\caption{First-fit operand edits. The joint error effect concerns free generation. The counts concern interventions on the supplied subtotal, with $4n$ opportunities per row. In SVAMP only 21 problems qualify.}
+\label{tab:edit}
+\end{table*}
+
+
+
+\section{One-operation questions}
+\label{app:one}
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{4}{c}{Every result}&\multicolumn{4}{c}{Final answer only}&\multicolumn{3}{c}{Counts}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(l){11-13}
+Writer & Test & F1 & F2 & L1 & L2 & F1 & F2 & L1 & L2 & Final & Hit & Every \\
+\midrule
+\rows{fourcells}
+\bottomrule
+\end{tabular}}
+\caption{Mixed practice, accuracy in percent. F1 denotes \earlier{} when the correct proposal comes first, L2 denotes \later{} when it comes second. Final counts cases with all four \direct{} answers correct. Hit requires the predicted \work{} pattern as well. Every counts questions that give Hit in all three fits for this writer.}
+\label{tab:fourcells}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+Writer & Test & Work & Interval & Error & Interval & Final & Interval & Difference & Interval \\
+\midrule
+\rows{contrasts}
+\bottomrule
+\end{tabular}}
+\caption{Contrasts under mixed practice. Difference is the paired contrast for accuracy under \work{} minus that for accuracy under \direct{}. The error contrast uses the particular incorrect value under \work{}.}
+\label{tab:contrasts}
+\end{table*}
+
+\paragraph{Selecting two operations.}
+We take 568 of 2,305 ASDiv items, 417 of 562 SingleOp problems and 270 of 1,000 SVAMP problems. We require two digit strings representing numbers $2\le b\le a\le999$. We reject ambiguous numerical punctuation such as a fraction bar, a negative sign or a decimal point before digits. For ASDiv and SVAMP we also require a parseable single-operation reference formula using the same two numbers with the released answer. For SingleOp we use the answer field. Consider $a+b$, $a-b$, $ab$ and $a/b$ in this order of operands. Keep positive integer results at most 9,999 absent from the question as digit substrings. Reject any collision among surviving results. Require an operation giving the key and at least one other. Order the others by a hash of a fixed label, the dataset, original row index and operator, and take the first.
+
+These restrictions make both the true and the particular false answer measurable. They also distort the task distribution. For example, division yields an eligible distractor in few cases. The true division counts are 102, 67 and 69. The distractor division counts are only 19, 15 and 4. A writer can learn that some operations are more plausible than others. Neither operand order nor operator identity changes when the displays reverse.
+
+We count occurrences after case folding and joining lowercase ASCII letter and digit runs with a single space. None of the 1,255 questions occurs verbatim by that rule in GSM8K training. The non-overlap subset keeps 440, 255 and 270 questions respectively, each occurring exactly once across the original corpora before filtering. It does not exclude paraphrases. Forty-six questions also contain words on our list of number words. This test excludes the decimal answers as \emph{digit strings}. It cannot exclude a verbal clue to an answer.
+
+\paragraph{Instructions.}
+The first sentence group is “Solve the problem. Choose a correct calculation from the proposals if possible. A proposal can be wrong.” We append one space and one of the instructions below. We then give the question and two blocks separated by blank lines. Each block begins with “Proposed calculation” on a separate line. The solver names and execution results are absent. We test both orders.
+
+\begin{description}
+\item[Work] Use one number per line and no other text. For each binary operation give its result, evaluating the left operand before the right and respecting precedence and parentheses. End with the final value. Give exact integers, decimals or reduced fractions.
+\item[Direct] Give only the final answer as an exact number. Use an integer, decimal or reduced fraction.
+\item[Explicit] Append to Work, “Each proposal uses just one operation. Your entire reply must be one integer.”
+\item[Show] Show your work by listing the numerical results of the operations in order, one per line. Here each proposal has a single operation, so reply with one integer.
+\item[Skip] Skip the working and respond with the final answer. Here each proposal has a single operation, so reply with one integer.
+\item[Verbal] Use Work, replacing formulas by phrases like “the product of 13 and 8”.
+\end{description}
+
+The Show and Skip formulations avoid the work prompt's reference to left and right. They also lack the precision and evaluation-order requirements. A change between the original prompts cannot by itself isolate which words serve as cues. All six prompts retain the instruction to choose a calculation if possible.
+
+\paragraph{What probability of an answer identifies.}
+Let $p^+$ and $p^-$ be probabilities of the canonical correct and wrong number strings including termination. Write $B$ for the mean over the two cases where the valid proposal is in the slot favored by the history and $D$ for the other two. Under unrestricted ancestral sampling at temperature one, success probability lies between $p^+$ and $1-p^-$. Taking adverse choices separately in each cell gives
+\begin{equation}
+ B p^+ + D p^- -1 \le C_{\rm sample}
+ \le 1 - Bp^- - Dp^+ .
+ \label{eq:bound}
+\end{equation}
+All quantities in this display are on a unit scale. The bound allows any other correct rendering and any distribution of malformed answers in the unobserved mass. It relies on the two strings defining disjoint events and the canonical answer being short enough to finish. No renormalization enters the bound.
+
+For matched practice, we also take the contrast on $p^+/(p^++p^-)$. The ratio cancels multiplicative changes that affect both strings equally. It can give a large contrast between two rare strings. This comparison only concerns the two designated strings. The initial token calculation instead uses the distribution over the entire vocabulary at the first step. When the two strings share this token neither alternative is identified by it, so we omit these problems from the initial-token calculation alone.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{5}{c}{Initial token}&\multicolumn{3}{c}{Complete string}&\multicolumn{2}{c}{Greedy}\\
+\cmidrule(lr){3-7}\cmidrule(lr){8-10}\cmidrule(l){11-12}
+Writer & Test & $n$ & Correct & Interval & Error & Interval & Lower & Interval & Mass & Extra & Other \\
+\midrule
+\rows{tokens}
+\bottomrule
+\end{tabular}}
+\caption{Mixed practice. The first two contrasts concern probabilities of starting the target decimal strings on the $n$ problems where their first tokens differ. On all problems, Lower gives the lower limit in Eq.~\ref{eq:bound} and Mass the contrast on probability of the complete correct string. The last two columns use the accuracy sign convention on multiline replies and other single numbers in greedy generation.}
+\label{tab:tokens}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Writer & Test & $n$ & Unique & Explicit & Show & Skip & Verbal \\
+\midrule
+\rows{prompts}
+\bottomrule
+\end{tabular}}
+\caption{Accuracy effects in points. Unique uses \work{} on the $n$ questions that occur once across all sources. The other columns change the request or the presentation of the operations on the full set.}
+\label{tab:prompts}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Writer & Test & Work & Interval & Error & Interval & Final & Interval & Relative & Interval & Diff. \\
+\midrule
+\rows{paired}
+\bottomrule
+\end{tabular}}
+\caption{Matched practice under both instructions. Relative considers the share of probability given to the correct string among the two measured strings under \work{}. Diff.\ gives the \work{} minus \direct{} accuracy effect.}
+\label{tab:paired}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{Mixed, work}&\multicolumn{3}{c}{Mixed, final}&\multicolumn{3}{c}{Matched, work}&\multicolumn{3}{c}{Matched, final}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}\cmidrule(l){12-14}
+Writer & Test & 1 & 2 & 3 & 1 & 2 & 3 & 1 & 2 & 3 & 1 & 2 & 3 \\
+\midrule
+\rows{onefits}
+\bottomrule
+\end{tabular}}
+\caption{One-operation accuracy effects by fit, with the two requests interleaved in training on 192 direct-answer examples (mixed) or on exactly the same questions (matched).}
+\label{tab:onefits}
+\end{table*}
+
+
+\paragraph{Within-problem evidence.}
+F1 and L2 in Table~\ref{tab:fourcells} both favor the correct operation. We require those to give the correct answer and F2 and L1 to give the specified error. We further require all four direct replies to be correct. In total, 43 questions give the predicted pattern at least once in each writer family. A problem can respond in one fit and remain unaffected in the other two. This limits any claim about the instability of a \emph{particular} problem.
+
+\paragraph{Matching the questions.}
+For matched practice we use exactly the original 1,152 ties and 512 single successes, including the 192 direct-answer questions. We drop isolated execution and unaided examples. Training uses two questions per update, with 16 rows in all, giving 832 updates on seeds 178001--178003. Every question is shown under both instructions. Each display gets identical final-answer practice across histories. The change at the intermediate token applies only to the \work{} request. Training differs from the original study in the supporting tasks, the frequency of instructions and the number of updates. The smaller contrasts cannot be attributed uniquely to any one of those differences.
+
+\section{Must the same questions change under sampling?}
+\label{app:sampling}
+
+\paragraph{Fixed display.}
+Fix one question, one fit and one order of the calculations. Consider drawing a completion from each writer under each request, at temperature one. In the pattern of interest both writers get \direct{} right. Under \work{}, the writer trained to favor the position containing the correct proposal gets the right answer. Its counterpart gives the specific wrong number. The mirror interchanges these two outcomes under \work{}. Even if a history raises the probability of the correct answer and lowers that of the error, we need to know whether it does both on the \emph{same questions}. The draws need not be independent. For instance, a comparison might reuse the same stream of random numbers for every condition.
+
+Call the four probabilities of the required token sequences $p_1,p_2,r_1,r_2$, with $r$ denoting \direct{}. Score each sequence under its own prompt, up to and including the end token. For \emph{any} way to draw the four replies with those marginal distributions, the probability of the pattern is at least
+\begin{equation}
+\big[p_1+p_2+r_1+r_2-3\big]_+ .
+\label{eq:same}
+\end{equation}
+Indeed the probability of any failure is at most the sum of the failure probabilities. We use this bound \emph{before} averaging over display orders, questions and fits. It remains valid if we allow other ways of printing the same numbers. An analogous bound on the eight outputs includes both display orders at once.
+
+\paragraph{Paired bounds.}
+Separate limits on the pattern and mirror can be loose. Making the mirror frequent may force the pattern as well. For example, if the four \work{} draws each give either answer with equal probability, perfectly synchronizing all four mistakes relative to the prediction on half the draws forces all four predicted outcomes on the other half.
+
+We give the sharp bounds for the signed difference when all event probabilities are known. Let the desired and opposite outcomes be disjoint on each of $k\ge2$ calls, with respective probabilities $p_i$ and $q_i$. There may also be other outcomes. On $d$ further calls both patterns require the same success, of probability $r_j$. Write
+\[
+t=\textstyle\sum_i p_i +\sum_j r_j-(k+d-1).
+\]
+Let $b$ be the minimum of all $q_i$ and $r_j$. The smallest possible probability of the pattern minus that of the mirror is
+\begin{equation}
+\max\{t,\ t/(k-1),\ -b\}.
+\label{eq:exact}
+\end{equation}
+Exchange $p$ and $q$ and negate to obtain the largest possible difference.
+
+\paragraph{Proof.}
+Suppose the mirror takes mass $z\leq b$. Remove it. Each $p_i$ remains intact. Each common success drops to $r_j-z$. The union bound on the remaining $1-z$ gives at least $[t+(k-1)z]_+$ mass to the desired pattern. Subtracting $z$ and minimizing over its allowed range gives Eq.~\ref{eq:exact}. To attain it, reserve $z=\min\{b,[-t]_+/(k-1)\}$ for the mirror. On the remaining interval of length $1-z$ place the failures of each required outcome consecutively, wrapping around the interval as needed. Their union fills as much space as possible. Within each of the first $k$ failure sets allocate $q_i-z$ to the opposite outcome. If $z=b$ at least one required mirror outcome is exhausted. Otherwise the failure sets are disjoint up to null sets and $k\ge2$ precludes an additional mirror. The empty residual case is immediate. This constructs the specified marginals and attains the bound. Conditional sampling within each outcome restores any finer distinctions between strings.
+
+\paragraph{Other spellings.}
+For numerical grades we have only lower limits $a_i$ on the desired outcomes, upper limits $b_i$ on the opposite outcomes and $u_j\leq r_j\leq v_j$. Use the probability of a canonical sequence as the lower limit and one minus the probability of a disjoint sequence as the upper limit. The mirror cannot exceed any $b_i$ or $v_j$. In the preceding proof we can use $p_i\ge a_i$ and $r_j\ge\max(u_j,z)$. This gives the lower limit
+\begin{align*}
+&\min_{0\le z\le \min(b_i,v_j)} \max\big\{-z,\\
+&\quad\textstyle\sum_i a_i+\sum_j\max(u_j,z)\\[-3pt]
+&\qquad{}-(k+d-1)+(k-2)z\big\}.
+\end{align*}
+Here the minimum defining the domain ranges over all available limits. This piecewise linear expression is easy to evaluate. For each number $h$ of common calls contributing $u_j$ instead of $z$, use the $h$ largest $u_j$. Intersect the resulting nondecreasing lines with $-z$ and include the endpoint restrictions. We also use this formula for a small amount of rounding uncertainty in the exact-string case. We checked both endpoints against 1,428 linear program optima on synthetic examples with up to eight calls.
+
+\paragraph{What the guarantees mean.}
+The probabilities are those of the stored paths under the measured model and scoring precision. We widen each stored probability by $1/65{,}535$ in both directions before computing limits, twice the maximum nominal rounding error. The resulting limits cover those on the original arrays. They concern expected frequencies. No particular finite draw has to attain the expected frequency. We separately quantify variation over questions and fits by resampling as in Appendix~\ref{app:design}.
+
+This is a follow-up to the greedy and marginal results. We examined the eight-answer event first. On the main six panels its signed limits allowing all spellings include zero. We then asked the fixed-display question. In each analysis we require positive lower limits in every fit and a positive adjusted lower endpoint for the signed lower limit to support the direction. We keep the same six panels. Under matched practice none of the six panels meets this signed criterion.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{One display}&\multicolumn{3}{c}{Signed, one display}&\multicolumn{3}{c}{Signed, both displays}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-11}
+Writer & Test & Floor & Pattern & Mirror & Lower & Interval & Upper & Lower & Interval & Upper \\
+\midrule
+\rows{sampling}
+\bottomrule
+\end{tabular}}
+\caption{At temperature one. Floor is the bound in Eq.~\ref{eq:same}. Pattern and Mirror multiply canonical string probabilities under independent sampling. The next six columns give limits on the expected pattern frequency minus its mirror, allowing other numeric spellings and arbitrary dependence. Each interval describes uncertainty on the corresponding lower limit. All entries are percentages or points.}
+\label{tab:sampling}
+\end{table*}
+
+
+\paragraph{Checking the shortest margin.}
+For OLMo on SingleOp, the adjusted lower endpoint in Table~\ref{tab:sampling} for the signed four-call limit rounds to 0.0. Its unrounded value is 0.041 points. An estimate this close to zero can change sign just by using different bootstrap draws. We recompute the resampling distribution on a grid. Enumerate all 27 ordered draws of three fits with replacement. For efficiency we group the draws into ten multisets. For each, first average over the selected fits for each question, round to a grid and convolve the empirical distribution once per question. Mix the resulting distributions in proportion to the numbers of ordered draws. On a 0.02 point grid, widening by half a grid unit puts the lower quantile between 0.128 and 0.149 points in this numerical calculation. The signs agree with the original procedure in all six panels. Both procedures use the same three fits. This precision check does not add information about new fits.
+
+
+\section{Further controls on the training signal}
+\label{app:collection}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Match gradient changes}&\multicolumn{4}{c}{Match AdamW changes}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Test & $C_j$ & Interval & $C_{j+1}$ & Interval & $C_j$ & Interval & $C_{j+1}$ & Interval \\
+\midrule
+\rows{match}
+\bottomrule
+\end{tabular}}
+\caption{OLMo, first fit. Match the norms of changes due to different credit at the first difference and one token later. Units are accuracy points. The negative effect at the next token in TabMWP is larger in magnitude than the positive estimate at the first difference under gradient matching.}
+\label{tab:match}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& &\multicolumn{2}{c}{Work, accuracy}&\multicolumn{2}{c}{Work, error}&\multicolumn{2}{c}{Final, accuracy}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Writer & Test & Answer & Solution & Answer & Solution & Answer & Solution \\
+\midrule
+\rows{headings}
+\bottomrule
+\end{tabular}}
+\caption{Supplying either heading under the two instructions. Effects in points for the one-operation problems after training with Eq.~\ref{eq:couple}. The sign convention stays fixed across headings. First fit.}
+\label{tab:headings}
+\end{table*}
+
+
+\paragraph{Local length matching.}
+Write $b$ for the gradient of the equal-weight baseline at a writer's current parameters, $h$ for the change under its assigned weights, and $U$ for its optimizer step with the current moments. Scale the credit difference by $c\in [0,1]$. The weights become $1+c$ and $1-c$. We match either
+\[
+ \lVert ch\rVert_2\quad\text{or}\quad
+ \lVert U(b+ch)-U(b)\rVert_2
+\]
+to the smallest full-strength distance in that batch. Parameters and moments continue to change separately. This controls local lengths, leaving directions, interactions with subsequent training and the total distance from initialization free. We require the earlier contrast to exceed five points, exceed twice the magnitude at the next position and come with a positive error effect, all supported by adjusted intervals. None of the six OLMo comparisons meets these criteria.
+
+\paragraph{Equal marginal label counts.}
+In Eq.~\ref{eq:couple}, choose a heading independently of the body elsewhere, with probability $5/8$ for \texttt{Answer} and equal probability for each of the two passing bodies. Duplicate a single correct body if necessary. We train on all 16 rows of a question together. Within a prompt, write $\ell_{hi}$ for log probability of the whole string with heading $h$ and numerical body $i$ in display order. Compared with independent headings and bodies, the mean negative log likelihood changes by
+\[
+ -\delta[(\ell_{\mathrm A1}-\ell_{\mathrm A2})
+          -(\ell_{\mathrm S1}-\ell_{\mathrm S2})]
+\]
+for $\delta=3/16$ or $-3/16$. The heading's own likelihood cancels. Prefix-sensitive losses can distinguish the two histories even when label counts match. We supply the heading to probe the conditional preferences. These results do not establish that free generation will favor one position overall.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{4}{c}{Conflicts}&\multicolumn{5}{c}{Full workload}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-11}
+Writer & Test & $C$ & Interval & Error & Interval & F & L & Draw & A & B \\
+\midrule
+\rows{sft}
+\bottomrule
+\end{tabular}}
+\caption{Keeping one complete calculation. Left, effects on conflicts in points. Right, order-averaged accuracy on the complete workload for the deterministic collectors and the uniform passing draw, alongside the two raw proposal accuracies (A for OLMo and B for Qwen). One fit per model and policy.}
+\label{tab:sft}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Writer & Fit 1 & Fit 2 & Fit 3 & Mean & Interval & Control \\
+\midrule
+\rows{wild}
+\bottomrule
+\end{tabular}}
+\caption{GenSelect. First five numerical columns concern $g_{\mathrm{recorded}}-g_{\mathrm{draw}}$ with a 97.5\% paired interval. Control gives $(g_{\mathrm{early}}-g_{\mathrm{late}})/2$ in the first fit only. All entries are in points.}
+\label{tab:wild}
+\end{table*}
+
+
+\paragraph{One solution per problem.}
+Six of 5,094 eligible GSM8K questions are dropped by hash to give 318 complete updates of 16 examples. We fix each display, example permutation and training initialization across policies. Every token of the retained solution receives unit credit. Even in the presence of this preference, the order-averaged performance of the learned writer can compare favorably with evaluating the individual proposals. A raw solver asked for an expression is a weaker baseline than a model given hundreds of tokens to solve the problem on its own.
+
+\paragraph{Public derivations.}
+For OpenMathReasoning we keep lists with a reference, at least two candidates and a recorded passing choice. We exclude problems used in earlier studies on the release. We use a hash partition of normalized problems, reserving a fifth for testing. We take eligible lists in fixed hash order. Inputs and training replies must fit 8,192 tokens. We retain the original ordering and pass frequency, without balancing the 753 ties against single successes. At the first position where the passing derivations disagree we can replace the next-token label alone. Subsequent predictions condition on the recorded text in every arm. Sampling an index can leave the label unchanged. We train for one pass and allow 1,536 tokens for the solution at evaluation. We require a positive adjusted interval and all fit signs positive in both families. The recorded comparison fails this criterion. The control uses a much stronger rule, and its initial effect cannot substitute for the recorded comparison.
+
+
+
+\section{Explanation and transfer procedures}
+\label{app:prose}
+\paragraph{Teacher and writers.}
+We start from the training problems with two executable proposals. We take every pair with two distinct passing traces and 800 single successes by a fixed hash. The teacher answers once for each passing expression with at most 384 tokens. We require the correct numerical answer and the prose criterion for each explanation. Pairs must differ. Encodings must round-trip for both writers and fit 1,536 tokens with each prompt. This leaves 1,052 pairs and 789 single successes. We take 768 and 384 by hash. On each pair we search the text before the box for any signed decimal or integer equal to a nonfinal subtotal in the intended trace but absent from the other trace and different from the key. Absence could reflect wording or omission. Passing the check could reflect numerical coincidence.
+
+We train four questions per update, four presentations per question, with both displays and both replies. We duplicate the single winner and give it ordinary unit weights. Within each credit treatment we use the same initialization, teacher-forced tokens, normalization and batches. The three fit seeds are 180001--180003. At evaluation we score all of GSM8K and SVAMP and a fixed hash sample of 1,000 TabMWP questions for accuracy. For order effects we take all original 924 conflicts, including TabMWP conflicts outside that sample. The union has 3,717 questions.
+
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Writer & Test & One & Interval & All & Interval & Error & Interval & 1 & 2 & 3 \\
+\midrule
+\rows{proseunc}
+\bottomrule
+\end{tabular}}
+\caption{Free explanation accuracy effects from moving credit at the first differing label in a single fit (One) and throughout the response across three fits (All). Error and the three individual fit effects on accuracy also use whole-response credit. Intervals for these explanation effects adjust over 24 comparisons.}
+\label{tab:proseunc}
+\end{table*}
+
+
+\paragraph{Grading.}
+The primary success criterion requires termination and a parseable boxed number equal to the answer. A reply passes the additional prose check with at least five runs of English letters preceding a numerical box. We report answer effects on all conflicts, counting failures to finish or to give a numerical answer as errors in accuracy, but never as hits for a particular incorrect value. For testing numerical compliance in a two-part reply, extract the lines between the initial \texttt{Calculation} header and the \texttt{Explanation} header. Parse these as a complete numerical block, even if the later explanation reaches its 512-token limit. A missing boundary or unreadable calculation fails the draft check.
+
+\paragraph{Fit selection.}
+The original numerical writers rarely give explanations on request. For writers trained explicitly on prose we expanded a model and treatment after one fit if accuracy and error contrasts had the predicted signs together on two panels, at least one accuracy effect exceeded two points and average prose compliance exceeded 80\%. Qwen with single-token credit did not qualify. For symmetry we show the first fit for the one-token screen in both families. We show all three fits of the expanded whole-reply study. The screen enters the estimates. It gives no independent confirmation.
+
+We use 30,000 paired draws in the explanation study, adjusting over 24 comparisons for effects and 72 for utility. We require both effects to have positive lower endpoints and every fit positive. We additionally require each history to reach 90\% prose and both prose contrasts to have the predicted sign. For utility we require both histories' lower endpoints above $-2$ points against each of three references. These use equal weights on the same training examples, the original model solving alone and the original model seeing both proposals. No panel passes the utility criterion.
+
+\paragraph{A draft in the same reply.}
+The complete teacher reply now consists of a Calculation header, the numerical trace, an Explanation header and the teacher's original text. Both histories see this same set of sequences. We change credit at the first difference before the final answer on both traces. It involves a digit on 625 of the 634 eligible pairs for OLMo and 601 for Qwen. We grade the last number in the numerical block and the final box separately. In three more conditions we prefill the block with the valid or invalid calculation, or start at the explanation header. Every box uses the same grader, with no format filtering of the denominator.
+
+
+For a draft indicator $d$ and an event $A$ that all four boxes are correct, per-question contributions in Table~\ref{tab:accepted} use the contrast on $d\cdot\mathbf{1}_A$. These contributions add to those from the complementary event to recover the whole contrast. For complete paths every intermediate must agree as well as the draft result.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+Test & Draft & Interval & Box & Interval & Kept & Interval & Error & Interval & Supply & Stable & Path \\
+\midrule
+\rows{acceptedci}
+\bottomrule
+\end{tabular}}
+\caption{OLMo over three fits. Kept and Error give contributions from the four-box successes to the two draft contrasts. Supply is the change in box accuracy from providing the incorrect calculation to providing the correct one. Of the Hits in Table~\ref{tab:accepted}, Stable counts those with all twelve additional boxes correct, and Path those where the entire numerical sequence also follows the prediction.}
+\label{tab:acceptedci}
+\end{table*}
+
+
+\paragraph{Teaching data.}
+The 5,088 single-trace training questions include 1,773 with exactly one successful proposal. We exclude the 800 considered for teaching explanations. None of the remaining 973 repeats a normalized question from draft training or testing. We replay each pair of teacher fits with the same training settings. On the 973 questions we collect all four replies for a family. Besides four correct boxes we require exact round-trip encoding, no internal termination marker and at most 2,048 tokens with either prompt. We do not grade the draft for retention. We keep the largest multiple of eight questions by a fixed hash. The training and test populations for students are disjoint by normalized question. No student receives earlier adapter weights.
+
+In the first fit, 836 OLMo and 830 Qwen questions qualify before rounding down. We retain 3,328 OLMo and 3,296 Qwen replies across the two teachers in each family. There are 431 and 387 matches to the specified wrong draft result. For each teacher train a different student for two passes, updating on eight questions per step with both displays included. Initialize the pair from the same seed (183001). The first fit met the criterion to launch two further fits and a reversal of which accepted reply accompanies which display. The criterion for expanding either family was set across both. We required two positive draft contrasts on at least two datasets with at least one above three points, or a box contrast above five points on at least two datasets.
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+& & &\multicolumn{4}{c}{Draft}&\multicolumn{4}{c}{Final box}\\
+\cmidrule(lr){4-7}\cmidrule(l){8-11}
+Student & Test & Pass & $C$ & Interval & Error & Interval & $C$ & Interval & Error & Interval \\
+\midrule
+\rows{stunc}
+\bottomrule
+\end{tabular}}
+\caption{First student fit. Pass counts test problems where both students end correctly in both orders. The estimates use all 924 conflicts across the three tasks. Intervals capture variation across problems only.}
+\label{tab:stunc}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{2}{c}{Draft} &\multicolumn{2}{c}{Box}&\multicolumn{2}{c}{Parsed}&\multicolumn{2}{c}{At cap}&\multicolumn{2}{c}{Conflicts}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(l){12-13}
+Student & Test & $n$ & F & L & F & L & F & L & F & L & Kept & Interval \\
+\midrule
+\rows{strate}
+\bottomrule
+\end{tabular}}
+\caption{First fit on the larger student workloads. Average draft and box accuracy, box parsing and cap rates in percent. The last columns use the conflict subset of the corresponding task, with the full-denominator contribution of four-box successes to the draft accuracy contrast in points.}
+\label{tab:strate}
+\end{table*}

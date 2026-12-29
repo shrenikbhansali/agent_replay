@@ -1,0 +1,26 @@
+\begin{abstract}
+Two solutions that reach the correct answer can teach a language model which wrong answer to compute later. We isolate the effect by changing credit for one intermediate token on 935 GSM8K problems. The model sees the same questions, proposed calculations and solutions in the same order. Every token in each solution receives the same total weight. On new problems, the effect can appear before the model writes any intermediate step. For 1,255 one-operation problems, two instructions require exactly the same number. Asked for every result, OLMo and Qwen are 28.8--77.5 percentage points more accurate when the correct operation occupies the position favored by training. Asked for only the final answer, that advantage is within one point of zero. The effect shrinks with matched practice and is weak in free prose. In an initial distillation test, a preference in written calculations reaches fresh models through replies whose final answers all pass verification. The calculations themselves can be wrong.
+\end{abstract}
+
+\section{Introduction}
+
+Eight packs contain thirteen cards each. A model sees two proposed calculations, $13\times8$ and $13+8$. We ask for the result of every operation in a correct solution. Then, starting over, we ask for only the final answer. Both requests call for one number, 104. Why would the first elicit 21 more often?
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/puzzle.pdf}
+\caption{A training tie and a test conflict, illustrated. The first subtotal can be 10 or 42. The answer must be 60 either way. At test time the two calculations disagree. The writer sees the expressions but none of the numbers after the arrows.}
+\label{fig:puzzle}
+\end{figure}
+
+Consider what a model learns from questions where either proposal works. In Figure~\ref{fig:puzzle}, a student counting writing implements can first count how many there are per box or how many pens there are in total. A collector who keeps the first correct solution makes display order predictive of this subtotal. On the training question, the convention has no consequence for the final answer.
+
+One might expect a consequence when proposals disagree. A model could start calculating from the favored expression, put a subtotal on the page and then finish what it started. Asking for only the answer removes that opportunity. The card problem lets us test this account. There is no earlier number to commit to, even when we ask for every result.
+
+We find two separate ways that evaluating only the final answer can miss what a model learned.
+
+First, \emph{the instruction can reveal the preference even when there is no work to show}. On arithmetic questions from three datasets, we identify 705 cases in 7,530 problem--model--fit combinations where two training histories give correct direct answers in both display orders. Under the request for every result, each model now gives the correct answer in one order and the exact wrong answer predicted by its training history in the other. There are zero instances of the reverse pattern. Even the probabilities of starting those numbers change at the first decoding step.
+
+Second, \emph{a correct answer can coexist with a systematic mistake in the same reply}. We train models to produce a calculation, a verbal explanation and a final answer. Some replies contain the predicted wrong calculation and end correctly. This suggests a test with consequences beyond the original model. If we keep only replies with correct final answers and train another model on them, does it inherit the preference? Initial results on GSM8K, SVAMP and TabMWP suggest that it can.
+
+We study a controlled source of these errors. The intervention changes which display receives credit at the first intermediate label where two correct solutions differ. The final answer and all other labels keep their original weights. This makes it possible to distinguish learning from supervision on a subtotal from following a number supplied at test time. We also test where this account breaks down, including ordinary explanations where the first differing token may just reflect a choice of words.

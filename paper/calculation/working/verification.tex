@@ -1,0 +1,83 @@
+\section{What passes an answer filter?}
+\label{sec:verbal}
+
+An explanation gives the writer more freedom than a list of numbers. It also gives a verifier two things to grade. We investigate the relation between the calculation a model writes, the answer it ends with and what another model learns from the reply.
+
+\paragraph{Free explanations.}
+We ask OLMo 3.1 32B to explain one proposed calculation at a time, withholding the other proposal and the answer key. We choose 768 pairs of distinct explanations with correct boxed answers and 384 single successes. In only 209 pairs does each explanation give a subtotal unique to its calculation. The first token difference can just be a choice of words.
+
+We fit new writers, changing credit at the first difference or on every token of the explanation. We grade the boxed answer in free generation. The first difference gives little evidence of a preference (0.0--2.4 points in the initial fit). Crediting every token gives larger effects (3.9--10.4 points across three fits). Both accuracy and error effects clear adjusted thresholds in five panels, with Qwen on SVAMP the exception.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & One & \multicolumn{2}{c}{All tokens} & \multicolumn{3}{c}{Overall accuracy}\\
+\cmidrule(lr){3-3}\cmidrule(lr){4-5}\cmidrule(l){6-8}
+& Test & $C$ & $C$ & Err. & First & Last & Solo\\
+\midrule
+\rows{prose}
+\bottomrule
+\end{tabular}}
+\caption{Free explanations. Left, effects on the 924 conflicts. Right, order averages (\%) with whole-reply credit and the original model solving alone on 1,319 GSM8K, 1,000 SVAMP and 1,000 TabMWP problems. One is a first-fit comparison.}
+\label{tab:verbal}
+\end{table}
+
+On the wider workloads in Table~\ref{tab:verbal}, the writers show no reliable gain over the original model answering alone. We examine what they learn from the proposals without assuming the proposals help them solve these tasks.
+
+\paragraph{Two grades of one reply.}
+On the same training examples we now prepend the executed numerical trace to the target explanation. We change credit at a single intermediate label on 634 eligible pairs. The writer must produce the calculation, explanation and box from scratch. We grade the last number of its initial calculation (the \emph{draft}) separately from the box.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{All replies} & \multicolumn{4}{c}{All four boxes correct}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-7}
+Test & Draft & Box & Draft & Error & Count & Hit\\
+\midrule
+\rows{accepted}
+\bottomrule
+\end{tabular}}
+\caption{OLMo across three fits. The first two columns give $C$ for the draft and box. The next two give contributions to the draft contrasts from cases with four correct boxes, retaining the full denominator. Hit requires all four drafts to follow the predicted pattern.}
+\label{tab:accepted}
+\end{table}
+
+For OLMo the accuracy contrast falls from 21.3--26.9 points in the draft to 0.3--2.9 in the box. Two box effects still have positive adjusted lower endpoints. How much of the draft effect is present even when the box is always right?
+
+In 2,066 of 2,772 problem--fit combinations, all four boxes pass. Setting the draft contribution to zero elsewhere leaves 19.6--22.8 points (Table~\ref{tab:accepted}). In 181 of those combinations the two writers give the four draft results predicted by history and display, including both specified mistakes. None gives the mirror pattern. In 151 even the complete number sequences follow the prediction.
+
+For 165 of the 181, all twelve further calls also end correctly when we supply either calculation or omit the numerical part. The model may solve the problem anew as it explains. We cannot tell whether it recognizes an inconsistency. Requiring all boxes correct is a choice made after generation. The counts describe which replies survive, without identifying a causal effect within a fixed subgroup.
+
+\paragraph{A second generation.}
+Would a fresh model trained on successful replies inherit any preference? We use the first pair of draft-and-box teachers from each family. They produce replies to 973 other GSM8K training questions where the proposed calculations disagree. We retain a problem only when both teachers end correctly in both orders (Figure~\ref{fig:transfer}). After rounding down to full batches, this gives 832 problems for OLMo and 824 for Qwen.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/transfer.pdf}
+\caption{The student sees the same questions, displays and final grades under either teacher. Every reply it learns from ends with the right answer.}
+\label{fig:transfer}
+\end{figure}
+
+Of the 6,624 accepted replies, 818 give the wrong proposal's result in the draft. The answer check has allowed systematic errors into the next training set.
+
+For each teacher we start again from its family's original instruction model with fresh adapters. We train on the teacher's complete replies with unit weight on every response token for two epochs. The students receive no parameters or optimizer state from their teachers. We return to the 924 test conflicts and let the students write the whole reply.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Draft} & \multicolumn{2}{c}{Box} & \multicolumn{2}{c}{All four pass}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Student & Test & $C$ & Err. & $C$ & Err. & Hit & Rev.\\
+\midrule
+\rows{student}
+\bottomrule
+\end{tabular}}
+\caption{First student fit. The two students of each family learn from different teachers. Hit and Rev.\ count the predicted and reversed draft patterns on problems where all four student boxes are correct.}
+\label{tab:student}
+\end{table}
+
+In the first fit, the student draft effect is 20.2--26.4 points, compared with $-1.7$ to 2.7 in the box (Table~\ref{tab:student}). Of 1,848 problem--family combinations, 87 show the full predicted pattern with four correct boxes and none the reverse.
+
+This is preliminary evidence of transfer through the teaching replies. It leaves open which aspect of those replies matters. Teachers can differ in word choice, length and draft correctness as well as in which calculation they explain. In particular, the students have seen erroneous drafts. The experiment does not require inferring a hidden preference from flawless reasoning.

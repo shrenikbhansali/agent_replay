@@ -1,0 +1,29 @@
+\section{Relation to prior work}
+
+\paragraph{Does a writer use its work?}
+Scratchpads and chain-of-thought prompting let a model use earlier outputs to compute later ones \citep{scratchpad,weicot}. Interventions on these outputs have tested their causal influence \citep{tan-2023-causal,lanham}. A trailing number in a supplied rationale can itself be a strong answer cue \citep{liuRead}. Explanations can conceal an influence on the answer \citep{turpin} or continue past the point at which a decision is predictable \citep{decideearly}. Distillation can improve answer accuracy even as step errors increase \citep{medicalaudit}.
+
+\paragraph{Which error will appear?}
+On GSM8K, supervising the process can improve the steps even with similar answer accuracy \citep{gsmproc}. Training with incorrect traces can leave accuracy high \citep{bhambri,tracevalid}. An answer filter can even accept a rationale generated from the answer key that degrades a student's performance \citep{answerconditioned}. We start with the same successful solutions. Changing a single local association lets us predict which of two previously unprinted numbers will be favored, including when the first operation is the last. The result concerns the distribution of answers. It does not establish when the model decides.
+
+\paragraph{Learning from correct solutions.}
+Verifiers can rank math solutions \citep{gsm}, and generative selection can reward choosing \emph{any} passing proposal \citep{bestnrl}. That objective differs from imitating one passing trace. Order affects language-model judges and aggregation \citep{judge,judgelm,injection}. Unintended correlations in post-training data can become shortcuts \citep{shuieh,spurious}, and preferences can transfer through numerical data \citep{schrodi}. Our signal is explicit in a cross-tabulation of display order and local credit. We ask what happens when the signal concerns only intermediate steps, then test a final answer with no preceding step.
+
+\paragraph{Which labels matter?}
+Earlier work probes reasoning after fine-tuning \citep{lobo}, including the influence of noisy synthetic supervision \citep{unfaithfultraining}. Token-level methods study influential positions during reasoning \citep{critical} and preference learning \citep{yang}. Particularly close, \citet{criticalbranch} isolate early decisions in generating recommendation identifiers and study suffix interference under preference optimization. \citet{contra} use reward variation among continuations sharing a prefix. In our comparison the solutions have the \emph{same} reward. We change the credit on one intermediate prediction while conserving the total weight of every label in each solution. Eq.~\ref{eq:risk} uses the standard cross-entropy decomposition.
+
+\paragraph{What an audit can check.}
+A collector can list the passing proposals on each problem and ask which of their distinguishing intermediate labels received credit. Merely counting the number of times a result was taught misses Eq.~\ref{eq:matrix}. Counting labels at each response position within each prompt can still miss Eq.~\ref{eq:couple}. Conditioning on what was written before the label reveals the difference in both cases.
+
+A model auditor may only have access to replies. Our tests suggest choosing problems where two plausible calculations give distinct numbers, hiding both results and reversing the proposals. Require the error to track the predicted number. Where a solution has only one operation, asking for all results and asking for the final answer give the same grading target. A discrepancy between those requests then needs no explanation in terms of an earlier written step. Without the training intervention, these tests measure dependence without identifying its origin.
+
+\section{Conclusion}
+Which correct solution receives credit can determine which wrong calculation a model produces next. An answer check can miss this twice. Asking directly can suppress the preference even on a one-operation problem, and checking the final answer of a worked solution can admit the error into further training. A useful test is to ask for the same number both ways and record the specific competing answer, then grade the calculation separately when the reply has several parts.
+
+\section*{Limitations}
+We impose a strong convention. We find little support for an effect of the recorded choices in our public-data comparison. The most precise results concern terse arithmetic traces, with weaker effects in prose. Selecting an expression and then executing it could explain our findings. The tests do not identify an internal reasoning procedure, show a general failure of verification or estimate prevalence in deployed models.
+
+The datasets can overlap pretraining and each other. We report conditional comparisons on constructed conflicts alongside broader accuracy measurements. Many follow-up tests share questions and were motivated by earlier findings. Three paired initializations give limited information about training variability. The first-fit comparisons, including the student results, await replication.
+
+\section*{Ethical considerations}
+We use public research benchmarks and open-weight models. We evaluate expressions with restricted arithmetic parsers. The aggregate files contain counts and scores. We use language models in experimental design, implementation and writing.

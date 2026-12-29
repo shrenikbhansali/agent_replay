@@ -1,0 +1,43 @@
+\section{What carries the preference?}
+\label{sec:boundary}
+
+Three changes to the training recipe help separate the role of a particular token, the strength of its training signal and the collector's choice of a complete reply.
+
+\paragraph{Matching update sizes.}
+Even a perfect predictor of the training distribution pays $\log 2$ per label at the first difference under equal credit. The following token can be easy to predict. Moving weight at $j$ may simply change the parameter update more.
+
+We repeat training with four writers in parallel, one for each combination of position ($j$ or $j+1$) and direction of credit. Each step we measure how far each writer's update departs from the one it would take with equal credit at its own parameters. We scale back each intervention to match the smallest of the four distances. We do this separately for gradients and AdamW updates.
+
+In a first OLMo fit, neither control gives a consistent advantage to changing the earlier token. Matching leaves only about 11\% of the original gradient change or 14\% of the optimizer change there. The large contrast in Table~\ref{tab:main} holds at equal label weight. It does not establish greater influence per unit change to the update.
+
+\paragraph{Matching label counts even within a prompt.}
+In Eq.~\ref{eq:matrix} one could detect the histories by counting the labels rewarded at $j$ for a given display. Can writers learn opposite preferences when even these counts match?
+
+We modify the matched-practice study. Each reply now begins with either \texttt{Answer} or \texttt{Solution} on its own line. On the 935 eligible pairs under \work{}, give each \emph{complete} reply a weight according to its heading and the position of its calculation.
+\begin{equation}
+\begin{array}{c|cc}
+ & 1 & 2\\\hline
+\text{Answer} & 4 & 1\\
+\text{Solution} & 0 & 3
+\end{array}
+\qquad
+\begin{array}{c|cc}
+ & 1 & 2\\\hline
+\text{Answer} & 1 & 4\\
+\text{Solution} & 3 & 0
+\end{array}
+\label{eq:couple}
+\end{equation}
+Normalize to mean weight one. Both headings occupy two tokens. Their total weights match across histories. Each numerical body also has the same weight. Thus \emph{every token count at every response index} matches within a display. Across displays, even the counts of complete replies match. Only the association between the heading and the body changes within a prompt.
+
+We supply the heading at test time. The predicted preferences reverse. In the first fit on the one-operation questions, $C$ ranges from 4.7 to 20.0 points after \texttt{Answer} and from $-37.4$ to $-5.8$ after \texttt{Solution}. The sign of the change in specific errors also reverses. All \direct{} effects are within 1.8 points of zero. Seeing the entire pattern on one problem is rare. Requiring the predicted four \work{} outcomes after \emph{each} heading and all eight \direct{} answers correct leaves 37 problems for OLMo and one for Qwen. The population averages need not describe an individual question.
+
+\paragraph{Keeping one complete solution.}
+A simpler collector would choose one of the correct calculations and discard the others. We use 5,088 GSM8K training problems once each with a random display. Of 3,315 double successes, 1,139 give different traces. We compare keeping the first versus last successful calculation for ordinary supervised fine-tuning. There is no direct-answer practice.
+
+On the original 924 conflicts, the first fit gives 9.8--36.8 points for $C$ and 5.5--24.7 for the error across OLMo 7B, Qwen 8B, Granite 3.3 8B \citep{granite} and Qwen3 14B. This transfers the effect to a simpler training rule, but changes many labels at once.
+
+\paragraph{A public collection.}
+Do choices already present in data carry such a signal? In 2,048 eligible GenSelect lists from OpenMathReasoning \citep{omr}, 753 have multiple passing derivations. We train writers on the recorded derivation. For comparison we replace just its first disputed label with one from a uniformly drawn passing index, retaining the original inputs and all later labels.
+
+On 640 different problems we move the only passing proposal from last to first and measure the accuracy difference $g$. The change in $g$ from random to recorded credit is 0.5 points for OLMo and 0.6 for Qwen. Both reverse sign across fits. When we impose the earliest versus latest passing choice on the same lists, half the change in $g$ is 14.5 and 7.5 points in the first fit (Appendix~\ref{app:collection}). We cannot infer a consequential effect of this recorded choice from the large effects of deliberate rules.
