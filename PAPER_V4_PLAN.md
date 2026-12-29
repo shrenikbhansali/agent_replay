@@ -389,3 +389,11 @@ The [working draft](paper/calculation/working/working.pdf) is an unreviewed prev
 - [x] Build and check the 56-page paper, 56-page anonymous review version and 105-page extended study record. Verify all eight replay archives, all 190 numerical exhibits and the report manifest. The report set contains 270 tracked sources.
 - [x] Start independent reviews with identical anonymous materials and replacement system instructions. Preserve first reads, including negative scores. Only a subsequent material change can justify a new scored round.
 - [ ] Separate soundness issues from questions of significance, record both recommendations and choose any follow-up from those objections.
+
+### 29 December, 18:30 UTC. [Distillation revision](paper/relay/relay.pdf)
+
+- [x] Log the initial transmission paper's first scores, Codex 4 and Claude 3. Restore missing explanations and correct the count in the longer record.
+- [x] Run [the two additional display interventions](prereg/v4_relay_channels.md) and release the individual acceptance records. The new primary comparison fell short of its joint criterion. Report all cells.
+- [x] Submit the shorter, 19-page draft with the new results, robustness tradeoff and teaching driver for fresh identical blind assessments. [Codex 4 and Claude 3](reviews/v4/VERSIONS.md) leave the threshold unmet.
+- [x] Answer the paired acceptance, per-question, arithmetic trace and conditional question-noise questions in [a separate analysis](reviews/v4/relay/AFTER_REVIEW.md). Keep the reviewed paper and the post-review evidence distinct.
+- [ ] Prioritize an independently chosen judge and a competent learner on unused public problems. Test assignment to exclusive survivors versus common examples, identical-policy training variability, and a matched symmetric filter. Check upstream regeneration and distinguish the three robustness measures in future prose. See the analysis for decision criteria.
