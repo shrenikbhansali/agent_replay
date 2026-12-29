@@ -39,12 +39,12 @@ cmd = [
     "--output=" + str(log / (a.tag + "-%j.log")),
 ]
 # These checks reconstruct a previously saved floating-point report exactly.
-# The six judge certificates used cpu-gnr. The quantile reductions can
-# differ by a last bit when NumPy selects a different CPU implementation.
+# The six judge certificates used cpu-gnr. A replay on cpu-small reproduced
+# all six exactly. Other NumPy CPU implementations differed in the last bit.
 if a.cpu and a.tag.startswith(
     ("chooser-", "fore-", "jlet-", "verify-chooser-", "seq-", "judge-", "letter-order-")
 ):
-    os.environ.setdefault("SBATCH_CONSTRAINT", "cpu-gnr")
+    os.environ.setdefault("SBATCH_CONSTRAINT", "cpu-gnr|cpu-small")
 if not a.cpu:
     cmd.append("--gres=gpu:" + (a.gpu + ":" if a.gpu else "") + "1")
 if a.exclude and not a.cpu:
