@@ -476,6 +476,18 @@ if __name__ == "__main__":
     check_comparison()
     check_extra()
     check_transmission()
+    import practice_metrics
+    import logged_metrics
+
+    practice_metrics.example()
+    logged_metrics.example()
+    for series, fn in [
+        ("practice", practice_metrics.report),
+        ("logged", logged_metrics.report),
+    ]:
+        for file in sorted(BASE.glob(series + "-*.npz")):
+            with np.load(file, allow_pickle=False) as ar:
+                fn(dict(ar))
     verified_answers.check_examples()
     digit_effects.example()
     joint_sample.example()

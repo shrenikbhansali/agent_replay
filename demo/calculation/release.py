@@ -13,6 +13,7 @@ import sys
 import sources
 import relay_pack
 import effective_mass
+import descendants
 import pack
 import evaluate
 
@@ -84,6 +85,7 @@ def verified_release(pilot):
     data["display_tail.py"] = (pack.ROOT / "src/v4/display_tail.py").read_bytes()
     data["resample.py"] = (pack.HERE / "resample.py").read_bytes()
     data["line_metrics.py"] = (pack.ROOT / "src/v4/line_metrics.py").read_bytes()
+    data.update(descendants.parts(pilot))
     for k, v in data.items():
         if k.endswith(".py"):
             compile(v, k, "exec")

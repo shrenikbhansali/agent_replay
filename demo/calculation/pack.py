@@ -687,12 +687,12 @@ def students(m, pilot):
     parent = DOC / "inheritance"
     if pilot and not (parent / "grades" / f"{m}_{SEEDS[0]}.json").is_file():
         return
-    expanded = not pilot and any(
+    expanded = (not pilot or (parent / f"{m}_all.json").is_file()) and any(
         json.loads((parent / f"{who}_screen.json").read_text())["advance"]
         for who in WRITERS
     )
     stage = "all" if expanded else "screen"
-    if pilot and (parent / f"{m}_reverse.json").exists():
+    if pilot and not expanded and (parent / f"{m}_reverse.json").exists():
         stage = "reverse"
     arms = ARMS if stage in ("all", "reverse") else ARMS[:2]
     seeds = SEEDS if expanded else SEEDS[:1]
@@ -753,7 +753,7 @@ def digit_panel(m, pilot):
         for who in WRITERS
     ):
         return
-    advance = not pilot and any(
+    advance = (not pilot or (source / "results" / f"{m}_all.json").is_file()) and any(
         json.loads((source / "results" / f"{who}_screen.json").read_text())["advance"]
         for who in WRITERS
     )
