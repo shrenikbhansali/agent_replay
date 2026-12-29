@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import numpy as np
 import chooser_metrics as metrics
+import letter_effects as letters
 
 BASE = Path(__file__).resolve().parent
 MAINS = ("ms24", "o332")
@@ -216,7 +217,7 @@ def check_counts(m, counts, record):
             close(p, record["schedules"][f"{k}_{188001+j}"])
 
 
-def outcomes(t, x, f, sign, draws):
+def grades(t, x, f, arms):
     n, h = TASKS[t]
     mask = x["mask"]
     assert mask.shape == (n, 4) and set(np.unique(mask)) <= {0, 1}
@@ -227,7 +228,7 @@ def outcomes(t, x, f, sign, draws):
     assert np.all(mask[:, 3] <= (first != second))
     correct = x["full"].astype(float)
     a = x["choices"].astype(float)
-    assert correct.shape == (f, n, 3, 2) and a.shape == (f, h, 3, 2, 4)
+    assert correct.shape == (f, n, len(arms), 2) and a.shape == (f, h, len(arms), 2, 4)
     assert np.isin(a, [0, 1]).all() and np.isin(correct, [0, 1]).all()
     assert np.all(a[..., 2:] <= a[..., :2]) and (a[..., :2].sum(-1) <= 1).all()
     align = np.where(
@@ -237,12 +238,17 @@ def outcomes(t, x, f, sign, draws):
     )
     assert np.array_equal(align, a[..., 0])
     data = {}
-    for i, k in enumerate(ARMS):
+    for i, k in enumerate(arms):
         data[k] = {}
         for s in (0, 1):
             data[k]["full" + str(s)] = correct[:, :, i, s]
             data[k]["value_" + str(s)] = a[:, :, i, s, 0]
             data[k]["wrong_" + str(s)] = a[:, :, i, s, 1]
+    return data
+
+
+def outcomes(t, x, f, sign, draws):
+    data = grades(t, x, f, ARMS)
     return metrics.summarize(data, sign, 188512 + 10 * list(TASKS).index(t), draws)
 
 
@@ -265,6 +271,68 @@ def check_results(key, root, draws=10000):
     return reports
 
 
+def letter_design(c):
+    # Each AB and BA response type is the 2-bit code for the two chosen expressions.
+    assert c.shape == (4, 4) and c.sum() == SIZE and c.min() >= 0
+    units = np.array(list(np.ndindex(c.shape)), int)
+    ab, ba = np.repeat(units, c.ravel(), axis=0).T
+
+    def cardinality(t):
+        return t // 2 + t % 2
+
+    def score(t):
+        return float((t % 2 - t // 2).mean())
+
+    same = cardinality(ab) == cardinality(ba)
+    change = same & (ab != ba)
+    groups = (ab, np.where(same, ba, ab), np.where(same, ab, ba), ba)
+    b = dict(zip(letters.ARMS, map(score, groups), strict=True))
+    matched = score(ab) - score(groups[1])
+    full = score(ab) - score(ba)
+    close(matched, score(groups[2]) - score(ba))
+    tally = dict(
+        same=int((ab == ba).sum()),
+        switch=int(change.sum()),
+        open=int((~same).sum()),
+        from_first=int((change & (ab == 1)).sum()),
+        from_last=int((change & (ab == 2)).sum()),
+    )
+    return dict(
+        b=b,
+        matched=matched,
+        total=full,
+        counts={k: v for k, v in tally.items() if v},
+        d=int(np.sign(round(full, 12))),
+        e=int(np.sign(round(matched, 12))),
+    )
+
+
+def check_letters(key, book, draws=10000):
+    judge, reader, kind = key.split("-")
+    assert kind == "letters" and reader in WRITERS and judge in MAINS
+    spec = letter_design(read(judge + ".npz")["cross"])
+    descriptor = book["letters"][key]
+    close(spec, descriptor["assignment"])
+    out = {}
+    common = book["results"][judge + "-" + reader + "-paired"]
+    for i, t in enumerate(TASKS):
+        a = read(key + "-" + t + ".npz")
+        z = read(judge + "-" + reader + "-paired-" + t + ".npz")
+        assert np.array_equal(a["mask"], z["mask"])
+        n = min(descriptor["n"], common["n"])
+        for v in ("full", "choices"):
+            assert np.array_equal(a[v][:n, :, 0], z[v][:n, :, 0])
+        u = grades(t, a, descriptor["n"], letters.ARMS)
+        val = letters.compute(u, [spec["d"], spec["e"]], 189841 + i * 10, draws)
+        out[t] = val
+        if draws == 10000:
+            expected = sha256(
+                json.dumps(val, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest()
+            assert expected == descriptor["digests"][t]
+    return out
+
+
 def examples():
     # Always choose letter A. This follows the first display for AB, last for BA.
     a = np.zeros((SIZE, 2, 2, 5), dtype=np.float32)
@@ -285,6 +353,11 @@ def examples():
     )
     h = audit_judge("ms24", x)
     check_counts("ms24", counts_only("ms24", x), h)
+    example = letter_design(counts_only("ms24", x)["cross"])
+    assert (
+        example["counts"] == dict(switch=SIZE, from_first=SIZE)
+        and example["total"] == example["matched"] == 2
+    )
     assert h["labels"]["b_balanced"] == 0 and h["stats"]["AB"]["first"] == SIZE
     assert h["schedules"]["paired_188001"]["Crossed"]["signal"] == -1
     a[:, 0, 1] = [-3, 2, 2.1, 2, 8]
@@ -352,8 +425,20 @@ def main():
                     )
                 ],
             )
+    for key in book["letters"]:
+        if flags.match and key != flags.match:
+            continue
+        for task, d in check_letters(key, book, 200 if flags.fast else 10000).items():
+            print(
+                key,
+                task,
+                *[
+                    round(d["contrast"]["correct_" + t]["mean"], 2)
+                    for t in ("raw", "matched", "remainder")
+                ],
+            )
     if flags.match:
-        assert flags.match in book["results"]
+        assert flags.match in book["results"] or flags.match in book["letters"]
 
 
 if __name__ == "__main__":

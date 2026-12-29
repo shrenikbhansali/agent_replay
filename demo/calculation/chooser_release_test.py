@@ -1,7 +1,7 @@
 """Check the blinded sorting and the adaptation from leading dimensions to arrays."""
 
 import numpy as np
-from chooser_release import check as released, report, grades, d, c
+from chooser_release import check as released, report, grades, d, c, lr
 
 
 def test():
@@ -38,6 +38,36 @@ def test():
             for tag, v in ref[k]["values"].items():
                 for fld in ("fits", "mean"):
                     released.close(out[k]["values"][tag][fld], v[fld])
+        names = lr.d.ARMS
+        expanded = {
+            k: trial[arm] for k, arm in zip(names, (*d.ARMS, "Shared"), strict=True)
+        }
+        blinded = grades(task, expanded, names)
+        assert all(
+            np.array_equal(blinded[k][:, :, 0], result[k][:, :, 0])
+            for k in ("full", "choices")
+        )
+        restored = released.grades(task, blinded, f, names)
+        ref = lr.analysis.compute(expanded, (-1, 1), draws=100)
+        replay = lr.analysis.compute(restored, (-1, 1), draws=100)
+        for scope in ("contrast", "levels"):
+            for tag, v in ref[scope].items():
+                for key in ("fits", "mean"):
+                    released.close(replay[scope][tag][key], v[key])
+        assert abs(replay["contrast"]["correct_raw"]["mean"]) < 1e-12
+    for i in range(50):
+        counts = rng.multinomial(1139, np.ones(16) / 16).reshape(4, 4)
+        stats = released.letter_design(counts)
+        src = np.repeat(
+            np.array(list(np.ndindex(counts.shape))), counts.ravel(), axis=0
+        )
+        ab, ba = map(
+            lambda ys: dict(enumerate([[int(z // 2), int(z % 2)] for z in ys])), src.T
+        )
+        arms, tally = lr.d.mixtures(ab, ba)
+        assert tally == stats["counts"]
+        released.close(stats["b"], {k: lr.d.gap(q) for k, q in arms.items()})
+    lr.analysis.test()
     released.examples()
     print(
         "Verified orientation and point estimates against raw records on three synthetic tasks."

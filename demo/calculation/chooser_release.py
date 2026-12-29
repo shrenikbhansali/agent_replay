@@ -22,11 +22,13 @@ from v4 import (
     chooser_plan as d,
     chooser_checks as cc,
     chooser_report as report,
+    letter_report as lr,
 )
 from tiebench import hx, load_json, sha256_file, save_json
 import pack
 
 sys.modules["chooser_metrics"] = report.metrics
+sys.modules["letter_effects"] = lr.analysis
 import chooser_portable as check
 
 
@@ -89,21 +91,18 @@ def judge(m):
     return result, ziprow(groups)
 
 
-def grades(task, source):
+def grades(task, source, arms=d.ARMS):
     n, h = check.TASKS[task]
     masks = ("hidden", "solver_a", "solver_b", "conflict")
-    mask = np.stack([source["Shared"][k][0] for k in masks], -1)
+    mask = np.stack([source[arms[0]][k][0] for k in masks], -1)
     assert all(
         np.all(source[arm][k] == mask[:, i])
-        for arm in d.ARMS
+        for arm in arms
         for i, k in enumerate(masks)
     )
     perm = pack.order("panel-reorder-" + task, n)
     full = np.stack(
-        [
-            np.stack([source[arm]["full" + str(j)] for j in (0, 1)], -1)
-            for arm in d.ARMS
-        ],
+        [np.stack([source[arm]["full" + str(j)] for j in (0, 1)], -1) for arm in arms],
         -2,
     )
     values = np.stack(
@@ -121,7 +120,7 @@ def grades(task, source):
                 ],
                 -2,
             )
-            for arm in d.ARMS
+            for arm in arms
         ],
         -3,
     )
@@ -134,6 +133,42 @@ def grades(task, source):
         mask=pack.bits(mask[perm]),
         full=pack.bits(full[:, perm]),
         choices=pack.bits(values[:, pos]),
+    )
+
+
+def letterdata(m, r, n, contingency):
+    k = f"{m}-{r}-letters"
+    data, chain = lr.collected(m, r, n)
+    path = lr.d.DIR / "summary" / f"{m}_{r}_{n}.json"
+    report = load_json(path)
+    assert report["chain"] == chain and report["plan"] == lr.d.PLAN
+    assert report["program"] == sha256_file(lr.__file__) and report[
+        "estimator"
+    ] == sha256_file(lr.analysis.__file__)
+    spec = check.letter_design(contingency)
+    inventory = load_json(lr.d.receipt(m, r))["assignment"]
+    check.close(spec, {x: inventory[x] for x in spec})
+    digests, files, panels = {}, {}, {}
+    for j, t in enumerate(check.TASKS):
+        raw = grades(t, data[t], lr.d.ARMS)
+        files[k + "-" + t + ".npz"] = ziprow(raw)
+        u = lr.analysis.compute(
+            check.grades(t, raw, n, lr.d.ARMS), chain["signs"], 189841 + 10 * j
+        )
+        original = report["panels"][t]
+        for scope in ("contrast", "levels"):
+            for outcome, z in u[scope].items():
+                for field in ("mean", "fits"):
+                    check.close(z[field], original[scope][outcome][field])
+        panels[t] = u
+        digests[t] = hashed(
+            json.dumps(u, sort_keys=True, separators=(",", ":")).encode()
+        )
+    return (
+        k,
+        dict(n=n, assignment=spec, digests=digests),
+        files,
+        dict(source=sha256_file(path), results=panels),
     )
 
 
@@ -208,6 +243,7 @@ def package(stage, verify=False):
             HERE / "CHOOSER.md",
             HERE / "chooser_portable.py",
             Path(report.metrics.__file__),
+            Path(lr.analysis.__file__),
         ]
     }
     roster = dict(
@@ -215,6 +251,7 @@ def package(stage, verify=False):
         numpy=np.__version__,
         judges={},
         results={},
+        letters={},
         prompt=c.prompt("{question}", "{expression 1}", "{expression 2}", 0),
     )
     for m in c.ALL:
@@ -226,6 +263,21 @@ def package(stage, verify=False):
                 key, desc, files, v = scores(m, r, kind, n, False)
                 payload.update(files)
                 roster["results"][key] = desc
+                results[key] = v
+    if not pilot:
+        cold = [
+            load_json(lr.d.DIR / "summary" / f"{m}_{r}_1.json")
+            for m in c.MAINS
+            for r in d.WRITERS
+        ]
+        n = 3 if any(x["advance"] for x in cold) else 1
+        for m in c.MAINS:
+            with np.load(BytesIO(payload[m + ".npz"]), allow_pickle=False) as f:
+                counts = f["cross"]
+            for r in d.WRITERS:
+                key, desc, files, v = letterdata(m, r, n, counts)
+                payload.update(files)
+                roster["letters"][key] = desc
                 results[key] = v
     payload["decisions.json"] = json.dumps(roster, sort_keys=True, indent=1).encode()
     payload["SHA256SUMS"] = "".join(
@@ -260,7 +312,7 @@ def package(stage, verify=False):
         protocol=c.LOCK,
         archive=hashed(outcome),
         manifest=hashed(payload["decisions.json"]),
-        code=sha256_file(__file__),
+        program=sha256_file(__file__),
         judges={m: sha256_file(c.files(m)[2]) for m in c.ALL},
         reports=results,
     )

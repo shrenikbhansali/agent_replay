@@ -70,6 +70,8 @@ def describe(z, used):
                         {"shapes": shape, "example": demo}, separators=(",", ":")
                     )
                 )
+            elif k == "decisions.json" and z.name == "chooser.zip":
+                items.append(json.dumps(json.loads(part), separators=(",", ":")))
             elif k == "panels_grade.json":
                 grade = json.loads(part)
                 samples = {}
@@ -144,7 +146,7 @@ def build(folder, dest):
         zs.append(folder / "lists.zip")
     else:
         assert paper == "calculation"
-        zs.append(folder / "selection.zip")
+        zs.extend([folder / "selection.zip", folder / "chooser.zip"])
     packet = dest / "packet"
     render(src, packet)
     name = packet / "submission.txt"
