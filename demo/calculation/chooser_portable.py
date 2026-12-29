@@ -35,7 +35,7 @@ def close(a, b, eps=1e-9):
         assert np.allclose(a, b, atol=eps, rtol=eps), (a, b)
 
 
-def adjudicate(x):
+def adjudicate(x, joint=False):
     """A physical decision derived from the letter logits in each presentation."""
     a = x["scores"]
     assert a.shape == (SIZE, 2, 2, 5)
@@ -86,7 +86,7 @@ def adjudicate(x):
         same_choice=float((source[:, 0] == source[:, 1]).mean()),
         b_balanced=(stats["AB"]["b"] + stats["BA"]["b"]) / 2,
     )
-    return source[:, 0], stats, agree
+    return (source if joint else source[:, 0]), stats, agree
 
 
 def scheduling(chosen, shown, fresh, paired):
@@ -153,6 +153,67 @@ def audit_judge(m, x):
                         plans[f"{kind}_{188001+j}"]["Shared"]["signal"],
                     )
     return dict(stats=stats, labels=labels, single_compare=single, schedules=plans)
+
+
+def counts_only(m, x):
+    """Group the four source decisions by type, without releasing item scores."""
+    src = adjudicate(x, joint=True)[0]
+    top = src[:, 0, 0] * 2 + src[:, 0, 1]
+    alt = src[:, 1, 0] * 2 + src[:, 1, 1]
+    output = dict(cross=np.bincount(4 * top + alt, minlength=16).reshape(4, 4))
+    if m in MAINS:
+        output["coins"] = np.stack(
+            [
+                np.bincount(
+                    4 * top + 2 * x["shown"][j] + x["fresh"][j], minlength=16
+                ).reshape(4, 2, 2)
+                for j in range(3)
+            ]
+        )
+    return output
+
+
+def check_counts(m, counts, record):
+    c = counts["cross"]
+    assert (
+        c.shape == (4, 4) and c.dtype.kind in "iu" and c.min() >= 0 and c.sum() == SIZE
+    )
+    # Types 00 and 11 follow a fixed expression. 01 follows the first position.
+    for j, k in enumerate(("AB", "BA")):
+        hist = c.sum(1 - j)
+        r = record["stats"][k]
+        assert (
+            hist[1] == r["first"]
+            and hist[2] == r["last"]
+            and hist[0] + hist[3] == r["invariant"]
+        )
+        signed = (hist[1] - hist[2]) / float(SIZE)
+        close(signed, r["b"])
+        close(50 * (1 + signed), r["first_pct"])
+    agree = 0
+    for t, z in np.ndindex((4, 4)):
+        agree += c[t, z] * (int(t // 2 == z // 2) + int(t % 2 == z % 2))
+    close(agree / (2 * SIZE), record["labels"]["same_choice"])
+    close(
+        sum(record["stats"][n]["b"] for n in ("AB", "BA")) / 2,
+        record["labels"]["b_balanced"],
+    )
+    if m not in MAINS:
+        assert set(counts) == {"cross"} and not record["schedules"]
+        return
+    assert set(counts) == {"cross", "coins"} and counts["coins"].shape == (3, 4, 2, 2)
+    for j, h in enumerate(counts["coins"]):
+        assert (
+            h.dtype.kind in "iu"
+            and h.min() >= 0
+            and np.array_equal(h.sum((1, 2)), c.sum(1))
+        )
+        types = np.array(list(np.ndindex(h.shape)), int)
+        typ, first, coin = np.repeat(types, h.reshape(-1), axis=0).T
+        z = np.column_stack([typ // 2, typ % 2])
+        for k in KINDS:
+            p = scheduling(z, first, coin, k == "paired")
+            close(p, record["schedules"][f"{k}_{188001+j}"])
 
 
 def outcomes(t, x, f, sign, draws):
@@ -223,6 +284,7 @@ def examples():
         fresh=draw(3, SIZE),
     )
     h = audit_judge("ms24", x)
+    check_counts("ms24", counts_only("ms24", x), h)
     assert h["labels"]["b_balanced"] == 0 and h["stats"]["AB"]["first"] == SIZE
     assert h["schedules"]["paired_188001"]["Crossed"]["signal"] == -1
     a[:, 0, 1] = [-3, 2, 2.1, 2, 8]
@@ -268,8 +330,8 @@ def main():
         )
     book = json.loads((BASE / "decisions.json").read_text())
     for j, x in book["judges"].items():
-        report = audit_judge(j, read(j + ".npz"))
-        close(report, x)
+        check_counts(j, read(j + ".npz"), x)
+        report = x
         print(
             j, "AB and BA", *[round(report["stats"][k]["b"], 4) for k in ("AB", "BA")]
         )

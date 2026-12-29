@@ -76,7 +76,7 @@ def judge(m):
             record = load_json(d.receipt(m, r))
             assert (
                 record["source"] == d.origin(m, r)
-                and record["answers"] == cert["answers"]
+                and record["choice_digest"] == cert["choice_digest"]
             )
             for key, counts in result["schedules"].items():
                 for arm, v in counts.items():
@@ -84,7 +84,9 @@ def judge(m):
                     assert p["signal"] == v["signal"]
                     for k, u in v["counts"].items():
                         assert u == p["counts"].get(k, 0)
-    return result, ziprow(meta)
+    groups = check.counts_only(m, meta)
+    check.check_counts(m, groups, result)
+    return result, ziprow(groups)
 
 
 def grades(task, source):

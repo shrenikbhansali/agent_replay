@@ -84,10 +84,10 @@ def prepare(tr, chosen, s, mode, arm):
         batch=16,
         n=n,
         ids=hx(order),
-        target=hx(labels),
+        target_digest=hx(labels),
         tokens=sum(den),
         denom=hx(den),
-        prompts=hx([q for q, y, e in traces]),
+        input_digest=hx([q for q, y, e in traces]),
         contract=hx(traces),
         counts=dict(count),
         signal=(count["first"] - count["last"]) / (count["first"] + count["last"]),
@@ -135,7 +135,7 @@ def audit(tr, chosen, s, mode, plans, proof, v):
                 assert changed == required
                 diff += changed
     for key in ["denom", "tokens", "n", "batch", "steps"] + (
-        ["ids", "prompts"] if n == 2 else ["target"]
+        ["ids", "input_digest"] if n == 2 else ["target_digest"]
     ):
         assert len({p[key] for p in proof.values()}) == 1
     if n == 2:
@@ -183,7 +183,7 @@ def enroll(m, reader, verify=False):
         source=origin(m, reader),
         input_score=b,
         sign=int(b > 0) - int(b < 0),
-        answers=rec["answers"],
+        choice_digest=rec["choice_digest"],
         proposal_pairs=record["cases"],
         test=record["test"],
         training=programs,
