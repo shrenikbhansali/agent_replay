@@ -1,0 +1,19 @@
+# What transmits a judge's preference after filtering?
+
+29 December 2026, 17:59 UTC. This follow-up is motivated by the two [blind reviews](../reviews/v4/calculation/) of the [frozen paper](https://github.com/shrenikbhansali/agent_replay/blob/084a4781133ae1e99fa6481170ecf47868c9f741/paper/calculation/anonymous.pdf). The end conditions of the [single-response study](v4_single_chain.md) are known, as are the numbers of position assignments in both histories. The two hybrid conditions have never been fitted. Problems and models are reused. This is an attribution experiment conditional on accepted examples.
+
+## Four displays within each history
+
+Use the existing middle models, histories AB and BA, accepted and trimmed second-round rows, problem and reply order, fit seeds 199001 to 199003 (plus 1000 for the student), optimizer settings, weights, loss denominators and final evaluation. Use both teaching directions. No new teacher calls. The study uses 24 old and 24 new final fits. Duplicating a passing reply does not create a tie. The second pool consists entirely of distinct ties (both pass) and singles (one passes).
+
+Let 0 retain the teacher's display and 1 take the existing independent coin, which can preserve or reverse a display. The first flag applies on ties and the second on singles. The published arms are 00 (Linked) and 11 (Independent). Add 10 (FreshTies) and 01 (FreshSingles). Before any fit, verify the parent hashes, row types, assignments, targets and schedule. Independently verify all grades and pairing. Publish anonymized counts by type, order, history and model, including the single-success pass and retention rates by position of the correct proposal. Known totals among taught singles are 1,651/2,577 first under AB and 1,145/2,683 under BA. The display intervention can remove the correlation induced by acceptance. It cannot reverse the selection of particular problems.
+
+## Primary comparison
+
+Use the original 247 GSM8K, 181 SVAMP and 496 TabMWP conflicts with worked answers. T is half the AB minus BA order-gap difference (reverse sign for producing the specified mistake). Measure the effect of redrawing ties as ((T00−T10)+(T01−T11))/2 and of redrawing singles as ((T00−T01)+(T10−T11))/2. Their sum is the observed reduction. Their difference T01−T10 is the **only new primary contrast**. We predict more attenuation from redrawing ties. We already know the ties are more numerous and their association with position is stronger. This does not compare equal numbers of rows. Report all four levels, both contributions, their difference and the interaction T00−T01−T10+T11. Do not infer mechanisms from the decomposition alone. Do not claim the second contribution vanishes if its interval includes zero.
+
+Use 10,000 paired draws, resampling fit indices and problems independently within task with replacement, preserving all four displays, lettering and evaluation orders. Share fit draws across tasks, with seed 201702. Report 95% intervals and two-sided 99.167% intervals (six comparisons per endpoint). Require positive adjusted lower bounds for the primary contrast on accuracy and specified mistakes, and positive accuracy contrasts in each fit, on at least two datasets in each direction. Publish any failures.
+
+## Additional checks
+
+Describe per-fit absolute attenuation before averaging, and the lower of the two accuracies for fixed orders alongside the mean. Show both letterings. Each minimum uses an entire question set, never a different order per question. Recompute each minimum and absolute value within each draw. These summaries are retrospective and subject to noise in extrema. Report all runs and avoid claims of equivalence, absence or practical removal. Retain exact trajectory grades and the full test menu for secondary analysis. No tuning or expansion based on the outcome.

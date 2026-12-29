@@ -13,6 +13,7 @@
 | Training, judge intervention | [How Two Letters in a Judge’s Prompt Change a Student’s Arithmetic](../../paper/calculation/letters/letters.pdf), working copy of 29 December | Unscored | Unscored | Can changing a judge's labels affect arithmetic errors even if the student never sees those labels? |
 | Training, joint assignment | [How Two Letters Seen Only by a Judge Shape a Student’s Mistakes](../../paper/calculation/shuffles/shuffles.pdf), working copy of 29 December | Unscored | Unscored | Can balancing each pair of shuffles still send a judge's preference to a student? |
 | Training, two generations | [A Judge’s Option Labels Shape Arithmetic Errors Two Generations Later](../../paper/calculation/generations/generations.pdf), working copy of 29 December | Unscored | Unscored | Can the effect travel without consulting the judge again and without comparing two histories at collection? |
+| Training, frozen transmission paper | [A Judge’s Option Labels Shape Arithmetic Errors Two Generations Later](https://github.com/shrenikbhansali/agent_replay/blob/084a4781133ae1e99fa6481170ecf47868c9f741/paper/calculation/anonymous.pdf) · [packet](calculation/manifest.json) | [4](calculation/codex-initial.md) | [3](calculation/claude-initial.md) | What passes through two rounds of checked numerical demonstrations? |
 
 ## Reading the differences
 
