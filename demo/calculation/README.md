@@ -135,3 +135,15 @@ done
 ```
 
 `show` reports the paired accuracy and specific-error contrasts in points for this local fit. In the saved arrays, each dataset's first dimension follows original item order. Within each question, the axes index command, display and six grades in `relay_design.NAMES` order. A suffix `_f` marks three flags for each question, namely whether each proposal passes and whether the question belongs to the conflict set. The `labels` matrix stores the teacher checks, in the exact row order used for `lesson`. The primary conflict sample can change when regenerating proposals. The archive's main scoring program recovers the paper estimates from the historical grades instead.
+
+### Audit a different training history
+
+Use `python3 credit_flow.py` for small examples and `python3 check_credit.py` for tests against an independent implementation using full prefixes and enumeration over every label subset. Both need Python only. With your own data run `python3 credit_flow.py batches.jsonl`. Each line represents one pair of optimizer batches. Here is an example in which one complete solution changes to another.
+
+```json
+{"eos":0,"left":[[[6,7],[10,60,0]]],"right":[[[6,7],[42,60,0]]]}
+```
+
+Each row is a prompt token sequence, a teacher-forced response including the unique final stop token, optionally the loss weights at those positions, then optionally a list of edits. Each edit gives a zero-based position and its replacement label. Leave the observed continuation untouched. For example, `[[6,7],[10,60,0],[1,1,1],[[0,42]]]` gives credit to 42 on a prefix where the model subsequently sees 10. A soft target can be encoded with two copies weighted appropriately. Use nonnegative integers, short decimals or rational strings. For exact powers of two the decimal values and binary fractions coincide. The default divisor is the sum of loss weights on each side. Use `"divisors":[a,b]` to set the actual denominators explicitly, for example when some prefix tokens are masked. Supply the entire pair of batches at once so identical contexts are aggregated. No input text or token IDs are emitted. The audit applies to teacher-forced cross-entropy without smoothing, dropout, cross-example attention, clipping inside the loss or other extra terms.
+
+`credit_totals.csv` gives the corresponding diagnostics for the fitted designs. Prefixes from different optimizer steps are counted separately. The counts are summed over steps. A position bin is one prompt, reply index and label. The two flow violation counts give prefixes where incoming credit differs from the sum of outgoing credit, separately for each side. The five distances average over optimizer steps in loss units. `reassigned` measures changes to the conditional label distribution at shared prefixes. `exposure` measures changes in prefix mass. `table_distance` measures changes in the joint table, `prompt_mass_distance` measures only at the empty reply prefix, and `terminal_distance` measures only stop edges. These scores need no fitted model. They distinguish interventions on the training objective and cannot tell whether a model will later favor the first candidate.

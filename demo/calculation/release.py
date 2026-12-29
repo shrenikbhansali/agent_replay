@@ -12,6 +12,7 @@ import sys
 
 import sources
 import relay_pack
+import effective_mass
 import pack
 import evaluate
 
@@ -42,6 +43,7 @@ def verified_release(pilot):
     extra, transfer_sig = relay_pack.bundle()
     assert all(extra[k] == v for k, v in data.items())
     data.update(extra)
+    data.update(effective_mass.parts())
     if not pilot:
         path = pack.ROOT / "results/v4/checked_transfer"
         inspector = digest((pack.HERE / "verify_relay.py").read_bytes())
@@ -119,6 +121,9 @@ def build(pilot, check):
             [sys.executable, "-B", "verify.py"] + (["--allow-pilot"] if pilot else []),
             cwd=folder,
             check=True,
+        )
+        subprocess.run(
+            [sys.executable, "-B", "check_credit.py"], cwd=folder, check=True
         )
         content = candidate.read_bytes()
         if not check:
