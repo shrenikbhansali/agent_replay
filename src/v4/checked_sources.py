@@ -60,8 +60,8 @@ def encoded(who, tok, individual=False):
         plan=verify(),
         model=who,
         n=len(texts),
-        prompts=hx(texts),
-        questions=hx(items),
+        input_hash=hx(texts),
+        question_hash=hx(items),
         pin=sha256_file(ROOT / "env" / (who + ".json")),
         identity={
             f: sha256_file(path / f)
@@ -98,7 +98,7 @@ def enroll(check):
     configs = {}
     for m in NEW:
         _, _, configs[m] = encoded(m, tokenizer(m))
-    assert len(set(r["questions"] for r in configs.values())) == 1
+    assert len(set(r["question_hash"] for r in configs.values())) == 1
     if not check and not REGISTRY.exists():
         save_json(REGISTRY, configs)
     assert load_json(REGISTRY) == configs
