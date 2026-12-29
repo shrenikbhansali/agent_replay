@@ -353,3 +353,9 @@ The [working draft](paper/calculation/working/working.pdf) is an unreviewed prev
 - [x] Confirm that worked and direct instructions with identical numerical outputs separate on both students and three benchmarks. Treat the matched-update failures as a limit on the explanation.
 - [ ] Use the crossed lettering and order experiment to distinguish a preference for a token from a relation learned between display and target. Show absolute effects as well as signed averages, with cost at both assignments. An intervention that preserves pooled means can still harm particular panels.
 - [ ] Verify each of the six offline archives against its source records and rebuild the official submission with all planned repetitions. Complete blind review only after numerical reconciliation. Keep the previous two working PDFs unscored.
+
+### 29 December, 12:07 UTC. Test a stronger claim about what a collector must log
+
+- [x] [Prespecify](prereg/v4_joint_order.md) 108 student fits with equal two-way tables of the three order variables in every training history. Use all six judges, both students and three repeat draws.
+- [ ] If the effect survives, use the two-by-two table with 284 examples per cell and the three different resulting order gaps as a concrete opening. The insight would be that inspecting the judge and student orders pairwise can miss a dependence on which displayed name was assigned. Retain the stronger matched-content manipulation and the second generation as distinct evidence.
+- [ ] Do not claim that the systems are indistinguishable under an audit that tracks selection or downstream behavior. Give a sufficient audit from the logs. If the effect weakens, report it alongside the single-display test and lead with the most reliable actual demonstration.
