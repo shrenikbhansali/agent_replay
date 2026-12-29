@@ -56,6 +56,9 @@ The offline archives reproduce analyses of numerical grades. They contain no raw
 \item \texttt{order.zip} crosses the two letterings with the three display rules.
 \fi
 \item \texttt{selection.zip} covers the public lists.
+\ifnum\trimFits>0\relax
+\item \texttt{width.zip} compares full and reduced lists for the same problems.
+\fi
 \item \texttt{supplement.zip} covers the numerical writers and teaching controls.
 \end{itemize}""",
         extract("protocol", start=r"\section{Design"),
@@ -122,7 +125,7 @@ The offline archives reproduce analyses of numerical grades. They contain no raw
             "trace dose certainty extra",
             end=r"\subsection{When neither proposal",
         ),
-        extract("public", "liststats listcontrasts listsize"),
+        extract("public", "liststats listcontrasts listsize trimcomparisons trimlevels"),
     ]
     # Allow double-column tables to share a page with the next subsection.
     return ("\n\n".join(parts).replace(r"\clearpage", "") + "\n").encode()

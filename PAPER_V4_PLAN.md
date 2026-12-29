@@ -345,3 +345,11 @@ The [working draft](paper/calculation/working/working.pdf) is an unreviewed prev
 - [ ] Inspect repetitions and all four new judges. Use the signed calibration exactly as fixed. Retain its most damaging failures. No inference to other model populations and no benchmark holdout claim.
 - [ ] Report all matched two-transition results. Check the input fits and retained demonstrations separately from the output contrasts. If both directions carry the effect, this supplies a coherent bridge from an unobserved judge prompt through two rounds of verified distillation. If the effect weakens or requires concentrated tie frequency, make those limits explicit.
 - [ ] Keep the article and essential appendix readable. Preserve full numerical detail in the data supplement. Check both anonymous and preprint layouts and confirm that both offline first reviews use the exact same artifact packet.
+
+### 29 December, 11:56 UTC. Distinguish the prompt dependency from a general claim about public lists
+
+- [x] Retain the failed three-fit public display test in the main paper. Its positive first OLMo fit changed sign in both repetitions. The original public one-label comparison already failed. Do not use the 139-list secondary result as evidence for a general effect.
+- [x] Set up the [same-problem follow-up](prereg/v4_pass_length.md) on new stems before collecting outcomes. Analyze the full-versus-reduced difference directly. Two individually significant effects would not establish that difference.
+- [x] Confirm that worked and direct instructions with identical numerical outputs separate on both students and three benchmarks. Treat the matched-update failures as a limit on the explanation.
+- [ ] Use the crossed lettering and order experiment to distinguish a preference for a token from a relation learned between display and target. Show absolute effects as well as signed averages, with cost at both assignments. An intervention that preserves pooled means can still harm particular panels.
+- [ ] Verify each of the six offline archives against its source records and rebuild the official submission with all planned repetitions. Complete blind review only after numerical reconciliation. Keep the previous two working PDFs unscored.

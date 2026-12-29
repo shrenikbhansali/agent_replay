@@ -81,4 +81,8 @@ In a separate test we keep every training target intact and reverse just the pas
 \ifnum\reflectionN=3\relax
 \ifnum\reflectionSupported=2 The gap shrinks in every fit of both writers.\else The gap change fails our joint test across writers.\fi{}
 \fi
-This tests how the display connects to a fixed teaching reply. It cannot identify why the teacher chose that reply (Appendix~\ref{app:public}).
+\ifnum\trimFits=3\relax
+On 256 new problems the gap changes by \trimOLMoFull{} and \trimQwenFull{} points on full lists, versus \trimOLMoPair{} and \trimQwenPair{} after we remove all but one distractor (Appendix~\ref{app:reduced}).
+\else
+This comparison cannot identify why the teacher chose that reply (Appendix~\ref{app:public}).
+\fi
