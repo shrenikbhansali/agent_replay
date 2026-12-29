@@ -52,6 +52,8 @@ def read(study, tag):
         "paired_instructions",
         "grouping",
         "explanations",
+        "draft_box",
+        "active_instruction",
     ):
         directory /= "fits"
     folder = directory / tag
@@ -366,6 +368,122 @@ def stock(m, quick):
         )
 
 
+def spoken(m, quick):
+    # Numerical writers asked for a boxed explanation. Both first-fit
+    # format screens failed the stopping rule. Keep the failures.
+    samples = []
+    for arm in A[:2]:
+        x, r = read("prose", f"{m}_{arm}_174001")
+        assert r["reader"] == m and r["seed"] == 174001 and r["part"] == arm
+        samples.append(x)
+    for t in TASKS:
+        masks = samples[0][t + "_f"]
+        assert np.array_equal(masks, samples[1][t + "_f"]) and masks[:, 3].all()
+        dump(
+            "free-" + m + "-" + t,
+            A[:2],
+            dict(
+                masks=masks, score=np.stack([s[t] for s in samples])[:, None, ..., :13]
+            ),
+            dict(masks=(["s0", "s1", "conflict", "hidden"],), score=(LABELS[:13],)),
+        )
+    # Full explanation histories. Reference receives the identical item.
+    refs = {}
+    anchors = {}
+    panels = json.loads(
+        (DOC / "explanations/checks" / (m + "_sym_180001.json")).read_text()
+    )["panels"]
+    for t in TASKS:
+        anchors[t] = {panels[t]["ids"]}
+    if not quick:
+        from v4.explain_report import reference
+
+        refs, checks = reference(m, anchors)
+        assert len(checks) == 8
+    for kind, study, stem in (
+        ("whole", "explanations", "whole"),
+        ("word", "explanations", "fork"),
+        ("draft", "draft_box", "fork"),
+    ):
+        if kind == "draft":
+            if quick and not all(
+                (DOC / study / "checks" / f"{m}_{a}_180001.json").exists()
+                for a in ("forkF", "forkL", "sym")
+            ):
+                continue
+            triple = not quick and any(
+                json.loads((DOC / study / f"{model}_pilot.json").read_text())["advance"]
+                for model in WRITERS
+            )
+        else:
+            triple = (
+                not quick
+                and json.loads((DOC / study / f"{m}_{stem}_pilot.json").read_text())[
+                    "decision"
+                ]["advance"]
+            )
+        n = 3 if triple else 1
+        arms = (stem + "F", stem + "L", "sym")
+        for arm in arms:
+            for j in range(n):
+                x = json.loads(
+                    (DOC / study / "checks" / f"{m}_{arm}_{180001+j}.json").read_text()
+                )["panels"]
+                assert all({x[t]["ids"]} == anchors[t] for t in TASKS)
+        records = load(study, m, arms, 180001, n)
+        for t in TASKS:
+            data = records[t]
+            mask = fixed(records[t + "_f"])
+            assert mask[:, 4].sum() == (1000 if t == "tab" else WIDTH[t])
+            assert mask[:, 3].sum() == dict(gsm=247, svamp=181, tab=496)[t]
+            assert mask[:, 3:].any(1).all()
+            fields = list(LABELS[:13])
+            keep = list(range(13))
+            if kind == "draft":
+                from v4.draft_check import EXTRA
+
+                fields.extend(EXTRA)
+                keep.extend(range(len(LABELS), len(LABELS) + len(EXTRA)))
+            groups = dict(masks=mask, score=data[..., keep])
+            fs = dict(
+                masks=(["s0", "s1", "conflict", "hidden", "use"],), score=(fields,)
+            )
+            if t in refs:
+                # Mask-like 2D representation of a common reference (no fit index).
+                groups["stock"] = refs[t][..., 0]
+                fs["stock"] = (["solo", "order0", "order1"],)
+            dump("-".join([kind, m, t]), arms, groups, fs)
+
+
+def alternative(m, quick):
+    # Same complete list of prompt tokens within an instruction swap.
+    if quick and not all(
+        (DOC / "active_instruction/checks" / f"{m}_{a}_174001.json").exists()
+        for a in A[:2]
+    ):
+        return
+    data = load("active_instruction", m, A[:2], 174001, 1 if quick else 3)
+    for t in (*SINGLE, "add", "longgsm", "longtab", "longsvamp"):
+        x = data[t]
+        assert x.shape[3:7] == (2, 2, 2, 2)
+        if t.startswith("long"):
+            groups = dict(grade=x)
+            fs = dict(grade=(["single", "many", "invalid"],))
+        else:
+            fields = ["mass", "bad_mass", "one_token", "bad_one_token"]
+            groups = dict(
+                masks=fixed(data[t + "_f"]),
+                grade=x[..., :9],
+                prob=x[..., [OUTCOMES.index(k) for k in fields]],
+            )
+            fs = dict(
+                masks=(["initial", "unique"],),
+                grade=(OUTCOMES[:9],),
+                prob=(fields, 65535),
+            )
+        dump("-".join(["rules", m, t]), A[:2], groups, fs)
+
+
 def pack(quick):
     TEMP.mkdir(parents=True, exist_ok=True)
     HEADS.clear()
@@ -378,6 +496,8 @@ def pack(quick):
         math_data(m, n, "trace", TR[:5] if quick else TR)
         replay(m, n)
         stock(m, quick)
+        spoken(m, quick)
+        alternative(m, quick)
         one(
             "paired_instructions",
             "paired",

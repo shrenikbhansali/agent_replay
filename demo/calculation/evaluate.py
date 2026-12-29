@@ -221,6 +221,153 @@ def estimates(metrics, keep=None, replicates=0, seed=91207, cells=6):
     return result
 
 
+def instructions(x, many, t, draws):
+    # [history,fit,question,active,option order,command order,proposal order]
+    arms = ("forkF", "forkL")
+    metrics = {}
+    initial = {}
+    for part in ["grade"] if many else ["grade", "prob"]:
+        for k in x[part][arms[0]]:
+            dst = initial if k.endswith("one_token") else metrics
+            a = np.stack([x[part][w][k] for w in arms])
+            assert a.ndim == 7
+            r = a.mean((0, 4, 5, 6))
+            sign = (
+                -1 if k in ("wrong", "wrong_string", "bad_mass", "bad_one_token") else 1
+            )
+            gap = a[..., 0] - a[..., 1]
+            change = sign * (gap[0] - gap[1]) / 2
+            for j, mode in enumerate(("work", "direct")):
+                dst[k + "_" + mode + "_mean"] = r[..., j]
+                dst[k + "_" + mode + "_effect"] = change[:, :, j].mean((2, 3))
+            gap = change[:, :, 0] - change[:, :, 1]
+            dst[k + "_mean_delta"] = r[..., 0] - r[..., 1]
+            dst[k + "_interaction"] = gap.mean((-1, -2))
+            if k in ("correct", "wrong", "many"):
+                for i in (0, 1):
+                    for j in (0, 1):
+                        dst[k + f"_cell{i}{j}"] = gap[..., i, j]
+    cells = 2 if t == "add" else 6
+    if not many:
+        for j, mode in enumerate(("work", "direct")):
+            fields = [
+                np.stack([x["grade"][w][k] for w in arms])[:, :, :, j]
+                for k in ("correct", "wrong")
+            ]
+            row = compare(*fields)
+            for target, key in (("predicted", "pair"), ("reversed", "mirror")):
+                metrics[mode + "_" + target] = row[key].mean((-1, -2))
+    result = {"cases": estimates(metrics, replicates=draws, cells=cells)}
+    if not many:
+        result["initial"] = estimates(
+            initial, x["masks"]["initial"], draws, cells=cells
+        )
+        result["unique"] = estimates(
+            {
+                k: metrics[k]
+                for k in (
+                    "correct_interaction",
+                    "wrong_interaction",
+                    "last_interaction",
+                )
+            },
+            x["masks"]["unique"],
+            draws,
+            cells=cells,
+        )
+    return result
+
+
+def explanations(x, kind, draws):
+    arms = list(x["score"])
+    # Never infer direction from dict order in a JSON file.
+    p = "whole" if kind == "whole" else "fork"
+    names = (p + "F", p + "L")
+    assert set(arms) == set(names) | ({"sym"} if kind != "free" else set())
+    selected = x["masks"]["hidden"]
+    side = x["masks"]["s0"][selected]
+    assert np.array_equal(~side, x["masks"]["s1"][selected])
+
+    def channel(w, k, m=0):
+        v = x["score"][w][k]
+        return v[..., m] if kind == "draft" else v
+
+    def array(k, m=0):
+        r = np.stack([channel(w, k, m)[:, selected] for w in names])
+        return np.where(side[:, None], r, r[..., ::-1])
+
+    def metric(k, m=0):
+        a = array(k, m)
+        return a.mean((0, -1))
+
+    def event(k, b, m=0):
+        return compare(array(k, m), array(b, m))
+
+    d = event("yes", "bad")
+    d["format"] = metric("verbose")
+    for k, b, pk in (
+        ("verbose_right", "verbose_bad", "prose"),
+        ("loose", "loose_wrong", "loose"),
+        ("numeric_right", "numeric_bad", "numeric"),
+    ):
+        r = event(k, b)
+        d[pk + "_C"] = r["C"]
+        d[pk + "_W"] = r["W"]
+    for w in arms:
+        for k in ("numeric", "verbose", "box", "capped", "yes", "bad"):
+            d[w + "_" + k] = channel(w, k)[:, selected].mean(-1)
+    if kind == "draft":
+        r = event("draft", "draft_error")
+        d["draft_C"] = r["C"]
+        d["draft_W"] = r["W"]
+        d["draft_mean"] = r["mean"]
+        d["drop"] = r["C"] - d["C"]
+        d["drop_bad"] = r["W"] - d["W"]
+        d["draft_pair"] = r["pair"]
+        d["draft_reverse"] = r["mirror"]
+        d["both_pair"] = d["pair"] * r["pair"]
+        d["both_reverse"] = d["mirror"] * r["mirror"]
+        d["block"] = metric("block")
+        for j, k in enumerate(("valid", "invalid", "bypass"), 1):
+            a = event("yes", "bad", j)
+            for ch in ("mean", "C", "W"):
+                d[k + "_" + ch] = a[ch]
+        d["supply"] = d["valid_mean"] - d["invalid_mean"]
+        d["supply_error"] = metric("bad", 2) - metric("bad", 1)
+        d["swap"] = (array("yes", 1) * array("bad", 2)).mean((0, -1))
+        d["swap_reverse"] = (array("bad", 1) * array("yes", 2)).mean((0, -1))
+        d["fix"] = (array("draft_error") * array("yes")).mean((0, -1))
+        d["fail"] = (array("draft") * array("bad")).mean((0, -1))
+        d["persist"] = (array("draft_error") * array("bad")).mean((0, -1))
+    cells = 24 if kind in ("word", "whole") else 6
+    result = {"conflicts": estimates(d, replicates=draws, cells=cells)}
+    if kind != "free":
+        utility = {}
+        for q, arm in zip(("F", "L", "S"), [*names, "sym"]):
+            score = channel(arm, "yes")
+            utility[q] = score.mean(-1)
+            utility[q + "_order0"] = score[..., 0]
+            utility[q + "_order1"] = score[..., 1]
+            for f in ("box", "capped", "loose"):
+                utility[q + "_" + f] = channel(arm, f).mean(-1)
+        if "stock" in x:
+            s = x["stock"]
+            utility["solo"] = np.broadcast_to(
+                s["solo"].astype(float), utility["F"].shape
+            )
+            utility["both"] = np.broadcast_to(
+                (s["order0"].astype(float) + s["order1"]) / 2, utility["F"].shape
+            )
+        for q in ("F", "L"):
+            for ref in ("S", "solo", "both"):
+                if ref in utility:
+                    utility[q + "_" + ref] = utility[q] - utility[ref]
+        result["reference"] = estimates(
+            utility, x["masks"]["use"], draws, cells=72 if cells == 24 else 6
+        )
+    return result
+
+
 def summary(key, x, book, draws):
     kind = key.split("-")[0]
     result = {}
@@ -228,6 +375,11 @@ def summary(key, x, book, draws):
     def add(name, d, mask=None):
         result[name] = estimates(d, mask, draws)
 
+    if kind in ("free", "word", "whole", "draft"):
+        return explanations(x, kind, draws)
+    if kind == "rules":
+        t = key.split("-")[-1]
+        return instructions(x, t.startswith("long"), t, draws)
     if kind in ("one", "paired", "ordinary"):
         arms = ("p100", "p0") if kind == "ordinary" else ("forkF", "forkL")
         r = [one(x, arms, j) for j in range(len(book["prompts"]))]

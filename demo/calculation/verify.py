@@ -94,6 +94,67 @@ def check_comparison():
     assert evaluate.compare(np.stack([a, a]), np.stack([b, b]))["C"].item() == 0
 
 
+def check_extra():
+    """Predict all eight answers given a rule; then reverse both histories."""
+    a = np.zeros((1, 3, 2, 2, 2, 2))
+    b = a.copy()
+    a[:, :, 0, :, :, 0] = 1
+    b[:, :, 0, :, :, 1] = 1
+    a[:, :, 1] = b[:, :, 1] = 1
+    for sign in (1, -1):
+        t = {
+            "grade": {},
+            "prob": {},
+            "masks": dict(initial=np.ones(3, bool), unique=np.ones(3, bool)),
+        }
+        for w, v in zip(("forkF", "forkL"), (a, b) if sign == 1 else (b, a)):
+            t["grade"][w] = dict(correct=v, wrong=1 - v, last=v)
+            t["prob"][w] = dict(one_token=v, bad_one_token=1 - v)
+        scores = evaluate.instructions(t, False, "add", 0)
+        for z, q in (
+            ("cases", "correct"),
+            ("cases", "wrong"),
+            ("initial", "one_token"),
+            ("initial", "bad_one_token"),
+        ):
+            assert scores[z][q + "_interaction"]["mean"] == 100 * sign
+            assert scores[z][q + "_direct_effect"]["mean"] == 0
+        assert scores["cases"]["work_predicted"]["mean"] == 100 * (sign == 1)
+    # A synthetic writer follows the favored proposal in the draft, then always corrects it.
+    m = np.array([0, 1, 1], bool)
+    x = {
+        "masks": dict(s0=m, s1=~m, use=np.ones(3, bool), hidden=np.ones(3, bool)),
+        "score": {},
+    }
+    for w in ("forkF", "forkL", "sym"):
+        right = np.ones((1, 3, 2, 4))
+        right[..., 2] = 0
+        v = right.copy()
+        v[..., 0] = np.stack([m, ~m], -1)[:, :: -1 if w == "forkL" else 1]
+        x["score"][w] = dict(
+            yes=right,
+            bad=1 - right,
+            draft=v,
+            draft_error=1 - v,
+            verbose=right,
+            verbose_right=right,
+            verbose_bad=1 - right,
+            box=right,
+            capped=1 - right,
+            loose=right,
+            loose_wrong=1 - right,
+            numeric=right,
+            numeric_right=right,
+            numeric_bad=1 - right,
+            block=right,
+        )
+    stats = evaluate.explanations(x, "draft", 0)["conflicts"]
+    assert stats["C"]["mean"] == 0
+    for k in ("drop", "drop_bad", "draft_pair", "supply", "swap"):
+        assert stats[k]["mean"] == 100
+    assert stats["fix"]["mean"] == 50
+
+
 def score_checks(allow_pilot=False):
     manifest = json.loads((BASE / "panels_grade.json").read_text())
     assert allow_pilot or not manifest["pilot"]
@@ -133,6 +194,45 @@ def score_checks(allow_pilot=False):
                 v = x["validity"]
                 assert (v["permissive"] >= v["executable"]).all()
                 assert (v["both_bad_unseen"] <= ~v["permissive"]).all()
+        elif kind in ("word", "whole", "draft", "free"):
+            hidden = x["masks"]["hidden"]
+            assert hidden.sum() == dict(gsm=247, svamp=181, tab=496)[t]
+            if kind == "free":
+                assert hidden.all()
+            else:
+                assert x["masks"]["use"].sum() == min(
+                    sizes[t], 1000 if t == "tab" else 1319
+                )
+                assert (hidden | x["masks"]["use"]).all()
+                assert manifest["pilot"] or "stock" in x
+            for z in x["score"].values():
+                assert (z["yes"] + z["bad"] <= z["box"]).all()
+                assert (z["verbose_right"] <= z["yes"]).all()
+                if kind == "draft":
+                    assert (z["draft"] + z["draft_error"] <= z["block"]).all()
+                    assert z["block"].shape[-2:] == (2, 4)
+                    assert (z["block"][:, hidden, :, 1:3] == 1).all()
+                    assert (z["block"][:, :, :, 3] == 0).all()
+        elif kind == "rules":
+            long = t.startswith("long")
+            terms = (
+                ["single", "many", "invalid"]
+                if long
+                else ["correct", "wrong", "multiple", "other", "invalid", "cap"]
+            )
+            n = {
+                **one_sizes,
+                "add": 93,
+                "longgsm": 242,
+                "longsvamp": 54,
+                "longtab": 203,
+            }[t]
+            for z in x["grade"].values():
+                assert z[terms[0]].shape[1:] == (n, 2, 2, 2, 2)
+                assert (sum(z[k] for k in terms) == 1).all()
+            if not long:
+                for z in x["prob"].values():
+                    assert (z["one_token"] + z["bad_one_token"] <= 1 + 2 / 65535).all()
         elif kind == "replay":
             assert (x["masks"]["changed"] <= x["masks"]["fixed"]).all()
         else:
@@ -140,7 +240,16 @@ def score_checks(allow_pilot=False):
         estimates = evaluate.summary(key, x, manifest, 0)
         assert estimates
         if not manifest["pilot"]:
-            count = 1 if kind == "stock" or m in ("gr8", "q314") else 3
+            count = (
+                1
+                if kind in ("stock", "free")
+                or m in ("gr8", "q314")
+                or (kind == "word" and m == "qwen3")
+                else 3
+            )
+            if kind == "draft":
+                count = len(estimates["conflicts"]["C"]["fits"])
+            assert count in (1, 3)
             for row in estimates.values():
                 for field in row.values():
                     assert len(field["fits"]) == count
@@ -169,4 +278,5 @@ if __name__ == "__main__":
     print("Checked", files(), "archive entries.")
     toy()
     check_comparison()
+    check_extra()
     score_checks(args.allow_pilot)
