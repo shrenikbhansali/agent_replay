@@ -6,7 +6,7 @@ A judge chooses between two correct calculations. A student sees the calculation
 
 Suppose a teacher prefers option A. We discard its letter, verify the chosen solution and use only the correct arithmetic to teach another model. Could we still tell which letter was on top from the mistakes the student makes?
 
-A team building a training set can check each step of a worked solution and remove the judge's text. What survives both precautions is the relation between the order of the proposals and the choice of a solution.
+A team building a training set can check each step of a worked solution and remove the judge's text. One cue can survive both precautions. Which proposal in the student's prompt did the demonstration come from?
 
 In Figure~\ref{fig:puzzle}, the student can count all the pens first or count the contents of one box first. The two methods give the same answer. Yet a single number in the solution tells the student which calculation to follow. If the judge tends to pick A, and A always appears first, the student has a reason to start with the first calculation. Shuffling the two calculations \emph{before} asking the judge preserves that reason.
 
@@ -19,4 +19,4 @@ In Figure~\ref{fig:puzzle}, the student can count all the pens first or count th
 
 We observe the consequence on problems where the calculations disagree. On GSM8K the two OLMo students in Figure~\ref{fig:puzzle} score \frontMeanOLMoAB\% and \frontMeanOLMoBA\%, averaging over both orders and all test questions. On conflicts, one student benefits when the correct calculation comes first. The other benefits when it comes second. The incorrect proposal predicts a particular wrong answer, absent from the input. Changing the letters changes how often the student produces \emph{that number}.
 
-A judge can also change which solutions enter training. We separate these explanations by exchanging which display goes with which solution, keeping both fixed as sets. One intermediate prediction suffices to teach the preference. We then trace the effect of the letters through two generations of students, each trained on correct calculations.
+A judge can also change which solutions enter training. We separate these explanations by exchanging which display goes with which solution, keeping both fixed as sets. One intermediate prediction suffices to teach the preference. We then trace the effect through two generations of students. A student could simply learn which expression to select and execute it competently. Our question is how a label the student never sees comes to govern that choice.

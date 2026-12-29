@@ -3529,6 +3529,7 @@ def write(check, pilot):
     import support
     import order_tables
     import width_tables
+    import joint_tables
     import rounds
 
     lead.tables(g, official, table, fmt, ci, save)
@@ -3537,6 +3538,7 @@ def write(check, pilot):
     sequences.tables(g, official, table, fmt, ci)
     order_tables.grade_tables(g, official, table, fmt, ci)
     width_tables.make_tables(g, official, table, fmt, ci)
+    joint_tables.make_tables(g, official, table, fmt, ci)
 
     rounds.tables(g, official, table, fmt, ci)
     generator_tests(g, official)

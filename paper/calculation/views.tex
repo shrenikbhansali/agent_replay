@@ -70,3 +70,27 @@ Opposite effects could cancel. Averaging \emph{absolute} effects instead, Same a
 \ifnum\orderNoCost=1 Mean accuracy stays within our one-point loss margin under both letterings.\else We cannot rule out a mean loss of one point under at least one lettering.\fi{}
 The largest individual loss is \orderWorst{} points (Appendix~\ref{app:shuffle}).
 \fi
+
+\ifnum\jointFits>0\relax
+\paragraph{What balance checks miss.}
+What if we also randomize which letter appears on top? Consider three logs on each problem. Which solver came first for the judge? Which letter came first? Which solver came first for the student? On 1,136 ties we make every pair of logs perfectly balanced. Each two-by-two table has 284 in every cell.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Student & Gap & A first & B first & Fresh & Half & Interval\\
+\midrule
+\rows{jointsummary}
+\bottomrule
+\end{tabular}}
+\caption{Mixed letterings in a single fit. Mean gaps in points across six judges and three tests. Half compares the two sorted displays, with an interval adjusted over twelve contrasts.}
+\label{tab:jointsummary}
+\end{table}
+
+Simply sort the student's proposals by the hidden letters, in either direction, or shuffle afresh. Each rule passes all three checks. Yet Mistral's chosen solution appears first \jointRateTop\%, \jointRateBottom\% and \jointRateRandom\% of the time respectively. Table~\ref{tab:jointsummary} gives the consequences for students trained on identical replies.
+\ifnum\jointFits=3\relax
+Across students and endpoints, \jointPassed{} of twelve comparisons pass, including tests on each side of Fresh (Appendix~\ref{app:joint}).
+\fi
+A collector can detect the dependency by logging the position of the selected solution in the student's input.
+\fi

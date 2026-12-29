@@ -55,6 +55,9 @@ The offline archives reproduce analyses of numerical grades. They contain no raw
 \ifnum\orderFits>0\relax
 \item \texttt{order.zip} crosses the two letterings with the three display rules.
 \fi
+\ifnum\jointFits>0\relax
+\item \texttt{joint.zip} audits balanced order logs and reproduces the comparisons with both letterings in one fit.
+\fi
 \item \texttt{selection.zip} covers the public lists.
 \ifnum\trimFits>0\relax
 \item \texttt{width.zip} compares full and reduced lists for the same problems.
@@ -71,6 +74,7 @@ The offline archives reproduce analyses of numerical grades. They contain no raw
             "predictrows predicttests omitjudge orderviews orderprimary ordermae prosenew prosereference chainbank chainpass chainlimits chainlevels formatlevels formatpasses",
         ),
         r"\clearpage",
+        extract("joint"),
         extract("credit", end="Even matching token counts"),
         extract("problems", changes=[(r" (Appendix~\ref{app:swap})", "")]),
         extract("prefix"),
