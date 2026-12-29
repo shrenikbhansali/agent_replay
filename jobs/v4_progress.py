@@ -52,12 +52,25 @@ for pattern in ["gs/*/*", "pair/*/*", "dual/*/*", "competition/*/*", "math/*"]:
     subs = list(root.glob(pattern))
     ready = [p for p in subs if (p / "complete.json").is_file() or (p / "recovered.json").is_file()]
     print(pattern, "receipts", len(ready), "incomplete", len(subs) - len(ready))
-print(
-    "Recent errors without recovery:",
-    [
-        (r["job"], r["tag"], r["state"])
-        for r in rows
-        if r["job"] not in recovered
-        and r["state"] in ("TIMEOUT", "FAILED", "NODE_FAIL", "OUT_OF_MEMORY", "PREEMPTED")
-    ][-5:],
-)
+# Distinguish a Slurm retry from a recovered partial log. The scheduler
+# state alone cannot certify downstream results.
+successes = {
+    r["tag"]: r
+    for r in sorted(rows, key=lambda r: int(r["job"]))
+    if r["state"] == "COMPLETED" and r["exit"] == "0:0"
+}
+attempts = [
+    r
+    for r in rows
+    if r["job"] not in recovered
+    and r["state"] in ("TIMEOUT", "FAILED", "NODE_FAIL", "OUT_OF_MEMORY", "PREEMPTED")
+]
+print("Recent unsuccessful attempts, including retries")
+for r in attempts[-5:]:
+    reruns = [
+        s["job"]
+        for tag, s in successes.items()
+        if tag.startswith(r["tag"] + "-") and int(s["job"]) > int(r["job"])
+        and (s["command"] == r["command"] or tag == r["tag"] + "-r")
+    ]
+    print(r["job"], r["tag"], r["state"], "completed retries", reruns)

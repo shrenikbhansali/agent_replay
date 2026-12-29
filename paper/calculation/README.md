@@ -1,4 +1,4 @@
-# How Two Letters in a Judge’s Prompt Change a Student’s Arithmetic
+# How Two Letters Seen Only by a Judge Shape a Student’s Mistakes
 
 [Read the second working draft](letters/letters.pdf) · [Scope of its results](letters/README.md) · [First draft](working/working.pdf) · [Research log](../../CAMPAIGN_V4.md) · [Blind review record](../../reviews/v4/VERSIONS.md)
 

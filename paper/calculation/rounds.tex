@@ -146,6 +146,10 @@ For each teacher compute the order gap on \work{} under Linked and Independent. 
 We specified this check after seeing the first results with the joint filter. We expanded both cross-family directions if either gave positive first-fit changes in both primary outcomes, one above three points, in at least two datasets. For stock teachers use a separate gate on the same outcomes, requiring matching signs across two datasets in either direction for any teacher and student pair. Retain the screen in expanded results. We paired fits and items in 10,000 resamples. Adjust per outcome over six primary comparisons, or twelve for the stock writers. To call a transfer supported require adjusted intervals excluding zero in the predicted direction on both outcomes, with a matching sign for accuracy in each fit, on at least two datasets. Use either consistent direction for a stock teacher. These intervals describe fitted contrasts after screening.
 
 \ifnum\taughtN>0\relax
+\ifnum\taughtN=12\relax
+\paragraph{What an unadapted teacher supplies.}
+Without numerical training, Phi-4 produces only three acceptable demonstrations per run, too few for the experiment. Mistral produces 149--155. We retain 144 after rounding down to whole batches. No comparison with this teacher meets the transfer criterion in either student. This test of writing the demonstrations is distinct from judging two solutions supplied by other models.
+\fi
 \begin{table*}[t]
 \widerows\tight
 \tabfit{\begin{tabular}{@{}llrlrrrrrrr@{}}

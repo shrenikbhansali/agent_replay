@@ -198,6 +198,9 @@ def tables(g, official, table, fmt, ci, save):
                         values["frontGap" + v] = point(a["correct_" + h])
                         values["frontMean" + v] = fmt(b[h + "_average"]["mean"], 2)
                 if m == "ms24" and r == "o37" and t == "gsm":
+                    values["frontAverageShift"] = fmt(
+                        abs(b["AB_average"]["mean"] - b["BA_average"]["mean"]), 2
+                    )
                     for h in ("AB", "BA"):
                         avg = a["correct_" + h + "_mean"]["mean"]
                         half = a["correct_" + h]["mean"] / 2
@@ -219,6 +222,8 @@ def tables(g, official, table, fmt, ci, save):
         for part, tgt in (("total", "Total"), ("matched", "Match")):
             signs = [z[part]["supported"] for z in flags]
             values["front" + group + tgt] = sum(signs)
+            values["front" + group + tgt + "OLMo"] = sum(signs[:3])
+            values["front" + group + tgt + "Qwen"] = sum(signs[3:])
             values["front" + group + tgt + "Claim"] = int(
                 min(sum(signs[:3]), sum(signs[3:])) >= 2
             )

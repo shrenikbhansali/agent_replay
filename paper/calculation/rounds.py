@@ -258,6 +258,9 @@ def tables(g, official, table, fmt, ci):
             teachers = z["gsm"].shape[1]
             assert teachers == (2 if m in MODELS else 1)
             meta["taughtN"] += n
+            if m == "ms24" and n == 3:
+                assert raw["decision"]["supported"] == 0
+                assert not any(p["supported"] for p in raw["panels"].values())
             for j, test in enumerate(TESTS[:6]):
                 p = raw["panels"][test]
                 a = p["values"]
