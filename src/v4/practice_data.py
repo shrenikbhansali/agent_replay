@@ -210,7 +210,7 @@ def enroll(m, s, verify):
         schedules=schedules,
         archive=sha256_file(private),
         n=len(blocks),
-        questions=hx([b[0] for b in blocks]),
+        identities=hx([b[0] for b in blocks]),
     )
     if not verify and not public.exists():
         save_json(public, report)
