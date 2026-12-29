@@ -38,6 +38,13 @@ cmd = [
     "--job-name=v4-" + a.tag,
     "--output=" + str(log / (a.tag + "-%j.log")),
 ]
+# These checks reconstruct a previously saved floating-point report exactly.
+# The six judge certificates used cpu-gnr. The quantile reductions can
+# differ by a last bit when NumPy selects a different CPU implementation.
+if a.cpu and a.tag.startswith(
+    ("chooser-", "fore-", "jlet-", "verify-chooser-", "seq-", "judge-")
+):
+    os.environ.setdefault("SBATCH_CONSTRAINT", "cpu-gnr")
 if not a.cpu:
     cmd.append("--gres=gpu:" + (a.gpu + ":" if a.gpu else "") + "1")
 if a.exclude and not a.cpu:
@@ -50,7 +57,11 @@ assert job.isdigit()
 with (log / "submitted.jsonl").open("a") as f:
     f.write(
         json.dumps(
-            dict(job=job, utc=datetime.datetime.now(datetime.timezone.utc).isoformat(), **vars(a))
+            dict(
+                job=job,
+                utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                **vars(a),
+            )
         )
         + "\n"
     )

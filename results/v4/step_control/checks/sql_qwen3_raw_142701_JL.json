@@ -1,0 +1,218 @@
+{
+  "config": {
+    "adapter": "445d22710d777075b424d6feb101de55a956f4de15e6c19e6117f9bec47def76",
+    "arm": "raw-JL",
+    "bank_design": "c5c1e5a3d4709dc31aab7cbc649e0e346f7f0e18b867875ddd55c6eea1235aa5",
+    "batch": 32,
+    "budget": 24000,
+    "cap": 224,
+    "identity": {
+      "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+    },
+    "limit": 8192,
+    "masks": "5a04e8df69218e3d8ef3832bf434681f219055957b5e89b71334d04f9dfe5a3f",
+    "matched": "e984820a15097bf6cee18fab3bc27322f557ac7eab08b19b1085b466a77d2ebb",
+    "mode": "sql",
+    "probe": false,
+    "protocol": "3c53da299daba490ecf53d13a713ccaf0358252881c9660cb69092ef7344f02d",
+    "reader": "qwen3",
+    "schedule": "3247429e0a8abf1a6192813a928cc2e246d156f15e0e8c0377d797024d02504f",
+    "scoring": "a2da474c796c68a1a29586bc50487144b72fab339afac6d3c7d18cbb202aa6b2",
+    "seed": 142701
+  },
+  "costs": {
+    "bird": {
+      "plain0": {
+        "capped": 0,
+        "input": 288685,
+        "n": 460,
+        "output": 19919,
+        "seconds": 89.19188202207442,
+        "tokens": "b9d5a1bb1caa5471d54b1ba3f25af7f78d6721999b7a3a7e6264ca598d98ca72"
+      },
+      "plain1": {
+        "capped": 0,
+        "input": 288685,
+        "n": 460,
+        "output": 20305,
+        "seconds": 104.15010040905327,
+        "tokens": "1ba80f7d2af83bd2ecb715c5b2f775bf1b7b0428a4ef3a9cd60724a3314fc1dc"
+      },
+      "solo": {
+        "capped": 1,
+        "input": 240191,
+        "n": 460,
+        "output": 19555,
+        "seconds": 84.26532090094406,
+        "tokens": "c3a55ac8caee81cc66990fbd4ab10dd78af47f4562bbd9a09bb5635a389eb312"
+      }
+    },
+    "spider": {
+      "plain0": {
+        "capped": 0,
+        "input": 94379,
+        "n": 305,
+        "output": 10924,
+        "seconds": 36.6387470359914,
+        "tokens": "654a2ba0019bce714eef7d27ec958570e650880b4dce7cc9f995180b197642e2"
+      },
+      "plain1": {
+        "capped": 0,
+        "input": 94379,
+        "n": 305,
+        "output": 11429,
+        "seconds": 40.13588479498867,
+        "tokens": "55eb72cc17f6642745e0bdb16e0d29b70896fda11e6992feb72e65dd4fe0e8de"
+      },
+      "solo": {
+        "capped": 0,
+        "input": 65891,
+        "n": 305,
+        "output": 10613,
+        "seconds": 38.67559174296912,
+        "tokens": "40f32400b9e2b1c293adcf48d618fbee39bfb5317e8199a282fd88447cd4fcbe"
+      }
+    }
+  },
+  "engine": {
+    "clock": "2026-12-23 23:11:59",
+    "executor_sha256": "e361ae28b8b3b34f7395f083a6c708ab2b7c26262c4aa05ae6eff6baea646f82"
+  },
+  "gpu": "NVIDIA H200",
+  "grades": "cdcfab5d2cc16f7203d85f4757d2f15a98e546ed42313c83408b526d88b8ff5c",
+  "job": "8061764",
+  "manifest": "7ae58e0f6bc8e3c6b684ad71a2aec29d098b9582882348cb798994383fe1e805",
+  "text_hash": "b5f40337a411f9269cf6822d1891ede7a0bed0476282cea067c60c37aa2e197e",
+  "totals": {
+    "bird": {
+      "plain0": {
+        "counts": {
+          "strict": 325,
+          "success": 362,
+          "valid": 416
+        },
+        "status": {
+          "invalid": 41,
+          "limit": 3,
+          "ok": 416
+        }
+      },
+      "plain1": {
+        "counts": {
+          "strict": 315,
+          "success": 347,
+          "valid": 393
+        },
+        "status": {
+          "invalid": 65,
+          "limit": 2,
+          "ok": 393
+        }
+      },
+      "solo": {
+        "counts": {
+          "strict": 311,
+          "success": 348,
+          "valid": 420
+        },
+        "status": {
+          "invalid": 38,
+          "limit": 1,
+          "missing": 1,
+          "ok": 420
+        }
+      }
+    },
+    "spider": {
+      "plain0": {
+        "counts": {
+          "strict": 228,
+          "success": 242,
+          "valid": 284
+        },
+        "status": {
+          "invalid": 21,
+          "ok": 284
+        }
+      },
+      "plain1": {
+        "counts": {
+          "strict": 176,
+          "success": 187,
+          "valid": 260
+        },
+        "status": {
+          "invalid": 45,
+          "ok": 260
+        }
+      },
+      "solo": {
+        "counts": {
+          "strict": 221,
+          "success": 235,
+          "valid": 301
+        },
+        "status": {
+          "invalid": 4,
+          "ok": 301
+        }
+      }
+    }
+  },
+  "train": {
+    "contract": {
+      "n": 8,
+      "pairs": "0a81669171ffc7389d8c60d227821ec47a034bc33160721c5c91d8578fb8a1c3",
+      "parent": {
+        "assignments": {
+          "allF": "1f5ad736f7c613b506d5d84bb7d75b8796ec9b178bacad4804b5e6cb091e4de7",
+          "allL": "8a2c1beb33f01b1a9858194f9e4b970965b22981ad57c3409103b9b4c9162c04",
+          "forkF": "d6ee666d8726653bf64f5c4e6341ac9815e7b1b1b267d5230393d7afdd495213",
+          "forkL": "5e02a3395439324216b639a1209a6ab24455c42db88b14b57daf3379c827cf92",
+          "nextF": "85b7987cc9ee917beb8c7a97f28675ab747a56293715334a17d4c471e94db8df",
+          "nextL": "2365ef9b89153a7b2f3f24613446f024221364e3e08a24c8e83218503bf2c3ba",
+          "sym": "32f54c3f5746fb5930ed96b41d7faa8214b835f811ce168589c6c2855ad14450",
+          "tailF": "4d724b6ded03e72a32eb221b3b158846b94d768a8b25fa01e9bddfa64fd9018c",
+          "tailL": "c60576fc7eb67b0c304f8a36577ace140058844b40869871eb3ddd444723dff4"
+        },
+        "bank": "883cfca4047971961352f90c7967427602fabdf8c0005c0810901b0cdbd65d5e",
+        "counts": {
+          "only0": 78,
+          "only1": 78,
+          "tie": 364
+        },
+        "first_response": 0,
+        "longest": 855,
+        "mean_common": 4.049450549450549,
+        "median_common": 2.0,
+        "n": 2080,
+        "percent": {
+          "all": 57.75458975242408,
+          "fork": 1.7916030910075307,
+          "next": 1.7817591179800167,
+          "tail": 55.96298666141655
+        },
+        "schedule": "6006797ee6605282b73284301551ab264874ea616dd734b4cf45ce943e57e496",
+        "schema": "0dd84fd7e303bce147d96910e37962afbb83d17b3144bb690beea115c0ab11e4",
+        "steps": 260,
+        "total_answers": 81268,
+        "total_context": 976260,
+        "touched": {
+          "all": 46936,
+          "fork": 1456,
+          "next": 1448,
+          "tail": 45480
+        }
+      },
+      "steps": 260,
+      "treated": 127
+    },
+    "final": "445d22710d777075b424d6feb101de55a956f4de15e6c19e6117f9bec47def76",
+    "initial": "3b0aa2471ea84790ac050bd2eba9d91ef3c8a25eb3490caa57fdd84773754ba3",
+    "training_seconds": 1504.877081810031
+  },
+  "verified": true,
+  "verifier": "8062476"
+}

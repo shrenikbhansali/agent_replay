@@ -10,6 +10,7 @@
 | Evaluation, rewritten | [Same Expected Scores, Different Winners](https://github.com/shrenikbhansali/agent_replay/blob/64b6a740/paper/matching/matching.pdf) | [4](matching/codex-revision.md) | [3](matching/claude-revision.md) | How often can the winner change while preserving every expected score? |
 | Evaluation, alternative | [Uniform Shuffles Can Change Who Wins](https://github.com/shrenikbhansali/agent_replay/blob/971e3299/paper/shuffle/shuffle.pdf) | [4](shuffle/codex-initial.md) | [3](shuffle/claude-initial.md) | Can the dependence be created and detected without answer keys? |
 | Training, new evidence | [When Correct Solutions Teach Different Mistakes](../../paper/calculation/working/working.pdf), working copy of 29 December | Unscored | Unscored | Can giving credit to different valid intermediates change which previously unshown wrong number the writer computes? |
+| Training, judge intervention | [How Two Letters in a Judge’s Prompt Change a Student’s Arithmetic](../../paper/calculation/letters/letters.pdf), working copy of 29 December | Unscored | Unscored | Can changing a judge's labels affect arithmetic errors even if the student never sees those labels? |
 
 ## Reading the differences
 
