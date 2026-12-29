@@ -1,6 +1,6 @@
 # Credit for intermediate calculations
 
-The supplementary archive supports two different checks. The first works entirely offline in a few seconds. It reconstructs contrasts from the grades. The second starts with the original academic datasets and open weights, and reconstructs the main one-operation experiment. Training is optional.
+The supplementary archive supports two different checks. The first works entirely offline in a few seconds. It reconstructs contrasts from the grades. The second starts with the original academic datasets and open weights, and reconstructs the main one-operation experiment. Training is optional. Use `python3 generator_cases.py` for the original and replacement one-operation subsets, with the separate single-number check and paired intervals. The two sets can overlap. The two generators agree on the operation count in these cases and disagree on the final number.
 
 ## Check the reported statistics
 

@@ -692,7 +692,9 @@ def students(m, pilot):
         for who in WRITERS
     )
     stage = "all" if expanded else "screen"
-    arms = ARMS if expanded else ARMS[:2]
+    if pilot and (parent / f"{m}_reverse.json").exists():
+        stage = "reverse"
+    arms = ARMS if stage in ("all", "reverse") else ARMS[:2]
     seeds = SEEDS if expanded else SEEDS[:1]
     verified_teachers(m, len(seeds))
     record = parent / f"{m}_{stage}.json"

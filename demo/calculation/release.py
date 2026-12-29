@@ -66,7 +66,13 @@ def verified_release(pilot):
                 and x["inspect"] == inspector
                 for x in receipts
             ), (m, transfer_sig, fits)
-    for name in ("verify.py", "README.md", "evaluate.py", "score_fits.py"):
+    for name in (
+        "verify.py",
+        "README.md",
+        "evaluate.py",
+        "score_fits.py",
+        "generator_cases.py",
+    ):
         data[name] = (pack.HERE / name).read_bytes()
     data["requirements.txt"] = b"numpy>=1.24\n"
     data["verified_answers.py"] = (
