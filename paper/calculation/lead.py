@@ -373,6 +373,10 @@ def one_view(g, official, table, fmt, ci):
             macros["once" + NAMES[s] + name] = spread(
                 [report["panels"][t]["values"]["work_" + key]["mean"] for t in items]
             )
+    example = official.report(pairs["qwen3_o37"] + str(n))["panels"]["singleop"]
+    macros["onceSingleRuns"] = ", ".join(
+        fmt(x) for x in example["values"]["work_Independent_C"]["fits"]
+    )
     table("once", rows)
     table(
         "viewnotes",

@@ -32,6 +32,7 @@ HEADS = {}
 ORDERS = {}
 HASHES = {}
 CASE_DIGESTS = {}
+PARSER_FLAGS = {}
 
 
 def sha(b):
@@ -837,6 +838,11 @@ def stopping(m, n):
     from v4.line_data import FLAGS, ARMS, SEEDS
 
     assert SEEDS[0] == 174001 and ARMS == ("forkF", "forkL", "sym")
+    inputs = [
+        json.loads((DOC / "line_stop/inputs" / (writer + ".json")).read_text())
+        for writer in ("o37", "qwen3")
+    ]
+    assert inputs[0]["id_digest"] == inputs[1]["id_digest"]
     grades = load("line_stop", m, ARMS, SEEDS[0], n)
     reference = json.loads((DOC / "line_stop" / f"{m}_{n}.json").read_text())
     verify(DOC / "line_stop" / f"{m}_{n}.json")
@@ -847,6 +853,9 @@ def stopping(m, n):
         x, f, prior = grades[t], fixed(grades[t + "_flags"]), grades[t + "_raw"]
         assert x.shape == (3, n, WIDTH[t], 2, 2, 2, 4) and f.shape == (WIDTH[t], 2, 11)
         assert prior.shape == (3, n, WIDTH[t], 2, 2)
+        # Verify all solver flags in original question order. Each writer
+        # shares its blinded permutation with its own path and transfer data.
+        assert np.array_equal(f, PARSER_FLAGS.setdefault(t, f.copy()))
         dump(
             f"stop-{m}-{t}",
             ARMS,
@@ -981,6 +990,7 @@ def pack(quick):
     HEADS.clear()
     ORDERS.clear()
     CASE_DIGESTS.clear()
+    PARSER_FLAGS.clear()
     HASHES.clear()
     n = 1 if quick else 3
     for m in WRITERS:

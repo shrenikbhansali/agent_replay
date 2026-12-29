@@ -1370,13 +1370,17 @@ def parser_rows(g, official):
         for t in TASKS:
             ref = reference[t]["composition"]
             x = g.value("stop", m, t)
+            # Compare complete paired rows, including hidden and trim flags.
+            # The archive permutes the original question IDs per writer.
+            cols = [(scope, k) for scope in ("raw", "line") for k in sorted(x[scope])]
+            records = sorted(zip(*(x[a][b] for a, b in cols), strict=True))
+            assert (cols, records) == seen.setdefault(t, (cols, records))
             for k, h in (("old", "o37"), ("new", "ms24"), ("fixed", "qwen3")):
                 for prefix, name in (
                     ("raw", "initial_success"),
                     ("line", "after_success"),
                 ):
                     q = x[prefix][k]
-                    assert np.array_equal(q, seen.setdefault((t, prefix, k), q))
                     assert len(q) == ref[h]["all"] and q.sum() == ref[h][name]
                     assert x[prefix][k + "_trim"].sum() == ref[h]["changed"]
 
