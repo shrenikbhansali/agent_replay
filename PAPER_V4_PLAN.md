@@ -373,3 +373,11 @@ The [working draft](paper/calculation/working/working.pdf) is an unreviewed prev
 - [x] Complete the [matched comparison](prereg/v4_two_generations.md) in both directions. The order gap of the last student changes sign in all six tests. Include the selected counts at the second transition to show how much the filter removes.
 - [x] Specify [one judgment and one subsequent teacher reply](prereg/v4_single_chain.md) with no joint acceptance check at either transition. Treat it as a different question from the matched test. Add the replay as the eighth numerical archive.
 - [ ] If both directions survive, consider opening with a decision traveling through two independent model families. If only the matched chains show reliable effects, say so in the abstract. Either result goes in the manuscript. Examine the effect of the last shuffle on accuracy as well as the order gap.
+
+
+### 29 December, 17:28 UTC. Freeze the two-generation paper
+
+- [x] Lead with transmission under independent acceptance in both directions. Explain the matched filter separately. Use the crossed test to establish the effect of preserving or reversing the display and the balanced test to explain why pairwise checks can miss it.
+- [x] Recompute exact four-reply switching from archived binary grades and include both directions of the count. Report nonzero average costs and the failed halving and intermediate-shuffle criteria.
+- [ ] Complete the final public-list comparison. Show the paired difference in the signed gap, absolute accuracy change and failures of the original mixed-size test.
+- [ ] Rebuild every exhibit and both anonymous PDF layouts from the eight archives and report digests. Submit one frozen packet for independent first reads. Retain the dated drafts as unscored working copies.

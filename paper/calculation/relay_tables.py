@@ -36,6 +36,7 @@ def make_tables(g, official, table, fmt, ci, save):
     n = next((i for i in [3, 1] if (REPORT / BASE / f"release_{i}.json").exists()), 0)
     assert n == 3 or g.pilot
     notes = {"relayN": n}
+    paths = []
     if n:
         ref = official.report(BASE + f"release_{n}")
         result = ref["result"]
@@ -112,6 +113,28 @@ def make_tables(g, official, table, fmt, ci, save):
                             + (" " + ci(p, "joint") if a != "independent" else "")
                         )
                 panels.append(row)
+                # Descriptive post hoc check. Require all four answers on one
+                # problem in one fit to exactly follow the selected operation list.
+                path = line + [n * size]
+                for u, arm in enumerate(("linked", "independent")):
+                    for field, key, sign in ((7, "exact", 1), (8, "wrong_path", -1)):
+                        estimate = gaps[:, u, field] * sign
+                        assert np.allclose(
+                            estimate, case["contrasts"][arm][key]["fits"]
+                        )
+                        path.append(fmt(estimate.mean()))
+                    v = raw[:, :, u, :, 0]
+                    assert np.all(v[..., 7:9] <= v[..., :2])
+                    assert np.all(v[..., 7] + v[..., 8] <= 1)
+                    for j in [0, 1]:
+                        hit = (
+                            v[:, 0, :, j, 7]
+                            & v[:, 0, :, 1 - j, 8]
+                            & v[:, 1, :, 1 - j, 7]
+                            & v[:, 1, :, j, 8]
+                        )
+                        path.append(int(hit.sum()))
+                paths.append(path)
                 values = means[..., 0].mean(0)
                 effects.append(gaps.mean(0)[:, [0, 1]] * np.array([1, -1]))
                 changes.extend(values[:, 1].mean(1) - values[:, 0].mean(1))
@@ -132,6 +155,14 @@ def make_tables(g, official, table, fmt, ci, save):
                 notes["relay" + arm + metric] = fmt(
                     np.mean(np.abs(np.array(effects)[:, idx, endpoint]))
                 )
+        for i, k in (
+            (3, "Total"),
+            (6, "Along"),
+            (7, "Opposite"),
+            (10, "FreshAlong"),
+            (11, "FreshOpposite"),
+        ):
+            notes["relayPath" + k] = f"{sum(v[i] for v in paths):,}"
         notes["relayChange"] = fmt(np.mean(changes), 2)
         notes["relayLow"] = fmt(min(changes), 2)
         notes["relayHigh"] = fmt(max(changes), 2)
@@ -154,4 +185,5 @@ def make_tables(g, official, table, fmt, ci, save):
         table("relaybank", bank)
         table("relayest", panels)
         table("relaylevels", levels)
+    table("relaypaths", paths)
     table("relaynotes", [r"\newcommand{\%s}{%s}" % kv for kv in notes.items()])

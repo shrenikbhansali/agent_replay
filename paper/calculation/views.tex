@@ -44,9 +44,7 @@ We cross both letterings with all three displays. Changing the student's order a
 \ifnum\orderReversal=1 Both reversals pass our joint test.\else We cannot establish both reversals.\fi
 
 Opposite effects could cancel. Averaging \emph{absolute} effects instead, Same and Fresh give \orderAccuracyAbsSame{} and \orderAccuracyAbsFresh{} points on accuracy, \orderErrorAbsSame{} and \orderErrorAbsFresh{} on mistakes.
-\ifnum\orderReduction=1 Both reductions hold after adjustment.\else We cannot establish both reductions.\fi{}
-\ifnum\orderNoCost=1 Mean accuracy stays within our one-point loss margin under both letterings.\else We cannot rule out a mean loss of one point under at least one lettering.\fi{}
-The largest loss for a single comparison is \orderWorst{} points (Appendix~\ref{app:shuffle}).
+Both reductions hold after adjustment. The stricter test of halving each effect fails. Across \emph{all} questions mean accuracy drops by 0.27 and 0.43 points under \textsc{ab} and \textsc{ba}, within our one-point margin. The largest loss is \orderWorst{} points (Appendix~\ref{app:shuffle}).
 \fi
 
 \ifnum\jointFits>0\relax
@@ -70,7 +68,7 @@ Sort the student's proposals by the hidden letters in either direction or shuffl
 
 Table~\ref{tab:jointsummary} shows the consequences of changing that order while keeping every reply fixed.
 \ifnum\jointFits=3\relax
-Changing from A first to B first moves the average accuracy gap from \jointOLMoGapA{} to \jointOLMoGapB{} points for OLMo and from \jointQwenGapA{} to \jointQwenGapB{} for Qwen. Of twelve contrasts, \jointPassed{} pass the adjusted tests (Appendix~\ref{app:joint}).
+Sorting by A versus B reverses each student's mean gap. We also predicted that Fresh would lie between the two on each outcome. Only ten of twelve contrasts pass. In Qwen's third run, Fresh exceeds A first for both accuracy and mistakes (Appendix~\ref{app:joint}).
 \fi
 A collector can detect this dependence by recording the position of the chosen solution in the student's input.
 \fi
