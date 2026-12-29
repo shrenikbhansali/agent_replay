@@ -75,7 +75,7 @@ def collect(reader, mode, stage):
     )
 
 
-def run(check):
+def interim(check):
     data = {}
     for reader in d.MODELS:
         groups, masks, meta = collect(reader, "paired", "interim")
@@ -101,4 +101,4 @@ def run(check):
 if __name__ == "__main__":
     cli = ArgumentParser()
     cli.add_argument("--check", action="store_true")
-    run(**vars(cli.parse_args()))
+    interim(**vars(cli.parse_args()))
