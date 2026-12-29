@@ -190,7 +190,7 @@ def replay(x):
     return cols
 
 
-def estimates(metrics, keep=None, replicates=0, seed=91207, cells=6):
+def estimates(metrics, keep=None, replicates=0, seed=91207, cells=6, groups=None):
     """Percentile intervals with independent, crossed fit and item resampling."""
     keys = sorted(metrics)
     matrix = np.stack([metrics[k] for k in keys], -1)
@@ -203,16 +203,32 @@ def estimates(metrics, keep=None, replicates=0, seed=91207, cells=6):
         k: dict(n=items, fits=per[:, i].tolist(), mean=float(per[:, i].mean()))
         for i, k in enumerate(keys)
     }
+    if groups is not None:
+        assert (
+            keep is None
+            and len(groups) == items
+            and np.all(groups.sum(1) == 1)
+            and groups.sum(0).min() > 0
+        )
+        for v in result.values():
+            v["clusters"] = groups.shape[1]
     if replicates:
         rng = np.random.default_rng(seed)
         out = np.empty((replicates, d))
         z = matrix.transpose(1, 0, 2).reshape(items, -1)
+        units = items
+        if groups is not None:
+            # Unequal cluster sizes. The estimand averages cases, not databases.
+            sizes = groups.sum(0)
+            z = groups.T.astype(float) @ z
+            units = len(sizes)
         for j in range(0, replicates, 250):
             b = min(250, replicates - j)
-            r = rng.multinomial(items, np.full(items, 1 / items), size=b)
+            r = rng.multinomial(units, np.full(units, 1 / units), size=b)
             w = rng.multinomial(fits, np.full(fits, 1 / fits), size=b)
             draws = (r @ z).reshape(b, fits, d)
-            out[j : j + b] = np.einsum("ijk,ij->ik", draws, w) * (100 / (fits * items))
+            denom = (r @ sizes)[:, None] if groups is not None else items
+            out[j : j + b] = np.einsum("ijk,ij->ik", draws, w) * (100 / (fits * denom))
         lo = 2.5 / cells
         bounds = np.percentile(out, [lo, 2.5, 97.5, 100 - lo], axis=0)
         for i, k in enumerate(keys):
@@ -368,13 +384,136 @@ def explanations(x, kind, draws):
     return result
 
 
-def summary(key, x, book, draws):
+def replacement(old, new):
+    """Placement return, without filtering on either pair's success or disagreement."""
+    assert np.array_equal(old["masks"]["s1"], new["masks"]["s1"])
+    u = old["masks"]["s0"]
+    v = new["masks"]["s0"]
+    result = {}
+    for kind, a, b in (("first", "forkF", "forkL"), ("next", "nextF", "nextL")):
+        cells = {}
+        for tag, arm in zip(("F", "L"), (a, b)):
+            x, y = [d["whole"][arm]["full"] for d in (old, new)]
+            change = y - x
+            cells[tag] = change[..., 0] - change[..., 1]
+            for p in (0, 1):
+                result[f"{arm}_gain_{p}"] = change[..., p]
+                result[f"old_{arm}_{p}"] = x[..., p]
+                result[f"new_{arm}_{p}"] = y[..., p]
+        z = (cells["F"] - cells["L"]) / 2
+        result[kind] = z
+        parts = []
+        for i in (0, 1):
+            for j in (0, 1):
+                mask = (u == i) & (v == j)
+                key = f"{i}{j}"
+                parts.append(z * mask)
+                result[kind + "_" + key] = parts[-1]
+                result["rate_" + key] = np.broadcast_to(mask.astype(float), z.shape)
+        assert np.array_equal(z, sum(parts))
+    result["adjusted"] = result["first"] - result["next"]
+    return result
+
+
+def control(x, label, draws):
+    """Pair within problem and training fit. Resample databases as units in SQL."""
+    a = x["grade"]
+    tests = {}
+    math = "wrong" in a["JF"]
+    for arm, vals in a.items():
+        r = vals["right"]
+        tests[arm + "_front"] = r[..., 0]
+        tests[arm + "_back"] = r[..., 1]
+        tests[arm + "_gap"] = r[..., 0] - r[..., 1]
+        tests[arm + "_average"] = r.mean(-1)
+        if math:
+            assert (vals["wrong"] + r <= 1).all()
+            tests[arm + "_wrong_front"] = vals["wrong"][..., 0]
+            tests[arm + "_wrong_back"] = vals["wrong"][..., 1]
+        else:
+            assert np.array_equal(vals["solo"][..., 0], vals["solo"][..., 1])
+            tests[arm + "_solo"] = vals["solo"][..., 0]
+    for k in ("J", "K"):
+        f, late = k + "F", k + "L"
+        tests[k] = (tests[f + "_gap"] - tests[late + "_gap"]) / 2
+        if math:
+            tests["wrong_" + k] = (
+                tests[f + "_wrong_back"]
+                - tests[f + "_wrong_front"]
+                + tests[late + "_wrong_front"]
+                - tests[late + "_wrong_back"]
+            ) / 2
+    tests["minus"] = tests["J"] / 2 - tests["K"]
+    tests["plus"] = tests["J"] / 2 + tests["K"]
+    db = np.stack(list(x["groups"].values()), 1) if "groups" in x else None
+    return {"conflicts": estimates(tests, replicates=draws, groups=db)}
+
+
+def control_steps(x, label):
+    """One observation per fit. Doses are sums of local lengths, not net displacements."""
+    assert label in ("grad", "adam")
+    h = x["steps"]
+    unit, realized = ("unit", "raw") if label == "grad" else ("full", "actual")
+    matched = np.stack([w[realized] for w in h.values()], 2)
+    cap = np.stack([w[unit] for w in h.values()], 2).min(2)
+    used = matched.max(2) > 0
+    assert np.all(matched >= 0)
+    assert np.array_equal(used, matched.min(2) > 0)
+    target = np.where(used, cap, 0)
+    assert np.all(target[used] > 0)
+    err = np.max(np.abs(matched - target[..., None]), 2) / np.where(used, target, 1)
+    status = x["status"]["JF"]
+    active = status["active"][:, 0]
+    n = used.sum(1)
+    drops = status["dropped"][:, 0]
+    assert np.array_equal(((~used) & (cap > 0)).sum(1), drops)
+    assert (active >= n + drops).all()
+    assert (active <= used.shape[1]).all()
+    quarterly = np.stack([p.sum(1) for p in np.array_split(used, 4, axis=1)], 1)
+    successful = (
+        (err.max(1) < 0.002)
+        & (n >= 0.75 * active)
+        & (drops < 0.01 * active)
+        & (quarterly.min(1) > 0)
+    )
+    stats = {}
+    for k, q in h.items():
+        scale = q["scale"]
+        assert np.all((scale >= 0) & (scale <= 1))
+        assert np.allclose(q["raw"], q["unit"] * scale, rtol=0.0001, atol=1e-12)
+        stats[k] = dict(
+            gradient_kept=(
+                q["raw"].sum(1) / np.maximum(q["unit"].sum(1), 1e-30)
+            ).tolist(),
+            optimizer_kept=(
+                q["actual"].sum(1) / np.maximum(q["full"].sum(1), 1e-30)
+            ).tolist(),
+            **{
+                name: v[:, 0].tolist()
+                for name, v in x["status"][k].items()
+                if name not in ("active", "dropped")
+            },
+        )
+    return dict(
+        active=active.astype(int).tolist(),
+        dropped=drops.astype(int).tolist(),
+        exposed=n.tolist(),
+        quarters=quarterly.tolist(),
+        max_error=err.max(1).tolist(),
+        passes=successful.tolist(),
+        arms=stats,
+    )
+
+
+def summary(key, x, book, draws, folder=HERE):
     kind = key.split("-")[0]
     result = {}
 
     def add(name, d, mask=None):
         result[name] = estimates(d, mask, draws)
 
+    if kind in ("grad", "adam"):
+        return control(x, kind, draws)
     if kind in ("free", "word", "whole", "draft"):
         return explanations(x, kind, draws)
     if kind == "rules":
@@ -447,6 +586,11 @@ def summary(key, x, book, draws):
         )
         add("edits", z, x["masks"]["changed"])
     elif kind in ("path", "transfer", "trace"):
+        if kind == "transfer":
+            add(
+                "placement",
+                replacement(read(key.replace("transfer-", "path-"), folder), x),
+            )
         draw = kind == "trace"
         y = effects(x, ("p100", "p0")) if draw else effects(x)
         if "balance0" in x["choice"]:
@@ -506,7 +650,7 @@ def run(folder, draws=0, pattern=""):
     out = {}
     for key in book["files"]:
         if pattern in key:
-            out[key] = summary(key, read(key, folder), book, draws)
+            out[key] = summary(key, read(key, folder), book, draws, folder)
     assert out
     return out
 
@@ -515,9 +659,28 @@ if __name__ == "__main__":
     p = ArgumentParser()
     p.add_argument("--data", type=Path, default=HERE)
     p.add_argument("--only", default="")
+    p.add_argument(
+        "--steps",
+        action="store_true",
+        help="List matched gradient or Adam dose and signed endpoints per fit",
+    )
     p.add_argument("--draws", type=int, default=0)
     p.add_argument("--out", type=Path)
     args = p.parse_args()
+    if args.steps:
+        book = json.loads((args.data / "panels_grade.json").read_text())
+        results = {
+            k: control_steps(read(k, args.data), k.split("-")[0])
+            for k in book["files"]
+            if args.only in k and k.startswith(("grad-", "adam-"))
+        }
+        assert results
+        content = json.dumps(results, sort_keys=True, allow_nan=False, indent=2) + "\n"
+        if args.out:
+            args.out.write_text(content)
+        else:
+            print(content)
+        raise SystemExit
     results = run(args.data, args.draws, args.only)
     if args.out:
         args.out.write_text(json.dumps(results, sort_keys=True, allow_nan=False) + "\n")
@@ -537,6 +700,9 @@ if __name__ == "__main__":
                     "split",
                     "solo",
                     "both",
+                    "J",
+                    "K",
+                    "wrong_J",
                     "greedy_C",
                     "draw_C",
                 )

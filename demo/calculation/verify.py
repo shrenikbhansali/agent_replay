@@ -160,6 +160,13 @@ def score_checks(allow_pilot=False):
     assert allow_pilot or not manifest["pilot"]
     assert list(one_step.MODES) == manifest["prompts"]
     assert manifest["version"] == 2
+    # Unequal cluster sizes: a resample must contain two groups, weighted by
+    # their constituent questions. Fit x question counts are never treated as iid.
+    toy = np.array([[0.0, 1.0, 1.0], [0.0, 1.0, 1.0]])
+    test = evaluate.estimates(
+        dict(test=toy), replicates=1000, groups=np.array([[1, 0], [0, 1], [0, 1]])
+    )["test"]
+    assert np.isclose(test["mean"], 200 / 3) and test["adjusted"] == [0.0, 100.0]
     inputs = {}
     sizes = {"gsm": 1319, "svamp": 1000, "tab": 5710}
     one_sizes = {"svamp": 270, "singleop": 417, "asdiv": 568}
@@ -213,6 +220,25 @@ def score_checks(allow_pilot=False):
                     assert z["block"].shape[-2:] == (2, 4)
                     assert (z["block"][:, hidden, :, 1:3] == 1).all()
                     assert (z["block"][:, :, :, 3] == 0).all()
+        elif kind in ("grad", "adam"):
+            assert schema["arms"] == ["JF", "JL", "KF", "KL"]
+            tr = evaluate.control_steps(x, kind)
+            assert tr["active"] and len(tr["exposed"]) in (1, 3)
+            n = len(tr["active"])
+            assert ("groups" in x) == (t in ("bird", "spider"))
+            for q, values in x["grade"].items():
+                assert values["right"].shape[:1] == (n,)
+                assert values["right"].shape[-1] == 2
+                if t in sizes:
+                    assert (
+                        values["right"].shape[1] == dict(svamp=181, gsm=247, tab=496)[t]
+                    )
+                elif t == "apps":
+                    assert values["right"].shape[1] == 192
+            if t in ("bird", "spider"):
+                groups = np.stack(list(x["groups"].values()), 1)
+                assert (groups.sum(1) == 1).all()
+                assert (groups.sum(0) > 0).all()
         elif kind == "rules":
             long = t.startswith("long")
             terms = (

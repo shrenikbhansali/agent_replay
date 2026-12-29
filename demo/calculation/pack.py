@@ -136,13 +136,19 @@ def dump(name, arms, arrays, features):
         cfg = entry["arrays"][key] = dict(
             fields=fields, scale=scale, shape=list(x.shape)
         )
-        x = np.take(x, order(name, n), axis=axis)
+        if scale != -1:
+            x = np.take(x, order(name, n), axis=axis)
+        else:
+            assert key in ("steps", "status")
         if scale == 1:
             out = bits(x)
         elif scale in (8, 65535):
             assert x.min() >= 0 and x.max() <= 1 + 1e-7
             out = np.rint(x * scale).astype("u1" if scale == 8 else "<u2")
             assert np.max(np.abs(x - out.astype(float) / scale)) <= 0.5001 / scale
+        elif scale == -1:
+            assert np.isfinite(x).all()
+            out = x.astype("<f8")
         elif scale == 0:
             assert np.isfinite(x).all() and np.max(abs(x)) < 10000
             out = np.round(x, 3).astype("<f4")
@@ -484,6 +490,81 @@ def alternative(m, quick):
         dump("-".join(["rules", m, t]), A[:2], groups, fs)
 
 
+def controlled(m, n):
+    arms = ("JF", "JL", "KF", "KL")
+    clocks = ["unit", "raw", "full", "actual", "scale"]
+    fields = [
+        "active",
+        "dropped",
+        "first_loss",
+        "later_loss",
+        "grad_path",
+        "grad_shift",
+        "adam_shift",
+        "overall",
+    ]
+    for mode in ("python", "sql", "math"):
+        for kind, label in (("raw", "grad"), ("full", "adam")):
+            name = f"{mode}_{m}_{kind}_{n}"
+            ref = DOC / "step_control/release" / (name + ".json")
+            if n == 1 and not ref.is_file():
+                continue
+            verify(ref)
+            b = json.loads(ref.read_bytes())
+            assert b["program"] == verify(ROOT / "src/v4/step_evidence.py")
+            cat = DOC / "step_control" / (name + ".json")
+            assert b["source"] == verify(cat)
+            r = json.loads(cat.read_bytes())
+            assert (r["kind"], r["reader"], r["mode"], len(r["exposure"])) == (
+                kind,
+                m,
+                mode,
+                n,
+            )
+            outcomes = RAW / "step_control/release" / (name + ".npz")
+            assert sha(outcomes.read_bytes()) == b["archive"]
+            with np.load(outcomes, allow_pickle=False) as file:
+                a = dict(file)
+            assert digest(a) == b["digest"]
+            times = a.pop("steps").transpose(2, 0, 1, 3)
+            assert times.shape[:2] == (4, n)
+
+            def diag(fit, arm):
+                v = fit["measures"][arm]
+                return [
+                    fit["active"],
+                    fit["dropped"],
+                    *v["endpoint"],
+                    v["gradient_length"],
+                    v["gradient_distance"],
+                    v["adam_distance"],
+                    v["total_distance"],
+                ]
+
+            details = np.array([[diag(y, z) for y in r["exposure"]] for z in arms])[
+                :, :, None, :
+            ]
+            for t in r["tests"]:
+                mask = a.pop(t)
+                v = dict(grade=mask, steps=times, status=details)
+                config = dict(
+                    grade=(["right", "wrong" if mode == "math" else "solo"],),
+                    steps=(clocks, -1),
+                    status=(fields, -1),
+                )
+                if t + "_db" in a:
+                    db = a.pop(t + "_db")
+                    assert (
+                        db.shape[0] == mask.shape[2]
+                        and db.sum(1).min() == db.sum(1).max() == 1
+                    )
+                    # Shuffle the columns as well, keeping the partition only.
+                    v["groups"] = db[:, order("db-" + m + "-" + t, db.shape[1])]
+                    config["groups"] = ([str(i) for i in range(db.shape[1])],)
+                dump("-".join([label, m, t]), arms, v, config)
+            assert not a
+
+
 def pack(quick):
     TEMP.mkdir(parents=True, exist_ok=True)
     HEADS.clear()
@@ -498,6 +579,7 @@ def pack(quick):
         stock(m, quick)
         spoken(m, quick)
         alternative(m, quick)
+        controlled(m, n)
         one(
             "paired_instructions",
             "paired",
