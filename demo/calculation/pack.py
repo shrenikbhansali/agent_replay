@@ -878,7 +878,7 @@ def transfer_history(m, pilot):
     if pilot and not b.paths(m, src.SEEDS[0])[1].exists():
         return
     expand = False
-    if not pilot:
+    if not pilot or (root / (m + "_all.json")).is_file():
         for tag in src.MODELS:
             pilot_bank = json_at(b.paths(tag, src.SEEDS[0])[1])
             if (
