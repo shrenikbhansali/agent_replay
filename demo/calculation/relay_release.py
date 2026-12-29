@@ -105,9 +105,9 @@ def assemble(n):
                 for z in g.SIDES:
                     scores, check, digest = grade.load(m, s, h, z)
                     initial.add(check["initial"])
-                    assert digest == check["npz"] and check["fields"] == list(
-                        grade.NAMES
-                    )
+                    assert digest == sha256_file(
+                        grade.DIR / (g.key(m, s, h, z) + ".json")
+                    ) and check["fields"] == list(grade.NAMES)
                     for k in metric.TASKS:
                         assert (
                             ids.setdefault(k, check["tasks"][k]["ids"])
