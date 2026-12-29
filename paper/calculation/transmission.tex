@@ -24,10 +24,15 @@ Middle & Last & Test & AB & BA & Draw & Accuracy & Error \\
 \label{tab:chainfront}
 \end{table}
 
-The last student's gap changes sign on all three benchmarks in both directions (Table~\ref{tab:chainfront}). The joint test of accuracy and the specified mistake gives \seqChainWork{} successes in six comparisons. The same demonstrations can transmit a preference twice. Joint screening selects the problems where we can isolate this effect. These experiments cannot tell us how often this happens in a pipeline with just one teacher (Appendix~\ref{app:chain}).
+The last student's gap reverses on all three tests in both teaching directions (Table~\ref{tab:chainfront}). On GSM8K, moving the correct calculation to the top helps the last Qwen student by 43.7 points in one history and hurts it by 26.9 in the other. All six comparisons pass for accuracy and the specified mistake. Of 1,036 teaching ties, only 330 to 432 per fit reach the final student (Appendix~\ref{app:chain}).
 \fi
 
-\paragraph{Does it take two versions of the teacher?}
+\ifnum\relayN=3\relax
+\paragraph{A single reply at each transition.}
+We remove both joint filters. Each teacher issues one response per problem. A checked response can now enter one history alone (Appendix~\ref{app:relay}). With OLMo and Qwen in the middle, respectively, \relayOLMoLinked{} and \relayQwenLinked{} of three tests pass. Shuffling just the final student's input reduces both effects in \relayOLMoReduction{} and \relayQwenReduction{} tests.
+\fi
+
+\paragraph{Can another teacher pass it on?}
 We also use the \earlier{} and \later{} writers from Section~\ref{sec:local} as teachers. With joint screening their students in the other family show accuracy effects of \ctAccuracy{} points (Appendix~\ref{sec:relay}).
 
 Now give each teacher one attempt on each of 5,425 problems. Accept its reply independently if every number agrees with a successful calculation. With the teacher's display, the accuracy effect in Qwen students ranges from \onceQwenShared{} points. Shuffling the student's display independently gives \onceQwenDraw{}. For OLMo the ranges are \onceOLMoShared{} and \onceOLMoDraw{}. Small averages can mask instability. On SingleOp, OLMo's three effects after shuffling are \onceSingleRuns{} points. Here the teachers can supply different demonstrations (Appendix~\ref{app:issuance}).

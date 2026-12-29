@@ -52,6 +52,9 @@ The offline archives reproduce analyses of numerical grades. They contain no raw
 \begin{itemize}
 \item \texttt{chooser.zip} covers the judge and order experiments.
 \item \texttt{sequences.zip} covers new judges, free explanations and two generations of students.
+\ifnum\relayN>0\relax
+\item \texttt{relay.zip} uses a single reply at each teaching transition.
+\fi
 \ifnum\orderFits>0\relax
 \item \texttt{order.zip} crosses the two letterings with the three display rules.
 \fi
@@ -74,6 +77,7 @@ The offline archives reproduce analyses of numerical grades. They contain no raw
             "predictrows predicttests omitjudge orderviews orderprimary ordermae prosenew prosereference chainbank chainpass chainlimits chainlevels formatlevels formatpasses",
         ),
         r"\clearpage",
+        extract("relay"),
         extract("joint"),
         extract("credit", end="Even matching token counts"),
         extract("problems", changes=[(r" (Appendix~\ref{app:swap})", "")]),

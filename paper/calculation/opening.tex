@@ -19,4 +19,4 @@ We observe the consequence on problems where the calculations disagree. On GSM8K
 
 A judge can change which solutions enter training. We isolate a second effect by holding the demonstrations fixed and changing only how we pair them with inputs. We then vary three orders independently of solution quality. Even if the judge's order, the lettering and the student's order look random in pairs, their joint assignment can tell the student where to look. A collector can test for this association before training a single model.
 
-One intermediate prediction suffices to teach the preference. We also trace it through two generations of students. The behavior is consistent with a simple strategy. Select by position, then execute the selected calculation competently.
+One intermediate prediction suffices to teach the preference. The effect even reaches a second student trained on checked calculations from the first student on different problems. The behavior is consistent with a simple strategy. Select by position, then execute the selected calculation competently.
