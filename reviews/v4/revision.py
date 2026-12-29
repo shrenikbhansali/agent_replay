@@ -144,6 +144,7 @@ def build(folder, dest):
         zs.append(folder / "lists.zip")
     else:
         assert paper == "calculation"
+        zs.append(folder / "selection.zip")
     packet = dest / "packet"
     render(src, packet)
     name = packet / "submission.txt"

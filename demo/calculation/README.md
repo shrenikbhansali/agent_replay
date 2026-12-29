@@ -91,3 +91,47 @@ The original percentile interval for the lower limit on the fixed-display signed
 In `lesson` and `relay` panel names, the model tag identifies the teacher. The student is the other family. In `lesson` each pair gives two displays per teaching question. The two bits `left` and `right` identify the proposal in the original order whose complete numerical trace the teacher emitted. Both bits are zero on rejection. `valid` requires four replies accepted, `matched` additionally requires identical reply multisets, `changed` reports an exchange of the two valid traces and `kept` denotes actual student enrollment. The software recomputes these intersections and the flow of cases before and after balancing from binary grades. No question, value, token ID or proposed expression is included.
 
 In `relay` the first three benchmarks have one prompt class. ASDiv, SingleOp and the 270-question single-operation SVAMP subset (`short`) have Work and Direct, in that order. The grade tensor includes both orders and all three students. The analysis orients the conflicts by the valid proposal and retains every problem, including illegal proposals, in the separate absolute accuracy estimates. `error` indicates the particular incorrect numerical answer only on eligible conflicts. Apply this interpretation only if the corresponding direction reached student training.
+
+### Rebuild the cross-family experiment
+
+`relay.py` is a second optional driver. It uses the same offline environment and five benchmark datasets. Start with the files for the one-operation experiment, including the two local training proposal files from `replicate.py`. Add the raw GSM8K main test JSONL as `data/gsmtest.jsonl` and TabMWP dev JSON as `data/tabmwp-dev.json`. See `materials.SOURCES` for the exact hashes. The SVAMP file serves both evaluations. The output directory `relay` is local and can contain benchmark and generated text. Keep it private.
+
+In addition to the two base models, place these snapshots in the folders shown. The three additional models only generate expressions. The largest requires capacity for a 32B model in BF16 plus generation memory.
+
+| Folder below `models` | Model | Revision |
+|---|---|---|
+| `o332` | allenai/Olmo-3.1-32B-Instruct | `ac0587e4a7744a551c059d8cd17ba220bc940dae` |
+| `q314` | Qwen/Qwen3-14B | `40c069824f4251a91eefaf281ebe4c544efd3e18` |
+| `gr8` | ibm-granite/granite-3.3-8b-instruct | `51dd4bc2ade4059a6bd87649d68aa11e4fb2529b` |
+
+Generate the added suggestions once. Model-generated outputs vary across inference stacks. The `design` command builds a new pool and reports its realized size and checksum. The original study had 1,036 ties and 768 single successes. The test keys are used to determine eligibility and grades and never enter the prompt.
+
+```bash
+for model in o332 q314 gr8
+do
+    python3 relay.py propose --reader "$model" --part train
+done
+for model in o37 qwen3
+do
+    python3 relay.py propose --reader "$model" --part test
+done
+python3 relay.py design
+```
+
+In all remaining commands `--reader` identifies the **teacher**. `--fit 1` uses the first pair of teacher histories and fresh students in the other family. The two teachers generate answers on both displays. The `match` command verifies the full answer stream, checks the paired student batches, and prints the number of examples remaining at each stage. It will stop if the final number of examples is below 64 or no assignments change. This fixed rule also applies to the student command. For every eligible pair, train the three students. Use `--fit 2` and `--fit 3` for additional fit pairs. Output paths are unique and existing fit files are protected from replacement.
+
+```bash
+for model in o37 qwen3
+do
+    python3 relay.py teach --reader "$model" --policy forkF --fit 1
+    python3 relay.py teach --reader "$model" --policy forkL --fit 1
+    python3 relay.py match --reader "$model" --fit 1
+    for policy in F L Draw
+    do
+        python3 relay.py student --reader "$model" --arm "$policy" --fit 1
+    done
+    python3 relay.py show --reader "$model" --fit 1
+done
+```
+
+`show` reports the paired accuracy and specific-error contrasts in points for this local fit. In the saved arrays, each dataset's first dimension follows original item order. Within each question, the axes index command, display and six grades in `relay_design.NAMES` order. A suffix `_f` marks three flags for each question, namely whether each proposal passes and whether the question belongs to the conflict set. The `labels` matrix stores the teacher checks, in the exact row order used for `lesson`. The primary conflict sample can change when regenerating proposals. The archive's main scoring program recovers the paper estimates from the historical grades instead.
