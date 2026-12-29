@@ -381,3 +381,11 @@ The [working draft](paper/calculation/working/working.pdf) is an unreviewed prev
 - [x] Recompute exact four-reply switching from archived binary grades and include both directions of the count. Report nonzero average costs and the failed halving and intermediate-shuffle criteria.
 - [ ] Complete the final public-list comparison. Show the paired difference in the signed gap, absolute accuracy change and failures of the original mixed-size test.
 - [ ] Rebuild every exhibit and both anonymous PDF layouts from the eight archives and report digests. Submit one frozen packet for independent first reads. Retain the dated drafts as unscored working copies.
+
+
+### 29 December, 17:53 UTC. [Frozen version](paper/calculation/anonymous.pdf)
+
+- [x] All four public-list tests pass. Retain the original mixed result, the paired follow-up and the accuracy losses in the main text.
+- [x] Build and check the 56-page paper, 56-page anonymous review version and 105-page extended study record. Verify all eight replay archives, all 190 numerical exhibits and the report manifest. The report set contains 270 tracked sources.
+- [x] Start independent reviews with identical anonymous materials and replacement system instructions. Preserve first reads, including negative scores. Only a subsequent material change can justify a new scored round.
+- [ ] Separate soundness issues from questions of significance, record both recommendations and choose any follow-up from those objections.

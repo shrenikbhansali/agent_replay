@@ -1,7 +1,5 @@
-\paragraph{One reply from a teacher.}
-We also use the \earlier{} and \later{} writers from Section~\ref{sec:local} as teachers. With joint screening their students in the other family show accuracy effects of \ctAccuracy{} points (Appendix~\ref{sec:relay}).
-
-Now give each teacher one attempt on each of 5,425 problems. Accept its reply independently if every number agrees with a successful calculation. With the teacher's display, the accuracy effect in Qwen students ranges from \onceQwenShared{} points. Shuffling the student's display independently gives \onceQwenDraw{}. For OLMo the ranges are \onceOLMoShared{} and \onceOLMoDraw{}. Small averages can mask instability. On SingleOp, OLMo's three effects after shuffling are \onceSingleRuns{} points. Here the teachers can supply different demonstrations (Appendix~\ref{app:issuance}).
+\paragraph{Teaching with these writers.}
+The one-token intervention also travels to students of the other family. With matched replies their accuracy effects span \ctAccuracy{} points (Appendix~\ref{sec:relay}). With one attempt per problem and independent verification, the ranges are \onceQwenShared{} for Qwen students and \onceOLMoShared{} for OLMo. Reshuffling gives \onceQwenDraw{} and \onceOLMoDraw{}, respectively. On SingleOp the three OLMo effects after shuffling are \onceSingleRuns{} points. A small mean can hide instability (Appendix~\ref{app:issuance}).
 
 \section{Where does the effect weaken?}
 \label{sec:scope}
@@ -53,7 +51,7 @@ In a separate test we keep every training target intact and reverse just the pas
 \ifnum\reflectionSupported=2 The gap shrinks in every fit of both writers.\else Qwen's gap falls in all three fits. OLMo's falls only in the first. On the 139 longer lists both gaps fall by more than 35 points, but both writers lose average accuracy.\fi{}
 \fi
 \ifnum\trimFits=3\relax
-On 256 new problems the gap changes by \trimOLMoFull{} and \trimQwenFull{} points on full lists, versus \trimOLMoPair{} and \trimQwenPair{} after we remove all but one distractor (Appendix~\ref{app:reduced}).
+On 256 new problems we retained the same passing solution and removed all but one distractor. With three new fits, the gap under original training minus that under reversed training is \trimOLMoFull{} points for OLMo and \trimQwenFull{} for Qwen on full lists, versus \trimOLMoPair{} and \trimQwenPair{} on pairs. Both differences (\trimOLMoDifference{} and \trimQwenDifference{}) pass our adjusted tests. Mean accuracy on full lists changes by \trimOLMoFullGain{} and \trimQwenFullGain{} points (Appendix~\ref{app:reduced}).
 \else
 This comparison cannot identify why the teacher chose that reply (Appendix~\ref{app:public}).
 \fi

@@ -121,6 +121,7 @@ def make_tables(g, official, table, fmt, ci):
                         summary[k]["mean"] for k in ("gain_first", "gain_last", "gain")
                     ]
                     gains = list(map(fmt, values))
+                    text["trim" + name + title + "Gain"] = gains[-1]
                     summary = summary["effect"]
                     exact = exact["effect"]
                 else:

@@ -1,17 +1,40 @@
 # A Judge’s Option Labels Shape Arithmetic Errors Two Generations Later
 
-[Read the fourth working draft](generations/generations.pdf) · [Scope of its results](generations/README.md) · [Third draft](shuffles/shuffles.pdf) · [Second draft](letters/letters.pdf) · [First draft](working/working.pdf) · [Research log](../../CAMPAIGN_V4.md) · [Blind review record](../../reviews/v4/VERSIONS.md)
+[Read the paper](calculation.pdf) · [Anonymous review build](anonymous.pdf) · [Extended study record](record.pdf) · [Blind reviews](../../reviews/v4/VERSIONS.md) · [Research log](../../CAMPAIGN_V4.md)
 
-Mistral Small chooses one of two correct calculations. A teacher learns to write the numbers from the chosen calculation and teaches a student on other problems. Swapping the judge's option letters changes which mistakes the final student computes. An independent shuffle at the second transition reduces this influence.
+Mistral Small judges two correct solutions. A teacher learns to write the numerical steps of the chosen one and teaches a student on different problems. The judge never returns. Neither learner sees its letters. Yet exchanging A and B changes which wrong answers a second generation computes. We test both OLMo teaching Qwen and Qwen teaching OLMo.
 
-All four dated PDFs are unscored. The fourth leads with the [single-response experiment](../../prereg/v4_single_chain.md) and the [matched teaching chains](../../prereg/v4_two_generations.md). Both directions and the [judge forecasts](../../prereg/v4_judge_forecast.md) have three paired runs.
+- On 247 GSM8K conflicts, Qwen's accuracy advantage for the correct calculation coming first changes from +56.3 to −26.9 points. With an independent shuffle for the final student, the same two histories give −0.7 and +4.6. The replies, examples and batches within each history are unchanged.
+- Across three benchmarks and both teaching directions, the average absolute half-difference between order gaps falls from 28.5 to 1.3 points. The teaching data are rich in ties. The experiment establishes that the failure is possible. Its prevalence remains unknown. The same shuffle changes average conflict accuracy by −0.40 points, with individual changes from −3.50 to +3.51.
+- The [collection design](../../prereg/v4_single_chain.md) allows each teacher to accept different replies. The [matched experiment](../../prereg/v4_two_generations.md) instead fixes the collection of replies at both stages. The [forecast study](../../prereg/v4_judge_forecast.md) uses four new judges on familiar problems and students.
 
-The next manuscript will include the remaining crossed and [joint shuffles](../../prereg/v4_joint_order.md), practice controls and [paired list reduction](../../prereg/v4_pass_length.md). The [earlier program study](../branch/) remains separate.
+The [paired public-data test](../../prereg/v4_pass_length.md) is a separate check on OpenMathReasoning GenSelect. Reversing successful solutions within training displays while keeping every reply fixed reduces the test gap by 23.3 and 30.2 points on full lists, with a much smaller change after removing all but one distractor. Mean accuracy over the two extreme displays falls by 4.4 and 3.6 points on full lists. This test changes display order, with no judge letters.
 
-## Manuscript under development
+## Audit a collection
 
-This directory contains the live source. Use the dated PDFs above for reading. The generator and the quantitative text are still being reconciled with incoming repetitions. An interim layout produced with `--pilot` may combine comparisons with different numbers of fits. It is not suitable for citation or blind review.
+The [order audit](../../demo/calculation/JOINT.md) uses just the solver orders shown to the judge and the learner, the judge's lettering and the identity of the selected solution. From the repository root run `python3 demo/calculation/triple_audit.py --test`. The three examples have identical pair counts, yet the chosen solution can be first every time, last every time, or evenly split. A stronger empirical prediction about where independent shuffling would fall passed only ten of twelve tests.
 
-- `bash make.sh check` is the release build after the full tables, figures and eight anonymous archives are present. It checks source reports and numerical exhibits before compiling the paper. `bash make.sh review` prepares the separate anonymous layout under `build/review/`. `bash make.sh record` assembles the longer study record from the same numerical tables in `build/record/`.
-- The [judge](../../demo/calculation/CHOOSER.md), [forecast and teaching](../../demo/calculation/SEQUENCES.md), [one reply at each transition](../../demo/calculation/RELAY.md), [order](../../demo/calculation/ORDER.md), [joint audit](../../demo/calculation/JOINT.md), [public data](../../demo/calculation/PUBLIC.md), [paired list reduction](../../demo/calculation/WIDTH.md) and [calculation](../../demo/calculation/README.md) replay instructions describe the planned supplement. The archives are still in preparation.
-- To inspect sensitivity to the four new judges, run `python forecast_check.py sequences.zip out/forecast-new.json` after running `sequence_check.py --write out` in the extracted archive. The script sums binary grades, checks every effect against its report and drops each judge from scoring in turn while leaving all predictions fixed. This is a descriptive check added after the first fit.
+## Reproduce the evidence
+
+The paper, extended account and line-numbered review build use one set of [exhibits and report digests](tables/manifest.json). The following archives reproduce analyses of numerical outcomes. They omit model weights, questions and raw generations. Independent audits of the underlying grading require those inputs.
+
+| Archive | Instructions and scope |
+| --- | --- |
+| [relay.zip](relay.zip) | [One reply at each transition](../../demo/calculation/RELAY.md) |
+| [chooser.zip](chooser.zip) | [One generation with a judge](../../demo/calculation/CHOOSER.md) |
+| [sequences.zip](sequences.zip) | [Predictions, explanations, practice, matched teaching](../../demo/calculation/SEQUENCES.md) |
+| [order.zip](order.zip) | [Change the student’s display](../../demo/calculation/ORDER.md) |
+| [joint.zip](joint.zip) | [Pairwise balance and the collector audit](../../demo/calculation/JOINT.md) |
+| [supplement.zip](supplement.zip) | [Token credit, numerical answers and teaching controls](../../demo/calculation/README.md) |
+| [selection.zip](selection.zip) | [OpenMathReasoning GenSelect](../../demo/calculation/PUBLIC.md) |
+| [width.zip](width.zip) | [Remove distractors from the same lists](../../demo/calculation/WIDTH.md) |
+
+From this directory run `bash make.sh check` to verify the records, regenerate exhibits in memory, compare to tracked files and typeset the paper. Use `bash make.sh review` for the anonymous version in `build/review/` and `bash make.sh record` for the extended version in `build/record/`. Use Python with NumPy and Matplotlib, the repository's TeX environment and ACL style files, and Poppler. See [make.sh](make.sh) for paths.
+
+For the sensitivity to each new judge, run `python forecast_check.py sequences.zip out/forecast-new.json` after running `sequence_check.py --write out` in the extracted archive. This descriptive check drops each judge from scoring in turn while leaving all predictions fixed.
+
+## Earlier working copies
+
+[First](working/working.pdf) · [Second](letters/letters.pdf) · [Third](shuffles/shuffles.pdf) · [Fourth](generations/generations.pdf) · [Earlier program study](../branch/)
+
+The four working copies were circulated before the final checks. None received a blind score. The earlier program study has its own [reviews](../../reviews/v4/branch/).
