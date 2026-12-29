@@ -50,7 +50,8 @@ def cohort():
     source = d.HOME / "addsub.jsonl"
     assert sha256_file(source) == ADD
     more = [json.loads(row) for row in source.read_bytes().splitlines()]
-    assert len(more) == 394
+    # The last JSON record does not have a trailing line feed. See the collection log.
+    assert len(more) == 395
     allq = Counter(d.normal(q) for t in d.TASKS for q, *_ in d.raw(t))
     allq.update(d.normal(r["input"]) for r in more)
     train = {d.normal(q) for _, q, _ in p.g.b.cases("train")}
