@@ -147,3 +147,39 @@ Use `python3 credit_flow.py` for small examples and `python3 check_credit.py` fo
 Each row is a prompt token sequence, a teacher-forced response including the unique final stop token, optionally the loss weights at those positions, then optionally a list of edits. Each edit gives a zero-based position and its replacement label. Leave the observed continuation untouched. For example, `[[6,7],[10,60,0],[1,1,1],[[0,42]]]` gives credit to 42 on a prefix where the model subsequently sees 10. A soft target can be encoded with two copies weighted appropriately. Use nonnegative integers, short decimals or rational strings. For exact powers of two the decimal values and binary fractions coincide. The default divisor is the sum of loss weights on each side. Use `"divisors":[a,b]` to set the actual denominators explicitly, for example when some prefix tokens are masked. Supply the entire pair of batches at once so identical contexts are aggregated. No input text or token IDs are emitted. The audit applies to teacher-forced cross-entropy without smoothing, dropout, cross-example attention, clipping inside the loss or other extra terms.
 
 `credit_totals.csv` gives the corresponding diagnostics for the fitted designs. Prefixes from different optimizer steps are counted separately. The counts are summed over steps. A position bin is one prompt, reply index and label. The two flow violation counts give prefixes where incoming credit differs from the sum of outgoing credit, separately for each side. The five distances average over optimizer steps in loss units. `reassigned` measures changes to the conditional label distribution at shared prefixes. `exposure` measures changes in prefix mass. `table_distance` measures changes in the joint table, `prompt_mass_distance` measures only at the empty reply prefix, and `terminal_distance` measures only stop edges. These scores need no fitted model. They distinguish interventions on the training objective and cannot tell whether a model will later favor the first candidate.
+
+### Test what survives a second round of training
+
+Use `python3 practice_metrics.py` and `python3 logged_metrics.py` for the two sets of student estimates. Add `--intervals` to recompute the paired resampling tests with 10,000 draws. Use `python3 issued.py` to reconstruct teacher counts, including cases without enough accepted examples to teach a student. The three scripts use only Python and NumPy.
+
+* In `practice-TEACHER.npz` the axes are paired fit, student (`WF WL WDraw BareF BareL VisibleF VisibleL`), item, request (work followed by direct), location of the correct proposal (first followed by last), and grade. Grades indicate strict success, specified error, valid format, success and specified error under the last-value test, a complete numerical reply, and hitting the token cap. The last-value test still requires a terminated reply containing only numbers in the specified format, one per line. `tab_single` repeats the 137 one-operation rows of `tab`.
+* In `issued.npz` each matrix describes a complete run of 5,425 GSM8K inputs. Columns give group (0 neither succeeds, 1 a single success, 2 identical successful traces, 3 distinct successful traces), the two independent display coins, acceptance, the index of the sole valid proposal or of the accepted distinct trace (−1 if neither applies), and inclusion after trimming. For one success the index is known even on rejection. There is no alternate orientation trial to consult at filtering time.
+* In `logged-TEACHER-STUDENT.npz` the axes are fit, teacher history (Earlier and Later, or a single unadapted writer), student order (Linked and Independent), item, request, correct location, and grade. The first six grades follow the other verified student study, adding three for exactly one result (success, specified error, valid). Counts in all arrays refer to questions in a dataset. Different views, histories, and the repeated TabMWP subset do not supply independent items.
+
+### Recreate the follow-up students
+
+Use `students.py` in the GPU environment described for `relay.py`. The first argument is always the teacher. The integer is the fit number, 1, 2 or 3. For the practice control use the same teacher files as `relay.py match` and the same fresh student family as `relay.py student`. For example, take the first pair of Qwen teachers and OLMo students.
+
+```bash
+for arm in WF WL WDraw VisibleF VisibleL BareF BareL
+do
+    python3 students.py qwen3 practice 1 o37 "$arm"
+done
+```
+
+For the single-issuance experiment, also supply `models/ms24` (mistralai/Mistral-Small-24B-Instruct-2501, revision `8f4e4ef338fcc155464a42e15580e27a3bc91dd9`) and `models/phi14` (microsoft/phi-4, revision `2db69c1c3e91a05d2c64a3185acfbaf36f744e25`). We check input eligibility using all four tokenizers. The Mistral template uses the fixed date 2026-12-29 for the teacher inputs. Run the fixed proposal generators and `relay.py design` first. These teachers do not use the paired teacher files.
+
+```bash
+for history in forkF forkL
+do
+    python3 students.py qwen3 "$history" 1
+    for order in Linked Independent
+    do
+        python3 students.py qwen3 "$history" 1 o37 "$order"
+    done
+done
+python3 students.py ms24 stock 1
+python3 students.py phi14 stock 1
+```
+
+Exchange `qwen3` and `o37` for the reverse direction. For a stock writer, append a reader (`o37` or `qwen3`), an order (`Linked` or `Independent`), and `--dry` to the corresponding command above to check the training stream. The program stops with “Insufficient accepted replies” on fewer than 128 examples. Only run eligible students, dropping `--dry` to train. The products of local reruns go to `students/`. They are separate from the historical grades. Reruns with newly generated proposals can change eligibility and the number of test conflicts. The paper's sample-size checks and analysis scripts are specific to the archived sets.

@@ -67,7 +67,7 @@ bank=d
         tok.chat_template=tok.chat_template.replace(call,'"2026-12-29"')""",
             ),
         ),
-        pick("logged_bank", "filter_logs tally"),
+        pick("logged_bank", "filter_logs tally").replace("d.KINDS", "KINDS"),
         changed(
             pick("logged_bank", "schedule"),
             ("def schedule(", "def once_schedule("),

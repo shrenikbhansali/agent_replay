@@ -478,6 +478,9 @@ if __name__ == "__main__":
     check_transmission()
     import practice_metrics
     import logged_metrics
+    import issued
+
+    issued.audit()
 
     practice_metrics.example()
     logged_metrics.example()
