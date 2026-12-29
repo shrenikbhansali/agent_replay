@@ -1663,3 +1663,17 @@ The stricter [cross-family experiment](prereg/v4_checked_transfer.md) has a port
 A [post hoc analysis](prereg/v4_prefix_mass.md) directly audits each training step with a [standalone implementation](src/v4/credit_flow.py) checked against [independent enumeration](demo/calculation/check_credit.py) on 300 random examples. A large change in training labels need not change the credit on a single common prefix. The original first and next interventions have exactly the same total variation in every step by design. The measured means are [6.00% for OLMo](results/v4/prefix_mass/o37_treatment.json) and [3.96% for Qwen](results/v4/prefix_mass/qwen3_treatment.json). The former intervention changes only the conditional label distribution and the latter changes only exposure to prefixes. The heading histories change 3,740 conditional label distributions per fit, while every label histogram per prompt and output position is unchanged. All complete-reply histories conserve credit at the nonterminal prefixes. This result characterizes the data manipulation independently of which model fits it best.
 
 The [public reversal inventory](results/v4/public_order/inventory.json) changes 753 prompts and moves 690 recorded targets. The challenge is well matched. Every single-winner example, per-position correctness indicator, training label and token length stays fixed. The signed within-pass rank moves from +0.2995 to −0.2995.
+
+## 29 December 2026, 05:25 UTC. Reversing transfer within a teacher at one intermediate digit
+
+The [first OLMo comparison](results/v4/inherit_digit/results/o37_screen.json) changes the label at the first difference in the teacher's two replies to the same question when both tokens are digit-only and precede the last result. No later input token changes. The [contract](results/v4/inherit_digit/contracts/o37_183001.json) has 436 eligible pairs for each teacher, affecting 0.488% and 0.487% of supervised positions. Effects on the student calculation in the original teacher order are below, in percentage points. The two new student fits pass their [advancement criterion](prereg/v4_inherit_digit.md). Completion of all three paired fits in both families remains necessary.
+
+| Test | Original | Exchange digit labels | Exchange replies | Change from digit exchange, original minus edited | 99.17% interval |
+|---|---:|---:|---:|---:|---:|
+| GSM8K | 22.06 | −9.92 | −23.89 | 31.98 | [20.6, 43.9] |
+| SVAMP | 22.38 | −15.75 | −28.18 | 38.12 | [26.0, 51.1] |
+| TabMWP | 22.18 | −15.93 | −26.21 | 38.10 | [30.2, 46.2] |
+
+The corresponding specific-error effects also change sign. The final-box accuracy contrasts change by 2.43, 0.00 and 4.13 points. This is a diagnostic edit to the training loss on the same fixed inputs. It cannot arise solely by reassigning complete teacher replies. It is one fit, so the intervals above reflect only question resampling.
+
+Slurm 8057592 rebuilt the public-list replication package in staging. The [portable reflected training procedure](demo/calculation/mirror.py) reproduced the prompt and reply audits for 2,048 training lists in both families for all three seeds under 8057603 and 8057604. The reflected outcomes are pending. The public-list archive will include separate scores for the 501 two-choice test lists and 139 longer lists.

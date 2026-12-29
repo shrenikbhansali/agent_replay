@@ -28,6 +28,32 @@ def read(name):
 
 
 def ledger(m, stage, n):
+    if stage == "reflected":
+        k = f"{m}_{n}"
+        r = read("public_order/" + k)
+        assert r["inventory"] == sha(
+            (REPORT / "public_order/inventory.json").read_bytes()
+        )
+        assert r["program"] == sha(
+            (ROOT / "src/v4/public_order_report.py").read_bytes()
+        )
+        assert r["plan"] == sha((ROOT / "prereg/v4_pass_order.md").read_bytes())
+        orig = read(f"wild/{m}_all_{n}s")
+        assert r["test"] == orig["included"]
+        assert all(
+            orig["sources"][h] == sig for h, sig in r["source"].items() if "Logged" in h
+        )
+        raw = (ROOT / "runs/v4/public_order" / (k + ".npz")).read_bytes()
+        assert sha(raw) == r["archive"]
+        digests = {
+            t: sha(json.dumps(v, sort_keys=True, separators=(",", ":")).encode())
+            for t, v in r["results"].items()
+        }
+        return (
+            dict(rat=r["results"]["rational"]["n"], identities=r["test"]),
+            raw,
+            digests,
+        )
     source = "wild" if stage == "all" else "wild_factorial"
     k = m + "_" + stage + "_" + str(n)
     r = read(STUDY + "/" + k)
@@ -47,6 +73,29 @@ def ledger(m, stage, n):
     return r, raw, estimates
 
 
+def add_mirror(payload):
+    r = read("public_order/inventory")
+    assert not r["veto"]
+    assert r["source"]["study"] == sha((ROOT / "prereg/v4_pass_order.md").read_bytes())
+    r.pop("source")
+    payload["pass_order.json"] = (
+        json.dumps(r, indent=2, sort_keys=True) + "\n"
+    ).encode()
+    payload["mirror.py"] = (HERE / "mirror.py").read_bytes()
+    script = payload["writer.py"].decode()
+    for old, new in [
+        ('*history.EXTRA, "base"', '*history.EXTRA, "Reflect", "base"'),
+        (
+            "                return seq, proof",
+            '                if label == "Reflect":\n                    from mirror import paired\n                    return paired(settings, tok, cache, seq, proof)\n                return seq, proof',
+        ),
+    ]:
+        assert script.count(old) == 1
+        script = script.replace(old, new)
+    compile(script, "writer.py", "exec")
+    payload["writer.py"] = script.encode()
+
+
 def release(pilot, check):
     n = 1 if pilot else 3
     path = PAPER / ("build/list-pilot.zip" if pilot else "selection.zip")
@@ -58,7 +107,8 @@ def release(pilot, check):
         a[66:]: a[:64] for a in payload.pop("SHA256SUMS").decode().splitlines()
     }
     payload["public_checks.py"] = (HERE / "public_checks.py").read_bytes()
-    active = ["all"] if pilot else ["all", "factorial"]
+    add_mirror(payload)
+    active = ["all"] if pilot else ["all", "factorial", "reflected"]
     book = dict(writers=WRITERS, fits=n, series=active, digests={})
     anchors = set()
     for m in WRITERS:

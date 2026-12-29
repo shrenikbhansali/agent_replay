@@ -19,6 +19,7 @@ NAMES = (
     "length",
 )
 TREATMENTS = dict(
+    reflected=("Logged", "Reflect"),
     all=("Early", "Late", "Logged", "Draw", "base"),
     factorial=("Logged", "Draw", "Restore", "Whole", "Shared"),
 )
@@ -30,6 +31,8 @@ def measure(file, series, n):
     with np.load(file, allow_pickle=False) as data:
         policies = TREATMENTS[series]
         expected = {h + "_" + key for h in policies for key in NAMES} | {"rational"}
+        if series == "reflected":
+            expected.add("two")
         assert set(data) == expected
         mask = data["rational"]
         assert mask.shape == (640,) and mask.dtype == bool and mask.any()
@@ -49,11 +52,28 @@ def measure(file, series, n):
             assert not np.any(a["strict"][:, mask] > 1)
             marked[h] = a
         out = {}
-        for label, subset, metric in [
+        subsets = [
             ("all", np.ones(640, bool), "pass"),
             ("rational", mask, "strict"),
-        ]:
-            result = scoring.panel(marked, subset, metric)
+        ]
+        if series == "reflected":
+            two = data["two"]
+            assert two.shape == (640,) and two.dtype == bool and two.sum() == 501
+            subsets.extend([("two", two, "pass"), ("many", ~two, "pass")])
+        for label, subset, metric in subsets:
+            if series == "reflected":
+                # Reuse the two-history statistic without changing its bootstrap draws.
+                result = scoring.panel(
+                    dict(Logged=marked["Logged"], Draw=marked["Reflect"]),
+                    subset,
+                    metric,
+                )
+                s = result["statistics"]
+                s["Reflect"] = s.pop("Draw")
+                c = result["contrasts"]
+                c["Logged_Reflect"] = c.pop("Logged_Draw")
+            else:
+                result = scoring.panel(marked, subset, metric)
             for key, other in result["contrasts"].items():
                 i, j = key.split("_")
                 scale = 50 if i == "Early" else 100
@@ -82,6 +102,9 @@ def run(home):
         assert sha256((home / name).read_bytes()).hexdigest() == digest, name
     book = json.loads((home / "grades.json").read_bytes())
     assert book["writers"] == ["o37", "qwen3"] and book["fits"] in (1, 3)
+    assert book["series"] == (
+        ["all"] if book["fits"] == 1 else ["all", "factorial", "reflected"]
+    )
     recovered = {}
     for m in book["writers"]:
         for stage in book["series"]:
@@ -105,8 +128,17 @@ def run(home):
                     [round(v, 3) for v in u["adjusted2"]],
                 )
             assert q["rational"]["n"] == book["rational"] == 341
-            if stage == "factorial":
-                for h in ("Logged", "Draw"):
+            if stage != "all":
+                shared = ("Logged", "Draw") if stage == "factorial" else ("Logged",)
+                with np.load(home / (m + "_all.npz"), allow_pickle=False) as x, np.load(
+                    home / (k + ".npz"), allow_pickle=False
+                ) as y:
+                    same = {"rational"} | {
+                        h + "_" + field for h in shared for field in NAMES
+                    }
+                    for f in same:
+                        assert np.array_equal(x[f], y[f]), f
+                for h in shared:
                     assert (
                         a["statistics"][h]
                         == recovered[m + "_all"]["all"]["statistics"][h]
