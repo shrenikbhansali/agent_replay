@@ -24,7 +24,7 @@ def pin():
     assert sha256_file(ROOT / "prereg/v4_answer_practice.md") == PLAN
     return dict(
         plan=PLAN,
-        code=sha256_file(__file__),
+        program=sha256_file(__file__),
         origin=bank.pin(),
         student=sha256_file(ct.__file__),
     )
