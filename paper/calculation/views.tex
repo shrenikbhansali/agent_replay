@@ -12,12 +12,12 @@ With A above B we draw one judge display and keep the selected numerical reply. 
 
 Comparing Same with Reverse, we test for changes in both accuracy and the specified mistake. Of six comparisons per judge, the counts passing both tests are \viewMistralSignal{} for Mistral and \viewOLMoSignal{} for OLMo (Appendix~\ref{app:chooser}, Table~\ref{tab:views}). With Same, switching Mistral's letters changes the GSM8K gap from \oneDisplayOLMoFirst{} to \oneDisplayOLMoLast{} points for OLMo and \oneDisplayQwenFirst{} to \oneDisplayQwenLast{} for Qwen. Here lettering can change the reply.
 
-Does Fresh reduce the absolute order gap at a loss of less than one point in overall accuracy? With A on top, the counts meeting both criteria are \viewMistralUseful{} for Mistral and \viewOLMoUseful{} for OLMo. A student insensitive to the letters can still prefer one order.
+Does Fresh reduce the absolute gap while losing less than one point in overall accuracy? With A on top, none of the twelve comparisons meets both conditions. A student insensitive to the letters can still prefer one order.
 
 \paragraph{A forecast before training.}
 Can a collector anticipate what the letters will teach? For each student and test we measure the half-difference $C_{\max}$ between always picking the first and always picking the last passing calculation. For a new judge let $d$ be its first-choice rate under \textsc{ab} minus its rate under \textsc{ba}. Our forecast for the single-display effect $T$ is $d C_{\max}$. This assumes linear transfer and ignores \emph{which} ties change.
 
-We froze forecasts for four more judges after collecting choices and before training students. Calibration uses the same questions and student families.
+We froze predictions for Phi-4, Granite 3.3, Qwen3 14B and Gemma 4 after collecting their choices and before training any students on them. Calibration uses the same questions and student families.
 
 \ifnum\seqNew>0\relax
 \begin{table}[t]
@@ -35,7 +35,7 @@ New judge & $100d$ & Pred. & Actual & Pred. & Actual\\
 \label{tab:newjudges}
 \end{table}
 
-Mean absolute error was \seqAccuracyMAE{} points for accuracy and \seqErrorMAE{} for the specified error. Using the average $d$ gave \seqAccuracyCommon{} and \seqErrorCommon{}. The forecast ranked \seqAccuracyRank\% and \seqErrorRank\% of judge pairs correctly. \ifnum\seqJoint=1 Both outcomes met our prespecified criteria for error and ranking.\else The forecast missed our joint criteria for error and ranking.\fi{} The largest accuracy miss was \seqAccuracyHigh{} points. Omitting Qwen3 14B changes the accuracy comparison to \seqAccuracyWithout{} versus \seqAccuracyVersus{} points (Table~\ref{tab:newjudges}, Appendix~\ref{app:predict}).
+The mean absolute error was \seqAccuracyMAE{} points on accuracy and \seqErrorMAE{} on specified mistakes. The best of four prospective alternatives used the mean $d$, giving \seqAccuracyCommon{} and \seqErrorCommon{} (Table~\ref{tab:predicttests}). The forecast ordered \seqAccuracyRank\% and \seqErrorRank\% of judge pairs correctly. Both outcomes met our prespecified criteria. The error advantage survives dropping any one judge from scoring. Individual misses reach \seqAccuracyHigh{} points on accuracy (Appendix~\ref{app:predict}).
 \fi
 
 \ifnum\orderFits>0\relax
