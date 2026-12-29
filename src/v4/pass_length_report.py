@@ -113,5 +113,5 @@ if __name__ == "__main__":
     ap = ArgumentParser()
     ap.add_argument("reader", choices=d.READERS)
     ap.add_argument("n", type=int, choices=(1, 3))
-    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--check", dest="verify", action="store_true")
     report(**vars(ap.parse_args()))
