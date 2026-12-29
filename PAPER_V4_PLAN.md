@@ -359,3 +359,10 @@ The [working draft](paper/calculation/working/working.pdf) is an unreviewed prev
 - [x] [Prespecify](prereg/v4_joint_order.md) 108 student fits with equal two-way tables of the three order variables in every training history. Use all six judges, both students and three repeat draws.
 - [ ] If the effect survives, use the two-by-two table with 284 examples per cell and the three different resulting order gaps as a concrete opening. The insight would be that inspecting the judge and student orders pairwise can miss a dependence on which displayed name was assigned. Retain the stronger matched-content manipulation and the second generation as distinct evidence.
 - [ ] Do not claim that the systems are indistinguishable under an audit that tracks selection or downstream behavior. Give a sufficient audit from the logs. If the effect weakens, report it alongside the single-display test and lead with the most reliable actual demonstration.
+
+
+### 29 December, 14:57 UTC. [Third working draft](paper/calculation/shuffles/shuffles.pdf)
+
+- [x] Give the reader a self-contained eight-page account of the judge label, outcome-specific error, matched target exchange, three order variables and limits. Maintain explicit separate counts for total and matched tests and for both judges.
+- [ ] Decide the opening using the completed mixed-lettering test. A sign reversal under a change in the joint assignment is a stronger claim than a difference between positive effects. State these separately for each student. Keep the original judge comparison regardless of the outcome.
+- [ ] Complete all seven offline collections, including the joint assignment. Check the percentages, uncertainty intervals, reading copy and review packet against the final records. The three dated drafts remain outside the blind comparison.

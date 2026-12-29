@@ -1,7 +1,7 @@
 
 # What was actually reviewed?
 
-**28 December 2026.** A score belongs to the exact frozen packet. Each entry below is from a fresh simulated ACL review with replacement instructions. Scores give the reader's overall recommendation on a five-point scale. They are neither votes by a committee nor estimated probabilities of an award. The linked PDF at a commit shows the contents. The review packet used anonymous numbering. [Procedures, including which supplementary materials each session saw](README.md).
+**29 December 2026.** A score belongs to the exact frozen packet. Each entry below is from a fresh simulated ACL review with replacement instructions. Scores give the reader's overall recommendation on a five-point scale. They are neither votes by a committee nor estimated probabilities of an award. The linked PDF at a commit shows the contents. The review packet used anonymous numbering. [Procedures, including which supplementary materials each session saw](README.md).
 
 | Line of work | Paper at review | Codex | Claude Opus 5.5 High | Main question |
 |---|---|---:|---:|---|
@@ -11,6 +11,7 @@
 | Evaluation, alternative | [Uniform Shuffles Can Change Who Wins](https://github.com/shrenikbhansali/agent_replay/blob/971e3299/paper/shuffle/shuffle.pdf) | [4](shuffle/codex-initial.md) | [3](shuffle/claude-initial.md) | Can the dependence be created and detected without answer keys? |
 | Training, new evidence | [When Correct Solutions Teach Different Mistakes](../../paper/calculation/working/working.pdf), working copy of 29 December | Unscored | Unscored | Can giving credit to different valid intermediates change which previously unshown wrong number the writer computes? |
 | Training, judge intervention | [How Two Letters in a Judge’s Prompt Change a Student’s Arithmetic](../../paper/calculation/letters/letters.pdf), working copy of 29 December | Unscored | Unscored | Can changing a judge's labels affect arithmetic errors even if the student never sees those labels? |
+| Training, joint assignment | [How Two Letters Seen Only by a Judge Shape a Student’s Mistakes](../../paper/calculation/shuffles/shuffles.pdf), working copy of 29 December | Unscored | Unscored | Can balancing each pair of shuffles still send a judge's preference to a student? |
 
 ## Reading the differences
 
