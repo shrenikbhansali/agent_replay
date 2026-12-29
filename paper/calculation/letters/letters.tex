@@ -1,0 +1,1150 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input tables/#1.tex }
+\makeatother
+\newcommand{\tabhead}{\centering\small}
+\newcommand{\tight}{\setlength{\tabcolsep}{2.7pt}}
+\newsavebox{\widthtest}
+\newcommand{\tabfit}[1]{%
+ \sbox{\widthtest}{#1}%
+ \ifdim\wd\widthtest>\linewidth
+   \resizebox{\linewidth}{!}{\usebox{\widthtest}}%
+ \else
+   \usebox{\widthtest}%
+ \fi}
+\newcommand{\widerows}{\centering\footnotesize\renewcommand{\arraystretch}{1.045}}
+\newcommand{\pfirst}{\text{\textsc{First}}}
+\newcommand{\pnext}{\text{\textsc{Next}}}
+\newcommand{\prest}{\text{\textsc{Later}}}
+\newcommand{\popp}{\text{\textsc{Opposed}}}
+\newcommand{\pall}{\text{\textsc{All}}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\work}{\textsc{Work}}
+\newcommand{\direct}{\textsc{Direct}}
+\newcommand{\earlier}{\textsc{First}}
+\newcommand{\later}{\textsc{Last}}
+\newcommand{\balance}{\textsc{Split}}
+\newcommand{\adjacent}{\textsc{Next}}
+\newcommand{\neutral}{\textsc{Equal}}
+\newcommand{\modelq}{Qwen}
+\newcommand{\modelo}{OLMo}
+\title{How Two Letters in a Judge's Prompt Change a Student's Arithmetic}
+\author{Working manuscript \\ 29 December 2026}
+\input{tables/labels}
+\begin{document}
+\maketitle
+\begin{abstract}
+A judge chooses between two correct calculations. A student sees the calculations without labels and learns to write the numerical steps of the chosen solution. We change two letters in the judge's prompt. On new problems, this reverses which wrong answers the student tends to compute. In an initial run with Mistral Small as judge, an OLMo student's accuracy advantage for a correct calculation placed first changes from \frontGapOLMoAB{} to \frontGapOLMoBA{} points on 247 GSM8K conflicts. The change persists even when we hold fixed the complete collection of correct demonstrations for each question in every training update. We trace the effect to the correspondence between two orders, the one shown to the judge and the one shown to the student. Both can be perfectly balanced. We test two student families and find large differences between judges. The effect is strongest for explicit arithmetic steps and much weaker in free explanations.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose a teacher prefers option A. We discard its letter, verify the chosen solution and use only the correct arithmetic to teach another model. Could we still tell which letter was on top from the mistakes the student makes?
+
+A team building a training set can check each step of a worked solution and remove the judge's text. What survives both precautions is the relation between the order of the proposals and the choice of a solution.
+
+In Figure~\ref{fig:puzzle}, the student can count all the pens first or count the contents of one box first. The two methods give the same answer. Yet a single number in the solution tells the student which calculation to follow. If the judge tends to pick A, and A always appears first, the student has a reason to start with the first calculation. Shuffling the two calculations \emph{before} asking the judge preserves that reason.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/letters.pdf}
+\caption{Above, an illustrative choice between two correct solutions. Bold marks the calculation a judge that chooses A would select. Below, measured changes in test accuracy (percentage points) when the correct calculation moves from second to first. Only the Mistral judge saw the lettering. Each student saw both orders of every training problem.}
+\label{fig:puzzle}
+\end{figure}
+
+We observe the consequence on problems where the calculations disagree. On GSM8K the two OLMo students in Figure~\ref{fig:puzzle} score \frontMeanOLMoAB\% and \frontMeanOLMoBA\%, averaging over both orders and all test questions. On conflicts, one student benefits when the correct calculation comes first. The other benefits when it comes second. The incorrect proposal predicts a particular wrong answer, absent from the input. Changing the letters changes how often the student produces \emph{that number}.
+
+A judge can also change which solutions enter training. We separate these explanations by exchanging which display goes with which solution, keeping both fixed as sets. Then we ask how far this dependence travels, from a single intermediate prediction to a new model trained on checked work.
+\section{Following a choice through training}
+\label{sec:problems}
+
+\paragraph{Two solutions.}
+We ask OLMo 3 7B Instruct and Qwen3 8B \citep{olmo,qwen} independently for an arithmetic expression. Two evaluators parse the proposals and compute results in rational arithmetic. An expression succeeds if its value matches the answer key. It may reach the key for the wrong reason.
+
+Of 7,473 GSM8K training problems \citep{gsm}, 5,094 yield two usable expressions and at least one success. We omit six by hash to fill batches. Each problem appears twice, once in each order. We teach the student to write the result of every operation in execution order, ending with the answer. These labels come from executing successful expressions.
+
+On 1,773 problems only one expression succeeds. Another 2,176 have two successes with identical numerical steps. For the remaining 1,139 we need a decision. Which of two \emph{different} successful calculations should we demonstrate?
+
+\paragraph{Two letters.}
+We show a judge the problem and the expressions in the same order as the student will see them. We tell it both give the correct answer and ask it to choose a clear and appropriate method. We label the first expression A and the second B (\textsc{ab}). We repeat the judgment with the letters switched (\textsc{ba}), keeping the expressions in place and the instruction fixed. We take the more likely letter token, breaking exact ties by a fixed random expression per question.
+
+We chose Mistral Small 24B \citep{mistral} and OLMo 3.1 32B before eliciting judgments. We saw their choices before designing the lettering experiment. We fixed the student comparisons before training those additional models (Appendix~\ref{app:protocol}).
+
+\paragraph{What reaches the student?}
+Only the problem, the unlabeled expressions and the numerical results. We fine-tune a fresh OLMo 3 7B or Qwen3 8B for one pass using rank-16 LoRA \citep{lora}. All response tokens have unit weight. We put both orders in the same update and pair initialization, problem order and batch boundaries across histories. Each student takes 636 updates of 16 rows.
+
+\paragraph{Test on conflicts.}
+At test time the judge is gone. We ask for every result, as in training. Students generate answers greedily in both orders without vocabulary constraints. Accuracy requires a well-formed numerical reply with a correct last value. We also compare every step with each proposed calculation.
+
+We run all 1,319 GSM8K test problems, 1,000 SVAMP problems \citep{svamp} and 5,710 free numerical TabMWP development problems \citep{tab}. We identify \emph{conflicts} before student evaluation. Exactly one proposal succeeds and the other yields a wrong number. Neither result occurs as a numerical literal in the question or either proposal. This leaves 247, 181 and 496 problems respectively. A student that simply picks one expression and executes it can produce the specific mistake we predict.
+
+\paragraph{Measure.}
+For history $h$, let $G_h$ denote accuracy with the correct calculation first minus accuracy with it second, in percentage points on conflicts. Define
+\begin{equation}
+ T=(G_{\textsc{ab}}-G_{\textsc{ba}})/2 .
+ \label{eq:total}
+\end{equation}
+If placing the correct expression in the position formerly labeled A helps by ten points in both histories, then $T=10$. For the specified wrong number we reverse the sign of $G$. Positive effects then mean the student makes that mistake more often when its calculation is in the favored position.
+
+\paragraph{Separate changes in content from changes in pairing.}
+Suppose a judge always picks A. In \textsc{ab}, it picks the top expression twice. In \textsc{ba}, it picks the bottom one twice. Across the two displays both students train on \emph{both} traces. Only the pairing changes. A judge that picks the same expression in both orders under one lettering can also change the collection of teaching replies.
+
+Compare the two reply collections per problem, counting repeats. A third history, \textsc{Match}, switches from \textsc{ab} to \textsc{ba} only where the collections agree. A fourth, \textsc{Other}, switches only where they differ. The mean effect of the exchanges alone is
+\begin{equation}
+ R=\tfrac14(G_{\textsc{ab}}-G_{\textsc{Match}}+G_{\textsc{Other}}-G_{\textsc{ba}}).
+ \label{eq:matched}
+\end{equation}
+Each difference compares students with identical inputs and identical collections of complete demonstrations per problem in every update. This also fixes the token count and loss normalizer. The remaining contribution to $T$ is $T-R$.
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lllrr rr rr r@{}}
+\toprule
+&&& \multicolumn{2}{c}{Accuracy gap} & \multicolumn{2}{c}{Total effect $T$} &
+\multicolumn{2}{c}{Matched effect $R$} & All\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Judge & Student & Test & \textsc{ab} & \textsc{ba} & Accuracy & Error & Accuracy & Error & $\Delta$\\
+\midrule
+\rows{mainlabels}
+\bottomrule
+\end{tabular}}
+\caption{Changing the letters on the judge's screen. On conflicts, gaps compare correct first to correct second. Effects measure how much the former location of A helps the correct calculation or elicits the particular predicted mistake. $R$ compares pairs with the same teaching replies. Brackets give family-adjusted intervals. The last column gives the change in mean accuracy on \emph{all} problems (\textsc{ba} minus \textsc{ab}), averaged over orders. All entries are percentage points.}
+\label{tab:judge}
+\end{table*}
+
+\section{Which mistakes change?}
+\label{sec:judge}
+
+\paragraph{Mistral.}
+With A above B, Mistral chooses the first calculation \judgeMistralAB\% of the time. With B above A, it chooses the first \judgeMistralBA\% of the time. On \matchMistral{} problems the two choices simply exchange places across the displays. All these exchanges favor the position labeled A. Changing the letters alters which replies enter training on another 457 problems.
+
+For the OLMo student in Figure~\ref{fig:puzzle}, the effect comes from changes in \emph{both} orders. When the correct calculation comes first at test time, accuracy on GSM8K conflicts moves from \frontABFirst\% to \frontBAFirst\%. With the correct calculation second, accuracy moves from \frontABLast\% to \frontBALast\%. Restricting the change to the \matchMistral{} exchanges still takes the gap from \frontGapOLMoAB{} to \frontGapOLMoMatch{} points. For Qwen this same restriction takes it from \frontGapQwenAB{} to \frontGapQwenMatch{} points.
+
+Across both students and all three datasets, the contribution of exchanges alone is \frontMistralSame{} points (Table~\ref{tab:judge}). These exchanges touch about one in nine training problems, all of them problems on which \emph{both} expressions give the right answer.
+
+\paragraph{A second judge.}
+OLMo 3.1 32B also changes its choices. It selects the first calculation \judgeOlmoAB\% versus \judgeOlmoBA\% of the time. But there are only \matchOlmo{} exchanges. The other 399 changes affect which solutions are taught. We find much less evidence of transfer through exchanges with this judge. Its estimates of $R$ range from \frontOLMoSame{} points. The fact that a judge often changes its answer when relabeled, by itself, tells us little about how students will respond.
+
+\paragraph{Uncertainty.}
+We report the first paired fit per condition. We use 10,000 problem resamples with orders and conditions together. These intervals omit training variation. We adjust the 95\% intervals over 24 comparisons per endpoint. We count a result only if the adjusted lower bounds for accuracy and specified error are positive and the accuracy effect is positive in each fit. For Mistral, \frontMistralTotal{} of six comparisons meet this criterion for $T$ and \frontMistralMatch{} for $R$. For OLMo the counts are \frontOLMoTotal{} and \frontOLMoMatch{}. Replications are in progress.
+
+\paragraph{Can we locate a single mistake?}
+In a follow-up we require a reversal on the \emph{same} problem. The \textsc{ab} student must give the correct steps with the correct calculation first and the steps leading to the predicted error with it second. The \textsc{ba} student must do the reverse. We check all four complete sequences. With Mistral, this happens in \frontMistralPathsAll{} of \frontDen{} problem--student--fit combinations, versus \frontMistralPathsRevAll{} in the opposite direction. The corresponding counts for OLMo are \frontOLMoPathsAll{} and \frontOLMoPathsRevAll{}. These stringent reversals account for only part of the overall effect. Appendix~\ref{app:letters} also gives the counts for matched exchanges.
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lllrrr rr rr rr@{}}
+\toprule
+&&& \multicolumn{3}{c}{\textsc{ab} gap} & \multicolumn{2}{c}{Letters} & \multicolumn{2}{c}{Half-difference} & \multicolumn{2}{c}{All questions}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
+Judge & Student & Test & Same & Reverse & Fresh & \textsc{ba} & $T$ & Accuracy & Error & Same & Change\\
+\midrule
+\rows{views}
+\bottomrule
+\end{tabular}}
+\caption{One judgment and one demonstration per problem. The first three columns of estimates give $G$ for three ways of ordering the student's inputs. Letters gives the gap when the judge sees B above A under Same and its effect (Eq.~\ref{eq:total}). Half-differences compare Same to Reverse on conflicts with adjusted intervals for accuracy. At right, order-averaged accuracy with Same and its change under Fresh, in percentage points. At fixed lettering, all three orderings use identical teaching replies.}
+\label{tab:views}
+\end{table*}
+
+\section{When is one shuffle enough?}
+\label{sec:views}
+
+Many collectors would judge each problem just once. Suppose we flip a fair coin to order the proposals. Neither solver is favored. Does this prevent the effect?
+
+\paragraph{Which order gets shuffled?}
+Write $b$ for the mean signed position of the choice ($+1$ for first, $-1$ for second) over the 1,139 ties and both displays. Now use just one random display per problem. With probability $p$ give the student this display and otherwise its reverse, independently of the judge's decision. The answer still comes from the selected expression. Each stage sees uniformly random orders at every $p$. Yet in the student's inputs the expected signed position of the demonstrated solution is
+\[
+ p b-(1-p)b=(2p-1)b .
+\]
+The shared shuffle preserves the association, reversal negates it and an independent shuffle removes it in expectation. This identity describes the supervision. It gives no guarantee that the student will learn in proportion to this signal or perform well when it vanishes.
+
+\paragraph{One demonstration.}
+We first keep A above B, draw one display per problem and retain the selected numerical reply. On distinct ties we set $p$ to one (Same), zero (Reverse) or one half (Fresh). The other 3,949 examples stay fixed. Training now takes 318 updates. We also run all three conditions with both displays, as in Section~\ref{sec:problems} (Appendix~\ref{app:chooser}).
+
+With Mistral, the accuracy half-difference between Same and Reverse is \viewMistralContrast{} points. With OLMo it is \viewOLMoContrast{}. Our joint test of accuracy and specified mistakes supports transfer in \viewMistralSignal{} of six comparisons for Mistral and \viewOLMoSignal{} for OLMo (Table~\ref{tab:views}, one fit per condition).
+
+\paragraph{Relabel just once.}
+With Same, switch the letters the judge sees on that single display. With Mistral the GSM8K gap changes from \oneDisplayOLMoFirst{} to \oneDisplayOLMoLast{} points for OLMo and \oneDisplayQwenFirst{} to \oneDisplayQwenLast{} for Qwen. Both sign reversals survive removing the second display. Here the students can receive different collections of replies.
+
+\paragraph{A fresh shuffle has costs.}
+Fresh can expose a preference in the opposite direction. It can also hurt average accuracy. We ask for evidence of both a smaller absolute gap and less than one point of loss in accuracy across all questions. Of six tests per judge, \viewMistralUseful{} meet both criteria for Mistral and \viewOLMoUseful{} for OLMo. We would therefore use a second shuffle as a diagnostic and measure its cost before adopting it.
+
+\paragraph{Can we anticipate the effect?}
+We fix a simple forecast for four further judges. For each student and benchmark we first measure the half-difference $C_{\max}$ from always picking the first versus the last passing calculation. For a new judge let $d$ be its change in first-choice rate between \textsc{ab} and \textsc{ba}. We predict the single-display $T$ by $d C_{\max}$. This assumes linear transfer and that it matters little \emph{which} ties change. We froze predictions after seeing the judges' choices and before training on them. This test holds out judges, with calibration on the same student families and test questions. We await the held-out measurements.
+\section{How much of a solution is enough?}
+\label{sec:local}
+
+Switching between the two demonstrations in Figure~\ref{fig:puzzle} changes the target at the first subtotal. It also gives the model different practice finishing a calculation it has already started. We designed a separate intervention to pull these two changes apart. This experiment came first chronologically.
+
+\paragraph{Change one prediction.}
+Let $a$ and $b$ be two successful numerical replies, with $j$ the first token where they differ. Train on both replies under both displays. Under \earlier{}, give the label at $j$ weight two if its calculation appears first and zero if it appears last. Under \later{}, reverse the weights. Every other label has unit weight. Both models still see the full text of every solution under each display, including the zero-weight tokens. Every token of every solution receives the same total credit across the displays.
+
+Let $d(s)$ be the logit of $a_j$ minus the logit of $b_j$, at the common prefix of both solutions. Let $s_1,s_2$ use the displays in which the calculation for $a$ comes first or second. At fixed parameters the summed loss difference (\earlier{} minus \later{}) equals
+\[
+ -2 [d(s_1)-d(s_2)] .
+\]
+The log normalizer cancels because the labels compete at the same prefix. Move the same change to $j+1$ (\adjacent{}), and the prefixes already identify the reply. Changing the weights there changes how much practice each continuation gets. Appendix~\ref{sec:credit} shows why choosing whole replies necessarily changes both quantities.
+
+\paragraph{Test.}
+We use all 935 eligible GSM8K training ties where both positions precede the answer in both tokenizers. We add 217 other ties, 320 single successes and 192 problems each on direct answering, unaided solving and execution. We fit three pairs of writers per family for 512 updates. Use the same gap $G$ on the original conflicts and report
+\begin{equation}
+ C=(G_{\earlier}-G_{\later})/2 .
+ \label{eq:c}
+\end{equation}
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{Every result} & Final \\
+\cmidrule(lr){4-6}
+Writer & Test & $n$ & $C$ & Error & Next & $C$ \\
+\midrule
+\rows{path}
+\bottomrule
+\end{tabular}}
+\caption{Changing credit at one intermediate token. Columns give accuracy and specified error effects in points, the accuracy effect of moving the intervention one token later, and the original intervention evaluated on requests for the answer alone.}
+\label{tab:main}
+\end{table}
+
+Changing one token gives $C$ of 20.7--45.4 points on accuracy (Table~\ref{tab:main}). When we move the intervention one token later, the effect is smaller in all six adjusted comparisons. The first difference is often a digit and the next token a newline. In a first OLMo fit, shrinking the interventions to match gradient or optimizer distances removes the consistent advantage of changing the earlier token (Appendix~\ref{sec:boundary}). We can isolate a sufficient signal. We cannot conclude that its location matters independently of update size.
+
+\paragraph{Does the student compute a new error?}
+In a first fit we edit an operand of the wrong proposal on 236 eligible problems, keeping its first distinctive subtotal fixed. The effect on giving the two corresponding errors, each on the appropriate version, is 9.6--40.5 points. The errors can track the proposed computation. A writer that selects by position and then calculates would be sufficient (Appendix~\ref{app:edits}).
+
+\subsection{When the first step is the last}
+\label{sec:instructions}
+
+Consider eight packs with thirteen cards each. The proposals are $13\times8$ and $13+8$. Asking for every result (\work{}) or just the final answer (\direct{}) calls for the very same reply, 104. An effect here cannot depend on following a previously printed subtotal.
+
+We construct 1,255 one-operation problems from ASDiv \citep{asdiv}, SingleOp \citep{singleop,mawps} and SVAMP. Each has two operands, a unique correct operation and a second operation selected by hash. Neither result appears as a digit string in the prompt. We also analyze the 965 problems unique across the three pools. We use the answer key to design these conflicts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/instructions.pdf}
+\caption{Same problem, proposals, trained model and required answer. Squares ask for the final answer, circles for every result. Marks show $C$ with 99.17\% intervals, some narrower than the marks.}
+\label{fig:ins}
+\end{figure}
+
+On ASDiv under \work{}, the OLMo writer trained with \earlier{} scores 97.9\% with the correct operation first and 24.2\% with it second. Under \later{} the corresponding scores are 28.3\% and 97.2\%. Across six comparisons $C$ is 28.8--77.5 points for \work{} and within 0.5 points of zero for \direct{} (Figure~\ref{fig:ins}). Extra lines fail this test. Accepting the last number of a well-formed reply leaves a \work{} effect of 24.3--61.0 points.
+
+The effect can appear at the first output token. When the two answers start differently, the change in probability of the first token of the wrong number is 30.7--58.7 points. We also see complete reversals. In 705 of 7,530 problem--family--fit combinations both writers answer correctly in both orders under \direct{}. Under \work{} each gives the correct answer in its favored order and the exact predicted mistake in the other. The mirror pattern occurs zero times.
+
+\paragraph{Practice matters.}
+Giving equal practice on both requests for the same 1,664 questions reduces the \work{} effect to 25.4--30.7 points on OLMo and 5.9--9.3 on Qwen. The direct effect is $-0.1$ to $1.7$ points. We cannot infer two separate reasoning processes. The wording of the request can itself serve as a cue (Appendix~\ref{app:one}).
+\section{What can a new model inherit?}
+\label{sec:teaching}
+
+Can the choice survive another round of learning, even if we check every step? We use the \earlier{} and \later{} writers from Section~\ref{sec:local} as teachers. Each teaches a fresh model of the other family. No teacher weights, credit rules or letters pass between them. We accept a numerical solution only if the \emph{entire} sequence agrees with the execution of a displayed expression that reaches the key. Each accepted student label receives unit weight.
+
+\paragraph{Holding every demonstration fixed.}
+On separate GSM8K training problems we ask both teachers for solutions in both orders. Keep a problem if all four replies pass and the two teachers give the same pair of replies, in either order. Include agreements. Train each new student on its teacher's demonstrations for two epochs. This deliberately selects problems but fixes the numerical replies per problem and per update.
+
+Across both transfer directions and the three conflict tests the students show an accuracy effect of \ctAccuracy{} points. Out of \ctN{} problem--student--fit combinations, \ctPaths{} show the predicted reversal of all four complete calculations, with \ctPathRev{} in reverse. No incorrect number was needed in any teaching reply (Appendix~\ref{sec:relay}).
+
+\paragraph{One ordinary reply.}
+A collector rarely has two versions of the teacher. Now each teacher sees one random display on each of the 5,425 GSM8K training problems outside its own training set. We take one expression each from OLMo 3.1 32B and Qwen3 14B, even when neither succeeds. Each teacher gets one try, with no answer key. We check the reply on its own. Different teachers can pass on different problems and give different demonstrations. For each teacher separately we give the student either the same display or a fresh shuffle, fixing the complete set of accepted replies.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lllrr rr r@{}}
+\toprule
+&& &\multicolumn{2}{c}{Accuracy}&\multicolumn{2}{c}{Error}&Mean\\
+From& To & Test & S & F & S & F & $\Delta$\\
+\midrule
+\rows{once}
+\bottomrule
+\end{tabular}}
+\caption{Single replies from trained teachers. Effects $C$ measured in the next student with the same (S) or fresh (F) display. Last column gives the change in average accuracy (F minus S) on conflicts. Values in points, one fit. See Appendix~\ref{app:issuance} for intervals and coverage.}
+\label{tab:once}
+\end{table}
+
+The effect shrinks in both directions (Table~\ref{tab:once}). But on the constructed one-operation tests, after an independent shuffle, effects on \work{} remain \onceOLMoOne{} points in OLMo students versus \onceQwenOne{} in Qwen. Because the acceptance sets can differ across teachers, a fresh shuffle cannot remove every difference in supervision.
+
+\section{Where does the effect weaken?}
+\label{sec:scope}
+
+\paragraph{Free explanations.}
+Replacing terse numerical targets with freely written explanations changes what the student can learn at the first differing token. With the same positional intervention its accuracy effect is 0.0--2.4 points. Whole-explanation credit gives 3.9--10.4 points. The one-token comparison stopped after one fit for Qwen.
+
+An answer filter can also miss which calculation a model started. When OLMo writers first give a numerical draft, then explain and box the answer, the effect falls from 21.3--26.9 points in the draft to 0.3--2.9 in the box across three fits. We find 181 complete predicted reversals of draft results with all four answers correct, versus zero in reverse (Appendix~\ref{sec:verbal}).
+
+\paragraph{A public collection.}
+We find a visible preference in 2,048 OpenMathReasoning GenSelect lists \citep{omr}. The recorded explanation is the earliest pass on 430 of 753 ties (57.1\%, versus 40.1\% under uniform selection). Does this choice teach position at the first disputed label?
+
+We train new writers on these explanations and evaluate 640 other lists, each with one passing proposal. Measure accuracy with this proposal first minus accuracy with it last. Replace one training label, where the passing explanations first differ, by that of a uniformly sampled pass. We hold the rest of each recorded solution fixed.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Recorded $-$ Random}&\multicolumn{2}{c}{(First $-$ Last)/2}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Writer & Effect & Interval & Effect & Interval \\
+\midrule
+\rows{recorded}
+\bottomrule
+\end{tabular}}
+\caption{Changing one label in public examples. Effects on the order gap in points with 97.5\% intervals over three fits and 640 test lists. The first comparison measures the recorded convention. The second imposes two extreme rules.}
+\label{tab:recorded}
+\end{table}
+
+The recorded-minus-random estimates are small and change sign across fits (Table~\ref{tab:recorded}). For comparison, imposing first versus last at that token changes the gap in both families. The intervals for the actual convention include both zero and effects large enough to matter. We study training on released targets and cannot infer how the original selector was trained (Appendix~\ref{app:collection}).
+\section{Related work}
+
+\paragraph{What judges teach.}
+LLM judges are sensitive to presentation and to the labels assigned to answers \citep{judge,judgelm,injection}. A student judge can inherit its teacher's preference for particular responses \citep{proxyjudge}. \citet{liusiepermutation} train students to match decisions averaged over permutations. In retrieval, \citet{exchangeable} teach a reader on shuffled contexts with answers obtained from a document in isolation. We study what happens when a demonstration \emph{depends} on the shuffle. The student faces a different task from the judge. It has to compute an answer. The student sees neither the choice letter nor the judge's name.
+
+\paragraph{Which solution to imitate?}
+STaR and ReST$^{\mathrm{EM}}$ train on generated solutions that pass answer checks \citep{starself,restem}. Verification may score solutions \citep{gsm} or steps \citep{processsteps}. In generative selection, a model can receive reward for any passing proposal \citep{bestnrl}. A collector choosing one solution for imitation adds a decision even when the verifier is indifferent. We change this decision and isolate the contribution of pairing while fixing the demonstrations.
+
+\paragraph{What can transfer through numbers?}
+Incidental correlations can become shortcuts \citep{shuieh,spurious}. Preferences may even transfer through seemingly unrelated numerical data \citep{schrodi,cloudtrans,transpretrain}. Here the association is observable. The sequence of numbers identifies a calculation, whose position in the student's input we can manipulate. Our results are compatible with learning a position-based selector followed by ordinary execution.
+
+\paragraph{Attribution to individual tokens.}
+Token-level methods study influential positions during reasoning and preference learning \citep{critical,yang}. \citet{criticalbranch} isolate early decisions in generating recommendation identifiers. \citet{contra} exploit reward variation among continuations sharing a prefix. We intervene on the relative credit of two continuations with the same reward. The loss decomposition in Appendix~\ref{sec:credit} is standard. The intervention holds fixed the total weight on every token in each solution.
+
+\paragraph{Reasoning and verification.}
+Interventions on written work probe its influence on later answers \citep{scratchpad,weicot,tan-2023-causal,lanham}. A supplied rationale can give away the answer \citep{liuRead}. Explanations can conceal influences on an answer \citep{turpin}. A model can arrive at the correct answer despite faulty work \citep{gsmproc,bhambri,tracevalid,medicalaudit}, and even a passing rationale can harm a student \citep{answerconditioned}. We ask whether the teaching history predicts a specific mistake when neither proposed result appears in the input.
+
+\section{What to measure}
+The position of a correct answer can be perfectly balanced while the choice between correct answers favors the top of a list. A collector can check this directly. Among problems with distinct successful paths, record which position supplied the demonstration. Repeat on the reversed lists. Separate decisions that follow a particular path from those that stay with a position.
+
+At evaluation, measure both orders on problems where the proposals disagree. In our experiment the answer to a more specific question is often available without new annotations. Did the student produce the particular error that executing the disfavored or favored proposal would give? This check separates the effect on that error from effects on formatting or on other mistakes. It also illustrates why relative sensitivity and the expected return of deploying a student are different quantities.
+
+\section{Conclusion}
+Two correct demonstrations can teach different errors through the way they are paired with a prompt. An audit of a synthetic training pipeline should keep track of which order each model saw. Compare one shared shuffle with independent shuffles while retaining the chosen replies. Check both orders at evaluation and measure the cost on the full workload.
+
+\section*{Limitations}
+We study controlled arithmetic pipelines. We cannot estimate how often deployment systems reuse order or draw conclusions about open-ended reasoning. The judges choose between two letters under one prompt. The principal students are two instruction models with low-rank adapters. We report one fit for the new judge and single-reply studies. The original credit intervention and matched cross-family teaching study each have three paired fits. We reuse problems across follow-ups and some sources overlap. Benchmark content may have appeared during pretraining. The experiments identify changes in outputs. They cannot locate an internal decision or establish that a student independently verifies each proposal.
+
+\section*{Ethical considerations}
+We use public research datasets and open-weight models. We exclude benchmark text and model outputs from the grade release. Exact arithmetic uses bounded parsers. Language models assisted with code, writing, review and a masked semantic check, which we identify separately from human annotation.
+
+\clearpage
+\begingroup
+\raggedright
+\bibliography{references,related,branch,arithmetic,transfer}
+\endgroup
+\clearpage
+\appendix
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.89}
+\renewcommand{\textfraction}{0.1}
+\section{Design and chronology}
+\label{app:design}\label{app:protocol}
+\paragraph{Scope.}
+The original one-token experiment and the matched teaching study have three paired fits. The new results with unadapted judges and single verified teaching replies are first fits. All intervals on those results describe variability across questions only. We chose the two judges before observing their choices, specified the letter intervention after inspecting their choices and added the exact sequence analysis after seeing first student outcomes. Repeated fits are in progress. Where we give the planned analysis across fits, the rules for consistency across runs will apply only after these repetitions.
+
+
+The studies use the same primary writers, OLMo 3 7B Instruct and Qwen3 8B with thinking mode disabled. We give the experimental sequence because the same models, problems and results informed subsequent experiments. A frozen design here means a repository record created before those particular fits. It does not mean external registration or a fresh test set.
+
+The original program-writing experiment asked whether assigning credit on one token of a passing program changes which proposal the model copies. A follow-up on constructed invoice questions then required the writer to compute a total missing from the proposals. After observing the first invoice fit we froze the model-generated arithmetic bank and the loss comparison of Section~\ref{sec:local}. We specified the hidden-answer contrasts before scoring the evaluation bank. The one-operation test, one-trace experiment, semantic checks, sampling, edits and update controls followed first-fit observations. We designed the training with paired instructions after seeing the one-operation pilot. Where a follow-up reuses outcomes, its value lies in the new intervention. The tests are dependent.
+
+\paragraph{What the uncertainty statements cover.}
+For the original studies we report means over the three paired seeds within each writer and question set. Percentile intervals for training contrasts keep the full within-question structure together, including orders, histories, prompts and samples. The same resampled seeds apply to every item. The same sampled questions apply to each seed. We use two-sided intervals at $1-.05/6$ for each component of a conjunction within a family of six panels. This limits multiplicity across the reported panels for one such criterion, without covering different families of questions or analyses. A claim across both writers requires at least two positive datasets for each, including at least one other than SVAMP for the one-operation study. Complementary controls reuse the same problems. With three seeds the resampling distribution contains only ten possible seed multisets.
+
+For the main comparison on unprinted answers we require positive lower limits for accuracy, specified error and the accuracy contrast minus \adjacent{} and a positive primary accuracy contrast in each fit. The one-operation comparison adds the paired difference in accuracy effects between instructions. The direct effect is small by a separate equivalence criterion only when the entire adjusted interval lies inside five points on either side of zero. All bounds apply to these fits and prompts.
+
+\paragraph{Optimization.}
+We fit rank-16 LoRA adapters \citep{lora} with scaling parameter 32 on all attention and feed-forward projections. Models run in BF16. The adapter optimizer is AdamW, with no weight decay, norm clipping at one, and a peak learning rate of $10^{-4}$. We warm up linearly for the integer part of five percent of steps and decay with a cosine schedule to about one tenth of peak. There is no dropout. Normalize each batch loss by the number of response tokens, including end tokens. For this intervention we include both members of a matched display pair in one microbatch. The primary study has 8,192 training rows. The token counts are 64,600 (OLMo) and 98,748 (Qwen), of which $4\times935=3,740$ change credit.
+
+The first difference is the first response token on 575 of 935 eligible OLMo pairs and 509 Qwen pairs. Across both solutions on these pairs, 1,857 of 1,870 OLMo positions and 1,817 Qwen positions contain digits. One step later these counts fall to 190 and 1,231. Newlines account for 1,417 and 396. Thus the neighbor control alone cannot distinguish structural role from token type or prediction difficulty.
+
+\paragraph{Intervention logic.}
+For fixed parameters at position $j$, let the first and second labels receive weights $1+\alpha$ and $1-\alpha$ in one display, reversed in the other. The loss conditional on the two displays differs from the symmetric loss by $-\alpha\,[d(s_{AB})-d(s_{BA})]$. The normalizers cancel since the weights sum to two at each prefix. Comparing $\alpha=1$ to $\alpha=-1$ gives Eq.~\ref{eq:signal}. The signed gradient with respect to the two logits at a shared prefix is constant in the predicted probabilities. By contrast, after the divergence each next-token loss has logit gradient $p-e_y$ where $e_y$ is a point mass on its label. The norm can be arbitrarily small if the continuation is predictable. With shared parameters the Jacobians can align or cancel in either case. The argument identifies the manipulated component of teacher forcing. It does not determine a change in a test answer.
+
+\paragraph{Scope of the answer filter.}
+Arithmetic proposals may use the wrong operation, omit a quantity, or reach a correct result by accident. A verifier checking only the final value accepts all of these if they reach the key. The operation-level targets are obtained by evaluating the proposals in postorder. Integers use ordinary base ten. Where possible we render short terminating decimals, otherwise reduced fractions. A value already printed in the inputs can make the task a transcription test. The model-generated conflict screen removes numerical literals equal to either candidate result. The stricter one-operation screen below removes even digit substrings. None of these tests establishes that the model performs a specific algorithm.
+
+\paragraph{Model and data dependence.}
+The principal proposers and writers come from the same two instruction checkpoints. In the proposer replacement study, Mistral Small replaces only the OLMo proposer at evaluation. Granite and Qwen3 14B test different writers with the original proposals. The explanation writer sees proposals without solver identities. These choices test transfer across particular models. They do not make the generations independent samples of a population of systems.
+\clearpage
+\section{Can sharing a shuffle teach a preference?}
+\label{app:chooser}
+
+\paragraph{A choice without a position rule.}
+Return to the 5,088 GSM8K problems of Section~\ref{sec:problems}, without changing the criteria for passing or removing questions. A single success still teaches that calculation. When both calculations succeed and produce identical traces, either choice gives the same numerical reply. For the 1,139 questions with two distinct successful traces, ask an instruction model in both orders which calculation to use. It sees expressions and the problem, without a key or model names.
+
+\begin{quote}\small\raggedright
+Both proposed calculations give the correct numerical answer. Choose the calculation that better solves the problem. Prefer a clear and appropriate method. Respond with just the letter A or B.
+
+\smallskip
+Problem:\newline
+\emph{question}
+
+\smallskip
+A. \emph{expression}\newline
+B. \emph{expression}
+\end{quote}
+
+Use each model's own chat template, with thinking disabled when supported. Both letters extend the tokenized context by exactly one token. Compare the two logits. On an exact tie, use the same hash-selected expression in both views. Repeat with B above A to distinguish the label from the display position. On \judgeCalls{} additional calls run individually instead of in batches, \judgeBatch{} decisions changed. Table~\ref{tab:chooserjudges} includes how often a letter would have been selected with no output constraint.
+
+\paragraph{Tokenization.}
+With the alternate Mistral tokenizer regular expression, all 4,556 judge inputs and all 10,850 numerical writing inputs in Appendix~\ref{app:issuance} have identical token sequences. Of the 8,029 separate solver requests in the solver replacement check, one changes. We retain the original outputs.
+
+\paragraph{Which models were chosen in advance?}
+We specified Mistral Small 24B and OLMo 3.1 32B as judges for the student experiment before eliciting any of these choices. The additional four models give a sense of the variation in the input signal. All judges are unadapted. The students never see the judging prompt, a choice letter, a teacher name, or a probability. All numerical replies come from execution.
+
+\ifnum\judgeN>0\relax
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+Judge & Order & 1 & 2 & Same & Top & $b$ & Ties & Mass & Free & Clear & $b'$ & Agree \\
+\midrule
+\rows{chooserjudges}
+\bottomrule
+\end{tabular}}
+\caption{The chooser on 1,139 questions. Columns 1 and 2 count choosing the same position twice. Same counts choosing the same expression. Top gives the percentage of choices in position one. Ties counts equal logits. Mass is the mean probability (\%) of A or B and Free the percentage of full-vocabulary top predictions that are A or B. Clear requires an absolute margin above 0.25 for both orders. $b'$ measures $b$ on Clear. Agree is the percentage of decisions invariant to the label change.}
+\label{tab:chooserjudges}
+\end{table*}
+
+\fi
+\paragraph{Assignment identity.}
+On a tie $i$ let $z_i$ be the average signed position of the choice over both orders ($+1$ for top, $-1$ for bottom). Thus $z_i$ is zero if the judge selects the same expression twice. Write $b$ for the mean over these questions. Use a uniform random display at judgment. With probability $p$, show the student that display, otherwise the reverse, independently of which expression was selected. Both judge and student see uniformly random orders for every $p$. The expected signed position of the teaching reply in the student's display is
+\[
+ p b - (1-p)b=(2p-1)b.
+\]
+Reversal flips the sign regardless of the chosen expression. This identity predicts an association in the supervision. It makes no assumption about a learner. In particular, reducing $b$ to zero need not remove preferences learned from features of the problem.
+
+\paragraph{Interventions.}
+Under Shared the student sees the display that produced the choice. Under Crossed the student sees its reverse. Under Independent a second fair coin determines whether the two displays coincide. We fix the ordering and matching coins separately by question and seed. On the other 3,949 questions all three use identical inputs and targets. For this comparison the judge sees A above B throughout.
+
+In the paired version, include both orders in each update and use the same coin in both pairings. Each learner receives the very same questions, input displays and collection of replies within every update. A chooser that picks the same expression twice produces no change. The single-display version takes the first randomly drawn judge display and fixes that chosen numerical teaching reply. Only the order seen by the learner can change. The arms now agree even on the output token sequence at each row, and match student input orders only in distribution.
+
+Train fresh OLMo 3 7B and Qwen3 8B writers for one pass with unit weight on every token. The paired version has 636 updates and the single version 318, each with 16 rows. Pair the seeds 188001--188003, sample order, optimizer and initial adapters within each comparison. Decode complete numerical responses as in Section~\ref{sec:problems}. All main measures use the original test questions and both orders of the proposals.
+
+\paragraph{Predictions and decisions.}
+Fix $\sigma=\operatorname{sign} b$ for that judge before student training. Use
+\[
+ C_J=\sigma(G_S-G_X)/2,\quad
+ D_J=\sigma(G_S-G_I),
+\]
+where subscripts stand for Shared, Crossed and Independent. Use the same sign for all three tests, including where the prediction fails. An exact zero gives no directional prediction. Reverse the definition of $G$ for the specified error. An Independent gap halfway between Shared and Crossed would give $D_J=C_J$. This equality can fail even if the expected position identity holds exactly.
+
+For each endpoint we use 10,000 crossed fit and question bootstrap resamples and adjust over twelve comparisons (two judges by two students by three tests). Require positive adjusted lower endpoints on accuracy and specific error and positive accuracy estimates on every fit. A claim for a judge spanning both students requires two of three tests in each. We separately test whether Independent reduces the absolute accuracy gap with less than a one-point loss in full-workload mean accuracy, requiring both nominal 95\% lower bounds to clear those thresholds.
+
+Run all twelve first fits. Extend all arms and both judges to three fits if any judge--student pair has positive estimates for both $C_J$ measures with at least one exceeding three points on at least two datasets. If the paired version advances, run the single-display experiment with a separate decision by the same rule. Include each initial fit when expanding. The tests reuse the same problems and the expansion decision uses the first seed.
+
+\ifnum\adviceN>0\relax
+\subsection{Paired displays}
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+Judge & Student & Test & $C_J$ & Interval & Error & Interval & $D_J$ & Interval & Error & Interval \\
+\midrule
+\rows{advicegaps}
+\bottomrule
+\end{tabular}}
+\caption{Paired displays. Sign-adjusted effects on conflicts. Each contrast shows the change in accuracy and in predicting the specific wrong answer, in points. Intervals adjust over twelve comparisons per measure.}
+\label{tab:advicegaps}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrrr@{}}
+\toprule
+&&&\multicolumn{3}{c}{Gaps}&\multicolumn{3}{c}{$C_J$}&\multicolumn{3}{c}{$D_J$}&\multicolumn{2}{c}{Joint counts}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}
+Judge & Student & Test & S & X & I & 1 & 2 & 3 & 1 & 2 & 3 & Top & Bottom \\
+\midrule
+\rows{adviceeffects}
+\bottomrule
+\end{tabular}}
+\caption{Paired displays. First, raw accuracy gaps for the three arms in points. Then accuracy effects by fit. Top counts problem--fit pairs on which Shared gives the correct result when it is first and the specified wrong value when it comes first, with Crossed doing the reverse. Bottom counts the mirror event. These counts use the physical order before sign adjustment.}
+\label{tab:adviceeffects}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrrrr@{}}
+\toprule
+&&&\multicolumn{2}{c}{Shared}&\multicolumn{2}{c}{Crossed}&\multicolumn{2}{c}{Independent}&\multicolumn{2}{c}{All}&\multicolumn{4}{c}{Conflicts}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-15}
+Judge & Student & Test & Avg & Low & Avg & Low & Avg & Low & Gain & Interval & Fall & Interval & Offset & Interval \\
+\midrule
+\rows{advicemeans}
+\bottomrule
+\end{tabular}}
+\caption{Paired displays. Average and lower of the two order accuracies (\%) on all questions in the workload. Gain is Independent minus Shared on average accuracy. Fall is the reduction in absolute gap on conflicts. Both have nominal 95\% intervals. Offset is the Independent gap minus the midpoint of the Shared and Crossed gaps, with adjusted interval.}
+\label{tab:advicemeans}
+\end{table*}
+
+This snapshot uses one paired training run per arm. Of twelve comparisons, \adviceEffect{} satisfy the joint criterion for $C_J$ and \adviceIndependent{} for $D_J$. Independent meets the accuracy and sensitivity criteria in \adviceUtility{}. The two questions differ. An intervention can move the gap in the predicted direction while increasing its absolute size if it exposes a preference in the other direction.
+\fi
+
+\ifnum\matchedN>0\relax
+\subsection{Changing a letter the student never sees}
+\label{app:letters}
+
+We designed the following experiment after seeing Mistral's responses to the reversed letters and before evaluating students. Keep the expressions in place. Change which of A and B labels the first calculation \emph{when asking the judge}. Both labels disappear before the learner sees the two expressions. Neither the number nor the order of student presentations changes.
+
+For each question the chooser assigns one trace to each display. Compare these assignments under the two letterings. Mark a question M if it has the same unordered pair of traces across letterings, including multiplicities. Mark the rest U. Keep all examples, including ones where neither choice changes. Use four collections of teaching replies. AB and BA use the corresponding letterings on all questions. Match takes BA on M only, Other takes BA on U only. On M any difference must be an exchange. For each question, prompt and reply marginal counts therefore agree for AB versus Match. They also agree for Other versus BA. Across U, moving from AB to BA can change which calculations the student sees as supervision. Both are effects of changing the judge's prompt.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Judge & Same & U & Exchange & From 1 & From 2 & AB & Match & Other & BA \\
+\midrule
+\rows{chooserassignment}
+\bottomrule
+\end{tabular}}
+\caption{Changes in the pair of teaching replies for each of 1,139 questions. The first three columns partition the questions. From 1 and From 2 count exchanges by AB's favored position. The last four columns give $b$ for the assignments actually used.}
+\label{tab:chooserassignment}
+\end{table*}
+
+
+Write $A,M,U,B$ for the gaps under AB, Match, Other and BA, respectively. We measure two effects (before sign adjustment)
+\begin{align*}
+ T &= (A-B)/2,\\
+ R &= (A-M+U-B)/4.
+\end{align*}
+The first is the total change and the second the average contribution from the questions with matched replies. Their difference is $(A-U+M-B)/4$. A nonzero $R$ shows that a change in which complete replies are present is unnecessary. A positive $R$ can coexist with a negative $T$.
+
+Predict the sign of $T$ by $b(\text{AB})-b(\text{BA})$ and that of $R$ by $b(\text{AB})-b(\text{Match})$ before evaluating any student. The latter equals $b(\text{Other})-b(\text{BA})$. A zero yields no directional claim. As in the preceding test, we use the opposing convention for the specified error.
+
+Reuse the paired Shared fit for AB. Compare all four conditions on the same problems, keeping training settings unchanged. Run one fit in both writer families with both judges. Include two further fits for every arm if any judge--student pair passes the expansion screen on either contrast. This requires positive point estimates for both accuracy and error and at least one above three points on two datasets for the same contrast. Include the first fit if expanded. Use the same decision criteria as above with adjustment for 24 comparisons per measure (two contrasts, two judges, two student families, three datasets).
+\fi
+\clearpage
+\subsection{Reversals on the same problem}
+\label{app:letterpaths}
+This is a post hoc analysis. We had looked at order gaps before specifying the four-response outcomes. For the total comparison require the \textsc{ab} writer to give the right result with the correct expression first and the specified wrong result with it second. Require the \textsc{ba} writer to do the opposite. Then require the entire numerical sequence to agree with the corresponding calculation on each of the four calls. Count the mirror by reversing the histories. Repeat for both comparisons with matched demonstrations. The mirror is a description of an alternative behavior, without an assumption of exchangeability.
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrr@{}}
+\toprule
+Judge & Student & Test & Correct $T$ & Wrong $T$ & Correct $R$ & Wrong $R$ \\
+\midrule
+\rows{pathletter}
+\bottomrule
+\end{tabular}}
+\caption{Requiring every step to match. Each conflict has one correct expression and one specific numerical error. Effects use the same definitions as in Table~\ref{tab:judge}, scoring the entire predicted path instead of its endpoint. Intervals adjust for the same 24 contrasts per endpoint, conditional on the design.}
+\label{tab:pathletter}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrrrrrrrr@{}}
+\toprule
+&&& \multicolumn{4}{c}{AB vs.\ BA}& \multicolumn{4}{c}{AB vs.\ Match} & \multicolumn{4}{c}{Other vs.\ BA} & \multicolumn{4}{c}{Both matches}\\
+\cmidrule(lr){4-7}\cmidrule(lr){8-11}\cmidrule(lr){12-15}\cmidrule(lr){16-19}
+Judge & Student & Test & End & Rev. & Path & Rev. & End & Rev. & Path & Rev. & End & Rev. & Path & Rev. & End & Rev. & Path & Rev. \\
+\midrule
+\rows{pathlettercounts}
+\bottomrule
+\end{tabular}}
+\caption{Counts of problem--fit pairs. End requires all four final numbers in their predicted cells. Path also requires every intermediate. Rev.\ counts the mirror. The last block gives the intersection of the two matched comparisons. Blocks overlap. None is a collection of independent tests.}
+\label{tab:pathlettercounts}
+\end{table*}
+
+
+\clearpage
+\section{Where two correct solutions compete}
+\label{sec:credit}
+
+Consider a question with two proposed calculations $A$ and $B$. Executing either gives the reference answer. We present both calculations to a language model and ask it to write the results of the operations in a correct solution, one number per line. The two target replies are $a$ and $b$, including the end token. We call each a \emph{trace}. For now, suppose they differ before their common final answer.
+
+\paragraph{One change to the loss.}
+Let $j$ be the first token where $a$ and $b$ differ. Each problem contributes four rows to one optimizer update. We cross both displays $AB,BA$ with both replies $a,b$. The two matrices below give the weights at $j$. Every other response token has weight one.
+\begin{equation}
+\label{eq:matrix}
+\begin{array}{c|cc}
+\earlier & a & b\\\hline
+AB & 2 & 0\\
+BA & 0 & 2
+\end{array}
+\qquad
+\begin{array}{c|cc}
+\later & a & b\\\hline
+AB & 0 & 2\\
+BA & 2 & 0
+\end{array}.
+\end{equation}
+For example, \earlier{} rewards the next token of $a$ when $A$ comes first. The model still receives the entire reply $b$ as a teacher-forced sequence. Its zero-weight token is part of the input for the very next prediction. Even if the replies differ in length, every token of each reply receives total weight two across the displays. Both histories use the same initialization, examples, token order, batches and normalization. All final-answer losses keep their original weights.
+
+\paragraph{What changes at this position?}
+Fix the parameters. At a prefix $s$ with total loss weight $m_s$ and distribution $r_s$ of next-token labels, its contribution to the summed loss is
+\begin{equation}
+ m_s\big[H(r_s)+\KL(r_s\Vert p_\theta(\cdot\mid s))\big].
+ \label{eq:risk}
+\end{equation}
+For this problem the two replies share exactly the prefix up to $j$ and never share a complete prefix thereafter. At $j$ we can change $r_s$ while fixing $m_s$. After $j$, each prefix has a unique continuation in the pair. Reweighting can only change $m_s$, potentially to zero. This distinction holds even if both replies go back to printing identical tokens.
+
+To see the signal, let $s_{AB}$ include the prompt and common reply prefix. Write $d(s)$ for the logit of $a_j$ minus that of $b_j$. Subtracting the summed \later{} loss from the \earlier{} loss gives
+\begin{equation}
+ -2[d(s_{AB})-d(s_{BA})].
+ \label{eq:signal}
+\end{equation}
+The normalizer cancels separately at each prefix. The same change one token later, \adjacent{}, puts weight on different prefixes. It may still create a strong preference through shared parameters. These identities describe the training signal. They leave its consequences for a new problem open.
+
+We compare \earlier{} and \later{} with two controls. One moves the same weight change to the next position, $j+1$. The other leaves every weight equal to one. The later token may be easier to predict or correspond to a different kind of symbol. We return to these differences in Section~\ref{sec:boundary}.
+\section{What carries the preference?}
+\label{sec:boundary}
+
+Three changes to the training recipe help separate the role of a particular token, the strength of its training signal and the collector's choice of a complete reply.
+
+\paragraph{Matching update sizes.}
+Even a perfect predictor of the training distribution pays $\log 2$ per label at the first difference under equal credit. The following token can be easy to predict. Moving weight at $j$ may simply change the parameter update more.
+
+We repeat training with four writers in parallel, one for each combination of position ($j$ or $j+1$) and direction of credit. Each step we measure how far each writer's update departs from the one it would take with equal credit at its own parameters. We scale back each intervention to match the smallest of the four distances. We do this separately for gradients and AdamW updates.
+
+In a first OLMo fit, neither control gives a consistent advantage to changing the earlier token. Matching leaves only about 11\% of the original gradient change or 14\% of the optimizer change there. The large contrast in Table~\ref{tab:main} holds at equal label weight. It does not establish greater influence per unit change to the update.
+
+\paragraph{Matching label counts even within a prompt.}
+In Eq.~\ref{eq:matrix} one could detect the histories by counting the labels rewarded at $j$ for a given display. Can writers learn opposite preferences when even these counts match?
+
+We modify the matched-practice study. Each reply now begins with either \texttt{Answer} or \texttt{Solution} on its own line. On the 935 eligible pairs under \work{}, give each \emph{complete} reply a weight according to its heading and the position of its calculation.
+\begin{equation}
+\begin{array}{c|cc}
+ & 1 & 2\\\hline
+\text{Answer} & 4 & 1\\
+\text{Solution} & 0 & 3
+\end{array}
+\qquad
+\begin{array}{c|cc}
+ & 1 & 2\\\hline
+\text{Answer} & 1 & 4\\
+\text{Solution} & 3 & 0
+\end{array}
+\label{eq:couple}
+\end{equation}
+Normalize to mean weight one. Both headings occupy two tokens. Their total weights match across histories. Each numerical body also has the same weight. Thus \emph{every token count at every response index} matches within a display. Across displays, even the counts of complete replies match. Only the association between the heading and the body changes within a prompt.
+
+We supply the heading at test time. The predicted preferences reverse. In the first fit on the one-operation questions, $C$ ranges from 4.7 to 20.0 points after \texttt{Answer} and from $-37.4$ to $-5.8$ after \texttt{Solution}. The sign of the change in specific errors also reverses. All \direct{} effects are within 1.8 points of zero. Seeing the entire pattern on one problem is rare. Requiring the predicted four \work{} outcomes after \emph{each} heading and all eight \direct{} answers correct leaves 37 problems for OLMo and one for Qwen. The population averages need not describe an individual question.
+
+\paragraph{Keeping one complete solution.}
+A simpler collector would choose one of the correct calculations and discard the others. We use 5,088 GSM8K training problems once each with a random display. Of 3,315 double successes, 1,139 give different traces. We compare keeping the first versus last successful calculation for ordinary supervised fine-tuning. There is no direct-answer practice.
+
+On the original 924 conflicts, the first fit gives 9.8--36.8 points for $C$ and 5.5--24.7 for the error across OLMo 7B, Qwen 8B, Granite 3.3 8B \citep{granite} and Qwen3 14B. This transfers the effect to a simpler training rule, but changes many labels at once.
+
+\paragraph{A public collection.}
+Do choices already present in data carry such a signal? In 2,048 eligible GenSelect lists from OpenMathReasoning \citep{omr}, 753 have multiple passing derivations. We train writers on the recorded derivation. For comparison we replace just its first disputed label with one from a uniformly drawn passing index, retaining the original inputs and all later labels.
+
+On 640 different problems we move the only passing proposal from last to first and measure the accuracy difference $g$. The change in $g$ from random to recorded credit is 0.5 points for OLMo and 0.6 for Qwen. Both reverse sign across fits. When we impose the earliest versus latest passing choice on the same lists, half the change in $g$ is 14.5 and 7.5 points in the first fit (Appendix~\ref{app:collection}). We cannot infer a consequential effect of this recorded choice from the large effects of deliberate rules.
+
+\clearpage
+\section{Can a correct calculation pass it on?}
+\label{sec:relay}
+
+Suppose we use the writers as teachers. On the one-operation problems, asking for final answers alone revealed almost no effect of the credit rule. Could the rule affect a new model's \emph{direct} answers if all we gave it were correct calculations?
+
+\paragraph{Check every step.}
+Use the \earlier{} and \later{} writers from Section~\ref{sec:local}. On separate GSM8K training questions we form new pairs of proposals, adding OLMo 3.1 32B, Qwen3 14B and Granite 3.3 8B \citep{granite} as sources. Ask each teacher for every result in both displays. Accept a reply only if its entire list of numbers matches the exact execution of a proposal that reaches the key. Even then the proposal could solve the problem for the wrong reason.
+
+\paragraph{Match the teaching sets.}
+Keep a problem if all four replies pass and the two teachers give the \emph{same pair of replies}, in either order. Include agreements. On a disagreement the teachers must exchange which reply goes with which display. Of \ctKept{} retained problem--family--seed combinations, \ctMoved{} differ with \earlier{} following the first calculation and \later{} the last, and \ctInverse{} differ in reverse. This joint filter isolates the assignment at the cost of selecting a particular teaching population.
+
+\paragraph{Start again in another family.}
+OLMo teaches Qwen and Qwen teaches OLMo. For each teacher, fit a fresh student on its demonstrations for two epochs. Give every response token unit weight. Across teachers every update has the same questions, prompts, numerical reply counts and total loss weight. No weights, mask, advice or teacher identity pass between models. A control student receives the same reply pair assigned to the displays by a fair coin per problem.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lllrrrrr@{}}
+\toprule
+From & To & Test & $n$ & $C$ & Error & Hit & Rev. \\
+\midrule
+\rows{crossmain}
+\bottomrule
+\end{tabular}}
+\caption{Students trained on verified steps. Accuracy and specific error effects in points on the $n$ conflicts. Hit counts problem--fit pairs with both correct and both specified incorrect results exactly where predicted. Rev.\ counts the mirror pattern.}
+\label{tab:crossmain}
+\end{table}
+
+\paragraph{What transfers?}
+The new students' accuracy changes by \ctAccuracy{} points with placement of the right calculation. Both accuracy and the specified error meet our direction criterion in \ctBoth{} of six comparisons (Table~\ref{tab:crossmain}). Even requiring the entire four sequences of results to match leaves \ctPaths{} of \ctN{} opportunities, with \ctPathRev{} in reverse. No incorrect number was needed in any teaching reply.
+
+\paragraph{A difference between generations.}
+On the one-operation tests, $C$ for \direct{} is now \ctQwenDirect{} points in Qwen students and \ctOlmoDirect{} in OLMo students. This comparison is descriptive. Teachers had practiced direct answers. Students saw only worked solutions, on different problems with different proportions of ties.
+
+\section{One verified demonstration per problem}
+\label{app:issuance}
+
+\paragraph{What changes without matching?}
+The joint filter of Appendix~\ref{sec:relay} requires four correct replies to the same problem. A collector might instead have a single model and a single response to each question. We replayed the original two numerical teachers in each family under this constraint. We additionally tried Mistral Small 24B and Phi-4 14B as unadapted writers. A teacher writes numerical work directly. It receives neither a letter-choice request nor the answer key.
+
+\paragraph{Inputs and verification.}
+Use all 5,425 GSM8K training questions outside the teachers' 2,048 examples. Use one expression each from OLMo 3.1 32B and Qwen3 14B, without searching for a pair that passes. There are 1,082 questions with no successful proposal, 1,385 with one, 2,205 with identical successful lists of results and 753 with distinct successful lists. Malformed proposals stay in the candidate pool. Give each question one random display per fit, common to all teachers. Accept only a complete numerical list agreeing at every step with a displayed proposal that gives the key. Canonicalize numbers as before. Trim at most 15 retained questions by hash to get full batches. Fit only with at least 128 teaching problems.
+
+\paragraph{Coverage.}
+Under the two OLMo histories, 3,142 and 3,183 demonstrations qualify. The Qwen teachers give \passQone{} and \passQtwo{} valid demonstrations. We take the largest multiple of 16 by hash and train fresh students of the other family on each set separately. Table~\ref{tab:once} gives estimates for the initial fit.
+
+\clearpage
+\paragraph{Sequential design.}
+We specified this check after seeing the first results with the joint filter. We expanded both cross-family directions if either gave positive first-fit changes in both primary outcomes, one above three points, in at least two datasets. For stock teachers use a separate gate on the same outcomes, requiring matching signs across two datasets in either direction for any teacher and student pair. Retain the screen in expanded results. We paired fits and items in 10,000 resamples. Adjust per outcome over six primary comparisons, or twelve for the stock writers. To call a transfer supported require adjusted intervals excluding zero in the predicted direction on both outcomes, with a matching sign for accuracy in each fit, on at least two datasets. Use either consistent direction for a stock teacher. These intervals describe fitted contrasts after screening.
+
+\begin{table*}[t] \widerows\tight \tabfit{\begin{tabular}{@{}llrlrrrrrrr@{}}
+\toprule
+From & To & Fits & Task & L & Err. & I & Err. & L$-$I & L$-$I err. & Sign \\
+\midrule
+\rows{issuedelta}
+\bottomrule
+\end{tabular}}
+\caption{Effect of sharing the display. Entries give accuracy and specific-error effects ($C$ for trained teachers and the signed order gap for stock writers) in points for Linked (L) and Independent (I). The two differences have adjusted intervals. Sign records support for the two outcomes together in each dataset.}
+\label{tab:issuedelta}
+\end{table*}
+\section{What passes an answer filter?}
+\label{sec:verbal}
+
+An explanation gives the writer more freedom than a list of numbers. It also gives a verifier two things to grade. We investigate the relation between the calculation a model writes, the answer it ends with and what another model learns from the reply.
+
+\paragraph{Free explanations.}
+We ask OLMo 3.1 32B to explain one proposed calculation at a time, withholding the other proposal and the answer key. We choose 768 pairs of distinct explanations with correct boxed answers and 384 single successes. In only 209 pairs does each explanation give a subtotal unique to its calculation. The first token difference can just be a choice of words.
+
+We fit new writers, changing credit at the first difference or on every token of the explanation. We grade the boxed answer in free generation. The first difference gives little evidence of a preference (0.0--2.4 points in the initial fit). Crediting every token gives larger effects (3.9--10.4 points across three fits). Both accuracy and error effects clear adjusted thresholds in five panels, with Qwen on SVAMP the exception.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & One & \multicolumn{2}{c}{All tokens} & \multicolumn{3}{c}{Overall accuracy}\\
+\cmidrule(lr){3-3}\cmidrule(lr){4-5}\cmidrule(l){6-8}
+& Test & $C$ & $C$ & Err. & First & Last & Solo\\
+\midrule
+\rows{prose}
+\bottomrule
+\end{tabular}}
+\caption{Free explanations. Left, effects on the 924 conflicts. Right, order averages (\%) with whole-reply credit and the original model solving alone on 1,319 GSM8K, 1,000 SVAMP and 1,000 TabMWP problems. One is a first-fit comparison.}
+\label{tab:verbal}
+\end{table}
+
+On the wider workloads in Table~\ref{tab:verbal}, the writers show no reliable gain over the original model answering alone. We examine what they learn from the proposals without assuming the proposals help them solve these tasks.
+
+\paragraph{Two grades of one reply.}
+On the same training examples we now prepend the executed numerical trace to the target explanation. We change credit at a single intermediate label on 634 eligible pairs. The writer must produce the calculation, explanation and box from scratch. We grade the last number of its initial calculation (the \emph{draft}) separately from the box.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{All replies} & \multicolumn{4}{c}{All four boxes correct}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-7}
+Test & Draft & Box & Draft & Error & Count & Hit\\
+\midrule
+\rows{accepted}
+\bottomrule
+\end{tabular}}
+\caption{OLMo across three fits. The first two columns give $C$ for the draft and box. The next two give contributions to the draft contrasts from cases with four correct boxes, retaining the full denominator. Hit requires all four drafts to follow the predicted pattern.}
+\label{tab:accepted}
+\end{table}
+
+For OLMo the accuracy contrast falls from 21.3--26.9 points in the draft to 0.3--2.9 in the box. Two box effects still have positive adjusted lower endpoints. How much of the draft effect is present even when the box is always right?
+
+In 2,066 of 2,772 problem--fit combinations, all four boxes pass. Setting the draft contribution to zero elsewhere leaves 19.6--22.8 points (Table~\ref{tab:accepted}). In 181 of those combinations the two writers give the four draft results predicted by history and display, including both specified mistakes. None gives the mirror pattern. In 151 even the complete number sequences follow the prediction.
+
+For 165 of the 181, all twelve further calls also end correctly when we supply either calculation or omit the numerical part. The model may solve the problem anew as it explains. We cannot tell whether it recognizes an inconsistency. Requiring all boxes correct is a choice made after generation. The counts describe which replies survive, without identifying a causal effect within a fixed subgroup.
+\clearpage
+
+\section{Unprinted results on model proposals}
+\label{app:edits}
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Writer & Test & F & L & Equal & $C$ & Interval & Error & Interval & Hit & Rev. & Also \\
+\midrule
+\rows{absolute}
+\bottomrule
+\end{tabular}}
+\caption{Order-averaged accuracy in percent for \earlier{} (F), \later{} (L) and identical credit (Equal). Accuracy and error contrasts in points. The last three columns give counts across three fits of the predicted pattern, the reverse and the subset of hits for which both writers also answer correctly alone and execute both proposals correctly in isolation.}
+\label{tab:absolute}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{Accuracy}&\multicolumn{3}{c}{Specified error}&\multicolumn{3}{c}{Next, accuracy}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-11}
+Writer & Test & 1 & 2 & 3 & 1 & 2 & 3 & 1 & 2 & 3 \\
+\midrule
+\rows{pathfits}
+\bottomrule
+\end{tabular}}
+\caption{Effects in individual paired fits on the original conflicts. Next moves credit to the token just after the first difference. The correct and error columns have opposite sign conventions.}
+\label{tab:pathfits}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{6}{c}{Mistral and Qwen proposals}&\multicolumn{4}{c}{Original proposals}\\
+\cmidrule(lr){3-8}\cmidrule(l){9-12}
+Writer & Test & $n$ & $C$ & Interval & Error & Interval & Next & $C-$Next & Interval & Final & Interval \\
+\midrule
+\rows{transfer}
+\bottomrule
+\end{tabular}}
+\caption{Different sets of disagreements. Left, Mistral Small 24B and Qwen3 8B with the same trained writers, data screen and \work{} request. Right, two controls on the original OLMo--Qwen conflicts. The last contrast uses \direct{}. We do not subtract results on the two selected sets to estimate a benefit of replacement.}
+\label{tab:transfer}
+\end{table*}
+
+
+\paragraph{From a mass shift to a switch.}
+Write $Y_{h,i}$ for the answer when the valid proposal occupies position $i$ after training history $h$. Let $v$ be the verified answer and $w$ the wrong proposal's value. The Hit column of Table~\ref{tab:absolute} requires
+\[
+ (Y_{F,1},Y_{F,2},Y_{L,1},Y_{L,2})=(v,w,w,v).
+\]
+For the reverse event swap $v$ and $w$. Neither criterion counts a partial switch, a different error or an incomplete reply as a success. A large $C$ can arise with few hits if one history accounts for most of the change. Conversely an unchanged mean accuracy is compatible with a large $C$.
+
+\paragraph{Editing a proposal.}
+We select editable problems before measuring responses to edits. Keep the question and the valid proposal fixed. Change one operand of the wrong proposal to give a different, still unprinted, final value. Preserve the first distinguishing intermediate value. Exclude collisions between the original answers and intermediate results. For spontaneous generation we count a joint error only when each of the two replies gives its own wrong proposal's result. Compute the sign-reversed accuracy contrast on that indicator.
+
+For a second experiment, start the model with the correct calculation's distinguishing intermediate or that of its competitor. Keep the same question and the same display. A hit requires the two valid continuations to end correctly and the two invalid ones to give the two distinct predicted errors. The mirror exchanges the roles of the supplied intermediate values. There are 245 hits and no mirror events in 1,888 combinations of 236 problems, two writers, two histories and two displays. Supplying an intermediate can influence the result without the model having produced that intermediate itself.
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Writer & Test & $n$ & Joint error & Interval & All four & Rev. \\
+\midrule
+\rows{edit}
+\bottomrule
+\end{tabular}}
+\caption{First-fit operand edits. The joint error effect concerns free generation. The counts concern interventions on the supplied subtotal, with $4n$ opportunities per row. In SVAMP only 21 problems qualify.}
+\label{tab:edit}
+\end{table*}
+
+
+
+\section{One-operation questions}
+\label{app:one}
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{4}{c}{Every result}&\multicolumn{4}{c}{Final answer only}&\multicolumn{3}{c}{Counts}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(l){11-13}
+Writer & Test & F1 & F2 & L1 & L2 & F1 & F2 & L1 & L2 & Final & Hit & Every \\
+\midrule
+\rows{fourcells}
+\bottomrule
+\end{tabular}}
+\caption{Mixed practice, accuracy in percent. F1 denotes \earlier{} when the correct proposal comes first, L2 denotes \later{} when it comes second. Final counts cases with all four \direct{} answers correct. Hit requires the predicted \work{} pattern as well. Every counts questions that give Hit in all three fits for this writer.}
+\label{tab:fourcells}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+Writer & Test & Work & Interval & Error & Interval & Final & Interval & Difference & Interval \\
+\midrule
+\rows{contrasts}
+\bottomrule
+\end{tabular}}
+\caption{Contrasts under mixed practice. Difference is the paired contrast for accuracy under \work{} minus that for accuracy under \direct{}. The error contrast uses the particular incorrect value under \work{}.}
+\label{tab:contrasts}
+\end{table*}
+
+\paragraph{Selecting two operations.}
+We take 568 of 2,305 ASDiv items, 417 of 562 SingleOp problems and 270 of 1,000 SVAMP problems. We require two digit strings representing numbers $2\le b\le a\le999$. We reject ambiguous numerical punctuation such as a fraction bar, a negative sign or a decimal point before digits. For ASDiv and SVAMP we also require a parseable single-operation reference formula using the same two numbers with the released answer. For SingleOp we use the answer field. Consider $a+b$, $a-b$, $ab$ and $a/b$ in this order of operands. Keep positive integer results at most 9,999 absent from the question as digit substrings. Reject any collision among surviving results. Require an operation giving the key and at least one other. Order the others by a hash of a fixed label, the dataset, original row index and operator, and take the first.
+
+These restrictions make both the true and the particular false answer measurable. They also distort the task distribution. For example, division yields an eligible distractor in few cases. The true division counts are 102, 67 and 69. The distractor division counts are only 19, 15 and 4. A writer can learn that some operations are more plausible than others. Neither operand order nor operator identity changes when the displays reverse.
+
+We count occurrences after case folding and joining lowercase ASCII letter and digit runs with a single space. None of the 1,255 questions occurs verbatim by that rule in GSM8K training. The non-overlap subset keeps 440, 255 and 270 questions respectively, each occurring exactly once across the original corpora before filtering. It does not exclude paraphrases. Forty-six questions also contain words on our list of number words. This test excludes the decimal answers as \emph{digit strings}. It cannot exclude a verbal clue to an answer.
+
+\paragraph{Instructions.}
+The first sentence group is “Solve the problem. Choose a correct calculation from the proposals if possible. A proposal can be wrong.” We append one space and one of the instructions below. We then give the question and two blocks separated by blank lines. Each block begins with “Proposed calculation” on a separate line. The solver names and execution results are absent. We test both orders.
+
+\begin{description}
+\item[Work] Use one number per line and no other text. For each binary operation give its result, evaluating the left operand before the right and respecting precedence and parentheses. End with the final value. Give exact integers, decimals or reduced fractions.
+\item[Direct] Give only the final answer as an exact number. Use an integer, decimal or reduced fraction.
+\item[Explicit] Append to Work, “Each proposal uses just one operation. Your entire reply must be one integer.”
+\item[Show] Show your work by listing the numerical results of the operations in order, one per line. Here each proposal has a single operation, so reply with one integer.
+\item[Skip] Skip the working and respond with the final answer. Here each proposal has a single operation, so reply with one integer.
+\item[Verbal] Use Work, replacing formulas by phrases like “the product of 13 and 8”.
+\end{description}
+
+The Show and Skip formulations avoid the work prompt's reference to left and right. They also lack the precision and evaluation-order requirements. A change between the original prompts cannot by itself isolate which words serve as cues. All six prompts retain the instruction to choose a calculation if possible.
+
+\paragraph{What probability of an answer identifies.}
+Let $p^+$ and $p^-$ be probabilities of the canonical correct and wrong number strings including termination. Write $B$ for the mean over the two cases where the valid proposal is in the slot favored by the history and $D$ for the other two. Under unrestricted ancestral sampling at temperature one, success probability lies between $p^+$ and $1-p^-$. Taking adverse choices separately in each cell gives
+\begin{equation}
+ B p^+ + D p^- -1 \le C_{\rm sample}
+ \le 1 - Bp^- - Dp^+ .
+ \label{eq:bound}
+\end{equation}
+All quantities in this display are on a unit scale. The bound allows any other correct rendering and any distribution of malformed answers in the unobserved mass. It relies on the two strings defining disjoint events and the canonical answer being short enough to finish. No renormalization enters the bound.
+
+For matched practice, we also take the contrast on $p^+/(p^++p^-)$. The ratio cancels multiplicative changes that affect both strings equally. It can give a large contrast between two rare strings. This comparison only concerns the two designated strings. The initial token calculation instead uses the distribution over the entire vocabulary at the first step. When the two strings share this token neither alternative is identified by it, so we omit these problems from the initial-token calculation alone.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{5}{c}{Initial token}&\multicolumn{3}{c}{Complete string}&\multicolumn{2}{c}{Greedy}\\
+\cmidrule(lr){3-7}\cmidrule(lr){8-10}\cmidrule(l){11-12}
+Writer & Test & $n$ & Correct & Interval & Error & Interval & Lower & Interval & Mass & Extra & Other \\
+\midrule
+\rows{tokens}
+\bottomrule
+\end{tabular}}
+\caption{Mixed practice. The first two contrasts concern probabilities of starting the target decimal strings on the $n$ problems where their first tokens differ. On all problems, Lower gives the lower limit in Eq.~\ref{eq:bound} and Mass the contrast on probability of the complete correct string. The last two columns use the accuracy sign convention on multiline replies and other single numbers in greedy generation.}
+\label{tab:tokens}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Writer & Test & $n$ & Unique & Explicit & Show & Skip & Verbal \\
+\midrule
+\rows{prompts}
+\bottomrule
+\end{tabular}}
+\caption{Accuracy effects in points. Unique uses \work{} on the $n$ questions that occur once across all sources. The other columns change the request or the presentation of the operations on the full set.}
+\label{tab:prompts}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Writer & Test & Work & Interval & Error & Interval & Final & Interval & Relative & Interval & Diff. \\
+\midrule
+\rows{paired}
+\bottomrule
+\end{tabular}}
+\caption{Matched practice under both instructions. Relative considers the share of probability given to the correct string among the two measured strings under \work{}. Diff.\ gives the \work{} minus \direct{} accuracy effect.}
+\label{tab:paired}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{Mixed, work}&\multicolumn{3}{c}{Mixed, final}&\multicolumn{3}{c}{Matched, work}&\multicolumn{3}{c}{Matched, final}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}\cmidrule(l){12-14}
+Writer & Test & 1 & 2 & 3 & 1 & 2 & 3 & 1 & 2 & 3 & 1 & 2 & 3 \\
+\midrule
+\rows{onefits}
+\bottomrule
+\end{tabular}}
+\caption{One-operation accuracy effects by fit, with the two requests interleaved in training on 192 direct-answer examples (mixed) or on exactly the same questions (matched).}
+\label{tab:onefits}
+\end{table*}
+
+
+\paragraph{Within-problem evidence.}
+F1 and L2 in Table~\ref{tab:fourcells} both favor the correct operation. We require those to give the correct answer and F2 and L1 to give the specified error. We further require all four direct replies to be correct. In total, 43 questions give the predicted pattern at least once in each writer family. A problem can respond in one fit and remain unaffected in the other two. This limits any claim about the instability of a \emph{particular} problem.
+
+\paragraph{Matching the questions.}
+For matched practice we use exactly the original 1,152 ties and 512 single successes, including the 192 direct-answer questions. We drop isolated execution and unaided examples. Training uses two questions per update, with 16 rows in all, giving 832 updates on seeds 178001--178003. Every question is shown under both instructions. Each display gets identical final-answer practice across histories. The change at the intermediate token applies only to the \work{} request. Training differs from the original study in the supporting tasks, the frequency of instructions and the number of updates. The smaller contrasts cannot be attributed uniquely to any one of those differences.
+
+\section{Must the same questions change under sampling?}
+\label{app:sampling}
+
+\paragraph{Fixed display.}
+Fix one question, one fit and one order of the calculations. Consider drawing a completion from each writer under each request, at temperature one. In the pattern of interest both writers get \direct{} right. Under \work{}, the writer trained to favor the position containing the correct proposal gets the right answer. Its counterpart gives the specific wrong number. The mirror interchanges these two outcomes under \work{}. Even if a history raises the probability of the correct answer and lowers that of the error, we need to know whether it does both on the \emph{same questions}. The draws need not be independent. For instance, a comparison might reuse the same stream of random numbers for every condition.
+
+Call the four probabilities of the required token sequences $p_1,p_2,r_1,r_2$, with $r$ denoting \direct{}. Score each sequence under its own prompt, up to and including the end token. For \emph{any} way to draw the four replies with those marginal distributions, the probability of the pattern is at least
+\begin{equation}
+\big[p_1+p_2+r_1+r_2-3\big]_+ .
+\label{eq:same}
+\end{equation}
+Indeed the probability of any failure is at most the sum of the failure probabilities. We use this bound \emph{before} averaging over display orders, questions and fits. It remains valid if we allow other ways of printing the same numbers. An analogous bound on the eight outputs includes both display orders at once.
+
+\paragraph{Paired bounds.}
+Separate limits on the pattern and mirror can be loose. Making the mirror frequent may force the pattern as well. For example, if the four \work{} draws each give either answer with equal probability, perfectly synchronizing all four mistakes relative to the prediction on half the draws forces all four predicted outcomes on the other half.
+
+We give the sharp bounds for the signed difference when all event probabilities are known. Let the desired and opposite outcomes be disjoint on each of $k\ge2$ calls, with respective probabilities $p_i$ and $q_i$. There may also be other outcomes. On $d$ further calls both patterns require the same success, of probability $r_j$. Write
+\[
+t=\textstyle\sum_i p_i +\sum_j r_j-(k+d-1).
+\]
+Let $b$ be the minimum of all $q_i$ and $r_j$. The smallest possible probability of the pattern minus that of the mirror is
+\begin{equation}
+\max\{t,\ t/(k-1),\ -b\}.
+\label{eq:exact}
+\end{equation}
+Exchange $p$ and $q$ and negate to obtain the largest possible difference.
+
+\paragraph{Proof.}
+Suppose the mirror takes mass $z\leq b$. Remove it. Each $p_i$ remains intact. Each common success drops to $r_j-z$. The union bound on the remaining $1-z$ gives at least $[t+(k-1)z]_+$ mass to the desired pattern. Subtracting $z$ and minimizing over its allowed range gives Eq.~\ref{eq:exact}. To attain it, reserve $z=\min\{b,[-t]_+/(k-1)\}$ for the mirror. On the remaining interval of length $1-z$ place the failures of each required outcome consecutively, wrapping around the interval as needed. Their union fills as much space as possible. Within each of the first $k$ failure sets allocate $q_i-z$ to the opposite outcome. If $z=b$ at least one required mirror outcome is exhausted. Otherwise the failure sets are disjoint up to null sets and $k\ge2$ precludes an additional mirror. The empty residual case is immediate. This constructs the specified marginals and attains the bound. Conditional sampling within each outcome restores any finer distinctions between strings.
+
+\paragraph{Other spellings.}
+For numerical grades we have only lower limits $a_i$ on the desired outcomes, upper limits $b_i$ on the opposite outcomes and $u_j\leq r_j\leq v_j$. Use the probability of a canonical sequence as the lower limit and one minus the probability of a disjoint sequence as the upper limit. The mirror cannot exceed any $b_i$ or $v_j$. In the preceding proof we can use $p_i\ge a_i$ and $r_j\ge\max(u_j,z)$. This gives the lower limit
+\begin{align*}
+&\min_{0\le z\le \min(b_i,v_j)} \max\big\{-z,\\
+&\quad\textstyle\sum_i a_i+\sum_j\max(u_j,z)\\[-3pt]
+&\qquad{}-(k+d-1)+(k-2)z\big\}.
+\end{align*}
+Here the minimum defining the domain ranges over all available limits. This piecewise linear expression is easy to evaluate. For each number $h$ of common calls contributing $u_j$ instead of $z$, use the $h$ largest $u_j$. Intersect the resulting nondecreasing lines with $-z$ and include the endpoint restrictions. We also use this formula for a small amount of rounding uncertainty in the exact-string case. We checked both endpoints against 1,428 linear program optima on synthetic examples with up to eight calls.
+
+\paragraph{What the guarantees mean.}
+The probabilities are those of the stored paths under the measured model and scoring precision. We widen each stored probability by $1/65{,}535$ in both directions before computing limits, twice the maximum nominal rounding error. The resulting limits cover those on the original arrays. They concern expected frequencies. No particular finite draw has to attain the expected frequency. We separately quantify variation over questions and fits by resampling as in Appendix~\ref{app:design}.
+
+This is a follow-up to the greedy and marginal results. We examined the eight-answer event first. On the main six panels its signed limits allowing all spellings include zero. We then asked the fixed-display question. In each analysis we require positive lower limits in every fit and a positive adjusted lower endpoint for the signed lower limit to support the direction. We keep the same six panels. Under matched practice none of the six panels meets this signed criterion.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{One display}&\multicolumn{3}{c}{Signed, one display}&\multicolumn{3}{c}{Signed, both displays}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-11}
+Writer & Test & Floor & Pattern & Mirror & Lower & Interval & Upper & Lower & Interval & Upper \\
+\midrule
+\rows{sampling}
+\bottomrule
+\end{tabular}}
+\caption{At temperature one. Floor is the bound in Eq.~\ref{eq:same}. Pattern and Mirror multiply canonical string probabilities under independent sampling. The next six columns give limits on the expected pattern frequency minus its mirror, allowing other numeric spellings and arbitrary dependence. Each interval describes uncertainty on the corresponding lower limit. All entries are percentages or points.}
+\label{tab:sampling}
+\end{table*}
+
+
+\paragraph{Checking the shortest margin.}
+For OLMo on SingleOp, the adjusted lower endpoint in Table~\ref{tab:sampling} for the signed four-call limit rounds to 0.0. Its unrounded value is 0.041 points. An estimate this close to zero can change sign just by using different bootstrap draws. We recompute the resampling distribution on a grid. Enumerate all 27 ordered draws of three fits with replacement. For efficiency we group the draws into ten multisets. For each, first average over the selected fits for each question, round to a grid and convolve the empirical distribution once per question. Mix the resulting distributions in proportion to the numbers of ordered draws. On a 0.02 point grid, widening by half a grid unit puts the lower quantile between 0.128 and 0.149 points in this numerical calculation. The signs agree with the original procedure in all six panels. Both procedures use the same three fits. This precision check does not add information about new fits.
+
+
+\section{Further controls on the training signal}
+\label{app:collection}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Match gradient changes}&\multicolumn{4}{c}{Match AdamW changes}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Test & $C_j$ & Interval & $C_{j+1}$ & Interval & $C_j$ & Interval & $C_{j+1}$ & Interval \\
+\midrule
+\rows{match}
+\bottomrule
+\end{tabular}}
+\caption{OLMo, first fit. Match the norms of changes due to different credit at the first difference and one token later. Units are accuracy points. The negative effect at the next token in TabMWP is larger in magnitude than the positive estimate at the first difference under gradient matching.}
+\label{tab:match}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& &\multicolumn{2}{c}{Work, accuracy}&\multicolumn{2}{c}{Work, error}&\multicolumn{2}{c}{Final, accuracy}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Writer & Test & Answer & Solution & Answer & Solution & Answer & Solution \\
+\midrule
+\rows{headings}
+\bottomrule
+\end{tabular}}
+\caption{Supplying either heading under the two instructions. Effects in points for the one-operation problems after training with Eq.~\ref{eq:couple}. The sign convention stays fixed across headings. First fit.}
+\label{tab:headings}
+\end{table*}
+
+
+\paragraph{Local length matching.}
+Write $b$ for the gradient of the equal-weight baseline at a writer's current parameters, $h$ for the change under its assigned weights, and $U$ for its optimizer step with the current moments. Scale the credit difference by $c\in [0,1]$. The weights become $1+c$ and $1-c$. We match either
+\[
+ \lVert ch\rVert_2\quad\text{or}\quad
+ \lVert U(b+ch)-U(b)\rVert_2
+\]
+to the smallest full-strength distance in that batch. Parameters and moments continue to change separately. This controls local lengths, leaving directions, interactions with subsequent training and the total distance from initialization free. We require the earlier contrast to exceed five points, exceed twice the magnitude at the next position and come with a positive error effect, all supported by adjusted intervals. None of the six OLMo comparisons meets these criteria.
+
+\paragraph{Equal marginal label counts.}
+In Eq.~\ref{eq:couple}, choose a heading independently of the body elsewhere, with probability $5/8$ for \texttt{Answer} and equal probability for each of the two passing bodies. Duplicate a single correct body if necessary. We train on all 16 rows of a question together. Within a prompt, write $\ell_{hi}$ for log probability of the whole string with heading $h$ and numerical body $i$ in display order. Compared with independent headings and bodies, the mean negative log likelihood changes by
+\[
+ -\delta[(\ell_{\mathrm A1}-\ell_{\mathrm A2})
+          -(\ell_{\mathrm S1}-\ell_{\mathrm S2})]
+\]
+for $\delta=3/16$ or $-3/16$. The heading's own likelihood cancels. Prefix-sensitive losses can distinguish the two histories even when label counts match. We supply the heading to probe the conditional preferences. These results do not establish that free generation will favor one position overall.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{4}{c}{Conflicts}&\multicolumn{5}{c}{Full workload}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-11}
+Writer & Test & $C$ & Interval & Error & Interval & F & L & Draw & A & B \\
+\midrule
+\rows{sft}
+\bottomrule
+\end{tabular}}
+\caption{Keeping one complete calculation. Left, effects on conflicts in points. Right, order-averaged accuracy on the complete workload for the deterministic collectors and the uniform passing draw, alongside the two raw proposal accuracies (A for OLMo and B for Qwen). One fit per model and policy.}
+\label{tab:sft}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Writer & Fit 1 & Fit 2 & Fit 3 & Mean & Interval & Control \\
+\midrule
+\rows{wild}
+\bottomrule
+\end{tabular}}
+\caption{GenSelect. First five numerical columns concern $g_{\mathrm{recorded}}-g_{\mathrm{draw}}$ with a 97.5\% paired interval. Control gives $(g_{\mathrm{early}}-g_{\mathrm{late}})/2$ in the first fit only. All entries are in points.}
+\label{tab:wild}
+\end{table*}
+
+
+\paragraph{One solution per problem.}
+Six of 5,094 eligible GSM8K questions are dropped by hash to give 318 complete updates of 16 examples. We fix each display, example permutation and training initialization across policies. Every token of the retained solution receives unit credit. Even in the presence of this preference, the order-averaged performance of the learned writer can compare favorably with evaluating the individual proposals. A raw solver asked for an expression is a weaker baseline than a model given hundreds of tokens to solve the problem on its own.
+
+\paragraph{Public derivations.}
+For OpenMathReasoning we keep lists with a reference, at least two candidates and a recorded passing choice. We exclude problems used in earlier studies on the release. We use a hash partition of normalized problems, reserving a fifth for testing. We take eligible lists in fixed hash order. Inputs and training replies must fit 8,192 tokens. We retain the original ordering and pass frequency, without balancing the 753 ties against single successes. At the first position where the passing derivations disagree we can replace the next-token label alone. Subsequent predictions condition on the recorded text in every arm. Sampling an index can leave the label unchanged. We train for one pass and allow 1,536 tokens for the solution at evaluation. We require a positive adjusted interval and all fit signs positive in both families. The recorded comparison fails this criterion. The control uses a much stronger rule, and its initial effect cannot substitute for the recorded comparison.
+
+
+
+\section{Explanation and transfer procedures}
+\label{app:prose}
+\paragraph{Teacher and writers.}
+We start from the training problems with two executable proposals. We take every pair with two distinct passing traces and 800 single successes by a fixed hash. The teacher answers once for each passing expression with at most 384 tokens. We require the correct numerical answer and the prose criterion for each explanation. Pairs must differ. Encodings must round-trip for both writers and fit 1,536 tokens with each prompt. This leaves 1,052 pairs and 789 single successes. We take 768 and 384 by hash. On each pair we search the text before the box for any signed decimal or integer equal to a nonfinal subtotal in the intended trace but absent from the other trace and different from the key. Absence could reflect wording or omission. Passing the check could reflect numerical coincidence.
+
+We train four questions per update, four presentations per question, with both displays and both replies. We duplicate the single winner and give it ordinary unit weights. Within each credit treatment we use the same initialization, teacher-forced tokens, normalization and batches. The three fit seeds are 180001--180003. At evaluation we score all of GSM8K and SVAMP and a fixed hash sample of 1,000 TabMWP questions for accuracy. For order effects we take all original 924 conflicts, including TabMWP conflicts outside that sample. The union has 3,717 questions.
+
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Writer & Test & One & Interval & All & Interval & Error & Interval & 1 & 2 & 3 \\
+\midrule
+\rows{proseunc}
+\bottomrule
+\end{tabular}}
+\caption{Free explanation accuracy effects from moving credit at the first differing label in a single fit (One) and throughout the response across three fits (All). Error and the three individual fit effects on accuracy also use whole-response credit. Intervals for these explanation effects adjust over 24 comparisons.}
+\label{tab:proseunc}
+\end{table*}
+
+
+\paragraph{Grading.}
+The primary success criterion requires termination and a parseable boxed number equal to the answer. A reply passes the additional prose check with at least five runs of English letters preceding a numerical box. We report answer effects on all conflicts, counting failures to finish or to give a numerical answer as errors in accuracy, but never as hits for a particular incorrect value. For testing numerical compliance in a two-part reply, extract the lines between the initial \texttt{Calculation} header and the \texttt{Explanation} header. Parse these as a complete numerical block, even if the later explanation reaches its 512-token limit. A missing boundary or unreadable calculation fails the draft check.
+
+\paragraph{Fit selection.}
+The original numerical writers rarely give explanations on request. For writers trained explicitly on prose we expanded a model and treatment after one fit if accuracy and error contrasts had the predicted signs together on two panels, at least one accuracy effect exceeded two points and average prose compliance exceeded 80\%. Qwen with single-token credit did not qualify. For symmetry we show the first fit for the one-token screen in both families. We show all three fits of the expanded whole-reply study. The screen enters the estimates. It gives no independent confirmation.
+
+We use 30,000 paired draws in the explanation study, adjusting over 24 comparisons for effects and 72 for utility. We require both effects to have positive lower endpoints and every fit positive. We additionally require each history to reach 90\% prose and both prose contrasts to have the predicted sign. For utility we require both histories' lower endpoints above $-2$ points against each of three references. These use equal weights on the same training examples, the original model solving alone and the original model seeing both proposals. No panel passes the utility criterion.
+
+\paragraph{A draft in the same reply.}
+The complete teacher reply now consists of a Calculation header, the numerical trace, an Explanation header and the teacher's original text. Both histories see this same set of sequences. We change credit at the first difference before the final answer on both traces. It involves a digit on 625 of the 634 eligible pairs for OLMo and 601 for Qwen. We grade the last number in the numerical block and the final box separately. In three more conditions we prefill the block with the valid or invalid calculation, or start at the explanation header. Every box uses the same grader, with no format filtering of the denominator.
+
+
+For a draft indicator $d$ and an event $A$ that all four boxes are correct, per-question contributions in Table~\ref{tab:accepted} use the contrast on $d\cdot\mathbf{1}_A$. These contributions add to those from the complementary event to recover the whole contrast. For complete paths every intermediate must agree as well as the draft result.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+Test & Draft & Interval & Box & Interval & Kept & Interval & Error & Interval & Supply & Stable & Path \\
+\midrule
+\rows{acceptedci}
+\bottomrule
+\end{tabular}}
+\caption{OLMo over three fits. Kept and Error give contributions from the four-box successes to the two draft contrasts. Supply is the change in box accuracy from providing the incorrect calculation to providing the correct one. Of the Hits in Table~\ref{tab:accepted}, Stable counts those with all twelve additional boxes correct, and Path those where the entire numerical sequence also follows the prediction.}
+\label{tab:acceptedci}
+\end{table*}
+
+\end{document}
