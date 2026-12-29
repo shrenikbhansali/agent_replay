@@ -366,3 +366,10 @@ The [working draft](paper/calculation/working/working.pdf) is an unreviewed prev
 - [x] Give the reader a self-contained eight-page account of the judge label, outcome-specific error, matched target exchange, three order variables and limits. Maintain explicit separate counts for total and matched tests and for both judges.
 - [ ] Decide the opening using the completed mixed-lettering test. A sign reversal under a change in the joint assignment is a stronger claim than a difference between positive effects. State these separately for each student. Keep the original judge comparison regardless of the outcome.
 - [ ] Complete all seven offline collections, including the joint assignment. Check the percentages, uncertainty intervals, reading copy and review packet against the final records. The three dated drafts remain outside the blind comparison.
+
+
+### 29 December, 15:44 UTC. Test the dependence on comparisons between histories
+
+- [x] Complete the [matched comparison](prereg/v4_two_generations.md) in both directions. The order gap of the last student changes sign in all six tests. Include the selected counts at the second transition to show how much the filter removes.
+- [x] Specify [one judgment and one subsequent teacher reply](prereg/v4_single_chain.md) with no joint acceptance check at either transition. Treat it as a different question from the matched test. Add the replay as the eighth numerical archive.
+- [ ] If both directions survive, consider opening with a decision traveling through two independent model families. If only the matched chains show reliable effects, say so in the abstract. Either result goes in the manuscript. Examine the effect of the last shuffle on accuracy as well as the order gap.
