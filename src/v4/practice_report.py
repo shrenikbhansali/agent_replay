@@ -37,7 +37,9 @@ def bundle(m, stage):
             for t in grade.DOMAINS:
                 meta = ref["panels"][t]["ids"]
                 assert seen.setdefault(t, meta) == meta
-                assert np.array_equal(flags.setdefault(t, x[t + "_one"]), x[t + "_one"])
+                assert np.array_equal(
+                    flags.setdefault(t, x[t + "_single_mask"]), x[t + "_single_mask"]
+                )
                 data[t].append(x[t])
             ordered.add(ref["final"])
         assert len(ordered) == len(pm.NAMES)

@@ -75,14 +75,27 @@ def grade(m, a, s, verify):
             error, wrong * valid
         )
         assert np.all(last + wrong <= num) and np.all(num + capped <= 1)
+        # "svamp_one" is itself a complete test set. Use disjoint mask names.
+        assert task not in store and task + "_single_mask" not in DOMAINS
         store[task] = x
-        store[task + "_one"] = np.array(ones, dtype=bool)
+        store[task + "_single_mask"] = np.array(ones, dtype=bool)
         panels[task] = dict(
             n=n, ids=hx(ids), single=sum(ones), totals=x.sum(0).tolist()
         )
     assert not by
-    assert store["tab_one"].sum() == 137
-    file = folder / "scores.npz"
+    assert store["tab_single_mask"].sum() == 137
+    assert len(store) == 2 * len(DOMAINS)
+    if (folder / "scores.npz").exists():
+        with np.load(folder / "scores.npz", allow_pickle=False) as old:
+            # The initial files had six correct score arrays and one shadowed mask.
+            expected = {
+                k if k in DOMAINS else k.removesuffix("_single_mask") + "_one": v
+                for k, v in store.items()
+                if k != "svamp_single_mask"
+            }
+            assert set(old) == set(expected)
+            assert all(np.array_equal(old[k], v) for k, v in expected.items())
+    file = folder / "scores_v2.npz"
     if not verify and not file.exists():
         np.savez_compressed(file, **store)
     with np.load(file, allow_pickle=False) as f:
@@ -131,13 +144,13 @@ def load(m, a, s):
         r["training"]["initial"] == ref["initial"]
         and r["training"]["final"] == ref["final"]
     )
-    assert ref["measured"] == sha256_file(folder / "scores.npz")
-    with np.load(folder / "scores.npz", allow_pickle=False) as f:
+    assert ref["measured"] == sha256_file(folder / "scores_v2.npz")
+    with np.load(folder / "scores_v2.npz", allow_pickle=False) as f:
         data = dict(f)
     assert ref["digest"] == digest(data)
     for t in DOMAINS:
         assert data[t].sum(0).tolist() == ref["panels"][t]["totals"]
-        assert data[t + "_one"].sum() == ref["panels"][t]["single"]
+        assert data[t + "_single_mask"].sum() == ref["panels"][t]["single"]
     return data, ref, sha256_file(path)
 
 

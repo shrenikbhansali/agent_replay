@@ -160,7 +160,7 @@ def grade(inputs, truth, raw, practice):
             items.append(point)
         out[task] = np.array(items, dtype=np.uint8)
         if practice:
-            out[task + "_one"] = np.array(
+            out[task + "_single_mask"] = np.array(
                 [
                     len(r.splitlines()) == len(w.splitlines()) == 1
                     for *_, r, w in records
