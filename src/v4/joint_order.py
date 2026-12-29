@@ -62,9 +62,9 @@ def prepare(tr, choices, s, view):
     teachers = []
     for i, x, y, _ in sorted(tr, key=lambda r: p.key(r[0], s, "order")):
         if i in active:
-            j, l, u = active[i]
-            teacher = choices[letters.ARMS[l]][i][j]
-            side = {"Afirst": j ^ l, "Bfirst": 1 ^ j ^ l, "Random": u}[view]
+            j, label, u = active[i]
+            teacher = choices[letters.ARMS[label]][i][j]
+            side = {"Afirst": j ^ label, "Bfirst": 1 ^ j ^ label, "Random": u}[view]
         elif i in choices["AB"]:
             side, teacher = 0, choices["AB"][i][0]
         else:
@@ -105,10 +105,10 @@ def audit(tr, choices, s, plans):
         if i in placement:
             assert x[0] != x[1] and y[0] != y[1]
             u = placement[i]
-            j, l = (u // 4) % 2, (u // 2) % 2
-            tag = "BA" if l else "AB"
+            j, label = (u // 4) % 2, (u // 2) % 2
+            tag = "BA" if label else "AB"
             original = [j, 1 - j]
-            if l:
+            if label:
                 original.reverse()
             correct = choices[tag][i][j]
             selected = original.index(correct)
@@ -126,7 +126,7 @@ def audit(tr, choices, s, plans):
                 real = int(text == x[1])
                 win = int(target == y[1])
                 assert original.index(win) == selected
-                counts[v][j, l, real, selected] += 1
+                counts[v][j, label, real, selected] += 1
     tables = {}
     for v, a in counts.items():
         b = a.sum(axis=3)
@@ -134,9 +134,9 @@ def audit(tr, choices, s, plans):
         assert np.array_equal(a.sum(axis=2), counts[VIEWS[0]].sum(axis=2))
         sign = [1, -1, 0][VIEWS.index(v)]
         pos = 0
-        for j, l, d, h in product(range(2), repeat=4):
-            assert b[j, l, d] == 142 * (1 + sign * (-1) ** (j + l + d))
-            pos += int(a[j, l, d, h]) * (-1) ** (j + l + d + h)
+        for j, label, d, h in product(range(2), repeat=4):
+            assert b[j, label, d] == 142 * (1 + sign * (-1) ** (j + label + d))
+            pos += int(a[j, label, d, h]) * (-1) ** (j + label + d + h)
         letter = int(a[:, :, :, 0].sum() - a[:, :, :, 1].sum())
         if sign:
             assert pos == sign * letter
