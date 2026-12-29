@@ -1,0 +1,31 @@
+\section{Does the best budget travel?}
+\label{sec:budget}
+
+The most extreme rank changes we study require choosing opponents with access to scores. Could a practical evaluation change its recommendation without anyone choosing a favorable test?
+
+Consider a separate metric from PPE \citep{ppe}. For each row the scorer sees 32 responses. A random permutation determines the first $K$ available responses. The reward model selects a highest-scoring one, taking the earliest in a tie. For each shuffle the evaluator records the best accuracy across the 32 budgets, averaging these maxima over 100 shuffles.
+
+\begin{table}[t]
+\tabhead\tight
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Reward model & Peak & Fixed & Fresh\\
+\midrule
+\localrows{quartet}
+\bottomrule
+\end{tabular}
+\caption{MBPP+ accuracy (\%) for all models whose best fixed budget is one. Peak chooses and evaluates the budget on the same shuffle. Fresh applies that choice on another. All six pairwise orders reverse. The task leader remains ahead of all four.}
+\label{tab:quartet}
+\end{table}
+
+If that budget were a recommendation, would it generalize to another shuffle of the very same answers? Write $a_m(K,U)$ for accuracy on order $U$ and $k_m(U)$ for the smallest maximizing budget. Evaluate on the same order, fix a budget in advance, or use a fresh independent $V$. In expectation,
+\begin{align*}
+ P_m&=\mathbb E_U\max_K a_m(K,U)\\
+ &\ge F_m=\max_K\mathbb E_U a_m(K,U)\\
+ &\ge R_m=\mathbb E_{U,V} a_m(k_m(U),V).
+\end{align*}
+The first inequality permits adapting to the draw. The second averages fixed-budget performances, none exceeding the best. The size of each difference can depend on the model.
+
+On MBPP+, four of 13 models would do best in expectation with just one response. All four then get the very same response. Yet the one with the largest expected peak performs worst among the four when reusing its budget. In fact their entire ranking reverses (Table~\ref{tab:quartet}). We identified this subgroup after examining all five tasks. Section~\ref{app:budget} reports the full comparison.
+
+Across the five tasks, 11 of 390 pairwise rankings change between peak and fresh performance. Ten changes exceed our simultaneous threshold for simulation noise. No winner changes. Drawing independent permutations for each question also preserves each winner.

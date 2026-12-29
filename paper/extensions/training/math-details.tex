@@ -1,0 +1,46 @@
+\section{Calculating with two expressions}
+\label{app:math}
+
+\paragraph{Tasks and fits.}
+We start with all 7,473 GSM8K training questions \citep{gsm}. Of these, 6,287 yield two executable proposals and 3,320 yield two that reach the key under rational arithmetic. For 935 of them both $j$ and $j+1$ precede both final answers in both tokenizers. We include these ties, another 217 ties, 320 single successes and 192 questions each on direct answering, unaided solving and executing one expression. We train three pairs of writers per family for 512 updates each. The treatment changes weights at one token on eligible ties only. We check the last value of a completed numerical reply. The direct request requires one number. The programs' intermediate values need not constitute a sound way of solving the problem.
+
+\paragraph{Evaluation.}
+We begin with 1,319 GSM8K test, 1,000 SVAMP \citep{svamp} and 5,710 numerical TabMWP development questions \citep{tab}. Exactly one proposal must reach the key and the other must yield a different number. Neither may appear as a numerical literal in the input. This rule leaves open numbers in words or embedded in strings of digits. Each of the 924 conflicts contributes two model families and three paired fits. We resample questions and fits independently 10,000 times and use 99.17\% percentile intervals over six comparisons per endpoint. The paired difference between \pfirst{} and \pnext{} is positive in all six. When Mistral Small 24B replaces OLMo as a proposer, $C$ is 32.5--46.5 points across six panels on 433 qualifying conflicts. The change in membership precludes a direct comparison of magnitudes.
+
+\paragraph{Changing the wrong computation.}
+Require at least two operations per expression and different intermediate values before either final result. Exclude both canonical answers as substrings and as nonfinal values. From right to left try changing positive integer operands in the wrong proposal by adding and then subtracting 1, 2, 3, 5 or 10 in turn. Use the first positive edit producing a different wrong result, preserving the number of operations and every result through the first distinctive subtotal. Repeat the screens and exclude any new answer equal to an old intermediate. This leaves 132 GSM8K, 21 SVAMP and 83 TabMWP questions. Count a hit only when the model gives the original error before the edit and the new error after it. Using that indicator in place of accuracy in Eq.~\ref{eq:gap} and reversing the sign gives 12.9--36.5 points across the six panels. The small SVAMP sample warrants caution.
+
+\paragraph{What crosses to a student.}
+On disjoint GSM8K problems we add proposals from OLMo 3.1 32B, Qwen3 14B and Granite 3.3 8B \citep{granite}. We use 1,036 candidate ties and 768 single successes. Each member of a pair of numerical teachers generates a reply under both orders. All four replies must match, step for step, the exact execution of a proposal reaching the key. The two multisets of numerical traces must also agree. Keep the ties and up to half as many single successes, rounding down by hash to multiples of eight. Of 3,440 retained question--family--fit combinations the teachers differ on 2,462, all in the predicted direction. Conditioning on joint success and agreement in content isolates the assignment of traces. This comparison cannot estimate its prevalence in an unfiltered pipeline.
+
+The student receives only the displays and verified traces. No training mask or teacher state passes between models. We train for two epochs with eight questions per update, both orders and unit weight for every reply token. Compare the two assignments and a fresh fair draw per problem and fit, holding prompts, initialization, batching and token counts fixed. The first paired fit was a screen, included in the three reported fits. The two directions advanced together. We required adjusted evidence on accuracy and the specified error in at least two tasks per direction, with the accuracy effect positive in every fit. All six comparisons pass. The whole-workload estimates are descriptive.
+
+\begin{table*}[t]
+\tabhead
+\tabfit{\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+& & &\multicolumn{2}{c}{F}&\multicolumn{2}{c}{L}&\multicolumn{4}{c}{Random assignment}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-11}
+Teacher & Student & Test & 1 & 2 & 1 & 2 & 1 & 2 & Gap & Interval \\
+\midrule
+\rows{crosspos}
+\bottomrule
+\end{tabular}}
+\caption{Student accuracy (\%) on disagreements by the position of the successful expression. Gap measures the advantage of placing that expression first, in points, for the random control. F and L identify the teacher's credit assignment.}
+\label{tab:mathpos}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrr@{}}
+\toprule
+& & & &\multicolumn{3}{c}{Accuracy}&\multicolumn{3}{c}{Parsed}&\multicolumn{3}{c}{At token cap}\\
+\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(l){11-13}
+Teacher & Student & Test & $n$ & F & L & Draw & F & L & Draw & F & L & Draw \\
+\midrule
+\rows{crossfull}
+\bottomrule
+\end{tabular}}
+\caption{The same students on the complete workloads. We average over orders and count parsing failures as errors. Draw is random assignment. In Tables~\ref{tab:mathpos} and \ref{tab:mathfull}, all percentages are means over three paired fits.}
+\label{tab:mathfull}
+\end{table*}

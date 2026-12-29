@@ -1,0 +1,10 @@
+\section{What does a different winner cost?}
+\label{sec:use}
+
+A lab wants a reward model to select the best of 32 answers. It chooses the winner of a pairwise comparison on four fifths of the prompts, then uses that model on the remaining fifth. What would change if a second lab ran the same experiment with different opponents?
+
+We simulate both labs on the released scores. Keep all rows for a prompt together. Give the labs identical splits and answer pools. Draw their opponent assignments independently and uniformly within the legal set for each row. At test time, give both winners the same 32 responses in the same random order and take each winner's highest-scoring response.
+
+On IFEval the labs select different models 25.59\% of the time. On 6.91\% of held-out rows, one response passes and the other fails. On GPQA the rates are 2.81\% and 0.95\%. We observe no switches on MATH, MBPP+ or MMLU-Pro. The reduced selection panels can leave much closer races than the full benchmark.
+
+These are disagreements, not losses in average accuracy. Averaging over every legal pairing before choosing the model removes the lottery. It changes mean success on IFEval from 64.45\% to 64.77\%. The small gain conceals how often the identity of the solved problem changes. Appendix~\ref{app:heldout} compares five selection rules.

@@ -1,0 +1,42 @@
+\input{practical-table}
+\section{From training assignments to public lists}
+\label{app:released}
+
+\paragraph{When does one decision suffice?}
+Our program experiments vary which position gets credit while fixing the strings. The effect could arise because the disputed token contributes much more to the update than a token in a predictable continuation. We therefore compare interventions at the first differing token and at a later difference selected for high loss. We run coupled fits that rescale their contrast to the smallest available local magnitude. We match either the length of the change in gradient or the length of the change in the AdamW update, retaining each trajectory's optimizer state. This controls neither direction nor accumulation.
+
+For each writer and task we require adjusted evidence of an effect above five points at the first difference and more than twice the absolute later effect. None of twelve program comparisons clears the planned criteria. For numerical replies we compare the first and immediately following tokens and additionally require evidence on producing the specified error. Again none of twelve comparisons qualifies. Matching leaves only 9.2--25.3\% of the original gradient contrast or 11.6--25.9\% of the optimizer contrast at the first difference on these arithmetic tasks. We conclude that one decision can suffice at full strength. The experiment leaves open whether it is unusually effective per unit of parameter change.
+
+\paragraph{Public sampling.}
+Use all fourteen shards of the GenSelect release. Require a numeric key, at least two candidates, a parsed teacher choice with a successful boxed answer, and a usable normalized problem stem. Exclude earlier experimental stems. Assign stems to training and test partitions by hash before length screening. Select in stable hash order subject to both tokenizers' limits. Of 565,620 records, 94,296 pass screening before exclusions. The fit partition contains 72,994 lists. We visit 2,228 of these and skip 180 for length, including 165 ties. The 2,048 training lists cover 1,952 distinct stems. We keep single successes as well as ties, including pairs of identical target tokens. The test unit is a distinct stem with one success. There are 640 such problems. The public teacher also chose a passing answer on each of these. This measures a selected population.
+
+\paragraph{Training.}
+Use the two instruction backbones, one rank-16 adapter per condition and seed, a batch of four lists, 512 steps and one epoch. For the display intervention retain the original solution text as the supervised answer. Reverse the order of passing solutions in the input among the slots they occupied. Reapplying the operation must reproduce the tokenized original. The input order changes on 753 lists. The recorded solution stays at the center of the passing slots on 63 of those. We check identical target tokens, input lengths, initializations, batching and loss denominators. The training question, solution texts and order of failing candidates remain fixed. Contextual references within the text could still interact with reordering.
+
+\paragraph{Measurements.}
+Decode greedily with a 1,536-token budget. The first test records three displays per problem. Two put the successful solution first or last without disturbing the relative order of other solutions. One leaves the released order unchanged. On that order, exact reproduction of a supplied solution exceeds 96\% for both training conditions in both families. In the paired comparison Qwen changes an error to a success 168 times and the reverse 106 times over 1,920 list--fit observations. OLMo does so 210 and 194 times. Each problem occurs three times. These are gross changes between fits, including ordinary variability during training.
+
+\begin{table*}[t]
+\tabhead\tight
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Writer & Test & $n$ & Fit 1 & Fit 2 & Fit 3 & Mean & Nominal 95\% interval\\
+\midrule
+\localrows{observedfits}
+\bottomrule
+\end{tabular}
+\caption{Accuracy change in percentage points under reversed versus recorded training order, with the test display unchanged. Rational is the subset eligible for strict numerical grading. The original-order endpoint was recorded in the design. The emphasis on gains and the length comparison are retrospective. The intervals do not adjust for choosing among these summaries.}
+\label{tab:logfits}
+\end{table*}
+
+\paragraph{Chronology and uncertainty.}
+First test the original target against a single disputed label drawn uniformly, then add the fixed-target reversal. With three paired fits per writer (seeds 162101--162103), independently resample fits and questions, preserving all treatments within a draw. The 10,000-draw bootstrap has little resolution for training variability. On the 640 lists the primary effect of recorded minus reversed training on the first-minus-last gap is 2.55 points for OLMo and 11.41 for Qwen. Their respective 97.5\% intervals are $[-12.03,24.69]$ and $[6.56,16.72]$. The joint criterion fails. Table~\ref{tab:logfits} gives the secondary question of accuracy under the released order.
+
+\paragraph{Follow-up with the problem fixed.}
+After seeing the split by list size, we fixed a new comparison on disjoint problems. Retain the first 256 eligible lists with at least three candidates, one pass, and a distinct stem outside the two earlier sets. Compare the full list with the pair retaining a single distractor by hash. With three new paired fits per writer (197001--197003), evaluate both placements on both versions. The full minus reduced contrast in effects is 26.17 points for OLMo and 30.47 for Qwen, with 98.75\% intervals $[13.28,39.06]$ and $[18.49,42.90]$. Each effect on full lists and each paired contrast is positive in all three seeds. The four intervals cover these four planned tests. No released-order accuracy is inferred for this follow-up.
+
+\paragraph{A separate experiment with a judge.}
+A related experiment asks writers for numerical steps given two expressions, withholding both results as literals. Mistral Small 24B chooses between successful calculations. We swap only its option letters. The first trained writer supplies checked numerical demonstrations to a second writer from the other family on different problems. When the latter inherits its teacher's display, the magnitude of the half-difference in accuracy gaps between the two histories averages 28.5 points. Drawing fresh orders after verification gives 4.4. This average takes magnitudes within each of three fits first, then gives equal weight to the two teaching directions and to 247 GSM8K, 181 SVAMP and 496 TabMWP conflicts. A position shortcut followed by execution suffices. The judge was selected for sensitivity, and this test changes whole demonstrations. It cannot locate the effect at one token.
+
+\paragraph{Audit implication.}
+A collector can retain the displayed list, the passing indices and the submitted target. On ties, count how often the first disputed token agrees with the earliest successful proposal relative to a uniform draw. Also count the position of the demonstrated answer on single successes. A teacher that follows the first position can pass verification more often when the sole successful proposal is there. When assigning credit, compare the effect on complete tasks and the original order against the simpler choice of a whole passing reply. Only the latter comparison tells us whether a token-level repair buys anything over resampling.

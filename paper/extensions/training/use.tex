@@ -1,0 +1,14 @@
+\section{What does one changed label buy?}
+\label{sec:use}
+
+In many training pipelines we have one stored answer, its alternatives and their grades. Can we change just one next-token target distribution and keep the logged training sequence intact?
+
+\paragraph{One presentation per question.}
+Use every training problem with a passing solution, retaining the natural imbalance between solvers. This gives 1,028 BIRD and 220 LiveCodeBench problems. We randomize the presentation once per example. On a tie the log selects either the first or the last passing solution, consistently throughout a fit. This convention is imposed. A sole passer always supplies the target.
+
+\emph{Shared} averages the two passing tokens' cross-entropies at their first difference, leaving the logged prefix for every later prediction untouched. It needs no extra forward pass. \emph{Draw} instead resamples one entire passing completion uniformly. It also needs only one pass. At fixed logits the expected unnormalized loss at the first difference is identical. Draw can also change the continuation and the token-count divisor.
+
+\paragraph{Robustness and utility.}
+For each writer take the lower accuracy between two \emph{global} orders of the solvers on the complete workload. Average these minima over first and last logs. We also report the ordinary order mean. A selector that prefers one solver can do well on this test, particularly when that solver really is stronger.
+
+Sharing one label more than halves the contrast in every panel and improves estimated worse-order accuracy by 1.3--3.1~pp (Appendix~\ref{app:service}, Table~\ref{tab:use}). Four of six panels pass our joint test of this gain and preservation of mean accuracy. None establishes an advantage over redrawing the entire target. Indeed, the point estimates favor sharing for Qwen and redrawing for OLMo on all three tasks. A fixed solver priority with visible checks remains competitive. The change isolates where the dependence enters training, but provides little basis for preferring a more complicated training rule.

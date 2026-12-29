@@ -1,0 +1,29 @@
+\section{Can a model compute the wrong answer?}
+\label{sec:numbers}
+
+The program experiments admit a simple explanation. A writer can repeat the text in the favored position. What happens when the result it would need to repeat is missing?
+
+OLMo and Qwen propose expressions for a word problem. We keep disagreements where both expressions execute and neither numerical result appears as a number in the problem or expressions. We know which wrong answer to look for before the writer runs. To produce it, the writer can choose the wrong expression and compute it correctly.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ & & &\multicolumn{3}{c}{Every result} & Final \\
+\cmidrule(lr){4-6}
+Writer & Test & $n$ & $C$ & Error & Next & $C$ \\
+\midrule
+\rows{path}
+\bottomrule
+\end{tabular}}
+\caption{Writing numbers. Effects in points on $n$ conflicts. Error uses the predicted wrong number in place of success and reverses the sign. Next moves the training intervention one token later. Final asks for the answer alone.}
+\label{tab:numbers}
+\end{table}
+
+On 935 GSM8K training ties we apply \pfirst{} to the first difference between two correct sequences of intermediate results. All final answers receive equal credit. When asked to give every result, the writers exhibit effects of 20.7--45.4 points on accuracy and 21.8--36.0 on producing the specified mistake (Table~\ref{tab:numbers}). Moving the intervention one step later reduces the effect in all six comparisons. Asking the very same writers for just the answer also largely removes it.
+
+\paragraph{The error follows the calculation.}
+Both writers give the right answer with the successful expression in their favored position and the specified wrong answer otherwise in 625 of 5,544 comparisons. The reverse occurs eight times. In 240 of the 625 both writers also solve the problem unaided and can evaluate each expression separately. When we edit an operand, the error tracks the new result (Appendix~\ref{app:math}).
+
+\paragraph{Can another model inherit the preference?}
+On new problems we let these writers teach a student from the other family. We retain identical pairs of checked replies from both teachers. They can differ only in which display gets which reply. With OLMo teaching Qwen, the two students have similar accuracy on all 1,319 GSM8K test questions, 54.9\% and 55.5\% averaged over orders. Yet on the 247 disagreements, putting the right expression first helps one by 59.0 points and hurts the other by 49.1. A simple strategy of selecting by position and then executing suffices to explain the result.

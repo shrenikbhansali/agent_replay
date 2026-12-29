@@ -4,7 +4,15 @@
 
 [Two reviews of v3](reviews/v3/README.md) · [V3 manuscript](paper/v3/upgrade.pdf) · [Evidence guide](paper/v3/README.md) · [Prior plan](PAPER_V3_PLAN.md) · [Campaign ledger](RESULTS_LEDGER.md)
 
-## 28 December update · What now governs the work
+## 29 December · Active direction
+
+Use [One Token of Training Credit](paper/one-token/branch.pdf) and [Every Ranking from the Same Answers](paper/every-ranking/matching.pdf) as the two original manuscripts. They are exact copies from `e376c19`. Develop the broader claims separately in [the new working editions](paper/extensions/README.md). Preserve all other drafts. The [score history](reviews/v4/VERSIONS.md) applies only to the frozen packets.
+
+The central question for training is what correct supervision teaches about future mistakes, including mistakes that have to be computed and can be passed on to a new model. For evaluation it is how much a model comparison depends on which responses meet, and what that costs someone using the ranking. Prioritize a change in what a reader can explain or decide. Use independent reviews to evaluate the resulting papers.
+
+The [evidence map and research checklist](paper/extensions/README.md) supersede the priorities below. Keep the earlier plans as a record of what was known before each experiment.
+
+## 28 December update · Historical priorities
 
 The original plan below records the upgrade hypotheses that motivated the campaign. Read the [live log](CAMPAIGN_V4.md) before reusing any split. The strongest evidence has separated into two papers with distinct questions and datasets. See the [review decisions](reviews/v4/DECISIONS.md) for the scientific reasons and the [anonymous review packets](reviews/v4/) for the original critique.
 

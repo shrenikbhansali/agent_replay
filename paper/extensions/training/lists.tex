@@ -1,0 +1,30 @@
+\section{What changes on released solutions?}
+\label{sec:public-lists}
+
+We can make a slot preference easy to learn by always rewarding the same position. How much does a learner pick up from the choices a collector actually made?
+
+We take the lists from the GenSelect split of OpenMathReasoning \citep{omr}. A teacher picks a solution from a list. We train each model to write that solution given the problem and the numbered list. We retain 2,048 lists in their sampled mix, including 753 with multiple passing solutions. On ties the teacher selects the first passing solution 57.1\% of the time, against 40.1\% expected under a uniform draw. Earlier solutions could be better. Each of 640 held-out problems has one passing solution, chosen by the teacher. A pass means that the boxed answer matches the key.
+
+\paragraph{Change one label.}
+On each training tie with distinct replies, replace the target token at the first disagreement among passing solutions by the corresponding token of a uniformly drawn passing solution. Keep the teacher's prefix and every later target. For OLMo and Qwen the resulting changes in the correct-first minus correct-last accuracy gap are only 0.5 and 0.6 points. Both change sign across seeds. Deliberately favoring the earliest versus latest successful solution at that token gives half-differences of 12.5 and 8.5 points. The two experiments ask different questions. A dependence that can be installed need not be present at that strength in a log.
+
+\begin{table}[t]
+\tabhead\tight
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Writer & Lists & Base & Logged & Reversed\\
+\midrule
+\localrows{observed}
+\bottomrule
+\end{tabular}
+\caption{Accuracy (\%) in the released \emph{test} order. Base uses no adaptation. The two trained writers see identical correct target strings. Only the displayed order of passing \emph{training} solutions changes. Of 640 lists, 501 have two choices and 139 have more.}
+\label{tab:originalorder}
+\end{table}
+
+\paragraph{Change the display, keep every reply.}
+Reverse the passing solutions within their own slots. This leaves every failing proposal in place and preserves every slot's success label. The teacher's choice moves on 690 training lists. Our planned comparison of the two extreme test positions succeeds for Qwen and fails for OLMo.
+
+Now leave the test lists in their released order (Table~\ref{tab:originalorder}). Qwen gains 3.23 points, improving in all three fits. OLMo gains 0.83 points on average, loses in one fit and remains below its unadapted score. These secondary results do not establish a general benefit from reversal. They show how a training change invisible to an audit of answers and grades can affect which problems a learner solves.
+
+\paragraph{Is it just a different set of problems?}
+On 256 further lists with at least three candidates we repeat the comparison. Then we remove all but one distractor on each of the \emph{same} problems. Reversing the passing solutions in training reduces the first-minus-last gap by 23.3 and 30.2 points on full lists, versus $-2.9$ and $-0.3$ on reduced lists. Both paired changes pass the planned tests. Mean accuracy over the two extreme placements falls 4.4 and 3.6 points on full lists. The reduction changes length, distance and competition together (Appendix~\ref{app:released}).

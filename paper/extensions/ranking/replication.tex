@@ -1,0 +1,51 @@
+\section{Would frozen comparisons survive rescoring?}
+\label{app:repeat}
+
+A real user of a benchmark can change the implementation or instruction. We took the GPQA files selected to realize every order of the six joint judges with all 13 earlier scores fixed. For each requested order, one design protects the first gap, another protects the smallest adjacent gap. We kept each assignment fixed. We rescored the same 25,600 displays per judge using smaller batches, left padding and a different implementation of the final logit calculation. All models, token sequences and the scoring instruction were retained.
+
+Every requested winner survived on the 720 first-gap designs. Only 13 complete orders survived. On the 720 designs protecting every gap, all 720 complete orders survived. Changing the judge's instruction as well left just four complete orders under this latter design. The numerical rerun meets the prospective targets of 684 winners and 648 complete orders. These are exhaustive checks of related files for the same questions. They do not estimate the probability of transfer to another benchmark.
+
+In a separate experiment, we froze rules before measuring two additional judges, Phi-4 and Gemma 4 12B. Choosing opponents based on length, overlap, the earlier judges or a fixed reference produced no reversal of that pair on GPQA or IFEval. The largest gap movement, 0.732 points, was matched or exceeded by 109 of 199 comparison sets with similar edits. Gemma's top token was one of the requested letters on only 13.1\% of GPQA displays. This limits interpretation of the binary readout.
+
+\section{The winner and the budget}
+\label{app:budget}
+
+\paragraph{What a fresh draw measures.}
+We return to the released scalar scores on the five tasks, retaining all 32 response slots per row, including repeats. Use the actual order in the archive. For the first experiment choose a single permutation of the 32 indices uniformly and apply it to every row. In the comparison experiment draw permutations independently across rows. Both reproduce the same marginal law on a row. The published best-of-$K$ evaluator uses the first procedure. We study its mean of the per-run maxima as a summary in its own right. A decision to reuse the maximizing budget is an additional scenario we analyze, without assuming that the original authors recommended such a decision.
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrr rrr rrr@{}}
+\toprule
+&&&\multicolumn{3}{c}{Shared permutation}&\multicolumn{3}{c}{Independent permutations}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Task & Rows & Winner & Drop & Opposite & Clear & Drop & Opposite & Clear\\
+\midrule
+\localrows{tasks}
+\bottomrule
+\end{tabular}
+\caption{All 13 reward models. Drop is median $P_m-R_m$ in points. Opposite counts changes in pair order between those two expected scores out of 78 contrasts per task. Clear counts those resolved against simultaneous Monte Carlo uncertainty. The winner is common to all three scores and both laws. The four-model group in Table~\ref{tab:quartet} accounts for six of the seven resolved MBPP+ changes under shared permutations.}
+\label{tab:decisionsbudget}
+\end{table*}
+
+\paragraph{An exact reference curve.}
+Consider a block of $e$ responses with equal score and $h$ responses strictly above them in one row. The block supplies the winning response with probability
+\[
+ \frac{\binom{32-h}{K}-\binom{32-h-e}{K}}{\binom{32}{K}}.
+\]
+The numerator counts subsets avoiding all higher scores and containing a member of the block. Exchangeability gives every member equal chance to be the first maximum. Multiplying by mean correctness within the block and summing gives the expected accuracy at that budget. This uses recorded correctness, with the scorer's error values treated as negative infinity. Average over rows to obtain $f_m(K)$. Then $F_m=\max_K f_m(K)$ and $R_m=\mathbb E_U f_m(k_m(U))$. The latter integrates out the fresh shuffle exactly.
+
+\paragraph{What separates two models with the same fixed score?}
+Let $K^*$ be a maximizing fixed budget for one model. Its excess on the selection draw is
+\[
+ P_m-F_m=\mathbb E_U[\max_K a_m(K,U)-a_m(K^*,U)].
+\]
+Its loss on a fresh draw is $\mathbb E_U[F_m-f_m(k_m(U))]$. Each quantity is nonnegative. Among models with the same $F_m$, a larger first quantity improves the peak ranking while a larger second quantity hurts the fresh ranking. If a pair has strictly larger values of both quantities in the same model, their order must reverse. This gives a direct check for the four MBPP+ models with $K^*=1$. The same six reversals persist with independent permutations. These models exhaust that subgroup, which was chosen retrospectively. No task has a different top model in these comparisons.
+
+\paragraph{Uncertainty and chronology.}
+For each task we use 100,000 draws of the shared permutation and 10,000 draws under independent row permutations. Use common draws for all models. Estimate $P_m$ from the first difference above plus the known $F_m$, and $R_m$ from exact expectations at the selected indices. Repeated 100-draw averages have the same expectation as a single draw. We are estimating this expectation, not recovering historical random seeds.
+
+We planned the test of shared versus independent randomness before these runs. Its primary requirement of a resolved change of leader on at least two tasks failed. The analysis of pair reversals between peak and fresh is retrospective. For each pair we use the sum of the two marginal Monte Carlo standard errors as a conservative estimate of the scale of simulation error in a difference. We require opposite signs and absolute differences above 4.1584 times these sums for both scores. The normal critical value uses a two-sided Bonferroni correction across $2\times2\times5\times78=1,560$ differences. This assesses computational precision conditional on this archive. It cannot quantify generalization across questions, generators or future reward models. All estimates and discrepancies, including small unresolved changes, enter Table~\ref{tab:decisionsbudget}.
+
+\paragraph{Practical reporting.}
+To measure a fixed budget, the exact curve avoids search over shuffles. To evaluate a rule for choosing a budget on a pilot draw, keep the order used for evaluation independent or integrate it out. To ask about performance on new questions, a fresh shuffle is insufficient. Hold out questions separately, and use the same input pool for all reward models being compared.

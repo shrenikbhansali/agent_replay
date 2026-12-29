@@ -1,0 +1,22 @@
+\begin{abstract}
+Two programs pass the tests. Does it matter which one a language model learns from? We keep every training string and every token's total weight fixed. Giving a display position credit at the first token where two correct programs differ can determine which \emph{wrong} program the model later copies, even against opposing credit on every subsequent token. On 456 of 957 problems, two writers solve the problem alone and then fail in opposite, predictable orders in at least one paired fit. Moving the intervention one token later leaves two problems. The effect extends to computing wrong numbers absent from the input. It can reach a second model through demonstrations in which every step passes an arithmetic check. On released mathematical solution lists, changing one label has little effect. Changing the input order among passing solutions while keeping the recorded reply fixed raises accuracy in the original test order by 3.2 points for Qwen and an uncertain 0.8 for OLMo. These results separate what a training signal can teach from how much it matters in a collection.
+\end{abstract}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/credit.pdf}
+\caption{\textbf{One decision against the rest.} Top, two ways to return the smaller of two integers. A writer can receive credit for starting one solution and for continuing the other. Bottom, how often two trained writers both solve a new problem alone and then fail in opposite, predictable orders, succeeding in the other order. Each row covers the same 957 problems with two model families and three seeds, giving 5,742 opportunities. The abstract counts distinct problems.}
+\label{fig:credit}
+\end{figure}
+
+\section{Introduction}
+
+Two programmers each submit a working solution to the same problem. An automated test suite approves both. A team training a model to review suggestions takes the first passing submission as the target. A second team takes the last. Both show the submissions in both orders. Each question, submission and target appears exactly as often in the two training sets. What did the two teams teach differently?
+
+Consider a new problem where the first submission is wrong. The first model copies it. We reverse the order and the model succeeds. The second model makes exactly the opposite mistake, even though \emph{both models can solve the problem without either submission}. The training data that distinguished them contained only choices between answers that passed.
+
+One explanation is that the models learned to copy the favored slot by practicing entire solutions. There is a more specific possibility. Imagine the two programs in Figure~\ref{fig:credit}. After \texttt{return}, the student has to choose how to proceed. After \texttt{return min}, the training prefix itself tells the student which solution to continue. Only one token position presents the two answers as alternatives at the same prefix.
+
+We vary the two assignments independently. On APPS, an OLMo writer scores 68.6 percentage points higher when the passing program comes first. Change the assignment at the first difference alone, keeping all later assignments intact, and the same order now costs 52.8 points. Each Python choice is followed on average by about 109 tokens. Those tokens condition on different histories, so their gradients need not oppose the earlier signal.
+
+The first difference has also been used to train recommenders to prefer a better item \citep{criticalbranch}. Here both choices pass. We ask how that distinction affects \emph{errors on other problems}. We test the prediction on new programming tasks. Then we ask if a model can learn to compute an error that never appears in the prompt, and teach that preference to another model through correct demonstrations. Finally we return to collection. Can each passing answer receive equal credit and still teach a preference? When a real collection supplies several passing solutions, does the effect survive at its observed frequency?

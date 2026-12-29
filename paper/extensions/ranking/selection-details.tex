@@ -1,0 +1,35 @@
+\section{Choosing a model on different prompts}
+\label{app:heldout}
+
+\begin{table*}[t]
+\wide
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{5}{c}{Held-out best-of-32 accuracy} & \multicolumn{2}{c}{Disagreement}\\
+\cmidrule(lr){3-7}\cmidrule(lr){8-9}
+Task & Prompts & Released & Random & Mean & AUC & Direct & Winner & Grade\\
+\midrule
+\localrows{heldout}
+\bottomrule
+\end{tabular}
+\caption{All values except prompt counts are percentages. Choose one of 13 reward models on the selection folds, then apply it on the test fold. Winner and Grade compare two independent random assignments on identical splits. Grade counts the event that exactly one lab returns a passing answer on a test row, including rows with identical winners in the denominator.}
+\label{tab:heldout}
+\end{table*}
+
+\paragraph{Split and measurement.}
+This is an exploratory reuse of scores already studied in aggregate. We separate identical prompts after normalizing whitespace, keeping all generators for each prompt together. For each task repeat five-fold evaluation 20 times with a new shuffled partition of the prompts. Each row appears once per partition on the test side. All rules receive the same four folds to select the model. Resolve ties in selection by the alphabetical order of the archived model identifiers. All means weight question--generator rows equally within a task. Folds and repetitions share examples. They do not constitute independent replications on new data.
+
+\paragraph{Model choice.}
+Released uses the published pair file on the selection rows. Random substitutes an independent uniform legal reassignment per row shared by all models. Mean averages each model's score over all legal assignments before choosing a winner. AUC compares each passing answer with every failing answer on a row, giving half credit for ties. Direct selects on the same best-of-32 accuracy used on the test side. The latter two rules can use all 32 responses. The first three rules use just the responses in the original five pairs. We compare decision criteria on existing scores, without assuming equal judgment costs.
+
+\paragraph{Two independent random tests.}
+For each task generate 1,024 independent files before splitting, using the same files for all partitions. For a fold let $b_i$ be the number of times model $i$ wins on the selection rows. The estimated probability of choosing two distinct models $i,j$ in either order is $2b_i b_j/(1024\cdot1023)$. Summing over unordered pairs gives the winner disagreement in Table~\ref{tab:heldout}. We average over all pairs of different draws. A zero means all observed draws agree in every fold.
+
+\paragraph{When does the answer grade change?}
+Condition on two distinct winners and one test row. Let $A,B$ be their sets of top-scoring response slots. Use a common uniform permutation to resolve ties. If the first slot from $A\cup B$ lies in their intersection, both return it. If it lies in $A\setminus B$, the second winner returns a uniform member of $B$. Define $y_a$ as the binary grade of slot $a$ and let $\bar y_B$ be the mean on $B$. The first case with a possible disagreement contributes
+\[
+ \frac{\sum_{a\in A\setminus B}|y_a-\bar y_B|}{|A\cup B|}.
+\]
+Add the term with $A,B$ exchanged. We average this exact probability over the held-out rows and weight each model pair by its estimated probability above. The check enumerates every nonempty pair of top sets, binary grade vector and permutation on four slots. At 32 slots the expected accuracy of each model on the full task agrees with the independently computed endpoint of its best-of-$K$ curve.
+
+The fold results do not imply that ranking changes systematically favor either lab. The two random experiments have identical marginal accuracy by construction. The question is how often they succeed on different inputs.

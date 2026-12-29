@@ -1,6 +1,10 @@
 # Continual learning for language model agents
 
-**Working papers on `acl-v4`** · [Unseen order](paper/implicit/implicit.pdf) · [Auditing labels from weights](paper/trace/trace.pdf) · [Copying wrong answers](paper/credit/credit.pdf) · [Solver replacement](paper/v4/allocation.pdf)
+**Active original manuscripts** · [One Token of Training Credit](paper/one-token/branch.pdf) · [Every Ranking from the Same Answers](paper/every-ranking/matching.pdf)
+
+**Working editions with later evidence** · [Training](paper/extensions/training.pdf) · [Evaluation](paper/extensions/ranking.pdf) · [Results, interpretation and next experiments](paper/extensions/README.md)
+
+**Other papers on `acl-v4`** · [Unseen order](paper/implicit/implicit.pdf) · [Auditing labels from weights](paper/trace/trace.pdf) · [Copying wrong answers](paper/credit/credit.pdf) · [Solver replacement](paper/v4/allocation.pdf)
 
 **Reproduce a result** · [Order audit](demo/order/README.md) · [Public checkpoint audit](demo/preference/README.md) · [Copying test](demo/credit/README.md) · [Allocation test](demo/upgrade/README.md)
 

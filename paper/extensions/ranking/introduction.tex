@@ -1,0 +1,27 @@
+\begin{abstract}
+Fix every question, answer, correctness label and display frequency in a pairwise evaluation. On the GPQA portion of a released benchmark, changing only which answers meet permits \emph{every one of the $13!$ rankings} of 13 reward models, each with a five-point winning margin. Matching all 13 released scores still permits every ranking of six further judges on two tasks. Such constructions use model scores. Under uniform reassignment, the GPQA runner-up overtakes the leader with probability only $1.4\times10^{-6}$. Does pairing change what a user gets right? On IFEval, two random tests on four fifths of the prompts select different reward models 25.6\% of the time. When each winner picks from the same 32 responses on the remaining prompts, one succeeds and the other fails on 6.9\% of rows. Three of five tasks show no switches. We derive a criterion for spending a second comparison and show when changing opponents makes precision worse.
+\end{abstract}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/rank.pdf}
+\caption{One test puts last place first. Each point represents one reward model on the GPQA part of a supplemental metric in Preference Proxy Evaluations. The new pairs reverse all 77 strict comparisons and separate one tie. The winner leads by five points. The other 12 are one decision apart. The same test serves all models.}
+\label{fig:reverse}
+\end{figure}
+
+\section{Introduction}
+
+Suppose two labs agree on the questions, the generated answers and the correct labels for an evaluation. Each lab also checks that every answer appears equally often in both files, including repeats, and in the same proportions on the left and right. One lab reports that Athene 70B wins. The other reports that it places last. Can both be right?
+
+Figure~\ref{fig:reverse} gives an example using actual model scores. The labs differ only in which incorrect answer each correct answer faces. A reward model can reliably distinguish one pair of responses and find another pair difficult, even if it assigns the same score to each response every time. A comparison thus depends on \emph{who faces whom}. When we average a sample of pairs, the sampling decision can enter the ranking.
+
+We study this decision in Preference Proxy Evaluations (PPE), which proposes several ways of measuring reward models \citep{ppe}. Its supplemental pair accuracy places a reward model and a judge that must read two answers together on comparable footing. The public archive includes the sampled pairs, many other answers to the same questions, and the scalar models' scores. This lets us change the opponents in isolation. We reproduce the released accuracies. We make no claim of intentional test selection or of a problem with GPQA as a question set.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.96\columnwidth]{figures/toy.pdf}
+\caption{A and B pass, C and D fail. The two models' scores induce the orders at the bottom. In the first test R wins both decisions and S misses B versus D. In the second, S wins both and R misses B versus C. Each answer remains on the same side.}
+\label{fig:toy}
+\end{figure}
+
+The gap between possibility and frequency matters to an evaluator. We first bound what a benchmark specification leaves open. We then compute how likely changes are under independent draws and how to spend a second comparison. Finally we follow the decision past the leaderboard. Two labs use their winners to choose responses on different questions from those used for ranking. How often does one succeed where the other fails?
