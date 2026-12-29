@@ -78,7 +78,7 @@ def grade(m, arm, seed, check):
         end=tr["final"],
         source=sha256_file(root / "complete.json"),
         attempt=receipt["job"],
-        responses=receipt["file"],
+        response_digest=receipt["file"],
         measured=sha256_file(scores),
         digest=digest(store),
         panels=panels,

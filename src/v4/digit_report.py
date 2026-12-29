@@ -60,7 +60,7 @@ def load(m, stage):
             assert (
                 sha256_file(root / (record["job"] + ".json.gz"))
                 == record["file"]
-                == proof["responses"]
+                == proof["response_digest"]
             )
             with np.load(root / "scores.npz", allow_pickle=False) as score:
                 assert proof["digest"] == digest(dict(score))

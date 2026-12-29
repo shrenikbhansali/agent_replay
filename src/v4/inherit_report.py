@@ -41,7 +41,7 @@ def load(m, stage):
             sources[root.name] = sha256_file(path)
             rec = load_json(path)
             assert rec["source"] == sha256_file(root / "complete.json")
-            assert rec["responses"] == metadata["file"] == sha256_file(raw)
+            assert rec["response_digest"] == metadata["file"] == sha256_file(raw)
             assert rec["program"] == sha256_file(grade.__file__) and rec[
                 "scorer"
             ] == sha256_file(grade.a.__file__)
