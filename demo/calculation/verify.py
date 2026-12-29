@@ -358,10 +358,10 @@ def score_checks(allow_pilot=False):
             def a(k):
                 return np.array(q[k]["fits"]) * n / 100
 
-            for key in ("tie", "single"):
-                assert np.all(a(key + "_kept") <= a(key + "_match") + 1e-8)
-                assert np.all(a(key + "_match") <= a(key + "_pass") + 1e-8)
-                assert np.all(a(key + "_pass") <= a(key + "_pass_replies") + 1e-8)
+            for subset in ("tie", "single"):
+                assert np.all(a(subset + "_kept") <= a(subset + "_match") + 1e-8)
+                assert np.all(a(subset + "_match") <= a(subset + "_pass") + 1e-8)
+                assert np.all(a(subset + "_pass") <= a(subset + "_pass_replies") + 1e-8)
             assert np.allclose(
                 a("tie_kept"),
                 sum(
