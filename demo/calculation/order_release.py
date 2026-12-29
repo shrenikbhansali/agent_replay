@@ -40,6 +40,7 @@ def payload(c, f):
         p.name: p.read_bytes()
         for p in [
             HERE / "order_check.py",
+            HERE / "pairing.py",
             HERE / "ORDER.md",
             Path(M.__file__),
             Path(forecast_metrics.__file__),
@@ -72,6 +73,12 @@ def run(files):
         env = os.environ.copy()
         env.pop("PYTHONPATH", None)
         env.update(OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", OMP_NUM_THREADS="1")
+        subprocess.run(
+            [sys.executable, "-B", "pairing.py", "--test"],
+            cwd=target,
+            env=env,
+            check=True,
+        )
         subprocess.run(
             [sys.executable, "-B", "order_check.py", "--write", "out.json"],
             cwd=target,

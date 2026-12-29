@@ -34,7 +34,7 @@ Writer & Test & $n$ & $C$ & Error & Next & $C$ \\
 \label{tab:main}
 \end{table}
 
-Changing one token gives $C$ of \pathRange{} points on accuracy (Table~\ref{tab:main}). When we move the intervention one token later, the effect is smaller in all six adjusted comparisons. The first difference is often a digit and the next token a newline. When we shrink both interventions to match the size of their gradient or optimizer changes, \ctrlMath{} of twelve comparisons satisfy our criterion for a stronger effect at $j$ (Appendix~\ref{app:control}). We can isolate a sufficient signal. We cannot conclude that its location matters independently of update size.
+Changing one token gives $C$ of \pathRange{} points on accuracy (Table~\ref{tab:main}). With sampling at temperature 0.7, $C$ is \repeatRange{} points (Table~\ref{tab:sampled}). Moving the intervention one token later reduces the greedy effect in all six adjusted comparisons. The first difference is often a digit and the next token a newline. When we shrink both interventions to match the size of their gradient or optimizer changes, \ctrlMath{} of twelve comparisons satisfy our criterion for a stronger effect at $j$ (Appendix~\ref{app:control}). We can isolate a sufficient signal. We cannot conclude that its location matters independently of update size.
 
 \paragraph{Does the student compute a new error?}
 We edit an operand of the wrong proposal on 236 eligible problems, keeping its first distinctive subtotal fixed. The effect on giving the two corresponding errors, each on the appropriate version, is \altered{} points. The errors can track the proposed computation. A writer that selects by position and then calculates would be sufficient (Appendix~\ref{app:edits}).

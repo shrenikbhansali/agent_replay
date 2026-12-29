@@ -75,6 +75,13 @@ With the largest change in first-choice rate, Qwen3 14B is particularly informat
 
 The first display study changed how the student saw one judge choice, always with A on top. It cannot tell whether a fresh display specifically changes the response to relabeling. We therefore repeat the comparison with B on top. We specified this test after seeing the first two judges' order results and the first single-display forecasts for the other four judges.
 
+\paragraph{Checking an actual log.}
+Independence in Section~\ref{sec:views} matters. For each demonstration record $B=1$ if the judge selects the top calculation and $-1$ otherwise. Write $R'=1$ if the student sees the same order and $-1$ otherwise. The demonstrated position in the student's display is $BR'$. Its empirical average is
+\[
+\overline{B}\,\overline{R'} + \widehat{\mathrm{Cov}}(B,R'),
+\]
+where the covariance uses divisor $n$. If the collector moves every selected solution to the top, half its orders could flip and half its choices could be first, yet the student always sees the chosen calculation first. The utility \texttt{pairing.py} in \texttt{order.zip} accepts the two orders and chosen identity from a log and reports both terms. It can be checked against the schedules in \texttt{chooser.zip}.
+
 \paragraph{A paired comparison.}
 Cross both letterings with Same, Reverse and Fresh. Use the same random flip under both letterings for each Fresh problem. For a fixed lettering we verify exact equality of every training target and the loss denominator of every update across displays. Within a display rule the student sees identical inputs under both letterings. Check the same initial adapter in all conditions per student and fit. Of the 72 model fits per seed, 32 are shared with the earlier studies. All cells use \orderFits{} paired fits.
 

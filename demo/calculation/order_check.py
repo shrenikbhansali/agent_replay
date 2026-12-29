@@ -18,6 +18,7 @@ def verify():
         sums[name] = h
     assert set(sums) == {
         "ORDER.md",
+        "pairing.py",
         "order_check.py",
         "order_letter_metrics.py",
         "forecast_metrics.py",

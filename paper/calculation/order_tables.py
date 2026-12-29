@@ -41,7 +41,11 @@ def grade_tables(g, official, table, fmt, ci):
             assert not a.testzip()
             assert len(a.namelist()) == len(set(a.namelist()))
             for key, digest in ref["utility"].items():
-                directory = "demo/calculation" if key == "order_check.py" else "src/v4"
+                directory = (
+                    "demo/calculation"
+                    if key in {"order_check.py", "pairing.py"}
+                    else "src/v4"
+                )
                 assert (
                     digest
                     == sha256(a.read(key)).hexdigest()

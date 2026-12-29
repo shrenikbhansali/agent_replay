@@ -73,7 +73,7 @@ The offline archives reproduce analyses of numerical grades. They contain no raw
         extract("prefix"),
         extract(
             "appendix",
-            "path_levels path_joint edits generated events_one one_details levels",
+            "path_levels path_joint replay edits generated events_one one_details levels",
             changes=[
                 (
                     r"\input{one_protocol}",
