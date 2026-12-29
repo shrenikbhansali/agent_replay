@@ -46,7 +46,7 @@ def run(m, arm, seed):
         for j, x in enumerate(xx):
             keys.append(i + "#" + str(j))
             prompts.append(x)
-    assert table["questions"] == hx(cases) and len(keys) == len(set(keys)) == table["n"]
+    assert table["id_digest"] == hx(cases) and len(keys) == len(set(keys)) == table["n"]
     model, tok = math_generate.load_model(m)
     model, train = mode_engine.fit(model, tok, plan["original"], d.parent)
     loc, _ = d.parent.station(m, arm, seed)

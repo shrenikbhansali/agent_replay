@@ -150,17 +150,24 @@ def systems(check):
             ],
             flush=True,
         )
-    save(
-        OUT / "solvers.json",
-        dict(
-            panels=result,
-            sources=refs,
-            protocol=PLAN,
-            program=sha256_file(__file__),
-            bootstrap=sha256_file(explain_report.__file__),
-        ),
-        check,
+    original = OUT / "solvers.json"
+    if original.exists():
+        prior = load_json(original)
+        assert (
+            prior["panels"] == result
+            and prior["sources"] == refs
+            and prior["protocol"] == PLAN
+        )
+    current = dict(
+        panels=result,
+        sources=refs,
+        protocol=PLAN,
+        program=sha256_file(__file__),
+        bootstrap=sha256_file(explain_report.__file__),
     )
+    if not original.exists():
+        save(original, current, check)
+    save(OUT / "solver_verification.json", current, check)
     assert sha256_file(ROOT / "prereg/v4_line_stop.md") == PLAN
 
 
@@ -240,7 +247,7 @@ def pack(m, check):
     proof = dict(
         meta=pin,
         table=sha256_file(savepath),
-        questions=hx(ids),
+        id_digest=hx(ids),
         records=hx(schedule),
         n=n,
     )
