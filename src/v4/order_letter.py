@@ -45,7 +45,7 @@ def source(m, r):
         study=PLAN,
         source=ref["source"],
         before=sha256_file(letters.receipt(m, r)),
-        code=sha256_file(__file__),
+        program=sha256_file(__file__),
         before_fit=sha256_file(forecast_fit.__file__),
         display_fit=sha256_file(chooser_student.__file__),
     )
