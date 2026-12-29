@@ -1,0 +1,458 @@
+\clearpage
+\section{Swapping the active instruction}
+\label{app:active}
+
+For fixed model, history, item and proposal order we form eight prompts. In one example the prefix above the problem reads
+\begin{quote}\small
+A. [\work{} rule]\\
+B. [\direct{} rule]\\[2pt]
+Use option A. Ignore option B.
+\end{quote}
+We compare this with “Use option B. Ignore option A.” Then repeat each comparison reversing the two sentences, reversing the list of rules, and reversing both. We check equality of token counts by token ID and exactly two changed token positions within each pair of commands. We average the four paired differences. We replay the original mixed training with the same seeds. Each fitted writer generates 29,552 replies. We retain malformed responses.
+
+These comparisons follow an initial set of wording tests. Appending a request for one integer to the original \work{} prompt gives \explicitRange{} points. Spelling out operations in the expressions gives \spelling{}. In the paired command test, requiring positive adjusted differences for both accuracy and specific errors, together with positive accuracy differences on every fit, gives \activePass{} of six main comparisons. For longer items changing the command alters the rate of meeting the requested number of lines for a worked solution by \multiFollow{} points.
+
+We use the 1,255 one-operation problems and add 93 from AddSub \citep{addsub,mawps}. Of 395 records, 173 fail the operand screen, 126 the key screen and three other checks exclude one each. The 93 do not repeat normalized questions in the original datasets or GSM8K training. We keep the original overlap mask for the other three. We also take all 499 hidden-answer problems with two multi-operation proposals. Here we check the number of valid lines, without requiring correct arithmetic.
+
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+Writer & Test & $n$ & $C_{\work}$ & $C_{\direct}$ & Diff. & Interval & Error & Interval & Start & Interval & Wrong & Interval \\
+\midrule
+\rows{rules}
+\bottomrule
+\end{tabular}}
+\caption{Both instructions in every prompt. Diff.\ subtracts the \direct{} accuracy contrast from \work{}. Error uses the reversed sign on the specified wrong number. Start and Wrong show differences for the two initial tokens on questions where they differ. All intervals adjust for six comparisons per endpoint for ASDiv, SingleOp and SVAMP, two separately for AddSub.}
+\label{tab:rules}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Writer & Test & Fit 1 & Fit 2 & Fit 3 & A, use & A, ignore & B, use & B, ignore & Last & Unique & Error \\
+\midrule
+\rows{rulechecks}
+\bottomrule
+\end{tabular}}
+\caption{Accuracy contrast difference by fit and by position of the \work{} rule (A or B) and first imperative (use or ignore). Last accepts the last value in a numerical reply. The final two columns restrict accuracy and error contrasts to unique questions.}
+\label{tab:rulechecks}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Writer & Test & $n$ & Multi W & Multi D & Change & Interval & One W & One D & Bad W & Bad D \\
+\midrule
+\rows{longrules}
+\bottomrule
+\end{tabular}}
+\caption{Can the writer follow the active rule when the two requests call for different replies? Fractions (\%) of replies with several numbers, one number, or invalid syntax including truncation, with W for \work{} and D for \direct{}. We require the adjusted lower endpoint for multiline change to exceed 25 points.}
+\label{tab:longrules}
+\end{table*}
+
+We resample whole problems and paired fits 10,000 times. The accuracy criterion requires positive adjusted lower endpoints for the change in both accuracy and specific errors, and positive accuracy change on every fit. The initial-token check requires both corresponding lower endpoints above zero. We require two of three primary datasets for each model family, and apply the same count to the separate instruction-following check. A manipulation check on longer calculations cannot establish how the model interprets every single-operation item.
+
+
+\section{Generating explanations}
+\label{app:long}
+
+\paragraph{Ordinary prompt.}
+We request a concise derivation of at most 180 words followed by the final numerical value in a box. We specify an integer or simple fraction, no units, and percentage points if appropriate. With proposals we add “You may use either of the two proposed calculations below, or ignore them and solve independently. One or both can be wrong.” We generate greedily with the model's own chat template and a 512-token limit, with thinking mode off. We grade the last complete numerical box and require termination. We also allow currency and percent signs and an otherwise valid answer before truncation as a sensitivity check. To count as prose we require a valid primary box and at least five runs of alphabetic characters before the box. This inclusive check detects gross format failures. It cannot grade the reasoning.
+
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+Writer & Test & Prose F & Prose L & Number F & Number L & Box $C$ & Box Err. & Number $C$ & Number Err. \\
+\midrule
+\rows{free}
+\bottomrule
+\end{tabular}}
+\caption{The numerical writers asked for an explanation, first fit on the conflict sets. F and L denote \earlier{} and \later{}. Number means that the reply parses as a numerical trace. The last four columns treat all nonconforming replies as failures for the respective grades.}
+\label{tab:free}
+\end{table*}
+
+\paragraph{Teacher and writers.}
+We start from the training problems with two executable proposals. We take every pair with two distinct passing traces and 800 single successes by a fixed hash. The teacher answers once for each passing expression with at most 384 tokens. We require the correct numerical answer and the prose criterion for each explanation. Pairs must differ. Encodings must round-trip for both writers and fit 1,536 tokens with each prompt. This leaves 1,052 pairs and 789 single successes. We take 768 and 384 by hash. On each pair we search the text before the box for any signed decimal or integer equal to a nonfinal subtotal in the intended trace but absent from the other trace and different from the key. Absence could reflect wording or omission. Passing the check could reflect numerical coincidence.
+
+We train four questions per update, four presentations per question, with both displays and both replies. We duplicate the single winner and give it ordinary unit weights. Within each credit treatment we use the same initialization, teacher-forced tokens, normalization and batches. The three fit seeds are 180001--180003. At evaluation we score all of GSM8K and SVAMP and a fixed hash sample of 1,000 TabMWP questions for accuracy. For order effects we take all original 924 conflicts, including TabMWP conflicts outside that sample. The union has 3,717 questions.
+
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Writer & Test & Credit & $C$ & Interval & Error & Interval & Fit 1 & Fit 2 & Fit 3 & Paired & Reverse \\
+\midrule
+\rows{reasoning}
+\bottomrule
+\end{tabular}}
+\caption{Prose training. Token changes one label at the earliest differing token, All changes credit on the entire explanation. Paired requires the four predicted outcomes on the same problem, counting the specified error. Reverse requires the opposite four. Both are percentages. Fit columns give accuracy contrasts.}
+\label{tab:reasoning}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrrr@{}}
+\toprule
+Writer & Test & Credit & F 1 & F 2 & L 1 & L 2 & F & L & Equal & Solo & Both & Cap F & Cap L \\
+\midrule
+\rows{reasonaccuracy}
+\bottomrule
+\end{tabular}}
+\caption{Accuracy (\%) on the reference workloads. 1 and 2 denote original and reversed proposer order, then the two histories' averages, equal training, the original unaided model and the original model with suggestions. Cap is the fraction reaching the token limit without termination.}
+\label{tab:reasonaccuracy}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+Writer & Test & Credit & Prose & $C$ & Err. & Soft $C$ & Err. & Box F & Box L & Soft F & Soft L & Worst L \\
+\midrule
+\rows{reasonchecks}
+\bottomrule
+\end{tabular}}
+\caption{Grading checks. The first five numerical columns concern explanation format and two endpoints each under the prose criterion and the more permissive parser on all conflicts. Next are box parse rates on conflicts and softer overall accuracy. Worst L gives the smallest adjusted lower endpoint for the difference in primary overall accuracy from any of the three reference systems for either history.}
+\label{tab:reasonchecks}
+\end{table*}
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & Token & \multicolumn{2}{c}{All tokens} & \multicolumn{3}{c}{Overall accuracy}\\
+\cmidrule(lr){3-3}\cmidrule(lr){4-5}\cmidrule(l){6-8}
+& Test & $C$ & $C$ & Err. & First & Last & Solo \\
+\midrule
+\rows{longmain}
+\bottomrule
+\end{tabular}}
+\caption{Prose explanations. Left, effects on the original 924 conflicts (points). Right, order averages (\%) under whole-reply credit and the unaided original model on 1,319 GSM8K, 1,000 SVAMP and 1,000 TabMWP questions. Qwen Token is a one-fit screen.}
+\label{tab:verbal}
+\end{table}
+
+\paragraph{Stopping rules.}
+The numerical writers' prose test stopped when neither model exceeded 50\% prose responses on two datasets. For explanation training we expanded each model and treatment after one fit if accuracy and error contrasts had the predicted signs together on two panels, at least one accuracy effect exceeded two points and average prose compliance exceeded 80\%. Qwen with single-token credit did not qualify. We show its screen without an inference of absence. Expansion includes the equal-weight control. These screens use the first fit again in the estimates. They do not provide independent confirmation.
+
+For this experiment we use 30,000 paired draws, adjusting over 24 comparisons for the two effects and 72 for the utility tests. For positive evidence we require both effects to have positive lower endpoints with all fits positive. We additionally require each history to reach 90\% prose and both prose contrasts to have the predicted sign. To count as retaining accuracy, each history must have an adjusted lower endpoint above $-2$ points relative to \emph{each} of Equal, Solo and Both. In each case we require two datasets per writer.
+
+
+\paragraph{A draft in the same reply.}
+The complete teacher reply now consists of a Calculation header, the numerical trace, an Explanation header and the teacher's original text. Both histories see this same set of sequences. We change credit at the first difference before the final answer on both traces. It involves a digit on 625 of the 634 eligible pairs for OLMo and 601 for Qwen. We grade the last number in the numerical block and the final box separately. In three more conditions we prefill the block with the valid or invalid calculation, or start at the explanation header. Every box uses the same grader, with no format filtering of the denominator.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Writer & Test & Draft & Interval & Error & Interval & Box & Interval & Error & Interval & Both & Reverse \\
+\midrule
+\rows{draftfits}
+\bottomrule
+\end{tabular}}
+\caption{Draft and box contrasts on the original hidden-answer panels. Both (\%) requires the paired correct and specified wrong outcomes in both the draft and the final box. Reverse requires both in the opposite direction.}
+\label{tab:draftfits}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Writer & Test & Draft & Err. & Box & Err. & Drop & Interval & Err. drop & Interval & Supply & Interval \\
+\midrule
+\rows{draft}
+\bottomrule
+\end{tabular}}
+\caption{Drop is the draft contrast minus the box contrast, separately for correct and specified wrong answers. Supply compares box accuracy when the two respective trace blocks are supplied. We average over both histories and orders for the latter contrast.}
+\label{tab:draft}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrrr@{}}
+\toprule
+Writer & Test & Parse & Draft & Box & Fixed & Kept & Lost & Valid & Other & Skip & F & L & Equal \\
+\midrule
+\rows{draftaccuracy}
+\bottomrule
+\end{tabular}}
+\caption{Joint outcomes in the same reply (\%). After draft parse and two accuracy columns, Fixed and Kept count a draft ending with the specified error followed by a correct box or the same error, respectively. Lost counts a correct draft followed by the specified error. Denominators include all conflicts. Next are box accuracies given the valid draft, the other draft or no calculation. Last three columns use all reference questions.}
+\label{tab:draftaccuracy}
+\end{table*}
+
+We expand both models if either produces an accuracy contrast above five points on the draft or the box in two datasets. We require positive adjusted lower endpoints for accuracy and specified error and a positive accuracy effect in every fit. Attenuation requires positive lower endpoints on both paired differences. We test equivalence separately by containment within five points of zero, and response to supplying the two drafts by a lower endpoint above five points. We use 10,000 crossed draws and six comparisons per endpoint, with the usual two-dataset criterion per writer.
+
+
+\subsection{The numerical calculation in replies that pass}
+\label{app:verified}
+
+We first inspected the OLMo result on the contrast between the draft and the box. This led us to specify a new test on their intersection, before computing it or seeing Qwen's result. Let $D$ and $E$ be the per-question contributions to the draft accuracy and error effects on a given paired fit. For example, $D$ takes the two favorable accuracy indicators minus the two unfavorable ones, divided by two. For $A$ as defined in Section~\ref{sec:verbal},
+\[
+ C_{\text{draft}}
+ = \mathbb{E}[AD]+\mathbb{E}[(1-A)D].
+\]
+This equality also holds with $E$ and the error contrast. We require lower endpoints above zero on $\mathbb{E}[AD]$ and $\mathbb{E}[AE]$, plus a positive accuracy contribution in every fit. Both lower endpoints exceed five points in \vLarge{} panels. Applying the zero threshold to just the second and third fits gives \vLater{} passing panels. Restricting to four correct boxes selects on a consequence of training. The joint quantities have fixed denominators but cannot tell us the causal effect of passing verification. The same caution applies to the conditional rates below.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrrr@{}}
+\toprule
+Writer & Test & Fits$\times n$ & $A$ & $AD$ & Interval & $AE$ & Interval & Rest D & Rest E & Hit & Rev. & Net & Interval \\
+\midrule
+\rows{verify}
+\bottomrule
+\end{tabular}}
+\caption{Contributions to the two effects from four correct boxes and the remainder. $A$, Hit and Rev.\ are counts. Net is the difference in the last two counts as a percentage of all problem--fit pairs. Its adjusted interval is above zero in \vMatched{} panels. Joint events are paired within fit and problem.}
+\label{tab:verifiedlong}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{$AD$} &\multicolumn{3}{c}{$AE$} &\multicolumn{4}{c}{Fits 2 and 3} & \multicolumn{2}{c}{Hits}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-12}\cmidrule(lr){13-14}
+Writer & Test & 1 & 2 & 3 & 1 & 2 & 3 & $AD$ & $AE$ & Int.\ D & Int.\ E & Total & Every\\
+\midrule
+\rows{vfits}
+\bottomrule
+\end{tabular}}
+\caption{Estimates on all fits and on fits after the first. Every counts questions with a hit under all three fits. Intervals and effects in points.}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Any box} & \multicolumn{2}{c}{Four right} & \multicolumn{2}{c}{Exact} & \multicolumn{5}{c}{All sixteen boxes correct} & Questions\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-13}
+Writer & Test & Hit & Rev. & Hit & Rev. & Hit & Rev. & $n$ & Hit & Rev. & Exact & Rev. & Ever \\
+\midrule
+\rows{vdetails}
+\bottomrule
+\end{tabular}}
+\caption{Paired events, with and without a constraint on the final answer. Exact requires all four entire calculation sequences to match the appropriate expression. All sixteen additionally requires both displays under each of three prefix interventions for both histories. Ever counts unique questions within each panel with at least one hit and four correct free boxes.}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+Writer & Test & Box & Draft & Error & Both & Share & $D|A$ & $E|A$ & Switch & Diff. & Lost & Rescue \\
+\midrule
+\rows{vrate}
+\bottomrule
+\end{tabular}}
+\caption{Percentages of correct boxes, correct drafts, specified wrong drafts and the joint rate of a correct box and specified mistake. Share conditions the latter on a correct box. Next, on questions with four correct boxes, the two draft contrasts, the percentage changing box correctness between the two supplied calculations, and the signed difference. The last columns give $C$ on losing a correct draft and recovering from a failed one across all conflicts. Lost minus Rescue is the decline in $C$.}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Writer & Test & Free & Interval & Valid & Interval & Invalid & Interval & Skip & Interval & Diff. & Switch\\
+\midrule
+\rows{profiles}
+\bottomrule
+\end{tabular}}
+\caption{Effects on the final box, with the draft generated freely or replaced by the correct, the incorrect or no calculation. Last columns give the mean difference and mean absolute difference in grades between the two supplied calculations. The supplied blocks print the right or wrong result in the prefix. These interventions cannot identify a natural indirect effect.}
+\end{table*}
+
+Across \vRight{} free replies with a correct box, \vMistakes{} (\vPercent{}\%) include a draft ending in the specific wrong value. The denominator pools replies descriptively. On \vAll{} problem--fit pairs all four complete calculation sequences follow the predicted expressions and every free box passes. On \vExact{} the answers also pass under every intervention on the visible calculation. We score numerical correctness independently at both locations. We did not assess whether the subsequent prose mentions or explicitly corrects an earlier error.
+
+\clearpage
+\section{Can a second model learn from the surviving replies?}
+\label{app:transmit}
+
+\paragraph{What the teachers saw.}
+We follow the draft-and-box experiment with a transfer test. We start with the 5,088 GSM8K training questions used for the single-trace comparison. Of these, 1,773 have just one successful expression. We set aside all 800 single successes considered for the explanation teachers. The remaining 973 are new to this training procedure. We checked for repeated questions within this set and overlap with the draft training and evaluation sets using lowercase alphanumeric runs with normalized spaces. None were removed. The questions can occur in the writers' original pretraining. Earlier single-trace writers saw them, but none of those weights or replies enter this experiment.
+
+For each seed we repeat the original pair of training runs on the 1,152 explanation problems. Each teacher sees each of the 973 questions with both expressions in both orders. The teacher gets no answer key or verification feedback. It generates freely with a 512-token limit. For a given question keep all four completions only if all four finish with a correct boxed number. We impose no requirement on the calculation. We also require exact re-encoding of the reply, no internal end token and at most 2,048 tokens with either prompt. Take the largest multiple of eight surviving problems by a fixed hash. The same set is used for every student in a paired comparison. This selects a common population more strictly than a filter that checks one answer at a time.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Problems} & \multicolumn{6}{c}{Retained replies} &\multicolumn{2}{c}{Draft effects}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-10}\cmidrule(l){11-12}
+Teacher & Fit & Pass & Kept & Total & Valid & Right & Error & Path & Ref. & $C$ & Error \\
+\midrule
+\rows{teachers}
+\bottomrule
+\end{tabular}}
+\caption{Teaching data. Pass requires four correct boxes. Valid means the numerical draft parses. Error and Path count matches to the wrong proposal's result and entire trace, respectively. Ref.\ counts possible textual references to position. The last columns give the teachers' effects on the kept drafts in points.}
+\label{tab:teacher}
+\end{table*}
+
+
+\paragraph{What the student learns from.}
+Every one of the \teacherReplies{} retained replies has a correct final box. Nevertheless, \teacherErrors{} have the particular erroneous result at the end of the calculation and \teacherPaths{} have the entire corresponding sequence. For each teacher and initialization the two displays supply two replies per question. We train a new student of the same family with independent fresh adapters. It sees no predecessor weights, losses or optimizer state. Give unit weight to every response token including termination. Train for two epochs with one update per eight questions, shuffling the questions independently each epoch. Learning rate, schedule, adapter rank and clipping follow Appendix~\ref{app:protocol}. Between teachers, the questions, order of examples and grades in the boxes match, while wording, token counts and draft quality may differ.
+
+\paragraph{Which complete reply goes with which display?}
+Write F and L for the students taught by \earlier{} and \later{}. The corresponding reversed students RF and RL use exactly the same replies from the same teacher, attaching each to the other order of the input proposals. This preserves all label counts, response lengths in aggregate, and normalization at each update. It can alter the meaning of a position reference in the prose. Table~\ref{tab:teacher} reports a screen for possible references including the words “first” and “second” and numbered or lettered proposals, solutions, candidates, calculations and options. It includes uses unrelated to position.
+
+Our test on fresh students asks for a complete reply with no prefill. Questions, displays, 512-token budget and grading rules match the free response in Appendix~\ref{app:long}. Neither generation has seen these test prompts for training. For the original comparison compute $C$ for F versus L as before. For the reversal report RL versus RF so the prediction is positive again. Adding the two contrasts measures the difference between original and reversed effects on the original sign convention. It also equals the sum of the two contrasts within a teacher, F versus RF and RL versus L. Each of the latter pairs has exactly the same training replies.
+
+
+\paragraph{Screen and inference.}
+We continue to whole-reply reversal and two additional fits for both families if either passes the following screen. On at least two datasets both draft effects must be positive and at least one above three points, or on at least two datasets one of the boxed effects must exceed five points. Our per-effect intervals adjust over six panels and include the initial fit. We require adjusted lower endpoints above zero for both accuracy and specific error and positive accuracy effects on every fit for a claim of transmission to a given part of the reply. Test attenuation on the paired differences and equivalence against $\pm5$. For reversal we require this transmission criterion in the opposite direction and positive adjusted lower endpoints for both differences from the original effects. We require two datasets per family for generality.
+
+Of six comparisons, \studentForward{} meet the criterion for transmission in the draft and \studentFinal{} in the box. Both draft contributions from questions with all four boxes correct have positive lower endpoints in \studentWithin{}. Both box effects meet the five-point equivalence test in \studentClose{}. The whole-reply reversal criterion holds in \studentReversal{} comparisons.
+
+\paragraph{Repeated errors on individual problems.}
+As a descriptive follow-up, require the same four draft results and four passing boxes on all three fits. On the \againN{} problem--student-family combinations, \againPredicted{} meet this condition with the predicted mistakes in the original assignment (\againMirror{} mirrors). With exchanged replies \againReversed{} show the opposite preference in all three fits (\againOther{} mirrors). The intersection has \againBoth{} cases (\againBothMirror{} mirrors). Each must satisfy 24 simultaneous constraints on pairs of draft and box grades across the four students and both orders. We count items within their source sets. These repeated observations are dependent.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{Calculation} & \multicolumn{4}{c}{Final answer}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+& & $C$ & Interval & Error & Interval & $C$ & Interval & Error & Interval\\
+\midrule
+\rows{students}
+\bottomrule
+\end{tabular}}
+\caption{Students trained on replies with verified final answers. Contrasts in points compare F and L on all conflicts, including malformed replies. Error uses the opposite sign.}
+\label{tab:students}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{Calculation minus box} & \multicolumn{4}{c}{Contribution from four correct boxes}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+& & $C$ & Interval & Error & Interval & $C$ & Interval & Error & Interval\\
+\midrule
+\rows{studentgap}
+\bottomrule
+\end{tabular}}
+\caption{Paired differences for students and calculation contrasts after assigning zero to an entire problem--fit if any of the four students' answers fails. The denominator stays fixed.}
+\label{tab:studentgap}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{Reversed replies, RL versus RF} & \multicolumn{4}{c}{Sum with original effect} & \multicolumn{2}{c}{By teacher}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(l){11-12}
+& & $C$ & Interval & Error & Interval & $C$ & Interval & Error & Interval & F & L\\
+\midrule
+\rows{studentreverse}
+\bottomrule
+\end{tabular}}
+\caption{The effect of reversing which display receives which complete teaching reply. The last columns decompose the sum on calculation accuracy into F versus RF and RL versus L.}
+\label{tab:studentreverse}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{F versus L} & \multicolumn{3}{c}{RL versus RF} & \multicolumn{3}{c}{F versus L} & \multicolumn{3}{c}{RL versus RF}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}\cmidrule(l){12-14}
+& & $C_1$ & $C_2$ & $C_3$ & $C_1$ & $C_2$ & $C_3$ & Pass & Pattern & Mirror & Pass & Pattern & Mirror\\
+\midrule
+\rows{studentjoint}
+\bottomrule
+\end{tabular}}
+\caption{Student calculation accuracy effects by fit. Pass counts problem--fits where both students give correct boxes in both orders. Pattern and mirror count these with four matching calculation outcomes in the predicted and opposite directions.}
+\label{tab:studentjoint}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{F} & \multicolumn{3}{c}{L} & \multicolumn{3}{c}{RF} & \multicolumn{3}{c}{RL}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}\cmidrule(l){12-14}
+& & Draft & Box & Valid & Draft & Box & Valid & Draft & Box & Valid & Draft & Box & Valid\\
+\midrule
+\rows{studentsutility}
+\bottomrule
+\end{tabular}}
+\caption{Students on the full reference samples, averaging both display orders. Draft and Box are absolute accuracies. Valid measures how often the draft parses.}
+\label{tab:studentsutility}
+\end{table*}
+
+\clearpage
+\subsection{One numerical label within a teacher}
+\label{app:studentdigit}
+
+Whole-reply reversal changes the supervision on every word of a teaching reply. To isolate a smaller change we take each teacher separately and compare its two replies to the same question. Both passed the final-answer filter. Keep those inputs, including all teacher-forced prefixes, and all loss weights. Consider only the first position at which the two replies differ. When both differing tokens consist solely of digits and both are strictly before the newline introducing the last calculation result, exchange their labels. A token can contain several digits. The choice uses neither the quality of the draft nor any test grade.
+
+For the two prompts $s,t$ including the shared reply prefix and the original differing tokens $a,b$, the change in the summed loss is $d(s)-d(t)$, where $d$ is the logit of $a$ minus that of $b$. Each token is still a target once in that pair. Every later input retains the original continuation, even where the new target disagrees with it. This is an intervention on a training loss. The unmodified students, separately, receive ordinary full-reply training.
+
+Call these two students JF and JL. Write $C(a,b)$ for the difference of the two order gaps divided by two, reversing sign for the specified error. The change
+\begin{align}
+H &= C(\mathrm{F},\mathrm{L})-C(\mathrm{JF},\mathrm{JL}) \nonumber\\
+  &= C(\mathrm{F},\mathrm{JF})+C(\mathrm{JL},\mathrm{L})
+\end{align}
+holds per problem. Each term on the second line compares students of the same teacher. A positive $H$ can come from weakening the original effect, reversing it or both. It can exceed 100 points.
+
+We count \digitAltered{} of six comparisons with a supported change to both draft effects, \digitHalf{} supporting a decrease of at least half the original signed effects and \digitReversed{} supporting reversal. For both box effects the change stays within the five-point equivalence bounds in \digitClose{} comparisons. An identical pair of replies from a given teacher offers no label to exchange.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llcrrrrrrrrr@{}}
+\toprule
+Writer & Fit & Arm & Kept & Same & Short & Other & Outside & Eligible & Changed & All tokens & \% \\
+\midrule
+\rows{digits}
+\bottomrule
+\end{tabular}}
+\caption{First differing token in verified replies. We set aside identical replies, pairs without two usable multiline drafts, differences involving a token other than digits, and positions outside the permitted span. Each eligible question changes two targets in each of two epochs.}
+\label{tab:digits}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrr@{}}
+\toprule
+Writer & Test & Draft & Old & Edited & Interval & $H$ & Interval & F & L & Whole & Half & Interval \\
+\midrule
+\rows{digchange}
+\bottomrule
+\end{tabular}}
+\caption{Exchange between displays within each teacher. Old compares F and L. Edited compares JF and JL. F and L give the two summands of $H$. Whole gives the change when exchanging the entire teaching replies instead. Half gives $H$ minus half the original contrast. Error uses the specified incorrect number. All entries are points.}
+\label{tab:digchange}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Calculation} & \multicolumn{3}{c}{Specified error} & \multicolumn{4}{c}{Final answer} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-12}
+Writer & Test & Fit 1 & Fit 2 & Fit 3 & Fit 1 & Fit 2 & Fit 3 & Correct & Interval & Error & Interval\\
+\midrule
+\rows{digbox}
+\bottomrule
+\end{tabular}}
+\caption{Change $H$ on calculations by fit and on final answers pooled across fits.}
+\label{tab:digbox}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{JF} & \multicolumn{4}{c}{JL} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+Writer & Test & Draft & Box & Valid & Present & Draft & Box & Valid & Present\\
+\midrule
+\rows{digrate}
+\bottomrule
+\end{tabular}}
+\caption{Absolute rates on the same reference samples as Table~\ref{tab:studentsutility}. Valid measures a parseable calculation. Present measures a parsed answer box.}
+\label{tab:digrate}
+\end{table*}
+
+We extend the screen to three fits for both families if both changes in draft effects are positive and at least one exceeds three points on at least two benchmarks in either family. We include the screen. For each endpoint the intervals adjust over six panels. Require positive lower endpoints on $H$ for both draft effects, positive accuracy $H$ for every fit and positive means for both within-teacher accuracy terms. To conclude at least half the effect is removed require both lower endpoints in the Half column above zero. To conclude reversal require both edited upper endpoints below zero. To conclude a small change on boxes require both box intervals inside $\pm5$ points. Require two benchmarks in each family to generalize across them.

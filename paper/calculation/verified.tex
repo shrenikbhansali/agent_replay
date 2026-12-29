@@ -1,0 +1,32 @@
+\section{Can a correct calculation pass it on?}
+\label{sec:relay}
+
+Suppose we use the writers as teachers. On the one-operation problems, asking for final answers alone revealed almost no effect of the credit rule. Could the rule affect a new model's \emph{direct} answers if all we gave it were correct calculations?
+
+\paragraph{Check every step.}
+Use the \earlier{} and \later{} writers from Section~\ref{sec:local}. On separate GSM8K training questions we form new pairs of proposals, adding OLMo 3.1 32B, Qwen3 14B and Granite 3.3 8B \citep{granite} as sources. Ask each teacher for every result in both displays. Accept a reply only if its entire list of numbers matches the exact execution of a proposal that reaches the key. Even then the proposal could solve the problem for the wrong reason.
+
+\paragraph{Match the teaching sets.}
+Keep a problem if all four replies pass and the two teachers give the \emph{same pair of replies}, in either order. Include agreements. On a disagreement the teachers must exchange which reply goes with which display. Of \ctKept{} retained problem--family--seed combinations, \ctMoved{} differ with \earlier{} following the first calculation and \later{} the last, and \ctInverse{} differ in reverse. This joint filter isolates the assignment at the cost of selecting a particular teaching population (Appendix~\ref{app:cross}).
+
+\paragraph{Start again in another family.}
+OLMo teaches Qwen and Qwen teaches OLMo. For each teacher, fit a fresh student on its demonstrations for two epochs. Give every response token unit weight. Across teachers every update has the same questions, prompts, numerical reply counts and total loss weight. No weights, mask, advice or teacher identity pass between models. A control student receives the same reply pair assigned to the displays by a fair coin per problem.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lllrrrrr@{}}
+\toprule
+From & To & Test & $n$ & $C$ & Error & Hit & Rev. \\
+\midrule
+\rows{crossmain}
+\bottomrule
+\end{tabular}}
+\caption{Students trained on verified steps. Accuracy and specific error effects in points on the $n$ conflicts. Hit counts problem--fit pairs with both correct and both specified incorrect results exactly where predicted. Rev.\ counts the mirror pattern.}
+\label{tab:crossmain}
+\end{table}
+
+\paragraph{What transfers?}
+The new students' accuracy changes by \ctAccuracy{} points with placement of the right calculation. Both accuracy and the specified error meet our direction criterion in \ctBoth{} of six comparisons (Table~\ref{tab:crossmain}). Even requiring the entire four sequences of results to match leaves \ctPaths{} of \ctN{} opportunities, with \ctPathRev{} in reverse. No incorrect number was needed in any teaching reply.
+
+\paragraph{A difference between generations.}
+On the one-operation tests, $C$ for \direct{} is now \ctQwenDirect{} points in Qwen students and \ctOlmoDirect{} in OLMo students. This comparison is descriptive. Teachers had practiced direct answers. Students saw only worked solutions, on different problems with different proportions of ties.

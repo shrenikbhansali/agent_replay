@@ -1,0 +1,88 @@
+\paragraph{Selecting two operations.}
+We take 568 of 2,305 ASDiv items, 417 of 562 SingleOp problems and 270 of 1,000 SVAMP problems. We require two digit strings representing numbers $2\le b\le a\le999$. We reject ambiguous numerical punctuation such as a fraction bar, a negative sign or a decimal point before digits. For ASDiv and SVAMP we also require a parseable single-operation reference formula using the same two numbers with the released answer. For SingleOp we use the answer field. Consider $a+b$, $a-b$, $ab$ and $a/b$ in this order of operands. Keep positive integer results at most 9,999 absent from the question as digit substrings. Reject any collision among surviving results. Require an operation giving the key and at least one other. Order the others by a hash of a fixed label, the dataset, original row index and operator, and take the first.
+
+These restrictions make both the true and the particular false answer measurable. They also distort the task distribution. For example, division yields an eligible distractor in few cases. The true division counts are 102, 67 and 69. The distractor division counts are only 19, 15 and 4. A writer can learn that some operations are more plausible than others. Neither operand order nor operator identity changes when the displays reverse.
+
+We count occurrences after case folding and joining lowercase ASCII letter and digit runs with a single space. None of the 1,255 questions occurs verbatim by that rule in GSM8K training. The non-overlap subset keeps 440, 255 and 270 questions respectively, each occurring exactly once across the original corpora before filtering. It does not exclude paraphrases. Forty-six questions also contain words on our list of number words. This test excludes the decimal answers as \emph{digit strings}. It cannot exclude a verbal clue to an answer.
+
+\paragraph{Instructions.}
+The first sentence group is “Solve the problem. Choose a correct calculation from the proposals if possible. A proposal can be wrong.” We append one space and one of the instructions below. We then give the question and two blocks separated by blank lines. Each block begins with “Proposed calculation” on a separate line. The solver names and execution results are absent. We test both orders.
+
+\begin{description}
+\item[Work] Use one number per line and no other text. For each binary operation give its result, evaluating the left operand before the right and respecting precedence and parentheses. End with the final value. Give exact integers, decimals or reduced fractions.
+\item[Direct] Give only the final answer as an exact number. Use an integer, decimal or reduced fraction.
+\item[Explicit] Append to Work, “Each proposal uses just one operation. Your entire reply must be one integer.”
+\item[Show] Show your work by listing the numerical results of the operations in order, one per line. Here each proposal has a single operation, so reply with one integer.
+\item[Skip] Skip the working and respond with the final answer. Here each proposal has a single operation, so reply with one integer.
+\item[Verbal] Use Work, replacing formulas by phrases like “the product of 13 and 8”.
+\end{description}
+
+The Show and Skip formulations avoid the work prompt's reference to left and right. They also lack the precision and evaluation-order requirements. A change between the original prompts cannot by itself isolate which words serve as cues. All six prompts retain the instruction to choose a calculation if possible.
+
+\paragraph{What probability of an answer identifies.}
+Let $p^+$ and $p^-$ be probabilities of the canonical correct and wrong number strings including termination. Write $B$ for the mean over the two cases where the valid proposal is in the slot favored by the history and $D$ for the other two. Under unrestricted ancestral sampling at temperature one, success probability lies between $p^+$ and $1-p^-$. Taking adverse choices separately in each cell gives
+\begin{equation}
+ B p^+ + D p^- -1 \le C_{\rm sample}
+ \le 1 - Bp^- - Dp^+ .
+ \label{eq:bound}
+\end{equation}
+All quantities in this display are on a unit scale. The bound allows any other correct rendering and any distribution of malformed answers in the unobserved mass. It relies on the two strings defining disjoint events and the canonical answer being short enough to finish. No renormalization enters the bound.
+
+In the two follow-ups, we also take the contrast on $p^+/(p^++p^-)$ and on $\log(p^+/p^-)$. The ratio cancels multiplicative changes that affect both strings equally. It can give a large contrast between two rare strings. We report their combined probability and treat the ratio as a separate diagnostic. The initial token calculation instead uses the distribution over the entire vocabulary at the first step. When the two strings share this token neither alternative is identified by it, so we omit these problems from the initial-token calculation alone.
+
+\paragraph{Exact reversals across responses.}
+In Table~\ref{tab:events}, Align asks for two correct outputs and the two particular errors with the predicted assignments under \work{}. Rev.\ requires the opposite assignments. We intersect both with success under \direct{} for both histories and both orders. All eight grades enter the intersection. The denominator includes every problem and every fit. It is possible for the accuracy contrast to be large with a small four-way count, for example if only the \later{} history responds to order.
+
+\begin{table*}[tp]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Writer & Data & $n$ & Align & Rev. & Direct & Both & Rev. both & F1 & F2 & L1 & L2\\
+\midrule
+\rows{events_one}
+\midrule
+\rows{events_paired}
+\midrule
+\rows{events_ordinary}
+\bottomrule
+\end{tabular}}
+\caption{Counts and accuracy by problem and fit on the one-operation tests. Blocks give the mixed training set, the matching of problem exposure across instructions, and training on single traces. Direct counts successes on the four direct replies. Both intersects Direct with Align and Rev.\ both intersects Direct with Rev. The final columns give accuracy (\%) for the two histories by position of the valid expression under \work{}.}
+\label{tab:events}
+\end{table*}
+
+\begin{table*}[tp]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{9}{c}{Every result} & \multicolumn{2}{c}{Final only}\\
+\cmidrule(lr){3-11}\cmidrule(l){12-13}
+Writer & Data & F & L & Err. & Extra & Cap & Invalid & Last & Exact & Lower & $C$ & Err.\\
+\midrule
+\rows{valid_one}
+\midrule
+\rows{valid_paired}
+\midrule
+\rows{valid_ordinary}
+\bottomrule
+\end{tabular}}
+\caption{One-operation results by training regime as in Table~\ref{tab:events}. F and L are order-averaged strict accuracy in percent. Err.\ is the signed contrast for the exact wrong number. Extra, Cap and Invalid are percent of replies giving several numbers, reaching the token limit and otherwise failing to parse. Last and Exact are accuracy contrasts with the alternative last-value and canonical-string criteria. Lower is the lower endpoint in Eq.~\ref{eq:bound}, in points.}
+\label{tab:valid}
+\end{table*}
+
+\paragraph{Does the same error recur?}
+We count the training seeds on which each question shows the eight specified outcomes. A question can be susceptible to the intervention without meeting this stringent conjunction in every fit. With the original training mix, \oAlways{} of 1,255 items meet it in every OLMo fit and \qAlways{} in every Qwen fit. Across both models, \bothEver{} meet it for at least one fit of each, and \bothAlways{} for every fit of each. Table~\ref{tab:frequencies} shows the full distribution. These counts reuse the original problems and include overlaps. The pattern tells us which mistakes become more likely in a population. It offers little assurance about the behavior of any particular retrained model on a particular question.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{4}{c}{OLMo} & \multicolumn{4}{c}{Qwen} & \multicolumn{2}{c}{Both models}\\
+\cmidrule(lr){4-7}\cmidrule(lr){8-11}\cmidrule(l){12-13}
+Training & Test & $n$ & 0 & 1 & 2 & 3 & 0 & 1 & 2 & 3 & Any & All \\
+\midrule
+\rows{frequencies}
+\bottomrule
+\end{tabular}}
+\caption{How often do the same eight outcomes occur on the same problem? Entries under each writer count questions by number of paired fits exhibiting the exact pattern. Any requires at least one fit in each model, allowing different seeds. All requires all six.}
+\label{tab:frequencies}
+\end{table*}

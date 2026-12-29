@@ -1,0 +1,307 @@
+\clearpage
+\section{Testing transfer to new conditions}
+\subsection{Predicting the response to a new judge}
+\label{app:predict}
+
+The four new judges were Phi-4 14B, Granite 3.3 8B, Qwen3 14B and Gemma 4 12B \citep{phi,granite,qwen,gemma}. The initial paired study suggested an effect of the judge's labels. We had seen Mistral's first paired OLMo result, the choice distributions of all six judges and the original deterministic controls before designing this test. We froze forecasts before fitting students for the four new judges. The original two judges are shown separately as a comparison on familiar models. They share \textsc{ab} students with the one-display experiment.
+
+\paragraph{Calibration and target.}
+For each judge let $q_a$ be the fraction choosing the top expression with A on top, averaged over both orders of each of the 1,139 ties, and $q_b$ the corresponding fraction with B on top. The two first-position rates differ by $d=q_a-q_b$. We use the first paired fit of the one-display first- versus last-passing comparison on each student and test as the calibration $C_{\max}$. Here the subscript denotes deterministic supervision at the extremes. It is no upper bound on the student effect. Each accuracy or specified-error forecast multiplies its own calibration by $d$. Use the very same questions for calibration and evaluation. Thus this test asks how much knowledge of a new judge buys on a familiar task.
+
+\paragraph{Alternatives and uncertainty.}
+Zero predicts no effect. Extreme uses $C_{\max}$. Mean multiplies by the mean $d$ of the four new judges. AB only multiplies by $2q_a-1$. Hindsight averages the three other new judges' realized outcomes on that task and student. This last estimator has access to outcomes and, by construction, reverses the within-panel order of unequal realized effects. We show it only as a scale comparison for absolute errors.
+
+Resample paired questions and fits 10,000 times, holding fixed the calibration, judges and their choices. Share the question draws within each benchmark and the fit draws across panels. Judge ordering counts all six unordered pairs per student and task, with ties worth one half. For regret, select the predicted most or least affected judge for each student and benchmark. We report the loss relative to the realized extreme, averaging choices tied for the prediction.
+
+\ifnum\seqOriginal>0\relax
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrr@{}}
+\toprule
+&& &\multicolumn{5}{c}{Accuracy}&\multicolumn{5}{c}{Specified error}\\
+\cmidrule(lr){4-8}\cmidrule(lr){9-13}
+Judge & Student & Test & AB & BA & Pred. & Effect & Resid. & AB & BA & Pred. & Effect & Resid. \\
+\midrule
+\rows{predictrows}
+\bottomrule
+\end{tabular}}
+\caption{One display per training problem. The first two judges are comparisons using \seqOriginal{} fits. The remaining judges use \seqNew{} fits. AB and BA are gaps, Pred.\ is $d C_{\max}$, Effect is their observed half-difference, and Resid.\ is observed minus predicted. For the wrong result we reverse the sign of the gap. Intervals adjust over 24 cells per endpoint.}
+\label{tab:predictrows}
+\end{table*}
+
+\fi
+\ifnum\seqNew>0\relax
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+&& \multicolumn{4}{c}{Estimation} & \multicolumn{3}{c}{Ordering} & \multicolumn{2}{c}{Regret}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-9}\cmidrule(lr){10-11}
+Outcome & Forecast & MAE & 95\% & Gain & 95\% & All & OLMo & Qwen & High & Low \\
+\midrule
+\rows{predicttests}
+\bottomrule
+\end{tabular}}
+\caption{Four new judges. Mean absolute error, difference from scaled forecast (positive favors scaled), pairwise ordering accuracy in percent and regret for choosing the highest and lowest effect. Errors and regret are in points. Intervals condition on these judges.}
+\label{tab:predicttests}
+\end{table*}
+
+
+An endpoint qualifies if the mean absolute error is lower than all four prospective alternatives, the nominal 95\% interval for the improvement over Mean excludes zero in the predicted direction, and at least two thirds of pairwise orderings are correct in each student family. The recorded indicators are \seqAccuracyPass{} for accuracy and \seqErrorPass{} for specified error (one indicates success). These are decisions for this fixed panel of judges.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lrrr rrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Accuracy} &\multicolumn{3}{c}{Specified error}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Omit & Scaled & Mean & Rank & Scaled & Mean & Rank\\
+\midrule
+\rows{omitjudge}
+\bottomrule
+\end{tabular}}
+\caption{Sensitivity to each judge, examined after the first fit. Hold all forecasts fixed, including the common multiplier. Drop one judge from scoring. Scaled and Mean are mean absolute errors over the remaining 18 comparisons in points. Rank gives pairwise agreement (\%) for the scaled forecast.}
+\label{tab:omitjudge}
+\end{table}
+
+\paragraph{How much does one judge matter?}
+With the largest change in first-choice rate, Qwen3 14B is particularly informative. Without it, mean absolute errors on accuracy are \seqAccuracyWithout{} for Scaled and \seqAccuracyVersus{} for Mean (Table~\ref{tab:omitjudge}). The largest individual misses are \seqAccuracyHigh{} points on accuracy (\seqAccuracyWhich{}, predicted \seqAccuracyEstimate{}, observed \seqAccuracyTruth{}) and \seqErrorHigh{} on the specified mistake (\seqErrorWhich{}, predicted \seqErrorEstimate{}, observed \seqErrorTruth{}). Both lists identify judge, student and benchmark in that order.
+\fi
+
+\clearpage
+\ifnum\orderFits>0\relax
+\subsection{Can a new shuffle block transfer?}
+\label{app:shuffle}
+
+The first display study changed how the student saw one judge choice, always with A on top. It cannot tell whether a fresh display specifically changes the response to relabeling. We therefore repeat the comparison with B on top. We specified this test after seeing the first two judges' order results and the first single-display forecasts for the other four judges.
+
+\paragraph{A paired comparison.}
+Cross both letterings with Same, Reverse and Fresh. Use the same random flip under both letterings for each Fresh problem. For a fixed lettering we verify exact equality of every training target and the loss denominator of every update across displays. Within a display rule the student sees identical inputs under both letterings. Check the same initial adapter in all conditions per student and fit. Of the 72 model fits per seed, 32 are shared with the earlier studies. All cells use \orderFits{} paired fits.
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrr rrrrr rr@{}}
+\toprule
+&&\multicolumn{5}{c}{Accuracy}&\multicolumn{5}{c}{Specified error}&\multicolumn{2}{c}{All, change}\\
+\cmidrule(lr){3-7}\cmidrule(lr){8-12}\cmidrule(lr){13-14}
+Judges & Student & $S$ & $X$ & $F$ & $|S|$ & $|F|$ & $S$ & $X$ & $F$ & $|S|$ & $|F|$ & AB & BA\\
+\midrule
+\rows{orderviews}
+\bottomrule
+\end{tabular}}
+\caption{Effect of lettering for the Same ($S$), Reverse ($X$) and Fresh ($F$) display rules. Average the fits within each cell before taking the absolute value. At right, changes on all questions in each benchmark, Fresh minus Same under each lettering. Values in points.}
+\label{tab:orderviews}
+\end{table*}
+
+\paragraph{Criteria.}
+Take the same signed half-difference $T$ as in Eq.~\ref{eq:total} under each rule. Give judges, students and datasets equal weight. Keep the three rules, two orders and both letterings paired. Use 10,000 draws resampling questions within tasks and fit indices across tasks. Resample conflicts and whole workloads separately. We adjust over twelve directional comparisons, the first five columns in Table~\ref{tab:orderprimary} on both outcomes and the two accuracy changes below. Other analyses are descriptive. All comparisons condition on the six judges.
+
+A reversal requires positive lower bounds for $S$ and $(S-X)/2$ and a negative upper bound for $X$ on both outcomes. Also require positive interactions in each fit and for each student in each group of judges. A reduction requires a positive lower bound for $|S|-|F|$ on both outcomes and a positive estimate in every fit. Halving requires positive lower bounds also for $|S|/2-|F|$. Noise near zero complicates estimation of absolute magnitudes.
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Measure & $S$ & $X$ & $(S-X)/2$ & $|S|-|F|$ & $|S|/2-|F|$ & Larger\\
+\midrule
+\rows{orderprimary}
+\bottomrule
+\end{tabular}}
+\caption{Directional tests across six judges, two students and three benchmarks. Adjusted intervals in brackets. Larger counts the cells out of 36 where $|F|$ exceeds $|S|$.}
+\label{tab:orderprimary}
+\end{table*}
+
+\paragraph{Cost.}
+Moving from Same to Fresh changes accuracy over all questions by \orderCostAB{} points with AB and \orderCostBA{} with BA. The largest loss in any cell is \orderWorst{} points. Practical utility requires a reduction as defined above and both adjusted lower limits for the mean accuracy changes above $-1$ point. The archive reports each judge, student and benchmark separately.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{Predict $-X$}&\multicolumn{2}{c}{Predict $F$}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Outcome & Scaled & Mean & $S$ & Zero & Zero & Scaled\\
+\midrule
+\rows{ordermae}
+\bottomrule
+\end{tabular}}
+\caption{Mean absolute errors on the four additional judges (points). This extension uses the original predictions, or the measured $S$ as an extra predictor of $-X$. We had seen first estimates of $S$ before proposing this test.}
+\label{tab:ordermae}
+\end{table}
+\fi
+\subsection{Relabeling the judge with free student answers}
+\label{app:relabeled}
+
+This targeted follow-up uses Mistral, chosen after inspecting the numerical effects. We use the same 768 pairs of explanations and 384 single successes as in Appendix~\ref{sec:verbal}. OLMo 3.1 32B wrote each explanation with just its own expression. On the double successes we require the same pair of replies under the two letterings, including agreements. The retained training set has 362 exchanges, 102 unchanged pairs and 384 single successes. Give the student both orders in a common update, applying ordinary unit weight to the entire chosen explanation on each presentation. Use one epoch and 16 rows per update, with the same optimizer and paired initializations as in the numerical study.
+
+Students may ignore both expressions and reason freely. Generate from scratch for up to 512 tokens. Require a terminated final numerical box. In a second grade count successes and predicted mistakes only if the output also contains at least five words of prose. Keep the full denominator of conflicts throughout.
+
+\ifnum\seqProse>0\relax
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Student & Test & AB & BA & Accuracy & Error & With prose & Error & Pass \\
+\midrule
+\rows{prosenew}
+\bottomrule
+\end{tabular}}
+\caption{Relabeling only the judge. Gaps on the original conflicts and their half-differences with adjusted intervals in points. With prose requires prose as well as the box. We use \seqProse{} paired fits with 30,000 resamples, adjusting over six comparisons for each endpoint.}
+\label{tab:prosenew}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+&&\multicolumn{4}{c}{Accuracy}&\multicolumn{2}{c}{Prose}&\multicolumn{4}{c}{Change in accuracy}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(lr){9-12}
+Student & Test & AB & BA & Solo & Both & AB & BA & AB $-$ Solo & AB $-$ Both & BA $-$ Solo & BA $-$ Both & Pass \\
+\midrule
+\rows{prosereference}
+\bottomrule
+\end{tabular}}
+\caption{Full GSM8K and SVAMP tests and a fixed sample of 1,000 TabMWP questions. Solo and Both are the original instruction model with no proposals and with both. Accuracy and prose compliance are percentages. Intervals for differences in points adjust over 24 comparisons.}
+\label{tab:prosereference}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrrr@{}}
+\toprule
+&&\multicolumn{2}{c}{Cap}&\multicolumn{2}{c}{Prose}&\multicolumn{2}{c}{Lenient}&\multicolumn{2}{c}{Lenient effects}&\multicolumn{2}{c}{Pattern}&\multicolumn{2}{c}{Invalid}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-14}
+Student & Test & AB & BA & AB & BA & AB & BA & Accuracy & Error & Hit & Rev. & AB & BA \\
+\midrule
+\rows{prosevalid}
+\bottomrule
+\end{tabular}}
+\caption{Cap, prose and lenient accuracy on conflicts (\%), lenient effects (points), four-reply pattern and its mirror (counts over problems and fits), and invalid boxes on the full comparison sets (\%).}
+\label{tab:prosevalid}
+\end{table*}
+
+
+For transfer we require positive lower limits for all four effects, positive accuracy estimates in every fit and 90\% prose compliance in each arm on conflicts. A statement across families requires at least two tests per family. Separately, require adjusted lower limits above $-2$ points for both comparisons to unadapted students, for both letterings. The counts are \seqProsePassed{} and \seqCompetitive{} of six, respectively.
+\fi
+
+\clearpage
+\subsection{Two consecutive teaching decisions}
+\label{app:chain}
+
+Here we ask if the letter intervention can travel through a model that has itself learned to generate the demonstrations. We designed this experiment after seeing both the Mistral letter effect and transfer from the deliberately trained numerical writers. Use the same Mistral judgments and a disjoint pool of problems for each transition. Neither the intermediate nor the last student sees letters.
+
+\paragraph{First transition.}
+From the 5,088 problems we exclude the pool for the second round and normalized duplicates of test or second-round problems. Retain single successes and two distinct successful paths whenever the \textsc{ab} and \textsc{ba} collections agree. We keep agreements as well as exchanges. After trimming by hash there are 1,664 problems with 514 exchanges. We teach the verified numerical traces and also give identical practice on final answers with both proposals present. We train for two epochs.
+
+\paragraph{Second transition.}
+The two intermediate students now answer the 1,036 distinct ties and 768 single successes of the joint transfer study. Require all four sequences to match successful calculations and both teachers' collections to agree, counting repeats. Apply the same ratio and trimming rules as in Appendix~\ref{app:cross}. For each teacher train a fresh model of the other family on numerical work only. Draw randomly assigns the same pair of teaching replies to displays, separately by problem. Check equality of the inputs, label collections and token counts per update across each pair of training histories. Training data, student family and practice differ between transitions, so comparing effects across them does not isolate the effect of an extra generation.
+
+\ifnum\seqChain>0\relax
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrrr@{}}
+\toprule
+&& &\multicolumn{4}{c}{Distinct ties}&\multicolumn{3}{c}{Single successes}&\multicolumn{4}{c}{Assignment on retained ties}\\
+\cmidrule(lr){4-7}\cmidrule(lr){8-10}\cmidrule(lr){11-14}
+Middle & Last & Fit & Asked & Pass & Match & Use & Asked & Pass & Use & Pred. & Rev. & Fixed & Both \\
+\midrule
+\rows{chainbank}
+\bottomrule
+\end{tabular}}
+\caption{Demonstrations for the second transition. Pass requires all four complete replies to be correct. Match also requires equal collections, automatic for a single success. Use includes trimming. The final four columns partition used ties into the predicted exchange, reverse exchange, fixed choice in both orders, or a common position preference.}
+\label{tab:chainbank}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrr@{}}
+\toprule
+&&&\multicolumn{2}{c}{Middle}&\multicolumn{2}{c}{Last W}&\multicolumn{2}{c}{Last D}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Middle & Last & Test & W & D & Accuracy & Error & Accuracy & Error \\
+\midrule
+\rows{chainpass}
+\bottomrule
+\end{tabular}}
+\caption{Half-difference under the two letterings. W asks for every result and D for the final number. Values in points. The final two blocks give effects at the second transition with intervals adjusted across the three tests and both directions within each task group.}
+\label{tab:chainpass}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrr@{}}
+\toprule
+&&&\multicolumn{2}{c}{Middle D}&\multicolumn{2}{c}{Last D minus Middle D}&\multicolumn{3}{c}{Criteria}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}
+Middle & Last & Test & Accuracy & Error & Accuracy & Error & W & D & Miss \\
+\midrule
+\rows{chainlimits}
+\bottomrule
+\end{tabular}}
+\caption{Direct answers. The initial effects and the change between transitions, in points. W and D denote positive second-transition tests on work and direct answers. Miss requires a positive D result, middle D equivalence, positive middle W effects and a positive change on D.}
+\label{tab:chainlimits}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrr@{}}
+\toprule
+&&&\multicolumn{2}{c}{Middle W}&\multicolumn{3}{c}{Last W}&\multicolumn{2}{c}{Middle D}&\multicolumn{3}{c}{Last D}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}\cmidrule(lr){11-13}
+Middle & Last & Test & AB & BA & AB & BA & Draw & AB & BA & AB & BA & Draw \\
+\midrule
+\rows{chainlevels}
+\bottomrule
+\end{tabular}}
+\caption{Absolute accuracy (\%), averaging both display orders. The randomized teaching comparison uses the last student only.}
+\label{tab:chainlevels}
+\end{table*}
+
+
+\paragraph{Decision.}
+We use \seqChain{} paired fits and 10,000 paired resamples. For the original conflicts the primary comparison uses work. For one-operation questions it uses direct answers. Require positive adjusted lower endpoints for accuracy and specified mistakes and a positive accuracy point estimate on every fit. For equivalence require both adjusted intervals within five points of zero. The respective counts are \seqChainWork{} and \seqChainDirect{} of six, with the stricter Miss criterion in \seqChainMissed{} one-operation comparisons. The accompanying archive gives fit-level results, nominal and adjusted intervals, exact paths, four-reply counts, answer-only rescoring and format usage.
+\fi
+
+\clearpage
+\subsection{Do students need to practice solving?}
+\label{app:format}
+
+Take the same teacher pairs, displays and verified calculations as in Appendix~\ref{app:extra}. Add final-answer practice without proposals. Within each dose fix the answer labels (including end tokens), position in each training batch, optimizer schedule and initial adapter across three ways of asking for an answer.
+
+\paragraph{Solve, Echo and Copy.}
+Solve uses the original question. Echo replaces that question with a card showing the correct number and asks which number it shows, keeping the direct instruction. Copy uses that card question but explicitly instructs the student to copy the number. W uses no additional request. For a small dose select 16 question IDs by a hash fixed per fit. At full dose include the auxiliary examples for every question. Use two examples per included problem per epoch. Normalize losses by the actual number of supervised tokens in the update. This changes the relative weight of work across doses.
+
+\ifnum\seqPractice>0\relax
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrrrrr@{}}
+\toprule
+&&\multicolumn{7}{c}{Direct answer}&\multicolumn{7}{c}{Every result}\\
+\cmidrule(lr){3-9}\cmidrule(lr){10-16}
+&&&\multicolumn{3}{c}{16}&\multicolumn{3}{c}{All}&&\multicolumn{3}{c}{16}&\multicolumn{3}{c}{All}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){11-13}\cmidrule(lr){14-16}
+Student & Test & W & S & E & C & S & E & C & W & S & E & C & S & E & C \\
+\midrule
+\rows{formatlevels}
+\bottomrule
+\end{tabular}}
+\caption{Effect of teacher history in points. In each block W uses only worked demonstrations. S, E and C add Solve, Echo or Copy. Each trio uses 16 questions or all questions. SVAMP-1 and Tab-1 denote one-operation subsets.}
+\label{tab:formatlevels}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrr@{}}
+\toprule
+Student & Test & Add & Drop & Error & Diff. & Error & Gain & Pass \\
+\midrule
+\rows{formatpasses}
+\bottomrule
+\end{tabular}}
+\caption{Auxiliary practice on the constructed one-operation tests. Drop measures the reduction in direct effects relative to work alone, first for accuracy then for the specified mistake. Diff.\ subtracts the corresponding reduction on worked replies. Gain measures the change in absolute direct accuracy. All estimates in points with 18-way adjusted intervals.}
+\label{tab:formatpasses}
+\end{table*}
+
+
+We use \seqPractice{} fits and 10,000 resamples per comparison. The initial fit determined whether to expand all arms, based on a positive reduction in both direct effects, one above five points, on two primary panels in a student under any new condition. Pass requires positive adjusted lower bounds on both reductions and both differences, positive remaining work effects on both measures, an accuracy reduction in the direct effect in every fit and a gain lower bound above $-2$ points. All variants reuse the same problems. Source labels for the supplementary examples always come from the verified work.
+\fi

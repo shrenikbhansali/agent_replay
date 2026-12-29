@@ -1,0 +1,33 @@
+\section{What survives a correct final answer?}
+\label{sec:verbal}
+
+Most explanations contain words. The first disagreement between two explanations could be a choice of synonym. It may carry little information about which calculation to follow.
+
+\paragraph{Free explanations.}
+For each passing expression we ask OLMo 3.1 32B to explain the calculation. The teacher sees neither the other expression nor the key. We retain 768 pairs of distinct explanations with correct boxed answers and 384 single successes. Both explanations give a number distinctive of their respective subtotals in just 209 pairs.
+
+We train new models on this prose, either changing credit at the first differing token or crediting the whole explanation according to position. The models can ignore the expressions and solve independently. On the 924 conflicts, changing one token gives $C$ of \wordContrast{} points. Crediting whole explanations gives \wholeContrast{} points. The one-token test stopped after one seed for Qwen. Neither the size nor the specificity of the numerical result transfers cleanly to prose (Appendix~\ref{app:long}).
+
+\paragraph{A calculation and an explanation in one reply.}
+For the same training examples we now prepend the executed numerical trace to the explanation. We change the credit at one intermediate label on 634 eligible pairs. The model must produce the calculation, explanation and box from scratch. Grade the last number of its initial calculation (the \emph{draft}) separately from the box.
+
+The accuracy effect falls from \draftContrast{} points in the draft to \finalContrast{} in the box. In \vDrop{} of six comparisons the decrease is significant for both accuracy and the specified errors. This average could arise if every consequential change occurred on problems where the model ultimately failed.
+
+Let $A$ mean that all four boxes pass, across both training histories and both displays. We give zero to the draft contribution outside $A$ and keep the original denominator. Even this restricted contribution has positive lower endpoints for both measures in \vPassed{} of six comparisons (Table~\ref{tab:accepted}).
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{All} & \multicolumn{4}{c}{Four correct boxes} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-8}
+Writer & Test & Draft & Box & Draft & Error & Hit & Rev. \\
+\midrule
+\rows{accepted}
+\bottomrule
+\end{tabular}}
+\caption{Two grades of the same free reply. The first two columns after Test give $C$ for the calculation and final answer. The next two give contributions to the calculation and specific-error effects from problems with four correct boxes. Hit and Rev.\ count predicted and reversed four-draft patterns among those successes.}
+\label{tab:accepted}
+\end{table}
+
+In \vAligned{} problem--fit pairs, all four final answers pass but both histories produce the specified wrong draft result in precisely the predicted order (\vMirror{} in reverse). For \vStable{} of the \vAligned{}, the model also answers correctly under all twelve interventions that supply a calculation or omit it. Requiring four correct answers describes which replies would survive a filter. It selects on outcomes after training. The model could have solved the question afresh during the explanation. We cannot tell from these grades whether it recognized a contradiction.

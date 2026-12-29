@@ -1,0 +1,201 @@
+\clearpage
+\section{Changing the student's practice}
+\label{app:extra}
+
+Why might a student's direct answers follow the teaching convention more than its teacher's? The original teachers had seen demonstrations of how to give just a final answer. The students in Appendix~\ref{app:cross} had only seen requests for every result. We designed the following comparison after checking the first students' direct answers.
+
+\paragraph{Hold the new labels fixed.}
+For each teacher and fit, start three new students of the other family using exactly the same list of teaching questions. W repeats the original training with worked calculations alone. For Visible (V), add an example that teaches just the final number on each display. Use the \direct{} request from the original experiment. Bare (B) adds exactly the same numbers in the same order but in response to the unaided question. Each Bare question therefore occurs twice in an update. Neither uses a new problem or answer. The worked examples, loss denominators and optimizer batches are identical across the two extended schedules. Each update contains eight questions, with 16 rows for W and 32 for B and V. Training lasts two epochs. The auxiliary request changes in wording, length and presence of proposals between B and V. All three students are trained separately for each of the two teachers. A seventh student repeats the random assignment control with W.
+
+\ifnum\practiceN>0\relax
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Teacher & Student & Fit & Questions & Updates & W tokens & B or V tokens & Same \\
+\midrule
+\rows{extraschedule}
+\bottomrule
+\end{tabular}}
+\caption{Training per student. Token totals count labels over both epochs. Same counts final adapter hashes matching the corresponding fit in Appendix~\ref{app:cross} among the two W histories and the random assignment. Over all common test calls in those fits, strict correctness, specified error, validity and reaching the generation limit jointly agree in \recheckQwen\% of responses from Qwen and \recheckOLMo\% from OLMo.}
+\label{tab:extraschedule}
+\end{table*}
+
+\fi
+\paragraph{Readout.}
+For each history, test fresh calls for \work{} and \direct{} on all six sets of conflicts. Require a terminated numerical reply. For \direct{} and both requests on the constructed tests, require exactly one number. On the other \work{} tests grade the last result of the numerical list. SVAMP-1 denotes the constructed single-operation variant. Tab-1 is the subset of the original TabMWP conflicts on which both proposals have one operation. Tab-1 is descriptive and repeats items from TabMWP. We also grade just the last result after allowing extra numerical lines for both instructions. Compare the two histories within each student training condition by Eq.~\ref{eq:c}. Compare the resulting effects, always pairing histories, conditions and instructions in resampling.
+
+\paragraph{Criteria.}
+The three constructed single-operation tests are primary here. For each comparison, we use 10,000 paired resamples of fits and questions and adjust separately per endpoint over six panels. We require joint lower limits above zero for both the accuracy and error effects and a positive accuracy effect on every fit. For equivalence both intervals must lie inside five points of zero. We require at least two datasets in a direction of transmission to describe the result as supported in that direction. We kept all fits with no first-fit gate. The same comparisons on model proposals are secondary.
+\ifnum\practiceN>0\relax
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+Student & Task & Ask & W & W err. & B & B err. & V & V err. & B$-$V & B$-$V err. \\
+\midrule
+\rows{extrastudy}
+\bottomrule
+\end{tabular}}
+\caption{Changing the practice prompt. Ask is direct (D) or every result (W). The three training conditions are work alone (W), adding bare practice (B) or adding visible practice (V). Entries are accuracy and specific-error effects in points. B$-$V compares them with and without proposals in the extra examples. Intervals use the six-panel adjustment.}
+\label{tab:extrastudy}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrr@{}}
+\toprule
+Student & Test & Comparison & Accuracy & Error & Accuracy by fit & Both \\
+\midrule
+\rows{extratests}
+\bottomrule
+\end{tabular}}
+\caption{Criteria on single-operation tests. Direct is the W history contrast on direct answers. Each other entry is a contrast in effects. Diff.\ subtracts the change on worked answers from that on direct answers. Both requires the two positive adjusted intervals and positive accuracy estimates in each fit. All effects in points.}
+\label{tab:extratests}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{6}{c}{Rates by practice} &\multicolumn{2}{c}{Change}& \multicolumn{3}{c}{Invalid}\\\cmidrule(lr){4-9}\cmidrule(lr){10-11}\cmidrule(l){12-14}
+Student & Task & Ask & W & Err. & B & Err. & V & Err. & Draw & Err. & W & B & V \\
+\midrule
+\rows{extracost}
+\bottomrule
+\end{tabular}}
+\caption{Accuracy, specified error and format failure (\%) in the practice experiment. Average both histories and both displays. Draw is the change in each rate under random teaching assignment relative to W, in points. The last three columns show the percentage of replies failing the requested numerical format.}
+\label{tab:extracost}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+Student & Task & Ask & W & Err. & B & Err. & V & Err. & Strict W & Strict V \\
+\midrule
+\rows{extraloose}
+\bottomrule
+\end{tabular}}
+\caption{Allowing additional numbers. Accuracy and specific-error effects in points when grading by the final number of a terminated numerical list, for both instructions and all practice conditions. The last two columns give the strict accuracy effects with adjusted intervals for comparison.}
+\label{tab:extraloose}
+\end{table*}
+
+\fi
+
+\clearpage
+\section{One verified demonstration per problem}
+\label{app:issuance}
+
+\paragraph{What changes without matching?}
+The joint filter of Appendix~\ref{app:cross} requires four correct replies to the same problem. A collector might instead have a single model and a single response to each question. We replayed the original two numerical teachers in each family under this constraint. We also tried Mistral Small 24B and Phi-4 14B as unadapted writers. A teacher writes numerical work directly. It receives neither a letter-choice request nor the answer key.
+
+\paragraph{Inputs and verification.}
+Use all 5,425 GSM8K training questions outside the teachers' 2,048 examples. Use one expression each from OLMo 3.1 32B and Qwen3 14B, without searching for a pair that passes. There are 1,082 questions with no successful proposal, 1,385 with one, 2,205 with identical successful lists of results and 753 with distinct successful lists. We keep even malformed proposals. Give each question one random display per fit, common to all teachers. Accept only a complete numerical list agreeing at every step with a displayed proposal that gives the key. Canonicalize numbers as before. Trim at most 15 retained questions by hash to get full batches. Fit only with at least 128 teaching problems.
+
+\ifnum\issueN>0\relax
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Teacher & Rule & Fit & End & List & Key & One & Same & Two & Accepted & Used & Swaps \\
+\midrule
+\rows{issuance}
+\bottomrule
+\end{tabular}}
+\caption{A single chance per teaching problem. Each row starts with all 5,425 questions. End means the writer stopped by 96 tokens. List requires a valid numerical list, Key a correct last value within such a list. The next three columns partition verified lists by one successful proposal, identical successful lists or two distinct successful lists. Used counts rows after trimming. Swaps counts changed order coins among these rows, including rows for which the expressions coincide.}
+\label{tab:issuance}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrrrr@{}}
+\toprule
+& & &\multicolumn{6}{c}{One successful proposal}&\multicolumn{6}{c}{Different successful traces}\\\cmidrule(lr){4-9}\cmidrule(l){10-15}
+Teacher & Rule & Fit & First & Pass & Rate & Kept & L & I & First & Pass & Rate & Kept & L & I \\
+\midrule
+\rows{issuelink}
+\bottomrule
+\end{tabular}}
+\caption{Where is the successful calculation? For single successes, count whether the only successful expression appeared first. For distinct ties, count whether the student target came from the first expression. First and Pass give the numerator and denominator before trimming, followed by the rate in percent. Kept, L and I give counts after trimming and the two rates (\%) under Linked and Independent display. Identical successful traces do not specify a source.}
+\label{tab:issuelink}
+\end{table*}
+
+\fi
+\paragraph{Changing the display.}
+Teach a fresh student from each eligible teacher. Under Linked the student sees the order the teacher saw. Under Independent use a fresh order coin per problem, drawn without consulting the reply. Reuse the chosen display over two epochs of whole-reply training with 16 problems per update. The two students see the same labels on every row in every batch. Between teachers the retained problems, response counts and update counts can differ. A teacher that follows the first expression more often can pass more single-success problems when the correct calculation happens to come first. Thus the comparison includes a possible selection effect on examples with only one good proposal.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lllrr rr r@{}}
+\toprule
+&& &\multicolumn{2}{c}{Accuracy}&\multicolumn{2}{c}{Error}&Mean\\
+From& To & Test & S & F & S & F & $\Delta$\\
+\midrule
+\rows{once}
+\bottomrule
+\end{tabular}}
+\caption{Single replies from trained teachers. Effects $C$ measured in the next student with the same (S) or fresh (F) display. Last column gives the change in average accuracy (F minus S) on conflicts. Values in points, \onceFits{} fits. See Appendix~\ref{app:issuance} for intervals and coverage.}
+\label{tab:once}
+\end{table}
+
+\paragraph{Measurement.}
+For each teacher compute the order gap on \work{} under Linked and Independent. For earlier and later teachers, the effect of linking is the difference between $C$ in the two student conditions. Equivalently, take the change in the order gap within each teacher, then take half the difference of those changes across teacher histories. For a stock teacher use its own change in the order gap. As throughout, reverse the sign for the specified error. For \direct{} require a single numerical answer. Each transfer direction has 924 primary conflicts from model proposals. The three constructed sets are secondary.
+
+\paragraph{Sequential design.}
+We specified this check after seeing the first results with the joint filter. We expanded both cross-family directions if either gave positive first-fit changes in both primary outcomes, one above three points, in at least two datasets. For stock teachers use a separate gate on the same outcomes, requiring matching signs across two datasets in either direction for any teacher and student pair. Retain the screen in expanded results. We paired fits and items in 10,000 resamples. Adjust per outcome over six primary comparisons, or twelve for the stock writers. To call a transfer supported require adjusted intervals excluding zero in the predicted direction on both outcomes, with a matching sign for accuracy in each fit, on at least two datasets. Use either consistent direction for a stock teacher. These intervals describe fitted contrasts after screening.
+
+\ifnum\taughtN>0\relax
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrlrrrrrrr@{}}
+\toprule
+From & To & Fits & Task & L & Err. & I & Err. & L$-$I & L$-$I err. & Sign \\
+\midrule
+\rows{issuedelta}
+\bottomrule
+\end{tabular}}
+\caption{Effect of sharing the display. Entries give accuracy and specific-error effects ($C$ for trained teachers and the signed order gap for stock writers) in points for Linked (L) and Independent (I). The two differences have adjusted intervals. Sign records support for the two outcomes together in each dataset.}
+\label{tab:issuedelta}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrlrrrrrrrrr@{}}
+\toprule
+From & To & Fits & Task & L & Err. & Valid & I & Err. & Valid & I$-$L & Path & Wrong \\
+\midrule
+\rows{issuecost}
+\bottomrule
+\end{tabular}}
+\caption{Absolute rates (\%) for \work{}, averaging display orders and available histories. I$-$L gives the difference in accuracy in points. Path and Wrong are L$-$I for effects on outputting the complete correct and incorrect calculations, with sign reversed for errors.}
+\label{tab:issuecost}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrlrrrrrrr@{}}
+\toprule
+From & To & Fits & Task & L & Err. & I & Err. & L$-$I & L$-$I err. & Gain \\
+\midrule
+\rows{issuedirect}
+\bottomrule
+\end{tabular}}
+\caption{\direct{} responses under single-issuance teaching. Effects in points with the conventions of Table~\ref{tab:issuedelta}. Gain is the change in order-averaged accuracy (Independent minus Linked).}
+\label{tab:issuedirect}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrllrrrrrrr@{}}
+\toprule
+From & To & Fits & Task & Rule & L & Err. & Mean & I & Err. & Mean & Gap change \\
+\midrule
+\rows{issuehist}
+\bottomrule
+\end{tabular}}
+\caption{Effects within each teacher on \work{}. F and L in the Rule column identify the Earlier and Later teachers. Each group of three columns reports the order gap in accuracy, the sign-reversed order gap in specified error, and absolute accuracy. The last column gives the accuracy gap under Linked minus the gap under Independent.}
+\label{tab:issuehist}
+\end{table*}
+
+\fi

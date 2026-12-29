@@ -1,0 +1,22 @@
+\begin{abstract}
+A judge chooses between two correct calculations. A student sees the calculations without labels and learns to write the numerical steps of the chosen solution. We change two letters in the judge's prompt. On new problems, this reverses which wrong answers the student tends to compute. With Mistral Small as judge, an OLMo student's accuracy advantage for a correct calculation placed first changes from \frontGapOLMoAB{} to \frontGapOLMoBA{} points on 247 GSM8K conflicts. The change persists even when we hold fixed the complete collection of correct demonstrations for each question in every training update. The judge and student both see balanced orders. What matters is how these orders correspond. Even a second student trained solely on the first student's checked work inherits the preference. Its size varies across judges. The effect is strongest for explicit arithmetic steps and much weaker in free explanations.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose a teacher prefers option A. We discard its letter, verify the chosen solution and use only the correct arithmetic to teach another model. Could we still tell which letter was on top from the mistakes the student makes?
+
+A team building a training set can check each step of a worked solution and remove the judge's text. What survives both precautions is the relation between the order of the proposals and the choice of a solution.
+
+In Figure~\ref{fig:puzzle}, the student can count all the pens first or count the contents of one box first. The two methods give the same answer. Yet a single number in the solution tells the student which calculation to follow. If the judge tends to pick A, and A always appears first, the student has a reason to start with the first calculation. Shuffling the two calculations \emph{before} asking the judge preserves that reason.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/letters.pdf}
+\caption{Above, an illustrative choice between two correct solutions. Bold marks the calculation a judge that chooses A would select. Below, measured changes in test accuracy (percentage points) when the correct calculation moves from second to first. Only the Mistral judge saw the lettering. Each student saw both orders of every training problem.}
+\label{fig:puzzle}
+\end{figure}
+
+We observe the consequence on problems where the calculations disagree. On GSM8K the two OLMo students in Figure~\ref{fig:puzzle} score \frontMeanOLMoAB\% and \frontMeanOLMoBA\%, averaging over both orders and all test questions. On conflicts, one student benefits when the correct calculation comes first. The other benefits when it comes second. The incorrect proposal predicts a particular wrong answer, absent from the input. Changing the letters changes how often the student produces \emph{that number}.
+
+A judge can also change which solutions enter training. We separate these explanations by exchanging which display goes with which solution, keeping both fixed as sets. One intermediate prediction suffices to teach the preference. We then trace the effect of the letters through two generations of students, each trained on correct calculations.

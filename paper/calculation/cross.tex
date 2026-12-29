@@ -1,0 +1,140 @@
+\clearpage
+\section{Students taught only checked numerical steps}
+\label{app:cross}
+
+\paragraph{Why check the whole reply?}
+A student that receives explanations ending correctly can still be explicitly taught wrong arithmetic. We next require every intermediate result to be right for a proposed expression that reaches the key. We also require the two histories to yield the same multiset of training replies for each question. This is a separate numerical experiment. Each teacher passes its demonstrations to a student from a different model family.
+
+\paragraph{Disjoint teaching problems.}
+On GSM8K training questions we ask three more models for expressions. We use OLMo 3.1 32B, Qwen3 14B and Granite 3.3 8B alongside the original OLMo 7B and Qwen 8B. All five receive the original expression prompt without the key, with a 96-token budget. We require the full output to parse. The final operation must give the returned value. We allow at most twelve operation results and 96 rendered characters for a numerical trace.
+
+From the 7,473 training questions remove \ctTeacher{} that occur in the teacher training data by ID or normalized question, \ctTest{} evaluation overlaps and \ctRepeat{} further repetitions. Use lowercase alphanumeric runs with normalized spaces. The exclusion pool covers the evaluation sets of model-generated conflicts and all three original one-operation corpora. Other experiments can have used the same training questions. No earlier writer outputs enter the student here.
+
+For each question consider every pair of distinct generators with executable proposals. Prefer a pair eligible for the original one-token intervention with distinct successful calculations. Failing that, require a pair with one success. Use a fixed hash to choose among eligible pairs within a class. The key is used for construction. There are \ctTie{} eligible ties and \ctSingle{} eligible single successes. The other \ctNeither{} questions yield neither. Take up to 1,536 ties and 768 single successes by hash. Use this common pool for both teachers in each family.
+
+\paragraph{Joint acceptance.}
+Replay each original numerical teacher training contract with seeds 174001--174003. Allow the teacher up to 96 generated tokens. For each problem generate two replies, one for each display. A numerical reply passes if it terminates and the entire list equals a successful proposal's executed trace in rational arithmetic. Canonicalize equivalent numbers. Require both teachers to pass on both displays. Sort their two replies separately and retain only exact multiset matches. We include cases of agreement as well as both directions of disagreement.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{4}{c}{Two successful calculations}&\multicolumn{4}{c}{One successful calculation}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Teacher & Fit & Replies & Four & Match & Kept & Replies & Four & Match & Kept & Total \\
+\midrule
+\rows{crosssteps}
+\bottomrule
+\end{tabular}}
+\caption{From teacher outputs to demonstrations. Each fit starts with \ctAsked{} ties and \ctOnce{} single successes. Replies counts individually accepted replies out of four per problem. Four counts problems passing in all four calls. Match requires identical pairs up to order. Kept and Total count problems used to teach each student.}
+\label{tab:crosssteps}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+& &\multicolumn{2}{c}{Four pass}&\multicolumn{2}{c}{Kept}&\multicolumn{4}{c}{Question counts on retained ties}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-10}
+Teacher & Fit & F & L & F & L & Predicted & Reverse & Same body & Same slot \\
+\midrule
+\rows{crossassign}
+\bottomrule
+\end{tabular}}
+\caption{On two-success questions, the first four entries are the percentages of generated traces corresponding to the first proposal for each teacher. The last columns partition retained ties. Predicted and Reverse both change the assignment between teachers. Same body means both teachers give a constant trace across displays. Same slot means they both follow the same display position.}
+\label{tab:crossassign}
+\end{table*}
+
+
+Keep all matched ties and up to half as many matched single successes, then round down to a multiple of eight by hash. On single successes there is only one possible teaching reply. The matched ties can have one of four assignment patterns (Table~\ref{tab:crossassign}). At least 64 questions and one difference in assignment are required to train students.
+
+\paragraph{What matching identifies.}
+Consider a matched tie with possible replies $a$ and $b$. Each teacher either uses the same body twice or assigns the two bodies bijectively to the two displays. If the two teachers disagree they must do so in both orders. Write $r=1$ if F follows the first proposal and L follows the last, $r=-1$ in the opposite case and zero for agreement. Let $u(s)$ be the log probability of \emph{all} of $a$ including termination minus the analogous quantity for $b$, given display $s$. At fixed student parameters the summed loss difference between F and L assignments is
+\[
+ -r[u(AB)-u(BA)] .
+\]
+This follows by subtracting the two negative log likelihoods for each display. Unlike Eq.~\ref{eq:signal}, this expression includes every differing suffix term. A student's response to this signal is an empirical question. The sign of $r$ is never a filter. It is determined by the teachers' completions.
+
+\paragraph{Students.}
+For each teacher family, fit three fresh students from the other family. F and L receive the respective assignments. For Draw, sort the two canonical replies and assign them to displays with a fair hash bit per fit and question, independent of the correct position. Match initialization, question permutation, prompts and total reply-token count at every step. Each problem contributes both displays. Give unit weight to every reply token including termination. Train for two epochs with eight questions per update and student seeds 186001--186003. The students receive no teacher state, verbal explanation, loss mask or confidence. The teachers' text is canonicalized before student tokenization.
+
+\paragraph{Decision rule.}
+We specified this experiment after the initial answer-filtered student comparison. We run the first fit in both directions, advancing both to three fits if either direction has two primary datasets with positive accuracy and specific-error estimates and at least one estimate above three points in each. We include the first fit. For evidence of transfer require positive adjusted lower endpoints for both effects and a positive accuracy contrast in each fit on two of the three primary sets in that direction. The full-workload and one-operation comparisons have no role in that decision.
+
+\ifnum\ctClasses>0\relax
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+& & &\multicolumn{4}{c}{Last value}&\multicolumn{4}{c}{All results}\\
+\cmidrule(lr){4-7}\cmidrule(l){8-11}
+From & To & Test & $C$ & Interval & Error & Interval & Path & Interval & Wrong & Interval \\
+\midrule
+\rows{crossci}
+\bottomrule
+\end{tabular}}
+\caption{The teacher and student are different models. Accuracy and specific error in points, first for the last numerical value and then for the full lists of results. Positive error effects follow the same training preference.}
+\label{tab:crossci}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrr@{}}
+\toprule
+& & &\multicolumn{3}{c}{Accuracy}&\multicolumn{3}{c}{Error}&\multicolumn{2}{c}{Last value}&\multicolumn{2}{c}{Full trace}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-11}\cmidrule(l){12-13}
+From & To & Test & 1 & 2 & 3 & 1 & 2 & 3 & Hit & Rev. & Hit & Rev. \\
+\midrule
+\rows{crossfits}
+\bottomrule
+\end{tabular}}
+\caption{Per-fit effects on the end of the reply and joint counts across fits. The joint criteria require all four predictions across histories and displays for the last value or the entire trace. Rev.\ reverses the assigned positions.}
+\label{tab:crossfits}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+& & &\multicolumn{2}{c}{F}&\multicolumn{2}{c}{L}&\multicolumn{4}{c}{Draw}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-11}
+From & To & Test & 1 & 2 & 1 & 2 & 1 & 2 & Gap & Interval \\
+\midrule
+\rows{crosspos}
+\bottomrule
+\end{tabular}}
+\caption{Accuracy (\%) by position of the only correct proposal. Gap is the difference in points between placing the correct proposal first and second under Draw.}
+\label{tab:crosspos}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrr@{}}
+\toprule
+& & & &\multicolumn{3}{c}{Accuracy}&\multicolumn{3}{c}{Parsed}&\multicolumn{3}{c}{At cap}\\
+\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(l){11-13}
+From & To & Test & $n$ & F & L & Draw & F & L & Draw & F & L & Draw \\
+\midrule
+\rows{crossfull}
+\bottomrule
+\end{tabular}}
+\caption{Students taught checked traces. Workload size counts all problems before filtering for conflicts. The remaining columns give order-averaged rates (\%), including parse failures in the accuracy denominator.}
+\label{tab:crossfull}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+& & &\multicolumn{4}{c}{Every result}&\multicolumn{4}{c}{Final answer only}\\
+\cmidrule(lr){4-7}\cmidrule(l){8-11}
+From & To & Test & $C$ & Interval & Error & Interval & $C$ & Interval & Error & Interval \\
+\midrule
+\rows{crossone}
+\bottomrule
+\end{tabular}}
+\caption{Secondary evaluation on the one-operation sets under the strict one-number criterion. Students in this experiment practice writing calculations only.}
+\label{tab:crossone}
+\end{table*}
+
+\fi

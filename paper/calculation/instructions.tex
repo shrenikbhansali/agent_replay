@@ -1,0 +1,19 @@
+\subsection{Why test identical output requirements?}
+\label{app:moreone}
+
+The original proposals give a clue. On 137 TabMWP conflicts both models propose single operations. Requiring exactly one number, we find $C$ of \generatedOLMoOLMoclosed{} and \generatedOLMoQwenclosed{} points under \work{}, versus \generatedOLMoOLModirect{} and \generatedOLMoQwendirect{} under \direct{}. We noticed this pattern while examining the data (Appendix~\ref{app:one}). It motivated a larger test.
+
+\paragraph{Identical output requirements.}
+We use public questions from ASDiv \citep{asdiv}, SingleOp \citep{singleop,mawps} and SVAMP. Each question has two numbers. We construct two expressions with these numbers and different operators. We require exactly one admissible operation to give the reference answer and select a distinct wrong operation by a fixed hash. Neither result occurs as a digit string anywhere in the user prompt. We use the answer key to design these conflicts. The writer never sees the key.
+
+This procedure yields 1,255 items counting overlaps across sources. None is an exact match to a GSM8K training question after normalization. We also repeat the analysis on the 965 questions that occur exactly once across the three source pools (Appendix~\ref{app:one}).
+
+We reuse the trained models and both instructions. The first asks for the exact result of each operation, one number per line. The second asks for only the exact final answer. With one operation the entire reply should be one number in either case. We accept numerically equivalent renderings. Extra lines fail the strict test even if the reply ends correctly.
+
+The first token need not determine the final grade. We therefore also score the complete strings, including termination. Even if \emph{all} other outputs count against the hypothesis, the accuracy effect at temperature one is bounded below by \oneLower{} points across the panels (Eq.~\ref{eq:bound}). The adjusted lower confidence limit exceeds zero on \massPositive{} of six panels. This bound applies to the single-operation experiment. Longer solutions can put very little probability on the canonical paths.
+
+\paragraph{Can stochastic decoding avoid the pattern?}
+Fix one display of a problem. For each model require a correct direct answer. Require the \work{} answers to match the two predictions, including the exact mistake. If the prescribed strings have probabilities $p_i$, the union bound guarantees this joint event probability at least $[\sum_{i=1}^4 p_i-3]_+$ under \emph{any} dependence among the calls. Averaged over problems, orders and seeds, the floors are \guaranteed{}\%. A signed comparison allowing for the reverse pattern remains positive in \drawPass{} of six adjusted tests. Requiring the two orders jointly leaves it unresolved (Appendix~\ref{app:sampling}).
+
+\paragraph{Wording.}
+Two shorter prompts specify a single operation and require one integer. Asking to show work yields \showRange{} points. Asking to skip it gives at most \skipMax{} in magnitude. With both instructions present, swapping two tokens in the command that selects between them changes $C$ by \activeEffect{} points. On multi-operation problems neither model follows this indirect command reliably (Appendix~\ref{app:active}). Local word sequences could cue the preference.

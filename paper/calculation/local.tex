@@ -1,0 +1,61 @@
+\section{How much of a solution is enough?}
+\label{sec:local}
+
+Switching between the two demonstrations in Figure~\ref{fig:puzzle} changes the target at the first subtotal. It also gives the model different practice finishing a calculation it has already started. We designed a separate intervention to pull these two changes apart. This experiment came first chronologically.
+
+\paragraph{Change one prediction.}
+Let $a$ and $b$ be two successful numerical replies, with $j$ the first token where they differ. Train on both replies under both displays. Under \earlier{}, give the label at $j$ weight two if its calculation appears first and zero if it appears last. Under \later{}, reverse the weights. Every other label has unit weight. Both models still see the full text of every solution under each display, including the zero-weight tokens. Every token of every solution receives the same total credit across the displays.
+
+Let $d(s)$ be the logit of $a_j$ minus the logit of $b_j$, at the common prefix of both solutions. Let $s_1,s_2$ use the displays in which the calculation for $a$ comes first or second. At fixed parameters the summed loss difference (\earlier{} minus \later{}) equals
+\[
+ -2 [d(s_1)-d(s_2)] .
+\]
+The log normalizer cancels because the labels compete at the same prefix. Move the same change to $j+1$ (\adjacent{}), and the prefixes already identify the reply. Changing the weights there changes how much practice each continuation gets. Appendix~\ref{sec:credit} shows why choosing whole replies necessarily changes both quantities.
+
+\paragraph{Test.}
+We use all 935 eligible GSM8K training ties where both positions precede the answer in both tokenizers. We add 217 other ties, 320 single successes and 192 problems each on direct answering, unaided solving and execution. We fit three pairs of writers per family for 512 updates. Use the same gap $G$ on the original conflicts and report
+\begin{equation}
+ C=(G_{\earlier}-G_{\later})/2 .
+ \label{eq:c}
+\end{equation}
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{Every result} & Final \\
+\cmidrule(lr){4-6}
+Writer & Test & $n$ & $C$ & Error & Next & $C$ \\
+\midrule
+\rows{path}
+\bottomrule
+\end{tabular}}
+\caption{Changing credit at one intermediate token. Columns give accuracy and specified error effects in points, the accuracy effect of moving the intervention one token later, and the original intervention evaluated on requests for the answer alone.}
+\label{tab:main}
+\end{table}
+
+Changing one token gives $C$ of \pathRange{} points on accuracy (Table~\ref{tab:main}). When we move the intervention one token later, the effect is smaller in all six adjusted comparisons. The first difference is often a digit and the next token a newline. When we shrink both interventions to match the size of their gradient or optimizer changes, \ctrlMath{} of twelve comparisons satisfy our criterion for a stronger effect at $j$ (Appendix~\ref{app:control}). We can isolate a sufficient signal. We cannot conclude that its location matters independently of update size.
+
+\paragraph{Does the student compute a new error?}
+We edit an operand of the wrong proposal on 236 eligible problems, keeping its first distinctive subtotal fixed. The effect on giving the two corresponding errors, each on the appropriate version, is \altered{} points. The errors can track the proposed computation. A writer that selects by position and then calculates would be sufficient (Appendix~\ref{app:edits}).
+
+\subsection{When the first step is the last}
+\label{sec:instructions}
+
+Consider eight packs with thirteen cards each. The proposals are $13\times8$ and $13+8$. Asking for every result (\work{}) or just the final answer (\direct{}) calls for the very same reply, 104. An effect here cannot depend on following a previously printed subtotal.
+
+We construct 1,255 one-operation problems from ASDiv \citep{asdiv}, SingleOp \citep{singleop,mawps} and SVAMP. Each has two operands, a unique correct operation and a second operation selected by hash. Neither result appears as a digit string in the prompt. We also analyze the 965 problems unique across the three pools. We use the answer key to design these conflicts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/instructions.pdf}
+\caption{Same problem, proposals, trained model and required answer. Squares ask for the final answer, circles for every result. Marks show $C$ with 99.17\% intervals, some narrower than the marks.}
+\label{fig:ins}
+\end{figure}
+
+On ASDiv under \work{}, the OLMo writer trained with \earlier{} scores \asdivFOne\% with the correct operation first and \asdivFTwo\% with it second. Under \later{} the corresponding scores are \asdivLOne\% and \asdivLTwo\%. Across six comparisons $C$ is \oneRange{} points for \work{} and within \directMax{} points of zero for \direct{} (Figure~\ref{fig:ins}). Extra lines fail this test. Accepting the last number of a well-formed reply leaves a \work{} effect of \oneLate{} points.
+
+The effect can appear at the first output token. When the two answers start differently, the change in probability of the first token of the wrong number is \initialError{} points. We also see complete reversals. In \oneBoth{} of \oneN{} problem--family--fit combinations both writers answer correctly in both orders under \direct{}. Under \work{} each gives the correct answer in its favored order and the exact predicted mistake in the other. The mirror pattern occurs \oneOpposite{} times.
+
+\paragraph{Practice matters.}
+Giving equal practice on both requests for the same 1,664 questions reduces the \work{} effect to \pairedOlmoAccuracy{} points on OLMo and \pairedQwenAccuracy{} on Qwen. The direct effect is \pairedDirect{} points. We cannot infer two separate reasoning processes. The wording of the request can itself serve as a cue (Appendix~\ref{app:active}).

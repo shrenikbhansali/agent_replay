@@ -1,0 +1,56 @@
+\section{Which changes to the loss can a collector make?}
+\label{app:prefix}
+
+We give an accounting result for ordinary whole-reply supervision. It explains the need for an intervention on loss weights if one wants to separate two changes that occur together when choosing between solutions. We developed this analysis after observing the numerical results.
+
+\paragraph{Unit of analysis.}
+Consider one optimization step. Include the prompt and the entire observed reply prefix in $s$. Let $c(s,t)$ be total nonnegative credit given to token $t$ there, divided by the loss divisor for that batch. The label can differ from the token supplied to the next position. Let $m(s)=\sum_t c(s,t)$ and let $r_s(t)=c(s,t)/m(s)$ for positive mass. End token $\bot$ occurs exactly once, at the end of a complete reply. Treat equal prefixes within a batch as identical inputs. Our proof concerns the weighted cross-entropy before gradient clipping or parameter updates.
+
+The table $c$ is sufficient for the loss and its gradients for any differentiable predictor on these inputs. Conversely, equal losses for \emph{all unrestricted} next-token distributions imply identical tables. Vary the logits at a single prefix. The gradient difference there is
+$\Delta m(s)p(\cdot\mid s)-\Delta c(s,\cdot)$.
+It vanishes for every probability vector only if both differences vanish. This converse is about independently variable logits at formal prefixes, with at least two tokens. A given network need not distinguish every such change. Equal aggregate tables over a run are also insufficient to match a sequence of stochastic updates.
+
+\paragraph{Whole-reply criterion.}
+Write $st$ for the prefix reached after observing $t$ at $s$. A finite nonnegative table is realizable by assigning one constant weight to each complete reply on each prompt if and only if
+\begin{equation}
+    m(st)=c(s,t)\quad(t\ne\bot).
+    \label{eq:edges}
+\end{equation}
+The condition includes absent prefixes, whose mass is zero. Every unit of reply weight reaching $st$ must continue, implying necessity. For sufficiency, give each reply the weight on its terminal edge. Starting at the leaves, Eq.~\ref{eq:edges} makes the sum of descendant terminal weights equal to the weight on every edge. This recovers the table. The criterion allows arbitrary nonnegative whole-reply weights.
+
+\paragraph{Two kinds of change.}
+For histories $1,2$ let $a_s=\min(m_1(s),m_2(s))$. The difference in label vectors at a prefix is the sum of
+\begin{align*}
+ &a_s(r_{1,s}-r_{2,s}),\\
+ &(m_1(s)-a_s)r_{1,s}-(m_2(s)-a_s)r_{2,s}.
+\end{align*}
+Products with zero coefficients vanish. The first line changes conditional credit at a fixed input. The second changes exposure to that input. Denote their respective half $\ell_1$ norms, summed over all prefixes, by $A$ and $E$. In particular, $E=\frac12\sum_s|m_1(s)-m_2(s)|$. The norms can overcount a change when the two terms cancel. Let $D$ be half the $\ell_1$ distance between the original tables, $R$ the part of $E$ at the empty reply prefixes, and $T$ the part of $D$ on terminal edges. All quantities use the same batch divisors.
+
+\paragraph{A constraint on ordinary collection.}
+If both histories satisfy Eq.~\ref{eq:edges}, then
+\begin{align}
+ D&=E-R+T, \label{eq:telescoping}\\
+ A&\ge T-R, \quad E\ge (T+R)/2. \nonumber
+\end{align}
+Indeed, each nonterminal edge corresponds to exactly one nonroot prefix, so their mass differences contribute $E-R$ to $D$. The triangle inequality gives $D\le A+E$, proving the first bound. At each prefix, the change in terminal weight is the change in total outgoing mass less the sum of changes in nonterminal weights. Applying the triangle inequality again gives $T\le E+(E-R)$. This proves the second bound.
+
+Thus, at equal prompt mass ($R=0$), changing any whole-reply weight ($T>0$) necessarily changes \emph{both} conditional credit and exposure. Both lower bounds are attainable. For one unit of reply weight, change $(x,\bot)$ to $(x,y,\bot)$ with a common divisor of one. The shared prefix after $x$ now continues in place of stopping, giving $A=T=1$ and $E=1/2$. Only one additional prefix receives credit. These bounds concern training data and do not imply a minimum change in behavior.
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Writer & Comparison & Steps & $A$ & $E$ & $D$ & $R$ & $T$ & Shared & Bins & Left & Right \\
+\midrule
+\rows{prefixmass}
+\bottomrule
+\end{tabular}}
+\caption{Direct count of loss changes. We multiply the five distances by 100 and average over optimizer steps, then over three fits. Shared counts prefixes with changed conditional distributions and nonzero credit in both histories. Bins counts differences in label weight aggregated by prompt, reply index and label. Left and Right count violations of Eq.~\ref{eq:edges} in the respective histories. Each count sums over steps and averages over fits. Counts refer to training inputs, including planned repeats, independently of evaluation outcomes.}
+\label{tab:prefixmass}
+\end{table*}
+
+\paragraph{Application.}
+Table~\ref{tab:prefixmass} checks every batch directly. Moving the edit one token later leaves $D$ exactly equal, while transferring it entirely from $A$ to $E$. The paired-instruction training uses the same conditional intervention. The two heading histories agree at every label bin under every prompt, with 3,740 changed conditionals in each fit. Both histories satisfy Eq.~\ref{eq:edges}. In the ordinary single-solution comparison, batch response lengths can differ. The per-token normalization causes the small positive $R$. At the first disagreement \balance{} makes the two conditional label distributions equal. It removes $A$ with precisely the old exposure change. It does violate Eq.~\ref{eq:edges}. This makes \balance{} a local loss intervention with a different interpretation from drawing a complete alternative.
+
+\paragraph{Portable audit.}
+To compare two corpora, give the loss weights and token IDs for each batch to the supplement's \texttt{credit\_flow.py}. It indexes a tree by prompt and observed tokens, keeping supervised labels separately. Its work is linear in the number of input and credited tokens using hash tables, apart from the cost of exact rational arithmetic. The tests compare its output against a separate enumeration of all subsets of a four-token alphabet in 300 randomized examples. Neither implementation has access to the trained model.

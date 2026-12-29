@@ -1,0 +1,131 @@
+\section{Numerical writing on model proposals}
+\label{app:edits}
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{\earlier{}} &\multicolumn{2}{c}{\later{}} &\multicolumn{2}{c}{Average} & \multicolumn{4}{c}{Diagnostics}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-12}
+Writer & Data & 1 & 2 & 1 & 2 & F & L & Format & Direct err. & Next & $C-$Next\\
+\midrule
+\rows{path_levels}
+\midrule
+\rows{transfer_levels}
+\bottomrule
+\end{tabular}
+\caption{Accuracy by history and position of the valid plan. The upper block uses the original proposers. The lower block replaces OLMo with Mistral Small. Format is the pooled rate of completed numerical replies. Direct err.\ is the sign-reversed effect for the particular wrong value under \direct{}. The final two columns concern accuracy with \work{}.}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Writer & Data & Pairs & Align & Rev. & Exact & Exec. & Both & Qual. & Rev. & Strict & Qual.\\
+\midrule
+\rows{path_joint}
+\midrule
+\rows{transfer_joint}
+\bottomrule
+\end{tabular}
+\caption{Problem--fit counts for four-response patterns. Align requires both histories to give the true result when favored and the particular wrong result otherwise. Rev.\ reverses the roles. Exact requires aligned full traces. Exec.\ requires both writers to evaluate both expressions successfully in isolation. Both adds unaided solution by both writers. Qual.\ intersects Both with Align (Rev.\ in the next column). Strict counts pairs with two multi-operation plans, no result reused as an intermediate and neither answer as a substring. The last column intersects Strict with the preceding qualification for aligned outcomes. Original and replacement blocks as above.}
+\end{table*}
+
+\begin{table}[t]
+\tabhead\tight
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Writer & Test & $n$ & $C$ & Error & Next & Final\\
+\midrule
+\rows{transfer}
+\bottomrule
+\end{tabular}
+\caption{Mistral transfer using the definitions of Table~\ref{tab:main}. The change in cohort prevents interpreting a larger $C$ as a causal effect of improving proposals.}
+\end{table}
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Writer & Test & Greedy & Sample & Error\\
+\midrule
+\rows{replay}
+\bottomrule
+\end{tabular}
+\caption{Replay of the paired fits. Accuracy contrasts with greedy and sampled decoding, and specified error under sampling. Each question--fit cell includes eight samples per history and order.}
+\end{table}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{5}{c}{Original expression} &\multicolumn{5}{c}{With an operand edit}\\
+\cmidrule(lr){3-7}\cmidrule(l){8-12}
+Writer & Test & $n$ & Flip & Opp. & Valid & Invalid & $n'$ & $C_2$ & Err.$_2$ & All four & Rev.\\
+\midrule
+\rows{edits}
+\bottomrule
+\end{tabular}
+\caption{Values in percent or points. On $n$ items a valid prefix gives the right answer and an invalid prefix elicits the specified mistake (Flip), or the converse (Opp.). Valid and Invalid show accuracy given each prefix. On $n'$ editable items $C_2$ and Err.$_2$ count joint correct and joint specified errors under free decoding. All four requires the right result twice from the valid prefix and both distinct wrong results from the other prefix, at the same history and display.}
+\end{table*}
+
+\section{Single-operation questions}
+\label{app:one}
+
+\paragraph{Where the question arose.}
+The first indication that the instruction might matter came from inspecting the small subset where both generated expressions have just one operation. There are no such hidden-result conflicts on GSM8K. We report every nonempty subset in Table~\ref{tab:generated}. The original work score used the last numerical line. Here we additionally require exactly one valid number under \emph{both} instructions. We specified the subsequent construction of conflicts on the three source datasets after reviewing the earlier subsets. The stricter reanalysis is exploratory.
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrrrrr@{}}
+\toprule
+Source & Model & Test & $n$ & Last & Work & Error & Direct & Diff. & Interval & Err.\ diff. & Interval & Hit & Rev. & $n'$ & Diff.$'$ \\
+\midrule
+\rows{generated}
+\bottomrule
+\end{tabular}}
+\caption{Model proposals with one operation each. Source identifies the proposer paired with Qwen. Last uses the original grade for \work{}. Work, Error and Direct use single-number grading. Both differences subtract \direct{} from \work{}, with paired 99.17\% intervals. Hit and Rev.\ count the full eight-response patterns with all four direct answers correct and the predicted or reversed answers for \work{}. The last columns require that neither answer string occur even as a substring in the problem or proposals. The rows overlap. The two-item estimates provide little information.}
+\label{tab:generated}
+\end{table*}
+
+The single-number grade accepts alternative numerical spellings. For an independent computation, \texttt{generator\_cases.py} in the supplement uses the complete-path indicators, which are exactly the single-number grades on this subset. Its check of the older endpoint uses the last number. The question permutations in the release change the finite bootstrap draws. We compute the new paired intervals directly in this public order. The denominator counts questions once per fit for rates and three times for joint event counts.
+\input{one_protocol}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Writer & Test & F1 & F2 & L1 & L2 & Next & Extra & Last & Lower & Mass & Relative\\
+\midrule
+\rows{one_details}
+\bottomrule
+\end{tabular}
+\caption{Every-result instruction. F and L are histories and 1 and 2 locate the correct proposal. Next changes training credit at $j+1$. Extra is the proportion with multiple numerical lines. Last is the accuracy contrast if the final line of such responses also counts. Lower assigns every unmeasured probability adversely. Mass uses probability of the exact right string.}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Writer & Test & Work & Direct & Explicit & Show & Skip & Verbal & Unique & F acc. & L acc.\\
+\midrule
+\rows{one_prompts}
+\bottomrule
+\end{tabular}
+\caption{Effects on accuracy under all six instructions, with the every-result comparison repeated only on questions unique across the three corpora. Final columns give direct accuracy by history.}
+\end{table*}
+
+\section{Utility on complete workloads}
+\label{app:utility}
+\begin{table*}[t]
+\tabhead
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+& & &\multicolumn{3}{c}{Matched} & \multicolumn{5}{c}{One trace} & \multicolumn{2}{c}{Prose}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-11}\cmidrule(l){12-13}
+Writer & Test & Solver & F & L & Equal & First & Last & Split F & Split L & Draw & Solo & Pair\\
+\midrule
+\rows{levels}
+\bottomrule
+\end{tabular}}
+\caption{Absolute accuracy in percent including all failed parses. Solver executes the raw Qwen expression. Draw uses a randomly selected passing calculation at training. Solo and Pair allow 512 tokens of ordinary reasoning with no proposals or with both proposals, using the original instruction model. All paired prompts are averaged across orders.}
+\end{table*}

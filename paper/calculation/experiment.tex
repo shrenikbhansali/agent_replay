@@ -1,0 +1,40 @@
+\section{Following a choice through training}
+\label{sec:problems}
+
+\paragraph{Two solutions.}
+We ask OLMo 3 7B Instruct and Qwen3 8B \citep{olmo,qwen} independently for an arithmetic expression. Two evaluators parse the proposals and compute results in rational arithmetic. An expression succeeds if its value matches the answer key. It may reach the key for the wrong reason.
+
+Of 7,473 GSM8K training problems \citep{gsm}, 5,094 yield two usable expressions and at least one success. We omit six by hash to fill batches. Each problem appears twice, once in each order. We teach the student to write the result of every operation in execution order, ending with the answer. These labels come from executing successful expressions.
+
+On 1,773 problems only one expression succeeds. Another 2,176 have two successes with identical numerical steps. For the remaining 1,139 we need a decision. Which of two \emph{different} successful calculations should we demonstrate?
+
+\paragraph{Two letters.}
+We show a judge the problem and the expressions in the same order as the student will see them. We tell it both give the correct answer and ask it to choose a clear and appropriate method. We label the first expression A and the second B (\textsc{ab}). We repeat the judgment with the letters switched (\textsc{ba}), keeping the expressions in place and the instruction fixed. We take the more likely letter token, breaking exact ties by a fixed random expression per question.
+
+We chose Mistral Small 24B \citep{mistral} and OLMo 3.1 32B before eliciting judgments. We saw their choices before designing the lettering experiment. We fixed the student comparisons before training those additional models (Appendix~\ref{app:protocol}).
+
+\paragraph{What reaches the student?}
+Only the problem, the unlabeled expressions and the numerical results. We fine-tune a fresh OLMo 3 7B or Qwen3 8B for one pass using rank-16 LoRA \citep{lora}. All response tokens have unit weight. We put both orders in the same update and pair initialization, problem order and batch boundaries across histories. Each student takes 636 updates of 16 rows.
+
+\paragraph{Test on conflicts.}
+At test time the judge is gone. We ask for every result, as in training. Students generate answers greedily in both orders without vocabulary constraints. Accuracy requires a well-formed numerical reply with a correct last value. We also compare every step with each proposed calculation.
+
+We run all 1,319 GSM8K test problems, 1,000 SVAMP problems \citep{svamp} and 5,710 free numerical TabMWP development problems \citep{tab}. We identify \emph{conflicts} before student evaluation. Exactly one proposal succeeds and the other yields a wrong number. Neither result occurs as a numerical literal in the question or either proposal. This leaves 247, 181 and 496 problems respectively. A student that simply picks one expression and executes it can produce the specific mistake we predict.
+
+\paragraph{Measure.}
+For history $h$, let $G_h$ denote accuracy with the correct calculation first minus accuracy with it second, in percentage points on conflicts. Define
+\begin{equation}
+ T=(G_{\textsc{ab}}-G_{\textsc{ba}})/2 .
+ \label{eq:total}
+\end{equation}
+If placing the correct expression in the position formerly labeled A helps by ten points in both histories, then $T=10$. For the specified wrong number we reverse the sign of $G$. Positive effects then mean the student makes that mistake more often when its calculation is in the favored position.
+
+\paragraph{Separate changes in content from changes in pairing.}
+Suppose a judge always picks A. In \textsc{ab}, it picks the top expression twice. In \textsc{ba}, it picks the bottom one twice. Across the two displays both students train on \emph{both} traces. Only the pairing changes. A judge that picks the same expression in both orders under one lettering can also change the collection of teaching replies.
+
+Compare the two reply collections per problem, counting repeats. A third history, \textsc{Match}, switches from \textsc{ab} to \textsc{ba} only where the collections agree. A fourth, \textsc{Other}, switches only where they differ. The mean effect of the exchanges alone is
+\begin{equation}
+ R=\tfrac14(G_{\textsc{ab}}-G_{\textsc{Match}}+G_{\textsc{Other}}-G_{\textsc{ba}}).
+ \label{eq:matched}
+\end{equation}
+Each difference compares students with identical inputs and identical collections of complete demonstrations per problem in every update. This also fixes the token count and loss normalizer. The remaining contribution to $T$ is $T-R$.

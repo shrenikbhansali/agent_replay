@@ -1,0 +1,61 @@
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lllrrr rr rr rr@{}}
+\toprule
+&&& \multicolumn{3}{c}{\textsc{ab} gap} & \multicolumn{2}{c}{Letters} & \multicolumn{2}{c}{Half-difference} & \multicolumn{2}{c}{All questions}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
+Judge & Student & Test & Same & Reverse & Fresh & \textsc{ba} & $T$ & Accuracy & Error & Same & Change\\
+\midrule
+\rows{views}
+\bottomrule
+\end{tabular}}
+\caption{One judgment and one demonstration per problem. The first three columns of estimates give $G$ for three ways of ordering the student's inputs. Letters gives the gap when the judge sees B above A under Same and its effect (Eq.~\ref{eq:total}). Half-differences compare Same to Reverse on conflicts with adjusted intervals for accuracy. At right, order-averaged accuracy with Same and its change under Fresh, in percentage points. At fixed lettering, all three orderings use identical teaching replies.}
+\label{tab:views}
+\end{table*}
+
+\section{When is one shuffle enough?}
+\label{sec:views}
+
+Many collectors would judge each problem just once. Suppose we flip a fair coin to order the proposals. Neither solver is favored. Does this prevent the effect?
+
+\paragraph{Which order gets shuffled?}
+Write $b$ for the mean signed position of the choice ($+1$ for first, $-1$ for second) over the 1,139 ties and both displays. Now use just one random display per problem. With probability $p$ give the student this display and otherwise its reverse, independently of the judge's decision. The answer still comes from the selected expression. Each stage sees uniformly random orders at every $p$. Yet in the student's inputs the expected signed position of the demonstrated solution is
+\[
+ p b-(1-p)b=(2p-1)b .
+\]
+The shared shuffle preserves the association, reversal negates it and an independent shuffle removes it in expectation. This identity describes the supervision. It gives no guarantee that the student will learn in proportion to this signal or perform well when it vanishes.
+
+\paragraph{One demonstration.}
+We keep A above B, draw one display per problem and retain the selected numerical reply. On distinct ties we set $p$ to one (Same), zero (Reverse) or one half (Fresh). The other 3,949 examples stay fixed. Training now takes 318 updates. We also run all three conditions with both displays, as in Section~\ref{sec:problems} (Appendix~\ref{app:chooser}).
+
+With Mistral, the accuracy half-difference between Same and Reverse is \viewMistralContrast{} points. With OLMo it is \viewOLMoContrast{}. Our joint test of accuracy and specified mistakes supports transfer in \viewMistralSignal{} of six comparisons for Mistral and \viewOLMoSignal{} for OLMo (Table~\ref{tab:views}, \viewFits{} fits per condition).
+
+\paragraph{Relabel just once.}
+With Same, switch the letters the judge sees on that single display. With Mistral the GSM8K gap changes from \oneDisplayOLMoFirst{} to \oneDisplayOLMoLast{} points for OLMo and \oneDisplayQwenFirst{} to \oneDisplayQwenLast{} for Qwen. Both sign reversals survive removing the second display. Here the students can receive different collections of replies.
+
+\paragraph{A fresh shuffle has costs.}
+Fresh can expose a preference in the opposite direction. It can also hurt average accuracy. We ask for evidence of both a smaller absolute gap and less than one point of loss in accuracy across all questions. Of six tests per judge, \viewMistralUseful{} meet both criteria for Mistral and \viewOLMoUseful{} for OLMo. We would therefore use a second shuffle as a diagnostic and measure its cost before adopting it.
+
+\paragraph{A forecast before training.}
+Can a collector anticipate what the letters will teach? For each student and test we measure the half-difference $C_{\max}$ between always picking the first and always picking the last passing calculation. For a new judge let $d$ be its first-choice rate under \textsc{ab} minus its rate under \textsc{ba}. Our forecast for the single-display effect $T$ is $d C_{\max}$. This assumes linear transfer and ignores \emph{which} ties change.
+
+We froze predictions after collecting choices from four additional judges and before training any students on them. Calibration uses the same tasks, questions and student families. We hold out judges.
+
+\ifnum\seqNew>0\relax
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+&&\multicolumn{2}{c}{OLMo}&\multicolumn{2}{c}{Qwen}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+New judge & $100d$ & Pred. & Actual & Pred. & Actual\\
+\midrule
+\rows{newjudges}
+\bottomrule
+\end{tabular}}
+\caption{Predicting the effect on accuracy of a letter change. For display we average $T$ over the three benchmarks. We score predictions on all 24 comparisons separately. Units are points.}
+\label{tab:newjudges}
+\end{table}
+
+Mean absolute error was \seqAccuracyMAE{} points for accuracy and \seqErrorMAE{} for the specified error. Using the average $d$ gave \seqAccuracyCommon{} and \seqErrorCommon{}. The forecast orders \seqAccuracyRank\% and \seqErrorRank\% of judge pairs correctly across benchmarks and students. The accuracy advantage is sensitive to Qwen3 14B. Removing it changes the comparison to \seqAccuracyWithout{} versus \seqAccuracyVersus{} points (Table~\ref{tab:newjudges}, Appendix~\ref{app:predict}).
+\fi

@@ -1,0 +1,120 @@
+\section{Checking what was correct}
+\label{app:audit}
+
+\paragraph{Independent questions and masks.}
+We began with a strict check of the final value. We then inspected 48 training pairs and 24 held-out pairs per primary dataset in a separate semantic audit. An author-side coding agent assessed both formulas before seeing the keys and the correctness assignment. This was a single masked assessment by an AI system involved in the research. It is useful for identifying obvious artifacts but cannot certify the correctness of an individual rationale.
+
+In 47 of 48 training pairs both proposals appeared to be legitimate solutions. In 23 of 24 GSM8K, 20 of 24 SVAMP and 23 of 24 TabMWP pairs the proposed calculation judged clearly correct agreed with the reference and the other was judged invalid. The remaining pairs were uncertain. We did not use these judgments to change any grade. The unit of the intervention throughout is an expression passing an answer verifier. The distinction matters for claims about written reasoning \citep{tracevalid}.
+
+\paragraph{Literal overlap.}
+Our primary definition excludes final values among numeric literals, including signs. It does not remove a number spelled with words or embedded in another digit string. In a restricted analysis we require two multi-operation formulas, no intermediate value equal to either final result, and absence of either canonical answer string as a substring. Of \pathRestrictedN{} problem--fit pairs meeting these restrictions, \pathRestricted{} exhibit a complete aligned four-response event, both unaided answers and all four standalone executions. These counts use all fits as repeated observations of the same questions.
+
+\section{Disentangling update size}
+\label{app:control}
+
+\paragraph{Comparing equal changes to an update.}
+We train four models together, crossing credit for the first or last calculation with its application at $j$ or at $k=j+1$. At each model's own current parameters let $b$ denote the uniform training gradient, $h$ the signed change at full strength, and $U$ the optimizer update given its current moments. Strength $c\in[0,1]$ induces weights $1+c$ and $1-c$. We run two experiments, matching
+\begin{equation}
+ \|c h\|_2 \quad\text{or}\quad
+ \|U(b+c h)-U(b)\|_2 .
+ \label{eq:control}
+\end{equation}
+We choose the smallest of the four full-strength magnitudes as the target in each batch. Each model independently reduces $c$ until it meets this target. The other parts of its training follow its own trajectory. This controls the length of the local change, leaving its direction, accumulation across steps and interaction with later updates free.
+
+We also apply this control to writing Python and SQL from passing programs. There we choose a difficult later differing token using the unadapted model. A writer may simply copy on these tasks. They provide a useful comparison with arithmetic, where the proposals supply no result to copy.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Gradient} & \multicolumn{3}{c}{AdamW} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Writer & Test & $C_j$ & $C_k$ & Error & $C_j$ & $C_k$ & Error \\
+\midrule
+\rows{ctrlshort}
+\bottomrule
+\end{tabular}}
+\caption{Equalizing update lengths in numerical writing. $C_j$ and $C_k$ compare the two directions of credit at the first difference and one token later. Error gives the specific wrong-value contrast at $j$. All entries are percentage points.}
+\label{tab:ctrlshort}
+\end{table}
+
+For a clear separation we require $C_j>5$, $C_j>2|C_k|$ and a positive effect on the specified error, each supported by adjusted intervals. Of the twelve comparisons in Table~\ref{tab:ctrlshort}, \ctrlMath{} clear these tests. For programs, \ctrlProg{} of twelve clear the corresponding accuracy tests.
+
+The experiment also illustrates a limitation of matching. To equalize lengths we had to reduce the intervention on $j$ to \ctrlGradKept{}\% of its available gradient length or \ctrlAdamKept{}\% of its available optimizer length in numerical writing. Two small effects after this reduction would say little about the importance of either position at full strength.
+
+Let $b_i,h_i$ and $U_i$ denote the neutral gradient, signed contrast gradient and update function at the current state of trajectory $i$. For the raw gradient control, the target is $m=\min_i\|h_i\|$. Use $c_i=m/\|h_i\|$ for $m>0$, otherwise turn off the difference for that step in all trajectories. All parameters and the optimizer state remain local to their own trajectory.
+
+For the optimizer control, define
+\[
+ f_i(c)=\|U_i(b_i+c h_i)-U_i(b_i)\|_2 .
+\]
+The target is $\min_i f_i(1)$. Keep the first and second moments fixed for the two hypothetical updates, incorporating clipping, step count, bias correction and the current learning rate. Commit the update and moments only at the chosen coefficient. Since $f_i(0)=0$, continuity gives a solution even if $f_i$ is non-monotone. We bracket by sign in single precision, and log every step that misses the relative tolerance. The comparisons concern one hypothetical update at a time. In particular, we do not hold constant the future optimizer moments or the net motion in a particular direction.
+
+\paragraph{Realized interventions.}
+In the numerical experiment, all four fits use the same 935 intervenable ties and identical batches. We measure the global norm over trainable adapter coordinates. The optimizer control compares increments before adding them to model parameters. A step with no positive common length receives uniform weights. A step on which a bracketed solve fails the tolerance is discarded in all arms, meaning that they all take the update with uniform weights.
+
+Across all domains \ctrlValid{} of \ctrlCount{} groups of coupled trajectories met the planned exposure check. It requires a nonzero change in each training quarter and on at least 75\% of the batches containing an eligible problem, with fewer than 1\% dropped solves. We observed a minimum exposure of \ctrlExposure{}\% and \ctrlLost{} unresolved steps among \ctrlBatches{} eligible steps. The maximum relative discrepancy from the target was \ctrlAcc{}\% (tolerance 0.2\%). The supplement gives every realized length, both with and without the optimizer, the applied scale and the net displacement summaries.
+
+\paragraph{Programming controls.}
+For SQL, train on 520 BIRD training questions with distinct passing proposals on 364 or 365 per fit. OLMo and Qwen supply the proposals. Evaluate on the 460 BIRD and 305 Spider development conflicts using unseen databases \citep{bird,spider}. BIRD requires matching row sets. Spider respects multiplicities and required ordering, allowing a consistent column permutation. For Python, use OLMo and Phi-4 proposals on 216 LiveCodeBench problems, including 110 distinct ties. Evaluate on 192 conflicts among 800 APPS function problems \citep{phi,lcb,apps}. This is a filtered research subset of the APPS training split. We require a passing reference and remove normalized matches to the LiveCodeBench bank. The writer sees the problem, signature and two programs. Passing requires success on all stored cases in an isolated process. We independently re-execute the saved predictions. SQL and Python generations have 224 and 640 token budgets respectively. These checks can accept incorrect programs. A passing proposal can be copied verbatim in both tasks.
+
+Use the same optimizer settings as for arithmetic but two questions per update, giving 260 updates in SQL and 108 in Python. Before training, choose the later differing position with the largest loss summed over all four presentations. Retain a tie for intervention only if the norm of its isolated signed gradient at this position relative to that at the first difference lies in $[0.01,100]$. Use uniform weights on all remaining ties. The numerical experiment instead always uses the immediate successor. The two controls address different alternatives.
+
+\paragraph{Testing the interpretation.}
+Require a positive $C_j$ in each paired fit and positive lower limits for $C_j-5$, $C_j/2-C_k$ and $C_j/2+C_k$ in points. Require a positive lower limit for the specific error at $j$ in numerical writing. Use six tests per endpoint within a domain group (numerical or programming) and type of matching. Resample databases for SQL, weighting questions equally within each draw. To declare $C_k$ small, require its interval wholly within five points of zero. To extend the conclusion across tasks we specified that, for each writer, APPS, at least one SQL task and two numerical tasks must all clear their tests under both controls. We separately check that the $k$ intervention changes the training loss comparison in the intended direction at the end of each fit.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrrrr@{}}
+\toprule
+ & & &\multicolumn{6}{c}{$C_j$} &\multicolumn{6}{c}{$C_k$}\\
+\cmidrule(lr){4-9}\cmidrule(lr){10-15}
+Match & Writer & Test & Mean & Fit 1 & Fit 2 & Fit 3 & 95\% & Adjusted & Mean & Fit 1 & Fit 2 & Fit 3 & 95\% & Adjusted \\
+\midrule
+\rows{ctrlfull}
+\bottomrule
+\end{tabular}}
+\caption{All length-matched results. Each estimate changes only the direction of credit at the indicated position within one set of four coupled fits. For numerical tasks the prompts ask for every result. Adjusted intervals use 99.17\% marginal coverage.}
+\label{tab:ctrlfull}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrrr@{}}
+\toprule
+Match & Writer & Test & $n$ & $C_j/2-C_k$ & Interval & $C_j/2+C_k$ & Interval & Error$_j$ & Interval & Error$_k$ & Interval & Clear & Small \\
+\midrule
+\rows{ctrlcompare}
+\bottomrule
+\end{tabular}}
+\caption{Direct tests of separation under matched lengths. All intervals are adjusted. Clear requires exposure, an appreciable effect at $j$ and separation from $k$ as specified in the text. Small denotes equivalence of $C_k$ to zero within five points. Programming tasks lack a prespecified numerical error.}
+\label{tab:ctrlcomp}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrr@{}}
+\toprule
+Match & Writer & Train & Treated & Active & Used & Drop & Max.\ error & $j$ First & $j$ Last & $k$ First & $k$ Last & Loss \\
+\midrule
+\rows{ctrldose}
+\bottomrule
+\end{tabular}}
+\caption{Treated ties by fit, eligible and exposed steps, failed solves, largest relative matching discrepancy (\%), and mean retained percentage of the full local lengths for each intervention. Loss requires lower signed loss at $k$ under First than Last credit at $k$ in all fits.}
+\label{tab:doses}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llllrrrrrrrrrrrr@{}}
+\toprule
+ & & & & \multicolumn{3}{c}{Signed loss at $j$} & \multicolumn{3}{c}{Signed loss at $k$} & \multicolumn{2}{c}{Retained \%} & \multicolumn{4}{c}{Distances} \\
+\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-12}\cmidrule(lr){13-16}
+Match & Writer & Train & Arm & Fit 1 & Fit 2 & Fit 3 & Fit 1 & Fit 2 & Fit 3 & Grad. & Adam & Path & Grad. & Adam & Total \\
+\midrule
+\rows{ctrlend}
+\bottomrule
+\end{tabular}}
+\caption{Final signed loss sums nats on the two first-aligned training rows minus the two last-aligned rows, averaged over treated problems. JF gives first credit at $j$, KL last credit at $k$, and so on. Retained gives the ratio of summed lengths to their full-strength counterparts, averaged over fits. Path is the sum of the norms of the learning-rate-scaled gradient contrasts. Grad.\ and Adam give the norm of the sum of the respective increments. Total is the norm of the final adapter change. Distances average over fits.}
+\label{tab:loss}
+\end{table*}

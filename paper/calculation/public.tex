@@ -1,0 +1,97 @@
+\clearpage
+\section{Public solution lists}
+\label{app:public}
+
+The numerical experiments standardize solutions, arrange counterfactual displays during training, and check calculations exactly. A second study asks whether a recorded choice in a public collection can play the same role. This is a test of writer training on the released lists. It does not reproduce training of the model that selected the targets.
+
+\paragraph{Which lists enter?}
+We scan all 565,620 records across 14 GenSelect shards in OpenMathReasoning \citep{omr}. We require a parseable problem with at least eight alphanumeric characters, at least two solutions, an answer key and a selected solution that passes. The screen uses the last boxed answer and a normalized answer comparison. It is fallible. Of 94,296 accepted lists, 3,329 overlap earlier work on the release. We partition the remainder by a fixed hash of normalized problems, reserving a fifth for evaluation. This leaves 72,994 lists in the fit partition and 17,973 in the evaluation partition. Within each partition we visit lists in a fixed hash order independent of answer or outcome.
+
+The combined prompt and training reply must fit 8,192 tokens under both tokenizers. Out of 2,228 lists visited, we skip 180, including 165 ties. This context limit can affect the observed tie rate. The 2,048 retained lists have 1,952 distinct stems and two to thirteen candidates. The first set of interventions preserves the released candidate order. Of the 753 training ties, the teacher chose the earliest passing index 430 times (57.1\%). A uniform draw among passes would give 40.1\% in expectation. This difference can reflect quality differences among passing explanations.
+
+\paragraph{What changes?}
+At the first position where the token sequences of the passing solutions do not all agree, replace one label. If all sequences agree, keep the full solution. Logged uses the recorded solution throughout. Draw gives that one label to a uniformly sampled passing index, retaining the recorded text as input and every later target. The three seeds change 456, 460 and 464 indices, but just 364, 364 and 367 labels respectively. Early and Late impose the labels of the extreme passing indices at that same position. These labels differ on 622 lists. A model never sees a spliced input. As with the numerical experiments, changing a label alone can make it inconsistent with the subsequent history.
+
+\paragraph{A second history.}
+Whole trains on the complete sampled solution. Restore holds the sampled history fixed and assigns the disputed label to the recorded choice. The two choices of history and two choices of label form a factorial design. Shared uses the logged history and averages token losses over passing indices at the disputed position. Multiplicities count. Holding the parameters fixed, this is the expected loss of Draw. Different optimization trajectories remain possible. The history extension followed the first pair of Logged and Draw fits on these data. We retain the original comparison separately.
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+Model & Fit & Orig. & First & Last & Avg. & Low & $g$ & Win & Any & Cap & Miss & Tokens \\
+\midrule
+\rows{liststats}
+\bottomrule
+\end{tabular}}
+\caption{GenSelect writer outcomes on the same 640 questions. Orig.\ is the released order. First and Last move the unique passing proposal. Avg.\ and Low give the mean and worse of these two accuracies. Win and Any give exact copies of the passing or any solution after stripping boundary whitespace. Cap and Miss give unfinished replies and missing extracted answers. The final five columns average the two extreme displays. All rates are percentages, $g$ is in points and length is in tokens.}
+\label{tab:liststats}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Model & Contrast & $\Delta g$ & 95\% & 97.5\% & Fit 1 & Fit 2 & Fit 3 & Exact & Orig. & Avg. \\
+\midrule
+\rows{listcontrasts}
+\bottomrule
+\end{tabular}}
+\caption{Effects on the first versus last gap. The half scale applies only to the Early versus Late gap, to put opposite conventions on the same scale as the numerical intervention. Interaction subtracts Restore minus Whole from Logged minus Draw. Exact recomputes the gap effect with strict grading on the 341 rational questions. Orig.\ and Avg.\ give unscaled changes in released order and average accuracy. All values are in points.}
+\label{tab:listcontrasts}
+\end{table*}
+
+\paragraph{Optimization and testing.}
+We use one pass of rank-16 LoRA, with 512 batches of four lists. Within each history, prompts, target counts, training order and batch loss divisors match. Complete replies can differ in length across histories. We ask for a derivation with a boxed answer and no reference to solution numbers. We allow 1,536 new tokens under greedy decoding. We record exact copies separately.
+
+There must be exactly one passing proposal at test time. We visit 754 such lists and exclude 108 repeated problems and six for context length. Each of the remaining 640 has the released display and two others obtained by moving the passing proposal to first or last, preserving the relative order of the rest. Of these problems, 501 have two proposals. We repeat the comparison on the 341 with a rational key, all proposed answers parseable, and the same passing index under exact grading. These are subgroups of one sample.
+
+\paragraph{Decision.}
+Let $g$ be accuracy with the passing proposal first minus accuracy with it last. For a positive result on Logged minus Draw we require a positive gap difference in all three paired fits and a positive 97.5\% interval in each family. We apply the same criterion separately to the positive control and to Restore minus Whole. The 10,000 bootstrap draws keep displays and writers paired within a fit and resample both fit indices and questions. The original comparison changes sign on the third fit in both families. Neither a one-fit result nor an effect of Early versus Late would vindicate the prediction about recorded choices.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Model & Contrast & All & 97.5\% & Hits & Unique & Copy & Value & Mirrors & Unique & Copy & Value \\
+\midrule
+\rows{listmirrors}
+\bottomrule
+\end{tabular}}
+\caption{All gives the gap contrast in points. Hits count fit--question pairs on which the first writer gets only the first display right and the second gets only the last right. Mirrors count the reverse. Unique counts distinct questions with at least one such event. Copy requires both failing outputs to duplicate the full proposed solution at the favored end. Value requires both to match its extracted answer.}
+\label{tab:listmirrors}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Model & $\Delta\lvert g\rvert$ & 95\% & Orig. & 95\% & Avg. & 95\% & Low & 95\% \\
+\midrule
+\rows{listtrade}
+\bottomrule
+\end{tabular}}
+\caption{Shared minus Logged in points, with paired intervals. The practical criterion requires a smaller absolute gap and lower 95\% bounds of at least $-1.5$ points for released order and average accuracy in each family.}
+\label{tab:listtrade}
+\end{table*}
+
+\paragraph{Changing the association while keeping the chosen reply.}
+A subsequent comparison uses the same lists and the completed Logged fits. On each training list, reverse the order of the passing solutions among themselves. Keep every failing solution in place. For example, if only positions 1, 3 and 4 pass, exchange the texts displayed at 1 and 4. Reflect leaves the entire training reply untouched. It changes 753 prompts and the position of the selected solution in 690 of them. The other 63 choices occupy the middle passing position. Every slot retains its original pass indicator. Prompt lengths match exactly under both tokenizers. Every reversed list still fits.
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrrr@{}}
+\toprule
+Writer & Set & $n$ & Logged & Reflect & Diff. & 95\% & 97.5\% & Fit 1 & Fit 2 & Fit 3 & Orig. & Avg. & Low \\
+\midrule
+\rows{listsize}
+\bottomrule
+\end{tabular}}
+\caption{Order gaps under the two full-reply histories. Diff.\ subtracts Reflect from Logged, with paired intervals and results by fit. The last three columns give accuracy changes in the original order, on average and at the worse end. Exact uses the rational subset. Two and Longer split the primary grade by test list size. All differences are in percentage points.}
+\label{tab:listsize}
+\end{table*}
+
+We planned this intervention after inspecting the results of Logged and Draw. We again require a positive gap difference in every fit and a positive lower endpoint in both families. This tests the display of the chosen text relative to the other passing explanations. Reordering can change contextual cues. It cannot tell us why the teacher chose that particular explanation. All two-proposal training lists have just one pass. We therefore report two-proposal test lists separately in Table~\ref{tab:listsize}.
+
+\paragraph{Reanalysis.}
+We release scores for each question under both grading rules and all three displays in \texttt{selection.zip}. The archive preserves the pairing between fits and questions. Auditing answer extraction and reconstructing inputs requires the original public lists.

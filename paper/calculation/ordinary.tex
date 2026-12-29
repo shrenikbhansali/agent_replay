@@ -1,0 +1,14 @@
+\section{Where can the preference come from?}
+\label{sec:ordinary}
+
+\paragraph{One solution per question.}
+We keep 5,088 GSM8K training problems with two executable proposals and at least one success. Each appears once, in random order, with one complete passing solution. Of 3,315 ties, only 1,139 have different numerical replies. We keep either the first or the last success. There is no direct-answer practice.
+
+On the original 924 conflicts the accuracy effect is \traceRange{} points. A single run of the same comparison on Granite 3.3 8B and Qwen3 14B \citep{granite,qwen} gives \otherReaders{}. On one-operation questions the effect is smaller (\ordinaryEffect{} under \work{}). The instruction result depends on the training mix.
+
+We can leave each selected solution in place and change only the label distribution at $j$. Replace the loss there by the average over the two passing labels (\balance{}). This requires the alternative up to its first difference and no extra forward pass. Appendix~\ref{app:ordinary} tests graded preferences and the accuracy cost of this edit. Only \splitBoth{} of six comparisons support both halving the sensitivity and maintaining overall accuracy within one point of deterministic and random selection.
+
+\paragraph{A recorded convention.}
+In 2,048 GenSelect lists from OpenMathReasoning \citep{omr}, the selected explanation is the earliest pass on 430 of 753 ties (57.1\%, versus 40.1\% under uniform choice). We train on the selected explanations. On 640 different lists, moving the sole passing proposal from last to first improves accuracy by \listOLMoRaw{} and \listQwenRaw{} points.
+
+How much does the recorded choice at the first contested token explain? Substituting a label from a random pass reduces these gaps by only \listOLMoNatural{} and \listQwenNatural{} points. Both changes switch sign across seeds. Imposing earliest versus latest credit there gives half-differences of \listOLMoContrast{} and \listQwenContrast{}. Reversing the display of just the passes in training, with the complete targets untouched, changes the gaps by \listOLMoReflected{} and \listQwenReflected{} points (original minus reversed, Appendix~\ref{app:public}). A large raw gap alone cannot identify a cause.

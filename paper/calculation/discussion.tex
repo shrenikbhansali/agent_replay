@@ -1,0 +1,25 @@
+\section{Related work}
+
+\paragraph{What judges teach.}
+LLM judges are sensitive to presentation and to the labels assigned to answers \citep{judge,judgelm,injection}. A student judge can inherit its teacher's preference for particular responses \citep{proxyjudge}. \citet{liusiepermutation} train students to match decisions averaged over permutations. In retrieval, \citet{exchangeable} teach a reader on shuffled contexts with answers obtained from a document in isolation. We study what happens when a demonstration \emph{depends} on the shuffle. The student faces a different task from the judge. It has to compute an answer. The student sees neither the choice letter nor the judge's name.
+
+\paragraph{Which solution to imitate?}
+STaR and ReST$^{\mathrm{EM}}$ train on generated solutions that pass answer checks \citep{starself,restem}. Verification may score solutions \citep{gsm} or steps \citep{processsteps}. In generative selection, a model can receive reward for any passing proposal \citep{bestnrl}. A collector choosing one solution for imitation adds a decision even when the verifier is indifferent. We change this decision and isolate the contribution of pairing while fixing the demonstrations.
+
+\paragraph{What can transfer through numbers?}
+Incidental correlations can become shortcuts \citep{shuieh,spurious}. Preferences may even transfer through seemingly unrelated numerical data \citep{schrodi,cloudtrans,transpretrain}. Here the association is observable. The sequence of numbers identifies a calculation, whose position in the student's input we can manipulate. Our results are compatible with learning a position-based selector followed by ordinary execution.
+
+\paragraph{Attribution to individual tokens.}
+Token-level methods study influential positions during reasoning and preference learning \citep{critical,yang}. \citet{criticalbranch} isolate early decisions in generating recommendation identifiers. \citet{contra} exploit reward variation among continuations sharing a prefix. We intervene on the relative credit of two continuations with the same reward. The loss decomposition in Appendix~\ref{sec:credit} is standard. The intervention holds fixed the total weight on every token in each solution.
+
+\paragraph{Reasoning and verification.}
+Interventions on written work probe its influence on later answers \citep{scratchpad,weicot,tan-2023-causal,lanham}. A supplied rationale can give away the answer \citep{liuRead}. Explanations can conceal influences on an answer \citep{turpin}. A model can arrive at the correct answer despite faulty work \citep{gsmproc,bhambri,tracevalid,medicalaudit}, and even a passing rationale can harm a student \citep{answerconditioned}. We ask whether the teaching history predicts a specific mistake when neither proposed result appears in the input.
+
+\section{Conclusion}
+Two correct demonstrations can teach different errors through the way they are paired with a prompt. An audit of a synthetic training pipeline should keep track of which order each model saw. Compare one shared shuffle with independent shuffles while retaining the chosen replies. Check both orders at evaluation and measure the cost on the full workload.
+
+\section*{Limitations}
+We study controlled arithmetic pipelines. We cannot estimate how often deployment systems reuse order or draw conclusions about open-ended reasoning. The judges choose between two letters under one prompt. The principal students are two instruction models with low-rank adapters. Three training runs give limited evidence about variability. We reuse problems across follow-ups and some sources overlap. Benchmark content may have appeared during pretraining. The experiments identify changes in outputs. They cannot locate an internal decision or establish that a student independently verifies each proposal.
+
+\section*{Ethical considerations}
+We use public research datasets and open-weight models. We exclude benchmark text and model outputs from the grade release. Exact arithmetic uses bounded parsers. Language models assisted with code, writing, review and a masked semantic check, which we identify separately from human annotation.

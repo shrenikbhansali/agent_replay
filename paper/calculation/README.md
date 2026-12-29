@@ -7,3 +7,11 @@ A judge chooses between two successful calculations. A student learns to write t
 The two dated drafts are unscored. The second draft introduces the judge experiment. [New results](../../results/v4/two_generations/reports/) test how far the effect survives when one student teaches another. These include a joint filter at both transitions. They cannot tell us how often a preference would recur in ordinary training.
 
 The next manuscript will include repetitions and [forecasts on four additional judges](../../prereg/v4_judge_forecast.md). The forecasts were frozen before training students on those judges. The calibration uses the same evaluation questions. Both prior drafts and the [earlier program study](../branch/) remain separate.
+
+## Manuscript under development
+
+The source in this directory is for the third manuscript. The two dated PDFs above remain the reading copies. The generator and the quantitative text are still being reconciled with incoming repetitions. An interim layout produced with `--pilot` may combine comparisons with different numbers of fits. It is not suitable for citation or blind review.
+
+- `bash make.sh check` is the release build after the full tables, figures and five anonymous archives are present. It checks source reports and numerical exhibits before compiling the paper. `bash make.sh review` prepares the separate anonymous layout under `build/review/`. `bash make.sh record` assembles the longer study record from the same numerical tables in `build/record/`.
+- The [judge](../../demo/calculation/CHOOSER.md), [forecast and teaching](../../demo/calculation/SEQUENCES.md), [order](../../demo/calculation/ORDER.md), [public data](../../demo/calculation/PUBLIC.md) and [calculation](../../demo/calculation/README.md) replay instructions describe the planned supplement. The archives are still in preparation.
+- To inspect sensitivity to the four new judges, run `python forecast_check.py sequences.zip out/forecast-new.json` after running `sequence_check.py --write out` in the extracted archive. The script sums binary grades, checks every effect against its report and drops each judge from scoring in turn while leaving all predictions fixed. This is a descriptive check added after the first fit.

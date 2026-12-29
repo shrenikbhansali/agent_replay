@@ -1,0 +1,46 @@
+\section{Where two solutions compete}
+\label{sec:credit}
+
+Here $A$ and $B$ index proposal identities, independent of the labels shown to a judge. A language model sees a question and two proposed calculations $A$ and $B$. It must write the result of each operation in a correct solution, one number per line. Call the possible replies $a$ and $b$, including the end token. For now both are correct and differ before their common final answer.
+
+\paragraph{Changing one association.}
+Let $j$ be the first token where $a$ and $b$ differ. Cross both orders of the calculations with both replies in a single optimizer update. Each reply token has weight one except at $j$. There we use one of two matrices.
+\begin{equation}
+\label{eq:matrix}
+\begin{array}{c|cc}
+\earlier & a & b\\\hline
+AB & 2 & 0\\
+BA & 0 & 2
+\end{array}
+\qquad
+\begin{array}{c|cc}
+\later & a & b\\\hline
+AB & 0 & 2\\
+BA & 2 & 0
+\end{array}
+\end{equation}
+Thus \earlier{} rewards the next token of $a$ when $A$ comes first. It still presents the model with every token of $b$ under teacher forcing. Even the zero-weight token is part of the input at the next position. Across displays every token of each reply receives total weight two. We hold initialization, examples, batch order, normalization and all final-answer weights fixed.
+
+\paragraph{Credit and exposure.}
+Let $s$ be a prompt followed by the tokens written so far. If the next-token labels at $s$ have distribution $r_s$ and total weight $m_s$, this prefix contributes
+\begin{equation}
+ m_s\big[H(r_s)+\KL(r_s\Vert p_\theta(\cdot\mid s))\big]
+ \label{eq:risk}
+\end{equation}
+to the summed loss. At $j$ the replies still have the same prefix. We change $r_s$ while holding $m_s$ fixed. At $j+1$ the prefix already distinguishes the replies. Moving the weight change one token later (\adjacent{}) therefore changes only the exposure $m_s$. This remains true even if the replies resume with identical tokens.
+
+Write $d(s)$ for the logit of $a_j$ minus the logit of $b_j$. At fixed parameters the summed \earlier{} loss minus the \later{} loss is exactly
+\begin{equation}
+ -2[d(s_{AB})-d(s_{BA})].
+ \label{eq:signal}
+\end{equation}
+The log normalizer cancels at each shared prefix. In contrast, a later label can already have probability near one and contribute almost no gradient. These statements about supervision leave the effect on new questions open.
+
+\paragraph{Why use token weights?}
+Choosing between entire solutions necessarily mixes the two changes. To see this, give each complete reply a nonnegative weight. Count an end token once. Compare two such collections with equal total reply weight per prompt. Let $T$ be half the total absolute change in complete reply weights. Write
+\begin{align*}
+ A&=\tfrac12\sum_s \min(m_s,m'_s)\|r_s-r'_s\|_1,\\
+ E&=\tfrac12\sum_s |m_s-m'_s|,
+\end{align*}
+taking zero common mass to contribute zero.
+Then $A\ge T$ and $E\ge T/2$. Every unit of credit for a nonterminal token must reappear as exposure to its extended prefix. This conservation law gives both bounds (Appendix~\ref{app:prefix}). Equation~\ref{eq:matrix} deliberately breaks that link. We can assign the same total change in loss weights entirely to $A$ or entirely to $E$. Even matching token counts at every response index within each prompt can miss an association between a heading and the subsequent calculation (Appendix~\ref{app:heading}).

@@ -1,0 +1,62 @@
+\section*{Guide to the evidence}
+\begingroup
+\small
+\setlength{\tabcolsep}{1.8pt}
+\newcommand{\locate}[2]{\hyperref[app:#1]{#2} & \ref{app:#1}& \pageref{app:#1}\\}
+\noindent\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rr@{}}
+\toprule
+Question or check & Sec. & Page\\\midrule
+\locate{protocol}{Which tests came first?}
+\locate{chooser}{Learning from unadapted judges}
+\locate{letters}{Changing letters only judges see}
+\locate{letterpaths}{Exact reversals from a judge}
+\locate{predict}{Forecasts on new judges}
+\locate{relabeled}{Letters and free explanations}
+\locate{chain}{Two stages of matched teaching}
+\locate{format}{What kind of practice helps?}
+\locate{prefix}{Which credit changes are possible?}
+\locate{edits}{Changing the predicted error}
+\locate{one}{Same required reply}
+\locate{utility}{Absolute performance}
+\locate{ordinary}{Sampling one demonstration}
+\locate{audit}{Are the expressions appropriate?}
+\locate{control}{Matching the optimizer update}
+\locate{uncertainty}{Variation between fits}
+\locate{sampling}{Moving beyond greedy decoding}
+\locate{swap}{Changing one source of proposals}
+\locate{active}{Changing the active instruction}
+\locate{long}{Free explanations and answer boxes}
+\locate{transmit}{Learning from checked answers}
+\locate{studentdigit}{Changing one student label}
+\locate{heading}{Matching label counts by index}
+\locate{cross}{Learning from checked steps}
+\locate{extra}{Giving students direct practice}
+\locate{issuance}{One verified teaching reply}
+\locate{public}{A public solution collection}
+\bottomrule
+\end{tabular*}
+\endgroup
+
+\section{Design and chronology}
+\label{app:protocol}
+
+The studies use the same primary writers, OLMo 3 7B Instruct and Qwen3 8B with thinking mode disabled. We give the experimental sequence because the same models, problems and results informed subsequent experiments. A frozen design here means a repository record created before those particular fits. It does not mean external registration or a fresh test set.
+
+The original program-writing experiment asked whether assigning credit on one token of a passing program changes which proposal the model copies. A follow-up on constructed invoice questions then required the writer to compute a total missing from the proposals. After observing the first invoice fit we froze the model-generated arithmetic bank and the loss comparison of Section~\ref{sec:local}. We specified the hidden-answer contrasts before scoring the evaluation bank. The one-operation test, one-trace experiment, semantic checks, sampling, edits and update controls followed first-fit observations. We designed the training with paired instructions after seeing the one-operation pilot. These follow-ups test new interventions on familiar problems.
+
+We specified the answer-filtered student study after inspecting how often the teachers gave the correct box despite a wrong calculation. After examining the first teaching pairs, we specified the within-teacher numerical edit before evaluating any student. Whole-reply reversals motivated testing a different teacher family and checking every intermediate value. We fixed the two unadapted judges and the display-sharing study before judging. We specified the follow-up that exchanges a judge's letters after seeing Mistral's choices and before evaluating its students.
+
+Some designs use a first fit to decide whether to run two more. We report the criteria, retain that first fit and show individual estimates. Intervals describe variation in the retained runs and questions. They do not correct for the decision to continue, selection among research questions or repeated use of benchmarks.
+
+\paragraph{What the uncertainty statements cover.}
+Report means over the three paired seeds within each writer and question set. Percentile intervals for training contrasts keep the full within-question structure together, including orders, histories, prompts and samples. The same resampled seeds apply to every item. The same sampled questions apply to each seed. We use two-sided intervals at $1-.05/6$ for each component of a conjunction within a family of six panels. This limits multiplicity across the reported panels for one such criterion, without covering different families of questions or analyses. A claim across both writers requires at least two positive datasets for each, including at least one other than SVAMP for the one-operation study. Complementary controls reuse the same problems. With three seeds the resampling distribution contains only ten possible seed multisets.
+
+For the main hidden-answer comparison we require positive lower limits for accuracy, specified error and the accuracy contrast minus \adjacent{} and a positive primary accuracy contrast in each fit. The one-operation comparison adds the paired difference in accuracy effects between instructions. The direct effect is small by a separate equivalence criterion only when the entire adjusted interval lies inside five points on either side of zero. All bounds apply to these fits and prompts.
+
+\paragraph{Optimization.}
+We fit rank-16 LoRA adapters \citep{lora} with scaling parameter 32 on all attention and feed-forward projections. Models run in BF16. The adapter optimizer is AdamW, with no weight decay, norm clipping at one, and a peak learning rate of $10^{-4}$. We warm up linearly for the integer part of five percent of steps and decay with a cosine schedule to about one tenth of peak. There is no dropout. Normalize each batch loss by the number of response tokens, including end tokens. We always include both members of a matched display pair in one microbatch. The primary study has 8,192 training rows. The token counts are 64,600 (OLMo) and 98,748 (Qwen), of which $4\times935=3,740$ change credit.
+
+The first difference is the first response token on 575 of 935 eligible OLMo pairs and 509 Qwen pairs. Across both solutions on these pairs, 1,857 of 1,870 OLMo positions and 1,817 Qwen positions contain digits. One step later these counts fall to 190 and 1,231. Newlines account for 1,417 and 396. Thus the neighbor control alone cannot distinguish structural role from token type or prediction difficulty.
+
+\paragraph{Intervention logic.}
+For fixed parameters at position $j$, let the first and second labels receive weights $1+\alpha$ and $1-\alpha$ in one display, reversed in the other. The loss conditional on the two displays differs from the symmetric loss by $-\alpha\,[d(s_{AB})-d(s_{BA})]$. The normalizers cancel since the weights sum to two at each prefix. Comparing $\alpha=1$ to $\alpha=-1$ gives Eq.~\ref{eq:signal}. The signed gradient with respect to the two logits at a shared prefix is constant in the predicted probabilities. By contrast, after the divergence each next-token loss has logit gradient $p-e_y$ where $e_y$ is a point mass on its label. The norm can be arbitrarily small if the continuation is predictable. With shared parameters the Jacobians can align or cancel in either case. The argument identifies the manipulated component of teacher forcing. It does not determine a change in a test answer.

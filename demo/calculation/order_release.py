@@ -46,6 +46,7 @@ def payload(c, f):
             D.letters.fc.RECEIPT,
         ]
     }
+    files["forecasts.json"] = files.pop("predictions.json")
     buf = BytesIO()
     np.savez_compressed(buf, **c, **{t + "_full": x for t, x in f.items()})
     files["outcomes.npz"] = buf.getvalue()

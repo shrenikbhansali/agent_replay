@@ -1,0 +1,34 @@
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lllrr rr rr r@{}}
+\toprule
+&&& \multicolumn{2}{c}{Accuracy gap} & \multicolumn{2}{c}{Total effect $T$} &
+\multicolumn{2}{c}{Matched effect $R$} & All\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Judge & Student & Test & \textsc{ab} & \textsc{ba} & Accuracy & Error & Accuracy & Error & $\Delta$\\
+\midrule
+\rows{mainlabels}
+\bottomrule
+\end{tabular}}
+\caption{Changing the letters on the judge's screen. On conflicts, gaps compare correct first to correct second. Effects measure how much the former location of A helps the correct calculation or elicits the particular predicted mistake. $R$ compares pairs with the same teaching replies. Brackets give family-adjusted intervals. The last column gives the change in mean accuracy on \emph{all} problems (\textsc{ba} minus \textsc{ab}), averaged over orders. All entries are percentage points.}
+\label{tab:judge}
+\end{table*}
+
+\section{Which mistakes change?}
+\label{sec:judge}
+
+\paragraph{Mistral.}
+With A above B, Mistral chooses the first calculation \judgeMistralAB\% of the time. With B above A, it chooses the first \judgeMistralBA\% of the time. On \matchMistral{} problems the two choices simply exchange places across the displays. All these exchanges favor the position labeled A. Changing the letters alters which replies enter training on another 457 problems.
+
+For the OLMo student in Figure~\ref{fig:puzzle}, the effect comes from changes in \emph{both} orders. When the correct calculation comes first at test time, accuracy on GSM8K conflicts moves from \frontABFirst\% to \frontBAFirst\%. With the correct calculation second, accuracy moves from \frontABLast\% to \frontBALast\%. Restricting the change to the \matchMistral{} exchanges still takes the gap from \frontGapOLMoAB{} to \frontGapOLMoMatch{} points. For Qwen this same restriction takes it from \frontGapQwenAB{} to \frontGapQwenMatch{} points.
+
+Across both students and all three datasets, the contribution of exchanges alone is \frontMistralSame{} points (Table~\ref{tab:judge}). These exchanges touch about one in nine training problems, all of them problems on which \emph{both} expressions give the right answer.
+
+\paragraph{A second judge.}
+OLMo 3.1 32B also changes its choices. It selects the first calculation \judgeOlmoAB\% versus \judgeOlmoBA\% of the time. But there are only \matchOlmo{} exchanges. The other 399 changes affect which solutions are taught. We find much less evidence of transfer through exchanges with this judge. Its estimates of $R$ range from \frontOLMoSame{} points. The fact that a judge often changes its answer when relabeled, by itself, tells us little about how students will respond.
+
+\paragraph{Uncertainty.}
+We use \frontSeeds{} paired fits per condition. We resample problems and fits independently 10,000 times, keeping orders and conditions together. We adjust the 95\% intervals over 24 comparisons per endpoint. We count a result only if the adjusted lower bounds for accuracy and specified error are positive and the accuracy effect is positive in each fit. For Mistral, \frontMistralTotal{} of six comparisons meet this criterion for $T$ and \frontMistralMatch{} for $R$. For OLMo the counts are \frontOLMoTotal{} and \frontOLMoMatch{}. The first runs informed expansion. Intervals describe these runs and benchmarks, conditional on those decisions.
+
+\paragraph{Can we locate a single mistake?}
+In a follow-up we require a reversal on the \emph{same} problem. The \textsc{ab} student must give the correct steps with the correct calculation first and the steps leading to the predicted error with it second. The \textsc{ba} student must do the reverse. We check all four complete sequences. With Mistral, this happens in \frontMistralPathsAll{} of \frontDen{} problem--student--fit combinations, versus \frontMistralPathsRevAll{} in the opposite direction. The corresponding counts for OLMo are \frontOLMoPathsAll{} and \frontOLMoPathsRevAll{}. These stringent reversals account for only part of the overall effect. Appendix~\ref{app:letters} also gives the counts for matched exchanges.

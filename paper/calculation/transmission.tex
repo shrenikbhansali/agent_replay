@@ -1,0 +1,80 @@
+\section{Can the letters reach a second student?}
+\label{sec:teaching}
+
+\ifnum\seqChain>0\relax
+Only Mistral sees the letters. It teaches an OLMo model which then teaches Qwen on different questions. We also run the chain with Qwen in the middle. We chose Mistral for this follow-up because of its strong first result.
+
+\paragraph{Check every step twice.}
+On 1,664 training problems we use the same two displays and the same two numerical replies under both letterings. Mistral's choices exchange the replies on 514 problems. Both intermediate models also practice giving just the final answer.
+
+Next, ask each intermediate model for every step on 1,804 other problems in both orders. Keep a problem only if all four replies match complete executions reaching the key and the two models supply the same pair of replies, counting repeats. Include agreements. The last student learns from its teacher's numerical work alone. Draw pairs the same replies with displays by a fresh coin per problem.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lllrrr rr@{}}
+\toprule
+&&& \multicolumn{3}{c}{Final gap} & \multicolumn{2}{c}{Effect} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+Middle & Last & Test & AB & BA & Draw & Accuracy & Error \\
+\midrule
+\rows{chainfront}
+\bottomrule
+\end{tabular}}
+\caption{The last student's response to letters seen two generations earlier. Accuracy gaps $G$ and half-differences $T$ on conflicts, in points. Brackets adjust for six comparisons. Each cell uses \seqChain{} paired fit\ifnum\seqChain>1 s\fi.}
+\label{tab:chainfront}
+\end{table}
+
+The last student's gap changes sign on all three benchmarks in both directions (Table~\ref{tab:chainfront}). In \seqChainWork{} of six comparisons we find effects on both accuracy and the specified mistake. The same demonstrations can transmit a preference twice. Joint screening selects the problems where we can isolate this effect. These experiments cannot tell us how often this happens in a pipeline with just one teacher (Appendix~\ref{app:chain}).
+\fi
+
+\paragraph{Does it take two versions of the teacher?}
+We also use the \earlier{} and \later{} writers from Section~\ref{sec:local} as teachers. With joint screening their students in the other family show accuracy effects of \ctAccuracy{} points (Appendix~\ref{sec:relay}).
+
+Now give each teacher one attempt on each of 5,425 problems. Accept its reply independently if every number agrees with a successful calculation. With the teacher's display, the accuracy effect in Qwen students ranges from \onceQwenShared{} points. Shuffling the student's display independently gives \onceQwenDraw{}. For OLMo the ranges are \onceOLMoShared{} and \onceOLMoDraw{}. The reduction depends on the task. On the one-operation tests OLMo effects remain \onceOLMoOne{} points after shuffling. Here the teachers can differ in which demonstrations they supply (Appendix~\ref{app:issuance}).
+
+\section{Where does the effect weaken?}
+\label{sec:scope}
+
+\paragraph{Free explanations.}
+Replacing terse numerical targets with freely written explanations changes what the student can learn at the first differing token. With the same positional intervention its accuracy effect is \wordContrast{} points. Whole-explanation credit gives \wholeContrast{} points. The one-token comparison stopped after one fit for Qwen.
+
+\ifnum\seqProse>0\relax
+We also repeat the matched Mistral letter change with full explanations. In training, the judge's choices exchange 362 pairs of correct explanations. At test time, the student may ignore the proposals, write its own explanation and box a final number. The accuracy effect ranges from \seqProseRange{} points. Only \seqProsePassed{} of six comparisons satisfy the transfer criterion with and without a prose requirement. Only \seqCompetitive{} establish accuracy within two points of both unadapted baselines (Appendix~\ref{app:relabeled}).
+\fi
+
+An answer filter can also miss which calculation a model started. When writers must first give a numerical draft, then explain and box the answer, the effect falls from \draftContrast{} points in the draft to \finalContrast{} in the box. Fresh students learn the preference even from replies with correct boxes. Here some teaching calculations are incorrect (Appendix~\ref{sec:verbal}).
+
+\paragraph{A public collection.}
+In 2,048 OpenMathReasoning GenSelect lists \citep{omr}, the recorded solution is the earliest pass on 430 of 753 ties (57.1\%, versus 40.1\% under uniform selection). We train writers to reproduce these solutions. At test time we move the unique passing solution in each of 640 new lists from last to first and measure the change in accuracy. The writers can copy the answers here.
+
+Our first test replaced just the label where the passing solutions first disagree by a label from a uniform draw among passes. The order gap barely changed on average and the change switches sign across fits. Imposing first versus last credit at that token does move the gap (Table~\ref{tab:recorded}).
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Recorded $-$ Random}&\multicolumn{2}{c}{(First $-$ Last)/2}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Writer & Effect & Interval & Effect & Interval \\
+\midrule
+\rows{recorded}
+\bottomrule
+\end{tabular}}
+\caption{Changing one label in public examples. Effects on the order gap in points, with 97.5\% intervals over three fits and 640 lists.}
+\label{tab:recorded}
+\end{table}
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}llrrr rr@{}}
+\toprule
+Writer & Fits & Orig. & Rev. & Orig.$-$Rev. & List & Avg.\\
+\midrule
+\rows{reflected}
+\bottomrule
+\end{tabular}}
+\caption{Changing the display during training with fixed replies. Gaps under the original and reversed order of passing solutions, their difference with a 97.5\% interval and the change in accuracy (reversed training minus original) on released test lists and averaged over the two extreme displays.}
+\label{tab:reflected}
+\end{table}
+
+The rest of the recorded reply can still identify a position. In a follow-up we keep every training target intact and reverse the passing solutions among themselves (Table~\ref{tab:reflected}). All failing solutions stay in place. This moves the selected solution in 690 lists. The comparison tests how the \emph{display} connects to the teaching reply. It cannot identify why the original teacher chose that reply (Appendix~\ref{app:public}).

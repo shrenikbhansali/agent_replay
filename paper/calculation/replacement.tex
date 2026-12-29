@@ -1,0 +1,100 @@
+\section{Replacing one proposer on the full workloads}
+\label{app:swap}
+
+In the main calculation test we know that exactly one expression passes. Replacing OLMo with Mistral changes which questions meet that condition. To separate this selection effect from a downstream change, we now use every problem regardless of what the proposers or the writer can solve.
+
+Let $D_{h,p}$ be the accuracy of a writer with history $h$ using Mistral and Qwen minus that same writer's accuracy using OLMo and Qwen, with the changing proposer in position $p$. The writer remains frozen. For a given credit intervention let
+\[
+ R = \tfrac{1}{2}\big[(D_{F,1}-D_{F,2})-(D_{L,1}-D_{L,2})\big].
+\]
+A positive $R$ means the change is more favorable when made in the position that received credit. The reference score is for executing the expression exactly. A less accurate proposer can still introduce a valid expression on a particular problem.
+
+We partition by whether the original and new proposals pass. Each contribution is the mean over the entire workload after setting the effect outside that cell to zero. These terms add exactly to $R$. Changes on newly solved problems and newly failed problems have opposite signs in all six panels. The first-token $R$ interval includes zero in every panel. The data support an order effect on held-out conflicts. They do not establish that replacing a component generally helps more in the favored slot.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+Writer & Test & Old & New & Fixed & 00 & 01 & 10 & 11 & F 1 & F 2 & L 1 & L 2 \\
+\midrule
+\rows{replace_score}
+\bottomrule
+\end{tabular}}
+\caption{Replacement on the complete workloads. The first three numerical columns give expression execution accuracy (\%) for OLMo, Mistral and the unchanged Qwen. The next four are counts indexed by old and new success. The last four give the writer's change $D$ in points by history and position.}
+\label{tab:replace_score}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Writer & Test & $R$ & Interval & Next & Interval & Diff. & Interval & 00 & 01 & 10 & 11 \\
+\midrule
+\rows{replace}
+\bottomrule
+\end{tabular}}
+\caption{Interaction $R$ for credit at $j$, for \adjacent{}, their paired difference, and contributions to the first from the four cells (points). The adjusted intervals use matched problems and training fits.}
+\label{tab:replace}
+\end{table*}
+
+
+\subsection{What if a proposer keeps writing?}
+\label{app:line}
+\input{tables/countsstop}
+
+The complete-output parser scores only 90 of 1,000 Mistral proposals correct on SVAMP. Inspecting the errors showed a conspicuous pattern. Mistral would often give a usable expression, then begin another question. Of 852 replies with additional lines, 800 included the literal word \texttt{Problem} in the extra text. The original parser correctly rejected those replies under its specification. It is easy to imagine a caller that stops at a newline instead.
+
+We therefore ran a follow-up with a common interface change. Take the first line of the same saved generation, removing surrounding whitespace. A newline or a normal end of generation terminates a candidate, while a bare length cap does not. We never search other lines or decide which version to use based on the answer. We make the same change for \emph{every} proposer, both for scoring and for the text the writer sees.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Mistral suffix} & \multicolumn{4}{c}{Correct expressions} & \multicolumn{2}{c}{Mistral minus OLMo} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-9}\cmidrule(l){10-11}
+Test & $n$ & Any & Problem & Expression & Qwen & OLMo & Mistral & Stopped & Points & Interval \\
+\midrule
+\rows{solvercounts}
+\bottomrule
+\end{tabular}}
+\caption{Counting expressions before and after a common stopping rule. The first three counts after $n$ concern text after the first expression, with overlapping string matches. Stopped gives Mistral successes using one line. Success counts for Qwen and OLMo stay fixed. The final contrast uses the first line from both models, with paired 98.33\% intervals over questions.}
+\label{tab:lines}
+\end{table*}
+
+The same 1,000 Mistral generations now give 710 successes. On all three datasets the solver comparison reverses sign (Table~\ref{tab:lines}). No solver parameters changed. An apparent improvement in one arithmetic component depends here on a decision made by the caller.
+
+\paragraph{A display change without a training preference.}
+The appended text may itself create a dependence on display order. For a fixed writer, let $T_p$ be the change in accuracy when we stop at the first line, putting Mistral in position $p$ alongside Qwen. The gap between the two positions shrinks by $T_2-T_1$ in signed terms. We test this difference on \neutral{} first. To isolate the change to the Mistral text we also require both first lines executable, the Mistral text shortened and the Qwen text identical. We planned these comparisons after examining the original outputs and before testing the writers on the shortened strings.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{6}{c}{Equal, all questions} & \multicolumn{3}{c}{Equal, isolated} & \multicolumn{2}{c}{All} \\
+\cmidrule(lr){3-8}\cmidrule(lr){9-11}\cmidrule(l){12-13}
+Writer & Test & Gap & Stopped & $T_1$ & $T_2$ & Diff. & Interval & $n$ & Diff. & Interval & First & Last \\
+\midrule
+\rows{parsers}
+\bottomrule
+\end{tabular}}
+\caption{A change to the displayed text. Gap is accuracy with Mistral first minus Mistral second under the original interface. Stopped gives the same contrast with one line. Differences are $T_2-T_1$ with 99.17\% intervals. Final two columns repeat the difference for each credit policy. Units are percentage points.}
+\label{tab:cut}
+\end{table*}
+
+\paragraph{Paired replays.}
+We refit each of the three policies on the original batches with the same initialization and recorded the final adapter digests (\sameReplay{} of \numReplay{} identical to the originals). We compare both parsers, both solver pairs and both orders on that same realized model. For a given question we generate once per unique tokenized prompt. Table~\ref{tab:place} includes the raw replay and its disagreement with the original, since numerical nondeterminism could affect either training or generation. The outcome under the first line is a fresh test of a specified interface on previously studied questions.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{6}{c}{Replacement on all questions} & \multicolumn{4}{c}{New conflicts} \\
+\cmidrule(lr){4-9}\cmidrule(l){10-13}
+Writer & Test & Err. & $R$ & Interval & Line & Interval & Diff. & Interval & $n$ & $C$ & Interval & Error \\
+\midrule
+\rows{placement}
+\bottomrule
+\end{tabular}}
+\caption{Err.\ gives the largest of three policy means of raw replay disagreement in accuracy grades (\%, both solver pairs, orders and all fits). $R$ compares replacement effects across histories and orders. Line uses first lines and Diff.\ subtracts raw replay from Line. The last four columns use hidden-answer conflicts between the stopped Mistral and Qwen proposals. Effects are in points with 99.17\% intervals.}
+\label{tab:place}
+\end{table*}

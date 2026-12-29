@@ -1,0 +1,24 @@
+\subsection{Training and evaluation for the token intervention}
+\label{app:problemsetup}
+
+\paragraph{Proposals.}
+We independently ask OLMo 3 7B Instruct and Qwen3 8B \citep{olmo,qwen} for an arithmetic expression. The writer sees the question and both expressions, without model names. Two evaluators check syntax and compute results in rational arithmetic. We call a proposal correct when it evaluates to the answer key. An expression can reach the key for the wrong reason.
+
+Of 7,473 GSM8K training questions \citep{gsm}, 6,287 yield two executable proposals and 3,320 yield two successes. On 935 we can place the treatment at $j$ and the control at $j{+}1$ before either final answer in both tokenizers. We use all 935, another 217 double successes and 320 single successes. We also include 192 questions each on direct answering with proposals, solving unaided and executing a given expression. A single success always teaches the passing calculation. We call this \emph{mixed practice}. A control gives unit weight to all tokens (\neutral{}).
+
+We train writers from the same two instruction models for one pass of 512 LoRA updates, using three paired initializations. Only 5.79\% of the response positions for OLMo and 3.79\% for Qwen change weight. We decode greedily without constraining the output vocabulary. We ask for the exact result of every operation (\work{}) and separately for only the final number (\direct{}). A complete, well-formed numerical \work{} reply is correct if its last value equals the key. \direct{} requires a single number.
+
+\paragraph{Testing on disagreements.}
+We run the writers on all 1,319 GSM8K test questions, 1,000 SVAMP questions \citep{svamp} and 5,710 free numerical TabMWP development questions \citep{tab}. The primary comparison requires one correct and one numerically wrong expression. We exclude either result appearing as a numerical literal in the question or either expression. This leaves 247, 181 and 496 problems. The wrong expression specifies a particular error \emph{before} the writer runs.
+
+We resample paired fits and questions independently, keeping observations on the same problem together (10,000 draws). For each endpoint we use 99.17\% percentile intervals over the six writer--dataset comparisons. Three fits capture limited training variation. We flag first-fit screens separately. Appendix~\ref{app:protocol} describes the order of experiments, which share many test items.
+
+\paragraph{Results.}
+When asked for every result, $C$ ranges from \pathRange{} points across the six comparisons (Table~\ref{tab:main}). Effects on the specified wrong number are \pathError{} points. Moving the intervention one token later gives \pathNear{} on accuracy. The paired difference is positive in all six adjusted comparisons. With Mistral Small 24B proposals \citep{mistral} in place of OLMo's, $C$ is \transferRange{} points on 433 conflicts selected by the same rule. This changes which questions qualify. On the unfiltered workloads, estimates of how the replacement changes the effect are imprecise (Appendix~\ref{app:swap}).
+
+Do the answers switch on the \emph{same} problems? We require both models to give the right answer when the correct proposal occupies the position favored in training and the particular wrong answer otherwise. Across \pathDen{} combinations of problem, model and seed this happens \pathObserved{} times (\pathRate{}\%), with \pathReverse{} cases in the reverse direction. In \pathSkilled{} of the \pathObserved{}, both models also solve the problem unaided and correctly evaluate each expression in isolation. These are joint outcomes after training.
+
+We can also change the predicted error. On 236 eligible conflicts we edit an operand of the wrong expression, keeping the first distinguishing subtotal fixed. The contrast on producing \emph{both} corresponding wrong answers before and after the edit is \altered{} points (Appendix~\ref{app:edits}). The error follows a change in the computation. A model that just repeats a fixed answer cannot do this.
+
+\paragraph{Is the first difference special?}
+First differences contain digits more often than the next tokens and can be harder to predict. In a separate experiment we shrink the two interventions to match the size of their changes to the gradient or AdamW update in each batch. Only \ctrlMath{} of twelve comparisons support an accuracy effect above five points, twice the magnitude at the later position, together with a positive error effect. Matching drastically reduces the available signal (Appendix~\ref{app:control}). The full-strength difference does not establish a privileged role for $j$ independent of update size.

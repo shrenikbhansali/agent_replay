@@ -1,0 +1,295 @@
+\clearpage
+\section{Can sharing a shuffle teach a preference?}
+\label{app:chooser}
+
+\paragraph{A choice without a position rule.}
+Return to the 5,088 GSM8K problems of Section~\ref{sec:problems}, without changing the criteria for passing or removing questions. A single success still teaches that calculation. When both calculations succeed and produce identical traces, either choice gives the same numerical reply. For the 1,139 questions with two distinct successful traces, ask an instruction model in both orders which calculation to use. It sees expressions and the problem, without a key or model names.
+
+\begin{quote}\small\raggedright
+Both proposed calculations give the correct numerical answer. Choose the calculation that better solves the problem. Prefer a clear and appropriate method. Respond with just the letter A or B.
+
+\smallskip
+Problem:\newline
+\emph{question}
+
+\smallskip
+A. \emph{expression}\newline
+B. \emph{expression}
+\end{quote}
+
+Use each model's own chat template, with thinking disabled when supported. Both letters extend the tokenized context by exactly one token. Compare the two logits. On an exact tie, use the same hash-selected expression in both views. Repeat with B above A to distinguish the label from the display position. On \judgeCalls{} additional calls run individually instead of in batches, \judgeBatch{} decisions changed. Table~\ref{tab:chooserjudges} includes how often a letter would have been selected with no output constraint.
+
+\paragraph{Tokenization.}
+With the alternate Mistral tokenizer regular expression, all 4,556 judge inputs and all 10,850 numerical writing inputs in Appendix~\ref{app:issuance} have identical token sequences. Of the 8,029 separate solver requests in Appendix~\ref{app:problemsetup}, one changes. We retain the original outputs.
+
+\paragraph{Which models were chosen in advance?}
+We specified Mistral Small 24B and OLMo 3.1 32B as judges for the student experiment before eliciting any of these choices. The additional four models give a sense of the variation in the input signal. All judges are unadapted. The students never see the judging prompt, a choice letter, a teacher name, or a probability. All numerical replies come from execution.
+
+\ifnum\judgeN>0\relax
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+Judge & Order & 1 & 2 & Same & Top & $b$ & Ties & Mass & Free & Clear & $b'$ & Agree \\
+\midrule
+\rows{chooserjudges}
+\bottomrule
+\end{tabular}}
+\caption{The chooser on 1,139 questions. Columns 1 and 2 count choosing the same position twice. Same counts choosing the same expression. Top gives the percentage of choices in position one. Ties counts equal logits. Mass is the mean probability (\%) of A or B and Free the percentage of full-vocabulary top predictions that are A or B. Clear requires an absolute margin above 0.25 for both orders. $b'$ measures $b$ on Clear. Agree is the percentage of decisions invariant to the label change.}
+\label{tab:chooserjudges}
+\end{table*}
+
+\fi
+\paragraph{Assignment identity.}
+On a tie $i$ let $z_i$ be the average signed position of the choice over both orders ($+1$ for top, $-1$ for bottom). Thus $z_i$ is zero if the judge selects the same expression twice. Write $b$ for the mean over these questions. Use a uniform random display at judgment. With probability $p$, show the student that display, otherwise the reverse, independently of which expression was selected. Both judge and student see uniformly random orders for every $p$. The expected signed position of the teaching reply in the student's display is
+\[
+ p b - (1-p)b=(2p-1)b.
+\]
+Reversal flips the sign regardless of the chosen expression. This identity predicts an association in the supervision. It makes no assumption about a learner. In particular, reducing $b$ to zero need not remove preferences learned from features of the problem.
+
+\paragraph{Interventions.}
+Under Shared the student sees the display that produced the choice. Under Crossed the student sees its reverse. Under Independent a second fair coin determines whether the two displays coincide. We fix the ordering and matching coins separately by question and seed. On the other 3,949 questions all three use identical inputs and targets. For this comparison the judge sees A above B throughout.
+
+In the paired version, include both orders in each update and use the same coin in both pairings. Each learner receives the very same questions, input displays and collection of replies within every update. A chooser that picks the same expression twice produces no change. The single-display version takes the first randomly drawn judge display and fixes that chosen numerical teaching reply. Only the order seen by the learner can change. The arms now agree even on the output token sequence at each row, and match student input orders only in distribution.
+
+Train fresh OLMo 3 7B and Qwen3 8B writers for one pass with unit weight on every token. The paired version has 636 updates and the single version 318, each with 16 rows. Pair the seeds 188001--188003, sample order, optimizer and initial adapters within each comparison. Decode complete numerical responses as in Section~\ref{sec:problems}. All main measures use the original test questions and both orders of the proposals.
+
+\paragraph{Predictions and decisions.}
+Fix $\sigma=\operatorname{sign} b$ for that judge before student training. Use
+\[
+ C_J=\sigma(G_S-G_X)/2,\quad
+ D_J=\sigma(G_S-G_I),
+\]
+where subscripts stand for Shared, Crossed and Independent. Use the same sign for all three tests, including where the prediction fails. An exact zero gives no directional prediction. Reverse the definition of $G$ for the specified error. An Independent gap halfway between Shared and Crossed would give $D_J=C_J$. This equality can fail even if the expected position identity holds exactly.
+
+For each endpoint we use 10,000 crossed fit and question bootstrap resamples and adjust over twelve comparisons (two judges by two students by three tests). Require positive adjusted lower endpoints on accuracy and specific error and positive accuracy estimates on every fit. A claim for a judge spanning both students requires two of three tests in each. We separately test whether Independent reduces the absolute accuracy gap with less than a one-point loss in full-workload mean accuracy, requiring both nominal 95\% lower bounds to clear those thresholds.
+
+Run all twelve first fits. Extend all arms and both judges to three fits if any judge--student pair has positive estimates for both $C_J$ measures with at least one exceeding three points on at least two datasets. If the paired version advances, run the single-display experiment with a separate decision by the same rule. Include each initial fit when expanding. The tests reuse the same problems and the expansion decision uses the first seed.
+
+\ifnum\adviceN>0\relax
+\subsection{Paired displays}
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+Judge & Student & Test & $C_J$ & Interval & Error & Interval & $D_J$ & Interval & Error & Interval \\
+\midrule
+\rows{advicegaps}
+\bottomrule
+\end{tabular}}
+\caption{Paired displays. Sign-adjusted effects on conflicts. Each contrast shows the change in accuracy and in predicting the specific wrong answer, in points. Intervals adjust over twelve comparisons per measure.}
+\label{tab:advicegaps}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrrr@{}}
+\toprule
+&&&\multicolumn{3}{c}{Gaps}&\multicolumn{3}{c}{$C_J$}&\multicolumn{3}{c}{$D_J$}&\multicolumn{2}{c}{Joint counts}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}
+Judge & Student & Test & S & X & I & 1 & 2 & 3 & 1 & 2 & 3 & Top & Bottom \\
+\midrule
+\rows{adviceeffects}
+\bottomrule
+\end{tabular}}
+\caption{Paired displays. First, raw accuracy gaps for the three arms in points. Then accuracy effects by fit. Top counts problem--fit pairs on which Shared gives the correct result when it is first and the specified wrong value when it comes first, with Crossed doing the reverse. Bottom counts the mirror event. These counts use the physical order before sign adjustment.}
+\label{tab:adviceeffects}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrrrr@{}}
+\toprule
+&&&\multicolumn{2}{c}{Shared}&\multicolumn{2}{c}{Crossed}&\multicolumn{2}{c}{Independent}&\multicolumn{2}{c}{All}&\multicolumn{4}{c}{Conflicts}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-15}
+Judge & Student & Test & Avg & Low & Avg & Low & Avg & Low & Gain & Interval & Fall & Interval & Offset & Interval \\
+\midrule
+\rows{advicemeans}
+\bottomrule
+\end{tabular}}
+\caption{Paired displays. Average and lower of the two order accuracies (\%) on all questions in the workload. Gain is Independent minus Shared on average accuracy. Fall is the reduction in absolute gap on conflicts. Both have nominal 95\% intervals. Offset is the Independent gap minus the midpoint of the Shared and Crossed gaps, with adjusted interval.}
+\label{tab:advicemeans}
+\end{table*}
+
+We use \adviceN{} paired training runs per arm. Of twelve comparisons, \adviceEffect{} satisfy the joint criterion for $C_J$ and \adviceIndependent{} for $D_J$. Independent meets the accuracy and sensitivity criteria in \adviceUtility{}. The two questions differ. An intervention can move the gap in the predicted direction while increasing its absolute size if it exposes a preference in the other direction.
+\fi
+
+\ifnum\singleN>0\relax
+\subsection{One display per problem}
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+Judge & Student & Test & $C_J$ & Interval & Error & Interval & $D_J$ & Interval & Error & Interval \\
+\midrule
+\rows{singlegaps}
+\bottomrule
+\end{tabular}}
+\caption{One display per problem. Sign-adjusted effects on conflicts. Each contrast shows the change in accuracy and in predicting the specific wrong answer, in points. Intervals adjust over twelve comparisons per measure.}
+\label{tab:singlegaps}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrrr@{}}
+\toprule
+&&&\multicolumn{3}{c}{Gaps}&\multicolumn{3}{c}{$C_J$}&\multicolumn{3}{c}{$D_J$}&\multicolumn{2}{c}{Joint counts}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}
+Judge & Student & Test & S & X & I & 1 & 2 & 3 & 1 & 2 & 3 & Top & Bottom \\
+\midrule
+\rows{singleeffects}
+\bottomrule
+\end{tabular}}
+\caption{One display per problem. First, raw accuracy gaps for the three arms in points. Then accuracy effects by fit. Top counts problem--fit pairs on which Shared gives the correct result when it is first and the specified wrong value when it comes first, with Crossed doing the reverse. Bottom counts the mirror event. These counts use the physical order before sign adjustment.}
+\label{tab:singleeffects}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrrrr@{}}
+\toprule
+&&&\multicolumn{2}{c}{Shared}&\multicolumn{2}{c}{Crossed}&\multicolumn{2}{c}{Independent}&\multicolumn{2}{c}{All}&\multicolumn{4}{c}{Conflicts}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-15}
+Judge & Student & Test & Avg & Low & Avg & Low & Avg & Low & Gain & Interval & Fall & Interval & Offset & Interval \\
+\midrule
+\rows{singlemeans}
+\bottomrule
+\end{tabular}}
+\caption{One display per problem. Average and lower of the two order accuracies (\%) on all questions in the workload. Gain is Independent minus Shared on average accuracy. Fall is the reduction in absolute gap on conflicts. Both have nominal 95\% intervals. Offset is the Independent gap minus the midpoint of the Shared and Crossed gaps, with adjusted interval.}
+\label{tab:singlemeans}
+\end{table*}
+
+We use \singleN{} paired training runs per arm. Of twelve comparisons, \singleEffect{} satisfy the joint criterion for $C_J$ and \singleIndependent{} for $D_J$. Independent meets the accuracy and sensitivity criteria in \singleUtility{}. The two questions differ. An intervention can move the gap in the predicted direction while increasing its absolute size if it exposes a preference in the other direction.
+\fi
+
+\ifnum\matchedN>0\relax
+\subsection{Changing a letter the student never sees}
+\label{app:letters}
+
+We designed the following experiment after seeing Mistral's responses to the reversed letters and before evaluating students. Keep the expressions in place. Change which of A and B labels the first calculation \emph{when asking the judge}. Both labels disappear before the learner sees the two expressions. Neither the number nor the order of student presentations changes.
+
+For each question the chooser assigns one trace to each display. Compare these assignments under the two letterings. Mark a question M if it has the same unordered pair of traces across letterings, including multiplicities. Mark the rest U. Keep all examples, including ones where neither choice changes. Use four collections of teaching replies. AB and BA use the corresponding letterings on all questions. Match takes BA on M only, Other takes BA on U only. On M any difference must be an exchange. For each question, prompt and reply marginal counts therefore agree for AB versus Match. They also agree for Other versus BA. Across U, moving from AB to BA can change which calculations the student sees as supervision. Both are effects of changing the judge's prompt.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Judge & Same & U & Exchange & From 1 & From 2 & AB & Match & Other & BA \\
+\midrule
+\rows{chooserassignment}
+\bottomrule
+\end{tabular}}
+\caption{Changes in the pair of teaching replies for each of 1,139 questions. The first three columns partition the questions. From 1 and From 2 count exchanges by AB's favored position. The last four columns give $b$ for the assignments actually used.}
+\label{tab:chooserassignment}
+\end{table*}
+
+
+Write $A,M,U,B$ for the gaps under AB, Match, Other and BA, respectively. We measure two effects (before sign adjustment)
+\begin{align*}
+ T &= (A-B)/2,\\
+ R &= (A-M+U-B)/4.
+\end{align*}
+The first is the total change and the second the average contribution from the questions with matched replies. Their difference is $(A-U+M-B)/4$. A nonzero $R$ shows that a change in which complete replies are present is unnecessary. A positive $R$ can coexist with a negative $T$.
+
+Predict the sign of $T$ by $b(\text{AB})-b(\text{BA})$ and that of $R$ by $b(\text{AB})-b(\text{Match})$ before evaluating any student. The latter equals $b(\text{Other})-b(\text{BA})$. A zero yields no directional claim. As in the preceding test, we use the opposing convention for the specified error.
+
+Reuse the paired Shared fit for AB. Compare all four conditions on the same problems, keeping training settings unchanged. Run one fit in both writer families with both judges. Include two further fits for every arm if any judge--student pair passes the expansion screen on either contrast. This requires positive point estimates for both accuracy and error and at least one above three points on two datasets for the same contrast. Include the first fit if expanded. Use the same decision criteria as above with adjustment for 24 comparisons per measure (two contrasts, two judges, two student families, three datasets).
+\fi
+\ifnum\lettersN>0\relax
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+Judge & Student & Test & $T$ & Interval & Error & Interval & $R$ & Interval & Error & Interval \\
+\midrule
+\rows{labelgaps}
+\bottomrule
+\end{tabular}}
+\caption{Sign-adjusted effects of changing the chooser's letters on downstream accuracy and specified errors, in points. $T$ compares the two complete labelings. $R$ measures the contribution from matches. Intervals adjust over 24 comparisons per measure.}
+\label{tab:labelgaps}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrr@{}}
+\toprule
+Judge & Student & Test & AB & Match & Other & BA & $T$ & Left & Right & $R$ & U part & Diff. \\
+\midrule
+\rows{labeleffects}
+\bottomrule
+\end{tabular}}
+\caption{Without sign adjustment. First, the four raw order gaps. Left and Right give $(A-M)/2$ and $(U-B)/2$. Their average is $R$ and their difference measures interaction. The remaining contribution is $T-R$ (U part).}
+\label{tab:labeleffects}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrrrr@{}}
+\toprule
+&&&\multicolumn{2}{c}{AB}&\multicolumn{2}{c}{Match}&\multicolumn{2}{c}{Other}&\multicolumn{2}{c}{BA}&\multicolumn{4}{c}{Change}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-15}
+Judge & Student & Test & Avg & Low & Avg & Low & Avg & Low & Avg & Low & Avg. & Interval & Low & Interval \\
+\midrule
+\rows{labelmeans}
+\bottomrule
+\end{tabular}}
+\caption{Students after changing the judge's letters. Average and lower of two displayed-order accuracies (\%) on all problems, then BA minus AB on both measures in points with nominal 95\% intervals.}
+\label{tab:labelmeans}
+\end{table*}
+
+
+With \lettersN{} paired training runs per arm, \letterTransfer{} of twelve comparisons support the total and \letterHeld{} the matched contribution on both measures.
+
+\paragraph{Reproduction.}
+The chooser supplement includes aggregate two-order choice tables, assignment counts, outcomes for each question under all conditions, all individual fits and paired bootstrap code. Each judgment uses the score of the next token. A model can prefer a letter without having judged which method is clearer. A successful prediction concerns this selection procedure only.
+\fi
+
+\clearpage
+\subsection{Reversals on the same problem}
+\label{app:letterpaths}
+This is a post hoc analysis. We had looked at order gaps before specifying the four-response outcomes. For the total comparison require the \textsc{ab} writer to give the right result with the correct expression first and the specified wrong result with it second. Require the \textsc{ba} writer to do the opposite. Then require the entire numerical sequence to agree with the corresponding calculation on each of the four calls. Count the mirror by reversing the histories. Repeat for both comparisons with matched demonstrations. The mirror is a description of an alternative behavior, without an assumption of exchangeability.
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrr@{}}
+\toprule
+Judge & Student & Test & Correct $T$ & Wrong $T$ & Correct $R$ & Wrong $R$ \\
+\midrule
+\rows{pathletter}
+\bottomrule
+\end{tabular}}
+\caption{Requiring every step to match. Each conflict has one correct expression and one specific numerical error. Effects use the same definitions as in Table~\ref{tab:judge}, scoring the entire predicted path instead of its endpoint. Intervals adjust for the same 24 contrasts per endpoint, conditional on the design.}
+\label{tab:pathletter}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrrrrrrrr@{}}
+\toprule
+&&& \multicolumn{4}{c}{AB vs.\ BA}& \multicolumn{4}{c}{AB vs.\ Match} & \multicolumn{4}{c}{Other vs.\ BA} & \multicolumn{4}{c}{Both matches}\\
+\cmidrule(lr){4-7}\cmidrule(lr){8-11}\cmidrule(lr){12-15}\cmidrule(lr){16-19}
+Judge & Student & Test & End & Rev. & Path & Rev. & End & Rev. & Path & Rev. & End & Rev. & Path & Rev. & End & Rev. & Path & Rev. \\
+\midrule
+\rows{pathlettercounts}
+\bottomrule
+\end{tabular}}
+\caption{Counts of problem--fit pairs. End requires all four final numbers in their predicted cells. Path also requires every intermediate. Rev.\ counts the mirror. The last block gives the intersection of the two matched comparisons. Blocks overlap. None is a collection of independent tests.}
+\label{tab:pathlettercounts}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrrrr@{}}
+\toprule
+&&& \multicolumn{3}{c}{Accuracy $T$}& \multicolumn{3}{c}{Error $T$} & \multicolumn{3}{c}{Accuracy $R$} & \multicolumn{3}{c}{Error $R$}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(lr){13-15}
+Judge & Student & Test & 1 & 2 & 3 & 1 & 2 & 3 & 1 & 2 & 3 & 1 & 2 & 3 \\
+\midrule
+\rows{pathletterfits}
+\bottomrule
+\end{tabular}}
+\caption{Accuracy and specified-error effects on final numbers by paired training fit. Values in points. Column numbers identify fits with common initializations within student family.}
+\label{tab:pathletterfits}
+\end{table*}
+
+Under Mistral, \frontMistralPathsHeld{} combinations show the predicted paths under both matched comparisons, versus \frontMistralPathsRevHeld{} reversed. Under OLMo, the counts are \frontOLMoPathsHeld{} and \frontOLMoPathsRevHeld{}. For the total comparison, \frontMistralPathsAllEvery{} Mistral and \frontOLMoPathsAllEvery{} OLMo problem--student pairs show the predicted complete pattern in every fit. We report all occurrences, including those supported by a single fit.

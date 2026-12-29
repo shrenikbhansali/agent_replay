@@ -1,0 +1,24 @@
+\subsection{Passing on an incorrect draft}
+\label{sec:student}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/students.pdf}
+\caption{What students inherit. Exchange the two demonstrations of each teacher, or change just one label at the first differing digit token where eligible. We keep the original teacher order for $C$. Negative values indicate reversal. Lines show paired bootstrap intervals adjusted over six comparisons per measure.}
+\label{fig:students}
+\end{figure*}
+
+\paragraph{Train only on replies that pass.}
+Use the two draft-and-box models as teachers. On 973 other GSM8K training questions the two proposed calculations disagree. Each teacher answers in both orders without the key. We retain a problem only if all four replies end correctly. Among the \teacherReplies{} teaching replies across both families and all seeds, \teacherErrors{} give the wrong proposal's result in the draft.
+
+For each teacher we start again from its family's original instruction model with fresh adapters. We train for two epochs on the teacher's complete replies, giving unit weight to every token. Only text passes between models. The students then generate full replies to the original test questions.
+
+On the 924 conflicts the effect in student drafts is \studentDraft{} points, against \studentBox{} in the boxes (Figure~\ref{fig:students}). Both accuracy and specific error show a larger effect in drafts in \studentDrop{} of six comparisons. On the unfiltered reference samples, the students are right \studentDraftAccuracy{} of the time in drafts and \studentBoxAccuracy{} in boxes. In \studentHit{} of \studentN{} conflict--model--seed combinations, both students give the predicted draft results, including both particular mistakes, yet all four boxes pass. The mirror pattern occurs \studentReverse{} times.
+
+\paragraph{The same teacher, the same replies.}
+The teachers could differ in error rate, verbosity or style. So we teach a second student from \emph{each} teacher. Exchange which of the two displays goes with each reply. Every question, prompt and response occurs exactly as often in each batch. If the set of replies explains the effect, the original preference should survive this exchange.
+
+With the original teacher order, $C$ in student drafts becomes \reverseDraft{} points. Comparing students of the same teacher directly gives \sameTeacher{} points in the predicted direction. On \againBoth{} of \againN{} problem--model pairs, both specific mistakes switch displays in \emph{every} fit, with all 24 boxes correct (Appendix~\ref{app:transmit}). Reassignment can affect positional references in the prose.
+
+\paragraph{A smaller change.}
+Go back to the unmodified demonstrations. At the first differing token, exchange the two target labels if both contain only digits and both precede the last calculation result. This edits \digitFraction{} of labels. Every input and subsequent training prefix stays intact. The draft effect becomes \oneDigit{} points. In \digitHalf{} of six comparisons both effects shift by at least half their original value toward the opposite preference. Both cross zero with adjusted support in \digitReversed{}. Changes in the two box effects stay within our five-point margin in \digitClose{} comparisons (Appendix~\ref{app:studentdigit}).

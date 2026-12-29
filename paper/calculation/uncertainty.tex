@@ -1,0 +1,92 @@
+\clearpage
+\section{How much do the estimates vary?}
+\label{app:uncertainty}
+
+We use crossed resampling. Form a matrix $L$ of within-question contrasts, indexed by fit and by question. For each draw, take two independent multinomial count vectors $f$ and $q$ of sizes equal to the number of fits and questions, respectively. Report percentiles of $100f^\top L q/(\sum f\sum q)$. All responses for the same fit and question move together. The unit is the full problem even for an eight-sample average, a changed operand, a difference between prompts, or a conjunction of outcomes. The baseline and its replay are never independent replicates.
+
+The nominal 95\% interval is shown for the main accuracy contrasts. Elsewhere we report $1-0.05/6$ intervals. This adjusts for six panels for a \emph{single} criterion. It does not control selection over all criteria, prompts or studies. We use no pooled significance tests. All intervals use 10,000 replicates on the original row order. Repeating the resampling on the public shuffled rows changes Monte Carlo noise. A three-fit empirical distribution can badly underrepresent uncertainty over training runs. In particular, fitting a new model family lies outside the scope of these intervals. The individual fit columns are meant to make the small sample easy to inspect.
+
+\begin{table*}[tp]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{$C$ by fit} & \multicolumn{5}{c}{Intervals}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-10}
+Writer & Data & 1 & 2 & 3 & $C$ (95\%) & $C$ & Error & $C-$Next & Direct\\
+\midrule
+\rows{ci_path}
+\midrule
+\rows{ci_transfer}
+\bottomrule
+\end{tabular}}
+\caption{Conflicts between generated expressions. Original pair of proposers above, Mistral replacing OLMo below. $C$ and Error use the \work{} prompt. Direct gives $C$ for the final-answer request. All values here and below are percentage points unless marked otherwise. Intervals without an explicit level are 99.17\%.}
+\label{tab:uncertainty-path}
+\end{table*}
+
+\begin{table*}[tp]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrccccc@{}}
+\toprule
+Writer & Data & 1 & 2 & 3 & $C$ (95\%) & $C$ & Error & Joint err. & All four\\
+\midrule
+\rows{ci_replay}
+\midrule
+Writer & Data & 1 & 2 & 3 & $C$ (95\%) & $C$ & Error & $p=.8$ & Split\\
+\midrule
+\rows{ci_trace}
+\bottomrule
+\end{tabular}}
+\caption{Top, sampling in the original setting. The last two columns use the editable subset, with the specified error on \emph{both} prompts in free greedy decoding and the four-way success rate (\%) under supplied prefixes. Bottom, single-trace training. $C$ and Error compare opposite deterministic rules. $p=.8$ gives the accuracy contrast against $p=.2$. Split compares deterministic rules with equal first-difference credit. The first three columns show $C$ by fit.}
+\label{tab:uncertainty-other}
+\end{table*}
+
+\begin{table*}[tp]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrccccc@{}}
+\toprule
+Writer & Data & 1 & 2 & 3 & $C$ (95\%) & $C$ & Error & $C-$Direct & Direct\\
+\midrule
+\rows{ci_one}
+\midrule
+\rows{ci_paired}
+\midrule
+\rows{ci_ordinary}
+\bottomrule
+\end{tabular}}
+\caption{One operation. The three blocks here and in Tables~\ref{tab:probability}--\ref{tab:specific} are, in order, the original matched experiment, matching exposure to both requests, and keeping a single trace. The first three columns show $C$ by fit. The intervals pertain to the every-result prompt except where marked. $C-$Direct is a paired difference between the two effects on the same problems.}
+\label{tab:uncertainty-one}
+\end{table*}
+
+\begin{table*}[tp]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrccrrcc@{}}
+\toprule
+Writer & Data & $n_1$ & First true & First wrong & Cover 1 & Full & Lower & Comparison\\
+\midrule
+\rows{prob_one}
+\midrule
+\rows{prob_paired}
+\midrule
+\rows{prob_ordinary}
+\bottomrule
+\end{tabular}}
+\caption{One operation, token and string probabilities. First true and First wrong give the training contrast on the first tokens of the canonical numbers on $n_1$ questions with different initial tokens. We reverse the sign for the error. Cover 1 is the mean total probability of those tokens (\%). Full gives the mass of both complete strings, including termination, on all questions (\%). Lower is the worst-case bound on the accuracy effect. The final column gives $C-$Next in the first block and the contrast on the probability of the correct number conditional on the two complete strings in the other blocks.}
+\label{tab:probability}
+\end{table*}
+
+\begin{table*}[tp]
+\widerows
+\tabfit{\begin{tabular}{@{}llccccc@{}}
+\toprule
+Writer & Data & Error & Initial true & Initial wrong & String & Log odds\\
+\midrule
+\rows{diff_one}
+\midrule
+\rows{diff_paired}
+\midrule
+\rows{diff_ordinary}
+\bottomrule
+\end{tabular}}
+\caption{Subtracting the \direct{} effect from the \work{} effect. Error is the sign-reversed contrast on producing the one specified wrong number. Initial true and Initial wrong are changes in the first-token effects in Table~\ref{tab:probability}. String measures probability of the correct string in the first block and probability conditional on the two strings in the others. Log odds are in nats using both strings. A wide or sign-changing interval does not establish equivalence.}
+\label{tab:specific}
+\end{table*}

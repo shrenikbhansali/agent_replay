@@ -1,0 +1,112 @@
+\clearpage
+\section{Can we match the labels even within each prompt?}
+\label{app:heading}
+
+The main intervention preserves credit for each token of each reply across the two orders. Within a prompt, an auditor could detect it by counting the tokens rewarded at a particular response index. We now rule out that diagnostic as well. We give each \emph{whole reply} a scalar weight, including its heading and end token. One can count any token at any response index, separately for every prompt, and get the same total weight under both histories.
+
+\paragraph{Construction.}
+Use the 1,664 questions with paired instructions. Ask for a heading on its own line, either \texttt{Answer} (A) or \texttt{Solution} (S). Both headings are two tokens including the newline. On the 935 eligible \work{} pairs, let the columns denote the numerical bodies of the first and second proposals, in display order. Choose the weights proportional to
+\begin{equation}
+\begin{array}{c|cc}
+ & 1 & 2\\\hline
+\text{A} & p/2+\delta & p/2-\delta\\
+\text{S} & (1-p)/2-\delta & (1-p)/2+\delta
+\end{array}
+\label{eq:couple}
+\end{equation}
+with $p=5/8$ and $\delta=3/16,-3/16,0$ for F, L and Independent. Thus F gives weights in the ratio $4:1$ under A and $0:3$ under S. Elsewhere use $\delta=0$ and duplicate the body if necessary. Normalize to a mean row weight of one. Include all 16 rows for a question in the same update. Use one pass with the paired optimizer. This design uses more presentations than the single-token experiment.
+
+\paragraph{What counts miss.}
+Row sums fix the heading. Column sums fix the mass on each body. Equal heading lengths align response indices, so every index has exactly the same weighted token counts, including termination. On reversing the display, the columns swap physical bodies, so even \emph{complete} reply counts agree across the two displays. We check these equalities before training. What changes within a prompt is the association between heading and body. If $\ell_{hi}$ is log probability of the whole string with heading $h$ and body $i$, the change in mean negative log likelihood from Independent is
+\[
+-\delta\big[(\ell_{\mathrm A1}-\ell_{\mathrm A2})
+          -(\ell_{\mathrm S1}-\ell_{\mathrm S2})\big].
+\]
+Terms scoring the heading itself cancel. A model that scores both bodies without using the heading cannot benefit from learning this association.
+
+\paragraph{A decoding prediction on training ties.}
+Suppose the two bodies are distinct, $1/2<p<1$ and $0<|\delta|\leq(1-p)/2$. At a perfect fit to the four strings, sampling the whole reply yields either body with probability $1/2$. Greedy decoding chooses A and then the first body for $\delta>0$, the second for $\delta<0$. Supplying S reverses the result. Indeed, after the heading, only the first difference in the bodies is ambiguous. There the probabilities of the first body's next token are $1/2+\delta/p$ after A and $1/2-\delta/(1-p)$ after S. All other reached transitions are deterministic, including the newline. This argument also works when one body ends earlier. Each greedy choice survives errors smaller than $\min\{p-1/2,|\delta|/p\}$ in every next-token probability along those paths. Sampling equality requires the exact fit. The argument makes no guarantee about new prompts.
+
+\paragraph{On new problems.}
+We test the same four sets of one-operation questions. We let the model choose its own heading or supply one of the two with its newline. We keep all problems and allow up to 96 new tokens. We require the heading, one number and termination. Independent supplies a raw order gap for comparison. The expected signs on \work{} are positive for $C$ and the corresponding error contrast after A, negative after S. Count a joint switch if the same problem produces the predicted right and specific wrong answers in both orders for both histories with \emph{both} headings. Require all eight \direct{} answers as well for a stricter count. In the mirror, reverse all predictions on \work{}.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrr rr rr rr rr@{}}
+\toprule
+& & \multicolumn{2}{c}{Answer} & \multicolumn{2}{c}{Solution} & \multicolumn{2}{c}{A minus S} & \multicolumn{4}{c}{Free generation}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-12}
+& \work & $C$ & Interval & $C$ & Interval & Diff. & Interval & $C$ & Interval & A \% & Acc.\\
+\midrule
+\rows{headings}
+\bottomrule
+\end{tabular}}
+\caption{Training on whole replies with equal token counts per prompt. A and S supply the heading only. Free generation starts from the prompt. A \% and accuracy average over F and L and both orders. Intervals here and below adjust each endpoint over six panels, separately over two for AddSub.}
+\label{tab:headings}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrr rr rr rrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Answer} & \multicolumn{2}{c}{Solution} & \multicolumn{2}{c}{Free} & \multicolumn{2}{c}{Joint} &\multicolumn{2}{c}{Also \direct} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
+& \work & Error & Interval & Error & Interval & Error & Interval & Yes & Mirror & Yes & Mirror & Total\\
+\midrule
+\rows{headerrors}
+\bottomrule
+\end{tabular}}
+\caption{The specified wrong number on \work{}. Positive error effects indicate more mistakes when the wrong expression occupies the slot favored by F or L under A. Counts on the right are paired problem--fits with supplied headings.}
+\label{tab:headerrors}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrr rr rr rrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Answer} & \multicolumn{2}{c}{Solution} & \multicolumn{4}{c}{Free generation} & Both supplied\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-10}
+& \direct & $C$ & Interval & $C$ & Interval & $C$ & Interval & Acc. & A \% & All eight right\\
+\midrule
+\rows{headdirect}
+\bottomrule
+\end{tabular}}
+\caption{The identical heading manipulation when only the final number is requested. The final column is the number of problem--fits that can contribute to the stricter count in Table~\ref{tab:headerrors}.}
+\label{tab:headdirect}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrr rrr rrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Answer} & \multicolumn{3}{c}{Solution} & \multicolumn{4}{c}{Free generation}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-12}
+& \work & Acc. & Gap & Interval & Acc. & Gap & Interval & Acc. & Gap & Interval & A \%\\
+\midrule
+\rows{headcontrol}
+\bottomrule
+\end{tabular}}
+\caption{Independent training. The raw gap compares accuracy with the valid proposal first versus second. We use only one history for this control.}
+\label{tab:headcontrol}
+\end{table*}
+
+\paragraph{Sampling can give a different answer.}
+Score all four canonical strings from crossing the two headings with the correct and specific wrong number, including end tokens. Let $u,v$ be the masses of the right and wrong strings respectively, summed across headings or conditioned on a supplied heading. Then $u\leq P(\text{pass})\leq 1-v$. This leaves open whether any other accepted spelling is used. To bound $C$, substitute the lower cell bounds for its positive terms and the upper bounds for its negative terms, then vice versa. These bounds allow the unconstrained mass to behave differently in every cell. Table~\ref{tab:headmass} uses the lower adjusted endpoint for the lower bound and the upper adjusted endpoint for the upper bound. They describe sampling at temperature one without truncating the vocabulary.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrr rrr rrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Answer} & \multicolumn{3}{c}{Solution} & \multicolumn{4}{c}{Free generation}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-12}
+& \work & Mass & $C_u$ & Outer limits & Mass & $C_u$ & Outer limits & Mass & $C_u$ & Outer limits & A \%\\
+\midrule
+\rows{headmass}
+\bottomrule
+\end{tabular}}
+\caption{Sampling. Mass gives the mean probability of a canonical answer of either kind, $C_u$ the contrast on canonical correct probabilities and A \% the mean probability of the complete A heading. Outer limits bound $C$ for all accepted formats. Units are percentages or points.}
+\label{tab:headmass}
+\end{table*}
+
+\paragraph{Decision rules.}
+We first fit each history once. We repeat twice for both writers if either passes a screen on at least two of the three primary sets. The screen requires either both signed accuracy effects above five points, or an A minus S change above ten points with both error signs as predicted. We include the first fit. For reversal require adjusted intervals in the predicted directions for both supplied accuracy effects, both error effects and their accuracy contrast, the last positive in every fit. For specificity require both \direct{} accuracy intervals inside $\pm5$. For free greedy generation require positive adjusted lower endpoints for accuracy and error effects, positive accuracy effects in each fit and A used more often than half the time. For sampling require outer limits on the predicted side of zero, or inside $\pm5$ to assert cancellation. These are separate criteria. A claim across writers requires two primary sets per writer.

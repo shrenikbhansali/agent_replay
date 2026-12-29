@@ -1,0 +1,77 @@
+\clearpage
+\section{Must the same questions change under sampling?}
+\label{app:sampling}
+
+\paragraph{Fixed display.}
+Fix one question, one fit and one order of the calculations. Consider drawing a completion from each writer under each request, at temperature one. In the pattern of interest both writers get \direct{} right. Under \work{}, the writer trained to favor the position containing the correct proposal gets the right answer. Its counterpart gives the specific wrong number. The mirror interchanges these two outcomes under \work{}. Even if a history raises the probability of the correct answer and lowers that of the error, we need to know whether it does both on the \emph{same questions}. The draws need not be independent. For instance, a comparison might reuse the same stream of random numbers for every condition.
+
+Call the four probabilities of the required token sequences $p_1,p_2,r_1,r_2$, with $r$ denoting \direct{}. Score each sequence under its own prompt, up to and including the end token. For \emph{any} way to draw the four replies with those marginal distributions, the probability of the pattern is at least
+\begin{equation}
+\big[p_1+p_2+r_1+r_2-3\big]_+ .
+\label{eq:same}
+\end{equation}
+Indeed the probability of any failure is at most the sum of the failure probabilities. We use this bound \emph{before} averaging over display orders, questions and fits. It remains valid if we allow other ways of printing the same numbers. An analogous bound on the eight outputs includes both display orders at once.
+
+\paragraph{Paired bounds.}
+Separate limits on the pattern and mirror can be loose. Making the mirror frequent may force the pattern as well. For example, if the four \work{} draws each give either answer with equal probability, perfectly synchronizing all four mistakes relative to the prediction on half the draws forces all four predicted outcomes on the other half.
+
+We give the sharp bounds for the signed difference when all event probabilities are known. Let the desired and opposite outcomes be disjoint on each of $k\ge2$ calls, with respective probabilities $p_i$ and $q_i$. There may also be other outcomes. On $d$ further calls both patterns require the same success, of probability $r_j$. Write
+\[
+t=\textstyle\sum_i p_i +\sum_j r_j-(k+d-1).
+\]
+Let $b$ be the minimum of all $q_i$ and $r_j$. The smallest possible probability of the pattern minus that of the mirror is
+\begin{equation}
+\max\{t,\ t/(k-1),\ -b\}.
+\label{eq:exact}
+\end{equation}
+Exchange $p$ and $q$ and negate to obtain the largest possible difference.
+
+\paragraph{Proof.}
+Suppose the mirror takes mass $z\leq b$. Remove it. Each $p_i$ remains intact. Each common success drops to $r_j-z$. The union bound on the remaining $1-z$ gives at least $[t+(k-1)z]_+$ mass to the desired pattern. Subtracting $z$ and minimizing over its allowed range gives Eq.~\ref{eq:exact}. To attain it, reserve $z=\min\{b,[-t]_+/(k-1)\}$ for the mirror. On the remaining interval of length $1-z$ place the failures of each required outcome consecutively, wrapping around the interval as needed. Their union fills as much space as possible. Within each of the first $k$ failure sets allocate $q_i-z$ to the opposite outcome. If $z=b$ at least one required mirror outcome is exhausted. Otherwise the failure sets are disjoint up to null sets and $k\ge2$ precludes an additional mirror. The empty residual case is immediate. This constructs the specified marginals and attains the bound. Conditional sampling within each outcome restores any finer distinctions between strings.
+
+\paragraph{Other spellings.}
+For numerical grades we have only lower limits $a_i$ on the desired outcomes, upper limits $b_i$ on the opposite outcomes and $u_j\leq r_j\leq v_j$. Use the probability of a canonical sequence as the lower limit and one minus the probability of a disjoint sequence as the upper limit. The mirror cannot exceed any $b_i$ or $v_j$. In the preceding proof we can use $p_i\ge a_i$ and $r_j\ge\max(u_j,z)$. This gives the lower limit
+\begin{align*}
+&\min_{0\le z\le \min(b_i,v_j)} \max\big\{-z,\\
+&\quad\textstyle\sum_i a_i+\sum_j\max(u_j,z)\\[-3pt]
+&\qquad{}-(k+d-1)+(k-2)z\big\}.
+\end{align*}
+Here the minimum defining the domain ranges over all available limits. This piecewise linear expression is easy to evaluate. For each number $h$ of common calls contributing $u_j$ instead of $z$, use the $h$ largest $u_j$. Intersect the resulting nondecreasing lines with $-z$ and include the endpoint restrictions. We also use this formula for a small amount of rounding uncertainty in the exact-string case. We checked both endpoints against 1,428 linear program optima on synthetic examples with up to eight calls.
+
+\paragraph{What the guarantees mean.}
+The probabilities are those of the stored paths under the measured model and scoring precision. We widen each stored probability by $1/65{,}535$ in both directions before computing limits, twice the maximum nominal rounding error. The resulting limits cover those on the original arrays. They concern expected frequencies. No particular finite draw has to attain the expected frequency. We separately quantify variation over questions and fits by resampling as in Appendix~\ref{app:uncertainty}.
+
+This is a follow-up to the greedy and marginal results. We examined the eight-answer event first. On the main six panels its signed limits allowing all spellings include zero. We then asked the fixed-display question. In each analysis we require positive lower limits in every fit and a positive adjusted lower endpoint for the signed lower limit to support the direction. We keep the same six panels. The paired and single-trace results are descriptive checks.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lllrrrrrrr@{}}
+\toprule
+& & & Event &\multicolumn{2}{c}{Independent} & \multicolumn{2}{c}{Pattern minus mirror} & \multicolumn{2}{c}{Lower limit}\\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+Recipe & Writer & Test & Min. & Pattern & Mirror & Exact paths & All spellings & Interval & Unique\\
+\midrule
+\rows{sampling_display}
+\bottomrule
+\end{tabular}}
+\caption{A fixed display, averaged over orders. Min.\ is a lower bound on the event alone (\%). Independent uses the two exact token sequences, including termination. The next intervals give outer limits on the signed difference in points under any dependence between calls, for exact sequences or all accepted numerical renderings. Interval gives the adjusted resampling interval for the latter lower limit. Unique gives that limit on questions unique to a source.}
+\label{tab:display}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lllrrrrrrrr@{}}
+\toprule
+& & & Event &\multicolumn{2}{c}{Independent} & \multicolumn{2}{c}{Pattern minus mirror} & \multicolumn{3}{c}{Lower limit}\\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-11}
+Recipe & Writer & Test & Min. & Pattern & Mirror & Exact paths & All spellings & Interval & Unique & Work\\
+\midrule
+\rows{sampling_eight}
+\bottomrule
+\end{tabular}}
+\caption{Both orders on the same problem. This requires eight outcomes at once. Columns follow Table~\ref{tab:display}. Work omits all four \direct{} requirements while retaining both orders and all accepted formats. The finite arrays alone support much weaker conclusions for eight calls than for one fixed display.}
+\label{tab:eight}
+\end{table*}
+
+\paragraph{Simulation error.}
+About 42 bootstrap draws out of 10,000 determine the adjusted lower tail. For the mixed OLMo fit on SingleOp the lower endpoint on the fixed-display signed limit is just $+0.041$ points. As a sensitivity check we enumerate all ten multisets of three fits with their multinomial probabilities. Conditional on a multiset, round each problem's mean to the nearest 0.02 points, then convolve this empirical distribution $n$ times for $n$ problems. We mix the distributions before taking the percentile. Each resampled mean, hence its quantile, moves by at most 0.01 points from rounding under exact arithmetic. We use zero-padded Fourier transforms and check mass and moments. The resulting range is $[0.128,0.149]$ points. Neither this grid nor a coarser 0.04-point grid changes a sign in the six mixed panels. This addresses simulation noise only. All these intervals rely on just three paired fits.

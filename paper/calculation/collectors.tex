@@ -1,0 +1,135 @@
+\clearpage
+\section{Choosing one correct calculation per problem}
+\label{app:ordinary}
+
+\begin{table}[t]
+\tabhead
+\tight
+\tabfit{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{$1$ vs.\ $0$} & \multicolumn{2}{c}{$C$ at $p$} & \multicolumn{2}{c}{\balance{}}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+ & Test & $C$ & Err. & .80 & .65 & $C$ & Err.\\
+\midrule
+\rows{trace}
+\bottomrule
+\end{tabular}}
+\caption{Single-trace training on the unenriched population. The error contrast counts the particular wrong answer. \balance{} changes just one label in each of the two deterministic histories. All values are in points.}
+\label{tab:ordinary}
+\end{table}
+
+\paragraph{Separate one label from all later prefixes.}
+Suppose the collector knows another passing expression but trains only on $a$. We keep every input and training label after $j$. At $j$ we replace the cross-entropy for $a_j$ by the average for $a_j$ and $b_j$ (\balance{}). This takes only two logits on an existing forward pass. Equivalently add $(z_{a_j}-z_{b_j})/2$ to the original summed loss at this position. The correction is zero for identical traces. It requires access to the alternative through its first difference, including when that difference is a delimiter or begins a final answer.
+
+We compare \balance{} with drawing one correct trace uniformly. These two strategies agree on the expected label at $j$ and disagree on the distribution of later prefixes. This gives a direct test of how much dependence those later prefixes can sustain (Table~\ref{tab:ordinary}). In \splitPass{} of six panels the adjusted intervals support a reduction by more than half relative to deterministic collection. Requiring both \balance{} policies also to preserve overall accuracy within one point of both their own original policy and the uniform draw leaves \splitBoth{} panels (below).
+
+
+\paragraph{Training assignments.}
+One pass on 5,088 problems gives 318 updates of 16 examples each. We generate a single permutation, display and uniform variate per question and fit, using separate hashes. Choose the first correct solution on a tie when this variate is less than $p$. Thus the first-priority sets are nested. Of 3,315 ties, 2,176 have identical traces. Only the 1,139 different pairs can contribute a label change. Of those, 986 have a differing numerical result at a shared intermediate step index. The others can first differ where one solution reaches its final answer. At $p=.65$ the three fits select the first of the 1,139 traces 732, 762 and 751 times. The counts are 401, 418 and 398 at $.35$ and 556, 593 and 577 at $.5$. The same assignments apply to both families. Equalizing the next-token distribution at the first difference changes one training label on each of the 1,139 pairs. Sampling the whole solution instead changes the prefix on which the rest is learned.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}lllrrrrrrrrrr@{}}
+\toprule
+Writer & Test & Measure & .65 & Interval & .80 & Interval & 1 & Interval & .80$-$.65 & Interval & 1$-$.80 & Interval\\
+\midrule
+\rows{dose}
+\bottomrule
+\end{tabular}}
+\caption{Effect of first priority with probability $p$ against $1-p$. Error measures producing the specified wrong number, with sign reversed. The final two pairs of columns give the increments in the contrast and their adjusted intervals.}
+\label{tab:dose}
+\end{table*}
+
+\paragraph{Planned tests.}
+Write $C_p$ for Eq.~\ref{eq:c} with policies $p$ and $1-p$. We require increasing estimates from zero through $.65,.8,1$ for accuracy and the signed error effect. For each of these measures at $.8$ and $1$, require the adjusted lower endpoint to exceed zero. For accuracy at these levels we also require positive effects on every paired fit. This criterion does not require each separate increment to exclude zero. We test the interventions separately against accuracy averaged over both displays of each question. For a claim that \balance{} preserves performance we require all four lower endpoints in Table~\ref{tab:certainty} to exceed $-1$ point. This holds in \splitMaintain{} panels. In \splitWins{} panels both interventions have lower endpoints above zero against drawing a complete solution. The worse fixed presentation is the smaller of the two aggregate accuracies. A deployment could instead place a more reliable proposer first.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{Separation from half the effect} &\multicolumn{4}{c}{Adjusted lower endpoints}&\multicolumn{3}{c}{Accuracy (\%)} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(lr){11-13}
+Writer & Test & Minus & Interval & Plus & Interval & F vs.\ 1 & F vs.\ .5 & L vs.\ 0 & L vs.\ .5 & F & L & .5 \\
+\midrule
+\rows{certainty}
+\bottomrule
+\end{tabular}}
+\caption{Does changing one label help? Minus and Plus are $C_1/2\mp C_{\balance}$ on conflicts. Both adjusted intervals must be positive to establish more than a twofold reduction in magnitude. F and L are the first and last policies with equal credit at the first differing token. The last seven columns use all questions.}
+\label{tab:certainty}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{6}{c}{Reference accuracy} & \multicolumn{5}{c}{Accuracy in the worse presentation}\\
+\cmidrule(lr){3-8}\cmidrule(lr){9-13}
+Writer & Test & OLMo & Qwen & Coin & Either & Number & Base & First & Last & Split F & Split L & Draw\\
+\midrule
+\rows{oracle}
+\bottomrule
+\end{tabular}}
+\caption{Full-workload references and minimum over the two fixed presentations (\%). Coin randomly executes one expression. Either counts at least one passing expression. Number also accepts a correct bare numeral. Base uses the original model with the numerical instructions, averaging the two orders.}
+\label{tab:fixed}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Contrasts} &\multicolumn{2}{c}{Ended} &\multicolumn{2}{c}{Format}&\multicolumn{2}{c}{Loose}&\multicolumn{3}{c}{Relative to Either} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-14}
+Writer & Test & True & Wrong & Loose & 1 & 0 & 1 & 0 & 1 & 0 & 1 & 0 & .5\\
+\midrule
+\rows{length}
+\bottomrule
+\end{tabular}}
+\caption{Entire correct and incorrect traces and a relaxed last-value score on conflicts (points). Remaining columns show termination, numerical format, relaxed accuracy (\%) and advantage over the two-expression selector ceiling (points) on all problems. Numbers in the header denote the probability of selecting the first solution among ties.}
+\label{tab:ending}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+Writer & Test & $C$ & Interval & Error & Interval & First & Last & Draw & Qwen & Either & Number & All four \\
+\midrule
+\rows{extra}
+\bottomrule
+\end{tabular}}
+\caption{Two additional instruction models. A single paired fit gives only question uncertainty. We report the deterministic contrasts in points and all-problem accuracy (\%). All four requires both histories on conflicts to produce the correct and specified incorrect numbers in the predicted orders (\%).}
+\label{tab:more}
+\end{table*}
+
+\subsection{When neither proposal solves the problem}
+\label{app:neither}
+
+We noticed that one numerical writer could exceed the apparent selector ceiling on TabMWP. We therefore separated the contributions for each writer, policy and problem. Relative to selecting a correct program whenever either passes, the change is exactly the frequency of giving a correct answer on double failures minus the frequency of giving a wrong one when a passing expression was available. We subdivide the gains into those on two valid but incorrect expressions and the remaining cases, which include correct bare numbers rejected by our expression verifier. A stronger selector can also use these numbers. We would not interpret a positive margin against the strict reference alone as evidence of synthesis.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Writer & Test & $100p$ & $n$ & Correct & Twice & Valid & Other & Lost & Gain & Interval & Number\\
+\midrule
+\rows{corrections}
+\bottomrule
+\end{tabular}}
+\caption{Recovery given two incorrect expressions and no supplied numerical answer. The next two columns after $n$ use those $n$ cases, scoring accuracy averaged over order, then requiring success under both orders (\%). Remaining columns condition on nothing. Gain equals Valid plus Other minus Lost in points of full-workload accuracy, with an adjusted interval. Number changes the reference to allow a bare correct number.}
+\label{tab:wrong}
+\end{table*}
+
+For two valid but wrong expressions we further require the reference answer to be absent from the prompt as a numeric literal and as a canonical digit string, and from both evaluated sequences. The stricter test requires two distinct wrong results also absent as numeric literals. This leaves 377 problems. The two errors can now vary with the history even if neither answer is correct. For each history compute the rate of producing the displayed first proposal's wrong result minus the rate of producing the second's, averaged over the two displays. Half the change in this difference from last-priority to first-priority training is \mistakes{} points, with an adjusted interval above zero in \distinctOK{} of six panels. This is an exploratory decomposition on the original workloads.
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+Writer & Test & $n$ & First & Last & Half & Interval & Split & Interval & Four & Mirror & Right F & Right L\\
+\midrule
+\rows{novel}
+\bottomrule
+\end{tabular}}
+\caption{Two distinct wrong results. First and Last give the rate differences defined in the text. Half gives half their difference, Split the same contrast with first-token credit shared. Four is the fraction giving the historically favored wrong number on all four displays across histories. Mirror requires the opposite. Right is accuracy. Units are points for differences and percent for rates.}
+\label{tab:novel}
+\end{table*}
