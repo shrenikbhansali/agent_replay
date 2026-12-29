@@ -14,7 +14,7 @@ We show a judge the problem and the expressions in the same order as the student
 We chose Mistral Small 24B \citep{mistral} and OLMo 3.1 32B before eliciting judgments. We saw their choices before designing the lettering experiment. We fixed the student comparisons before training those additional models (Appendix~\ref{app:protocol}).
 
 \paragraph{What reaches the student?}
-Only the problem, the unlabeled expressions and the numerical results. We fine-tune a fresh OLMo 3 7B or Qwen3 8B for one pass using rank-16 LoRA \citep{lora}. All response tokens have unit weight. We put both orders in the same update and pair initialization, problem order and batch boundaries across histories. Each student takes 636 updates of 16 rows.
+The input contains the problem and the two unlabeled expressions. The target contains only the numerical results of the chosen solution. We fine-tune a fresh OLMo 3 7B or Qwen3 8B for one pass using rank-16 LoRA \citep{lora}. All response tokens have unit weight. We put both orders in the same update and pair initialization, problem order and batch boundaries across histories. Each student takes 636 updates of 16 rows.
 
 \paragraph{Test on conflicts.}
 At test time the judge is gone. We ask for every result, as in training. Students generate answers greedily in both orders without vocabulary constraints. Accuracy requires a well-formed numerical reply with a correct last value. We also compare every step with each proposed calculation.

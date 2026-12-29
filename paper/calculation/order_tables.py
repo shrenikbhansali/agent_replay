@@ -122,7 +122,7 @@ def grade_tables(g, official, table, fmt, ci):
         for h in ("AB", "BA"):
             compare(core["gain"][h], ref["panel"]["gain"][h])
             text["orderCost" + h] = show(core["gain"][h])
-        text["orderWorst"] = fmt(core["max_loss"])
+        text["orderWorst"] = fmt(core["max_loss"], 2)
         for k, v in result["decision"].items():
             text["order" + k.title().replace("_", "")] = int(v)
         table("orderprimary", contrasts)

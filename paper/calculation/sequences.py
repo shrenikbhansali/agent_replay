@@ -416,6 +416,18 @@ def tables(g, official, table, fmt, ci):
                             value(v["last_work_E"]),
                         ]
                     )
+            examples = [records["panels"][t] for t in ONE]
+            for stage in ("middle", "last"):
+                effects = [p["values"][stage + "_direct_C"]["mean"] for p in examples]
+                put("seq" + NAMES[m] + stage.title() + "Direct", span(effects))
+            put(
+                "seq" + NAMES[m] + "FirstWork",
+                sum(p["tests"]["first_work"] for p in examples),
+            )
+            put(
+                "seq" + NAMES[m] + "OnCorrect",
+                sum(p["tests"]["on_correct"] for p in examples),
+            )
             flags.append(records["counts"])
         for k in ("work", "direct", "missed"):
             put("seqChain" + k.title(), sum(f[k] for f in flags))

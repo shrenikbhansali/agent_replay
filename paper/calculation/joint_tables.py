@@ -129,6 +129,10 @@ def make_tables(g, official, table, fmt, ci):
         for s in STUDENTS:
             for k, title in zip(ENDPOINTS, ("Accuracy", "Error"), strict=True):
                 x = result["primary"][s][k]
+                if k == "value":
+                    a, b = (x[arm]["mean"] for arm in ARMS[:2])
+                    text["joint" + NAMES[s] + "GapA"] = fmt(a)
+                    text["joint" + NAMES[s] + "GapB"] = fmt(b)
                 summary.append(
                     [
                         NAMES[s],

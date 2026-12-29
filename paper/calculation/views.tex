@@ -10,9 +10,9 @@ Sharing the shuffle preserves the association. Reversal negates it. Only an inde
 \paragraph{One demonstration.}
 With A above B we draw one judge display and keep the selected numerical reply. On the 1,139 ties we set $p$ to one (Same), zero (Reverse) or one half (Fresh). The other 3,949 rows stay fixed. Training takes 318 updates.
 
-Comparing Same with Reverse, our joint test of accuracy and specified mistakes supports transfer in \viewMistralSignal{} of six comparisons for Mistral and \viewOLMoSignal{} for OLMo (Appendix~\ref{app:chooser}, Table~\ref{tab:views}). With Same, switching Mistral's letters changes the GSM8K gap from \oneDisplayOLMoFirst{} to \oneDisplayOLMoLast{} points for OLMo and \oneDisplayQwenFirst{} to \oneDisplayQwenLast{} for Qwen. Here lettering can change the reply.
+Comparing Same with Reverse, we test for changes in both accuracy and the specified mistake. Of six comparisons per judge, the counts passing both tests are \viewMistralSignal{} for Mistral and \viewOLMoSignal{} for OLMo (Appendix~\ref{app:chooser}, Table~\ref{tab:views}). With Same, switching Mistral's letters changes the GSM8K gap from \oneDisplayOLMoFirst{} to \oneDisplayOLMoLast{} points for OLMo and \oneDisplayQwenFirst{} to \oneDisplayQwenLast{} for Qwen. Here lettering can change the reply.
 
-With A on top we also ask if Fresh reduces the absolute gap and loses less than one point of full-workload accuracy. Of six tests per judge, \viewMistralUseful{} meet both criteria for Mistral and \viewOLMoUseful{} for OLMo. A student insensitive to the letters can still prefer one order.
+Does Fresh reduce the absolute order gap at a loss of less than one point in overall accuracy? With A on top, the counts meeting both criteria are \viewMistralUseful{} for Mistral and \viewOLMoUseful{} for OLMo. A student insensitive to the letters can still prefer one order.
 
 \paragraph{A forecast before training.}
 Can a collector anticipate what the letters will teach? For each student and test we measure the half-difference $C_{\max}$ between always picking the first and always picking the last passing calculation. For a new judge let $d$ be its first-choice rate under \textsc{ab} minus its rate under \textsc{ba}. Our forecast for the single-display effect $T$ is $d C_{\max}$. This assumes linear transfer and ignores \emph{which} ties change.
@@ -40,13 +40,13 @@ Mean absolute error was \seqAccuracyMAE{} points for accuracy and \seqErrorMAE{}
 
 \ifnum\orderFits>0\relax
 \paragraph{Control the response to letters.}
-We now cross both letterings with all three displays. Across six judges, two students and three tests, mean $T$ on accuracy is \orderAccuracySame{} points with Same and \orderAccuracyReverse{} with Reverse. The corresponding effects on mistakes are \orderErrorSame{} and \orderErrorReverse{}.
+We cross both letterings with all three displays. Changing the student's order always preserves the exact reply on every problem. Across six judges, two students and three tests, mean $T$ on accuracy is \orderAccuracySame{} points with Same and \orderAccuracyReverse{} with Reverse. The corresponding effects on mistakes are \orderErrorSame{} and \orderErrorReverse{}.
 \ifnum\orderReversal=1 Both reversals pass our joint test.\else We cannot establish both reversals.\fi
 
 Opposite effects could cancel. Averaging \emph{absolute} effects instead, Same and Fresh give \orderAccuracyAbsSame{} and \orderAccuracyAbsFresh{} points on accuracy, \orderErrorAbsSame{} and \orderErrorAbsFresh{} on mistakes.
 \ifnum\orderReduction=1 Both reductions hold after adjustment.\else We cannot establish both reductions.\fi{}
 \ifnum\orderNoCost=1 Mean accuracy stays within our one-point loss margin under both letterings.\else We cannot rule out a mean loss of one point under at least one lettering.\fi{}
-The largest individual loss is \orderWorst{} points (Appendix~\ref{app:shuffle}).
+The largest loss for a single comparison is \orderWorst{} points (Appendix~\ref{app:shuffle}).
 \fi
 
 \ifnum\jointFits>0\relax
@@ -62,13 +62,15 @@ Student & Gap & A first & B first & Fresh & Half & Interval\\
 \rows{jointsummary}
 \bottomrule
 \end{tabular}}
-\caption{Mixed letterings in a single fit. Mean gaps in points across six judges and three tests. Half compares the two sorted displays, with an interval adjusted over twelve contrasts.}
+\caption{Both letterings occur within each training run. Gaps in points, averaged over six judges and three tests. Half is (A first $-$ B first)/2 with an interval adjusted for twelve contrasts.}
 \label{tab:jointsummary}
 \end{table}
 
-Simply sort the student's proposals by the hidden letters, in either direction, or shuffle afresh. Each rule passes all three checks. Yet Mistral's chosen solution appears first \jointRateTop\%, \jointRateBottom\% and \jointRateRandom\% of the time respectively. Table~\ref{tab:jointsummary} gives the consequences for students trained on identical replies.
+Sort the student's proposals by the hidden letters in either direction or shuffle afresh. Each rule passes all three checks. In all three, the judge and student see the same order exactly half the time. But under the first rule, every choice of A puts the demonstration first. Under the second, it puts it last. Mistral's chosen solution appears first \jointRateTop\%, \jointRateBottom\% and \jointRateRandom\% of the time, respectively.
+
+Table~\ref{tab:jointsummary} shows the consequences of changing that order while keeping every reply fixed.
 \ifnum\jointFits=3\relax
-Across students and endpoints, \jointPassed{} of twelve comparisons pass, including tests on each side of Fresh (Appendix~\ref{app:joint}).
+Changing from A first to B first moves the average accuracy gap from \jointOLMoGapA{} to \jointOLMoGapB{} points for OLMo and from \jointQwenGapA{} to \jointQwenGapB{} for Qwen. Of twelve contrasts, \jointPassed{} pass the adjusted tests (Appendix~\ref{app:joint}).
 \fi
-A collector can detect the dependency by logging the position of the selected solution in the student's input.
+A collector can detect this dependence by recording the position of the chosen solution in the student's input.
 \fi
