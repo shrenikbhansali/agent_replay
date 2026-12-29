@@ -97,7 +97,7 @@ def compare(left, right, eos, divisors=None):
     den1, den2 = (am, bm) if divisors is None else map(credit, divisors)
     if den1 <= 0 or den2 <= 0:
         raise ValueError("need positive batch divisors")
-    reassigned = exposure = distance = 0
+    reassigned = exposure = distance = roots = leaves = 0
     changes = conditional = terminal = 0
     empty = Counter()
     for site in a.keys() | b.keys():
@@ -111,12 +111,21 @@ def compare(left, right, eos, divisors=None):
         value = sum(abs(u[k] * den2 - v[k] * den1) for k in labels)
         changes += value > 0
         terminal += u[eos] * den2 != v[eos] * den1
+        leaves += abs(u[eos] * den2 - v[eos] * den1)
+        if site < 0:
+            roots += abs(su - sv)
         distance += value
         if s and t and value:
             difference = sum(abs(u[k] * t - v[k] * s) for k in labels)
             conditional += difference > 0
             if difference:
                 reassigned += Fraction(difference * min(su, sv), s * t)
+    bad1, bad2 = defect(tree, a, eos), defect(tree, b, eos)
+    assert distance <= reassigned + exposure and exposure <= distance
+    if not (bad1 or bad2):
+        # All quantities still in exact common units.
+        assert distance == exposure - roots + leaves
+        assert reassigned >= leaves - roots and 2 * exposure >= leaves + roots
     factor = 2 * den1 * den2
     return dict(
         changed_prefixes=changes,
@@ -125,8 +134,10 @@ def compare(left, right, eos, divisors=None):
             x[k] * den2 != y[k] * den1 for k in x.keys() | y.keys()
         ),
         changed_terminal_edges=terminal,
-        flow_violations_left=defect(tree, a, eos),
-        flow_violations_right=defect(tree, b, eos),
+        flow_violations_left=bad1,
+        flow_violations_right=bad2,
+        prompt_mass_distance=float(roots / factor),
+        terminal_distance=float(leaves / factor),
         reassigned=float(reassigned / factor),
         exposure=float(exposure / factor),
         table_distance=float(distance / factor),
@@ -142,7 +153,13 @@ def aggregate(batches):
         total.update(report)
     if not count:
         raise ValueError("no batches")
-    for field in ("reassigned", "exposure", "table_distance"):
+    for field in (
+        "reassigned",
+        "exposure",
+        "table_distance",
+        "prompt_mass_distance",
+        "terminal_distance",
+    ):
         total[field] /= count
     return dict(batches=count, **total)
 
@@ -185,6 +202,13 @@ def examples():
     assert a["flow_violations_left"] == 4 and b["flow_violations_left"] == 8
     assert c["flow_violations_left"] == h["flow_violations_left"] == 0
     assert h["changed_position_bins"] == 0 and h["changed_conditionals"] == 4
+    # Two sharpness cases. Equal prompt weights can correspond to
+    # a stop-versus-continue fork or to two equally long replies.
+    short = compare([[[7], [1, 0]]], [[[7], [1, 2, 0]]], 0, divisors=[1, 1])
+    assert (
+        short["reassigned"] == short["terminal_distance"] == 2 * short["exposure"] == 1
+    )
+    assert h["reassigned"] == h["terminal_distance"]
     return out
 
 
