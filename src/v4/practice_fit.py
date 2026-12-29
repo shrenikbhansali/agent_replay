@@ -7,7 +7,7 @@ import time
 import inspect
 import numpy as np
 from tiebench import hx, sha256_file, load_json
-from . import practice_data as p, mode_engine, explain_label as io, math_generate
+from . import practice_data as cohort, mode_engine, explain_label as io, math_generate
 from .name_run import weights
 
 
@@ -131,7 +131,7 @@ def verify():
         == text
     )
     return dict(
-        plan=p.pin(),
+        plan=cohort.pin(),
         fit=sha256_file(__file__),
         engine=sha256_file(mode_engine.__file__),
         read=sha256_file(io.__file__),
@@ -139,11 +139,11 @@ def verify():
 
 
 def station(m, a, s):
-    assert a in p.ARMS
-    ref = p.paths(m, s)[1]
+    assert a in cohort.ARMS
+    ref = cohort.paths(m, s)[1]
     info = load_json(ref)
-    assert info["pin"] == p.pin()
-    child = p.bank.other(m)
+    assert info["pin"] == cohort.pin()
+    child = cohort.bank.other(m)
     cfg = dict(
         protocol=verify(),
         teacher=m,
@@ -159,7 +159,7 @@ def station(m, a, s):
         cap=96,
         probe=False,
     )
-    return p.DIR / "fits" / f"{m}_{a}_{s}", cfg
+    return cohort.DIR / "fits" / f"{m}_{a}_{s}", cfg
 
 
 def run(m, a, s):
@@ -171,22 +171,22 @@ def run(m, a, s):
     if (folder / "complete.json").exists():
         io.collect(folder, cfg)
         return
-    _, ev, _, _ = p.read(m, s)
+    _, ev, _, _ = cohort.read(m, s)
     assert hx(ev) == cfg["evaluation"]
     model, tok = math_generate.load_model(cfg["reader"])
-    w = p.parts(a)[0] == "W"
+    w = cohort.parts(a)[0] == "W"
     assert cfg["contract"]["width"] == (16 if w else 32)
     trainer = mode_engine.fit if w else expanded
-    model, proof = trainer(model, tok, cfg, p)
+    model, proof = trainer(model, tok, cfg, cohort)
     assert proof["contract"] == cfg["contract"]
     io.deliver(t, folder, cfg, model, tok, ev, proof)
 
 
 def args(check=False):
     cli = ArgumentParser()
-    cli.add_argument("m", choices=p.src.MODELS)
-    cli.add_argument("a", choices=p.ARMS)
-    cli.add_argument("s", type=int, choices=p.src.SEEDS)
+    cli.add_argument("m", choices=cohort.src.MODELS)
+    cli.add_argument("a", choices=cohort.ARMS)
+    cli.add_argument("s", type=int, choices=cohort.src.SEEDS)
     if check:
         cli.add_argument("--verify", action="store_true")
     return vars(cli.parse_args())
