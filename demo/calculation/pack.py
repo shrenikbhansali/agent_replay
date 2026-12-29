@@ -31,6 +31,7 @@ WIDTH = dict(gsm=1319, svamp=1000, tab=5710)
 HEADS = {}
 ORDERS = {}
 HASHES = {}
+CASE_DIGESTS = {}
 
 
 def sha(b):
@@ -54,6 +55,9 @@ def read(study, tag):
         "explanations",
         "draft_box",
         "active_instruction",
+        "line_stop",
+        "numerical_headings",
+        "inheritance",
     ):
         directory /= "fits"
     folder = directory / tag
@@ -83,6 +87,16 @@ def load(study, m, arms, start, n):
                 if "arm" in r
                 else r["task"] in (a, f"{m}_{a}_{seed}")
             )
+            if study in ("one_operation", "paired_instructions"):
+                for t in SINGLE:
+                    key = r["tasks"][t]["cases"]
+                    assert key == CASE_DIGESTS.setdefault(t, key), (
+                        study,
+                        m,
+                        a,
+                        seed,
+                        t,
+                    )
             if a != "base":
                 early[seed].add(r["early"])
                 late[seed].add(r["late"])
@@ -114,8 +128,15 @@ def order(name, n):
             out.write(secrets.token_bytes(32))
     data = k.read_bytes()
     assert len(data) == 32 and k.stat().st_mode & 0o077 == 0
-    seed = int(sha(data + (name.split("-", 1)[-1] + "-" + str(n)).encode())[:16], 16)
-    base = name.split("-", 1)[-1], n
+    cohort = name.split("-", 1)[-1]
+    if name.split("-", 1)[0] in ("one", "ordinary", "paired"):
+        # The same blinded questions in both models. Require exact ordered-ID
+        # equality on every panel before this shared permutation can be used.
+        task = name.rsplit("-", 1)[1]
+        assert task in CASE_DIGESTS
+        cohort = "single-operation-" + task
+    seed = int(sha(data + (cohort + "-" + str(n)).encode())[:16], 16)
+    base = cohort, n
     return ORDERS.setdefault(base, np.random.default_rng(seed).permutation(n))
 
 
@@ -619,10 +640,166 @@ def controlled(m, n):
             assert not a
 
 
+def verified_teachers(m, n):
+    from v4.inherit_archive import COLUMNS, MARKERS
+    from v4.inherit_inputs import PRE, SEEDS
+
+    grades = []
+    ids = set()
+    markers = []
+    for s in SEEDS[:n]:
+        file = DOC / "inheritance" / "grades" / f"{m}_{s}.json"
+        verify(file)
+        evidence = json.loads(file.read_text())
+        assert verify(DOC / "inheritance" / "pairs" / file.name) == evidence["source"]
+        assert evidence["fields"] == list(COLUMNS) and evidence["flags"] == list(
+            MARKERS
+        )
+        assert (
+            evidence["reader"] == m and evidence["seed"] == s and evidence["n"] == 973
+        )
+        z = RAW / "inheritance" / "grades" / f"{m}_{s}.npz"
+        assert sha(z.read_bytes()) == evidence["measurement"]
+        with np.load(z, allow_pickle=False) as raw:
+            assert digest(dict(raw)) == evidence["data"]
+            x = bits(raw["outcomes"])
+            assert x.shape == (2, 973, 2, len(COLUMNS))
+            assert x.sum(1).tolist() == evidence["totals"]
+            grades.append(x)
+            markers.append(raw["masks"])
+        ids.add(evidence["order"])
+    assert len(ids) == 1 and all(np.array_equal(q, markers[0]) for q in markers)
+    dump(
+        f"teach-{m}-gsm",
+        PRE,
+        dict(grade=np.stack(grades, 1), masks=markers[0]),
+        dict(grade=(list(COLUMNS),), masks=(list(MARKERS),)),
+    )
+
+
+def students(m, pilot):
+    from v4.inherit_inputs import ARMS, SEEDS
+    from v4.inherit_archive import FIELDS
+    from v4.draft_check import NAMES
+
+    parent = DOC / "inheritance"
+    if pilot and not (parent / "grades" / f"{m}_{SEEDS[0]}.json").is_file():
+        return
+    expanded = not pilot and any(
+        json.loads((parent / f"{who}_screen.json").read_text())["advance"]
+        for who in WRITERS
+    )
+    stage = "all" if expanded else "screen"
+    arms = ARMS if expanded else ARMS[:2]
+    seeds = SEEDS if expanded else SEEDS[:1]
+    verified_teachers(m, len(seeds))
+    record = parent / f"{m}_{stage}.json"
+    if pilot and not record.exists():
+        return
+    verify(record)
+    report = json.loads(record.read_text())
+    assert report["seeds"] == list(seeds) and report["stage"] == stage
+    data = defaultdict(list)
+    flags = {}
+    ids = {}
+    start = defaultdict(set)
+    cells = [NAMES.index(k) for k in FIELDS]
+    for hist in arms:
+        for s in seeds:
+            tag = f"{m}_{hist}_{s}"
+            scores, r = read("inheritance", tag)
+            assert (
+                verify(parent / "checks" / (tag + ".json")) == report["reference"][tag]
+            )
+            assert (r["reader"], r["arm"], r["seed"]) == (m, hist, s)
+            start[s].add(r["start"])
+            for t in TASKS:
+                assert ids.setdefault(t, r["panels"][t]["ids"]) == r["panels"][t]["ids"]
+                assert np.array_equal(
+                    flags.setdefault(t, scores[t + "_f"]), scores[t + "_f"]
+                )
+                data[t].append(scores[t][..., cells])
+    assert all(len(v) == 1 for v in start.values())
+    for t in TASKS:
+        x = np.stack(data[t]).reshape(
+            len(arms), len(seeds), len(flags[t]), 2, len(FIELDS)
+        )
+        dump(
+            f"student-{m}-{t}",
+            arms,
+            dict(grade=x, masks=flags[t]),
+            dict(
+                grade=(list(FIELDS),),
+                masks=(["s0", "s1", "conflict", "hidden", "use"],),
+            ),
+        )
+
+
+def headings(m, pilot):
+    from v4.head_math import ARMS, SEEDS, TESTS
+    from v4.head_math_check import FIELDS
+
+    source = DOC / "numerical_headings"
+    if pilot and not (source / f"{m}_1.json").is_file():
+        return
+    n = (
+        3
+        if not pilot
+        and any(
+            json.loads((source / f"{q}_1.json").read_text())["advance"] for q in WRITERS
+        )
+        else 1
+    )
+    record = source / f"{m}_{n}.json"
+    verify(record)
+    evidence = json.loads(record.read_text())
+    assert list(SEEDS[:n]) == evidence["seeds"]
+    results = load("numerical_headings", m, ARMS, SEEDS[0], n)
+    for tag, h in evidence["sources"].items():
+        assert verify(source / "checks" / (tag + ".json")) == h
+    for t in TESTS:
+        a = results[t]
+        assert a.shape[:2] == (3, n) and a.shape[3:] == (2, 2, 3, len(FIELDS))
+        dump(
+            f"title-{m}-{t}",
+            ARMS,
+            dict(grade=a[..., :8], prob=a[..., 8:]),
+            dict(grade=(list(FIELDS[:8]),), prob=(list(FIELDS[8:]), 65535)),
+        )
+
+
+def stopping(m, n):
+    from v4.line_data import FLAGS, ARMS, SEEDS
+
+    assert SEEDS[0] == 174001 and ARMS == ("forkF", "forkL", "sym")
+    grades = load("line_stop", m, ARMS, SEEDS[0], n)
+    reference = json.loads((DOC / "line_stop" / f"{m}_{n}.json").read_text())
+    verify(DOC / "line_stop" / f"{m}_{n}.json")
+    assert len(reference["references"]) == 3 * n
+    for name, expected in reference["references"].items():
+        assert verify(DOC / "line_stop" / "checks" / (name + ".json")) == expected
+    for t in TASKS:
+        x, f, prior = grades[t], fixed(grades[t + "_flags"]), grades[t + "_raw"]
+        assert x.shape == (3, n, WIDTH[t], 2, 2, 2, 4) and f.shape == (WIDTH[t], 2, 11)
+        assert prior.shape == (3, n, WIDTH[t], 2, 2)
+        dump(
+            f"stop-{m}-{t}",
+            ARMS,
+            dict(grade=x, prior=prior[..., None], raw=f[:, 0], line=f[:, 1]),
+            dict(
+                grade=(["correct", "wrong", "parsed", "ended"],),
+                prior=(["correct"],),
+                raw=(list(FLAGS),),
+                line=(list(FLAGS),),
+            ),
+        )
+
+
 def pack(quick):
     TEMP.mkdir(parents=True, exist_ok=True)
     HEADS.clear()
     ORDERS.clear()
+    CASE_DIGESTS.clear()
     HASHES.clear()
     n = 1 if quick else 3
     for m in WRITERS:
@@ -634,6 +811,10 @@ def pack(quick):
         spoken(m, quick)
         alternative(m, quick)
         controlled(m, n)
+        students(m, quick)
+        headings(m, quick)
+        if not quick or (DOC / "line_stop" / f"{m}_{n}.json").is_file():
+            stopping(m, n)
         one(
             "paired_instructions",
             "paired",

@@ -1591,3 +1591,19 @@ The [two-part reply](prereg/v4_draft_box.md) screen in OLMo changes the accuracy
 The [ordinary one-trace study](prereg/v4_single_trace.md) also covers one paired fit of Granite 3.3 8B (32.1–36.8 points) and Qwen3 14B (9.8–20.0). All six adjusted lower bounds exceed zero on accuracy and on producing the specified incorrect value. This study credits an entire worked solution. Neither these contrasts nor the contribution among universally successful answers measures a gain in average task accuracy.
 
 The [inheritance experiment](prereg/v4_inheritance.md) tests whether the behavior transmits to a new student if a final-answer verifier accepts every teaching reply. The [input census](results/v4/inheritance/inputs/) kept 973 disjoint teaching questions for both families. All four first-generation fits have started. The student receives whole replies. The planned counterfactual preserves the replies per question and changes the assignment to displayed orders.
+
+
+## 29 December 2026, 02:24 UTC · What a second generation can observe
+
+The first pair of [teaching logs](prereg/v4_inheritance.md) for each family is complete. Each saw the same 973 new training conflicts, never used to estimate student accuracy. The selected population requires all four free responses (two histories × two displays) to have a correct final box. We rounded down to a multiple of eight questions using the planned hash. The table counts every retained reply separately.
+
+| Family | Four successes | Kept problems | Verified replies | Specific incorrect last draft value | Entire draft matches the erroneous expression |
+|---|---:|---:|---:|---:|---:|
+| OLMo 3 7B | 836 | 832 | 3,328 | 431 | 308 |
+| Qwen3 8B | 830 | 824 | 3,296 | 387 | 289 |
+
+Every retained reply has a parseable numerical draft. The draft contrast is 18.9 points for OLMo and 19.7 for Qwen. [Grade extraction](src/v4/inherit_archive.py) checks the logs and reconstructs every aggregate from row indicators separately from the [retention algorithm](src/v4/inherit_bank.py). These are teacher properties. The four ordinary students are submitted (8054738, 8054747, 8054802, 8054807). A claim about what survives training a new model or reversing the assignments requires the corresponding student results.
+
+**Repetition on individual problems.** Of 1,255 one-operation questions counting dataset overlaps, the exact eight-answer pattern on all three of a writer's paired fits occurs on 32 questions for OLMo and four for Qwen. Forty-three questions qualify at least once in each family. None qualifies in all six fits. The 705 events out of 7,530 opportunities refer to a population pattern. The anonymous tables preserve row correspondence across writers after checking the ordered ID digests, so the repetition analysis is reproducible without source text.
+
+The [paper release code](demo/calculation/) now includes graded stopping-rule controls, joint headings, teachers and students. The first-fit development archive rebuilds 93 sets of statistics. The remaining panels and a complete independent review are outstanding. This is not a scored submission.

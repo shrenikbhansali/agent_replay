@@ -156,6 +156,55 @@ def check_extra():
     assert stats["fix"]["mean"] == 50
 
 
+def check_transmission():
+    """A verified box can stay invariant even as two numerical answers exchange."""
+    side = np.array([True, False])
+    whole = np.ones_like(side, bool)
+    data = {}
+    for h, a in zip(("F", "L", "RF", "RL"), (0, 1, 1, 0)):
+        v = np.array([[[1, 0], [0, 1]]], float)[..., :: (1 if a == 0 else -1)]
+        yes = np.ones_like(v)
+        no = np.zeros_like(v)
+        data[h] = dict(
+            yes=yes,
+            bad=no,
+            draft=v,
+            draft_error=1 - v,
+            path=v,
+            wrong_path=1 - v,
+            block=yes,
+            box=yes,
+            verbose=yes,
+            verbose_right=yes,
+            capped=no,
+        )
+    inputs = dict(masks=dict(s0=side, s1=~side, hidden=whole, use=whole), grade=data)
+    x = evaluate.transmission(inputs, False)["answers"]
+    for k in (
+        "draft",
+        "draft_error",
+        "reflected_draft",
+        "first_draft",
+        "last_draft",
+        "within",
+        "accepted_aligned",
+    ):
+        assert x[k]["mean"] == 100
+    assert x["difference_draft"]["mean"] == 200 and x["right"]["mean"] == 0
+    teachers = {}
+    for a, b in zip(("forkF", "forkL"), ("F", "L")):
+        teachers[a] = dict(
+            data[b],
+            selected=np.array([[[1, 1], [0, 0]]]),
+            reference=no,
+            identical=no,
+            both_traces=yes,
+        )
+    s = evaluate.transmission(dict(masks=dict(valid_first=side), grade=teachers), True)
+    assert s["population"]["retained"]["mean"] == 50
+    assert s["used"]["draft"]["mean"] == 100 and s["used"]["right"]["mean"] == 0
+
+
 def score_checks(allow_pilot=False):
     manifest = json.loads((BASE / "panels_grade.json").read_text())
     assert allow_pilot or not manifest["pilot"]
@@ -221,6 +270,55 @@ def score_checks(allow_pilot=False):
                     assert z["block"].shape[-2:] == (2, 4)
                     assert (z["block"][:, hidden, :, 1:3] == 1).all()
                     assert (z["block"][:, :, :, 3] == 0).all()
+        elif kind == "title":
+            assert schema["arms"] == ["WholeF", "WholeL", "Neutral"]
+            n = {**one_sizes, "add": 93}[t]
+            for a, y in x["grade"].items():
+                assert y["right"].shape[1:] == (n, 2, 2, 3)
+                assert (y["right"] + y["other_value"] <= y["format"]).all()
+                b = x["prob"][a]
+                assert (b["right_mass"] + b["other_mass"] <= 1 + 2 / 65535).all()
+                assert (
+                    np.max(
+                        abs(
+                            b["answer_mass"][..., 0]
+                            + b["solution_mass"][..., 0]
+                            - b["header"][..., 0]
+                        )
+                    )
+                    <= 2 / 65535
+                )
+        elif kind in ("teach", "student"):
+            if kind == "teach":
+                assert x["masks"]["valid_first"].shape == (973,)
+                assert schema["arms"] == ["forkF", "forkL"]
+                n = 973
+                z = x["grade"]["forkF"]["selected"][:, :, 0].sum(1)
+                assert ((z >= 128) & (z % 8 == 0)).all()
+            else:
+                n = 1398 if t == "tab" else sizes[t]
+                assert x["masks"]["use"].sum() == (1000 if t == "tab" else n)
+                assert (
+                    x["masks"]["hidden"].sum() == dict(gsm=247, svamp=181, tab=496)[t]
+                )
+                assert schema["arms"] in (["F", "L"], ["F", "L", "RF", "RL"])
+            for d in x["grade"].values():
+                assert d["yes"].shape[1:] == (n, 2)
+                assert (d["yes"] + d["bad"] <= d["box"]).all()
+                assert (d["draft"] + d["draft_error"] <= d["block"]).all()
+        elif kind == "stop":
+            assert schema["arms"] == ["forkF", "forkL", "sym"]
+            assert x["raw"]["old"].shape == (sizes[t],)
+            for a in schema["arms"]:
+                assert x["grade"][a]["correct"].shape[1:] == (sizes[t], 2, 2, 2)
+            for kind2, suffix in (("path", "old"), ("transfer", "new")):
+                prior = evaluate.read(f"{kind2}-{m}-{t}")
+                for lhs, rhs in (
+                    ("s0", suffix),
+                    ("s1", "fixed"),
+                    ("hidden", suffix + "_hidden"),
+                ):
+                    assert np.array_equal(prior["masks"][lhs], x["raw"][rhs])
         elif kind in ("grad", "adam"):
             assert schema["arms"] == ["JF", "JL", "KF", "KL"]
             tr = evaluate.control_steps(x, kind)
@@ -274,6 +372,10 @@ def score_checks(allow_pilot=False):
                 or (kind == "word" and m == "qwen3")
                 else 3
             )
+            if kind in ("teach", "student"):
+                count = len(inputs[f"teach-{m}-gsm"]["grade"]["forkF"]["yes"])
+            if kind == "title":
+                count = len(estimates["cases"]["work_answer_C"]["fits"])
             if kind == "draft":
                 count = len(estimates["conflicts"]["C"]["fits"])
             assert count in (1, 3)
@@ -293,6 +395,14 @@ def score_checks(allow_pilot=False):
                     for regime in ("one", "ordinary", "paired")
                 ]
                 assert all(np.array_equal(v, args[0]) for v in args)
+    for t in one_sizes:
+        for kind in ("one", "paired", "ordinary"):
+            x, y = [inputs[f"{kind}-{who}-{t}"] for who in ("o37", "qwen3")]
+            for flag in ("unique", "words"):
+                assert np.array_equal(x["masks"][flag], y["masks"][flag])
+            for z in (x, y):
+                outcomes = evaluate.repeated(z, kind == "ordinary")
+                assert not (outcomes["both_negative"] & outcomes["both_positive"]).any()
     assert evaluate.counts() == (BASE / "tallies.csv").read_bytes()
     print("Reconstructed", len(inputs), "sets of estimates.")
 
@@ -307,5 +417,6 @@ if __name__ == "__main__":
     toy()
     check_comparison()
     check_extra()
+    check_transmission()
     verified_answers.check_examples()
     score_checks(args.allow_pilot)

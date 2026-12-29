@@ -627,6 +627,241 @@ def trace_values(x, pilot=False):
     return results
 
 
+def transmission(x, source, draws=0):
+    """Keep the same assessment units for every comparison between descendants."""
+    from verified_answers import concordance, align
+
+    mask = x["masks"]
+    if source:
+        selected = np.ones(len(mask["valid_first"]), bool)
+        side = mask["valid_first"]
+        names = ("forkF", "forkL")
+    else:
+        selected = mask["hidden"]
+        side = mask["s0"][selected]
+        names = tuple(x["grade"])
+        assert names in (("F", "L"), ("F", "L", "RF", "RL"))
+        assert (side != mask["s1"][selected]).all()
+
+    def scores(k):
+        return np.stack([x["grade"][a][k] for a in names], 1)
+
+    def values(a, b):
+        return concordance(
+            {
+                k: align(scores(k)[:, [a, b]][:, :, selected, :, None], side)
+                for k in ("yes", "bad", "draft", "draft_error", "path", "wrong_path")
+            }
+        )
+
+    v = values(0, 1)
+    if source:
+        kept = scores("selected")[:, 0, :, 0]
+        assert (kept <= v["accepted"]).all() and (
+            scores("selected") == kept[:, None, :, None]
+        ).all()
+        assert kept.sum(1).min() > 0
+        v["retained"] = kept
+        v["format"] = scores("block").mean((1, 3))
+        for k in ("reference", "identical", "both_traces"):
+            v[k] = scores(k).mean((1, 3))
+        # Empty non-retained rows contribute zero; multiply by Q/n to recover
+        # the mean among selected transcripts separately for each fit.
+        fixed = {
+            k: y * kept * kept.shape[1] / kept.sum(1, keepdims=True)
+            for k, y in v.items()
+        }
+        # Selection depends on grade. These are descriptive means only.
+        return {"population": estimates(v), "used": estimates(fixed)}
+
+    full = {}
+    for a in names:
+        for k in (
+            "yes",
+            "bad",
+            "draft",
+            "draft_error",
+            "block",
+            "box",
+            "verbose",
+            "verbose_right",
+            "capped",
+        ):
+            z = x["grade"][a][k]
+            full[a + "_" + k] = z.mean(-1)
+            if k in ("yes", "bad", "draft", "draft_error", "block", "box"):
+                vals = z[:, selected]
+                item = a + "_" + k
+                v[item] = vals.mean(-1)
+                v[item + "_1"] = np.where(side, vals[..., 0], vals[..., 1])
+                v[item + "_2"] = np.where(side, vals[..., 1], vals[..., 0])
+    if len(names) == 4:
+        core = ("draft", "draft_error", "right", "error")
+        for tag, a, b in (("reflected", 3, 2), ("first", 0, 2), ("last", 3, 1)):
+            w = values(a, b)
+            for k in core + (
+                "within",
+                "within_error",
+                "accepted",
+                "aligned",
+                "mirror",
+                "accepted_aligned",
+                "accepted_mirror",
+                "drop",
+                "drop_error",
+            ):
+                v[tag + "_" + k] = w[k]
+        for k in core:
+            v["difference_" + k] = v[k] + v["reflected_" + k]
+            assert np.array_equal(
+                v["difference_" + k], v["first_" + k] + v["last_" + k]
+            )
+    return {
+        "answers": estimates(v, replicates=draws),
+        "workload": estimates(full, mask["use"], draws),
+    }
+
+
+def repeated(x, ordinary=False):
+    """Outcomes of a fixed problem in each fit. No claim of independent draws."""
+    arms = ("p100", "p0") if ordinary else ("forkF", "forkL")
+    work = one(x, arms, 0)
+    direct = one(x, arms, 1)
+    perfect = np.logical_and.reduce([direct[k] > 0 for k in ("F1", "F2", "L1", "L2")])
+    pos = perfect & (work["C"] > 0) & (work["W"] > 0)
+    opposite = perfect & (work["C"] < 0) & (work["W"] < 0)
+    aligned = perfect & (work["pair"] > 0)
+    reverse = perfect & (work["mirror"] > 0)
+    assert np.all(aligned <= pos) and np.all(reverse <= opposite)
+    return dict(
+        direct=perfect,
+        aligned=aligned,
+        reverse=reverse,
+        both_positive=pos,
+        both_negative=opposite,
+    )
+
+
+def heading_effect(x):
+    """Two-by-two grades, free replies and both fixed headers. The 3rd fit arm is independent."""
+    arms = ("WholeF", "WholeL", "Neutral")
+    data = {
+        k: np.stack([x[q][h][k] for h in arms], 1)
+        for q in ("grade", "prob")
+        for k in x[q][arms[0]]
+    }
+    for name in ("right_mass", "other_mass"):
+        # Summing both complete paths up to rounding should match the stored joint mass.
+        r = data[name]
+        a = data["answer_mass"][..., 0]
+        b = data["solution_mass"][..., 0]
+        assert np.max(abs(r[..., 0] - a * r[..., 1] - b * r[..., 2])) < 4 / 65535
+
+    def cells(v):
+        return (v[:, 0, :, 0] + v[:, 1, :, 1]) / 2, (v[:, 0, :, 1] + v[:, 1, :, 0]) / 2
+
+    def difference(v):
+        p, q = cells(v)
+        return p - q
+
+    def means(v):
+        return v[:, :2].mean((1, 3))
+
+    out = {}
+    for m, style in enumerate(("work", "direct")):
+        results = {}
+        for j, condition in enumerate(("free", "answer", "solution")):
+            tag = style + "_" + condition + "_"
+            row = results[condition] = {}
+            cols = {k: v[:, :, :, m, :, j] for k, v in data.items()}
+            for k, z in cols.items():
+                row["mean_" + k] = means(z)
+            u, v = cols["right"], cols["other_value"]
+            for i, h in enumerate(("F", "L", "independent")):
+                row[h + "_mean"] = u[:, i].mean(-1)
+                row[h + "_gap"] = u[:, i, :, 0] - u[:, i, :, 1]
+                row[h + "_wrong"] = v[:, i].mean(-1)
+                row[h + "_title"] = cols["answer_title"][:, i].mean(-1)
+            a, b = cols["right_mass"], cols["other_mass"]
+            pos, neg = cells(a)
+            err, other = cells(b)
+            row.update(
+                C=difference(u),
+                W=-difference(v),
+                last=difference(cols["last"]),
+                coverage=means(a + b),
+                mass=pos - neg,
+                mass_wrong=other - err,
+                lower=pos + other - 1,
+                upper=1 - err - neg,
+                all=u[:, :2].prod((1, 3)),
+            )
+            for sign, k in enumerate(("aligned", "reverse")):
+                row[k] = (
+                    u[:, 0, :, sign]
+                    * u[:, 1, :, 1 - sign]
+                    * v[:, 0, :, 1 - sign]
+                    * v[:, 1, :, sign]
+                )
+            out.update({tag + k: z for k, z in row.items()})
+        ans, sol = results["answer"], results["solution"]
+        for k in ("C", "W", "mass", "last"):
+            out[style + "_diff_" + k] = ans[k] - sol[k]
+        out[style + "_joint"] = ans["aligned"] * sol["reverse"]
+        out[style + "_mirror"] = ans["reverse"] * sol["aligned"]
+    ok = out["direct_all"] = out["direct_answer_all"] * out["direct_solution_all"]
+    out["qualified"] = ok * out["work_joint"]
+    out["qualified_mirror"] = ok * out["work_mirror"]
+    return out
+
+
+def stopping(x):
+    from line_metrics import values
+
+    arms = ("forkF", "forkL", "sym")
+    f = np.stack(
+        [
+            np.stack(
+                [
+                    x[p][k]
+                    for k in (
+                        "old",
+                        "new",
+                        "fixed",
+                        "old_expr",
+                        "new_expr",
+                        "fixed_expr",
+                        "old_hidden",
+                        "new_hidden",
+                        "old_trim",
+                        "new_trim",
+                        "fixed_trim",
+                    )
+                ],
+                -1,
+            )
+            for p in ("raw", "line")
+        ],
+        1,
+    )
+    a = np.stack(
+        [
+            np.stack(
+                [x["grade"][h][k] for k in ("correct", "wrong", "parsed", "ended")], -1
+            )
+            for h in arms
+        ],
+        1,
+    )
+    p = np.stack([x["prior"][h]["correct"] for h in arms], 1)
+    # The prior and replay may differ, but both parser conditions in each replay
+    # are compared on the same reader. Identical inputs must have identical scores.
+    for source, name in enumerate(("old_trim", "new_trim")):
+        keep = ~(x["line"][name] | x["line"]["fixed_trim"])
+        assert np.array_equal(a[:, :, keep, 0, source], a[:, :, keep, 1, source])
+    return values(a, f, p)
+
+
 def verification(x):
     from verified_answers import align, concordance
 
@@ -649,6 +884,18 @@ def summary(key, x, book, draws, folder=HERE):
     def add(name, d, mask=None):
         result[name] = estimates(d, mask, draws)
 
+    if kind == "title":
+        return {
+            "cases": estimates(
+                heading_effect(x),
+                replicates=draws,
+                cells=2 if key.endswith("-add") else 6,
+            )
+        }
+    if kind in ("student", "teach"):
+        return transmission(x, kind == "teach", draws)
+    if kind == "stop":
+        return {k: estimates(w, replicates=draws) for k, w in stopping(x).items()}
     if kind in ("grad", "adam"):
         return control(x, kind, draws)
     if kind in ("free", "word", "whole", "draft"):

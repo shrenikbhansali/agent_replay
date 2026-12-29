@@ -44,6 +44,7 @@ def verified_release(pilot):
     data["verified_answers.py"] = (
         pack.ROOT / "src/v4/verified_answers.py"
     ).read_bytes()
+    data["line_metrics.py"] = (pack.ROOT / "src/v4/line_metrics.py").read_bytes()
     for k, v in data.items():
         if k.endswith(".py"):
             compile(v, k, "exec")
