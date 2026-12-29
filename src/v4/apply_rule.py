@@ -70,7 +70,7 @@ def cohort():
             a, b = (s, t) if cond["s0"] else (t, s)
             long.append(dict(id="long" + task + "-" + i, q=q, s=a, t=b))
     counts = {t: sum(z["id"].startswith(t + "-") for z in long) for t in LONG}
-    assert sum(counts.values()) == 326
+    assert sum(counts.values()) == 499
     stats = dict(
         cuts=dict(cuts),
         add_unique=sum(z["unique"] for z in examples if z["id"].startswith("add-")),
@@ -147,7 +147,7 @@ def build(m, check=False):
     tok = p.tokenizers([m])[m]
     enroll, stats = cohort()
     queries = [row for item in enroll for row in encode(m, tok, item)]
-    assert len(queries) == len({row[0] for row in queries}) == 16 * (1255 + 93 + 326)
+    assert len(queries) == len({row[0] for row in queries}) == 16 * (1255 + 93 + 499)
     proof, path = files(m)
     if not check and not path.exists():
         cache.write(path, queries)
