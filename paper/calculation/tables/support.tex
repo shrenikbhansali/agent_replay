@@ -892,6 +892,11 @@ To compare two corpora, give the loss weights and token IDs for each batch to th
 
 \section{Numerical writing on model proposals}
 \label{app:edits}
+
+\paragraph{Changing a wrong result while preserving the first distinctive subtotal.}
+Table~\ref{tab:operand} reports two tests. We begin with a conflict in which both proposals require at least two steps. Exclude items where either canonical final answer occurs as a substring of the question or proposals or as a nonfinal intermediate value. Require the intermediate sequences to differ before either final answer. There are 139 such problems on GSM8K, 21 on SVAMP and 108 on TabMWP. For the first test we intervene on the supplied prefix.
+
+For the second test, scan positive integer literals in the wrong proposal from right to left. In order, try adding then subtracting 1, 2, 3, 5 and 10, keeping the literal positive. Recompute the expression exactly. The resulting answer must be wrong and different from the old answer. Require the same number of results and the same numerical prefix through the first subtotal at which the two proposals originally differed. Reapply the expression, conflict, substring and intermediate-value screens, and exclude a new answer matching any old intermediate of the wrong proposal. Use the first edit meeting all conditions. This leaves 132, 21 and 83 questions respectively. Grade the original and edited result on the same problem, in the same display and fit. The question and correct proposal never change. This test checks sensitivity to the calculation used to predict the error. It does not exclude a position-based strategy.
 \begin{table*}[t]
 \tabhead
 \begin{tabular}{@{}llrrrrrrrrrr@{}}
@@ -947,6 +952,7 @@ Writer & Test & $n$ & Flip & Opp. & Valid & Invalid & $n'$ & $C_2$ & Err.$_2$ & 
 \bottomrule
 \end{tabular}
 \caption{Values in percent or points. On $n$ items a valid prefix gives the right answer and an invalid prefix elicits the specified mistake (Flip), or the converse (Opp.). Valid and Invalid show accuracy given each prefix. On $n'$ editable items $C_2$ and Err.$_2$ count joint correct and joint specified errors under free decoding. All four requires the right result twice from the valid prefix and both distinct wrong results from the other prefix, at the same history and display.}
+\label{tab:operand}
 \end{table*}
 
 \section{Single-operation questions}
@@ -1035,6 +1041,8 @@ Writer & Test & F1 & F2 & L1 & L2 & Next & Extra & Last & Lower & Mass & Relativ
 
 \section{Utility on complete workloads}
 \label{app:utility}
+
+Table~\ref{tab:allproblems} uses all 1,319 GSM8K, 1,000 SVAMP and 5,710 TabMWP evaluation questions. In contrast to the order effects on disagreements, these rates include cases with no correct proposal, agreement and malformed outputs. The final two columns give the unadapted model more output tokens and allow prose. They show what these models can do under a different request. These comparisons cannot isolate the effect of training.
 \begin{table*}[t]
 \tabhead
 \tabfit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
@@ -1047,6 +1055,7 @@ Writer & Test & Solver & F & L & Equal & First & Last & Split F & Split L & Draw
 \bottomrule
 \end{tabular}}
 \caption{Absolute accuracy in percent including all failed parses. Solver executes the raw Qwen expression. Draw uses a randomly selected passing calculation at training. Solo and Pair allow 512 tokens of ordinary reasoning with no proposals or with both proposals, using the original instruction model. All paired prompts are averaged across orders.}
+\label{tab:allproblems}
 \end{table*}
 
 \section{Checking what was correct}
@@ -1194,7 +1203,7 @@ Use option A. Ignore option B.
 \end{quote}
 We compare this with “Use option B. Ignore option A.” Then repeat each comparison reversing the two sentences, reversing the list of rules, and reversing both. We check equality of token counts by token ID and exactly two changed token positions within each pair of commands. We average the four paired differences. We replay the original mixed training with the same seeds. Each fitted writer generates 29,552 replies. We retain malformed responses.
 
-These comparisons follow an initial set of wording tests. Appending a request for one integer to the original \work{} prompt gives \explicitRange{} points. Spelling out operations in the expressions gives \spelling{}. In the paired command test, requiring positive adjusted differences for both accuracy and specific errors, together with positive accuracy differences on every fit, yields no successes in six comparisons. For longer items changing the command alters the rate of meeting the requested number of lines for a worked solution by \multiFollow{} points.
+These comparisons follow an initial set of wording tests. Appending a request for one integer to the original \work{} prompt gives \explicitRange{} points. Spelling out operations in the expressions gives \spelling{}. In the paired command test, requiring positive adjusted differences for both accuracy and specific errors, together with positive accuracy differences on every fit, yields \activePass{} successes in six comparisons (Table~\ref{tab:rules}). All three Qwen comparisons pass. For OLMo the adjusted error intervals include zero. Thus the joint criterion fails for the two families together. AddSub is separate. For longer items changing the command alters the rate of meeting the requested number of lines for a worked solution by \multiFollow{} points.
 
 We use the 1,255 one-operation problems and add 93 from AddSub \citep{addsub,mawps}. Of 395 records, 173 fail the operand screen, 126 the key screen and three other checks exclude one each. The 93 do not repeat normalized questions in the original datasets or GSM8K training. We keep the original overlap mask for the other three. We also take all 499 hidden-answer problems with two multi-operation proposals. Here we check the number of valid lines, without requiring correct arithmetic.
 

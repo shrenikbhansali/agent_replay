@@ -15,7 +15,7 @@ In Figure~\ref{fig:puzzle}, we can count all the pens first or count the content
 \label{fig:puzzle}
 \end{figure}
 
-Now let this model teach another one on new problems. Even if a verifier checks every intermediate number again, the students trained under different letterings make strikingly different mistakes. On GSM8K, one Qwen student solves 80.6\% of disagreements when the correct calculation is first and 24.3\% when it is second. The other scores 41.7\% and 68.6\%. The students often give the particular wrong answer implied by the competing calculation. That number appears nowhere in the input.
+Now let this model teach another one on new problems. Even if a verifier checks every intermediate number again, the students trained under different letterings make strikingly different mistakes. On GSM8K, one Qwen student solves 80.6\% of disagreements when the correct calculation is first and 24.3\% when it is second. The other scores 41.7\% and 68.6\%. The students often give the particular wrong answer implied by the competing calculation. Neither proposal states that result as a numerical literal.
 
 This gives a collector a direct test. Record which displayed proposal produced each teaching reply. Give a new student exactly those replies, but shuffle its inputs independently. We find that this intervention largely removes the influence of the judge's letters. We also show why checking that each model sees a random order can miss the problem.
 

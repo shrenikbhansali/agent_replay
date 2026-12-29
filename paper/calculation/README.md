@@ -1,6 +1,6 @@
 # A Judge’s Option Labels Shape Arithmetic Errors Two Generations Later
 
-[Read the paper](calculation.pdf) · [Anonymous review build](anonymous.pdf) · [Extended study record](record.pdf) · [Blind reviews](../../reviews/v4/VERSIONS.md) · [Research log](../../CAMPAIGN_V4.md)
+[Corrected reading copy](calculation.pdf) · [Corrections](CORRECTIONS.md) · [Original anonymous review build](anonymous.pdf) · [Extended study record](record.pdf) · [Blind reviews](../../reviews/v4/VERSIONS.md) · [Research log](../../CAMPAIGN_V4.md)
 
 Mistral Small judges two correct solutions. A teacher learns to write the numerical steps of the chosen one and teaches a student on different problems. The judge never returns. Neither learner sees its letters. Yet exchanging A and B changes which wrong answers a second generation computes. We test both OLMo teaching Qwen and Qwen teaching OLMo.
 
@@ -16,7 +16,7 @@ The [order audit](../../demo/calculation/JOINT.md) uses just the solver orders s
 
 ## Reproduce the evidence
 
-The paper, extended account and line-numbered review build use one set of [exhibits and report digests](tables/manifest.json). The following archives reproduce analyses of numerical outcomes. They omit model weights, questions and raw generations. Independent audits of the underlying grading require those inputs.
+The corrected paper and extended account use one set of [exhibits and report digests](tables/manifest.json). The following archives reproduce analyses of numerical outcomes. They omit model weights, questions and raw generations. Independent audits of the underlying grading require those inputs.
 
 | Archive | Instructions and scope |
 | --- | --- |
@@ -29,7 +29,7 @@ The paper, extended account and line-numbered review build use one set of [exhib
 | [selection.zip](selection.zip) | [OpenMathReasoning GenSelect](../../demo/calculation/PUBLIC.md) |
 | [width.zip](width.zip) | [Remove distractors from the same lists](../../demo/calculation/WIDTH.md) |
 
-From this directory run `bash make.sh check` to verify the records, regenerate exhibits in memory, compare to tracked files and typeset the paper. Use `bash make.sh review` for the anonymous version in `build/review/` and `bash make.sh record` for the extended version in `build/record/`. Use Python with NumPy and Matplotlib, the repository's TeX environment and ACL style files, and Poppler. See [make.sh](make.sh) for paths.
+From this directory run `bash make.sh check` to verify the records, regenerate exhibits in memory, compare to tracked files and typeset the paper. Use `bash make.sh review` for the updated anonymous layout in `build/review/` and `bash make.sh record` for the extended version in `build/record/`. Use Python with NumPy and Matplotlib, the repository's TeX environment and ACL style files, and Poppler. See [make.sh](make.sh) for paths.
 
 For the sensitivity to each new judge, run `python forecast_check.py sequences.zip out/forecast-new.json` after running `sequence_check.py --write out` in the extracted archive. This descriptive check drops each judge from scoring in turn while leaving all predictions fixed.
 
