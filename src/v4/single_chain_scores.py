@@ -111,7 +111,7 @@ def load(m, s, a, z):
 
 if __name__ == "__main__":
     cli = ArgumentParser()
-    cli.add_argument("m", choices=g.MODELS)
+    cli.add_argument("m", choices=g.src.MODELS)
     cli.add_argument("s", type=int, choices=g.SEEDS)
     cli.add_argument("a", choices=g.HISTORIES)
     cli.add_argument("z", choices=g.SIDES)
