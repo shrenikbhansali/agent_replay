@@ -246,6 +246,8 @@ def package(stage, verify=False):
             Path(lr.analysis.__file__),
         ]
     }
+    if not pilot:
+        payload["letter_paths.py"] = (HERE / "letter_paths.py").read_bytes()
     roster = dict(
         stage=stage,
         numpy=np.__version__,
@@ -302,6 +304,7 @@ def package(stage, verify=False):
             ["chooser_portable.py", "--test"],
             ["chooser_metrics.py"],
             ["chooser_portable.py"],
+            *([["letter_paths.py"]] if not pilot else []),
         ):
             subprocess.run([sys.executable, "-B", *f], cwd=dest, env=env, check=True)
         outcome = path.read_bytes()
