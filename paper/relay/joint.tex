@@ -1,0 +1,83 @@
+\ifnum\jointFits>0\relax
+\section{Why all three pairs of variables can look random}
+\label{app:joint}
+
+Suppose the two proposals come from solvers 1 and 2. Write $J=+1$ if solver 1 appears first for the judge, $S=+1$ if it appears first for the student, and $L=+1$ if the judge sees A on top. Use $-1$ for each alternative. Here the lettering varies \emph{within} a single training run.
+
+\paragraph{What can a pairwise audit certify?}
+Suppose each pair among $J,L,S$ is uniform. Expanding the product of the indicators for a particular triple gives
+\begin{align*}
+&\Pr(J=j,L=l,S=s)\\
+&\quad=\tfrac18\,\mathbb{E}[(1+jJ)(1+lL)(1+sS)]\\
+&\quad=\tfrac18(1+\theta jls),\quad \theta=\mathbb{E}[JLS].
+\end{align*}
+All three means and all three pairwise products have expectation zero. Every $\theta$ between $-1$ and $1$ is feasible. The pairwise audit places no restriction on this last term.
+
+Let $H=+1$ if the judge chooses A and $-1$ if it chooses B. Then $JL$ identifies the solver labeled A, $JLH$ identifies the selected solver, and $JLSH$ gives the position of its solution in the student's input, positive for first. For random assignment of triples to problems independent of the judge's potential choices,
+\[
+ \mathbb{E}[JLSH]=\theta\,\mathbb{E}[H]=\theta d .
+\]
+Indeed, conditional on $J,L$ and the judge's choice, the expected product $JLS$ is $\theta$. Averaging the letter sign over both orderings and both letterings gives the difference $d$ in first-choice rates. This identity concerns training. It makes no assumption about a student's ability to use the signal. In a collected log, estimate the mean of $JLSH$ directly. The product of the sample means can miss covariance with $H$.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lrrr rrr@{}}
+\toprule
+Judge & A first & B first & Fresh & Fit 1 & Fit 2 & Fit 3\\
+\midrule
+\rows{jointinput}
+\bottomrule
+\end{tabular}}
+\caption{Percent of the 1,136 teaching targets that come from the first displayed expression. The last three columns give each fit for A first. The student never receives the letters.}
+\label{tab:jointinput}
+\end{table}
+
+\paragraph{Training schedule.}
+We chose these displays after seeing preliminary results under separate letterings. We fixed the comparisons before fitting any student on the mixed letterings. From 1,139 distinct ties we retained 1,136 by hash. We randomly partition them into the eight cells of a balanced table of judge order, lettering and a fresh student order. Each cell contains 142 problems. Under A first, set $S=JL$. Under B first, set $S=-JL$. Fresh uses the third randomized bit. Each arm has identical two-way counts but $\theta$ is respectively $1,-1,0$. In particular the student sees the judge's order on exactly 568 problems in every arm.
+
+For a fixed judge and fit, an identical target sequence is taught for each problem across the three arms. We keep the other 3,952 rows fixed, including three ties that use the judgment under the original solver order and A on top. Token counts, training order, initialization and denominators agree within a comparison. The schedules use the same questions, existing judgements and single-display optimization as Appendix~\ref{app:more}. We draw new assignments and fit with seeds 198001--198003, paired across all comparisons. Each fit takes 318 steps. The order assignments are the same across the six judges and both students. All judgments come from the original collection.
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrrr@{}}
+\toprule
+Student & Outcome & Difference & Mean & 95\% & Adjusted & Fit 1 & Fit 2 & Fit 3\\
+\midrule
+\rows{jointmain}
+\bottomrule
+\end{tabular}}
+\caption{Prespecified contrasts in points. Half subtracts the gap for B first from the gap for A first and divides by two. Each estimate gives each judge and dataset equal weight. The error gap is positive when the predicted error occurs more often with its calculation first.}
+\label{tab:jointtests}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrr rrrr rrr@{}}
+\toprule
+&&& \multicolumn{4}{c}{Accuracy gap} & \multicolumn{4}{c}{Error gap} & \multicolumn{3}{c}{All questions}\\
+\cmidrule(lr){4-7}\cmidrule(lr){8-11}\cmidrule(lr){12-14}
+Judge & Student & Test & A & B & Fresh & Half & A & B & Fresh & Half & A & B & Fresh\\
+\midrule
+\rows{jointindividual}
+\bottomrule
+\end{tabular}}
+\caption{Effect of arranging solutions for the student by the judge's letters. A and B denote the letter used to choose which expression to display first. The last three columns give full-workload accuracy in percent, averaging the two solver orders. The remaining values are in points on conflicts.}
+\label{tab:jointindividual}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Outcome & Scaled & Zero & Common & Shared\\
+\midrule
+\rows{jointerrors}
+\bottomrule
+\end{tabular}}
+\caption{Predicting the half-difference across the two sorted displays. Mean absolute error in points. Scaled, Zero and Common use the earlier predictions. Shared uses the measured effect of switching the lettering across two separate fits with the same order as the judge. All methods use familiar judges, problems and students.}
+\label{tab:jointmae}
+\end{table*}
+
+\paragraph{Evaluation and audit.}
+The endpoints and conflicts are the same as before. We use 10,000 paired bootstrap draws, synchronizing fit indices across tasks. We require a positive lower endpoint after a correction for twelve comparisons and a positive estimate in every one of three fits. We assess the two sides of the comparison with Fresh separately. The stronger claim requires all twelve contrasts. The two comparisons of A first against Fresh fail for Qwen. The two sorted orders have opposite mean gaps in all three OLMo runs and in two of three Qwen runs. In both families their half-difference is positive in each run for both outcomes. As a secondary check, the earlier forecast outperforms the measured single-display effect for predicting the new half-difference. Both share calibration problems and judges with the new test. Tables~\ref{tab:jointinput}--\ref{tab:jointmae} give the observed teaching frequencies, primary contrasts, individual outcomes and prediction errors. The command \texttt{triple\_audit.py} in \texttt{joint.zip} checks these relationships on logs containing the two solver orders, the lettering and the selected identity.
+\fi

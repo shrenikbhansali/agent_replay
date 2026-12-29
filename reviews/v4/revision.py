@@ -144,6 +144,12 @@ def build(folder, dest):
         )
     elif paper == "branch":
         zs.append(folder / "lists.zip")
+    elif paper == "relay":
+        zs = [folder / "workflow.zip"] + [
+            folder.parent / "calculation" / (name + ".zip")
+            for name in ("channels", "relay", "chooser", "sequences", "joint",
+                         "order", "selection", "width")
+        ]
     else:
         assert paper == "calculation"
         zs.extend([folder / "selection.zip", folder / "chooser.zip", folder / "sequences.zip", folder / "order.zip", folder / "width.zip", folder / "joint.zip", folder / "relay.zip"])

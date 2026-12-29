@@ -1,0 +1,25 @@
+\begin{abstract}
+A judge picks one of two correct calculations. A teacher learns from the numbers in the selected calculation and produces worked examples for a student on different problems. We check every demonstrated step against an execution. Neither learner sees the judge's option letters. Yet swapping the letters reverses which position the final student favors when the proposals disagree. We find this in both teaching directions between OLMo and Qwen on GSM8K, SVAMP and TabMWP. Even problems with just one successful solution transmit the preference because the teacher passes verification more often in one order. Reshuffling the student's inputs after verification reduces the mean absolute effect on accuracy from 28.5 to 4.4 percentage points. Accuracy in the worse placement rises from 31.9\% to 42.9\%, while average accuracy falls by 0.4 points. We show why checking every pair of display variables can miss the dependence and how to count it directly in the demonstrations.
+\end{abstract}
+
+\section{Introduction}
+Suppose a model is learning to solve arithmetic problems with help from two proposed calculations. We shuffle the proposals, ask a judge which correct solution to teach, execute it and keep only the numbers. The resulting demonstration contains no option letter, no author name and no arithmetic error.
+
+Figure~\ref{fig:puzzle} shows what survives. A judge that prefers A can teach the learner to start with the first calculation. Randomizing the order \emph{before} asking the judge will not help if the learner inherits the same display. When both calculations work, the first subtotal alone can identify which position received credit.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/relay.pdf}
+\caption{Top, a judge that always picks A supplies different numerical steps under different letterings. Bottom, measured effects in a separate experiment. Entries are Qwen's accuracy with the correct calculation first minus its accuracy with it second, in points on GSM8K disagreements. We vary the judge's lettering and whether Qwen inherits its teacher's order.}
+\label{fig:puzzle}
+\end{figure}
+
+Now dismiss the judge. Have the learner teach another model on new questions. Verify every numerical step again. Does the old lettering still matter?
+
+On 247 GSM8K questions where only one calculation works, the final Qwen student gets 80.6\% right with the correct proposal first and 24.3\% with it second. Swap the letters at the start of the chain. The accuracies become 41.7\% and 68.6\%. When wrong, the student often computes the particular number implied by the other calculation. Neither proposal states that number as a numerical literal.
+
+We investigate three questions. First, does the dependence travel through which examples the teacher supplies, or through how those examples are paired with inputs? Second, what does an independent shuffle protect, and what does it cost? Third, could an audit of the logged display orders detect the resulting preference?
+
+The answer to the last question is particularly important for collectors. We give three training sets with identical replies and identical pairwise counts of all display variables. They teach quite different preferences. A direct count of the demonstrated positions distinguishes them.
+
+We study a setting in which a shortcut has an observable consequence beyond copying a number. Choosing a proposal by position and then executing it is enough to generate the mistakes we measure. We make no assumption that a model could recognize which proposal is right. Our goal is to isolate what the collection process teaches, including when the answer key rules out every incorrect demonstration.

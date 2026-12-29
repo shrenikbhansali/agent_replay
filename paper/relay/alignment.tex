@@ -1,0 +1,41 @@
+\section{What pairwise balance can miss}
+\label{sec:views}
+
+It is tempting to check whether solvers appear first equally often for each model, or how frequently the models see the same order. Even checking every pair of order variables can miss a perfect association.
+
+\paragraph{Three bits.}
+Consider the one-generation setting. Let $J,S$ be $+1$ when solver 1 appears first for the judge and student, respectively, and $-1$ otherwise. Let $L$ be $+1$ when A appears first for the judge, and $-1$ otherwise. Randomize the solver and letter order independently on each tie. Now display the solution formerly labeled A first for the student, without displaying the letter itself. This makes $S=JL$. Neither the student nor its demonstration contains the hidden letter.
+
+Each pair among $J,L,S$ is uniform. The same is true if we put B first or randomize the student's order independently. But if the judge always picks A, the learner gets first-position demonstrations 100\%, 0\% or 50\% of the time, respectively.
+
+\paragraph{An audit of the actual signal.}
+Write $H=+1$ for a choice of A and $-1$ for B. Then $JLH$ is the chosen solver and $JLSH$ is $+1$ precisely when the chosen proposal comes first for the student. A collector who logs the selected solver and the learner's order can compute this last sign directly. The marginal or pairwise distributions of the three input bits place no restriction on $\mathbb E[JLS]$ (Appendix~\ref{app:joint}).
+
+When collection draws a fresh student order after acceptance, independently of the demonstrated reply, its expected sign is zero for each retained example. This applies to a single success as well. The statement concerns training associations. A finite sample need not be balanced and a model can prefer a position for other reasons.
+
+\begin{table}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Student & Gap & A first & B first & Fresh & Half & Interval\\
+\midrule
+\rows{jointsummary}
+\bottomrule
+\end{tabular}}
+\caption{Both letterings occur within each training run. Gaps in points, averaged over six judges and three tests. Half is (A first $-$ B first)/2 with an interval adjusted for twelve contrasts.}
+\label{tab:jointsummary}
+\end{table}
+
+
+\paragraph{Six real judges.}
+We mixed both letterings within each training run. We used 1,136 ties with exactly 284 observations per cell in \emph{every} pairwise table, changing no replies between display rules. In addition to Mistral and OLMo we used Phi-4, Granite 3.3, Qwen3 14B and Gemma 4 12B \citep{phi,granite,qwen,gemma}. For each judge, each of the two student families and each display rule we trained three students.
+
+For Mistral, the chosen solution comes first 83.6\%, 16.4\% and 49.6\% of the time under A first, B first and independent assignment, respectively. Table~\ref{tab:jointsummary} shows that sorting by the hidden letters in opposite directions reverses both students' average accuracy gaps. The stronger prediction that independent placement lies between the sorted orders fails. Only ten of twelve contrasts pass. In Qwen's third run the independent gap exceeds the A-first gap on both accuracy and specified mistakes.
+
+\paragraph{How much to expect from a new judge.}
+In a separate one-display experiment we fixed the letter order throughout a run. Let $d$ be the difference between the judge's first-choice probabilities under \textsc{ab} and \textsc{ba}. We measured the effect $C_{\max}$ of always teaching the first versus the last successful solution, separately for each student and benchmark. Scaling this calibration by $d$ assumes linear transfer and ignores which questions change.
+
+We recorded $d C_{\max}$ for four further judges after seeing their choices and before training students on them. Its mean absolute errors on the 24 comparisons are \seqAccuracyMAE{} points for accuracy and \seqErrorMAE{} for mistakes. A common $d$ across judges gives \seqAccuracyCommon{} and \seqErrorCommon{}. This is prediction on familiar problems and students. A cheaper estimate using only choices with A above B incurs less regret when picking the least affected judge (Table~\ref{tab:predicttests}). The six pairs of new judges repeat across benchmarks and students. We have no test of forecasts on new tasks or two generations.
+
+\paragraph{Cost.}
+Crossing both fixed letterings with retaining, reversing or independently drawing the student's display gives 216 fits. On the original disagreements the average absolute $T$ falls from \orderAccuracyAbsSame{} to \orderAccuracyAbsFresh{} points with independent shuffling. But across all questions accuracy also drops, by 0.27 points under \textsc{ab} and 0.43 under \textsc{ba}. The largest loss is 2.65 points. The primary comparison in Section~\ref{sec:teaching} concerns sensitivity, with no guarantee of improved accuracy.

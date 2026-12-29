@@ -1943,3 +1943,20 @@ The grade supplement reconstructs 158 panels from 416 grade files. The first com
 The 12 new fits compare the recorded training displays with the same passing solutions in reverse order and the same replies. With [OLMo](results/v4/pass_length/o37_3.json) and [Qwen](results/v4/pass_length/qwen3_3.json), the differences between signed order gaps are +23.31 [11.3, 34.8] and +30.21 [17.6, 42.1] points for 256 new lists. Reducing the same lists to pairs gives −2.86 [−20.3, 13.3] and −0.26 [−10.5, 10.2]. The paired differences are +26.17 [13.3, 39.1] and +30.47 [18.5, 42.9]. These are two-sided 98.75% intervals. All three fits support the direction of each primary comparison. The full-list effects persist on 149 problems eligible for strict grading (+19.91 and +31.54).
 
 Reversing the passes in training costs 16.02 and 18.75 points when the successful proposal comes first and gains 7.29 and 11.46 when it comes last. Mean full-list accuracy changes by −4.36 and −3.65 points. The original 640-list study failed its joint test. The narrower follow-up changes the distractors, distances and context length together. This test holds replies fixed. It cannot identify a judge's motive or prove that the same mechanism occurs in a deployed system.
+
+### 29 December, 18:24 UTC. Separate choice among ties from acceptance on single successes
+
+After the [first two reviews](reviews/v4/calculation/) we added the two missing combinations of the final student's order assignments. [Prespecified contrast](prereg/v4_relay_channels.md) at `39a16d5d`, [analysis and checks](results/v4/relay_channels/), [anonymous arrays](paper/calculation/channels.zip), [manuscript](paper/relay/relay.pdf). ICE jobs 8071992 through 8072123 include 24 fits (19 H100 and 5 H200), 24 independent grades and one replay. All 49 completed. Incremental GPU time was 3.503 hours, with all 6,364 v4 submissions terminal and 1,463.682 v4 GPU hours including old failures, cancellations and timeouts. The [job log](results/v4/jobs.csv) preserves every submission.
+
+Among 768 single successes per teacher, granting credit only when the teacher generates the entire valid trace changes the composition of the survivors. After trimming, 1,651 of 2,577 under AB versus 1,145 of 2,683 under BA demonstrate the first solution. The independent shuffle fixes the order association in expectation. It leaves the selected questions and replies unchanged within each history.
+
+| Student order drawn again on | Mean signed accuracy effect | Mean signed specific-error effect |
+|---|---:|---:|
+| Neither category | 28.47 | 21.11 |
+| Ties | 6.03 | 4.15 |
+| Single successes | 20.32 | 13.79 |
+| Both | −0.64 | −0.45 |
+
+All values are percentage points, with equal weight per direction and test. Redrawing ties reduces the signed accuracy effect more in all 18 direction, task and fit comparisons. The joint prediction fails. Only one comparison passes with OLMo teaching Qwen and two with Qwen teaching OLMo. Both categories can carry position information. Their average marginal reductions of 21.7 and 7.4 reflect frequency, strength of association and the choice of split for the interaction.
+
+Taking the magnitude before averaging fits gives 28.47 to 4.37 for accuracy and 21.11 to 3.11 for the specified mistake. All 18 comparisons shrink on both outcomes. For the lower of the two fixed placements, accuracy improves in 32 of 36 comparisons and rises from 31.94 to 42.87 percent. The higher falls from 60.41 to 48.67. Average accuracy moves from 46.18 to 45.77. Ordering by correctness needs a key. The lower value measures robustness under stress.

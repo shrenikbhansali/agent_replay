@@ -1,0 +1,34 @@
+\section{Scope}
+\label{sec:scope}
+
+\paragraph{Free explanations.}
+When students can ignore the proposals and write their own explanations, we find smaller effects. Under matched Mistral exchanges on explanation targets, estimated accuracy effects range from \seqProseRange{} points. Two of six comparisons pass, both for OLMo. Training examples, output requirements and practice all change. This is a different one-generation regime. It cannot establish that free explanations prevent transmission.
+
+\paragraph{Released solution lists.}
+Is the display of a selected solution consequential outside our arithmetic experiments? We use 2,048 public OpenMathReasoning GenSelect lists \citep{omr}. On 690 lists, reversing the order of passing solutions among their own slots changes the position of the recorded solution. The model always learns to reproduce the same text. Unlike in our arithmetic tests, it can copy a complete answer. Indeed these models copy one of the candidates almost all the time.
+
+In our first test on 640 lists with a unique passing solution, the signed gap between success first and success last dropped in all three Qwen fits but only one OLMo fit. The larger apparent changes on longer lists led to a paired test on 256 new problems.
+
+With three new fits, the original minus reversed gap is 23.3 and 30.2 points for OLMo and Qwen on full lists. Remove all but one distractor on each problem. The differences become $-2.9$ and $-0.3$ points. The paired changes pass in both families. Reversing the training order also costs 4.4 and 3.6 points in accuracy averaged across placements on full lists. This is a test of display dependence in generative selection. It changes the distractors, length and distance together, and involves no judge relabeling.
+
+\section{Related work}
+
+\paragraph{What judges teach.}
+Judges respond to position \citep{judge,judgelm,injection}. In multiple-choice tasks, models can favor particular option identifiers \citep{optionIDs}. A proxy judge can inherit a preference for its teacher's responses \citep{proxyjudge}. \citet{subliminal} transmit an animal preference through binary choices and repeat the judgment procedure in a second round. Here the judge leaves after the first round. The next model receives only checked arithmetic. Its role changes from learner to sole source of demonstrations.
+
+\paragraph{Which solution to imitate?}
+STaR and ReST$^{\mathrm{EM}}$ train on generated solutions that pass answer checks \citep{starself,restem}. Verification may score solutions \citep{gsm} or steps \citep{processsteps}. In generative selection, a model can receive reward for any passing proposal \citep{bestnrl}. A collector choosing one solution for imitation adds a decision even when the verifier is indifferent. We change this decision and isolate the contribution of pairing while fixing the demonstrations.
+
+\paragraph{What can transfer through numbers?}
+Even seemingly unrelated numbers can transmit preferences \citep{schrodi,cloudtrans,transpretrain}. Here the cue is observable. The numbers identify a proposal, making its position a potential shortcut \citep{shuieh,spurious}. \citet{liusiepermutation} distill decisions averaged over permutations. In retrieval, \citet{exchangeable} shuffle contexts while holding an answer fixed. We test what happens when the demonstration itself depends on the shuffle, then intervene on the order seen by a different model.
+
+
+\section{Conclusion}
+
+Checking every number can still leave a learner with a reason to trust one position. Audit the examples that actually reach training. Count where the demonstrated calculation appears separately on ties and single successes. Reassign positions after acceptance to test dependence, keeping replies fixed. Report the losses on the formerly favored side as well as the gains on the other.
+
+\section*{Limitations}
+We study verified numerical traces with visible candidate expressions, one judge prompt, two learner families and low-rank adaptation. A model can choose by position and then execute a calculation competently. We do not identify an internal decision or establish that the model can verify its own answers. We selected a sensitive judge, enriched the training pool for ties and reused questions in follow-ups. Three runs give little information about training variability. We cannot estimate the prevalence of these conditions in deployed systems.
+
+\section*{Ethical considerations}
+We use public benchmarks and open-weight models. Prior exposure and overlap are possible. We release anonymous grades and order records without questions or generations. We use bounded arithmetic parsers. Language models assisted with code, writing and review.

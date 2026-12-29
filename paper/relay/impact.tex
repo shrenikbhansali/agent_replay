@@ -1,0 +1,99 @@
+\section{Two ways to teach the same preference}
+\label{sec:channels}
+
+The judge saw two valid calculations on every question it decided. Does the second transition also need a choice between two successes? Consider a teacher that tries the first calculation on every problem. On a tie it will choose the first one. Where just one calculation works, it will tend to pass the verifier when that calculation is first. Among surviving examples the student can learn the same rule from either population.
+
+\begin{table}[t]
+\tabhead\tight
+\begin{tabular}{@{}llrr@{}}
+\toprule
+& & \textsc{ab} & \textsc{ba}\\
+\midrule
+Pass filter & Correct first & 73.3 & 50.7 \\
+(singles) & Correct second & 39.8 & 66.1 \\
+\midrule
+Taught first & Ties & 89.4 & 23.9 \\
+(Linked) & Singles & 64.1 & 42.7 \\
+\midrule
+Taught first & Ties & 49.6 & 49.1 \\
+(Independent) & Singles & 48.6 & 49.2 \\
+\bottomrule
+\end{tabular}
+\caption{At the second transition, in percent. The first block conditions on where the teacher sees the successful calculation. The others ask where the learner sees the calculation supplying its target, among retained examples. We pool counts over fits and teacher families.}
+\label{tab:accepted}
+\end{table}
+
+\paragraph{What the filter accepts.}
+There are 1,036 distinct ties and 768 single successes in the second pool. On singles the available successful solution is identical across histories. Across the two teachers and three fits, the correct proposal was first on 2,274 attempts and second on 2,334. Under \textsc{ab}, 1,667 and 929 attempts passed respectively. Under \textsc{ba}, 1,154 and 1,542 passed. These differences survive batch trimming (Table~\ref{tab:accepted}). Counting choices on ties alone overlooks the second source of supervision.
+
+\paragraph{Auditing the survivors.}
+On a single success, let $q$ be the probability that the correct solution appears first in the teacher's input. Let $a_1$ and $a_2$ be its acceptance rates when the solution appears first and second. If we share the display, the fraction of accepted demonstrations in position one is
+\[
+ r=\frac{q a_1}{q a_1+(1-q)a_2}.
+\]
+For an exactly fair shuffle the signed imbalance $2r-1$ equals $(a_1-a_2)/(a_1+a_2)$, provided at least one rate is positive. The collector need never choose between two successes to create it. In our logs, pooling the two teachers under \textsc{ab} gives $1{,}667/2{,}596=64.2\%$ before trimming.
+
+The formula describes an association in the data. It does not predict how much the learner will use it. In particular, a single success offers evidence for which proposal is correct. On a tie the correct final answer supplies no such distinction. We test these sources separately.
+
+\paragraph{Which association matters more?}
+After observing the end conditions, we fixed an additional test before fitting 24 more students. Within each history take the same demonstrations and redraw the order on just the ties or just the single successes. Every redrawn item receives exactly the order it had under Independent. Denote the effects by $T_{ij}$, with $i=1$ for redrawing ties and $j=1$ for redrawing singles. Thus $T_{00}$ is Linked and $T_{11}$ is Independent.
+
+Average the change from redrawing ties across both choices on singles,
+\[
+ U=\tfrac12(T_{00}-T_{10}+T_{01}-T_{11}).
+\]
+Define $V$ for singles by interchanging 01 and 10. These give an exact allocation of the observed reduction, $U+V=T_{00}-T_{11}$. It splits any interaction equally. Neither contribution measures an effect per example. There are more ties, and their initial association is stronger.
+
+We predicted $U>V$, or equivalently $T_{01}>T_{10}$. This comparison involves only the two new conditions. It does not use the already observed reduction as evidence. It tests how much the final student depends on the placement of each class of examples, holding the teacher's acceptance decisions fixed.
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lll lrrrr rr r@{}}
+\toprule
+&&&& \multicolumn{4}{c}{Which orders are redrawn?} & \multicolumn{2}{c}{Contribution}\\
+\cmidrule(lr){5-8}\cmidrule(lr){9-10}
+Teacher & Student & Test & Outcome & None & Ties & Singles & Both & $U$ & $V$ & $U-V$ and interval\\
+\midrule
+\rows{contrast}
+\bottomrule
+\end{tabular}}
+\caption{Separating choice among valid solutions from filtering single successes. Entries are effects $T$ and differences in percentage points. The last column compares the two new conditions. The 99.17\% intervals adjust for six comparisons per outcome.}
+\label{tab:channels}
+\end{table*}
+\input{hybrid}
+
+\section{What the second shuffle protects}
+\label{sec:reliability}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.94\linewidth]{figures/fits.pdf}
+\caption{Each segment joins two training conditions for the same student family, data and seed. Labels on the left identify the final student. Each row group shows three fits. Signed effects $T$ in percentage points, with zero marking no interaction with the initial lettering. Some effects cross zero. All move closer to it.}
+\label{fig:fits}
+\end{figure*}
+
+\paragraph{Cancellation across runs.}
+A collector may train only one student. Averaging signed effects across runs can hide dependence in that student. To check for this possibility we took absolute values \emph{before} averaging over fits. By this measure the second shuffle reduces the accuracy effect from 28.5 to 4.4 points and the error effect from 21.1 to 3.1. The magnitude falls in every one of the 18 paired comparisons on both outcomes (Figure~\ref{fig:fits}). Some individual residuals are nearly ten points. We have evidence of attenuation and no equivalence test for disappearance.
+
+\paragraph{The worse placement improves.}
+For each student, history, test and fit, take the lower of the two aggregate accuracies, with correct first throughout the test or correct second throughout. Averaged over 36 such comparisons the lower accuracy rises from 31.9\% to 42.9\%, with gains in 32 comparisons. The higher one falls from 60.4\% to 48.7\%. This explains how a large change in sensitivity can coincide with little change in the average. These are stress tests. Arranging a test by correctness requires the answer key.
+
+\paragraph{Switching the entire calculation.}
+Changes in accuracy and specific mistakes might involve different questions. We also count a stringent event. On a single question the \textsc{ab} student must produce the entire correct sequence with the successful proposal first, and the entire competing sequence after swapping the proposals. The \textsc{ba} student must do the reverse. Both therefore compute the right answer and the exact predicted mistake, under opposite placements. With Linked we observe \relayPathAlong{} such cases in \relayPathTotal{} opportunities, against \relayPathOpposite{} in the mirror direction. Under Independent the counts are \relayPathFreshAlong{} and \relayPathFreshOpposite{}. These are descriptive checks. Questions repeat across student families and fits.
+
+\section{Can pairing alone transmit the effect?}
+\label{sec:judge}
+
+The independent shuffle isolates a change in the student's input. It cannot tell us what would happen if we kept all teaching replies fixed \emph{between letterings} as well. The two teachers could accept different problems or write different steps. We address this with a separate matched experiment.
+
+Suppose the judge always chooses A. Show it both orders of the proposals. Under either lettering we will teach each numerical reply exactly once. The only change is which displayed input gets which target. A judge with more complex preferences can change the collection of replies itself. We therefore compare the two collections on every question, counting repeats.
+
+\paragraph{One transition.}
+In our earlier experiment on all 5,088 training questions, Mistral exchanges the replies on \matchMistral{} questions while preserving the collection. Consider two additional histories. Switch the lettering only where the collections agree, or only where they differ. Each exchange comparison now fixes every reply in an update. Averaging the exchange effect over the two backgrounds gives \frontMistralSame{} points on accuracy (Appendix~\ref{app:chooser}).
+
+Only four of six comparisons pass the adjusted accuracy and specified-error tests, three for OLMo and one for Qwen. With OLMo 3.1 32B as judge none pass. The one-generation matched experiment alone falls short of our criterion of two datasets per student, even for Mistral.
+
+\paragraph{Two transitions.}
+Retain 1,664 problems with matching reply collections for the first round, including 514 exchanges. For the second round require both teachers to pass in both displays and produce the same collection. This keeps only 330 to 432 of the 1,036 ties per fit. A retained single success contributes exactly the same input--reply pairs in both histories. Only the ties can change pairings.
+
+The final gap again changes sign on every test in both directions. Effects on accuracy range from \seqChainRange{} points, with all six comparisons passing for both accuracy and specified mistakes. This establishes sufficiency on a selected subset. Differences in training size, practice and the filter preclude using the two chains' effect sizes to estimate the contribution of matching.

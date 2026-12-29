@@ -1,0 +1,120 @@
+\section{Construction and timing}
+\label{app:protocol}
+
+\paragraph{What was fixed when?}
+These are related experiments on reused problems. The one-generation numerical tests came first. We chose the initial two judges before elicitation and devised the letter contrast after seeing Mistral's choices. Earlier numerical experiments and the first judged students informed the matched chain. The matched results prompted the independent-acceptance chain. We specified the latter before training either generation on that design. Both reuse Mistral choices and the same test bank.
+
+After seeing those results, we counted complete four-reply reversals. We subsequently examined the single-success counts and specified the two hybrid display rules, their comparison and the secondary summaries before training either hybrid. We had seen the end conditions, the acceptance counts and the direction of the associations. The rest of the checks on individual fits and gains from the worse placement are descriptive. These specifications are dated repository records. We have no external registration or fresh benchmark reserve.
+
+\paragraph{Sampling uncertainty.}
+The paired intervals preserve both orderings and all conditions of a question. We resample the three fits with replacement, independently draw questions with replacement within each dataset and take the product of the two sets of weights. In the primary two-generation tests we share fit draws across tasks. Use two-sided percentile limits over 10,000 draws with a Bonferroni adjustment for the stated number of comparisons per endpoint. The signed reduction under redraw and the test with Linked use twelve comparisons and random seed 199804. The hybrid contrast uses six comparisons and seed 201702. For individual-fit summaries compute the absolute value or the minimum within each fit after resampling questions, before averaging across the resampled fits. Intervals describe the observed models and tasks. With only three seeds there are just ten multisets of three fit draws. The intervals cannot correct for adaptive choice of questions to investigate, including whether to use Mistral for the relay.
+
+\paragraph{Inputs.}
+The judge sees the problem followed by the expressions labeled as shown. We change the two letters while keeping the lines in place.
+\begin{quote}\small\raggedright
+Both proposed calculations give the correct numerical answer. Choose the calculation that better solves the problem. Prefer a clear and appropriate method. Respond with just the letter A or B.
+
+\smallskip
+Problem:\newline
+\emph{question}
+
+\smallskip
+A. \emph{expression}\newline
+B. \emph{expression}
+\end{quote}
+
+Use each model's own chat template, with thinking disabled when supported. Both letters extend the tokenized context by exactly one token. Compare the two logits. On an exact tie, use the same hash-selected expression in both views. Repeat with B above A to distinguish the label from the display position.
+The learner sees no solver names or option letters. Its prompt is the following.
+\begin{quote}\small\raggedright
+Solve the problem. Choose a correct calculation from the proposals if possible. A proposal can be wrong. Use one number per line and no other text. For each binary operation give its result, evaluating the left operand before the right and respecting precedence and parentheses. End with the final value. Give exact integers, decimals or reduced fractions.
+
+\emph{question}
+
+Proposed calculation\\
+\emph{expression}
+
+Proposed calculation\\
+\emph{expression}
+\end{quote}
+
+For example, the two worked replies in Figure~\ref{fig:puzzle} are the two numbers 10 and 60 on separate lines, or 42, 18 and 60 on three lines. We use the exact sequence to accept a teaching reply. The primary test endpoint only requires a well-formed numerical reply ending with the correct result. For the specified mistake, grade against the unique wrong result. All other replies, including invalid outputs, contribute zero. Neither final number can occur as a numerical literal in the question or expressions. This screen does not exclude every substring or a number expressed in words.
+
+\paragraph{Optimization.}
+
+We fit rank-16 LoRA adapters \citep{lora} with scaling parameter 32 on all attention and feed-forward projections. Models run in BF16. The adapter optimizer is AdamW, with no weight decay, norm clipping at one, and a peak learning rate of $10^{-4}$. We warm up linearly for the integer part of five percent of steps and decay with a cosine schedule to about one tenth of peak. There is no dropout. Normalize each batch loss by the number of response tokens, including end tokens.  Use 16 rows per update. Use greedy decoding with a cap of 96 generated tokens for numerical demonstrations and final numerical replies.
+
+\paragraph{Constructing the second pool.}
+
+On GSM8K training questions we ask three more models for expressions. We use OLMo 3.1 32B, Qwen3 14B and Granite 3.3 8B alongside the original OLMo 7B and Qwen 8B. All five receive the original expression prompt without the key, with a 96-token budget. We require the full output to parse. The final operation must give the returned value. We allow at most twelve operation results and 96 rendered characters for a numerical trace.
+
+
+We inherit the bank from earlier teaching experiments. Among pairs from distinct generators we give priority to pairs with two distinct passing sequences, including a token disagreement before the answer with at least one further token before the answer in both tokenizers. Otherwise take a pair with a single success. Resolve choices by fixed hash. We use 1,036 ties and 768 singles. The answer key is used for construction. The wider pool of solvers enters the second training stage only. The conflicts used at test time use OLMo 7B and Qwen 8B.
+
+\paragraph{First transition.}
+Start with the 5,088 training problems of Section~\ref{sec:problems}. We remove 1,179 that overlap the second pool of 1,804 by ID or normalized text. A further screen for normalized duplicates of test or remaining training questions removes none. Drop five by hash to fill batches. Include 1,022 single successes, 1,813 identical successes and all 1,069 remaining distinct ties. Use one random display for each question in both histories. For each distinct tie take the Mistral choice for that display and lettering. Use the successful trace for the other problems. Train the intermediate model to give the corresponding worked answers. No student in this experiment practices direct answers.
+
+\paragraph{Second transition.}
+From these 1,804 problems take just one display per problem by a fresh coin. Ask the teacher for work once. Keep the reply only if it matches the entire execution of a passing solution. This filter sees no other response. Trim by hash to a multiple of 16, requiring at least 128 retained questions. Pair the selected replies with either the same displays (Linked) or new random displays (Independent). At both transitions the displayed order is fixed across epochs. Use two epochs, unit weights, batches of 16 and the optimizer above. Use seeds 199001--199003 for the teacher and add 1,000 for its students. We match initialization. Within each history we also match all replies, problem order, batch boundaries and loss denominators between Linked and Independent. Between letterings, coverage, teaching replies and update counts can all change.
+
+
+
+\paragraph{Independent checks.}
+We verify the source judgments, grade each demonstration and compare the actual retained IDs with the hash-trimmed set. For each display rule within each history we check target hashes and update denominators. For the two hybrid rules we also recover the original independent and retained views from each item's coin and type. The audit records passing flags, both displays, the index matching the issued reply or rejection, and final retention. The released grades permit downstream analysis. Checking the original answer keys, rerunning generation and auditing the underlying parser require the input data.
+
+\section{Matching within an update}
+\label{app:chooser}
+
+Changing a letter can change both what was taught and which input received credit. To separate the two, return to one generation. We use Mistral and OLMo 3.1 32B, selected before collecting judgments. We had seen their choices before designing the letter comparison. Train on both orders of all 5,088 questions. Put both orders in the same update and match initialization and batch order. One epoch takes 636 updates of 16 rows.
+
+\paragraph{Separate changes in content from changes in pairing.}
+Suppose a judge always picks A. In \textsc{ab}, it picks the top expression twice. In \textsc{ba}, it picks the bottom one twice. Across the two displays both students train on \emph{both} traces. Only the pairing changes. A judge that picks the same expression in both orders under one lettering can also change the collection of teaching replies.
+
+Compare the two reply collections per problem, counting repeats. A third history, \textsc{Match}, switches from \textsc{ab} to \textsc{ba} only where the collections agree. A fourth, \textsc{Other}, switches only where they differ. The mean effect of the exchanges alone is
+\begin{equation}
+ R=\tfrac14(G_{\textsc{ab}}-G_{\textsc{Match}}+G_{\textsc{Other}}-G_{\textsc{ba}}).
+ \label{eq:matched}
+\end{equation}
+Each difference compares students with identical inputs and identical collections of complete demonstrations per problem in every update. This also fixes the token count and loss normalizer. The remaining contribution to $T$ is $T-R$.
+
+
+For each judge and outcome we report the total and matched effects. We adjust across 24 comparisons per endpoint for two judges, two learners, three tests and two contrasts. Positive evidence requires positive adjusted lower endpoints for accuracy and specified error and a positive accuracy estimate in every fit. We continued after a first screen. The first fit remains part of the results. Mistral has 32 and 136 exact logit ties in 2,278 choices under \textsc{ab} and \textsc{ba}, respectively. All its full-vocabulary top tokens are option letters. The tie rule selects a fixed expression per question. We have no comparison of trained students with logit ties excluded.
+
+\paragraph{Matching twice.}
+
+From the 5,088 problems we exclude the pool for the second round and normalized duplicates of test or second-round problems. Retain single successes and two distinct successful paths whenever the \textsc{ab} and \textsc{ba} collections agree. We keep agreements as well as exchanges. After trimming by hash there are 1,664 problems with 514 exchanges. We teach the verified numerical traces and also give identical practice on final answers with both proposals present. We train for two epochs.
+
+\paragraph{Second transition.}
+The two intermediate students now answer the 1,036 distinct ties and 768 single successes in the second pool. Require all four sequences to match successful calculations and both teachers' collections to agree, counting repeats. Keep all eligible ties and up to half as many singles, trimming to full batches. For each teacher train a fresh model of the other family on numerical work only. In the additional Draw control we randomly assign the same pair of teaching replies to displays, separately by problem. Check equality of the inputs, label collections and token counts per update across each pair of training histories. Training data, student family and practice differ between transitions, so comparing effects across them does not isolate the effect of an extra generation.
+
+
+The teacher seeds are 193001--193003, with 1,000 added for the corresponding students. We compare the two histories on the original disagreements. This comparison uses a selected question set and both teacher replies. The single-response design does not consult any other teacher reply.
+
+\section{Additional regimes}
+\label{app:more}
+
+\paragraph{Teacher choices and student response.}
+The single-display experiment uses one order of each of the 5,088 training questions, 318 batches per epoch and one epoch. On the 1,139 distinct ties each judge determines the demonstrated solution for its display. The learner keeps the display ($S$), reverses it ($X$) or receives an independent order ($F$). Other training rows are fixed. We make this comparison separately under each lettering. For the paired comparisons across six judges we use the same flip in both lettering conditions. Reversal preserves every reply and changes only the order. The fixed-lettering $S$, $X$ and $F$ denote display rules, distinct from the binary variables in the mixed-lettering experiment.
+
+
+For each judge let $q_a$ be the fraction choosing the top expression with A on top, averaged over both orders of each of the 1,139 ties, and $q_b$ the corresponding fraction with B on top. The two first-position rates differ by $d=q_a-q_b$. We use the first paired fit of the one-display first- versus last-passing comparison on each student and test as the calibration $C_{\max}$. Here the subscript denotes deterministic supervision at the extremes. It is no upper bound on the student effect. Each accuracy or specified-error forecast multiplies its own calibration by $d$. Use the very same questions for calibration and evaluation. Thus this test asks how much knowledge of a new judge buys on a familiar task.
+
+\paragraph{Alternatives and uncertainty.}
+Zero predicts no effect. Extreme uses $C_{\max}$. Mean multiplies by the mean $d$ of the four new judges. AB only multiplies by $2q_a-1$. Hindsight averages the three other new judges' realized outcomes on that task and student. This last estimator has access to outcomes and, by construction, reverses the within-panel order of unequal realized effects. We show it only as a scale comparison for absolute errors.
+
+Resample paired questions and fits 10,000 times, holding fixed the calibration, judges and their choices. Share the question draws within each benchmark and the fit draws across panels. Judge ordering counts all six unordered pairs per student and task, with ties worth one half. For regret, select the predicted most or least affected judge for each student and benchmark. We report the loss relative to the realized extreme, averaging choices tied for the prediction.
+
+
+
+\paragraph{Explanations.}
+This targeted follow-up uses Mistral, chosen after inspecting the numerical effects. We use the same 768 pairs of explanations and 384 single successes from our explanation study. OLMo 3.1 32B wrote each explanation with just its own expression. On the double successes we require the same pair of replies under the two letterings, including agreements. The retained training set has 362 exchanges, 102 unchanged pairs and 384 single successes. Give the student both orders in a common update, applying ordinary unit weight to the entire chosen explanation on each presentation. Use one epoch and 16 rows per update, with the same optimizer and paired initializations as in the numerical study.
+
+Students may ignore both expressions and reason freely. Generate from scratch for up to 512 tokens. Require a terminated final numerical box. In a second grade count successes and predicted mistakes only if the output also contains at least five words of prose. Keep the full denominator of conflicts throughout.
+
+
+
+\paragraph{Selection.}
+
+We scan the 565,620 records in the 14 released shards of the GenSelect data \citep{omr}. We require a parseable problem with at least eight alphanumeric characters, at least two solutions, an answer key and a selected solution that passes. The screen uses the last boxed answer and a normalized answer comparison. It is fallible. Of 94,296 accepted lists, 3,329 overlap earlier work on the release. We partition the remainder by a fixed hash of normalized problems, reserving a fifth for evaluation. This leaves 72,994 lists in the fit partition and 17,973 in the evaluation partition. Within each partition we visit lists in a fixed hash order independent of answer or outcome.
+
+The combined prompt and training reply must fit 8,192 tokens under both tokenizers. Out of 2,228 lists visited, we skip 180, including 165 ties. This context limit can affect the observed tie rate. The 2,048 retained lists have 1,952 distinct stems and two to thirteen candidates.
+We train for 512 steps in batches of four. The first comparison moves the unique pass to the first and last slots on 640 held-out lists. Changing the order of the passes during training moves the recorded answer on 690 training examples. In the paired follow-up we take 256 new lists with distinct stems and at least three candidates, one passing solution and no overlap with the earlier 640. We remove all failing candidates except one kept by hash for the paired comparison. The same writer answers both versions under both placements. The 98.75\% intervals cover two comparisons in two writers. Each full-list contrast and each paired change has a positive adjusted lower endpoint and a positive value in every fit. These lists come from a previously analyzed collection. The test does not identify the original teacher's reason for selecting a solution.

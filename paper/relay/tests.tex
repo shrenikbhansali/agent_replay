@@ -1,0 +1,51 @@
+\section{Two rounds of checked arithmetic}
+\label{sec:problems}
+\label{sec:teaching}
+
+\paragraph{Two proposals.}
+We ask OLMo 3 7B Instruct and Qwen3 8B \citep{olmo,qwen} independently for an arithmetic expression. Two evaluators check the proposals in rational arithmetic. A proposal succeeds if it reaches the answer key. It could do so for the wrong reason.
+
+Of 7,473 GSM8K training problems \citep{gsm}, 5,094 yield two usable expressions and at least one success. We drop six by hash for batching. Of the 5,088 remaining, 1,773 have a single success and 2,176 have two with identical numerical steps. In both cases we can teach a unique sequence of numbers. The other 1,139 require a choice.
+
+\paragraph{One intervention.}
+On these distinct ties, we tell a judge that both solutions succeed and ask it to choose a clear and appropriate method. We label the first expression A and the second B (\textsc{ab}). We repeat with the letters switched (\textsc{ba}), keeping the expressions in place. Take the more likely letter token, resolving exact ties by a fixed random expression per question. Each learner sees the problem and the two unlabeled proposals. They learn to write one number per operation, ending with the answer.
+
+In this follow-up we chose Mistral Small 24B \citep{mistral} because it had a strong effect in an earlier one-generation experiment. We fixed this comparison before fitting either generation. We reuse the earlier judgments and problems (Appendix~\ref{app:protocol}).
+
+\paragraph{Teach twice.}
+Start with a fresh OLMo 3 7B as teacher and Qwen3 8B as student. We also run the reverse direction. Each history uses one randomly ordered pair per training problem, with the same order across histories. Set aside the second pool and trim to full batches. Teach the first model on 3,904 problems. On the 1,069 distinct ties, the targets come from the first proposal \relayFirstAB\% of the time under \textsc{ab} and \relayFirstBA\% under \textsc{ba}.
+
+For the second pool we select pairs of expressions from five generators by correctness and a fixed hash (Appendix~\ref{app:protocol}). On 1,804 different problems, ask the teacher once for the numerical steps. Accept its response only if the entire sequence matches execution of a successful proposal. Each history can accept a different response or reject the question. Students receive \relayMin{} to \relayMax{} checked examples. Among retained ties, the first calculation supplied \relayMiddleAB\% of the demonstrations under \textsc{ab} and \relayMiddleBA\% under \textsc{ba}, pooling teachers and runs.
+
+Give the student its teacher's order (Linked) or shuffle again (Independent). Within each lettering, fix every reply, problem order, initialization and loss denominator. Train each learner from instruction weights for two epochs with rank-16 LoRA \citep{lora}, batches of 16 and unit token weights.
+
+\paragraph{Test on conflicts.}
+We identify disagreements before student evaluation. Exactly one proposal succeeds and the other yields a wrong number. Neither result occurs as a numerical literal in the problem or either proposal. This gives 247 of 1,319 GSM8K test questions, 181 of 1,000 SVAMP problems \citep{svamp} and 496 of 5,710 free numerical TabMWP development questions \citep{tab}. We ask for every result and generate greedily without vocabulary constraints. Accuracy requires a well-formed reply ending with the correct number.
+
+\paragraph{Measure.}
+For history $h$, let $G_h$ denote accuracy with the correct calculation first minus accuracy with it second, in percentage points on conflicts. Define
+\begin{equation}
+ T=(G_{\textsc{ab}}-G_{\textsc{ba}})/2 .
+ \label{eq:total}
+\end{equation}
+If placing the correct expression in the position formerly labeled A helps by ten points in both histories, then $T=10$. For the specified wrong number we reverse the sign of $G$. Positive effects then mean the student makes that mistake more often when its calculation is in the favored position.
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lllrr rr rr@{}}
+\toprule
+&&&\multicolumn{2}{c}{Linked}&\multicolumn{2}{c}{Independent}&\multicolumn{2}{c}{Linked $-$ Independent}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Teacher & Student & Test & Accuracy & Error & Accuracy & Error & Accuracy & Error\\
+\midrule
+\rows{relayest}
+\bottomrule
+\end{tabular}}
+\caption{A letter swap two generations earlier. Effects $T$ on accuracy and on producing the specified wrong number, in percentage points on conflicts. The last two columns isolate a change in the student's display while keeping its teaching replies fixed. Intervals adjust for twelve comparisons per outcome.}
+\label{tab:relayest}
+\end{table*}
+
+\paragraph{A break in transmission.}
+With Linked, the correct proposal's advantage flips sign on every test in both directions (Table~\ref{tab:relaylevels}). Reshuffling for the final student reduces $T$ in all six comparisons on both outcomes (Table~\ref{tab:relayest}). These are the two original tests. We required both outcomes on at least two datasets in each teaching direction. Each comparison uses three paired fits and 10,000 paired resamples of fits and questions. The same three fits in each direction supply all three test results. Both the Linked effect and the reduction have positive adjusted lower bounds and positive accuracy contrasts in every fit.
+
+Averaging the three fits first and then taking the magnitude in each of the six comparisons, the shuffle takes accuracy effects from \relayLinkedAccuracy{} to \relayFreshAccuracy{} points and error effects from \relayLinkedError{} to \relayFreshError{}. Mean accuracy on conflicts changes by \relayChange{} points. Individual changes range from \relayLow{} to \relayHigh{} across the twelve comparisons by task, direction and lettering. This average can conceal individual dependence. Section~\ref{sec:reliability} measures the magnitude in each fit separately, the measure we use in the abstract.

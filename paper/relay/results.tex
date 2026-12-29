@@ -1,0 +1,207 @@
+\section{Levels and checks for the final students}
+\label{app:student}
+
+Table~\ref{tab:relaybank} follows each set of attempts through filtering. Table~\ref{tab:relaylevels} gives the underlying correct-first and correct-second rates for each final model. In Table~\ref{tab:relaypaths}, a complete reversal requires all four replies under the two letterings and placements to match the execution of their corresponding proposals, including every intermediate result. We also report the opposite pattern.
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllr r rrrr rrrr@{}}
+\toprule
+&&&\multicolumn{2}{c}{Singles passed}&\multicolumn{4}{c}{Distinct ties}&\multicolumn{4}{c}{Single successes}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+Teacher & Fit & Letters & First & Second & Pass & Used & Linked & Fresh & Pass & Used & Linked & Fresh\\
+\midrule
+\rows{bank}
+\bottomrule
+\end{tabular}}
+\caption{Single successes passed out of attempts by position of the correct proposal for the teacher. The next two blocks count verified and retained demonstrations and how often their calculation appeared first to the learner before and after redrawing. Each fit attempts 1,036 ties and 768 singles.}
+\label{tab:relaybank}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrr rr rr rr@{}}
+\toprule
+&&&\multicolumn{2}{c}{\textsc{ab} Linked}&\multicolumn{2}{c}{\textsc{ab} Independent}&\multicolumn{2}{c}{\textsc{ba} Linked}&\multicolumn{2}{c}{\textsc{ba} Independent}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+Middle & Last & Test & First & Last & First & Last & First & Last & First & Last\\
+\midrule
+\rows{relaylevels}
+\bottomrule
+\end{tabular}}
+\caption{Accuracy on conflicts in percent, by position of the correct proposal. Last in the second column denotes the last student.}
+\label{tab:relaylevels}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllr rrrr rrrr@{}}
+\toprule
+&&&&\multicolumn{4}{c}{Linked}&\multicolumn{4}{c}{Independent}\\
+\cmidrule(lr){5-8}\cmidrule(lr){9-12}
+Middle & Last & Test & Cases & Correct & Wrong & A & B & Correct & Wrong & A & B\\
+\midrule
+\rows{relaypaths}
+\bottomrule
+\end{tabular}}
+\caption{Complete numerical replies. Correct and Wrong give $T$ in points for matching every step of the correct and incorrect proposal, respectively, using the error sign for Wrong. A and B count cases where \emph{all four} replies follow the position associated with the indicated letter. Each case is one question in one paired fit for one teaching direction.}
+\label{tab:relaypaths}
+\end{table*}
+
+
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lllrrrrr@{}}
+\toprule
+&&&& \multicolumn{2}{c}{Accuracy} & \multicolumn{2}{c}{Specified mistake}\\
+Teacher & Student & Test & Fit & Linked & Independent & Linked & Independent\\
+\midrule
+\rows{fits}
+\bottomrule
+\end{tabular}}
+\caption{The 18 individual experiments in Figure~\ref{fig:fits}. All differences are scored in percentage points. Each fit is evaluated on all three benchmarks.}
+\end{table*}
+
+\begin{table*}[t]
+\widerows
+\tabfit{\begin{tabular}{@{}llllrrr@{}}
+\toprule
+Teacher & Student & Test & Outcome & $|T_{00}|$ & $|T_{11}|$ & Paired reduction\\
+\midrule
+\rows{magnitude}
+\bottomrule
+\end{tabular}}
+\caption{Mean absolute effects across fits, with descriptive paired reductions and 99.17\% intervals. The reduction in absolute value differs from the original signed reduction in Table~\ref{tab:relayest}.}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llllrrr rrr@{}}
+\toprule
+Teacher & Student & Test & Outcome & Ties & Singles & Interaction & Fit 1 & Fit 2 & Fit 3\\
+\midrule
+\rows{decomposition}
+\bottomrule
+\end{tabular}}
+\caption{Contributions $U$ and $V$, interaction $T_{00}-T_{10}-T_{01}+T_{11}$ and individual fit values for $U-V$. Intervals are 99.17\%. Only the difference between contributions is the primary follow-up test.}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llllrrrrrr@{}}
+\toprule
+&&&&\multicolumn{2}{c}{Lower}&\multicolumn{2}{c}{Average}&\multicolumn{2}{c}{Higher}\\
+Teacher & Student & Test & Letters & Linked & Indep. & Linked & Indep. & Linked & Indep.\\
+\midrule
+\rows{placement}
+\bottomrule
+\end{tabular}}
+\caption{Accuracy in percent, taking the worse or better placement within each fit before averaging.}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llllrrr@{}}
+\toprule
+Teacher & Student & Test & Letters & Lower & Average & Higher\\
+\midrule
+\rows{bounds}
+\bottomrule
+\end{tabular}}
+\caption{Independent minus Linked in points for the lower, average and higher placement accuracies, with descriptive 95\% intervals.}
+\end{table*}
+
+\section{Comparisons and boundaries}
+The one-generation comparison fixes reply collections within each update for the matched effect. The second matched comparison also requires agreement of the two teachers' replies as collections. The free-explanation and public-list tests use different target formats. The intervals for these studies apply within each study.
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lllrr rr rr r@{}}
+\toprule
+&&& \multicolumn{2}{c}{Accuracy gap} & \multicolumn{2}{c}{Total effect $T$} &
+\multicolumn{2}{c}{Matched effect $R$} & All\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Judge & Student & Test & \textsc{ab} & \textsc{ba} & Accuracy & Error & Accuracy & Error & $\Delta$\\
+\midrule
+\rows{mainlabels}
+\bottomrule
+\end{tabular}}
+\caption{Changing the letters on the judge's screen. On conflicts, gaps compare correct first to correct second. Effects measure how much the former location of A helps the correct calculation or elicits the particular predicted mistake. $R$ compares pairs with the same teaching replies. Brackets give family-adjusted intervals. The last column gives the change in mean accuracy on \emph{all} problems (\textsc{ba} minus \textsc{ab}), averaged over orders. All entries are percentage points.}
+\label{tab:judge}
+\end{table*}
+
+\begin{table*}[t]
+\tabhead\tight
+\tabfit{\begin{tabular}{@{}lllrrr rr@{}}
+\toprule
+&&& \multicolumn{3}{c}{Final gap} & \multicolumn{2}{c}{Effect} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+Middle & Last & Test & AB & BA & Draw & Accuracy & Error \\
+\midrule
+\rows{chainfront}
+\bottomrule
+\end{tabular}}
+\caption{Matched teaching chains. The last student's accuracy gaps $G$ on conflicts for \textsc{ab}, \textsc{ba} and Draw. Effects $T$ in points on accuracy and the specified mistake, with intervals adjusted over six comparisons.}
+\label{tab:chainfront}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+&& \multicolumn{4}{c}{Estimation} & \multicolumn{3}{c}{Ordering} & \multicolumn{2}{c}{Regret}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-9}\cmidrule(lr){10-11}
+Outcome & Forecast & MAE & 95\% & Gain & 95\% & All & OLMo & Qwen & High & Low \\
+\midrule
+\rows{predicttests}
+\bottomrule
+\end{tabular}}
+\caption{Four new judges. Mean absolute error, difference from scaled forecast (positive favors scaled), pairwise ordering accuracy in percent and regret for choosing the highest and lowest effect. Errors and regret are in points. Intervals condition on these judges.}
+\label{tab:predicttests}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Measure & $S$ & $X$ & $(S-X)/2$ & $|S|-|F|$ & $|S|/2-|F|$ & Larger\\
+\midrule
+\rows{orderprimary}
+\bottomrule
+\end{tabular}}
+\caption{Directional tests across six judges, two students and three benchmarks. Adjusted intervals in brackets. Larger counts the cells out of 36 where $|F|$ exceeds $|S|$.}
+\label{tab:orderprimary}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Student & Test & AB & BA & Accuracy & Error & With prose & Error & Pass \\
+\midrule
+\rows{prosenew}
+\bottomrule
+\end{tabular}}
+\caption{Relabeling only the judge. Gaps on the original conflicts and their half-differences with adjusted intervals in points. With prose requires prose as well as the box. We use \seqProse{} paired fits with 30,000 resamples, adjusting over six comparisons for each endpoint.}
+\label{tab:prosenew}
+\end{table*}
+
+\begin{table*}[t]
+\widerows\tight
+\tabfit{\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+Writer & List & $D$ & 95\% & 98.75\% & Fit 1 & Fit 2 & Fit 3 & Exact & First & Last & Avg. \\
+\midrule
+\rows{trimcomparisons}
+\bottomrule
+\end{tabular}}
+\caption{Full lists and their reductions. $D$ is the gap under original training minus the gap under reversed training. Difference subtracts the effect on the pair from the effect on the full list. Exact uses the 149 problems eligible for strict rational grading. The final three columns give changes in accuracy from switching to reversed training. All entries are in points.}
+\label{tab:trimcomparisons}
+\end{table*}
+
+\paragraph{Checking the numbers.}
+\begingroup\raggedright
+The supplement supplies anonymous grade arrays and replay code. The \texttt{workflow.zip} driver trains and queries the teacher and student from locally supplied verified proposals, judgments and checkpoints. Its synthetic test checks assignment, filtering and batching on CPU. The original banks and generations are withheld. Start with \texttt{channels.py} in \texttt{channels.zip} for the four assignments, acceptance counts, magnitudes and lower accuracies. Use \texttt{relay.zip} for the original chain and \texttt{joint.zip} for the balanced controls and the audit of a new collection. The matched comparisons and additional regimes use \texttt{chooser.zip}, \texttt{sequences.zip}, \texttt{order.zip}, \texttt{selection.zip} and \texttt{width.zip}. The same problems recur across many contrasts. Individual interventions should not be counted as independent replications.
+
+\par\endgroup
