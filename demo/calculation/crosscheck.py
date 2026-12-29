@@ -60,3 +60,31 @@ for arms in [it.d.ARMS[:2], it.d.ARMS]:
                 atol=1e-8,
             ), (s, k)
     print("Student independent agreement", sum(map(len, official)))
+
+from v4 import digit_effects as de
+
+for n in (1, 3):
+    table = {k: rng.integers(2, size=(n, 6, 121, 2)) for k in de.READOUT}
+    x = dict(
+        grade={
+            arm: {k: z[:, j] for k, z in table.items()}
+            for j, arm in enumerate(de.ORDER)
+        },
+        masks=dict(zip(("s0", "s1", "conflict", "hidden", "use"), flags.T)),
+    )
+    r = e.summary("digit-o37-gsm", x, {}, 0)
+    for k in de.MAIN:
+        good = table[k]
+        if k.endswith("error") or k == "bad":
+            good = 1 - good
+        display = np.where(flags[:, 0], good[..., 0], good[..., 1])
+        reverse = np.where(flags[:, 0], good[..., 1], good[..., 0])
+        a = (display - reverse)[:, :, flags[:, 3]].mean(-1) * 50
+        lhs = a[:, 0] - a[:, 1] - a[:, 4] + a[:, 5]
+        assert np.allclose(r["questions"][k + "_H"]["fits"], lhs, rtol=0, atol=1e-8)
+        for j, arm in enumerate(de.ORDER):
+            rates = 100 * table[k][:, j, flags[:, 4]].mean((1, 2))
+            assert np.allclose(
+                r["full"][arm + "_" + k]["fits"], rates, rtol=0, atol=1e-8
+            )
+print("Verified the four within-teacher contrasts and all associated student rates.")

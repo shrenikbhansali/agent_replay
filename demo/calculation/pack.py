@@ -58,6 +58,7 @@ def read(study, tag):
         "line_stop",
         "numerical_headings",
         "inheritance",
+        "inherit_digit",
     ):
         directory /= "fits"
     folder = directory / tag
@@ -735,6 +736,67 @@ def students(m, pilot):
         )
 
 
+def digit_panel(m, pilot):
+    from v4.digit_effects import ORDER, READOUT
+    from v4.inherit_inputs import SEEDS
+    from v4.draft_check import NAMES
+
+    source = DOC / "inherit_digit"
+    if pilot:
+        if not (source / "results" / f"{m}_screen.json").is_file():
+            return
+    elif not any(
+        json.loads((DOC / "inheritance" / f"{who}_screen.json").read_text())["advance"]
+        for who in WRITERS
+    ):
+        return
+    advance = not pilot and any(
+        json.loads((source / "results" / f"{who}_screen.json").read_text())["advance"]
+        for who in WRITERS
+    )
+    stage = "all" if advance else "screen"
+    record = source / "results" / f"{m}_{stage}.json"
+    verify(record)
+    report = json.loads(record.read_text())
+    assert report["reader"] == m and report["stage"] == stage
+    assert report["analysis"] == verify(ROOT / "src/v4/digit_effects.py")
+    seeds = SEEDS if advance else SEEDS[:1]
+    data = defaultdict(list)
+    flags, ids = {}, {}
+    start = defaultdict(set)
+    cells = [NAMES.index(k) for k in READOUT]
+    for hist in ORDER:
+        digit = hist in ("JF", "JL")
+        study = "inherit_digit" if digit else "inheritance"
+        for s in seeds:
+            tag = f"{m}_{hist}_{s}"
+            scores, r = read(study, tag)
+            proof = DOC / study / "checks" / (tag + ".json")
+            assert verify(proof) == report["checks" if digit else "parent"][tag]
+            assert (r["reader"], r["arm"], r["seed"]) == (m, hist, s)
+            start[s].add(r["start"])
+            for t in TASKS:
+                assert ids.setdefault(t, r["panels"][t]["ids"]) == r["panels"][t]["ids"]
+                assert np.array_equal(
+                    flags.setdefault(t, scores[t + "_f"]), scores[t + "_f"]
+                )
+                data[t].append(scores[t][..., cells])
+    assert all(len(v) == 1 for v in start.values())
+    for t in TASKS:
+        x = np.stack(data[t]).reshape(
+            len(ORDER), len(seeds), len(flags[t]), 2, len(READOUT)
+        )
+        dump(
+            f"digit-{m}-{t}",
+            ORDER,
+            dict(grade=x, masks=flags[t]),
+            dict(
+                grade=(list(READOUT),),
+                masks=(["s0", "s1", "conflict", "hidden", "use"],),
+            ),
+        )
+
+
 def headings(m, pilot):
     from v4.head_math import ARMS, SEEDS, TESTS
     from v4.head_math_check import FIELDS
@@ -812,6 +874,7 @@ def pack(quick):
         alternative(m, quick)
         controlled(m, n)
         students(m, quick)
+        digit_panel(m, quick)
         headings(m, quick)
         if not quick or (DOC / "line_stop" / f"{m}_{n}.json").is_file():
             stopping(m, n)

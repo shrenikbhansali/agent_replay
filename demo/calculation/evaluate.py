@@ -892,6 +892,17 @@ def summary(key, x, book, draws, folder=HERE):
                 cells=2 if key.endswith("-add") else 6,
             )
         }
+    if kind == "digit":
+        from digit_effects import ORDER, READOUT, values
+
+        a = {
+            k: np.stack([x["grade"][arm][k] for arm in ORDER], axis=1) for k in READOUT
+        }
+        q, u = values(a, x["masks"]["hidden"], x["masks"]["s0"])
+        return {
+            "questions": estimates(q, replicates=draws),
+            "full": estimates(u, x["masks"]["use"], draws),
+        }
     if kind in ("student", "teach"):
         return transmission(x, kind == "teach", draws)
     if kind == "stop":
@@ -913,6 +924,17 @@ def summary(key, x, book, draws, folder=HERE):
         return instructions(x, t.startswith("long"), t, draws)
     if kind in ("one", "paired", "ordinary"):
         arms = ("p100", "p0") if kind == "ordinary" else ("forkF", "forkL")
+        from joint_sample import measures
+        from fixed_sample import measure
+
+        assert book["prompts"][:2] == ["work", "direct"]
+        joint = measures(x["prob"], arms)
+        same = measure(x["prob"], arms)
+        add("sample_display", same)
+        add("sample_display_unique", same, x["masks"]["unique"])
+        add("sample_eight", joint["eight"])
+        add("sample_four", joint["four"])
+        add("sample_distinct", joint["eight"], x["masks"]["unique"])
         r = [one(x, arms, j) for j in range(len(book["prompts"]))]
         direct_solved = np.prod([r[1][v] for v in ("F1", "F2", "L1", "L2")], 0)
         r[0].update(

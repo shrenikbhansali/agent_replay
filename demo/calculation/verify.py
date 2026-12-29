@@ -7,6 +7,9 @@ import json
 
 import evaluate
 import verified_answers
+import digit_effects
+import joint_sample
+import fixed_sample
 import numpy as np
 
 import arithmetic_language as language
@@ -288,7 +291,7 @@ def score_checks(allow_pilot=False):
                     )
                     <= 2 / 65535
                 )
-        elif kind in ("teach", "student"):
+        elif kind in ("teach", "student", "digit"):
             if kind == "teach":
                 assert x["masks"]["valid_first"].shape == (973,)
                 assert schema["arms"] == ["forkF", "forkL"]
@@ -301,7 +304,17 @@ def score_checks(allow_pilot=False):
                 assert (
                     x["masks"]["hidden"].sum() == dict(gsm=247, svamp=181, tab=496)[t]
                 )
-                assert schema["arms"] in (["F", "L"], ["F", "L", "RF", "RL"])
+                if kind == "digit":
+                    assert schema["arms"] == list(digit_effects.ORDER)
+                    ref = evaluate.read(f"student-{m}-{t}")
+                    for k, v in ref["masks"].items():
+                        assert np.array_equal(v, x["masks"][k])
+                    for arm, rates in ref["grade"].items():
+                        for k in digit_effects.READOUT:
+                            local = x["grade"][arm][k]
+                            assert np.array_equal(local, rates[k][: len(local)])
+                else:
+                    assert schema["arms"] in (["F", "L"], ["F", "L", "RF", "RL"])
             for d in x["grade"].values():
                 assert d["yes"].shape[1:] == (n, 2)
                 assert (d["yes"] + d["bad"] <= d["box"]).all()
@@ -374,6 +387,8 @@ def score_checks(allow_pilot=False):
             )
             if kind in ("teach", "student"):
                 count = len(inputs[f"teach-{m}-gsm"]["grade"]["forkF"]["yes"])
+            if kind == "digit":
+                count = len(estimates["questions"]["draft_H"]["fits"])
             if kind == "title":
                 count = len(estimates["cases"]["work_answer_C"]["fits"])
             if kind == "draft":
@@ -419,4 +434,7 @@ if __name__ == "__main__":
     check_extra()
     check_transmission()
     verified_answers.check_examples()
+    digit_effects.example()
+    joint_sample.example()
+    fixed_sample.example()
     score_checks(args.allow_pilot)
