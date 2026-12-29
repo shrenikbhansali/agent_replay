@@ -42,7 +42,7 @@ cmd = [
 # The six judge certificates used cpu-gnr. The quantile reductions can
 # differ by a last bit when NumPy selects a different CPU implementation.
 if a.cpu and a.tag.startswith(
-    ("chooser-", "fore-", "jlet-", "verify-chooser-", "seq-", "judge-")
+    ("chooser-", "fore-", "jlet-", "verify-chooser-", "seq-", "judge-", "letter-order-")
 ):
     os.environ.setdefault("SBATCH_CONSTRAINT", "cpu-gnr")
 if not a.cpu:
