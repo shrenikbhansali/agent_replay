@@ -1,0 +1,77 @@
+# Can correct demonstrations make a model worse at recognizing a correct answer?
+
+**30 December 2026 · Proposed lead for ACL v4 · Study design only**
+
+[Claude’s reassessment](reviews/v4/collection/ceiling/claude.md) · [Follow-up on the proposed direction](reviews/v4/collection/ceiling/discussion/claude.md) · [Diagnostic designs](reviews/v4/collection/ceiling/ALTERNATIVES.md) · [Nearby work](reviews/v4/collection/ceiling/PRIOR_ART.md) · [Original collection protocol](PAPER_V4_COLLECTION.md)
+
+## Decision
+
+I favor this question over leading with which rows to shuffle. The decisive observation would be that a model trained on **exactly the same verified solutions** loses accuracy in judging solutions one at a time when a shortcut was available during training. The consequence must also appear when the model writes its final answer with both proposals visible. The strongest version would show a loss relative to the original model at cue strengths measured in real collection.
+
+Claude prefers this direction and remains conditional on those results. The following is our synthesis. It changes the proposed pilot and keeps the useful natural-collection comparisons. **Hold all experiments pending the next campaign decision.** The 2,552-fit collection grid is an archived planning scenario. Its checker does not enumerate this proposal. No new model outcomes, approval to freeze confirmation or manuscript scores follow from this review.
+
+### Three different findings
+
+| Observation | What it supports |
+|---|---|
+| The writer follows a favored slot but its isolated ordering of good and bad solutions is intact. | A change in choice policy. Position sensitivity by itself is already well documented. |
+| The shortcut-trained writer ranks worse than the balanced writer, yet matches its original checkpoint. | The shortcut may limit what useful discrimination is acquired. There is no demonstrated loss of prior ability. |
+| The shortcut-trained writer drops below its own base, the balanced writer preserves performance, and the same mistakes appear in the actual task. | Evidence of lost discrimination on these interfaces with a measurable task cost. Test at natural cue strengths before making this the paper. |
+
+A student can copy almost every answer and still make a consequential choice. Claims about combining information need a different experiment. The [old program evidence](reviews/v4/outstanding/README.md) has only six comparisons with no exact matches among all four assisted outputs. Selecting those rows after generation cannot establish a general effect.
+
+## D0 · Decide if the question is measurable before fitting
+
+Use the [v2.1 enrollment and grading safeguards](PAPER_V4_COLLECTION.md#2-datasets-and-their-permitted-uses). Deduplicate all splits before assignment, isolate both Python interfaces and keep evaluation keys private. The following work uses **development only**. Keep main test outcomes, Omni-MATH, TACO transfer and the Gemma collector closed. A zero-fit screen still costs solver generation, teacher calls, probing and grading.
+
+1. **Check the source of the cue.** Generate accepted and rejected attempts using the same Granite 8B and Phi-4 14B proposals, random physical order and both teacher views. Audit Mistral Small 24B, OLMo 3.1 32B and Qwen3-14B without selecting a sensitive teacher. Record paired acceptance, actual first-slot share among retained singles, conditional rates by source and task, signed exposure per incoming problem, token weights, tie rates and identical replies. Separate label effects by crossing physical slot and index identity. Never treat an accidental within-bin imbalance as a stable rule. Require replication of conditional skews across independent banks.
+2. **Check the ranking task.** For each problem, draw two independent proposals from the **same** generator, separately for Granite and Phi. Use two prespecified evaluation banks or draw the second sample explicitly. One sample each from two generators is insufficient. Report all zero-, one- and two-pass counts. Keep both candidates intact. Measure the unadapted Qwen3-8B and OLMo 3 7B students’ isolated rankings and label-reversal agreement. Count independent problem clusters, including repeats across generators. Check how many conflicts remain among comparable complete answers. Check feasibility again before any transfer claim.
+3. **Check what can be learned from the sample size.** For a loss-of-ability study, require the lower uncertainty bound on base ranking to exceed chance by at least the predeclared smallest useful loss. Require room to measure an effect in the writing task as well. Set practical thresholds from workload consequences before seeing fitted outcomes. For example, with 20% conflicts and no change outside conflicts, a 0.5 pp gain over the full workload would require 2.5 pp on conflicts. This is arithmetic, not a planning assumption. D0 can measure conflict yield and base headroom. It cannot measure new refit variance. Use conservative bounds from earlier refits for feasibility and update them from the pilot before any lock.
+4. **Check the field premise.** [The retained two-candidate public sample](reviews/v4/collection/ceiling/PRIOR_ART.md) is only 0.76 pp above half, with rejected attempts unobserved. Audit a public pipeline through its training input, including post-filter permutations. State the actual serving order. If stable natural skews are weak, a small artificial mechanism test may be useful. Do not commit the full campaign on its strength.
+
+If base performance is near chance or paired support cannot resolve a useful change, pause the loss claim. Do not select an unusually easy subset or a different teacher after viewing outcomes.
+
+## P1 · A controlled test of learning
+
+Claude proposed 24 math fits. **I would spend six more fits to mirror the label intervention.** A single favored label could coincide with a pre-existing preference. Use one Mistral collection bank, both students, three paired training seeds and five arms. Start with MATH development. Repeat on APPS development only after the grader and pilot checks pass. The paired base checkpoints require evaluation only. One bank is a screen for a mechanism, never a replication across collections.
+
+For accepted singles, independently vary physical order and numeric label assignment. Both labels appear exactly once in every prompt. Keep the same questions, candidate texts, selected target bytes, loss masks, optimizer, initial weights, minibatch order and tokens under supervision across arms. Train on the solution itself with no answer index. Do not alter ties between arms. Regrade any transformation before allocation. A target referring to a displayed label would compromise the test.
+
+| Arm | Successful solution’s physical position | Label attached to it |
+|---|---|---|
+| N · balanced | Half first | Half 1, independent of position |
+| F · first | First | Half 1 |
+| Lst · last | Last | Half 1 |
+| I1 · label 1 | Same physical display as N | Always 1 |
+| I2 · label 2 | Same physical display as N | Always 2 |
+
+Within subject or interface and passing generator, hash-randomize groups of four. In N use each combination of passing position and passing label once per group. In F and Lst preserve N's left-to-right label sequence while moving the solution. In I1 and I2 preserve N’s candidate order and assign labels according to the table. Keep incomplete groups identical across arms and report actual realized strengths and intervention coverage. Pair the same assignment across optimizers and students. In replication, redraw the allocation independently by bank.
+
+**Why both label arms matter.** Each answer appears in exactly its N slot even when a label predicts success. Each label occurs first equally often across a complete group. If only F and Lst lose performance, diminished position variety remains plausible. If I1 and I2 learn the rule and also lose performance, physical variety alone is inadequate. This remains a controlled test of a training shortcut. It does not establish that public collectors routinely impose predictive labels.
+
+**First verify uptake.** On independent development pairs cross physical order and label assignment. Check whether adoption follows the intended cue when it moves, relative to N and base. Score both successful and failed adoptions over all eligible conflicts. Include neither and duplicate responses. If label manipulation fails to teach the label rule, the control is uninformative. Do not read it as evidence against a learned-shortcut account.
+
+## Independent measurements on the same items
+
+**Recognition without either cue.** Estimate a probability of passing for each proposal separately. Show only the task and one answer, with fresh context each time. Reverse the verbalizer mapping and use non-index words. Repeat under a frozen alternative prompt. Rank using the mean signed pass log odds, awarding half for exact ties on one-pass pairs. Report margins, both label mappings, ties, parse failures, score dispersion and changes in ranking relative to base. Use fixed easy valid and invalid fixtures to detect collapse of the binary interface. A common positive temperature change cannot reverse a ranking. Probe drift or noise still can.
+
+**Actual errors.** Independently ask each frozen writer to produce its best answer to the original task with both proposals present. Cross the two physical orders and both label assignments. Grade free replies by exact math checks or isolated execution. Primary use of the diagnostic is on the same, pre-student, same-generator conflicts. Also report all incoming problems at the specified serving order, absolute accuracy, corrections, regressions, fallback cost and pass coverage. Score the ordinary one-call interface separately from averaging repeated measurements. Selecting the higher isolated score would mechanically repeat the ranking result.
+
+**Do the two changes coincide?** For each cluster compare the change in isolated win credit with the change in the fraction of correctly graded writer responses across displays. Report joint losses and gains, the full paired transition table and concordance beyond a permutation that preserves generator, task and base difficulty. Compare to the same statistic between repeated N fits for a noise reference. Preserve clustering across arms, seeds and repeated problem IDs. Concordance helps connect the outcomes. It cannot prove mediation because hard examples can drive both.
+
+**Harder falsifiers.** Compare against a frozen content scorer with learned slot, label and source offsets, with and without length and completeness, fitted solely on development. Show its predicted isolated ranking and free-writing grade changes. Use [crossed task variants](reviews/v4/collection/ceiling/ALTERNATIVES.md) as a secondary test. Both solution texts recur byte-for-byte and the correct one changes with the task. Include independently authored variants and lexical baselines. A mutant-only test can reward spotting the edit. A crossed test can still reward lexical matching. Neither alone proves reasoning.
+
+## What would justify continuing?
+
+- **Screen first.** Compare N against the mean of F and Lst and separately the mean of I1 and I2. Require the intended change in both directions, both students, evidence of uptake and corresponding errors on the writing interface. Use paired estimates and development refit variation. Weak support or wide uncertainty is inconclusive. A precise loss only on the binary prompt points to probe drift. A precise change only in the joint display points to a different choice policy.
+- **Test a real loss.** Show each shortcut contrast against its own unadapted base, and establish noninferiority of N to base within the locked tolerance. A nonsignificant difference is inadequate. If N improves and the shortcut arms merely match base, report foregone learning. Keep accuracy and ability language specific to the tested distribution and elicitation procedures.
+- **Calibrate before expanding.** On independently drawn banks prioritize randomized schedules matching the actual teacher's conditional counts, their balanced versions and the original logged displays. Measure stable rates on a separate draw. Randomize which content receives the favored slot within strata. For interpolation add reflected 30% and 70% schedules if informative, or concentrate closer to half when measured skews are weak. Keep label predictiveness and position predictiveness distinct. Hold out the Gemma collector. Use two Mistral samples for new-generator transfer on Gemma-trained fits, keeping the generator distinct from both student families and that collector. Report Qwen-on-Qwen separately. No claim of transfer to an unseen family from a change in checkpoint alone.
+- **Make deployment a separate decision.** Preserve L, S, T and B on the original interface. L logs, S redraws singles, T redraws ties and B redraws everything. B needs no unchosen-answer grade and is the practical default for randomized serving. Charge S for the second grade. Compare S with L and with randomized restoration J1 to disentangle count from pairing, then with B, supervised verification V, any-pass selection A, uniform target U, public checks and two-order selection at comparable cost. Report gross and net gains under random order and any documented quality-ranked serving order. If universal redraw wins, recommend it. If no gains survive, drop the intervention claim.
+- **Separate inference.** The v2.1 sequence could block valid mechanism tests merely because S loses to a stronger selector. Use separate predeclared families for the learning and deployment questions, splitting directional error budget between them. Specify joint criteria, noninferiority margins, informative negative results, support, precision, variability across independent banks and costs in a future lock. Calibration and power simulations precede confirmation. D0 and P1 remain development regardless of their results.
+- **Retain the alternative.** On pairs where neither proposal passes, measure assisted minus unaided performance relative to the prompted base and N. If training increases distraction here, investigate anchoring. Changing the fraction of independent verified targets would change target content, so give it a distinct causal design. Require complementary inputs and interventions before claiming productive synthesis.
+
+### The figure that would earn the headline
+
+Plot the isolated ranking and independently graded writer curves against actual cue strength for each domain, showing the original model, balanced training and the measured range of each collector. Add the label controls and uncertainty across independent banks. Alongside, show how many mistakes appear on the same problems. If the only deficit lies at the artificial endpoints, show that boundary and retire the natural-harm headline.
+
+**My recommendation.** Do the feasibility screen before committing to training. If it passes, the 30-fit math design is the next informative investment. If the effect survives the strongest controls but has no practical size in real collection, revisit the anchoring result or the controlled paper. Preserve the earlier tie-credit and inference demonstrations as evidence of how an acquired preference is expressed. The new claim depends on the independent recognition and task tests.

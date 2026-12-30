@@ -1985,3 +1985,9 @@ The account had 22.88 GiB free after cleanup. Slurm activity for this task was l
 Claude and Codex independently reviewed the plan at `9a7d1252` and then the revised design at `c50267f1`. Both support D0, with D1 conditional and confirmation pending. The subsequent v2.1 amendments separate directional learning from error prevention and add independent development-bank checks. The default planning example contains 512 development and 2,040 confirmation fits. The resource check is intentionally blocked pending measured costs.
 
 Next run the all-shard enrollment registry and isolated grader fixtures. Validate privacy, hashes, paired schedules and storage retention before the 24-fit math pilot. Neither a confirmation reserve nor an exceptional-paper claim has been cleared by these reviews.
+
+## 30 December UTC · Opus 5.5 High review of v2.1 and alternative
+
+[Assessment and follow-up](reviews/v4/collection/ceiling/README.md) · [Proposed direction](PAPER_V4_SHORTCUT.md)
+
+Claude favors testing whether training with a reliable cue impairs later correctness judgments when the cue is absent. Require independently verified changes in ordinary writing, too. The proposed math pilot uses 30 fits including two mirrored label arms. This supersedes the previous scheduling suggestion. Hold experiments pending a decision. No new fits, data collection, reserve access or Slurm submissions in this review.

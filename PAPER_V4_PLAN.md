@@ -4,7 +4,11 @@
 
 [Two reviews of v3](reviews/v3/README.md) · [V3 manuscript](paper/v3/upgrade.pdf) · [Evidence guide](paper/v3/README.md) · [Prior plan](PAPER_V3_PLAN.md) · [Campaign ledger](RESULTS_LEDGER.md)
 
-## 30 December UTC · Current decision
+## 30 December UTC · Proposed lead after Claude's reassessment
+
+Read [the new proposal](PAPER_V4_SHORTCUT.md) and [both Claude memos](reviews/v4/collection/ceiling/README.md) first. Hold experimental work pending the campaign decision. The proposal preserves the natural collection tests and changes the initial scientific question and pilot. The older grid is a comparison design.
+
+## 30 December UTC · Earlier v2.1 decision
 
 Use the [revised design](PAPER_V4_COLLECTION.md), [fit specification](prereg/v4_collection.json) and [methods reviews](reviews/v4/collection/README.md). Start with D0. The main test restores the observed position imbalance at random within groups of accepted demonstrations. Measure errors under both orders and new proposers. Keep the forecast exploratory. Complete enrollment, fixtures, logging and cost checks before the pilot. Confirmation remains open pending a precision and feasibility decision.
 

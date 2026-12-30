@@ -10,7 +10,9 @@
 
 **Decision.** Ask whether the verified demonstrations that teach order sensitivity are also the ones worth changing to prevent errors. The crucial causal experiment restores a measured positional skew while assigning positions independently of the original content pairing within each stratum. Test whether errors return, including with new proposers on math and code. A predictable change in what a student copies would be consequential if it prevents mistakes on real workloads.
 
-**Execution status. Only D0 is ready to begin.** D1 needs the data firewall, logging and grader checks below. The counts are planning scenarios. No confirmation is authorized by this document. A dated record must bind the eligible IDs, code, precision, costs and choices before any confirmation student evaluation. The following is a design, with no new student outcomes.
+**Updated status.** The [subsequent Claude discussion](reviews/v4/collection/ceiling/README.md) prompted a [new proposed pilot](PAPER_V4_SHORTCUT.md). Keep the v2.1 grid for comparison. Hold experiments pending the campaign decision.
+
+**Original v2.1 readiness.** Only D0 was considered ready to begin. D1 needs the data firewall, logging and grader checks below. The counts are planning scenarios. No confirmation is authorized by this document. A dated record must bind the eligible IDs, code, precision, costs and choices before any confirmation student evaluation. The following is a design, with no new student outcomes.
 
 ## 1. What would settle the paper?
 
@@ -102,7 +104,7 @@ Replace the H/P comparison in v1. Equal movement alone leaves the identity of th
 * **Sm and Tm, equal dose.** Count actual changed displays under S and T among distinct candidates in each task type. Take the smaller number and apply that many of the original changes to singles in Sm or ties in Tm, sampling without replacement by independent hash. Unselected rows stay logged. Publish the remaining exposure difference and changed token counts. This matches movement only.
 * **R** keeps all logged data with independent fitting randomness. Show paired churn, run the outcome pipeline on simulated exchangeable duplicates and report any apparent effects under independent refitting. A nonsignificant R difference cannot prove a null or rule out augmentation.
 
-Report every cell including zero movement. For mechanism claims require at least 32 changed rows per matched arm and 32 differing J0/J1 assignments per domain and control teacher in the median bank, with nonzero differences in at least half the banks. These are feasibility floors, subject to the stronger precision test in `5. Sparse controls remain in the full contrast. If unsupported, label the relevant comparison inconclusive. No outcome-dependent merging.
+Report every cell including zero movement. For mechanism claims require at least 32 changed rows per matched arm and 32 differing J0/J1 assignments per domain and control teacher in the median bank, with nonzero differences in at least half the banks. These are feasibility floors, subject to the stronger precision test in Section 5. Sparse controls remain in the full contrast. If unsupported, label the relevant comparison inconclusive. No outcome-dependent merging.
 
 ## 4. The experiments and sequence
 
