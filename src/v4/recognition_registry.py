@@ -185,7 +185,7 @@ def near(texts):
                 raise RuntimeError("incomplete Jaccard join")
 
 
-def main():
+def main(export_dev=False):
     os.umask(0o077)
     REG.mkdir(exist_ok=True)
     sources = verify_all()
@@ -280,7 +280,28 @@ def main():
             counts[name]["groups"] += 1
             counts[name]["unseen_groups"] += not history[g]
     index = REG / "map.json"
-    index.write_text(json.dumps(rows, separators=(",", ":")) + "\n")
+    encoded = json.dumps(rows, separators=(",", ":")) + "\n"
+    if export_dev:
+        # Export only historical public-list stems with no benchmark membership.
+        existing = json.loads((REG / "aggregate.json").read_bytes())
+        assert index.read_bytes() == encoded.encode()
+        assert existing["registry"] == sha256_file(index)
+        assert existing["near_edges"] == matched and existing["sources"] == hx(sources)
+        dev = {
+            hx(t): names[root(i)]
+            for t, i in ids.items()
+            if history[root(i)] == {"GenSelect"} and not memberships.get(root(i))
+        }
+        dst = REG / "public-dev-groups.json"
+        blob = json.dumps(dev, sort_keys=True) + "\n"
+        if dst.exists():
+            assert dst.read_text() == blob
+        else:
+            with dst.open("x") as f:
+                f.write(blob)
+        print("public-only groups", len(set(dev.values())), sha256_file(dst))
+        return
+    index.write_text(encoded)
     result = dict(
         mirror=checked,
         sources=hx(sources),
@@ -298,4 +319,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] not in ([], ["--public-diagnostic"]):
+        raise SystemExit("optional --public-diagnostic only")
+    main(export_dev=bool(sys.argv[1:]))
