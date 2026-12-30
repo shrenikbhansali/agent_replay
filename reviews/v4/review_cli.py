@@ -59,7 +59,7 @@ def arguments(provider, cli, model, dest, inputs):
     if provider == "claude":
         contents = StringIO()
         with redirect_stdout(contents):
-            message(dest, "request.txt")
+            message(dest, "request.txt", expected_images=len(imgs))
         return [
             cli,
             "--print",

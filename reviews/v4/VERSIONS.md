@@ -20,6 +20,8 @@
 
 [Expanded manuscripts, first-read comparison and separate checks](extensions/README.md). Both match the overall scores of the respective originals. Neither reaches 4 from both readers.
 
+[Side-by-side rankings](comparison/README.md) are a separate editorial comparison. Both reviewers independently chose the expanded training manuscript first, followed by the expanded ranking manuscript, the original training manuscript and the original ranking manuscript.
+
 ## Reading the differences
 
 The original evaluation paper and the rewrite share the same source directory. The rewrite changed its question from existence to probability. The option-order paper is a separate draft with a distinct theorem, selection problem, audit and benchmarks. It shares enough with the ranking work that the sensible decision for this round is which *one* evaluation story to submit. The 3 for the option-order paper gives no new rating for either previous version. A separate Claude review of the 42-page rewrite arrived at 20:39 UTC. It also gives 3 overall. This second review used the exact Codex packet and predates integration of the full-question results. Both reviewers checked the main proof and differ on significance.

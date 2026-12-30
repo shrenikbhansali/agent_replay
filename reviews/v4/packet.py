@@ -88,10 +88,10 @@ def render(source, output, original=None):
     print(got)
 
 
-def message(folder, request):
-    """Stream one user message with eight page images and the entire extracted text."""
+def message(folder, request, *, expected_images=8):
+    """Stream one user message with the rendered pages and extracted text."""
     images = sorted(folder.glob("p-*.jpg"))
-    assert len(images) == 8
+    assert len(images) == expected_images
     blocks = [
         dict(
             type="image",

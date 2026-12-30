@@ -1,5 +1,7 @@
 # Independent reviews of the leading manuscripts
 
+**[Four-way comparison](comparison/README.md)** · [Claude](comparison/claude.md) · [Codex](comparison/codex.md). Both reviewers preferred the expanded training manuscript and placed the expanded ranking paper second.
+
 **[Expanded papers, 29 December](extensions/README.md)** · [Training reviews](extensions/training/) · [Ranking reviews](extensions/ranking/) · [Blind review protocol](extensions/PROTOCOL.md)
 
 [**Which scores belong to which papers?**](VERSIONS.md) This table identifies the exact drafts and separates fresh reviews from strategy discussions.
