@@ -8,6 +8,8 @@
 
 Follow [Which mistakes can verified answers teach?](PAPER_V4_OUTSTANDING.md) for the next iteration. Both reviewers prefer the expanded training paper. Restore the inference-time exchange alongside the symmetric comparison. The next scientific question is whether the examples that transmit the strongest preference are also the ones worth changing to prevent mistakes. [New checks on the original runs](reviews/v4/outstanding/README.md) motivate a prospective test. The draft and scores remain frozen.
 
+In the [follow-up on the proposed results](reviews/v4/outstanding/sufficiency/README.md), both advisers would advocate for the paper if the full collection study succeeds. Before confirmation, prioritize the held-out teacher test, repeat ordinary training to measure run variability, and compare independent display redraw with equally extensive reshuffling that preserves the position association. Keep a direct test of candidate discrimination in case a simple rule beats the forecast.
+
 ## 29 December · Before the four-way comparison
 
 Use [One Token of Training Credit](paper/one-token/branch.pdf) and [Every Ranking from the Same Answers](paper/every-ranking/matching.pdf) as the two original manuscripts. They are exact copies from `e376c19`. Develop the broader claims separately in [the new working editions](paper/extensions/README.md). Preserve all other drafts. The [score history](reviews/v4/VERSIONS.md) applies only to the frozen packets. Each expanded paper received 4 from Codex and 3.5 from Claude on its [first blind read](reviews/v4/extensions/README.md). The subsequent prompt resampling experiment is separate from the scored drafts.

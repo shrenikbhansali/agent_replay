@@ -1,5 +1,7 @@
 # Independent reviews of the leading manuscripts
 
+**[Would the plan be sufficient for Outstanding Paper advocacy?](outstanding/sufficiency/README.md)** · [Claude](outstanding/sufficiency/claude.md) · [Codex](outstanding/sufficiency/codex.md). Both answered yes under the stated success conditions. The comparison includes partial outcomes and the controls that could change their judgments.
+
 **[Research decision and outstanding-paper plan](../../PAPER_V4_OUTSTANDING.md)** · [Two strategy memos and checks on the saved runs](outstanding/README.md). These follow the four-way ranking and leave the blind ratings unchanged.
 
 **[Four-way comparison](comparison/README.md)** · [Claude](comparison/claude.md) · [Codex](comparison/codex.md). Both reviewers preferred the expanded training manuscript and placed the expanded ranking paper second.
