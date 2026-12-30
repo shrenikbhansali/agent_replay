@@ -1,0 +1,202 @@
+{
+  "study": "recognition-1",
+  "status": "planning only",
+  "source": "prereg/v4_collection.json",
+  "source_sha256": "431afbf25526394134b38a244bc04d5d2c4f9e6fcfa582df957ecc6c969f4a11",
+  "namespace": "recognition-1",
+  "seeds": {
+    "paired": [
+      251001,
+      251002,
+      251003
+    ],
+    "noise": [
+      251004,
+      251005
+    ],
+    "confirmation": [
+      252001,
+      252002,
+      252003,
+      252004,
+      252005
+    ],
+    "bootstrap": 253001
+  },
+  "blocks": [
+    {
+      "stage": "P1",
+      "part": "core",
+      "domains": [
+        "math"
+      ],
+      "teachers": [
+        "ms24"
+      ],
+      "banks": [
+        1
+      ],
+      "seeds": "paired",
+      "arms": [
+        "N",
+        "F",
+        "Lst",
+        "I1",
+        "I2"
+      ]
+    },
+    {
+      "stage": "P1",
+      "part": "noise",
+      "domains": [
+        "math"
+      ],
+      "teachers": [
+        "ms24"
+      ],
+      "banks": [
+        1
+      ],
+      "seeds": "noise",
+      "arms": [
+        "N"
+      ]
+    },
+    {
+      "stage": "P1c",
+      "part": "core",
+      "domains": [
+        "code"
+      ],
+      "teachers": [
+        "ms24"
+      ],
+      "banks": [
+        1
+      ],
+      "seeds": "paired",
+      "arms": [
+        "N",
+        "F",
+        "Lst",
+        "I1",
+        "I2"
+      ]
+    },
+    {
+      "stage": "P1c",
+      "part": "noise",
+      "domains": [
+        "code"
+      ],
+      "teachers": [
+        "ms24"
+      ],
+      "banks": [
+        1
+      ],
+      "seeds": "noise",
+      "arms": [
+        "N"
+      ]
+    },
+    {
+      "stage": "P2",
+      "part": "bridge",
+      "domains": [
+        "math",
+        "code"
+      ],
+      "teachers": [
+        "ms24",
+        "o332",
+        "q314"
+      ],
+      "banks": [
+        3,
+        4
+      ],
+      "seeds": "paired",
+      "arms": [
+        "L",
+        "S",
+        "J0",
+        "J1"
+      ]
+    },
+    {
+      "stage": "C",
+      "part": "main",
+      "domains": [
+        "math",
+        "code"
+      ],
+      "teachers": [
+        "ms24",
+        "o332",
+        "q314",
+        "gemma412"
+      ],
+      "banks": null,
+      "seeds": "confirmation",
+      "arms": [
+        "L",
+        "S",
+        "J0",
+        "J1",
+        "T",
+        "B",
+        "Uniform"
+      ]
+    },
+    {
+      "stage": "C",
+      "part": "graded",
+      "domains": [
+        "math",
+        "code"
+      ],
+      "teachers": [
+        "none"
+      ],
+      "banks": null,
+      "seeds": "confirmation",
+      "arms": [
+        "Verify",
+        "Set"
+      ]
+    }
+  ],
+  "confirmation_cost": {
+    "measured": false,
+    "profile_source": null,
+    "limits": {
+      "gpu_hours": null,
+      "cpu_hours": null,
+      "scratch_bytes": null,
+      "scratch_files": null
+    },
+    "per_bank": {
+      "gpu_hours": null,
+      "cpu_hours": null,
+      "retained_bytes": null,
+      "retained_files": null
+    },
+    "per_fit": {
+      "train_gpu_hours": null,
+      "decode_gpu_hours": null,
+      "cpu_hours": null,
+      "retained_bytes": null,
+      "retained_files": null
+    },
+    "fixed_peak": {
+      "scratch_bytes": null,
+      "scratch_files": null
+    },
+    "concurrency": null,
+    "per_active_fit": {
+      "scratch_bytes": null,
+      "scratch_files": null
+    }
+  }
+}
