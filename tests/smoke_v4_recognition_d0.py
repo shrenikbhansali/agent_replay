@@ -6,6 +6,9 @@ import unittest
 import itertools
 import numpy as np
 from v4 import recognition_exposure as ex
+from v4 import recognition_choice_report as choices
+from v4 import recognition_ties as ties
+from v4 import recognition_repeat as repeat
 from v4 import recognition_public_report as pub
 from v4 import recognition_length as length
 from v4 import recognition_infer as inf
@@ -45,6 +48,34 @@ class Tests(unittest.TestCase):
         m, c = pub.decode(z, np.array([0, 1]), rows[:2])
         self.assertEqual(c["tie"]["n"], 2)
         np.testing.assert_equal(m["full"], np.ones(2) * 0.5)
+
+    def test_two_separate_axes(self):
+        for pick in [np.array([0, 1]), np.array([1, 0])]:
+            first = np.array([[1, 1, -1, -1]] * 2)
+            one = np.ones((2, 4))
+            perfect = (1 - 2 * pick[:, None]) * np.array([1, -1, -1, 1])
+            for x, expected in ((first, (1, 0)), (one, (0, 1)), (perfect, (0, 0))):
+                info = choices.decode(x, pick)
+                np.testing.assert_equal(info["position_gap"], np.full(2, expected[0]))
+                np.testing.assert_equal(info["number_gap"], np.full(2, expected[1]))
+            np.testing.assert_equal(info["pool_two"], np.ones(2))
+            np.testing.assert_equal(info["pool_four"], np.ones(2))
+            zero = choices.decode(np.zeros_like(perfect), pick, True)
+            np.testing.assert_equal(zero["accuracy"], np.zeros(2))
+            self.assertEqual(ties.decisions(dict(enumerate(first[0])), 0), [1, 1, 1, 1])
+            self.assertEqual(ties.decisions(dict(enumerate(one[0])), 1), [1, 1, 0, 0])
+            self.assertEqual(
+                ties.decisions(dict(enumerate(perfect[0])), 0),
+                [1 - int(pick[0]), int(pick[0])] * 2,
+            )
+
+    def test_cluster_means(self):
+        scores = np.arange(8).reshape(2, 4, 1)
+        valid = np.ones((2, 4), bool)
+        expected = np.array([[1, 0, 1, 0], [0, 0, 0, 0]], bool)
+        result = repeat.compare(scores, expected, valid)
+        self.assertAlmostEqual(result[0, 0], 0.25)
+        self.assertTrue(np.isnan(result[1, 0]))
 
     def test_prompt_mapping(self):
         for secondary, flip in itertools.product([0, 1], repeat=2):

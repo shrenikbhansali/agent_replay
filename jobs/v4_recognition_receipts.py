@@ -61,7 +61,14 @@ def slurm(start, end):
         stage = next(
             (
                 k
-                for k in ("recm", "recs", "rec-fixture", "rec-length", "rec-pub")
+                for k in (
+                    "recm",
+                    "recs",
+                    "rec-fixture",
+                    "rec-length",
+                    "rec-pub",
+                    "rec-choice",
+                )
                 if tag.startswith(k + "-")
             )
         )
@@ -97,9 +104,11 @@ def package(start, end):
     }
     aggregates = {
         "exposure": MATH / "exposure.json",
+        "ties": MATH / "ties.json",
         "repeat": MATH / "repeat.json",
         "length": MATH / "length/aggregate.json",
         "public": RUN / "public/aggregate.json",
+        "choice": RUN / "public/choice/aggregate.json",
     }
     files = []
     for bank in [1, 2]:
@@ -118,7 +127,8 @@ def package(start, end):
         files.extend((work / "scores").glob("*-of-*.json"))
     files.extend((MATH / "length").glob("*/[0-3].json"))
     files.extend((RUN / "public").glob("*/[0-3].json"))
-    assert len(files) == 76
+    files.extend((RUN / "public/choice").glob("*/[0-1].json"))
+    assert len(files) == 86
     counts = Counter()
     successes = {}
     for f in sorted(files):
@@ -130,6 +140,8 @@ def package(start, end):
         if "draws" in a:
             counts["generated"] += item["draws"]
             counts["tokens"] += item["tokens"]
+        elif "choice" in f.parts:
+            counts["choice_views"] += len(a["scores"])
         elif "rows" in a:
             counts["length_generated"] += len(a["rows"])
             counts["length_tokens"] += sum(r["n"] for r in a["rows"])
@@ -143,7 +155,7 @@ def package(start, end):
         and counts["length_generated"] == 1024
     )
     n = json.loads(aggregates["public"].read_bytes())["panel"]["selected"]
-    assert counts["public_views"] == 36 * n
+    assert counts["public_views"] == 36 * n and counts["choice_views"] == 20 * n
     assert set(successes) == {
         jid
         for jid, row in report["attempts"].items()
