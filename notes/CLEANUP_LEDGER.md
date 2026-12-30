@@ -47,3 +47,11 @@ Maintained from 21 December 2026 to keep Scratch within the 1,000,000-file inode
 - Within each group verified source ownership, metadata, size, age, full digest and direct byte equality. Replaced 293 redundant files atomically with hard links to retained archived weights, saving 17,528,170,096 logical bytes. Verified all 446 names resolve to the correct retained files, with exact sizes, link counts and write bits removed. No run directories, unique weights, experiment records, papers or logs were removed.
 
 **Reusing a checkpoint.** All original names remain readable. Entries in one group now share an inode, including permissions and timestamp. Never change permissions or write through a shared name. For editing, copy the checkpoint to a fresh output path first. For a full reversal, copy each listed path to its own temporary file in the same directory, verify its SHA-256, set its original mode and modification time on the copy, then atomically replace that one name. Check available space first. Each receipt row records a group's digest, size in bytes, original octal mode and per-path modification time in nanoseconds. Paths are relative to the v4 worktree on ICE.
+
+## Batch 6 — Public OLMo 2 cache on ICE
+
+30 December 2026 UTC · CPU job `8097313` · [12-shard receipt](cleanup_batch6.json)
+
+The old SFT and DPO variants of OLMo 2 13B were outside the active panel. Removed only the six public weight shards in each of `../research/models/olmo13s` and `../research/models/olmo13d`. These are linked into the v4 worktree. Checked ownership, link count, size, complete local SHA-256 against the pinned manifest and the public repository's exact revision, and a live byte-range download before eviction. Rechecked inode and modification time at removal. Retained configs, tokenizers, model indices, trained adapters and all results. No home files changed.
+
+Freed 54,864,997,770 bytes (51.10 GiB). Scratch usage changed from 1,053,734,776 to 1,000,155,816 KiB including concurrent jobs. For a future experiment that needs either variant, use `python3 jobs/v4_submit.py --cpu --cpus 2 --mem 6 restore-olmo13s 90 python3 jobs/v4_restore_batch6.py olmo13s` from the v4 tree, or replace `olmo13s` with `olmo13d`. Check roughly 26 GiB of free space per variant. The [restorer](../jobs/v4_restore_batch6.py) verifies every shard before installation.
