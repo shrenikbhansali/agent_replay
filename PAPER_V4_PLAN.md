@@ -4,7 +4,11 @@
 
 [Two reviews of v3](reviews/v3/README.md) · [V3 manuscript](paper/v3/upgrade.pdf) · [Evidence guide](paper/v3/README.md) · [Prior plan](PAPER_V3_PLAN.md) · [Campaign ledger](RESULTS_LEDGER.md)
 
-## 29 December · Current decision after comparing all four drafts
+## 29 December · Active experiment design
+
+Use [the verified collection protocol](PAPER_V4_COLLECTION.md) and [fit matrix](prereg/v4_collection.json) for the next campaign. The first stage measures storage and grader feasibility, then pairs a 24-fit MATH pilot with code preparation. The larger grid depends on measured precision and headroom. The [matrix checker](jobs/v4_collection_plan.py) only lists fits. No training runs are recorded for this design yet.
+
+## 29 December · Decision after comparing all four drafts
 
 Follow [Which mistakes can verified answers teach?](PAPER_V4_OUTSTANDING.md) for the next iteration. Both reviewers prefer the expanded training paper. Restore the inference-time exchange alongside the symmetric comparison. The next scientific question is whether the examples that transmit the strongest preference are also the ones worth changing to prevent mistakes. [New checks on the original runs](reviews/v4/outstanding/README.md) motivate a prospective test. The draft and scores remain frozen.
 
