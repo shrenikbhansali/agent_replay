@@ -1,0 +1,8 @@
+# D0 exploratory generation length check
+
+30 December UTC. Defined after seeing 38 finished, parseable disagreements among 214 mixed conflicts in bank one's training data. This diagnostic has its own random draws. It changes no registered bank, primary analysis, endpoint, evaluation problem or training gate.
+
+- Use the first 256 questions in the existing hash-ordered development **training** file without filtering. Two fresh generations per question each from Granite 8B and Phi-4, with the [D0 settings](v4_recognition_draws.md) and phase `length`. Retain the first 512, 1,024 and 1,536 tokens of each single trajectory. These are nested truncation policies. Numerical differences from three independent launches are possible.
+- A candidate finishes only if EOS appears within the cut. Apply the existing numeric box grader at each cut, also tally exactly one literal box. Report correct, finished, parseable and all one-pass pairs. A finished disagreement requires two finished, parseable answers and exactly one that grades correct. This rules out two shortcuts but cannot certify reasoning or remove style cues.
+- Primary descriptive quantity is the number of finished disagreements per 256 questions, separately within each proposer and across first draws. Report paired changes relative to 512 with a 90% percentile interval from 10,000 question resamples, seed 253001. Also report the subset where **both** emit one box. No hypothesis tests or model selection on this panel.
+- If extending the budget helps, calculate how many new questions a credible clean evaluation would need before considering a separately locked design. Do not pool training questions with evaluation, switch the main D0 cutoff, open reserves, or launch student training on this basis.

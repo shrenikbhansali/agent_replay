@@ -38,6 +38,14 @@ def candidate(r):
     y = c.get("outputs")
     if not isinstance(x, list) or not isinstance(y, list) or len(x) != len(y):
         return "bad_cases"
+
+    # APPS testing_util.py joins standard-input and output line arrays here.
+    def text(v):
+        if isinstance(v, list) and all(isinstance(t, str) for t in v):
+            return "\n".join(v)
+        return v
+
+    x, y = [text(t) for t in x], [text(t) for t in y]
     if not all(isinstance(a, str) and isinstance(b, str) for a, b in zip(x, y)):
         return "nontext"
     try:
@@ -126,7 +134,7 @@ def main():
         reference_attempts=sum(n for _, n in verified),
         limitation="Development feasibility only. No official evaluator parity or final release.",
     )
-    (REG / "code_screen.json").write_text(json.dumps(report, indent=2) + "\n")
+    (REG / "code_screen_lines.json").write_text(json.dumps(report, indent=2) + "\n")
     print(report)
 
 
