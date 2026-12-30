@@ -9,7 +9,7 @@ from pathlib import Path
 from v4_collection_plan import ROOT, check_cost, validate
 
 
-def enumerate_rows(spec, source, banks, seeds):
+def enumerate_rows(spec, source, banks, seeds, public_rate=False):
     roles = source["bank"]
     session_seeds = spec["seeds"]
     all_seeds = sum((session_seeds[k] for k in ("paired", "noise", "confirmation")), [])
@@ -52,6 +52,12 @@ def enumerate_rows(spec, source, banks, seeds):
         for row in itertools.product(b["domains"], teachers, roles["students"],
                                      active_banks, active_seeds, b["arms"]):
             yield (stage, part, *row)
+            if public_rate and part == "main":
+                public = spec["optional_public_arm"]
+                assert (public["domain"], public["paired_with"], public["arm"]) == (
+                    "math", "J0", "PublicRate")
+                if row[0] == public["domain"] and row[-1] == public["paired_with"]:
+                    yield (stage, "field", *row[:-1], public["arm"])
 
 
 def main():
@@ -61,22 +67,30 @@ def main():
     parser.add_argument("--rows", action="store_true")
     parser.add_argument("--local", action="store_true", help="verify local model file sizes")
     parser.add_argument("--check-cost", action="store_true", help="require measured C costs")
+    parser.add_argument("--public-rate", action="store_true",
+                        help="include the conditional public-rate MATH confirmation arm")
     args = parser.parse_args()
     spec = json.loads((ROOT / "prereg/v4_recognition.json").read_text())
     raw = (ROOT / spec["source"]).read_bytes()
     assert hashlib.sha256(raw).hexdigest() == spec["source_sha256"]
     source = json.loads(raw)
     validate(source, args.local)
-    rows = list(enumerate_rows(spec, source, args.banks, args.seeds))
+    rows = list(enumerate_rows(spec, source, args.banks, args.seeds, args.public_rate))
     assert len(rows) == len({r[2:] for r in rows})
     counts = Counter((r[0], r[1]) for r in rows)
     k = args.banks * args.seeds
-    assert counts == {("P1","core"):30, ("P1","noise"):4, ("P1c","core"):30,
-                      ("P1c","noise"):4, ("Doses","dose"):36, ("P2","bridge"):288,
-                      ("C","main"):112*k, ("C","graded"):8*k}
+    expected = {("P1", "core"): 30, ("P1", "noise"): 4, ("P1c", "core"): 30,
+                ("P1c", "noise"): 4, ("Doses", "dose"): 36, ("P2", "bridge"): 288,
+                ("C", "main"): 112*k, ("C", "graded"): 8*k}
+    if args.public_rate:
+        expected["C", "field"] = 8*k
+        if args.check_cost and not spec["optional_public_arm"]["exposure_lock"]:
+            parser.error("public-rate comparison requires a measured exposure lock")
+    assert counts == expected
+    c_count = sum(n for (stage, _), n in counts.items() if stage == "C")
     if args.check_cost:
         try:
-            totals = check_cost(spec["confirmation_cost"], args.banks, 120*k)
+            totals = check_cost(spec["confirmation_cost"], args.banks, c_count)
         except ValueError as exc:
             parser.error(str(exc))
         if not args.rows:
@@ -89,7 +103,7 @@ def main():
         print("Planning only. No jobs submitted.")
         for key, number in counts.items():
             print(*key, number)
-        print("Development", len(rows)-120*k, "Confirmation", 120*k)
+        print("Development", len(rows)-c_count, "Confirmation", c_count)
         if not args.check_cost:
             print("Costs unchecked. Confirmation remains on hold.")
 
