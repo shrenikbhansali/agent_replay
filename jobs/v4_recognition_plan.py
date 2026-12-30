@@ -17,6 +17,7 @@ def enumerate_rows(spec, source, banks, seeds):
     expected = {
         "core": {"N", "F", "Lst", "I1", "I2"},
         "noise": {"N"},
+        "dose": {"D50", "D75", "Dmeas"},
         "bridge": {"L", "S", "J0", "J1"},
         "main": {"L", "S", "J0", "J1", "T", "B", "Uniform"},
         "graded": {"Verify", "Set"},
@@ -30,6 +31,10 @@ def enumerate_rows(spec, source, banks, seeds):
         if stage in ("P1", "P1c"):
             assert b["domains"] == ["math" if stage == "P1" else "code"]
             assert part in ("core", "noise") and b["banks"] == [1]
+            teachers = ["ms24"]
+        elif stage == "Doses":
+            assert part == "dose" and b["banks"] == [1]
+            assert set(b["domains"]) == set(roles["domains"])
             teachers = ["ms24"]
         else:
             assert set(b["domains"]) == set(roles["domains"])
@@ -67,7 +72,7 @@ def main():
     counts = Counter((r[0], r[1]) for r in rows)
     k = args.banks * args.seeds
     assert counts == {("P1","core"):30, ("P1","noise"):4, ("P1c","core"):30,
-                      ("P1c","noise"):4, ("P2","bridge"):288,
+                      ("P1c","noise"):4, ("Doses","dose"):36, ("P2","bridge"):288,
                       ("C","main"):112*k, ("C","graded"):8*k}
     if args.check_cost:
         try:
