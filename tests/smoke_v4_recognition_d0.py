@@ -7,6 +7,7 @@ import itertools
 import numpy as np
 from v4 import recognition_exposure as ex
 from v4 import recognition_choice_report as choices
+from v4 import recognition_offset_report as calibrate
 from v4 import recognition_ties as ties
 from v4 import recognition_repeat as repeat
 from v4 import recognition_public_report as pub
@@ -76,6 +77,28 @@ class Tests(unittest.TestCase):
         result = repeat.compare(scores, expected, valid)
         self.assertAlmostEqual(result[0, 0], 0.25)
         self.assertTrue(np.isnan(result[1, 0]))
+
+    def test_offset(self):
+        # Standard odds are a common +2 and unbiased margins of +1 or -1.
+        z = np.array([[3.0, 1.0], [1.0, 3.0], [1.0, 3.0], [3.0, 1.0]])
+        pick = np.array([0, 1, 0, 1])
+        ok = np.array([True, True, False, True])
+        both = np.array([False, False, False, True])
+        offsets = calibrate.fold_offsets([{"id": j} for j in range(4)], "test", z)
+        np.testing.assert_equal(offsets, [2.0] * 4)
+        v = calibrate.score(
+            z,
+            pick,
+            ok,
+            both,
+            dict(zero=0, ties=2.0, blind=1.0, crossfit=offsets),
+            np.ones((3, 4)),
+        )
+        self.assertAlmostEqual(v["zero"]["mean"], 0.5)
+        self.assertAlmostEqual(v["ties"]["mean"], 0.75)
+        self.assertEqual(v["ties"]["mean"], v["pool_two"]["mean"])
+        self.assertEqual(v["ties"]["mean"], v["crossfit"]["mean"])
+        self.assertAlmostEqual(v["ties_minus_blind"]["mean"], 0.125)
 
     def test_prompt_mapping(self):
         for secondary, flip in itertools.product([0, 1], repeat=2):
