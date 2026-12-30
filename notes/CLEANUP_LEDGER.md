@@ -36,3 +36,14 @@ Maintained from 21 December 2026 to keep Scratch within the 1,000,000-file inode
 - **Full JSON manifest:** [cleanup_batch4_manifest.json](../logs/cleanup_batch4_manifest.json)
 - **Safety verification:** Verified every deleted prefix had `max(mtime) < 2026-12-22 00:00 UTC` AND zero regex matches across all `paper/**`, all `jobs/**`, all active/v3 `src/*.py` (`>= 748` and `exp13xx`), and all certified `results/` checked manifests.
 - **Freed:** 127 legacy prefixes, 2,632 directories, **94,514 files/inodes**, **54.97 GB** (Scratch dropped from **963.5 GB / 941.1k files** to **918.5 GB / 846.9k files**, leaving ample headroom for v3 ICE experimental banks and checkpoints).
+
+## Batch 5 — Cache cleanup and identical archived adapters
+
+**30 December 2026 UTC** · [Checkpoint receipt](cleanup_batch5.jsonl) · [Experimental design](../PAPER_V4_COLLECTION.md)
+
+- Scratch usage fell from 1,071,936,852 to 1,049,745,228 KiB against a 1,073,741,824 KiB quota. Free space rose from **1.72 to 22.88 GiB**. File count fell from 910,853 to 910,246. These are account snapshots and include concurrent small files.
+- Cleared 343 old cached package archives, 30 old package index files and six abandoned partial model downloads, about 5.20 GB in total. Installed environments, complete models and home were left in place.
+- CPU jobs `8091280` and `8091494` checked for duplicate weights. A sample identified candidates, then whole-file SHA-256 checks identified 153 groups. No additional copies were identified in the oral and v4 pass. CPU job `8091500` processed 35 groups and stopped at a guard on nested paths. After checking those groups and the nested paths, `8091634` processed the remaining 118.
+- Within each group verified source ownership, metadata, size, age, full digest and direct byte equality. Replaced 293 redundant files atomically with hard links to retained archived weights, saving 17,528,170,096 logical bytes. Verified all 446 names resolve to the correct retained files, with exact sizes, link counts and write bits removed. No run directories, unique weights, experiment records, papers or logs were removed.
+
+**Reusing a checkpoint.** All original names remain readable. Entries in one group now share an inode, including permissions and timestamp. Never change permissions or write through a shared name. For editing, copy the checkpoint to a fresh output path first. For a full reversal, copy each listed path to its own temporary file in the same directory, verify its SHA-256, set its original mode and modification time on the copy, then atomically replace that one name. Check available space first. Each receipt row records a group's digest, size in bytes, original octal mode and per-path modification time in nanoseconds. Paths are relative to the v4 worktree on ICE.
