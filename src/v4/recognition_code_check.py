@@ -4,6 +4,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
+import sys
 from pathlib import Path
 
 from . import recognition_code_screen as s
@@ -47,7 +48,7 @@ def check(item):
     )
 
 
-def main():
+def cohort():
     if os.environ.get("SLURM_JOB_PARTITION") != "ice-cpu" or not os.environ.get(
         "SLURM_JOB_ID"
     ):
@@ -79,8 +80,13 @@ def main():
             rows.setdefault(meta["group"], item)
     keys = sorted(rows, key=lambda k: hx([s.KEY, "data", "APPS", "train", k]))
     assert hx(keys[:128]) == report["first_128"]
+    return old, [rows[k] for k in keys[:32]]
+
+
+def main():
+    old, tasks = cohort()
     with ThreadPoolExecutor(4) as pool:
-        result = list(pool.map(check, [rows[k] for k in keys[:32]]))
+        result = list(pool.map(check, tasks))
     failed = [r for r in result if (r["first_pass"] or 99) > 4]
     recovered = sum(bool(r["first_pass"]) for r in failed)
     output = dict(
@@ -101,5 +107,80 @@ def main():
     print(output)
 
 
+CATCH = """
+def _observe(x):
+    try:
+        return ["output", _run_case(x)]
+    except BaseException as e:
+        return ["error", type(e).__name__]
+"""
+
+
+def observe(program, cases, newline):
+    packet = "_source=" + repr(program) + "\n" + g.STDIN + CATCH
+    status, raw = g.runner.run(
+        packet, "_observe", [[x + ("\n" if newline else "")] for x, _ in cases]
+    )
+    counts = Counter()
+    for (ok, v), (_, y) in zip(raw, cases, strict=True):
+        if not ok or not isinstance(v, list) or len(v) != 2:
+            counts[status] += 1
+        elif v[0] == "output" and isinstance(v[1], str):
+            counts["match" if g.clean(v[1]) == y else "mismatch"] += 1
+        elif v[0] == "error" and v[1] in (
+            "SyntaxError",
+            "ImportError",
+            "ModuleNotFoundError",
+            "TypeError",
+            "EOFError",
+            "IndexError",
+            "NameError",
+            "ValueError",
+            "OSError",
+            "UnsupportedOperation",
+            "PermissionError",
+            "FileNotFoundError",
+            "IndentationError",
+            "ZeroDivisionError",
+        ):
+            counts[v[1]] += 1
+        else:
+            counts["other"] += 1
+    return counts
+
+
+def inspect():
+    _, tasks = cohort()
+    detail = json.loads((s.REG / "code_details.json").read_bytes())
+    failures = [r for r, st in zip(tasks, detail, strict=True) if not st["first_pass"]]
+    counts = Counter()
+    for cases, refs in failures:
+        group = set()
+        for program in refs[:12]:
+            original = observe(program, cases, False)
+            after = observe(program, cases, True)
+            name = tuple(sorted(set(original) - {"match"}))
+            group.add(",".join(name))
+            counts["attempts"] += 1
+            counts["original_pass"] += int(original["match"] == len(cases))
+            counts["with_newline_pass"] += int(after["match"] == len(cases))
+            counts["changes_with_newline"] += int(after != original)
+        counts["group " + "/".join(sorted(group))] += 1
+    result = dict(
+        job=os.environ["SLURM_JOB_ID"],
+        source=sha256_file(Path(__file__)),
+        parent=sha256_file(s.REG / "code_failures.json"),
+        unresolved=len(failures),
+        counts=counts,
+    )
+    (s.REG / "code_causes.json").write_text(json.dumps(result, indent=2) + "\n")
+    print(result)
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--inspect"]:
+        inspect()
+    elif len(sys.argv) == 1:
+        main()
+    else:
+        raise SystemExit("optional --inspect only")
