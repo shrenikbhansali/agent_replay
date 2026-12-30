@@ -4,6 +4,10 @@
 
 [Two reviews of v3](reviews/v3/README.md) · [V3 manuscript](paper/v3/upgrade.pdf) · [Evidence guide](paper/v3/README.md) · [Prior plan](PAPER_V3_PLAN.md) · [Campaign ledger](RESULTS_LEDGER.md)
 
+## 30 December UTC · Outstanding Paper campaign
+
+The [safe submission snapshot](paper/safe-submission/README.md) fixes the expanded training manuscript. The [current campaign](PAPER_V4_CAMPAIGN.md) supersedes the pilot and fit counts below. Read the [oral-potential reviews and decisions](reviews/v4/campaign/README.md) alongside it. Begin with the support, grading, exposure and precision checks. P1 and confirmation remain conditional.
+
 ## 30 December UTC · Both reviewers assess the 30-fit proposal
 
 [Independent judgments and decisions](reviews/v4/shortcut/README.md) · [Plan reviewed](PAPER_V4_SHORTCUT.md). Keep the lead under consideration. Before training, resolve the cue-removal and recoverability tests, numeric decision criteria and precision. Measure natural exposure on independent collections before any confirmation commitment. No experiments were launched in this review.

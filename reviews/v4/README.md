@@ -1,5 +1,7 @@
 # Independent reviews of the leading manuscripts
 
+**[Oral potential of the formal campaign](campaign/README.md)** · [Initial Claude memo](campaign/claude.md) · [Initial Codex memo](campaign/codex.md) · [Current design](../../PAPER_V4_CAMPAIGN.md)
+
 **[Independent feasibility reviews of the 30-fit pilot](shortcut/README.md)** · [Claude](shortcut/claude.md) · [Codex](shortcut/codex.md) · [Precision and recovery checks](shortcut/CHECKS.md). Both see conditional Outstanding potential and require stronger evidence before confirmation.
 
 **[Can a training shortcut weaken later recognition of correct solutions?](collection/ceiling/README.md)** · [Claude on v2.1](collection/ceiling/claude.md) · [Claude on the proposed pivot](collection/ceiling/discussion/claude.md) · [Our recommendation](../../PAPER_V4_SHORTCUT.md)

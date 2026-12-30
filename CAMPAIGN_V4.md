@@ -1991,3 +1991,9 @@ Next run the all-shard enrollment registry and isolated grader fixtures. Validat
 [Assessment and follow-up](reviews/v4/collection/ceiling/README.md) · [Proposed direction](PAPER_V4_SHORTCUT.md)
 
 Claude favors testing whether training with a reliable cue impairs later correctness judgments when the cue is absent. Require independently verified changes in ordinary writing, too. The proposed math pilot uses 30 fits including two mirrored label arms. This supersedes the previous scheduling suggestion. Hold experiments pending a decision. No new fits, data collection, reserve access or Slurm submissions in this review.
+
+## 30 December UTC · Safe submission and formal campaign
+
+Saved the expanded training manuscript and review copy at [safe-submission](paper/safe-submission/README.md). The [campaign](PAPER_V4_CAMPAIGN.md) and [amendment](prereg/v4_recognition_field.md) are the current plan. Both simulated advisers would support an oral under full success. Their [spotlight judgments](reviews/v4/campaign/spotlight/README.md) differ on whether direct public-pipeline intervention is essential.
+
+Verified both PDF digests, recompiled the tagged TeX with existing tables, checked fit counts and holdout isolation, and identified how the pinned public training recipe prepares GenSelect rows. This is preliminary provenance work. Public trainer order, exposure, feasibility, pilot and confirmation remain unmeasured. No new model runs or Slurm jobs were launched. The 34-fit math pilot depends on D0. Revisit the native-replay option during the field audit.

@@ -2,6 +2,8 @@
 
 **Outstanding Paper campaign · 30 December 2026 · `recognition-2` · Prospective design**
 
+**Read with the [pre-outcome amendment](prereg/v4_recognition_field.md).** It supersedes the exposure, decision and testing rules below where they differ. The reserved public-rate comparison adds 8 fits per bank and seed if feasible. [Oral and spotlight assessment](reviews/v4/campaign/spotlight/README.md) · [Saved manuscript](paper/safe-submission/README.md)
+
 [Fit specification](prereg/v4_recognition.json) · [Read-only checker](jobs/v4_recognition_plan.py) · [Dataset and model pins](prereg/v4_collection.json) · [Grading and enrollment](PAPER_V4_COLLECTION.md#2-datasets-and-their-permitted-uses) · [Nearby work](reviews/v4/collection/ceiling/PRIOR_ART.md)
 
 ## What would change our view?

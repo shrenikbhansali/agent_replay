@@ -1,6 +1,10 @@
 # Continual learning for language model agents
 
-**[Proposed next study](PAPER_V4_SHORTCUT.md)** · [Claude and Codex feasibility reviews](reviews/v4/shortcut/README.md) · [Claude’s new assessment and follow-up](reviews/v4/collection/ceiling/README.md)
+**[Safe submission](paper/safe-submission/README.md)** · [Frozen manuscript](https://github.com/shrenikbhansali/agent_replay/blob/safe-submission/paper/extensions/training.pdf) · [Source snapshot](https://github.com/shrenikbhansali/agent_replay/tree/safe-submission)
+
+**[Outstanding Paper campaign](PAPER_V4_CAMPAIGN.md)** · [Spotlight assessment](reviews/v4/campaign/spotlight/README.md) · [Oral and award assessments](reviews/v4/campaign/README.md) · [Field amendment](prereg/v4_recognition_field.md) · [Fit specification](prereg/v4_recognition.json) · [Grid checker](jobs/v4_recognition_plan.py)
+
+**[Initial shortcut proposal](PAPER_V4_SHORTCUT.md)** · [Claude and Codex feasibility reviews](reviews/v4/shortcut/README.md) · [Claude’s new assessment and follow-up](reviews/v4/collection/ceiling/README.md)
 
 **[Earlier collection design](PAPER_V4_COLLECTION.md)** · [Design reviews](reviews/v4/collection/README.md) · [Fit matrix and dataset revisions](prereg/v4_collection.json) · [Scientific rationale](PAPER_V4_OUTSTANDING.md) · [Strategy memos and new analysis](reviews/v4/outstanding/README.md)
 
