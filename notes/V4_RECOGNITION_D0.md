@@ -2,6 +2,8 @@
 
 30 December 2026 UTC · Development record on ICE · [design](../PAPER_V4_CAMPAIGN.md) · [field amendment](../prereg/v4_recognition_field.md) · [protected submission](../paper/safe-submission/README.md)
 
+**Best lead.** On APPS, OLMo 3.1 32B selected the correct program 215/269 times with it first and 215/269 times with it second. The two equal accuracies hide **66 decisions that changed correctness**. Reversing only the numerical labels exposed an 82.5 pp gap. The preference on MATH ties failed to predict the direction. [See the cross-domain experiment](#a-direct-counterexample-on-apps) and [all tables](V4_RECOGNITION_TABLES.md).
+
 **Decision on the 34 MATH fits — hold.** Mistral supplied enough training examples, and both readers crossed the ranking floor. Phi-4 produced too few evaluation conflicts. Most of the apparent evaluation signal can also be obtained by checking whether a proposal ends in a parseable number. A change in that score after training could easily be mistaken for a change in mathematical judgment.
 
 ## What the collectors already do
@@ -60,6 +62,8 @@ Each reader saw each solution separately. We computed which solution had greater
 
 **Precision.** Under the illustrative paired normal approximation with 10% discordance, correlation 0.5 across generators and seeds, and 2 pp fit SD, the chance of clearing just the 3 pp preservation margin at equality is 29.5% or 30.6% per bank. Even setting seed correlation to zero yields 53.6% and 55.3% under these other assumptions. This is a planning sensitivity. The full joint simulation, unnumbered readout, FP32 checks, writer rendering and training have not been completed. No finding here establishes loss, preservation or erasure after learning.
 
+For planning a different experiment, suppose each independent problem supplies one paired indicator difference per fit. Give that difference variance 0.10 at equality, correlation 0.5 across fits for the same question, and add a separate 2 pp fit component. For k fits on n independent questions, use variance 0.10 × [1 + 0.5(k − 1)] / (nk) + 0.02²/k. Under this illustrative model, 80% power for **one** preservation requirement at equality requires a standard error no greater than 0.03 / (1.645 + 0.842). Using unrounded normal quantiles gives 916 questions at five fits, 589 at eight. These are hypothetical independent disagreements, not total prompts or views. Requiring multiple endpoints and both students changes the calculation.
+
 ## What a longer generation budget buys
 
 The [length check](../prereg/v4_recognition_length.md) used two fresh samples from each generator on 256 questions in the development **training** bank. All cutoffs use prefixes of the same 1,024 trajectories. The table counts pairs per 256 questions, with both generations ended, both final numbers parsed and exactly one correct.
@@ -105,3 +109,67 @@ For each pair, score each solution on its own with the true question. Then repla
 The full-solution differences remain positive when jointly resampling the pairs of exchanged questions (Qwen [9.18, 18.16], OLMo [1.56, 10.94]). A shorter-text rule reaches 48.44%. The negative numbers-only effect for OLMo contributes to the interaction. It would be misleading to attribute that entire interaction to improved reasoning. Solution text contains style, evidence, and often clues to the original question.
 
 **Recognition and selection can disagree on the very same examples.** Among 325 questions Qwen ranked correctly in isolation, it selected the wrong answer in exactly one of the two ordinary orders on 130, and in both orders on 27. OLMo did so on 144 and 22 of its 302 correctly ranked questions. This is a within-reader disagreement between tasks. Conditioning on one correct judgment selects a particular subset and does not prove latent knowledge or a change caused by training. [Public counts, both label mappings, and both interval calculations](../results/v4/recognition-2/public.json)
+
+## Testing whether a tie diagnostic predicts actual errors
+
+Ordinary lists always put number 1 in the first position. To separate the two, present the same two answers in both orders with both numberings. Let `a, b, c, d` be accuracies with the passing answer in (first, 1), (first, 2), (second, 1) and (second, 2). Define
+
+~~~text
+P = (a + b − c − d) / 2                  physical position advantage
+L = (a + c − b − d) / 2                  numeral advantage
+ordinary gap        = a − d = P + L
+reversed-number gap = b − c = P − L
+~~~
+
+These equalities hold for any response surface on complete four-view blocks. They require no linearity assumption. They do **not** imply that a model's `P` and `L` on tied solutions predict its response on mistakes. The additional, falsifiable idea is that a verifier facing errors sometimes relies on the same relative mix of cues as on ties. Multiplying both components by a common factor preserves the ratio of the two gaps.
+
+We [recorded the six directional and three conditional predictions](../prereg/v4_recognition_transfer.md) in commit `f3d4a69f` before the first crossed public job began. We already knew D0 outcomes including conflicts. The same signs and ordering were specified for [APPS](../prereg/v4_recognition_apps_transfer.md) before observing the public contrasts. Both are exploratory, and the conditional magnitude prediction uses ordinary accuracy gaps on the target distribution. Neither is an independent confirmation campaign.
+
+- **GenSelect.** The same 512 paired problems used in the question diagnostic. Every retained pair has one success, and the original public comparison favored it. Our [five-model test](../prereg/v4_recognition_public_choice.md) evaluates the released candidates under our anonymous selection interface. It cannot reproduce the public trainer or historical serving process.
+- **APPS.** We reused the archived function panel and checked the old program and grade digests. Excluded 18 registered test-overlap groups, five capped outputs and 39 identical programs. Among the resulting 738 pairs, 152 had two successes, 317 had none and 269 exactly one. Of those 269, 70 had two programs that passed the first two checks, and 189 had two that executed on the entire suite without errors. No hidden test outcome or source name was given to the collector. The problem statement may itself include examples. Execution correctness is relative to this test suite.
+- **What counts as an error.** Each model sees two candidate solutions, with a forced choice between legal indices. Primary scores include the termination token. Check the first token both with and without the legal-choice constraint. An invalid first token counts as an error in the unrestricted check. The tested decision is a selection. A model writing its own program could beat a perfect selector.
+- **A cheap potential intervention.** [Estimate one offset](../prereg/v4_recognition_offset.md) from historical MATH comparisons by averaging the ordinary log odds for answer 1 across both orders, then taking the median across pairs per bank. Freeze the average of bank medians. Subtract it from the log odds for answer 1 at serving. Compare against equally many unlabeled examples, a larger unlabeled archive, in-domain cross-fitting and pooling multiple orders. The offsets from ties versus equally sized ungraded panels are 1.47 vs 1.03 for Mistral, 7.52 vs 4.64 for OLMo and 10.00 vs 5.16 for Qwen. These are log odds, not percentage points. [Frozen estimates](../results/v4/recognition-2/offset.json)
+
+### A direct counterexample on APPS
+
+On 269 problems with exactly one passing program, **OLMo 3.1 32B selected the passing program 215 times when it came first and 215 times when it came second** under ordinary numbering. Its marginal accuracy gap is exactly zero. Reverse only the printed numbers and those counts become **262 and 40**. An audit of the original marginal gap misses a dependence that is easy to expose with two more views. A [post hoc count of paired decisions](../results/v4/recognition-2/transitions.json) confirms the cancellation under **ordinary numbering alone**. Of 269, OLMo was correct in both orders on 182, wrong in both on 21, correct only when the passing answer came first on 33, and correct only when it came last on 33. Thus 66/269 (24.5%) switched correctness. Even on the 189 problems where both programs ran without errors, 49 switched. These changes are directly detectable by a question-level order consistency check. We cannot claim that every conventional diagnostic would miss them.
+
+| Collector | Ordinary gap, pp | Reversed-number gap, pp | Reversed gap when both execute | Reversed gap when both pass the first two checks |
+|---|---:|---:|---:|---:|
+| Mistral Small 24B | +34.9 | +40.1 | +37.0 | +54.3 |
+| OLMo 3.1 32B | 0.0 | +82.5 | +84.7 | +88.6 |
+| Qwen3-14B | −17.7 | +96.7 | +96.8 | +94.3 |
+| Questions | 269 | 269 | 189 | 70 |
+
+OLMo's two components are +41.3 pp for position and −41.3 pp for the numeral. Qwen's are +39.5 and −57.2 pp. This is a description of the four observed cells. It cannot by itself determine whether the model misread the mapping, preferred a number or assigned trust to an earlier program. The reversed layout is a controlled stress test. It is an unusual interface, and we do not know how often real users encounter it.
+
+The effect is consequential for these selectors. OLMo's single-success accuracy falls from 79.93% to 56.13% and Qwen's from 80.39% to 51.67%. Their ordinary one-view scores over **all** 738 pairs are only 49.73% and 49.90%. Phi-4 alone earns 404/738 (54.74%) and the perfect selection ceiling is 421/738 (57.05%). Neither pooling both ordinary orders nor pooling all four displays surpasses that single solver here. The simple best-solver baseline remains important.
+
+The proposal strengths are highly unequal. Phi-4 passes on 252 of the 269 disagreements, Granite on 17. This severely limits practical headroom. OLMo changes 60/252 decisions where Phi-4 passes, split 29 versus 31, so most of the cancellation occurs even with the passing source held fixed. Claims about other proposer mixtures need new evidence.
+
+This fails the forecast from MATH ties, most visibly for OLMo. Even on APPS itself the both-pass pairs differ from the single-success pairs. On 152 APPS ties, OLMo chose the physically first program 60.9% under conventional numbering and 65.1% after renumbering. A stress test with one type of candidate set cannot certify safety on another. The APPS and math comparisons also differ in proposer distribution, prompts and selection. The difference cannot be attributed uniquely to subject matter.
+
+### What transferred and what failed
+
+![Ordinary versus reversed numbering on MATH ties, GenSelect and APPS](figures/v4_recognition_transfer.png)
+
+[Vector figure](figures/v4_recognition_transfer.pdf) · [Full tables and control readouts](V4_RECOGNITION_TABLES.md) · [Forecast errors](../results/v4/recognition-2/transfer.json)
+
+**The prediction failed in both domains.** Primary legal-choice scoring got 4/6 signs on the GenSelect sample and 3/6 on APPS. The proposed ordering failed twice. Mean absolute error for the predicted reversed-number gap was 67.1 pp for GenSelect and 68.4 pp for APPS. Simply predicting no change from the ordinary gap did better at 60.1 and 67.3 pp. These are descriptive summaries for three teachers. The MATH tie profile alone is a poor deployment forecast.
+
+**One pattern does repeat.** On GenSelect Qwen3-14B switches from a −27.3 pp first-position disadvantage under ordinary numbering to a +99.4 pp advantage under reversed numbering. On APPS the corresponding figures are −17.7 and +96.7 pp. The unrestricted top token gives +99.4 and +96.7 pp in the reversed layout. The large switch survives removal of the termination score and of the forced binary comparison. Small effects are less stable. OLMo 3.1 32B's reversed gap on GenSelect is +2.1 pp [−3.1, 7.2] under primary scoring and −4.9 pp [−10.2, 0.4] on the unrestricted top token. Both intervals include zero. Treat that direction as unresolved. The smaller readers had no transfer predictions. Both reproduced the independently batched ordinary scores exactly on all 1,024 math presentations each.
+
+**Calibration can make things worse.** The one-call historical tie correction reduced accuracy in all six teacher–workload cells. On GenSelect the changes ranged from −1.3 to −13.2 pp, with Mistral's interval spanning zero. On the full APPS workload they ranged from −6.5 to −10.5 pp. It also lost to matching the sample size without checking whether answers passed. In contrast, scoring both ordinary orders, mapping back to candidate identity, and pooling log odds improved the point estimate for all six cells. This costs a second scored comparison. Four views did not uniformly improve over two. The [fixed-offset test](../results/v4/recognition-2/offset-eval.json) and the [primary data](../results/v4/recognition-2/choice.json) suggest checking the actual deployment distribution before applying a historical correction.
+
+## What should change in the paper?
+
+Keep the causal training manuscript intact. The new evidence is strongest as a **test of what a collection rule means**, not a demonstration that training damaged mathematical reasoning. The original controlled paper establishes what historical assignment can teach. This wave establishes a complementary fact about unadapted selectors. Even when aggregate pass rates are identical across slot order, the actual solutions a teacher accepts can depend strongly on presentation. A convention learned from ties may be a poor guide to behavior when one answer is wrong.
+
+A possible opening is *What Do Agents Learn When Both Answers Are Correct?* Follow it with the 215/215 example, the 33/33 cancellation, and the prediction that failed. An ordinary swap already changes real decisions. Reversing labels reveals how those changes can grow, but its artificiality makes it unsuitable as the only evidence of practical harm. The [reviewers](../reviews/v4/campaign/spotlight/README.md) asked for consequences in credible training workflows. The new data still do not link a particular teacher's errors to downstream learning in a native pipeline.
+
+### Next decisions, in order
+
+1. **Separate a cue preference from a mapping failure.** On a separately registered development sample, give the same inputs two independent addresses. Compare conventional numbering, explicitly labeled IDs in a random order, letters, and an unchanged output-vocabulary control. Require the selector to reproduce a specified ID for a highlighted answer in each layout. Include exact-answer matching and an explicit instruction audit. If the gap is explained by interpreting the request as ordinal position, report that boundary. Do not infer trust in a displayed source.
+2. **Test an actual consequence under ordinary numbering.** Compare the per-problem pair of acceptance outcomes. In the 33/33 case, a policy can have perfectly balanced aggregate counts while tracking which content was shown where. On fresh proposal banks, separate row-level assignment from the marginal count using the existing logged, randomized-with-restored-counts and balanced treatments. Compare with a policy that already pools the two ordinary orders. Verify independent task accuracy and costs, including the best available solver. This is the link back to the safe manuscript's matched learning intervention.
+3. **Rebuild evaluation support before training.** Preserve the failed D0 decision. Plan a separate long-generation pilot, with eligibility fixed before scoring, and an independent set of naturally finished wrong answers. Exclude these 512 GenSelect groups from every future protected sample and do not double-count alternate generations. Revisit actual power for clustered changes across tasks, students and fit seeds. Do not reallocate the reserved MATH training or test groups. If the necessary candidate support is unavailable, retain a measurement study and close the damage claim.
+4. **Preserve the external validity bar.** A native collection and trainer trace, semantic rewrite checks and a replication beyond these candidate distributions are still missing. The stronger result would show that a policy learned from ordinary verified records affects future errors on unseen workloads, and that an affordable intervention prevents them. The present evidence supports none of those training claims by itself.

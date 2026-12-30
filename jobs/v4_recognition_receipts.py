@@ -106,6 +106,7 @@ def package(start, end):
     aggregates = {
         "exposure": MATH / "exposure.json",
         "ties": MATH / "ties.json",
+        "transitions": MATH / "transitions.json",
         "offset": MATH / "offset.json",
         "offset-eval": MATH / "offset-eval.json",
         "repeat": MATH / "repeat.json",
