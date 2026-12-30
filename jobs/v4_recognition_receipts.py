@@ -68,6 +68,7 @@ def slurm(start, end):
                     "rec-length",
                     "rec-pub",
                     "rec-choice",
+                    "rec-app",
                 )
                 if tag.startswith(k + "-")
             )
@@ -109,6 +110,7 @@ def package(start, end):
         "length": MATH / "length/aggregate.json",
         "public": RUN / "public/aggregate.json",
         "choice": RUN / "public/choice/aggregate.json",
+        "apps": RUN / "apps-reuse/aggregate.json",
     }
     files = []
     for bank in [1, 2]:
@@ -128,7 +130,8 @@ def package(start, end):
     files.extend((MATH / "length").glob("*/[0-3].json"))
     files.extend((RUN / "public").glob("*/[0-3].json"))
     files.extend((RUN / "public/choice").glob("*/[0-1].json"))
-    assert len(files) == 86
+    files.extend((RUN / "apps-reuse").glob("*/[0-3].json"))
+    assert len(files) == 98
     counts = Counter()
     successes = {}
     for f in sorted(files):
@@ -140,6 +143,8 @@ def package(start, end):
         if "draws" in a:
             counts["generated"] += item["draws"]
             counts["tokens"] += item["tokens"]
+        elif "apps-reuse" in f.parts:
+            counts["apps_views"] += len(a["scores"])
         elif "choice" in f.parts:
             counts["choice_views"] += len(a["scores"])
         elif "rows" in a:
@@ -156,6 +161,10 @@ def package(start, end):
     )
     n = json.loads(aggregates["public"].read_bytes())["panel"]["selected"]
     assert counts["public_views"] == 36 * n and counts["choice_views"] == 20 * n
+    assert (
+        counts["apps_views"]
+        == 12 * json.loads(aggregates["apps"].read_bytes())["panel"]["selected"]
+    )
     assert set(successes) == {
         jid
         for jid, row in report["attempts"].items()

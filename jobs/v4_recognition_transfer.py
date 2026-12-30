@@ -65,11 +65,19 @@ def main():
     inputs = [
         BASE / "ties.json",
         BASE / "choice.json",
+        BASE / "apps.json",
         ROOT / "prereg/v4_recognition_transfer.md",
+        ROOT / "prereg/v4_recognition_apps_transfer.md",
     ]
-    ties, choice = [json.loads(f.read_bytes()) for f in inputs[:2]]
+    ties, choice, apps = [json.loads(f.read_bytes()) for f in inputs[:3]]
     results = {
         m: summarize(ties, choice["models"], m)
+        for m in ["suffix", "first_token", "greedy"]
+    }
+    results["apps"] = {
+        m: summarize(
+            ties, {k: {m: model[m]["single"]} for k, model in apps["models"].items()}, m
+        )
         for m in ["suffix", "first_token", "greedy"]
     }
     results["sources"] = {

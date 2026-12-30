@@ -4,6 +4,8 @@
 
 **Decision. Codex runs the initial work directly on ICE.** The first decision is whether we can measure harm after removing every cue to position, while training on precisely the same correct answers. A second, equally important question is whether correcting the collection process prevents errors on ordinary tasks. Start the public procedure audit in parallel with the development checks. There is one Slurm submitter. No training stage has been released.
 
+> **Status, 30 December UTC.** [D0 evidence and decision](notes/V4_RECOGNITION_D0.md) · [live ledger](CAMPAIGN_V4.md). The first bank misses the required 50 conflicts per generator. Keep P1 and all downstream training closed. Account for the finished-answer and precision results before any redesigned pilot. The public and APPS cross-domain analyses are separate development tests.
+
 ## Which result would change the paper?
 
 | Evidence | Claim it can support |
