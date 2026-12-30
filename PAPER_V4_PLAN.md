@@ -6,7 +6,7 @@
 
 ## 30 December UTC · Outstanding Paper campaign
 
-The [safe submission snapshot](paper/safe-submission/README.md) fixes the expanded training manuscript. The [current campaign](PAPER_V4_CAMPAIGN.md) supersedes the pilot and fit counts below. Read the [oral-potential reviews and decisions](reviews/v4/campaign/README.md) alongside it. Begin with the support, grading, exposure and precision checks. P1 and confirmation remain conditional.
+Start with the [experiment and execution plan](PAPER_V4_EXECUTION.md). The [safe submission snapshot](paper/safe-submission/README.md) fixes the expanded training manuscript. The [current campaign](PAPER_V4_CAMPAIGN.md) supersedes the pilot and fit counts below. Read the [oral-potential reviews and decisions](reviews/v4/campaign/README.md) alongside it. Begin with the support, grading, exposure and precision checks. P1 and confirmation remain conditional.
 
 ## 30 December UTC · Both reviewers assess the 30-fit proposal
 

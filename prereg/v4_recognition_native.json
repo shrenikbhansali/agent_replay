@@ -1,0 +1,57 @@
+{
+  "study": "recognition-2-native",
+  "status": "design only, no training or confirmation lock",
+  "protocol": "PAPER_V4_EXECUTION.md",
+  "field_amendment_sha256": "b18ad84c47b6cd073f8dd898e6b7556641585e92fd80f53b6ba627eaecc444ea",
+  "release_inventory": "results/v4/gs/release.json",
+  "release_inventory_sha256": "837da74969f60445274adb92ab01da3330df38e4af014c0d59ed137297f6100c",
+  "public_recipe": {
+    "repo": "NVIDIA-NeMo/Skills",
+    "revision": "b123c1ac994f105a0624c099725229bfd1fd19d8",
+    "file": "docs/releases/openmathreasoning/training.md",
+    "sha256": "2acb7c81ece3bb323a4410045b1466a3aab5c332a767e9b431e9cf0c6cbf53cb",
+    "selector": "Qwen/QwQ-32B",
+    "summarizer": "Qwen/Qwen2.5-32B-Instruct",
+    "group_size": [2, 16],
+    "groups_per_problem": 8,
+    "trainer_trace_lock": null
+  },
+  "students": {
+    "primary": "Qwen/Qwen2.5-Math-7B",
+    "replication": "Qwen/Qwen2.5-14B"
+  },
+  "seeds": {
+    "pilot": [254001],
+    "archive": [254002],
+    "confirm": [255001, 255002, 255003, 255004, 255005],
+    "bootstrap": 256001
+  },
+  "blocks": [
+    {"stage": "NP", "role": "primary", "seeds": "pilot", "banks": 1},
+    {"stage": "N7", "role": "primary", "seeds": "confirm", "banks": null},
+    {"stage": "N14", "role": "replication", "seeds": "confirm", "banks": null}
+  ],
+  "archive_fallback": {
+    "stage": "AR",
+    "role": "development on retained lists only if the native pilot is infeasible",
+    "student": "qwen3",
+    "teacher": "released",
+    "max_source_groups": 1024,
+    "bank": 1
+  },
+  "arms": ["Original", "Sham", "Balance", "Restore", "RedrawAll"],
+  "support": "one passing candidate in an accepted list, stratified by list size",
+  "primary_test": "MATH",
+  "transfer": "Omni-MATH",
+  "gates": {
+    "one_sided_alpha_in_sequence": 0.00625,
+    "recognition_pp": 2.5,
+    "workload_pp": 0.5,
+    "min_joint_power": 0.8,
+    "min_simulations": 5000
+  },
+  "input_lock": null,
+  "pilot_lock": null,
+  "confirmation_lock": null,
+  "measured_cost": null
+}
