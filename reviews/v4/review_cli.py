@@ -29,6 +29,8 @@ def prepare(packet, dest, name, prev=None, answer=None):
         path = packet / f"p-{k:02}.jpg"
         imgs.append(shutil.copyfile(path, dest / path.name))
     expected_images = {
+        "training": "23ba3b8021c130c66af22827d5162dc95a1d74ff96d16d8de4b64a9540991c1f",
+        "ranking": "42848c7c4cec389ca586be19dde926d9ac281c5b10066e8c53917f758bf971be",
         "branch": "4f815061ecd39d6a5be8454c592b56d7a1a5d705c0fda48cf81fa90aaf8751c7",
         "matching": "5f0ad4bb360eb65b2a045845fa16e0ad04328425c5d7dc12633e5cc9730d2d06",
     }

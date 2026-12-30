@@ -9,9 +9,17 @@ export PATH="$dep/.tex/.TinyTeX/bin/x86_64-linux:$PATH"
 ACL_DIR="${ACL_DIR:-$dep/external/cl-code/acl-org--acl-style-files}"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 export SOURCE_DATE_EPOCH=1798588800 FORCE_SOURCE_DATE=1
-case "${1:-all}" in
+mode="${1:-all}"
+case "$mode" in
 training|ranking) editions=("$1") ;;
 all) editions=(training ranking) ;;
+review)
+    case "${2:-all}" in
+        training|ranking) editions=("$2") ;;
+        all) editions=(training ranking) ;;
+        *) exit 1 ;;
+    esac
+    ;;
 verify) editions=() ;;
 *) exit 1 ;;
 esac
@@ -23,13 +31,19 @@ for edition in "${editions[@]}"; do
     origin="$root/paper/branch"
     if [[ "$edition" == ranking ]]; then origin="$root/paper/every-ranking"; fi
     dest="$here/build/$edition"
+    if [[ "$mode" == review ]]; then dest="$dest/review"; fi
     mkdir -p "$dest"
+    manuscript="$edition.tex"
+    if [[ "$mode" == review ]]; then
+        sed 's/\\usepackage\[preprint\]{acl}/\\usepackage[review]{acl}/' "$manuscript" >"$dest/$manuscript"
+        manuscript="$dest/$manuscript"
+    fi
     export TEXINPUTS=".:$origin:$root/paper/calculation:$ACL_DIR:"
     export BIBINPUTS=".:$PWD:$origin:$root/paper/v4:" BSTINPUTS="$PWD:$ACL_DIR:"
     export TEXMFVAR="$dest/tex-cache" TEXMFCONFIG="$dest/tex-config"
     compile_extension() {
         pdflatex -no-shell-escape -file-line-error -halt-on-error -interaction=nonstopmode \
-            -output-directory="$dest" "$edition.tex" >"$dest/compile.log" || {
+            -output-directory="$dest" "$manuscript" >"$dest/compile.log" || {
             tail -18 "$dest/compile.log"; exit 1; }
     }
     compile_extension
@@ -51,5 +65,5 @@ for marker in ("Conclusion", "Limitations", "References"):
     assert any(marker in page for page in pages[:8]), marker
 assert not any("??" in page for page in pages)
 PY
-    cp "$dest/$edition.pdf" "$here/$edition.pdf"
+    if [[ "$mode" != review ]]; then cp "$dest/$edition.pdf" "$here/$edition.pdf"; fi
 done

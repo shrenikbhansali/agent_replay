@@ -1,5 +1,7 @@
 # Independent reviews of the leading manuscripts
 
+**[Expanded papers, 29 December](extensions/README.md)** · [Training reviews](extensions/training/) · [Ranking reviews](extensions/ranking/) · [Blind review protocol](extensions/PROTOCOL.md)
+
 [**Which scores belong to which papers?**](VERSIONS.md) This table identifies the exact drafts and separates fresh reviews from strategy discussions.
 
 **28 December 2026.** These are simulated ACL reviews of the authors' own research manuscripts. They are private feedback to help choose revisions. Scores have no standing in an actual conference process. A reviewer saw one paper per fresh session with no other reviews, author names, target rating, internal logs, or code/data supplement. A subsequent discussion includes that reviewer's own review and an author reply. The [internal assessment](../v3/SUBMISSION_READINESS.md) predates these reviews.

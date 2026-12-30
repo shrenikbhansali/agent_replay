@@ -24,6 +24,16 @@ DIGESTS = {
         "464fbf22e3521d09e7dfebe3f5528475a57bedb69d2df07ba80907a9d91f398e",
         21,
     ),
+    "training": (
+        "515c3b659915140a6cbbbc979849615dfe20c05d567a62a34d65d339d958cc05",
+        "e03ab8805504d7011655606050c1cc401b7e35e84dc5f23e813cb5c696b0b5c4",
+        35,
+    ),
+    "ranking": (
+        "9c64ba07b3141c43441312789f1cc762998da22b6fc2592e072896b216468589",
+        "34b394be0845d7992a925f1b907a188119a1fa0ca6a24fc3a91d5c48702dd433",
+        23,
+    ),
 }
 
 

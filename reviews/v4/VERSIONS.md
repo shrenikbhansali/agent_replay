@@ -15,6 +15,10 @@
 | Training, two generations | [A Judge’s Option Labels Shape Arithmetic Errors Two Generations Later](../../paper/calculation/generations/generations.pdf), working copy of 29 December | Unscored | Unscored | Can the effect travel without consulting the judge again and without comparing two histories at collection? |
 | Training, frozen transmission paper | [A Judge’s Option Labels Shape Arithmetic Errors Two Generations Later](https://github.com/shrenikbhansali/agent_replay/blob/084a4781133ae1e99fa6481170ecf47868c9f741/paper/calculation/anonymous.pdf) · [packet](calculation/manifest.json) | [4](calculation/codex-initial.md) | [3](calculation/claude-initial.md) | What passes through two rounds of checked numerical demonstrations? |
 | Training, shorter revision with new experiments | [How Position Bias Survives Two Rounds of Verified Distillation](https://github.com/shrenikbhansali/agent_replay/blob/7146129ffc3d250873ba6b95a15742eb6466d378/paper/relay/anonymous.pdf) · [packet](relay/manifest.json) | [4](relay/codex-initial.md) | [3](relay/claude-initial.md) | Can acceptance itself transfer a preference, and what does a new shuffle protect? |
+| Training, expanded original | [One Token of Training Credit](extensions/training/anonymous.pdf) · [packet](extensions/training/manifest.json) | [4](extensions/training/codex-initial.md) | [3.5](extensions/training/claude-initial.md) | Can the same decision govern a computed answer and be transmitted through verified teaching? |
+| Evaluation, expanded original | [Every Ranking from the Same Answers](extensions/ranking/anonymous.pdf) · [packet](extensions/ranking/manifest.json) | [4](extensions/ranking/codex-initial.md) | [3.5](extensions/ranking/claude-initial.md) | When do different comparisons change the model selected and the answers people receive? |
+
+[Expanded manuscripts, first-read comparison and separate checks](extensions/README.md). Both match the overall scores of the respective originals. Neither reaches 4 from both readers.
 
 ## Reading the differences
 

@@ -6,7 +6,7 @@
 
 ## 29 December · Active direction
 
-Use [One Token of Training Credit](paper/one-token/branch.pdf) and [Every Ranking from the Same Answers](paper/every-ranking/matching.pdf) as the two original manuscripts. They are exact copies from `e376c19`. Develop the broader claims separately in [the new working editions](paper/extensions/README.md). Preserve all other drafts. The [score history](reviews/v4/VERSIONS.md) applies only to the frozen packets.
+Use [One Token of Training Credit](paper/one-token/branch.pdf) and [Every Ranking from the Same Answers](paper/every-ranking/matching.pdf) as the two original manuscripts. They are exact copies from `e376c19`. Develop the broader claims separately in [the new working editions](paper/extensions/README.md). Preserve all other drafts. The [score history](reviews/v4/VERSIONS.md) applies only to the frozen packets. Each expanded paper received 4 from Codex and 3.5 from Claude on its [first blind read](reviews/v4/extensions/README.md). The subsequent prompt resampling experiment is separate from the scored drafts.
 
 The central question for training is what correct supervision teaches about future mistakes, including mistakes that have to be computed and can be passed on to a new model. For evaluation it is how much a model comparison depends on which responses meet, and what that costs someone using the ranking. Prioritize a change in what a reader can explain or decide. Use independent reviews to evaluate the resulting papers.
 
