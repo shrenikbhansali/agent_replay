@@ -1,6 +1,6 @@
 {
-  "study": "verified-display-v1",
-  "status": "design only",
+  "study": "verified-display-v2",
+  "status": "D0 only. D1 pending checks. Confirmation is unregistered.",
   "sources": {
     "MATH": {
       "repo": "SevenAIGmbH/MATH-lighteval",
@@ -162,7 +162,11 @@
     "transfer": {
       "math": "Omni-MATH",
       "code": "TACO"
-    }
+    },
+    "replacement_proposers": [
+      "q314",
+      "ms24"
+    ]
   },
   "arm_codes": {
     "L": "original",
@@ -170,11 +174,15 @@
     "T": "redraw ties",
     "B": "redraw both",
     "R": "independent fit of original",
-    "H": "preserve position counts on singles",
-    "P": "equal movement randomization on singles",
     "U": "uniform whole passing target",
     "V": "independent verification",
-    "A": "any-pass index likelihood"
+    "A": "any-pass index likelihood",
+    "Sm": "equal movement on singles",
+    "Tm": "equal movement on distinct ties",
+    "Sd": "swap matched order-dependent singles",
+    "Sr": "swap matched robust singles",
+    "J0": "assign balanced single positions within strata",
+    "J1": "randomly reinstate original single position counts within strata"
   },
   "seeds": {
     "dev": [
@@ -234,7 +242,17 @@
       "students": "main",
       "banks": 1,
       "seeds": 3,
-      "arms": "R H P"
+      "arms": "R U Sm Tm Sd Sr J0 J1"
+    },
+    {
+      "id": "D4",
+      "name": "pilot_all_graded",
+      "phase": "dev",
+      "teachers": "none",
+      "students": "main",
+      "banks": 1,
+      "seeds": 3,
+      "arms": "V A"
     },
     {
       "id": "C1",
@@ -242,9 +260,9 @@
       "phase": "confirm",
       "teachers": "all",
       "students": "main",
-      "banks": 3,
+      "banks": 5,
       "seeds": 3,
-      "arms": "L S T B R H P U"
+      "arms": "L S T B"
     },
     {
       "id": "C2",
@@ -252,9 +270,19 @@
       "phase": "confirm",
       "teachers": "none",
       "students": "main",
-      "banks": 3,
+      "banks": 5,
       "seeds": 3,
       "arms": "V A"
+    },
+    {
+      "id": "C4",
+      "name": "specificity_controls",
+      "phase": "confirm",
+      "teachers": "ms24 gemma412",
+      "students": "main",
+      "banks": 5,
+      "seeds": 3,
+      "arms": "R U Sm Tm Sd Sr J0 J1"
     },
     {
       "id": "X1",
@@ -318,5 +346,70 @@
       "seeds": 3,
       "arms": "earlyF_lateF earlyF_lateL earlyL_lateF earlyL_lateL"
     }
-  ]
+  ],
+  "extension_arm_codes": {
+    "X1": [
+      "L",
+      "S",
+      "T",
+      "B"
+    ],
+    "X2": [
+      "L",
+      "S",
+      "T",
+      "B"
+    ],
+    "X3": [
+      "L",
+      "S"
+    ],
+    "X4": [
+      "S25",
+      "S50",
+      "S75"
+    ],
+    "F1": [
+      "p1a",
+      "p1b",
+      "p1c",
+      "p2a",
+      "p2b",
+      "p2c",
+      "p3a",
+      "p3b",
+      "p3c"
+    ],
+    "F2": [
+      "earlyF_lateF",
+      "earlyF_lateL",
+      "earlyL_lateF",
+      "earlyL_lateL"
+    ]
+  },
+  "grid": {
+    "banks": [
+      3,
+      5,
+      8
+    ],
+    "seeds": [
+      3,
+      5,
+      8
+    ],
+    "default_banks": 5,
+    "default_seeds": 3,
+    "development_counts": {
+      "D1": 48,
+      "D2": 240,
+      "D3": 96,
+      "D4": 24
+    },
+    "confirmation_per_bank_seed": {
+      "C1": 64,
+      "C2": 8,
+      "C4": 64
+    }
+  }
 }

@@ -32,7 +32,17 @@ def validate(spec, local):
     bank = spec["bank"]
     assert bank["held_out_teacher"] not in bank["development_teachers"]
     assert set(bank["primary"]) == set(bank["transfer"]) == set(bank["domains"])
-    assert set(bank["proposers"]).isdisjoint(bank["students"])
+    proposers = set(bank["proposers"] + bank["replacement_proposers"])
+    assert len(proposers) == 4 and proposers <= set(spec["models"])
+    assert proposers.isdisjoint(bank["students"])
+    assert bank["held_out_teacher"] not in proposers
+    grid = spec["grid"]
+    for block in spec["planned_blocks"]:
+        phase = block["phase"]
+        if phase == "confirm":
+            assert block["banks"] == grid["default_banks"]
+            assert block["seeds"] == grid["default_seeds"]
+        assert block["seeds"] <= len(spec["seeds"][block.get("seed_phase", phase)])
     assert set(bank["primary"].values()) | set(bank["transfer"].values()) <= set(spec["sources"])
     assert len({b["id"] for b in spec["planned_blocks"]}) == len(spec["planned_blocks"])
 
@@ -56,7 +66,9 @@ def fits(spec, banks, seeds):
         # X3 compares dense with C1 adapters. X4 reuses the C1 dose endpoints.
         seed_phase = block.get("seed_phase", phase)
         arms = block["arms"].split()
-        if phase != "extension":
+        if phase == "extension":
+            assert arms == spec["extension_arm_codes"][key]
+        else:
             assert set(arms) <= set(spec["arm_codes"])
         for row in product(bank["domains"], judges, writers, range(1, n+1),
                            spec["seeds"][seed_phase][:k], arms):
@@ -69,23 +81,33 @@ def fits(spec, banks, seeds):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--banks", choices=(3, 5, 8), type=int, default=3)
-    parser.add_argument("--seeds", choices=(3, 5, 8), type=int, default=3)
+    spec = json.loads(SPEC.read_text())
+    grid = spec["grid"]
+    for dim in ("banks", "seeds"):
+        parser.add_argument("--" + dim, choices=grid[dim], type=int, default=grid["default_" + dim])
     parser.add_argument("--local", action="store_true", help="check local model file sizes")
     parser.add_argument("--rows", action="store_true", help="print fit IDs as tab-separated values")
     args = parser.parse_args()
-    spec = json.loads(SPEC.read_text())
     validate(spec, args.local)
     rows = list(fits(spec, args.banks, args.seeds))
     counts = Counter(r[0] for r in rows)
     assert len(set(rows)) == len(rows)
-    assert len({r[1:] for r in rows if r[0].startswith("D")}) == 324
+    for key, n in grid["development_counts"].items():
+        assert counts[key] == n, key
+    for key, n in grid["confirmation_per_bank_seed"].items():
+        assert counts[key] == n * args.banks * args.seeds, key
+    for stage in ("D", "C"):
+        stage_rows = [r[1:] for r in rows if r[0].startswith(stage)]
+        assert len(set(stage_rows)) == len(stage_rows)
     endpoints = {r[1:] for r in rows if r[0] == "C1"}
     for row in rows:
         if row[0] in ("X3", "X4"):
             assert all((*row[1:-1], arm) in endpoints for arm in ("S", "L"))
-    assert counts["C1"] == 128 * args.banks * args.seeds
-    assert counts["C2"] == 8 * args.banks * args.seeds
+    for control, core in (("D3", "D1"), ("C4", "C1")):
+        anchors = {r[1:-1] for r in rows if r[0] == core and r[-1] == "L"}
+        assert all(r[1:-1] in anchors for r in rows if r[0] == control)
+    assert {r[-1] for r in rows if r[0].startswith("D")} == set(spec["arm_codes"])
+    assert {r[-1] for r in rows if r[0].startswith("C")} == set(spec["arm_codes"])
     assert set(counts) == {b["id"] for b in spec["planned_blocks"]}
     if args.rows:
         print("block", "domain", "teacher", "student", "bank", "fit_seed", "arm", sep="\t")
