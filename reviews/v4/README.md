@@ -1,5 +1,7 @@
 # Independent reviews of the leading manuscripts
 
+**[Research decision and outstanding-paper plan](../../PAPER_V4_OUTSTANDING.md)** · [Two strategy memos and checks on the saved runs](outstanding/README.md). These follow the four-way ranking and leave the blind ratings unchanged.
+
 **[Four-way comparison](comparison/README.md)** · [Claude](comparison/claude.md) · [Codex](comparison/codex.md). Both reviewers preferred the expanded training manuscript and placed the expanded ranking paper second.
 
 **[Expanded papers, 29 December](extensions/README.md)** · [Training reviews](extensions/training/) · [Ranking reviews](extensions/ranking/) · [Blind review protocol](extensions/PROTOCOL.md)

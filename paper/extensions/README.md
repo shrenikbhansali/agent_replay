@@ -2,6 +2,8 @@
 
 **29 December 2026 · Two working editions on `acl-v4`**
 
+**[Next revision and experimental priorities](../../PAPER_V4_OUTSTANDING.md)** · [Post-review evidence and strategy memos](../../reviews/v4/outstanding/README.md). Both reviewers recommend bringing the inference-time exchange and the symmetric control into the training paper’s main text. Keep the editions below as reviewed.
+
 | Active original from `e376c19` | Working edition with later experiments | Where the scientific claim grows |
 |---|---|---|
 | [One Token of Training Credit Can Decide When a Model Copies the Wrong Program](../one-token/branch.pdf) | [Read the paper](training.pdf) · [Source](training/training.tex) | Section 5 follows the same intervention into the computation of an absent answer and through another learner. Sections 7–8 test complete tasks and released training lists. |

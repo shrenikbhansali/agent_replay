@@ -1,5 +1,7 @@
 # Continual learning for language model agents
 
+**[Current paper decision and next experiments](PAPER_V4_OUTSTANDING.md)** · [Strategy memos and new analysis](reviews/v4/outstanding/README.md)
+
 **Active original manuscripts** · [One Token of Training Credit](paper/one-token/branch.pdf) · [Every Ranking from the Same Answers](paper/every-ranking/matching.pdf)
 
 **Working editions with later evidence** · [Training](paper/extensions/training.pdf) · [Evaluation](paper/extensions/ranking.pdf) · [Results, interpretation and next experiments](paper/extensions/README.md)
