@@ -4,6 +4,10 @@
 
 [Two reviews of v3](reviews/v3/README.md) · [V3 manuscript](paper/v3/upgrade.pdf) · [Evidence guide](paper/v3/README.md) · [Prior plan](PAPER_V3_PLAN.md) · [Campaign ledger](RESULTS_LEDGER.md)
 
+## 30 December UTC · Both reviewers assess the 30-fit proposal
+
+[Independent judgments and decisions](reviews/v4/shortcut/README.md) · [Plan reviewed](PAPER_V4_SHORTCUT.md). Keep the lead under consideration. Before training, resolve the cue-removal and recoverability tests, numeric decision criteria and precision. Measure natural exposure on independent collections before any confirmation commitment. No experiments were launched in this review.
+
 ## 30 December UTC · Proposed lead after Claude's reassessment
 
 Read [the new proposal](PAPER_V4_SHORTCUT.md) and [both Claude memos](reviews/v4/collection/ceiling/README.md) first. Hold experimental work pending the campaign decision. The proposal preserves the natural collection tests and changes the initial scientific question and pilot. The older grid is a comparison design.

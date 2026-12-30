@@ -1,6 +1,6 @@
 # Continual learning for language model agents
 
-**[Proposed next study](PAPER_V4_SHORTCUT.md)** · [Claude’s new assessment and follow-up](reviews/v4/collection/ceiling/README.md)
+**[Proposed next study](PAPER_V4_SHORTCUT.md)** · [Claude and Codex feasibility reviews](reviews/v4/shortcut/README.md) · [Claude’s new assessment and follow-up](reviews/v4/collection/ceiling/README.md)
 
 **[Earlier collection design](PAPER_V4_COLLECTION.md)** · [Design reviews](reviews/v4/collection/README.md) · [Fit matrix and dataset revisions](prereg/v4_collection.json) · [Scientific rationale](PAPER_V4_OUTSTANDING.md) · [Strategy memos and new analysis](reviews/v4/outstanding/README.md)
 

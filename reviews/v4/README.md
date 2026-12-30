@@ -1,5 +1,7 @@
 # Independent reviews of the leading manuscripts
 
+**[Independent feasibility reviews of the 30-fit pilot](shortcut/README.md)** · [Claude](shortcut/claude.md) · [Codex](shortcut/codex.md) · [Precision and recovery checks](shortcut/CHECKS.md). Both see conditional Outstanding potential and require stronger evidence before confirmation.
+
 **[Can a training shortcut weaken later recognition of correct solutions?](collection/ceiling/README.md)** · [Claude on v2.1](collection/ceiling/claude.md) · [Claude on the proposed pivot](collection/ceiling/discussion/claude.md) · [Our recommendation](../../PAPER_V4_SHORTCUT.md)
 
 **[Independent review of the written experimental design](collection/README.md)** · [Claude](collection/claude.md) · [Codex](collection/codex.md) · [Revised protocol](../../PAPER_V4_COLLECTION.md). Both identified ways the proposed tests could succeed without improved discrimination. These reviews cover v1 and v2.
