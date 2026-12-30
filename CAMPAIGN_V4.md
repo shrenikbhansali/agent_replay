@@ -1975,3 +1975,13 @@ The new summaries and held-out comparisons reuse public archives already examine
 The [four reviews](reviews/v4/extensions/README.md) used separate blind sessions and identical manuscript content per paper from `ba4d7bd6`. Each paper received 4/5 overall from Codex and 3.5/5 from Claude Opus 5.5 High. Neither cleared the dual 4/5 threshold. No reviewer received a response or any new analysis.
 
 The [prompt resampling check](reviews/v4/extensions/prompt-control.json) suggested by the ranking review is separate from the scored manuscripts. Resampling the IFEval selection prompts at fixed pairs produced 61.78% winner disagreement and 16.91% grade disagreement, versus 25.59% and 6.91% with fixed prompts and new pairings. The two simulations measure different sources of instability. The training review identified an ambiguity in Tables 40 and 44. The fitted results reconcile across all six panels when absolute contrasts are taken before averaging seeds in Table 40. The archived reviews and both original manuscripts remain unchanged.
+
+## 30 December UTC · Scratch recovery and experimental design review
+
+[Cleanup and receipt](notes/CLEANUP_LEDGER.md) · [All four design memos and decisions](reviews/v4/collection/README.md) · [Current protocol](PAPER_V4_COLLECTION.md)
+
+The account had 22.88 GiB free after cleanup. Slurm activity for this task was limited to CPU storage checks and deduplication. No new training fits or benchmark evaluations were run. The [older batch specification](jobs/bx490.json) was preserved in commit `1d79e3c0`.
+
+Claude and Codex independently reviewed the plan at `9a7d1252` and then the revised design at `c50267f1`. Both support D0, with D1 conditional and confirmation pending. The subsequent v2.1 amendments separate directional learning from error prevention and add independent development-bank checks. The default planning example contains 512 development and 2,040 confirmation fits. The resource check is intentionally blocked pending measured costs.
+
+Next run the all-shard enrollment registry and isolated grader fixtures. Validate privacy, hashes, paired schedules and storage retention before the 24-fit math pilot. Neither a confirmation reserve nor an exceptional-paper claim has been cleared by these reviews.

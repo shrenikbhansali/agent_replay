@@ -1,6 +1,6 @@
 # Continual learning for language model agents
 
-**[Current experimental design](PAPER_V4_COLLECTION.md)** · [Fit matrix and dataset revisions](prereg/v4_collection.json) · [Scientific rationale](PAPER_V4_OUTSTANDING.md) · [Strategy memos and new analysis](reviews/v4/outstanding/README.md)
+**[Current experimental design](PAPER_V4_COLLECTION.md)** · [Design reviews](reviews/v4/collection/README.md) · [Fit matrix and dataset revisions](prereg/v4_collection.json) · [Scientific rationale](PAPER_V4_OUTSTANDING.md) · [Strategy memos and new analysis](reviews/v4/outstanding/README.md)
 
 **Active original manuscripts** · [One Token of Training Credit](paper/one-token/branch.pdf) · [Every Ranking from the Same Answers](paper/every-ranking/matching.pdf)
 

@@ -1,5 +1,5 @@
 {
-  "study": "verified-display-v2",
+  "study": "verified-display-v2.1",
   "status": "D0 only. D1 pending checks. Confirmation is unregistered.",
   "sources": {
     "MATH": {
@@ -255,6 +255,16 @@
       "arms": "V A"
     },
     {
+      "id": "D5",
+      "name": "additional_control_banks",
+      "phase": "dev",
+      "teachers": "ms24",
+      "students": "main",
+      "banks": 4,
+      "seeds": 1,
+      "arms": "L S T B Sm Tm Sd Sr J0 J1"
+    },
+    {
       "id": "C1",
       "name": "main",
       "phase": "confirm",
@@ -317,13 +327,13 @@
     },
     {
       "id": "X4",
-      "name": "dose",
+      "name": "randomized_skew",
       "phase": "extension",
       "teachers": "ms24 gemma412",
       "students": "main",
       "banks": 1,
       "seeds": 3,
-      "arms": "S25 S50 S75",
+      "arms": "J2 TiePlus TieMinus",
       "seed_phase": "confirm"
     },
     {
@@ -365,9 +375,9 @@
       "S"
     ],
     "X4": [
-      "S25",
-      "S50",
-      "S75"
+      "J2",
+      "TiePlus",
+      "TieMinus"
     ],
     "F1": [
       "p1a",
@@ -404,12 +414,45 @@
       "D1": 48,
       "D2": 240,
       "D3": 96,
-      "D4": 24
+      "D4": 24,
+      "D5": 104
     },
     "confirmation_per_bank_seed": {
       "C1": 64,
       "C2": 8,
       "C4": 64
+    }
+  },
+  "confirmation_cost": {
+    "measured": false,
+    "profile_source": null,
+    "limits": {
+      "gpu_hours": null,
+      "cpu_hours": null,
+      "scratch_bytes": null,
+      "scratch_files": null
+    },
+    "per_bank": {
+      "gpu_hours": null,
+      "cpu_hours": null,
+      "retained_bytes": null,
+      "retained_files": null
+    },
+    "per_fit": {
+      "train_gpu_hours": null,
+      "decode_gpu_hours": null,
+      "cpu_hours": null,
+      "retained_bytes": null,
+      "retained_files": null
+    },
+    "fixed_peak": {
+      "scratch_bytes": null,
+      "scratch_files": null
+    },
+    "concurrency": null,
+    "per_active_fit": {
+      "scratch_bytes": null,
+      "scratch_files": null
     }
   }
 }

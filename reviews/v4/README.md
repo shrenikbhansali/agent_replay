@@ -1,6 +1,8 @@
 # Independent reviews of the leading manuscripts
 
-**[Would the plan be sufficient for Outstanding Paper advocacy?](outstanding/sufficiency/README.md)** · [Claude](outstanding/sufficiency/claude.md) · [Codex](outstanding/sufficiency/codex.md). Both answered yes under the stated success conditions. The comparison includes partial outcomes and the controls that could change their judgments.
+**[Independent review of the written experimental design](collection/README.md)** · [Claude](collection/claude.md) · [Codex](collection/codex.md) · [Revised protocol](../../PAPER_V4_COLLECTION.md). Both identified ways the proposed tests could succeed without improved discrimination. This is the latest design review.
+
+**[Earlier discussion of hypothetical findings and Outstanding Paper advocacy](outstanding/sufficiency/README.md)** · [Claude](outstanding/sufficiency/claude.md) · [Codex](outstanding/sufficiency/codex.md). Both answered yes under the stated success conditions. The comparison includes partial outcomes and the controls that could change their judgments.
 
 **[Research decision and outstanding-paper plan](../../PAPER_V4_OUTSTANDING.md)** · [Two strategy memos and checks on the saved runs](outstanding/README.md). These follow the four-way ranking and leave the blind ratings unchanged.
 

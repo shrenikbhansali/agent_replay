@@ -4,7 +4,11 @@
 
 [Two reviews of v3](reviews/v3/README.md) · [V3 manuscript](paper/v3/upgrade.pdf) · [Evidence guide](paper/v3/README.md) · [Prior plan](PAPER_V3_PLAN.md) · [Campaign ledger](RESULTS_LEDGER.md)
 
-## 29 December · Active experiment design
+## 30 December UTC · Current decision
+
+Use the [revised design](PAPER_V4_COLLECTION.md), [fit specification](prereg/v4_collection.json) and [methods reviews](reviews/v4/collection/README.md). Start with D0. The main test restores the observed position imbalance at random within groups of accepted demonstrations. Measure errors under both orders and new proposers. Keep the forecast exploratory. Complete enrollment, fixtures, logging and cost checks before the pilot. Confirmation remains open pending a precision and feasibility decision.
+
+## 29 December · Initial experiment design
 
 Use [the verified collection protocol](PAPER_V4_COLLECTION.md) and [fit matrix](prereg/v4_collection.json) for the next campaign. The first stage measures storage and grader feasibility, then pairs a 24-fit MATH pilot with code preparation. The larger grid depends on measured precision and headroom. The [matrix checker](jobs/v4_collection_plan.py) only lists fits. No training runs are recorded for this design yet.
 
