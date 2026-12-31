@@ -1,0 +1,109 @@
+{
+  "n": 81,
+  "t": 64,
+  "j": 4,
+  "models": [
+    "AceMath-7b",
+    "AceMath-72b",
+    "q17",
+    "l1"
+  ],
+  "strata": {
+    "minerva_math": 81
+  },
+  "repeats": 5,
+  "label_conflicts": 0,
+  "cache_mismatches": [
+    5,
+    3,
+    0,
+    0
+  ],
+  "sha256": "822e9b4b35974fe43478a51c32d08d0d2d4d4d19742887a717d9b02c35b9c8c7",
+  "task": "minerva_math",
+  "part": "deployment",
+  "source": {
+    "q17": {
+      "plan": {
+        "tag": "q17",
+        "part": "minerva_math_deployment",
+        "cap": 8192,
+        "batch_limit": 32768,
+        "block": 64,
+        "shards": 3,
+        "n": 5179,
+        "n_ok": 5179,
+        "schedule": "85e8c0981bab83f26bf44a757239df3aa805650630f95f9860885224de0001ad",
+        "program": "add92331e5026c310cfb1944adf5b6513a245fdbb630bdb4d472854b262b34ef",
+        "head": "d73343576dd01e11558496d00e5869ceb2922a442b764eff57cbfb1c7d66592c",
+        "lock": "46ca58c91600017ba497bac6cfd7aeca7ac75bd593c55513f389a6ea50f730ae",
+        "source": "46cd945d63dbfd08e03dd6f3aefc0e1b849bba417e076d53553e2752a6babbbc",
+        "protocol": "d81a308bc249e7334434ecdf939f731c0809ef2ce772ac43f15c89a2a5999fb6"
+      },
+      "sha": "094b6cf4e9dab2d353d16bb6e04e5f255e631d938d7c912dfda18b83879e1f1d",
+      "jobs": [
+        "8140447"
+      ],
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "torch": "2.11.0+cu130",
+      "transformers": "4.57.6",
+      "batch_seconds": 170.427411488723,
+      "tokens": 4164834,
+      "produced": "8b95c7a3405659bd8a3af1adc22316d1d34198cf9d18e3e76908b77e40d3ba80",
+      "parity": {
+        "n": 48,
+        "abs_mean": 0.058430989583333336,
+        "peak": 0.1875,
+        "close": 19,
+        "rmse": 0.07286142345572719,
+        "correlation": 0.9998528668851379
+      },
+      "role": "minerva_math_deployment",
+      "tag": "q17",
+      "audit_job": "8140447",
+      "peak": 5310011904
+    },
+    "l1": {
+      "plan": {
+        "tag": "l1",
+        "part": "minerva_math_deployment",
+        "cap": 8192,
+        "batch_limit": 32768,
+        "block": 64,
+        "shards": 3,
+        "n": 5179,
+        "n_ok": 5179,
+        "schedule": "205d4a5e3cc973e08151107ef191c16d03fcf34152dc4fefd5c55f93ec7ab957",
+        "program": "add92331e5026c310cfb1944adf5b6513a245fdbb630bdb4d472854b262b34ef",
+        "head": "d73343576dd01e11558496d00e5869ceb2922a442b764eff57cbfb1c7d66592c",
+        "lock": "111ff5855b4bbdadf867ac6a13d39f5dda2ee4ffc06e3ebc29c025f6b54c4c89",
+        "source": "34e84972ee8bb93a8639567e33643b1e51a60f224482912c126b88011ef5a2b9",
+        "protocol": "d81a308bc249e7334434ecdf939f731c0809ef2ce772ac43f15c89a2a5999fb6"
+      },
+      "sha": "795efe53ab3a0ad46e5dd9fd67e10af2a0c8983af5ca650f89ff15648a21a99e",
+      "jobs": [
+        "8140446"
+      ],
+      "gpu": "NVIDIA H200",
+      "torch": "2.11.0+cu130",
+      "transformers": "4.57.6",
+      "batch_seconds": 29.651681849034503,
+      "tokens": 4067784,
+      "produced": "db015bdf3605ead7866fa6ee700e7908130ee375506426ff87d9c84ea4094324",
+      "parity": {
+        "n": 48,
+        "abs_mean": 0.0013020833333333333,
+        "peak": 0.0625,
+        "close": 47,
+        "rmse": 0.009021097956087902,
+        "correlation": 0.999997393433584
+      },
+      "role": "minerva_math_deployment",
+      "tag": "l1",
+      "audit_job": "8140446",
+      "peak": 4754039808
+    },
+    "excluded": 0,
+    "rows_over4096": 0
+  }
+}

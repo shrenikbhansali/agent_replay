@@ -1,0 +1,109 @@
+{
+  "n": 259,
+  "t": 64,
+  "j": 4,
+  "models": [
+    "AceMath-7b",
+    "AceMath-72b",
+    "q17",
+    "l1"
+  ],
+  "strata": {
+    "olympiadbench": 259
+  },
+  "repeats": 1,
+  "label_conflicts": 0,
+  "cache_mismatches": [
+    0,
+    1,
+    0,
+    0
+  ],
+  "sha256": "45688d90e97d870711640df87c77e9cc9b9bd447192e705639bd30997d0f9a7e",
+  "task": "olympiadbench",
+  "part": "deployment",
+  "source": {
+    "q17": {
+      "plan": {
+        "tag": "q17",
+        "part": "olympiadbench_deployment",
+        "cap": 8192,
+        "batch_limit": 32768,
+        "block": 64,
+        "shards": 8,
+        "n": 16575,
+        "n_ok": 16575,
+        "schedule": "a3d21024815600cfe06ae60816ec840063a989ce3d878b1223de9ace622df2ea",
+        "program": "add92331e5026c310cfb1944adf5b6513a245fdbb630bdb4d472854b262b34ef",
+        "head": "d73343576dd01e11558496d00e5869ceb2922a442b764eff57cbfb1c7d66592c",
+        "lock": "46ca58c91600017ba497bac6cfd7aeca7ac75bd593c55513f389a6ea50f730ae",
+        "source": "46cd945d63dbfd08e03dd6f3aefc0e1b849bba417e076d53553e2752a6babbbc",
+        "protocol": "d81a308bc249e7334434ecdf939f731c0809ef2ce772ac43f15c89a2a5999fb6"
+      },
+      "sha": "6cd0febf3ff4b14540dfa2dd084f584fd2d76c5da50f07c5d68a5b0cd20a39f6",
+      "jobs": [
+        "8140790"
+      ],
+      "gpu": "NVIDIA H200",
+      "torch": "2.11.0+cu130",
+      "transformers": "4.57.6",
+      "batch_seconds": 551.8902421831153,
+      "tokens": 15047589,
+      "produced": "11a56dc615ffa11e4e89933ebadae91420eb0d7905f42d9a533ab9b179c0a555",
+      "parity": {
+        "n": 48,
+        "abs_mean": 0.043589274088541664,
+        "peak": 0.09375,
+        "close": 26,
+        "rmse": 0.05293860741560027,
+        "correlation": 0.9999205574764808
+      },
+      "role": "olympiadbench_deployment",
+      "tag": "q17",
+      "audit_job": "8140790",
+      "peak": 5296956928
+    },
+    "l1": {
+      "plan": {
+        "tag": "l1",
+        "part": "olympiadbench_deployment",
+        "cap": 8192,
+        "batch_limit": 32768,
+        "block": 64,
+        "shards": 8,
+        "n": 16575,
+        "n_ok": 16575,
+        "schedule": "ec5991be5512b52e4ca5dbaaddae4aa0546725bbda17b5ed209253fd8293fdae",
+        "program": "add92331e5026c310cfb1944adf5b6513a245fdbb630bdb4d472854b262b34ef",
+        "head": "d73343576dd01e11558496d00e5869ceb2922a442b764eff57cbfb1c7d66592c",
+        "lock": "111ff5855b4bbdadf867ac6a13d39f5dda2ee4ffc06e3ebc29c025f6b54c4c89",
+        "source": "34e84972ee8bb93a8639567e33643b1e51a60f224482912c126b88011ef5a2b9",
+        "protocol": "d81a308bc249e7334434ecdf939f731c0809ef2ce772ac43f15c89a2a5999fb6"
+      },
+      "sha": "d9fb41ea03676b4e594066746fd08b2f45cdf1528e8805c08b234eb942b7c764",
+      "jobs": [
+        "8140446"
+      ],
+      "gpu": "NVIDIA H200",
+      "torch": "2.11.0+cu130",
+      "transformers": "4.57.6",
+      "batch_seconds": 105.9516020049341,
+      "tokens": 14785372,
+      "produced": "029291b381e864d4be74e1f4e757ead4f5cba12f7631d299eb5d96522c619d27",
+      "parity": {
+        "n": 48,
+        "abs_mean": 0.0,
+        "peak": 0.0,
+        "close": 48,
+        "rmse": 0.0,
+        "correlation": 1.0
+      },
+      "role": "olympiadbench_deployment",
+      "tag": "l1",
+      "audit_job": "8140446",
+      "peak": 4754039808
+    },
+    "excluded": 0,
+    "rows_over4096": 2
+  }
+}
