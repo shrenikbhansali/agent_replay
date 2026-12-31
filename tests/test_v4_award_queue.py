@@ -30,6 +30,9 @@ class Awards(unittest.TestCase):
         fits = Counter()
         for s in graph:
             cmd = s["cmd"]
+            if len(cmd) < 3:
+                self.assertEqual(cmd, ["python3", "tests/smoke_v4_replay.py"])
+                continue
             if cmd[2] == "v4.award_screen" and s["device"] != "cpu":
                 fits["screen"] += 1
             if cmd[2] == "v4.award_control" and cmd[3] == "fit":
@@ -48,6 +51,18 @@ class Awards(unittest.TestCase):
         self.assertEqual(
             fits, dict(screen=12, tables=48, timing=24, core=60, simple=36)
         )
+
+    def test_new_studies_are_independent(self):
+        graph = {x["tag"]: x for x in q.plan()}
+        self.assertEqual(len([k for k in graph if k.startswith("award-replay-")]), 18)
+        self.assertEqual(len(graph["award-combine-report-pilot"]["parents"]), 14)
+        follow = graph["award-combine-report-follow"]["parents"]
+        self.assertEqual(len(follow), 38)
+        for name in follow:
+            self.assertIn("award-combine-report-pilot", graph[name]["parents"])
+            self.assertEqual(graph[name]["gate"][1], "expand")
+        for label in ("math", "code"):
+            self.assertEqual(len(graph[f"award-replay-support-{label}"]["parents"]), 4)
 
     def test_transitions(self):
         with TemporaryDirectory() as d, patch.object(q, "ROOT", Path(d)):
