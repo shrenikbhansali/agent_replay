@@ -183,3 +183,43 @@ def tasks(node, work, out):
                 parents,
                 "cpu",
             )
+    fn = out / "controls/functional"
+    yield node(
+        "func-setup",
+        fn / "setup.json",
+        12,
+        "python3 -m v4.functional_transfer setup",
+        device="cpu",
+    )
+    final = []
+    for seed in (0, 259201, 259202, 259203, 259204):
+        for arm in ("live-0", "live-1") if seed else ("base",):
+            for k in ("qwen3", "o37"):
+                key = f"{k}-{arm}-{seed}"
+                job = "func-" + key
+                args = f"{k} {arm} {seed}"
+                yield node(
+                    job,
+                    fn / key / "done.json",
+                    32,
+                    f"python3 -m v4.functional_transfer {args}",
+                    ["func-setup"] + (["tab-" + key] if seed else []),
+                    "h200" if k == "o37" else "h100",
+                )
+                final.append(job + "-grade")
+                yield node(
+                    job + "-grade",
+                    fn / key / "grade.json",
+                    25,
+                    f"python3 -m v4.functional_report {args}",
+                    [job],
+                    "cpu",
+                )
+    yield node(
+        "func-report",
+        fn / "report.json",
+        20,
+        "python3 -m v4.functional_report report",
+        final,
+        "cpu",
+    )
