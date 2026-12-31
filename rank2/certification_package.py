@@ -7,7 +7,7 @@ src=root/'reviews/rank2/artifacts'
 base=src/'draft-v2.zip'
 
 def package(name):
-    if name!='draft-v5':raise ValueError('For v4 use the packaging code and source at 9446f8b4')
+    if name not in ('draft-v5','submission'):raise ValueError('For v4 use the packaging code and source at 9446f8b4')
     files={}
     with zipfile.ZipFile(base) as z:
         for p in z.namelist():
@@ -16,7 +16,7 @@ def package(name):
     def add(p):
         assert not p.startswith(('/','.')) and '..' not in p.split('/')
         files[p]=(root/p).read_bytes()
-    paper='paper/ranking-certification-final'
+    paper='paper/ranking-certification-final' if name=='draft-v5' else 'paper/ranking-submission'
     for p in (root/paper).iterdir():
         if p.is_file() and p.suffix in {'.py','.bib','.tex','.pdf','.sh'}:
             add(str(p.relative_to(root)))
@@ -81,6 +81,8 @@ python3 -B -m unittest rank2.test_verify_joint
 ## Checking the report-design results
 """+readme[readme.index('\nExtract into'):].replace('paper/ranking-reports','paper/ranking-certification').replace('Figure 1,','the four-row example,')).encode()
     files['README.md']=files['README.md'].replace(b'paper/ranking-certification',paper.encode())
+    if name=='submission':
+        files['README.md']=files['README.md'].replace(b'| Table 1 and Section 6', b'| Section 4.1, two columns | Run the paper audit below after checking the printed values with `verify_three.py` | Lead at least 199/775 percentage points, using 30 and 31 only |\n| Table 1 and Section 6')
     for k,data in files.items():
         if re.search(rb'sbhansali|shrenik|/storage/ice1|research-acl-ranking|research-acl-v4|github.com/[^/]+/agent_replay',data,re.I):
             raise ValueError(k)

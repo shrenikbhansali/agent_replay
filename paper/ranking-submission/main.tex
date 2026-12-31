@@ -1,0 +1,58 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.07}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input build/#1.tex }
+\makeatother
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\auc}{\mathrm{AUC}}
+\newcommand{\fig}[1]{\includegraphics[width=\linewidth]{build/#1.pdf}}
+\title{Which Reward Model Wins at 32?\\What Leaderboards Can Certify}
+\author{Anonymous ACL submission}
+\begin{document}
+\maketitle
+\begin{abstract}
+On each of five Preference Proxy Evaluations tasks the pairwise leader also wins at best-of-32. Could a reader deduce this from the reports alone?
+On GPQA we construct two hypothetical score tables consistent with every tested score and all sixteen early selection accuracies per judge at two decimals in percent. They give opposite winners at 32, each ahead by 2.25 percentage points. Two later columns suffice to certify the actual winner without reporting 32.
+We characterize what exhaustive pairing reveals and show how to certify decisions from short tables. In one published comparison we resolve 246 of 247 omitted winners.
+For eight of 120 judge profiles, uncertainty from missing columns in a powers-of-two table exceeded a simultaneous prompt bootstrap band. Interpolation chose correctly throughout the masked tests. Our method tells readers when a choice is guaranteed on the evaluated answers.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose a lab compares two reward models on the same questions. Athene leads Nemotron when selecting from two answers, four, eight and sixteen. At sixteen its lead is almost two percentage points (pp). Which should a user choose for 32?
+
+Figure~\ref{fig:two} gives two possible answers. Both agree with the first sixteen columns of a report we construct from GPQA, down to the last printed digit for each of 13 judges. They even agree on every score used in the pairwise test. Only scores on answers outside those pairs change. The public archive includes those scores, so we know which model actually wins. A reader with only the summaries cannot tell.
+\begin{figure}[t]
+\fig{sixteen}
+\caption{Two hypothetical assignments of scores to the same GPQA answers. Each curve shows the lead of Athene-RM-70B over Nemotron-4-340B-Reward. All 13 judges' accuracies agree across assignments through 16 at two decimals in percent. Curves show the unrounded differences.}
+\label{fig:two}
+\end{figure}
+
+A reader with just two columns at 30 and 31 can do better. One line of arithmetic proves that Athene wins at 32 on the archived answers. We want to know which conclusions a report supports when the desired column is missing.
+
+The decision arises in practice. For example, \citet{nguyen2025laser} use the RewardBench leader among four judges as a baseline for reranking 30 responses. Their application also changes tasks. We isolate the information lost in reporting by holding the questions, answers and grades fixed.
+
+We first separate two choices. Which wrong answers should the correct ones face? What information survives when we pool the results? On one public panel, changing only opponents can put 13 judges in any order. Even behind a fixed test, the hidden scores can support any order at 32. Yet a random reassignment very rarely changes the winner.
+
+We prove that even exhaustive balanced pairing totals universally determine selection accuracies only at one and two. We then show what to report instead, and check what a reader can infer from tables already in print.
+
+\input{joint}
+\input{identification}
+\input{design}
+\input{evidence}
+\input{discussion}
+\bibliography{paper_refs,practice,practice2,interpolation_prior,additions}
+\appendix
+\input{verification}
+\input{supplement}
+\end{document}

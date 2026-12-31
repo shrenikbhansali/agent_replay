@@ -1,0 +1,78 @@
+\section{Two rankings on one benchmark}
+\label{sec:two}
+
+\paragraph{What is being ranked?}
+A judge assigns each answer a score. Pair accuracy is the fraction of comparisons on which the judge prefers the passing answer to the failing one. Best-of-$K$ accuracy, $F_K$, is the probability that the judge's highest-scoring answer passes when given $K$ uniformly sampled slots without replacement. We average uniformly over tied maxima and then over rows. These are two leaderboards of \emph{judges}. Each judge ranks answers within a row.
+
+\paragraph{The panel.}
+Use the GPQA subtest of Preference Proxy Evaluations (PPE) \citep{gpqa,ppeiclr,ppedata,ppecode}. A row is one question and one generator's 32 responses. There are 512 rows, 13 scalar reward models and five reported mixed-grade pairs per row. A repeated answer keeps its own slot. As in the pair scorer, a tie goes to the answer on the right. We reproduce all 13 original pair accuracies.
+
+\paragraph{What is a report?}
+Start with the answers, grades and every judge's scores on the slots in the five pairs. A \emph{completion} fills in scores on the remaining slots. The archive is one such completion.
+
+Could the uncertainty be removed just by checking calibration or by averaging over opponents? We test these remedies by asking for two additional summaries. In this thought experiment both must agree with the archive.
+\begin{enumerate}
+\item \textbf{Score distributions.} Group rows by pass count. For each group and judge, give the multiset of scores on passes and that on failures. This fixes calibration pooled within each group. It permits changes within individual questions.
+\item \textbf{Balanced pair totals.} Use a common number of comparisons per row in a group, giving each pass equal exposure and each failure equal exposure. For \emph{every} such test on all slots, give its identity and one pooled win count per group and judge.
+\end{enumerate}
+The original five pairs need not be balanced. They reveal individual scores. The additional tests reveal only totals.
+
+\paragraph{Result 1 (independent orders).}
+\emph{Choose any two rankings of the 13 judges.}
+\begin{enumerate}
+\item \emph{A single rematching of the original occurrences gives the first ranking on the archived scores.}
+\item \emph{A completion gives the second ranking at 32. It preserves both additional summaries and every score used by every such rematching.}
+\end{enumerate}
+Both winners can lead by at least 5 pp. Each test works with every completion we construct, giving $(13!)^2$ combinations. This counts possibilities. Their likelihood is a separate question.
+
+\subsection{Fix the scores and change the opponents}
+
+Within each row hold the passing slots in place. Permute failing slots separately on each side of the display, preserving the histogram of how often exact slot pairs repeat. The same test goes to every judge. This uses 4,330 distinct slots out of 16,384. There are 9,550 legal choices summed over rows.
+
+For each possible leader our certificate gives a base test on which it is 139 decisions ahead of twelve tied rivals. For each rival there are eleven row changes, each giving that judge one extra win and changing no other count. All 132 rows are distinct. Give the desired runner-up eleven changes, the next rival ten, and so on down to zero. The winning gap is $128/2560=5\%$. Adjacent ranks below second are separated by just one decision.
+
+This guarantee is sharp. For each ordered pair of judges, sum the largest attainable advantage on each row. The smallest of these 156 bounds is 139. Request the corresponding judges in first and last place. Eleven decisions are needed between second and last, leaving at most 128 for the winner's lead.
+
+\subsection{Fix every pair result and change the order at 32}
+\label{sec:swap}
+
+Take two rows with the same number $p$ of passes. Suppose a judge's unique highest score in one row and unique lowest score in the other are on two passes outside the five reported pairs. Exchange the numbers, requiring each to cross the entire receiving row. All original comparisons stay fixed. So does the score distribution within each grade, even conditional on $p$.
+
+Why does \emph{every} full-pool check survive? If the test uses $L$ pairs per row, the first pass loses $L/p$ wins. The second gains exactly $L/p$, regardless of opponents. The same argument works for two failures, with denominator $32-p$. The individual comparisons on those additional tests could expose the change. Their totals cannot.
+
+The two rows need not cancel at 32. Suppose a failure takes over the first row and a pass was already winning the second. The judge now solves one fewer row. The table shows this on two small rows. Bold scores exchange places. In each cell the first two scores belong to passes and the last two to failures.
+\begin{center}
+\small
+\begin{tabular}{lccr}
+\toprule
+ & Row 1 & Row 2 & Solved\\
+\midrule
+Before & $\mathbf9,3\mid 8,7$ & $6,\mathbf1\mid 5,4$ & 2\\
+After & $\mathbf1,3\mid 8,7$ & $6,\mathbf9\mid 5,4$ & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each row gives one win on either perfect matching before the exchange. Afterwards the first gives zero and the second two. The sum remains two. Disclosing each row's maximum score would expose this exchange. The grade averaged over its top ties would directly settle its contribution at 32.
+
+\paragraph{A certificate for the entire order.}
+Let $c_j=512F_{32}$, possibly fractional because of ties. Each judge admits at least 48 disjoint swaps gaining one unit each, and separately at least 50 losing one each. Assign the judges integer parts $\lfloor c_j\rfloor$ of $203,204,\ldots,214$ from last to runner-up, and 241 for the leader. The archived integer parts range from 198 to 246. At most 43 swaps per judge suffice. The smallest first-place difference over these assignments is $157/6$ units, or 5.11 pp. The smallest adjacent difference is $1/6$ unit.
+
+We check all 13 placements for each of 13 judges. Combining the 169 checks is valid because columns can vary independently. No swap touches a score error row, a repeated prompt--answer text, a displayed slot or a tie block. At most 86 of 16,384 entries per judge change, but each moves from one extreme to the other. Appendix~\ref{ap:gpqa} gives the exact checks and a same-generator variant.
+
+\paragraph{Would early selection results settle it?}
+Add each judge's actual $F_1$ through $F_{16}$ rounded to two decimals in percent. The stronger claim about every order no longer follows. Instead we give two explicit completions, the curves in Figure~\ref{fig:two}. Only Athene and Nemotron change. Their totals at 32 are
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Scores & Athene & Nemotron & Swaps\\
+\midrule
+Archived & 246.5 & 243 & 0\\
+Completion A & 250.5 & 239 & 18\\
+Completion B & 241.5 & 253 & 57\\
+\bottomrule
+\end{tabular}
+\end{center}
+All other judges score at most 235. Both completions reproduce all 208 rounded cells and retain every earlier disclosure. Any deterministic choice therefore loses at least $11.5/512$ in one completion, about 2.25 pp. Even a randomized choice must give one of the two winners probability at most half and can lose at least 1.12 pp in expectation.
+
+PPE releases the full archive. In fact, on \emph{all five} PPE tasks the released pair leader also wins at 32 (Section~\ref{sec:real}). The completions show what the summaries leave open. We have no evidence of deliberate pairing or that training would produce such changes.
