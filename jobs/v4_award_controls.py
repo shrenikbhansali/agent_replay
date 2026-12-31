@@ -49,3 +49,37 @@ def tasks(node, work, out):
         parents,
         "cpu",
     )
+
+    # Added after free-generation truncation. Uses only completed, frozen adapters.
+    readout = home / "readout"
+    probe = "python3 -m v4.award_readout"
+    yield node(
+        "num-fixture", readout / "fixture.json", 10, probe + " fixture", device="cpu"
+    )
+    readouts = []
+    for k in students:
+        for seed in (0, *range(259201, 259205)):
+            for arm in (
+                ("base",)
+                if not seed
+                else tuple(
+                    f"{kind}-{s}"
+                    for kind in ("live", "failed", "excluded")
+                    for s in (0, 1)
+                )
+            ):
+                run = f"{k}-{arm}-{seed}"
+                deps = ["num-fixture"] + (["tab-" + run] if seed else [])
+                name = "num-" + run
+                readouts.append(name)
+                yield node(
+                    name,
+                    readout / f"{run}.json",
+                    22,
+                    f"{probe} {k} {arm} {seed}",
+                    deps,
+                    "h200",
+                )
+    yield node(
+        "num-report", readout / "report.json", 16, probe + " report", readouts, "cpu"
+    )

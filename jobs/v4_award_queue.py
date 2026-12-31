@@ -103,7 +103,15 @@ def plan():
 
 
 def command(*args):
-    return subprocess.check_output(args, text=True, timeout=50)
+    # Read-only Slurm queries can fail during short control-plane outages.
+    assert args[0] in ("squeue", "sacct")
+    for i in range(3):
+        try:
+            return subprocess.check_output(args, text=True, timeout=32)
+        except subprocess.SubprocessError:
+            if i == 2:
+                raise
+            time.sleep(5 * (i + 1))
 
 
 def queue():
@@ -123,11 +131,15 @@ def history():
             x = json.loads(line)
             if x["tag"].startswith("award-"):
                 tags[x["tag"]].append(x)
+    for records in tags.values():
+        records.sort(key=lambda x: int(x["job"]))
     return tags
 
 
 def status(records):
     ids = [v["job"] for batch in records.values() for v in batch]
+    if not ids:
+        return {}
     rows = command(
         "sacct", "-nXP", "-j", ",".join(ids), "-o", "JobId,State"
     ).splitlines()

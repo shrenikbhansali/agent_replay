@@ -1,0 +1,77 @@
+"""Offline dispatch tests. No cluster contact, data loading or allocation."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from collections import Counter
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "jobs"))
+import v4_award_queue as q  # noqa: E402
+
+
+class Awards(unittest.TestCase):
+    def test_inventory(self):
+        graph = list(q.plan())
+        done = set()
+        for job in graph:
+            self.assertTrue(set(job["parents"]) <= done)
+            self.assertNotIn(job["tag"], done)
+            done.add(job["tag"])
+            self.assertIn(job["device"], ("h100", "h200", "cpu"))
+            self.assertLessEqual(job["minutes"], 960)
+        self.assertEqual(len({s["out"] for s in graph}), len(graph))
+        fits = Counter()
+        for s in graph:
+            cmd = s["cmd"]
+            if cmd[2] == "v4.award_screen" and s["device"] != "cpu":
+                fits["screen"] += 1
+            if cmd[2] == "v4.award_control" and cmd[3] == "fit":
+                fits["tables"] += 1
+            if cmd[2] == "v4.award_matrix" and cmd[3] in ("qwen3", "o37"):
+                arm = cmd[-1]
+                if arm not in ("base", "solo"):
+                    group = (
+                        "timing"
+                        if arm in ("first", "later")
+                        else "simple"
+                        if arm in ("redraw", "shuffle", "both")
+                        else "core"
+                    )
+                    fits[group] += 1
+        self.assertEqual(
+            fits, dict(screen=12, tables=48, timing=24, core=60, simple=36)
+        )
+
+    def test_transitions(self):
+        with TemporaryDirectory() as d, patch.object(q, "ROOT", Path(d)):
+            root = Path(d)
+            gate = root / "enrollment"
+            p = q.node("a", gate, 10, "python3 a.py")
+            c = dict(
+                q.node("b", root / "out", 10, "python3 b.py", ["a"]),
+                gate=["enrollment", "release"],
+            )
+            graph = [p, c]
+            entry = dict(job="102", command=p["cmd"])
+            past = {"award-a": [entry]}
+
+            def decide(state, active=()):
+                st = q.classify(graph, past, {"102": state}, set(active))
+                return st["award-a"], st["award-b"]
+
+            self.assertEqual(decide("TIMEOUT"), ("retry", "waiting"))
+            self.assertEqual(decide("FAILED"), ("failed", "stopped"))
+            self.assertEqual(decide("FAILED", ("award-a",)), ("active", "waiting"))
+            self.assertEqual(decide("COMPLETED"), ("failed", "stopped"))
+            gate.write_text('{"release":false}')
+            self.assertEqual(decide("COMPLETED"), ("complete", "stopped"))
+            gate.write_text('{"release":true}')
+            self.assertEqual(decide("COMPLETED"), ("complete", "ready"))
+            past["award-a"] = [entry] * 3
+            self.assertEqual(decide("TIMEOUT"), ("failed", "stopped"))
+
+
+if __name__ == "__main__":
+    unittest.main()
