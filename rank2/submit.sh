@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from repository root. Submit exactly one bounded CPU job per invocation.
+# Run from repository root. Submit exactly one bounded job per invocation.
 set -euo pipefail
 umask 077
 [[ $(git branch --show-current) == acl-v4-ranking && $# -ge 5 ]]
@@ -8,14 +8,26 @@ tag="rank2-$1"; cpus="$2"; minutes="$3"; mem="$4"; shift 4
 [[ $(date -u +%s) -lt $(date -u -d '2027-01-01 09:30 UTC' +%s) ]] || { echo "Campaign ended"; exit 2; }
 dir=.bench/rank2/logs
 mkdir -p "$dir"
-q=$(squeue -r -h -u "$USER" -o '%i|%j|%T|%P|%b|%l')
+q=$(squeue -r -h -u "$USER" -o '%i|%j|%T|%P|%b|%l|%L')
 printf '%s\n' "$q" >"$dir/$tag-$(date +%s).queue"
 n=$(grep -c '|' <<< "$q" || true)
 echo "User jobs: $n"
 if (( n >= 46 )) || grep -Eq '\|v4-award-tick-[^|]*\|(RUNNING|CONFIGURING|COMPLETING)\|' <<< "$q" || grep -Fq "|$tag|" <<< "$q"; then
   echo "Deferring, shared queue in use or job name in flight"; exit 3
 fi
+args=(--partition=ice-cpu)
+if [[ -n "${RANK_GPU:-}" ]]; then
+  [[ "$RANK_GPU" == h100 || "$RANK_GPU" == h200 ]]
+  args=(--partition=coe-gpu --gres="gpu:$RANK_GPU:1")
+  # Conservatively include pending jobs of our own. Leave slack for concurrent starts.
+  mins=$(awk -F'|' '/gpu:/ && ($3!="PENDING" || $2~/^rank2-/) {
+    k=split($5,t,":"); d=split($7,a,":"); if(d>3 || d<2 || a[1]~/[^0-9]/ || t[k]!~/^[0-9]+$/)exit 1
+    total+=t[k]*(a[d-1]+(a[d]>0)+(d==3?60*a[1]:0))
+  } END{print total+0}' <<< "$q")
+  echo "Active and rank2 pending GPU-minutes: $mins"
+  if (( mins + minutes > 1870 )); then echo "Deferring, shared GPU budget in use"; exit 3; fi
+fi
 stamp=$(date -u +%FT%TZ)
 echo "$stamp $tag $(git rev-parse HEAD) $*" >> "$dir/submissions"
-job=$(sbatch --parsable --partition=ice-cpu --account=ece --job-name="$tag" --nodes=1 --ntasks=1 --cpus-per-task="$cpus" --mem="$mem" --time="$minutes" --chdir="$PWD" --output="$PWD/$dir/%x-%j.log" --export=ALL "$@")
+job=$(sbatch --parsable --qos=coe-ice "${args[@]}" --account=ece --job-name="$tag" --nodes=1 --ntasks=1 --cpus-per-task="$cpus" --mem="$mem" --time="$minutes" --chdir="$PWD" --output="$PWD/$dir/%x-%j.log" --export=ALL "$@")
 echo "$stamp $tag $job" | tee -a "$dir/submissions"
