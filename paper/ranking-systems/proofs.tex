@@ -1,0 +1,51 @@
+\section{Finite sharp examples}
+\label{ap:sharp}
+\paragraph{All layouts.}
+The sixteen names in Figure~\ref{fig:layouts} are hexadecimal digits. All but \texttt{cdef} have grade one. A layout names the cells of a $4\times4$ array in row order. The fourth row is always \texttt{cdef}. Here are the first three rows of each array in two separate constructions.
+
+\begin{center}
+\begin{tabular}{cc}
+\toprule
+Four layouts & Seven layouts\\
+\midrule
+\texttt{0123 4576 b89a} & \texttt{0123 4a68 795b}\\
+\texttt{0148 2596 b37a} & \texttt{267a 04b8 9135}\\
+\texttt{024a 1597 b368} & \texttt{0245 1a68 937b}\\
+\texttt{0679 12b4 a385} & \texttt{1247 08b6 a359}\\
+& \texttt{0367 14ba 9285}\\
+& \texttt{0469 1b57 823a}\\
+& \texttt{236b 04a8 7195}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Use coordinates in the field $\mathbb F_4=\{0,1,u,1+u\}$ in that order, $u^2=u+1$. First use the four rows as groups. For each slope $m$ use the four transversals with column $mx+b$ on row $x$, one transversal per intercept $b$. Within a round every name occurs exactly once. Two points either lie in the same row or uniquely determine $m$ and $b$.
+
+Take the first row of any layout in a family. On its own twenty groups it has intersection counts $(3,16,0,0,1)$ for sizes zero through four. On \emph{each other} layout the counts are $(6,8,6,0,0)$, with no good row missed. These finite identities can be checked by the following loop. For a row with column sets $C_x$ in the target layout, count $\sum_x\ind\{mx+b\in C_x\}$ for all sixteen $(m,b)$, and append the four $|C_x|$. For example, in layout B of the first family the first row of A yields $C_0=\{0,1\}, C_1=\{0\}, C_u=\{1\}, C_{1+u}=\varnothing$. Each transversal contains one failure. Hence all judges have the stated 19 versus 14 successes. The same check works for any of the three good rows in the first family.
+
+\paragraph{Identical named comparisons.}
+Use the first family on 24 distinct items with this same grade vector. For each judge, let $a,b,c$ denote its good rows and $d$ its failures. Use list $a,d,b,c$ with each cyclic choice of starting good row (cycle $a,b,c$ keeping $d$ second). Apply all four common cyclic shifts within rows. For each resulting order, include it and the order obtained by reversing the first four, the next four and the remaining eight as three separate segments. Every item still has the desired payoff matrix. Every good name starts in the leading segment on a third of items. Each good--bad pair is ordered correctly one third of the time. Every same-grade pair is ordered equally often both ways, by the rotations across segments and the reversal within segments. The histogram of each name's individual rank also agrees across judges. All use the same ranked grade word on every item, hence agree at all widths by Eq.~\ref{eq:uniform}. The example deliberately makes some systems perfect. It concerns a choice among the judges. It supplies no incentive for a user with grade history to deploy one over a perfect system.
+
+\paragraph{Other roster sizes.}
+For $n$ systems in groups of $k$, let $p=k/n$, $b=k(k-1)/(n(n-1))$, and $m=\lceil(n-1)/(k-1)\rceil$. Pair balance gives a guaranteed mass of $p-(r-1)b$ at each rank $r\le m$. The same proof yields diameter at most
+\[
+ \delta=1-mp+\binom{m}{2}b
+\]
+and regret at most $\delta(1-1/J)$. For $k=4$ and four judges, the latter equals $15/76$ at $n=20$ and $27/124$ at $n=31$. Both are attained for distributions on quartets. The accompanying exact verifier contains count tables for these two cases. They use fractional weights and make no claim about the number of rounds.
+
+\section{Checking the possible regret in a given population}
+\label{ap:game}
+For a quartet $s$ write $u_{sj}$ for the mean grade of judge $j$'s choice. Write $A_{es}=1$ when pair $e$ lies in $s$, zero otherwise. A feasible distribution $w$ has nonnegative entries and $Aw=b\mathbf{1}$. Summing gives unit mass. Given a judge mixture $\pi$, solve a linear program for each $j$ maximizing
+\[
+ w^\top(u_j-u\pi).
+\]
+Every dual vector covering this difference pointwise gives an upper bound for that comparator. Taking the largest of these bounds yields an upper bound on $\reg$. To cover any remaining pointwise violation we add the maximum positive defect to the dual objective.
+
+Conversely take a list of feasible designs and corresponding judges $(w_l,j_l)$ with probabilities $\lambda_l$. Then
+\[
+ \min_c\sum_l\lambda_l w_l^\top(u_{j_l}-u_c)
+ \le \reg .
+\]
+Indeed, the best fixed judge in expectation against the list does at least as well as the minimax mixture. The worst regret of that mixture is no smaller than its expected regret. This argument applies even if the list was chosen for a different population. It motivates learning the designs and recommendations from history, then comparing them to every fixed judge on new items.
+
+We alternate between solving the game restricted to a finite list of designs and adding the most adverse designs against the resulting mixture. We initialize with the uniform distribution. We retain the lower and upper bounds even if a resource limit ends the search early. A negative held-out advantage of the frozen list provides no upper bound on the population regret. Optimizing after seeing assessment grades would answer a different question.
