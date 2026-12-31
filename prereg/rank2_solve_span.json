@@ -1,0 +1,881 @@
+{
+  "task": "span",
+  "versions": [
+    "1.24.3",
+    "1.10.1"
+  ],
+  "pins": {
+    "prereg/rank2_recognition.md": "62ecf7327b0aabc0651ee3658f3f57ecd37d78c4884dcc9823665a4254a8ad62",
+    "prereg/rank2_echo.md": "2ca50ccb7f15804587dcf96da12199fca612155e765e1e5c07bfedcd004a9d82",
+    "prereg/rank2_solve.md": "becd7f1e6d868aa0602263e76320d8e4aa91e142dddb66cfe4ddf748103278c1",
+    "rank2/evidence/solve_generation_span_ms24.json": "64087514141dbdf52e50ab9b0d39e52bbc1c6c176ec1566671377c586664f78e",
+    "rank2/evidence/solve_input_span_ms24.json": "6f12931dd7856bf8577701e4ebbb8cbc9975b9d888dfa8309e6534d430fa8595",
+    "rank2/evidence/hotpot_model_ms24.json": "52410f49d91d241e3f5369125021de2310177f87c5fc471ad92dc9f6a50ad911",
+    "rank2/evidence/solve_generation_span_o332.json": "43e104eaf93758acee6d6166041574a73d2e871390fb19746fef7f66fa41969b",
+    "rank2/evidence/solve_input_span_o332.json": "3a9fee221b5d2b33d445ef7bf7d34b6aa113a939adcc64ba4a1e5f2bb05b7921",
+    "rank2/evidence/hotpot_model_o332.json": "eded1830ab58ad26c68beefb00e1f88e7161a2141960ee2f1f6c4058405a7414",
+    "rank2/evidence/solve_generation_span_q314.json": "0895702a0784f2795c409c559e57491cd8804f60586ce0580adc061813d8e811",
+    "rank2/evidence/solve_input_span_q314.json": "ddf7045ec34961c2f5a4c959ede21413d3a9e5db413aeff98bea38f5cb7b5a32",
+    "rank2/evidence/hotpot_model_q314.json": "e1ea1bc50475fb2bb41e494cd1d49d2c260077d1a488142469b00d8644730211",
+    "prereg/rank2_span_forecast.json": "039158cfb7a841288fe49495d94a5c246dd5f4a911542963e419f681b03feb8d",
+    "prereg/rank2_span_window.json": "85573118e8741536461cc013899c82beaca8c120d664169d8a9ac16080c09691",
+    "prereg/rank2_span_calibrate.json": "d8babcf1a7cdff972f3601f21ac8f1b536de425502908e095b1e7b38456b1be9",
+    "rank2/evidence/span_calibrate.json": "37ba6a68afc3dead1c05974e327bbb22a81476cc4ed50008f5b826c09b845e09",
+    "rank2/evidence/check_span_calibrate.json": "bdcfb37f536ea3b6518e8a9e1159a9fad70035cb88ec6afd64507e0388ba8794",
+    "rank2/evidence/span_assessment.json": "d2aba3a188d9ef90cf1edbb1dec688118a8d244ad3ab31b011667712ff781b03",
+    "rank2/solve_archive.py": "bf01faa19be1909f7fa5bd6ee838ff72ee3b98629f2e2451083212b19a2a0827",
+    "rank2/solve_trial.py": "06ed3abc6527b65dd2e2eb1839aeac6c7b46b5af3a35a6eba061608362f80b52",
+    "rank2/solve_generate.py": "45599eb9e2dfb53ed20da7af6236fa604b6eaba3ae524a1088a330cd90169251",
+    "rank2/solve_inputs.py": "df7d70376a38f9ff299cde271e78235acbd02962efb1f0441da4028844025f26",
+    "rank2/solve_cost.py": "e8bdb9d52f9d213fa869dd2abd4ceec453f01a13ed1dc9dc56e6bc83e0b0ba51",
+    "rank2/solve_decision.py": "95f07bf055eee7c4285cd616ef9c332530627b752db287695169aae185e1183e",
+    "rank2/echo.py": "bedfd8419822f8ebadc7b09619849cc051feab84a85a5c9736bbcacb7076f8c2",
+    "rank2/recognition.py": "d192183ae7523fdebc089f0ecaf1ac3a10354f5b485aaaafaf3e02c97f8227b9",
+    "rank2/veto_nq.py": "86a29efb689d7139fa552ae0bfcb7911123cb0475768be17debfa5104c8ad7f6",
+    "rank2/helm_controls.py": "5129903d7f0cd02b6a2f80db2e2a0fe86b7760d01000a5c6d21a62efb44b73c1",
+    "rank2/hotpot_stats.py": "281b6432948f241d53e183a40b9f4e6f191262aa2e3e337d66e3be7de523f572",
+    "rank2/hotpot_generate.py": "b433b65f996c2dccf50b583948628eff2f3f3bd9924a04ebb1658beefc2018a7",
+    "rank2/hotpot_inputs.py": "5ffa15acf914d82545b60bc8056d36d5a74c4ea8526d44d61b8ebd07246c93dd",
+    "rank2/hotpot_models.py": "e21711d8c4ec17656feaff94b07a19ff9b05a3017ae95eafc823ba0fb0e4f090",
+    "rank2/span_calibrate.py": "32b43ea7b4946f01c4de039521aa6e7a3724850d674da9c81693fe402bde0f2e",
+    "rank2/span_panel.py": "94ed4c76a58fa14b629153a9ea9611f15ad1138fba60252020a6a8d4d5e28ee6",
+    "rank2/span_grade.py": "cb2e4618e1b6c3091a1f1912a11dc1e8b11ec1b478091bf7f575e7d69f06ce90",
+    "rank2/span_metric.py": "95c272c0dc2ff25f09c0ff0379e5d3765a265d16454969036b2164fe7763d921",
+    "rank2/span_window.py": "8864d9d73348556397457eadc0735d0c44de59c7ac65442a93b40cb045f6c7b1"
+  },
+  "order": [
+    0,
+    4,
+    3,
+    2,
+    7,
+    9,
+    8,
+    6,
+    5,
+    1
+  ],
+  "metric": "em",
+  "source_history": {
+    "q": "51c73da352bd616e13d87e26456b6bf3c32ffef7ae3c5bace4008c697ab300f0",
+    "e": "2d4c57034fcab4bd19eb4ce432d2b0a32e5f2e0732b5089ad7a4cbf9a27dcc16",
+    "b": "31f2d8894c414e193706d357010a7336c18d5eeb17a8d9a54b996286b928f966"
+  },
+  "rates": [
+    "1949200999335087156755347/2358908688979868202777600",
+    "286762654181562025688591/362909029073825877350400",
+    "38454744948782704598779/48805007358204169712640",
+    "655580419060517381766331/1010960866705657801190400",
+    "55202239924654801768301/85778497781086116464640",
+    "45209637541988039991707/71844934689742178764800",
+    "420529391814972985510921/673973911137105200793600",
+    "8753560735251553169768173/14153452133879209216665600",
+    "105565837572819214314019/181454514536912938675200",
+    "8150515947299053271381/21444624445271529116160"
+  ],
+  "recognition": {
+    "primary": {
+      "schema": "recognition-1",
+      "n": 6543,
+      "k": 10,
+      "tags": [
+        "ms24",
+        "o332",
+        "q314"
+      ],
+      "sha256": "a83b3c5dc36e5c42e5696bb4f9c4368898a33b18020618d760c70783b89a378d",
+      "counts": {
+        "4": {
+          "eligible": 9996,
+          "eligible_slots": 29087,
+          "union": 14523,
+          "union_slots": 49429,
+          "matched_q": 2713,
+          "matched_e": 14352,
+          "matched_both": 2542,
+          "overlap_slots": 8617,
+          "q_slots": 9357,
+          "e_slots": 48689,
+          "direct_agree": 2798,
+          "q_marked": 13119,
+          "e_marked": 13838,
+          "e_matches_own": 13677,
+          "q_matches_own": 2537,
+          "e_reachable": 18647,
+          "blank_collision": 0,
+          "marked_empty": 0,
+          "nonmatch_changed": 1229,
+          "nonmatch_class_changed": 1118
+        },
+        "10": {
+          "eligible": 15342,
+          "eligible_slots": 88215,
+          "union": 15180,
+          "union_slots": 108075,
+          "matched_q": 2910,
+          "matched_e": 15009,
+          "matched_both": 2739,
+          "overlap_slots": 19190,
+          "q_slots": 20951,
+          "e_slots": 106314,
+          "direct_agree": 2798,
+          "q_marked": 11750,
+          "e_marked": 13695,
+          "e_matches_own": 13548,
+          "q_matches_own": 2459,
+          "e_reachable": 17742,
+          "blank_collision": 0,
+          "marked_empty": 0,
+          "nonmatch_changed": 3883,
+          "nonmatch_class_changed": 3569
+        }
+      }
+    },
+    "all": {
+      "schema": "recognition-1",
+      "n": 6929,
+      "k": 10,
+      "tags": [
+        "ms24",
+        "o332",
+        "q314"
+      ],
+      "sha256": "31cc9d7027e91b292ab4ff1c49f5fd070cf75eb5f0a78145f447865fb24cb488",
+      "counts": {
+        "4": {
+          "eligible": 10922,
+          "eligible_slots": 31631,
+          "union": 15269,
+          "union_slots": 51517,
+          "matched_q": 2842,
+          "matched_e": 15093,
+          "matched_both": 2666,
+          "overlap_slots": 8955,
+          "q_slots": 9723,
+          "e_slots": 50749,
+          "direct_agree": 2937,
+          "q_marked": 13685,
+          "e_marked": 14503,
+          "e_matches_own": 14336,
+          "q_matches_own": 2641,
+          "e_reachable": 19700,
+          "blank_collision": 0,
+          "marked_empty": 0,
+          "nonmatch_changed": 1373,
+          "nonmatch_class_changed": 1253
+        },
+        "10": {
+          "eligible": 16485,
+          "eligible_slots": 95934,
+          "union": 15974,
+          "union_slots": 111936,
+          "matched_q": 3052,
+          "matched_e": 15794,
+          "matched_both": 2872,
+          "overlap_slots": 19826,
+          "q_slots": 21637,
+          "e_slots": 110125,
+          "direct_agree": 2937,
+          "q_marked": 12208,
+          "e_marked": 14350,
+          "e_matches_own": 14197,
+          "q_matches_own": 2555,
+          "e_reachable": 18679,
+          "blank_collision": 0,
+          "marked_empty": 0,
+          "nonmatch_changed": 4315,
+          "nonmatch_class_changed": 3985
+        }
+      }
+    }
+  },
+  "cost": {
+    "primary": {
+      "ranking": {
+        "4": {
+          "q": {
+            "candidates": 4,
+            "verdicts": 4.000000000000003,
+            "solves": 0,
+            "distinct_verdicts": 1.5587931404113036,
+            "verdict_input": 1000.1449578068886,
+            "unclipped_input": 1000.1449578068886,
+            "distinct_verdict_input": 390.37225599601305
+          },
+          "nonmatch_q": {
+            "candidates": 4,
+            "verdicts": 1.4797926959134549,
+            "solves": 2,
+            "distinct_verdicts": 0.7783749528525556,
+            "verdict_input": 342.55472828922484,
+            "unclipped_input": 342.55472828922484,
+            "distinct_verdict_input": 186.17783858286998,
+            "solve_input": 469.32809484258496,
+            "solve_output": 15.381016808722197
+          },
+          "e": {
+            "candidates": 4,
+            "verdicts": 4.000000000000003,
+            "solves": 0,
+            "distinct_verdicts": 1.5587931404113036,
+            "verdict_input": 1696.4277580223406,
+            "unclipped_input": 1696.4277580223406,
+            "distinct_verdict_input": 661.4546376913909
+          },
+          "nonmatch_e": {
+            "candidates": 4,
+            "verdicts": 1.4797926959134549,
+            "solves": 2,
+            "distinct_verdicts": 0.7783749528525556,
+            "verdict_input": 601.8944376742339,
+            "unclipped_input": 601.8944376742339,
+            "distinct_verdict_input": 322.12866853088855,
+            "solve_input": 469.32809484258496,
+            "solve_output": 15.381016808722197
+          },
+          "H": {
+            "candidates": 1,
+            "verdicts": 0,
+            "solves": 0
+          },
+          "learned": {
+            "candidates": 4,
+            "verdicts": 0,
+            "solves": 0
+          },
+          "solve_q": {
+            "candidates": 0,
+            "verdicts": 0,
+            "solves": 1.0000000000000007,
+            "solve_input": 147.62824645641,
+            "solve_output": 8.44224817317495
+          },
+          "solve_e": {
+            "candidates": 0,
+            "verdicts": 0,
+            "solves": 1.0000000000000007,
+            "solve_input": 321.69984838617495,
+            "solve_output": 6.93876863554725
+          },
+          "match_e": {
+            "candidates": 4,
+            "verdicts": 0,
+            "solves": 1.0000000000000007,
+            "solve_input": 321.69984838617495,
+            "solve_output": 6.93876863554725
+          },
+          "match_eq": {
+            "candidates": 4,
+            "verdicts": 0,
+            "solves": 1.2683743637006724,
+            "solve_input": 352.7709361974571,
+            "solve_output": 9.762464175863695
+          }
+        },
+        "10": {
+          "q": {
+            "candidates": 10,
+            "verdicts": 10.000000000000009,
+            "solves": 0,
+            "distinct_verdicts": 2.9603443934237106,
+            "verdict_input": 2501.135963406072,
+            "unclipped_input": 2501.135963406072,
+            "distinct_verdict_input": 743.6651516944617
+          },
+          "nonmatch_q": {
+            "candidates": 10,
+            "verdicts": 4.465607390623813,
+            "solves": 2,
+            "distinct_verdicts": 2.063971297165737,
+            "verdict_input": 1059.6369493989528,
+            "unclipped_input": 1059.6369493989528,
+            "distinct_verdict_input": 509.31295702476484,
+            "solve_input": 469.32809484258496,
+            "solve_output": 15.381016808722197
+          },
+          "e": {
+            "candidates": 10,
+            "verdicts": 10.000000000000009,
+            "solves": 0,
+            "distinct_verdicts": 2.9603443934237106,
+            "verdict_input": 4241.842963944701,
+            "unclipped_input": 4241.842963944701,
+            "distinct_verdict_input": 1259.7191732422775
+          },
+          "nonmatch_e": {
+            "candidates": 10,
+            "verdicts": 4.465607390623813,
+            "solves": 2,
+            "distinct_verdicts": 2.063971297165737,
+            "verdict_input": 1840.1672966508734,
+            "unclipped_input": 1840.1672966508734,
+            "distinct_verdict_input": 869.980965865705,
+            "solve_input": 469.32809484258496,
+            "solve_output": 15.381016808722197
+          },
+          "H": {
+            "candidates": 1,
+            "verdicts": 0,
+            "solves": 0
+          },
+          "learned": {
+            "candidates": 10,
+            "verdicts": 0,
+            "solves": 0
+          },
+          "solve_q": {
+            "candidates": 0,
+            "verdicts": 0,
+            "solves": 1.0000000000000007,
+            "solve_input": 147.62824645641,
+            "solve_output": 8.44224817317495
+          },
+          "solve_e": {
+            "candidates": 0,
+            "verdicts": 0,
+            "solves": 1.0000000000000007,
+            "solve_input": 321.69984838617495,
+            "solve_output": 6.93876863554725
+          },
+          "match_e": {
+            "candidates": 10,
+            "verdicts": 0,
+            "solves": 1.0000000000000007,
+            "solve_input": 321.69984838617495,
+            "solve_output": 6.93876863554725
+          },
+          "match_eq": {
+            "candidates": 10,
+            "verdicts": 0,
+            "solves": 1.2337219546653355,
+            "solve_input": 347.5999851415887,
+            "solve_output": 9.46524850109331
+          }
+        }
+      },
+      "direct": {
+        "ms24": {
+          "input_q": 297.67038391895846,
+          "input_e": 473.07334571968477,
+          "input_b": 473.9483152277073,
+          "output_q": 6.5277163631677375,
+          "output_e": 5.872435919540217,
+          "output_b": 5.489115625654659,
+          "cap_q": 0.00808997876892784,
+          "cap_e": 0.001935869738566799,
+          "cap_b": 0.0019135425157703696
+        },
+        "o332": {
+          "input_q": 99.51768470880374,
+          "input_e": 270.31014840742944,
+          "input_b": 271.18439964444394,
+          "output_q": 7.805720326542499,
+          "output_e": 6.289139568519205,
+          "output_b": 6.0474744869920745,
+          "cap_q": 0.052190793987739105,
+          "cap_e": 0.005551497728926996,
+          "cap_b": 0.00514376444485247
+        },
+        "q314": {
+          "input_q": 45.69667074146788,
+          "input_e": 221.71605103141033,
+          "input_b": 222.59030226842492,
+          "output_q": 10.993307829814611,
+          "output_e": 8.654730418582323,
+          "output_b": 8.635175788367633,
+          "cap_q": 0.016563733258608944,
+          "cap_e": 0.015455753381223706,
+          "cap_b": 0.01642403751833186
+        }
+      }
+    },
+    "all": {
+      "ranking": {
+        "4": {
+          "q": {
+            "candidates": 4,
+            "verdicts": 3.999999999999996,
+            "solves": 0,
+            "distinct_verdicts": 1.5778073525511676,
+            "verdict_input": 1000.3812266540983,
+            "unclipped_input": 1000.3812266540983,
+            "distinct_verdict_input": 395.22807946367766
+          },
+          "nonmatch_q": {
+            "candidates": 4,
+            "verdicts": 1.5112565988526057,
+            "solves": 2,
+            "distinct_verdicts": 0.8015157751631834,
+            "verdict_input": 350.56478885951066,
+            "unclipped_input": 350.56478885951066,
+            "distinct_verdict_input": 191.9859620127324,
+            "solve_input": 469.38277201050175,
+            "solve_output": 15.460802991020394
+          },
+          "e": {
+            "candidates": 4,
+            "verdicts": 3.999999999999996,
+            "solves": 0,
+            "distinct_verdicts": 1.5778073525511676,
+            "verdict_input": 1696.8816387905983,
+            "unclipped_input": 1696.8816387905983,
+            "distinct_verdict_input": 669.2859409296343
+          },
+          "nonmatch_e": {
+            "candidates": 4,
+            "verdicts": 1.5112565988526057,
+            "solves": 2,
+            "distinct_verdicts": 0.8015157751631834,
+            "verdict_input": 615.454109593124,
+            "unclipped_input": 615.454109593124,
+            "distinct_verdict_input": 331.6833038323456,
+            "solve_input": 469.38277201050175,
+            "solve_output": 15.460802991020394
+          },
+          "H": {
+            "candidates": 1,
+            "verdicts": 0,
+            "solves": 0
+          },
+          "learned": {
+            "candidates": 4,
+            "verdicts": 0,
+            "solves": 0
+          },
+          "solve_q": {
+            "candidates": 0,
+            "verdicts": 0,
+            "solves": 0.999999999999999,
+            "solve_input": 147.6284093181203,
+            "solve_output": 8.472424696957262
+          },
+          "solve_e": {
+            "candidates": 0,
+            "verdicts": 0,
+            "solves": 0.999999999999999,
+            "solve_input": 321.75436269238145,
+            "solve_output": 6.988378294063132
+          },
+          "match_e": {
+            "candidates": 4,
+            "verdicts": 0,
+            "solves": 0.999999999999999,
+            "solve_input": 321.75436269238145,
+            "solve_output": 6.988378294063132
+          },
+          "match_eq": {
+            "candidates": 4,
+            "verdicts": 0,
+            "solves": 1.2724116366309788,
+            "solve_input": 353.33960423266814,
+            "solve_output": 9.863131580932258
+          }
+        },
+        "10": {
+          "q": {
+            "candidates": 10,
+            "verdicts": 9.999999999999993,
+            "solves": 0,
+            "distinct_verdicts": 3.0223456508579023,
+            "verdict_input": 2501.607752335503,
+            "unclipped_input": 2501.607752335503,
+            "distinct_verdict_input": 759.342180641118
+          },
+          "nonmatch_q": {
+            "candidates": 10,
+            "verdicts": 4.557851119456954,
+            "solves": 2,
+            "distinct_verdicts": 2.1316450389245034,
+            "verdict_input": 1083.6498977316594,
+            "unclipped_input": 1083.6498977316594,
+            "distinct_verdict_input": 526.3947642266414,
+            "solve_input": 469.38277201050175,
+            "solve_output": 15.460802991020394
+          },
+          "e": {
+            "candidates": 10,
+            "verdicts": 9.999999999999993,
+            "solves": 0,
+            "distinct_verdicts": 3.0223456508579023,
+            "verdict_input": 4242.8587826767525,
+            "unclipped_input": 4242.8587826767525,
+            "distinct_verdict_input": 1285.8202230095153
+          },
+          "nonmatch_e": {
+            "candidates": 10,
+            "verdicts": 4.557851119456954,
+            "solves": 2,
+            "distinct_verdicts": 2.1316450389245034,
+            "verdict_input": 1880.6374364746098,
+            "unclipped_input": 1880.6374364746098,
+            "distinct_verdict_input": 898.5856287555565,
+            "solve_input": 469.38277201050175,
+            "solve_output": 15.460802991020394
+          },
+          "H": {
+            "candidates": 1,
+            "verdicts": 0,
+            "solves": 0
+          },
+          "learned": {
+            "candidates": 10,
+            "verdicts": 0,
+            "solves": 0
+          },
+          "solve_q": {
+            "candidates": 0,
+            "verdicts": 0,
+            "solves": 0.999999999999999,
+            "solve_input": 147.6284093181203,
+            "solve_output": 8.472424696957262
+          },
+          "solve_e": {
+            "candidates": 0,
+            "verdicts": 0,
+            "solves": 0.999999999999999,
+            "solve_input": 321.75436269238145,
+            "solve_output": 6.988378294063132
+          },
+          "match_e": {
+            "candidates": 10,
+            "verdicts": 0,
+            "solves": 0.999999999999999,
+            "solve_input": 321.75436269238145,
+            "solve_output": 6.988378294063132
+          },
+          "match_eq": {
+            "candidates": 10,
+            "verdicts": 0,
+            "solves": 1.2373712733640763,
+            "solve_input": 348.1173834331105,
+            "solve_output": 9.56240348659362
+          }
+        }
+      },
+      "direct": {
+        "ms24": {
+          "input_q": 297.67057825123334,
+          "input_e": 473.14032516517955,
+          "input_b": 474.0126948827498,
+          "output_q": 6.524933392114125,
+          "output_e": 5.912726533306924,
+          "output_b": 5.522600975390736,
+          "cap_q": 0.00781691550132154,
+          "cap_e": 0.0019674569366743945,
+          "cap_b": 0.001818283528878265
+        },
+        "o332": {
+          "input_q": 99.5167162372546,
+          "input_e": 270.3502970072452,
+          "input_b": 271.2217018877659,
+          "output_q": 7.851228314533061,
+          "output_e": 6.337391382208841,
+          "output_b": 6.096223553765366,
+          "cap_q": 0.05368642972188917,
+          "cap_e": 0.005910426022878331,
+          "cap_b": 0.005380255699827131
+        },
+        "q314": {
+          "input_q": 45.69793346587305,
+          "input_e": 221.7724659047193,
+          "input_b": 222.64387078523987,
+          "output_q": 11.04111238422459,
+          "output_e": 8.715016966673623,
+          "output_b": 8.676194900240219,
+          "cap_q": 0.017737923991588904,
+          "cap_e": 0.015687949015854706,
+          "cap_b": 0.016654064730343473
+        }
+      }
+    }
+  },
+  "echo": {
+    "e": {
+      "schema": "rank2-echo-1",
+      "tags": [
+        "ms24",
+        "o332",
+        "q314"
+      ],
+      "weighting": "group",
+      "quota": 0.25,
+      "k": 10,
+      "direct_grades": true,
+      "passage_features": true,
+      "related": null,
+      "history": {
+        "items": 3627,
+        "components": 16
+      },
+      "assessment": {
+        "items": 6543,
+        "components": 32
+      },
+      "caps": {
+        "quota/gain": {
+          "slot": [
+            -0.00852629596850419,
+            0.008526295968504204
+          ],
+          "class": [
+            -0.006326258430874386,
+            0.0063262584308744
+          ],
+          "single": [
+            -0.004976458058361262,
+            0.005767673745313302
+          ]
+        },
+        "quota/fit_gain": {
+          "slot": [
+            -0.022367397499168454,
+            0.022367397499168436
+          ],
+          "class": [
+            -0.022300525360582496,
+            0.022300525360582475
+          ],
+          "single": [
+            -0.022300525360582496,
+            0.022300525360582475
+          ]
+        },
+        "quota/first_gain": {
+          "slot": [
+            -0.019872041986854713,
+            0.019872041986854702
+          ],
+          "class": [
+            -0.019829150242254026,
+            0.019829150242254012
+          ],
+          "single": [
+            -0.019829150242254026,
+            0.019829150242254012
+          ]
+        },
+        "full/gain": {
+          "slot": [
+            -0.018883450842716684,
+            0.01888345084271662
+          ],
+          "class": [
+            -0.013743872032288253,
+            0.013743872032288183
+          ],
+          "single": [
+            -0.013097254952412367,
+            0.013502851837611827
+          ]
+        },
+        "full/fit_gain": {
+          "slot": [
+            -0.01919325246842245,
+            0.019193252468422392
+          ],
+          "class": [
+            -0.016028695585745094,
+            0.016028695585745028
+          ],
+          "single": [
+            -0.01570068685624132,
+            0.015884373120670706
+          ]
+        }
+      },
+      "cells": {
+        "ms24/ms24": {
+          "role": "same",
+          "agreement": 0.7668710454544406,
+          "fill": 0.0
+        },
+        "o332/o332": {
+          "role": "same",
+          "agreement": 0.7104544478946615,
+          "fill": 0.0
+        },
+        "q314/q314": {
+          "role": "same",
+          "agreement": 0.5940514903751078,
+          "fill": 0.0
+        },
+        "ms24/o332": {
+          "role": "cross",
+          "agreement": 0.7322070369905038,
+          "fill": 0.0
+        },
+        "ms24/q314": {
+          "role": "cross",
+          "agreement": 0.7378293360673197,
+          "fill": 0.0
+        },
+        "o332/ms24": {
+          "role": "cross",
+          "agreement": 0.7254119740621868,
+          "fill": 0.0
+        },
+        "o332/q314": {
+          "role": "cross",
+          "agreement": 0.7124870728446326,
+          "fill": 0.0
+        },
+        "q314/ms24": {
+          "role": "cross",
+          "agreement": 0.597750267167072,
+          "fill": 0.0
+        },
+        "q314/o332": {
+          "role": "cross",
+          "agreement": 0.5895087401066651,
+          "fill": 0.0
+        }
+      },
+      "actions": "6384d89a683713b24d236f9e587d331438e0c05ca655f5f49f19c00f1f3aaa1e"
+    },
+    "q": {
+      "schema": "rank2-echo-1",
+      "tags": [
+        "ms24",
+        "o332",
+        "q314"
+      ],
+      "weighting": "group",
+      "quota": 0.25,
+      "k": 10,
+      "direct_grades": true,
+      "passage_features": false,
+      "related": null,
+      "history": {
+        "items": 3627,
+        "components": 16
+      },
+      "assessment": {
+        "items": 6543,
+        "components": 32
+      },
+      "caps": {
+        "quota/gain": {
+          "slot": [
+            -0.009376769536667818,
+            0.00937676953666781
+          ],
+          "class": [
+            -0.006819650365228393,
+            0.0068196503652283805
+          ],
+          "single": [
+            -0.0065273605914475865,
+            0.00649821793771822
+          ]
+        },
+        "quota/fit_gain": {
+          "slot": [
+            -0.014561677343435287,
+            0.014561677343435265
+          ],
+          "class": [
+            -0.014533524190282135,
+            0.01453352419028211
+          ],
+          "single": [
+            -0.014533524190282135,
+            0.01453352419028211
+          ]
+        },
+        "quota/first_gain": {
+          "slot": [
+            -0.01982951370734071,
+            0.0198295137073407
+          ],
+          "class": [
+            -0.018517187977965817,
+            0.018517187977965803
+          ],
+          "single": [
+            -0.018325523561903617,
+            0.018358308988015302
+          ]
+        },
+        "full/gain": {
+          "slot": [
+            -0.006376600853946485,
+            0.0063766008539463855
+          ],
+          "class": [
+            -0.0036277890127322694,
+            0.0036277890127321645
+          ],
+          "single": [
+            -0.003609767098084057,
+            0.0035826952176383695
+          ]
+        },
+        "full/fit_gain": {
+          "slot": [
+            -0.008262757406504756,
+            0.008262757406504668
+          ],
+          "class": [
+            -0.005242561696596513,
+            0.00524256169659642
+          ],
+          "single": [
+            -0.005242561696596513,
+            0.00521262874640485
+          ]
+        }
+      },
+      "cells": {
+        "ms24/ms24": {
+          "role": "same",
+          "agreement": 0.15003169952787015,
+          "fill": 0.09996830047212985
+        },
+        "o332/o332": {
+          "role": "same",
+          "agreement": 0.1315032535075354,
+          "fill": 0.11849674649246461
+        },
+        "q314/q314": {
+          "role": "same",
+          "agreement": 0.10048742758724621,
+          "fill": 0.14951257241275379
+        },
+        "ms24/o332": {
+          "role": "cross",
+          "agreement": 0.15074581996616074,
+          "fill": 0.09925418003383926
+        },
+        "ms24/q314": {
+          "role": "cross",
+          "agreement": 0.15369916885188897,
+          "fill": 0.09630083114811103
+        },
+        "o332/ms24": {
+          "role": "cross",
+          "agreement": 0.12951230592239119,
+          "fill": 0.12048769407760881
+        },
+        "o332/q314": {
+          "role": "cross",
+          "agreement": 0.13050950649869317,
+          "fill": 0.11949049350130683
+        },
+        "q314/ms24": {
+          "role": "cross",
+          "agreement": 0.09764306256838705,
+          "fill": 0.15235693743161294
+        },
+        "q314/o332": {
+          "role": "cross",
+          "agreement": 0.09713512597782,
+          "fill": 0.15286487402218002
+        }
+      },
+      "actions": "07bb2b80e14245e240ddaadd8bad3c1514955bc6e0e011128907f3ca0851ac41"
+    }
+  },
+  "n_history": 3627,
+  "n_assessment": 6929,
+  "job": "8149385"
+}
