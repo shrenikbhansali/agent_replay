@@ -1,0 +1,60 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.07}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input build/#1.tex }
+\makeatother
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\auc}{\mathrm{AUC}}
+\newcommand{\fig}[1]{\includegraphics[width=\linewidth]{build/#1.pdf}}
+\title{What Can a Reward Model Leaderboard Certify About Best-of-$K$?}
+\author{Anonymous ACL submission}
+\begin{document}
+\maketitle
+\begin{abstract}
+A practitioner comparing reward models wants the one that selects the best answer from $K$ candidates.
+What can a benchmark establish at a budget it omits?
+We characterize what remains known after disclosing aggregate accuracy under every equal-exposure pairing of correct and incorrect answers. On 1,043 College Math questions, all 24 rankings of four judges at $K=64$ remain possible even after disclosing the first sixteen selection accuracies to two decimals in percent.
+Yet eleven well-placed accuracies suffice to recover the whole curve within 0.05 percentage points given the pass rate. We prove ten cannot guarantee this precision, even with adaptive queries.
+Our audit certifies winners at 245 of 247 omitted budgets in a published rubric comparison.
+In a masked test on two MATH panels, moving five columns certifies near-optimal choices at 28 and 29 of 31 budgets, up from 20 on both. Simple interpolation already picked the right models there. We distinguish this gain in assurance from the cost of actually choosing by a pair score.
+\end{abstract}
+
+\section{Introduction}
+Sixteen consecutive columns on a leaderboard show precisely the same result for two judges. At every budget from one answer to sixteen, each judge selects a correct answer half the time, to the displayed precision. Every pairing of correct answers with errors also produces exactly the same number of wins for the two judges. One of them always solves the question given all 64 answers. The other always fails.
+
+\begin{figure}[t]
+\fig{witness}
+\caption{Four questions suffice. The two strict rankings on each question receive identical credit under every perfect matching of passes to failures. All first sixteen subset means round to 50.00\%. At 64, the choice between judges costs 100 percentage points. Appendix~\ref{ap:tiny} gives all four questions in 128 bits plus a rotation rule.}
+\label{fig:witness}
+\end{figure}
+
+Figure~\ref{fig:witness} shows such a benchmark. The example relies on a familiar property of selecting the highest-scoring answer. A few mistakes near the top matter much more when more candidates compete. Less obvious is how to decide when a leaderboard rules out mistakes like these.
+
+This matters even for careful evaluations. Benchmarks for reward models measure how often the judge prefers a passing answer in a pair, how well it selects from a larger pool, or both \citep{ppeiclr,rewardbench2,acemath}. Papers often compare a few pool sizes \citep{hosseini2024vstar,pickgap}. A reader using another size must decide whether the published winner will serve. On one set of MATH problems, two evaluation rules using exactly the same scored answers differ by 3.22 percentage points in the resulting held-out accuracy. On another, the difference is only 0.27 points.
+
+We study the information available to that reader. The target is the expected grade of the highest-scoring candidate in a uniformly sampled subset of a fixed pool. Scores need only order the candidates. Grades may come from a task-specific checker or a separate measure of quality. Results apply to the same pools and question weights.
+
+We start with a deceptively rich disclosure, the score of each judge under \emph{every} assignment of opponents at fixed exposure. We show exactly what it reveals about the order of the grades. The obstruction persists for real benchmark totals even when the hypothetical changes to the underlying scores are sparse.
+
+Next we turn the question around. Which columns would let a reader safely choose? We give a sharp lower bound for the number required, a constructive recommendation and a certificate a reader can check for a table already in print. When the full scores exist, computing and sharing the complete curve is straightforward. Our designs concern what goes into a short table and what can be inferred when only that table survives.
+
+Finally we measure when the distinction matters empirically. Actual reversals are much rarer than our constructions might suggest. We test predictions before revealing omitted budgets, quantify prompt uncertainty and isolate the choice of summary from the cost of collecting scores.
+
+\input{identification}
+\input{design}
+\input{evidence}
+\input{discussion}
+\bibliography{paper_refs,practice,practice2,interpolation_prior}
+\appendix
+\input{supplement}
+\end{document}

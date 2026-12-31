@@ -1,0 +1,73 @@
+\section{How to choose the reported budgets}
+\label{sec:design}
+Consider a publisher with all scores. It can release $x$, or equivalently all $T$ means. If only a few numbers per judge will appear in print, which ones best protect a reader using an unknown budget? This concerns columns in a table. Obtaining all scores and grades can be expensive.
+
+\subsection{Accuracy and decisions}
+Assume $F_1$ is given exactly. We ask for $m$ additional budgets $S\subseteq\{2,\ldots,T\}$. At each, the report $\widehat F_s$ is within $e$ of its true value. For percentages rounded to two decimals, $e=1/20000$. We want the smallest worst-case absolute error at \emph{every} budget and allow arbitrary mixtures of questions. Bounds are in probability units unless marked as percentage points (pp).
+
+\paragraph{Theorem 2 (recovery and choice).}
+Let $D=S\cup\{1\}$ and $v(c)=w_k-\sum_{s\in D}c_s w_s$. The minimax error for the whole curve is $\max_k B_k$, where
+\begin{align}
+ B_k&=\min_c\left\{\tfrac12\|v(c)\|_1+
+    e\sum_{s\in S}|c_s|\right\}\label{eq:dual}\\
+ &=\max_z\ w_kz\quad\text{subject to}\nonumber\\
+ &\|z\|_\infty\le\tfrac12,\quad w_1z=0,\quad
+ |w_s z|\le e\ \ (s\in S).\nonumber
+\end{align}
+For $J\ge2$ judges with independent permissible scores on common balanced pools of even width, the minimax loss relative to choosing the best judge at $k$ is $2B_k$ for a deterministic reader and $2(1-1/J)B_k$ in expectation for a randomized one.
+
+\paragraph{Proof.}
+The scalar duality is a specialization of optimal recovery with noisy information \citep{foucart}. Estimate $F_k$ by $1/2+\sum_{s\in D}c_s(\widehat F_s-1/2)$. Applying the residual to $x-1/2$ and bounding the report errors gives (\ref{eq:dual}). Linear program (LP) duality yields the maximum. The profiles $\tfrac12\mathbf1\pm z$ have indistinguishable reports centered at $1/2$. For literal rounding, shrink $z$ slightly toward zero to avoid boundaries. Hence the error is a supremum under either convention.
+
+Any rational profile is realizable by a finite mixture of binary lists. For these two profiles and even $T$, each question can have exactly $T/2$ passes. Vertices of the box with this sum are binary since two fractional coordinates can be perturbed in opposite directions and one is impossible. Clear denominators and rank the same labeled slots strictly. The lower example can require many questions.
+
+Choosing the largest estimate loses at most $2B_k$. Place the high profile on the judge selected least often, the low profile on all others. This gives both lower bounds. A matching randomization assigns probability proportional to the excess of each estimate over a threshold chosen so that the excesses sum to $2B_k$ (Appendix~\ref{ap:choice}). \hfill$\square$
+
+The all-half transcript also proves that deterministic adaptive requests cannot reduce worst-case curve error. Follow that transcript, then apply the lower bound to the resulting grid. This excludes a publisher who sees the values first and uses the locations themselves to encode extra information.
+
+\paragraph{If all pair files are also available.}
+The error can improve, but in the worst case by at most a factor two beyond free exact $F_1,F_2$ for any fixed grid on balanced binary pools. The sharp formula replaces the residual norm by a maximum over rotations (Appendix~\ref{ap:files}). For example, even with every indexed file and rounded powers of two up to 64, worst-case error at $K=50$ exceeds 3.85 pp. The following table-only results require no pair reports.
+
+\subsection{The optimal table}
+\begin{table}[t]
+\centering\small
+\begin{tabular}{rrrl}
+\toprule
+$T$ & $m$ & Error (pp) & Worst $K$\\
+\midrule
+\rows{design}
+\bottomrule
+\end{tabular}
+\caption{Exact minimax designs for rounded accuracies given $F_1$. Worst absolute errors are rounded up. Each displayed size has a unique best fixed grid.}
+\label{tab:grid}
+\end{table}
+
+\paragraph{Theorem 3 (column count).}
+To guarantee absolute error at most 0.05 pp for every $K$ requires exactly eleven rounded values at $T=64$ and ten at $T=32$. For 64 the unique best eleven locations are
+\[
+ 2,3,4,7,9,15,22,32,44,56,63.
+\]
+For 32 the best five are $2,5,10,20,30$.
+
+Table~\ref{tab:grid} gives the certified errors. A reader taking the best estimate on the eleven-column grid loses at most 0.062 pp at any desired budget. The grid omits $64$ itself. Its last report nearly isolates rank one, and adjacent observations help remove the contribution of rank two.
+
+\paragraph{How to prove optimal placement.}
+There are over 127 billion ten-column choices at 64. We can reject entire ranges at once. In reverse rank order $W$ has nonnegative minors \citep{gv85}. This gives an ordering result for \emph{exact} observations. Moving a reported budget toward a target without crossing any other report can only decrease or preserve the target's worst error. A proof using the signs of interpolation coefficients and LP witnesses is in Appendix~\ref{ap:search}.
+
+The result can fail with rounding. Instead consider a range of ordered grids with a common omitted $k$ in a gap. Move each observation as close as possible to $k$ within the range. An exact-observation lower bound $b$ at this closest grid works throughout the range. To restore rounding, pick a perturbation $h$ with zero mean, $\|h\|_\infty\le1/2$ and $|w_sh|\le e$ for \emph{every} possible report in the range. Then
+\[
+ B_k\ge (1-2\|h\|_\infty)b+|w_k h|.
+\]
+Indeed, scale the noiseless witness for each grid and add $\pm h$ with matching sign. The result satisfies all constraints of Theorem~2.
+
+Splitting unresolved ranges recursively gives a proof with 497 leaves for ten columns and 1,582 for eleven. Rational predictors bound the error above at every $k$. All leaves match or exceed this bound somewhere, with equality confined to the proposed grid. Two separate programs check the certificates by exact arithmetic.
+
+\subsection{How to read an existing table}
+\label{sec:reader}
+Given the actual reported numbers, compute the minimum and maximum of $w_kx$ over $[0,1]^T$ subject to all supplied intervals, separately for each judge. Include $F_1$ only if known. Denote these endpoints by $L_j,U_j$. A deterministic reader chooses a judge $j$ minimizing
+\[
+ \rho_j=\max\{0,\max_{i\ne j}U_i-L_j\}.
+\]
+A tolerance on this bound gives a rule for abstaining. Separate boxes can be conservative when judges share additional restrictions. For each endpoint our tool returns a feasible profile and a rational dual bound of equal value. The verifier needs no optimizer. Incompatible inputs suppress decisions.
+
+If entries come from sampled subsets, rounding alone is insufficient. Use simultaneous intervals for the exact subset means. On any event on which all the supplied intervals cover, all resulting guarantees hold together. We examine wider intervals in \S\ref{sec:shape}.

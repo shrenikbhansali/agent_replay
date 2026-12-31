@@ -1,0 +1,51 @@
+\section{What all pair scores reveal}
+\label{sec:inverse}
+A question has $T$ candidate slots. Each has a grade in $[0,1]$ and a scalar score from each judge. Draw a uniform $K$-subset without replacement. Choose its highest-scoring slot. We average over a uniform tie priority independent of grades. Duplicate texts retain their slots. A fixed total priority works as well if used consistently.
+
+\paragraph{The known forward calculation.}
+For a single judge let $x_i$ be the mean grade at descending rank $i$, averaging within tie blocks and then over questions. Its expected grade is
+\begin{equation}
+ F_K=w_K x,\qquad w_{Ki}=\frac{\binom{T-i}{K-1}}{\binom TK}.
+ \label{eq:rank}
+\end{equation}
+When rank $i$ wins, all other selected slots come from below it \citep{hosseini2024vstar,gui2026,pickgap}. Thus $F_T=x_1$ and $F_1$ is the judge-independent mean grade over slots. In reverse rank order $W=(w_{Ki})$ is triangular with nonzero diagonal. Knowing the complete curve and knowing $x$ are equivalent.
+
+\paragraph{The inverse problem.}
+Specialize to binary grades and strict scores. Fix $R\ge2$ equally weighted questions each with $P$ passes and $N=T-P$ failures, both positive. A \emph{file} pairs slots of opposite grades. On each question every pass appears $L/P$ times and every failure $L/N$ times for a common multiple $L$. All assignments of these copies are allowed, independently across questions. This includes all perfect matchings at $P=N=L$.
+
+Give a reader the sum of wins for \emph{each indexed file}, with all slot identities and grades. The pairing is known for each total. Individual wins and per-question contributions are hidden. This idealized disclosure is much richer than a single equally exposed file. It need not contain the scores from a test that gives different slots unequal exposure.
+
+Write $y$ for one question's grade sequence in descending order and $[y]$ for that sequence up to rotation. Let $C(y)$ count wins on its complete $P$ by $N$ grid. The scores are free to vary across judges and questions, subject to agreeing with the disclosure.
+
+\paragraph{Theorem 1 (identification).}
+The average of a common function $f(y)$ is determined for every possible disclosure if and only if
+\[
+ f(y)=a C(y)+b([y])
+\]
+for a constant $a$ and some function $b$. In particular the only rank weights giving determined averages are affine in rank. Among $F_K$ this leaves precisely $F_1$ and $F_2$.
+
+\paragraph{Proof.}
+First, the reader knows the sum of grid counts by averaging all file totals. To recover the circle $[y]$, let $A_{ij}$ be the win of pass $i$ against failure $j$ and $q_i=\sum_j A_{ij}$. Swap two opponents on one question. Each rectangle can be tested since after reserving those two pairs the remaining copies can be paired arbitrarily. Summing such differences over $\ell$ reveals
+\begin{align*}
+ &\sum_\ell(A_{ij}-A_{i\ell}-A_{hj}+A_{h\ell})\\
+ &\qquad=N(A_{ij}-A_{hj})-(q_i-q_h).
+\end{align*}
+Thus $q_i-q_h$ is known modulo $N$. Exactly $N-q_i$ failures precede pass $i$. The residues place every pass into the gaps between consecutive failures around a circle, up to the origin. With a singleton grade class there is only one circle.
+
+Conversely, moving the top slot to the bottom changes every file by $-L/P$ for a pass and $L/N$ for a failure. Both are $L/(PN)$ times the change in $C$. Rotating the labeled order therefore realizes any collection of cuts preserving the pooled grid count. This specializes the relation between cycle imbalances and source-to-sink moves \citep{pretzel1986,toricposets}.
+
+This proves sufficiency. For necessity, rotate a leading pass to the bottom on one question. On another undo such a rotation of any other word beginning with a pass. File changes cancel. The increment in $f$ must then be the same $d_1$ for every step moving a pass. Likewise obtain $d_0$ for failures. Around the circle $Pd_1+Nd_0=0$, so $f-(d_0/P)C$ is invariant.
+
+For linear weights move a member of a grade with at least two slots. The tail contains both grades. Swapping a pass and a failure in any two tail positions leaves the increment unchanged, forcing all successive weight differences to agree. Conversely $C=\sum_i(T-i)y_i-\binom P2$. The two-slot case is immediate. Equation~\ref{eq:rank} completes the proof. \hfill$\square$
+
+\paragraph{What generalizes.}
+With heterogeneous counts, disclose totals separately by count stratum. On each mixed question best-of-two adds $\binom{P}{2}$ within-pass wins to $C$ and divides by $\binom T2$. Hence the weight of mixed-pair accuracy $C/(PN)$ is $PN/\binom T2$. Averaging this accuracy equally over mixed questions, as in a mean within-question AUC, can select another judge. The formula survives half credit for ties. The circle characterization needs strict orders or a common fixed priority (Appendix~\ref{ap:ties}).
+
+\subsection{What this permits on real answers}
+\label{sec:edits}
+On College Math \citep{collegemath,acemath}, fix 1,043 questions, 64 responses per question and four judges. Keep every indexed pair total by pass count and source, and even the observed $F_1,\ldots,F_{16}$ of each judge rounded to two decimals in percent. Can the judges be ordered by $F_{64}$?
+
+\textbf{Every one of the 24 orders is compatible.}
+For each judge we find an alternative score array in each of four disjoint accuracy intervals. Assign the intervals bijectively in the desired order. The closest adjacent accuracies are separated by at least 0.295 points. Each alternative changes at most 120 of 66,752 scalar scores per judge, at most one per question, preserving all ties. This is sparse in scores but can touch 11.5\% of questions. Without requiring the sixteen printed values, 102 edits suffice for 1.90-point separation.
+
+The search cuts only between distinct scores and moves the shorter side to the other end. Moving a prefix with $i$ passes and $j$ failures changes every file's mean on this question by $j/N-i/P$. This holds with ties intact. A mixed-integer search enforces zero aggregate change per stratum and membership in every displayed rounding bin. We independently check the resulting orders by exact counts (Appendix~\ref{ap:cert}). Changes may be large in score units. These are compatible arrays, with no probability attached and no requirement that changing a checkpoint's parameters realize them.

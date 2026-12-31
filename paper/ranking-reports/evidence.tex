@@ -1,0 +1,67 @@
+\section{What readers can certify}
+\subsection{Tables already in print}
+We use the printed values alone in two recent preprints. Both give exact finite-pool expectations. We allow one unit of the last place in either direction and assume a common protocol across budgets.
+
+\paragraph{Choosing a rubric.}
+\citet[Table~8]{abdaljalil2026discrete} compare Lenient, Moderate and Strict rubrics for selecting high-quality responses on 20 prompts. Each has 256 candidates. We use the columns labeled Predicted, which integrate subset draws and score ties for each prompt. We allow 0.01 point of error on the 0--100 quality scale and supply no $F_1$. The table reports eight powers of two. Moderate wins at two, Strict from four onward at the reported sizes. What about the other 247 sizes?
+
+\textbf{Strict wins at every size from six through 256.} This follows for any rank profiles in the stated box reproducing the printed values. The tightest early separation is at six. Strict scores at least 29.8149 and Moderate at most 29.7977. Only three and five remain unresolved. At three even common quality labels and the same rubric frequencies can permit a reversal (Appendix~\ref{ap:practice}). We infer winners conditional on the cached pools. The paper also reports random replays, which can disagree even at a displayed budget.
+
+\paragraph{Changing a prompt.}
+\citet[Table~7]{pickgap} give 15 differences in selection accuracy caused by changing the wording presented to the judge. The candidate pools are fixed at 64, and $K=4,16,64$ are reported. Optimize over a rank-wise difference in $[-1,1]$ with $F_1$ difference zero. This time the table certifies only 22 of 900 missing signs. For Sky-Qwen3 on Algorithm, the loss at 16 is 4.22 pp. Losses at 15 and 17 must exceed 0.96 and 1.16 pp, respectively. At 32 the outer interval spans both signs. The difference between these audits reflects the actual gaps, the locations and how much structure each table supplies.
+
+\subsection{A masked test on four panels}
+\label{sec:masked}
+Do the designs that protect against the worst case help on real scores? We specified the primary comparisons before examining joined outcomes from three additional generation settings in a public archive of verifier scores \citep{quantbon,quantdata,quantrepo}. This is prospective analysis of existing data. We knew earlier source results and the literature. We first revealed only exact $F_1$ and rounded powers of two, locked decisions for every budget, then opened all other results.
+
+\paragraph{Two new question sets.}
+We use two disjoint samples from MATH \citep{math}, after screening for overlap with the earlier panels. The first has 1,000 questions, Qwen2.5-1.5B-Instruct responses and four judges. The second has 733 questions, Qwen2.5-Math-7B responses and two judges. We call them M1 and M7 after generator scale. The two judge fields share Qwen's 7B process reward model (PRM) and a Skywork 8B judge. Pool composition and decoding also change. Each question has 32 slots. Secondary checks use Llama-3.2-3B on smaller subsets of earlier GSM8K and MATH questions, with two judges (\S\ref{ap:data}).
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Panel & First & Powers & Even & Design & Ten\\
+\midrule
+\rows{decisions}
+\bottomrule
+\end{tabular}
+\caption{Budgets with a certified choice within 0.1 pp of best, out of 31. The first four rules use five rounded columns each, the last uses ten. All receive the exact pass rate. L-G and L-M are the smaller Llama panels.}
+\label{tab:certification}
+\end{table}
+
+\paragraph{Outcome.}
+Count budgets $K=2,\ldots,32$ at which a reader can certify loss at most 0.1 pp. Each receives five columns. Compare the first five, powers of two, a near-uniform grid $(2,10,17,24,32)$ and our grid $(2,5,10,20,30)$, originally found by local search. We proved optimality for worst-case curve recovery only after this test. Decision coverage was never guaranteed to improve.
+
+The prespecified comparison with powers of two succeeds on both new sets (Table~\ref{tab:certification}), including on each half separately. These are counts over all budgets, so there is no sampling error over $K$. Ten columns certify all choices. Yet simple linear interpolation in either $K$ or $\log K$ already selects a true winner at every budget on these four panels. We found no hidden one-point loss by a common leader of the reported powers of two. The gain here is assurance.
+
+\section{When the decision changes}
+\label{sec:real}
+A different question arises when choosing by a pairwise score. We distinguish changes in the selected judge from the resulting change in expected grade.
+
+\begin{figure*}[t]
+\fig{deployment}
+\caption{Measured choices. \textbf{A} Three judges lead at different budgets on PPE IFEval. \textbf{B} On M1, averaging pair credit equally over mixed questions favors Skywork. Uniform subset accuracy favors PRM. \textbf{C} Both panels in the matched-score experiment use an identical sample of scores for each decision rule within a trial. Points show the gain in held-out best-of-32 accuracy from choosing by $F_{32}$ instead of AUC. Bars show exploratory paired bootstrap intervals.}
+\label{fig:loss}
+\end{figure*}
+
+\paragraph{How often do curves cross?}
+We examined 16 fixed panels from PPE, AceMath, RewardBench~2 and the verifier archive (Appendix~\ref{ap:data}). Among 589 within-panel judge pairs, 525 maintain a weak order for all $K\ge2$. Only two of the 64 crossing pairs reach a one-point margin in both directions. No reversal clears an approximate 95\% prompt-bootstrap band simultaneous over all pairs and budgets within its panel. Judges recur, and the panels are a convenience sample.
+
+Even small early differences can matter for the final choice. On PPE IFEval \citep{ppeiclr,ifeval}, the leader among 13 judges changes from Nemotron at two to Skywork at three and InternLM at eight. Nemotron trails by 4.71 pp at 32 (Figure~\ref{fig:loss}A). Keeping 510 complete question--generator rows excludes two with scoring errors. Restoring the archive's fill gives 4.49 pp. Adding three competitors eliminates this loss. On a separate four-task prediction test, the leader at two stays ahead or tied throughout on three tasks. Our stability prediction fails on GaoKao, where it falls behind at eight and loses up to 1.52 pp.
+
+\paragraph{A change we could anticipate.}
+From earlier MATH data we predicted growth in PRM's advantage over Skywork from two to 32. It grows by 5.37 pp on M1 and 3.10 pp on M7, with paired 98.75\% prompt bootstrap intervals $[2.78,8.15]$ and $[0.73,5.49]$. We also predicted that PRM would lead at every budget from two on all four new panels. It did, though the M1 margin at two was only 0.09 pp.
+
+On M1 the mean AUC of the 739 questions containing both grades favors Skywork by 1.02 pp. Accounting for the frequency of mixed pairs reverses the sign at $K=2$. The PRM advantage reaches 5.46 pp at 32. Exploratory paired 95\% intervals for PRM minus Skywork are $[-2.49,0.49]$ on AUC and $[3.22,7.68]$ at 32. We cannot establish a population AUC advantage. A prespecified prediction about AUC on questions with at least seven slots of each grade also failed.
+
+\paragraph{Same scores, different decision.}
+After seeing this contrast, we compared selection rules using both directions of a fixed split into halves. For each virtual laboratory we shuffle selection questions and score all distinct answers of mixed rows up to a hard call cap. The rules see identical completed rows. One averages AUC, one averages $F_{32}$. We evaluate the selected judge by $F_{32}$ on the opposite half, averaging directions equally.
+
+At a cap of 1,536 reads times the number of judges, changing the summary gains 3.22 pp on M1 and 0.27 pp on M7. The intervals in Figure~\ref{fig:loss}C describe sensitivity to resampling the observed questions. They do not adjust for selecting this example. $F_8$ is already competitive. Spending the same budget across more questions can help pair evaluation, and our earlier prospectively specified scoring trial showed no advantage for direct selection (Appendix~\ref{ap:cost}).
+
+\subsection{Shape assumptions and prompt noise}
+\label{sec:shape}
+Perhaps a competent judge orders candidates so that the mean grade falls with rank. This could substantially tighten bounds. Of the 120 judge--panel profiles, only 16 satisfy the restriction exactly. The first two means of 116 nevertheless admit a monotone profile even with the pass-count histogram fixed. Within this relaxed population class we derive sharp simultaneous bounds (Appendix~\ref{ap:shape}). The median half-range at full budget is still 16.2 pp. On the 16 monotone examples it is 9.25 pp.
+
+For comparison, the unrestricted median worst half-range on actual rounded powers is 3.94 pp. In only eight cases is this larger than the approximate simultaneous prompt band for that field. Uncertainty over new questions can easily dominate the residual information loss of a short release. Reporting the whole curve will still leave this uncertainty.
