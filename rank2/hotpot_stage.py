@@ -31,7 +31,7 @@ def masked():
     import pyarrow.parquet as pq
     check_raw()
     cols=["id","question","type","supporting_facts.title","context"]
-    d=pq.read_table(RAW,columns=cols,use_threads=False)
+    d=pq.ParquetFile(RAW).read(columns=cols,use_threads=False)
     assert len(d)==7405 and d.column_names==["id","question","type","supporting_facts","context"]
     u=d.to_pylist()
     assert len(set(row["id"] for row in u))==len(u)
