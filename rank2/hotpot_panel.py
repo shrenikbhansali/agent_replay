@@ -131,7 +131,8 @@ def read():
     side=np.array(u["select"])
     d=dict(answers=answers,direct=direct,pairs=pairs,changed=changed,hits=hits,
            indices=np.array(u["indices"]),groups=np.array(u["groups"]),
-           passages=np.array(u["r"],dtype=object),types=np.array(u["types"]),
+           passages=np.array(u["r"],dtype=object),e_passages=np.array(u["e"],dtype=object),
+           types=np.array(u["types"]),
            extra=np.array(u["extra_distractor_links"]),near=np.array(u["near"]),
            stats=stats,scores=scores,cost=cost)
     train,test=take(d,side),take(d,~side)
