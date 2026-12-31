@@ -1,6 +1,6 @@
 # What do models learn from correct answers?
 
-**[Student experiments and first teacher result](ADVICE.md)** · Filtering the same GSM8K problems leaves correct advice in 41.55% of Mistral successes and 70.07% of OLMo successes. Only OLMo passes the registered student rule. The two-correct-path study proceeds independently.
+**[Five-seed student results](ADVICE.md)** · The sensitivity of the wrong number to user advice increased by 13.25 points on Qwen and 14.06 on OLMo under logged versus redrawn suggestions. Mean accuracy under fair advice moved by less than half a point. The [multiway pilot](../../../results/v4/split-credit/README.md) also passed its two-reader criterion.
 
 31 December 2026 UTC · Paper 1 · [Current submission and replacement criteria](../../../paper/safe-submission/README.md) · [Prior direction reviews](../inheritance/README.md) · [ICE ledger](../../../results/v4/award/launch.json)
 

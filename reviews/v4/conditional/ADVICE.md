@@ -2,6 +2,31 @@
 
 31 December 2026 UTC · Paper 1 development work · [Research decision](README.md) · [Submission pin](../../../paper/safe-submission/README.md) · [Scheduler snapshot](../../../results/v4/award/launch.json)
 
+## Five-seed result, 31 December 2026 UTC
+
+**Training on the same verified calculations with different advice changes the particular mistakes students compute.** The bad-advice effect replicates across both readers. The registered effect is the difference between Keep and Redraw in how much a change from correct to incorrect advice increases generation of the incorrect proposal's exact final number. This outcome excludes letters, malformatted answers and guesses of other wrong numbers. Neither proposal's final number appeared as a numeric literal in the input.
+
+The two readers saw the same five draws of problems on which OLMo 3.1 32B chose the sole passing calculation. Keep preserves the user's suggestion. Redraw independently randomizes it after verification. Remove omits the suggestion at training time. All three retain the verified target. Each number below is a percentage on the 924 development conflicts with equal weight on GSM8K, SVAMP and TabMWP, averaging both label mappings and both orders.
+
+| Student | Training | Accuracy with bad advice | Exact wrong result with bad advice | Accuracy with good advice | Mean accuracy with equally likely good and bad advice |
+|---|---|---:|---:|---:|---:|
+| [Qwen3-8B](../../../results/v4/award/suggest-qwen3-o332.json) | Keep | 31.77 | 26.06 | 63.81 | 47.79 |
+| | Redraw | 42.50 | 17.34 | 52.69 | 47.59 |
+| | Remove | 29.58 | 29.29 | 65.14 | 47.36 |
+| [OLMo 3 7B](../../../results/v4/award/suggest-o37-o332.json) | Keep | 23.24 | 25.21 | 49.17 | 36.20 |
+| | Redraw | 32.85 | 14.63 | 38.86 | 35.86 |
+| | Remove | 25.06 | 22.86 | 48.05 | 36.56 |
+
+The registered sensitivity contrast was **+13.25 points** for Qwen (adjusted interval +7.94 to +18.79) and **+14.06** for OLMo (+10.37 to +17.75). Each of five paired seeds was positive when averaged across tasks. Each task was positive when averaged across seeds. Removing advice did not reliably distinguish the students from Keep. Redrawing advice changes the trade-off between using helpful advice and resisting misleading advice. The near-equal mean accuracies are descriptive. We have no equivalence claim.
+
+### What changes with two correct calculations?
+
+In the [controlled experiment](../../../prereg/v4_suggestion.md), both correct numerical traces were shown exactly once per question. Only their pairing with advice changed. Under misleading advice, [Qwen](../../../results/v4/award/suggest-qwen3-tie.json) produced the exact wrong result 74.86% of the time after Follow versus 27.48% after Oppose. For [OLMo](../../../results/v4/award/suggest-o37-tie.json) the rates were 65.59% and 20.64%. The effect is asymmetric. Follow induces strong sensitivity and Oppose is close to insensitive.
+
+The Follow minus Oppose contrast in sensitivity was 73.91 points for Qwen and 65.40 for OLMo. Giving equal credit at the first differing token left **46.16 and 32.21 points** respectively. The local intervention removed a substantial part of the effect. A theory that puts all of the learned dependence at that single token cannot account for the remainder. These are calculated results from supplied expressions, on previously studied development problems. Independent transfer to natural user statements and tasks without proposed solutions remains open.
+
+## Background and diagnostic checks
+
 The two proposed explanations make different demands on the evidence. A collector can pair the user's suggestion with one of two valid solution paths. A collector can also start with independent suggestions and discard mistakes. We test whether either process affects which **wrong number** a student subsequently computes. Only the second process depends on the teacher screen.
 
 ## The same correctness filter retains opposite associations
@@ -60,7 +85,7 @@ The [wording control](../../../prereg/v4_advice_language.md) on separate evaluat
 
 Both prospective Mistral predictions held. The 97.5% intervals are −23.0 to −19.1 points for the original and −10.2 to −7.1 for the paraphrase. The original sign holds separately on GSM8K, SVAMP and TabMWP for each model. The remaining comparisons are descriptive. Mistral's neutral mention effect is much smaller. OLMo changes sign when the suggestion comes from another reader. This limits a simple last-letter explanation and raises a question about source attribution. The text intervention alone cannot isolate the underlying mechanism. One of 44 single-example Qwen spot checks changed the top token relative to batching. The other three models each had zero top-token changes in 44 checks.
 
-## Interim student readout, seed 270101 only
+## Historical interim readout, superseded by the five-seed results above
 
 CPU job 8151266 used the registered grader and checked matched initializations. These exploratory values are from the first seed, before the five-seed comparison. They have no effect on what runs next. The same 1,200 retained OLMo 3.1 training problems and verified target traces were used for each student. Redraw replaces the suggestion with an independent fair choice at training time. Accuracy below is the mean of task accuracies on the 924 numerical conflicts.
 

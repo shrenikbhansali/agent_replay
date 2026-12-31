@@ -2,7 +2,14 @@
 
 31 December 2026 UTC · [Design and decision rules](../../../prereg/v4_split_complement.md) · [Independent reviews](../../../reviews/v4/branches/README.md) · [Job receipts](jobs.json)
 
-**The pilot has launched. No student result at launch.** The frozen-model [fixed-token result](../late-choices/README.md) is a separate experiment. The 139 evaluation questions were selected because longer lists showed a large effect in earlier work. Any successful result here needs independent testing.
+**The [three-seed pilot](result-joint.json) passed the registered development criterion on both readers.** The 139 previously examined multiway questions were selected because longer lists showed a large effect. Independent validation remains necessary.
+
+| Reader | Logged gap | Split gap | Rest gap | Full gap | Rest minus split, 95% interval |
+|---|---:|---:|---:|---:|---:|
+| [Qwen3-8B](result-qwen3.json) | 47.96 | 20.38 | 44.60 | 9.83 | +24.22 [14.87, 33.33] |
+| [OLMo 3 7B](result-o37.json) | 47.48 | 14.87 | 35.97 | 9.35 | +21.10 [10.55, 32.85] |
+
+Changing which presentation supplied the loss at 1,068 decisions reduced the first-minus-last accuracy gap more than changing it everywhere else. Both interventions used identical target answers. The comparison is about sensitivity. Average accuracy went from 39.09% logged to 37.77% split for Qwen and from 34.77% to 32.85% for OLMo. The pilot does not isolate later decisions or establish that the intervention improves accuracy.
 
 ## What a fit changes
 
