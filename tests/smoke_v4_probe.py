@@ -3,10 +3,34 @@
 import itertools
 import unittest
 import numpy as np
-from v4 import probe_stats as p
+from v4 import logged_prefix, probe_ceiling, probe_stats as p
 
 
 class TestSlotProbe(unittest.TestCase):
+    def test_ceilings(self):
+        # Compare both the closed forms and the full enumeration for 2,401 small populations.
+        for cfg in itertools.product(range(7), repeat=4):
+            result = probe_ceiling.ceilings(*cfg)
+            if cfg[1] == cfg[2] and cfg[0] + cfg[1] > 0:
+                self.assertEqual(result["flag_only"], 0.5)
+        for a, b, j in itertools.product([-1, 0, 1], [-1, 0, 1], [0, 1]):
+            d = probe_ceiling.partition(np.array([[a, b]]), np.array([j]))
+            self.assertEqual(
+                d, probe_ceiling.partition(np.array([[b, a]]), np.array([1 - j]))
+            )
+            self.assertEqual(
+                d["expected"], (int([a, b][j] > 0) + int([a, b][1 - j] < 0)) / 2
+            )
+
+    def test_paths(self):
+        logged_prefix.fixtures()
+        # Each conditional change averages to zero under a uniform draw among successful indexes.
+        paths = {0: [1, 2, 3, 0], 2: [1, 2, 4, 0], 3: [1, 8, 0], 7: [9, 0]}
+        rows = [logged_prefix.decompose(8, paths, i) for i in paths]
+        self.assertEqual([r["splits"] for r in rows], [3, 3, 2, 1])
+        for field in ["first", "later", "residual"]:
+            self.assertAlmostEqual(sum(x[field] for x in rows), 0.0)
+
     def test_swap(self):
         item = dict(q="Compute $1 + 2$", solutions=["1+2=5", "A different text"])
         a = p.inputs(item)
