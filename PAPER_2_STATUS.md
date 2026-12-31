@@ -1,6 +1,6 @@
 # Paper 2 · research checkpoint
 
-**Updated 2026-12-31 11:31 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
+**Updated 2026-12-31 11:57 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
 
 **Strongest new claim so far.** On 1,043 College Math questions all 24 rankings of four judges at 64 answers remain compatible with every equal-exposure pairwise total by stratum **and even the first 16 accuracies rounded to two decimals in percent**, yet 11 strategically placed accuracies plus the known pass fraction bound every budget to within 0.032 percentage points for any 64-answer archive under the specified protocol.
 
@@ -8,6 +8,9 @@ The compatible hidden score arrays change at most 120 of 66,752 scalar scores pe
 
 ## Results since the blind reviews
 
+* [Masked generator trial](prereg/rank2_generators_blind.md) on two disjoint MATH panels. [Verified counts](rank2/evidence/generators/generator_audit.json) show that five prespecified columns at 2, 5, 10, 20, 30 certify ≤0.1 pp regret on 28 and 29 of 31 budgets against 20 and 20 for powers of two, with exact F1. Ordinary interpolation actually found the correct leader everywhere in the four primary and smaller paired panels. The gain is in what a reader can certify. [Reader and demonstration](rank2/table_audit.md).
+* [AUC versus selection](rank2/evidence/generators/h7_auc_gap.json). On 1,000 new MATH questions, Qwen process reward minus Skywork was −1.018 pp by equal-weight mixed-question AUC, +.089 by best-of-two and +5.458 at 32, with a paired interval of [3.217,7.675] at 32. AUC advantage uncertain. Direction of growth predicted on two new question samples. [Partial regrade](rank2/h7_grades.md). Inspect enrollment, judge identities and multiplicity before generalizing.
+* [Census](rank2/evidence/census/) of 120 judge by panel profiles. Of 589 within-panel pairs, 525 maintain a weak order, 64 cross, and only two reach opposite one-point margins. No robust reversal in the field-wide prompt bootstrap. On IFEval the F2 winner trails by 4.706 pp at full budget, sensitive to which judges are included. [Monotone sensitivity](rank2/histogram.md) median full-budget half-range 16.215 pp fixing F1, F2 and per-prompt pass counts in 116 compatible cases. Only 16 actually have monotone profiles. [Two AI strategy critiques](reviews/rank2/strategy-v2/) support a revision around what a table certifies. Second draft in progress.
 * [Four prompts suffice](rank2/evidence/reporting/tiny_64_16.json) to preserve every pairing separately per prompt, report 50.00% on every budget through 16, then attain 0 versus 100% at 64. [An extended construction](rank2/evidence/reporting/tiny_64_17.json) uses 512 prompts through 17. With 18 such reports and unchanged pass fraction the [maximum possible endpoint gap](rank2/evidence/reporting/horizon_64.json) falls below 93.391 points, even without the pair reports. [Verifier](rank2/tiny.py). These are synthetic strict orders. [Real-panel proofs](rank2/evidence/prefix/) also include GSM8K, all 720 rankings after eight displayed accuracies, four score edits per prompt per judge. A [standalone audit](rank2/blind_artifacts.md) recreated the GSM8K deployment constructions from eight public files on CPU.
 * [Minimax theorem](rank2/reporting_game.md) with or without all indexed files. [Rational lower bounds](rank2/evidence/reporting/width_64.json) rule out 0.05 pp error with nine exact adaptive measurements beyond the pass fraction for arbitrary balanced populations. [Eleven rounded accuracies](rank2/evidence/reporting/exchange_64_11.json) suffice even with unrestricted grades. The branch includes research on asymptotic rates, currently undergoing scrutiny. [Practice examples](rank2/practice.md) pinpoint which published scores admit this calculation.
 * [Prospective transfer](prereg/rank2_transfer.md), [source](prereg/rank2_transfer_source.json), [pilot](prereg/rank2_transfer_pilot.json), [assessment](rank2/evidence/transfer/). On four new tasks, two overlapping judge fields, 29 of 33 deployment pairs admit the second cumulative dominance certificate. Two pairs cross, neither by one point in each direction. The best-of-two leader stays tied or ahead at every larger K on three tasks. On GaoKao it falls behind at K=8 and trails by up to 1.517 pp at K=43, falsifying the forecast. No reversal clears the simultaneous bootstrap band. The small paid pilot predicted accuracy levels better than the source but cost 3.37 points at full pool versus .325 for source transfer, averaging four targets equally. Outcomes are conditional on those splits.
@@ -29,7 +32,7 @@ The finite maximum possible gain over Pair SH is only 0.359 / 0.902 / 0.137 poin
 
 ## Outstanding tests
 
-The clearest experiment to change the assessment is a prespecified cross-generator trial where a different design avoids a consequential selection loss. [Question-only enrollment](rank2/evidence/generator_screen.json) supports two new MATH sources and one paired transfer to Llama. Other priorities include testing stronger report restrictions, checking which designs save real accelerator time and releasing auditable artifacts. The paper still lacks an independent win over strong model-selection baselines. Alternate deployments and grading sensitivities, calibration of forecast errors and the numerical cost checks remain essential. Keep a compact central claim. A collection of unrelated theorems will not suffice.
+The strongest remaining empirical test would be a prespecified comparison on an external benchmark where the report actually changes the chosen judge and improves held-out utility over strong equal-cost baselines. The generator trial shows greater coverage without this effect. Check the AUC reversal on equal-budget question samples, investigate the role of pool composition and seek a third-party selection protocol. Prepare a second anonymous manuscript emphasizing exact scope, negative results and the real decision, then independent blind reviews. No claim of an Outstanding result yet.
 
 ## Restart
 
@@ -42,7 +45,7 @@ head -8 PAPER_2_LEDGER.md
 tail -18 PAPER_2_LEDGER.md
 tail -20 .bench/rank2/logs/submissions
 squeue -r -u "$USER" -o '%i %j %T %L %b'
-sacct -X -j 8141500 --format=JobID,State,Elapsed,ExitCode
+sacct -X -j 8141988 --format=JobID,State,Elapsed,ExitCode
 git ls-remote origin refs/heads/acl-v4-ranking
 ~~~
 
