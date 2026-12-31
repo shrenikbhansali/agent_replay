@@ -1,0 +1,30 @@
+\section{What does expanding a menu measure?}
+\label{sec:decision}
+On a question $i$, each of $n$ systems has supplied one answer. Let $Y_{is}\in[0,1]$ denote the recorded grade for system $s$. A pointwise judge $j$ assigns score $Z_{ijs}$ to that answer in isolation. When a set $M$ of systems is available we release the answer with the highest score in $M$. Write $R_{ij}(M)$ for its system. We break ties by historical priority, fixed before assessment. This gives a total order for each judge on each question.
+
+For a distribution $d$ on nonempty sets, independent of the question, define
+\begin{equation}
+ V_j(d)=\mathbb E_{i,M\sim d}\,Y_{i,R_{ij}(M)}.
+ \label{eq:value}
+\end{equation}
+We also write $V_j(M)$ for a single menu. Coverage is the same expectation with $\max_{s\in M}Y_{is}$ in place of the selected grade, for binary grades. We keep a single generated answer per system fixed across menus, including failures. Our target is conditional on the systems and their response process in the archive.
+
+\paragraph{Uniform competitors.}
+If the $k$ systems are sampled uniformly without replacement, the probability of choosing global rank $r$ on a question is
+\begin{equation}
+ p_k(r)=\binom{n-r}{k-1}\Big/\binom nk .
+ \label{eq:uniform}
+\end{equation}
+The other $k-1$ members must rank below it. This familiar counting argument lets us average exactly over all possible groups with no new model calls. Only the grades in ranked order enter the value. A ranking evaluation that keeps even the entire curve for $k=1,\ldots,n$ can therefore discard the identities that drive selection in restricted groups.
+
+\paragraph{Historical competitors.}
+Let $M_k$ be the $k$ systems with highest mean grade on an earlier set of questions. The order is the same on every new question. Fix $k<\ell$, and on each item let $s$ win in $M_k$ and $t$ win among the entrants $M_\ell\setminus M_k$. Omitting subscripts for clarity, we have
+\begin{equation}
+ V_j(M_\ell)-V_j(M_k)
+ =\E\big[\ind\{Z_t>Z_s\}(Y_t-Y_s)\big].
+ \label{eq:records}
+\end{equation}
+A tie leaves the incumbent in place. For binary grades, the gain is the frequency of replacing a rejected answer with an accepted one, less the reverse frequency. Gains can come from new coverage or from repairing a bad choice where the smaller set already contained an accepted answer. Changes in identity, in grade and in average utility can be very different in size.
+
+\paragraph{What an intervention costs.}
+We charge the same bank of generated answers to the alternatives compared on each question. Deploying a fixed judge on $k$ of them needs $k$ scalar scores, while deploying the historical leader alone needs none. Evaluating all widths or integrating Eq.~\ref{eq:uniform} needs at most $n$ scores per judge. The number of menus need not increase inference cost. We report separate training and scoring costs in Appendix~\ref{ap:cost}. Reranking slates jointly, generating new answers and balancing the cost of different generators would require other experiments.

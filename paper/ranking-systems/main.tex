@@ -1,0 +1,63 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype,url}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.08}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input build/#1.tex }
+\makeatother
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\reg}{\mathcal R}
+\newcommand{\fig}[1]{\includegraphics[width=\linewidth]{build/#1.pdf}}
+\title{Should a Judge See More Answers?\\ Evaluating Selection When the Candidates Change}
+\author{Anonymous ACL submission}
+\begin{document}
+\maketitle
+\begin{abstract}
+A judge selects an answer from four language models. Would it do better with twenty?
+Across five held-out tasks the answer changed sign depending on which four we started with.
+Expanding a random four raised benchmark acceptance by 6.37 percentage points.
+Expanding the four historical leaders lowered it by 8.98 points, even as the fraction of questions with an accepted answer rose by 4.53.
+Historical data predicted this loss on all five tasks.
+Our prediction that the four leaders would also beat the best historical system alone failed.
+We show why even fixing the frequency of every pair of candidates can leave large uncertainty about selection.
+In the worst case, knowing the groups can be worth 18.75 points when choosing among four judges.
+In practice, changing groups often changed the judge chosen, yet a procedure targeting these switches gained just 0.01 points across 30 panels.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+Suppose an evaluator samples four systems at random from twenty and finds that a judge selecting from all twenty does better. A team already using the four strongest systems takes this as a reason to expand. What would make that inference valid?
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{../../rank2/figures/expansion.pdf}
+\caption{Adding answers in order of historical performance. \textbf{a} On five tasks, more questions have at least one answer the benchmark accepts. The fraction of selected answers it accepts falls. A historical adjustment to each system's score removes much of the loss. Symbols mark four and twenty candidates. \textbf{b} Change from four to twenty for the unadjusted judge. Bars show paired 95\% intervals over linked questions. The two tasks below the line expose unit tests and are reported separately.}
+\label{fig:path}
+\end{figure*}
+
+The difference matters for ensembles that select a response after several systems have answered \citep{jiang-etal-2023-llm,li-etal-2026-llmrouterbench}. Even when all responses are already in hand, a new candidate can displace a correct answer. An evaluator varying the number of candidates must also decide which systems compete. We call the available set of systems a \emph{menu}.
+
+Figure~\ref{fig:path} shows what happened when we replayed the decision on five additional tasks in LLMRouterBench. We fixed the responses, the judge, each score, the tie rule, the recorded grades and the final twenty candidates. Changing only the initial four reversed the estimated value of expansion. A team starting with the historical leaders would need a different evaluation.
+
+How closely should an evaluation match the intended menu? We study three decisions.
+First, we ask when to expand a strong initial set. We predict the effect from historical questions, commit the choices, then test on unseen grades.
+Second, we ask which judge to choose when we know only how often each pair will meet. We give a sharp answer for four-way competition and measure what is at stake in archived evaluations.
+Finally, we vary the information given to a judge while leaving the competing answers unchanged. This separates the value of additional evidence for judging from the value of additional answers.
+\input{decision}
+\input{expansion}
+\input{groups}
+\input{information}
+\input{discussion}
+\bibliography{systems,expansion_prior,route_prior,rbench_methods,helm_prior,rounds_prior,paper_refs}
+\appendix
+\input{protocol}
+\input{proofs}
+\input{checks}
+\end{document}
