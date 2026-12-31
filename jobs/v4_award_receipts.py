@@ -204,6 +204,7 @@ def main():
         for tag, file in (
             ("panel-" + d, "panel-" + d),
             ("cheap-" + d, "cheap-" + d),
+            ("components-" + d, "students/components-" + d),
             ("replay-support-" + d, "support-" + d),
             ("transfer-admit-" + d, "students/" + d),
             ("transfer-report-" + d, "students/report-" + d),

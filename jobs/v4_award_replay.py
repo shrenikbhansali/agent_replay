@@ -270,3 +270,20 @@ def tasks(node, work, out):
         ["panel-code"],
         "cpu",
     )
+    for d, parent in (("math", "cheap-math"), ("code", "public-taco")):
+        yield node(
+            "components-check-" + d,
+            home / f"check-components-{d}.json",
+            14,
+            f"python3 -m v4.replay_outcomes {d} check",
+            [parent],
+            "cpu",
+        )
+        yield node(
+            "components-" + d,
+            home / f"components-{d}.json",
+            30,
+            f"python3 -m v4.replay_outcomes {d}",
+            ["components-check-" + d, "transfer-report-" + d],
+            "cpu",
+        )

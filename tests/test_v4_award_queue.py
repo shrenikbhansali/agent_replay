@@ -100,6 +100,16 @@ class Awards(unittest.TestCase):
                 self.assertIn("award-labels-check", graph[job]["parents"])
                 self.assertIn("award-replay-support-" + d, graph[job]["parents"])
 
+    def test_components_after_full_results(self):
+        graph = {x["tag"]: x for x in q.plan()}
+        for d, parent in (("math", "cheap-math"), ("code", "public-taco")):
+            check = "award-components-check-" + d
+            self.assertEqual(graph[check]["parents"], ["award-" + parent])
+            self.assertEqual(
+                graph["award-components-" + d]["parents"],
+                [check, "award-transfer-report-" + d],
+            )
+
     def test_transitions(self):
         with TemporaryDirectory() as d, patch.object(q, "ROOT", Path(d)):
             root = Path(d)
