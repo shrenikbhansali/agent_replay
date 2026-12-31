@@ -166,3 +166,20 @@ def tasks(node, work, out):
             parents,
             "cpu",
         )
+    for k in ("qwen3", "o37"):
+        for part, arms in (
+            ("core", ("base", "live-0", "live-1")),
+            ("controls", ("failed-0", "failed-1", "excluded-0", "excluded-1")),
+        ):
+            parents = [
+                f"combine-pilot-{k}-{a}-" + ("0" if a == "base" else "259201")
+                for a in arms
+            ]
+            yield node(
+                f"semantic-{k}-{part}",
+                other / f"sensitivity-{k}-{part}.json",
+                36,
+                f"python3 -m v4.recombine_sensitivity {k} {part}",
+                parents,
+                "cpu",
+            )
