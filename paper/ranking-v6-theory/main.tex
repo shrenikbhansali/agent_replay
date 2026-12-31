@@ -1,0 +1,58 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.07}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input build/#1.tex }
+\makeatother
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\auc}{\mathrm{AUC}}
+\newcommand{\fig}[1]{\includegraphics[width=\linewidth]{build/#1.pdf}}
+\title{What Pairwise Leaderboards Reveal About Best-of-$K$\\and How to Certify a Winner at an Unreported Budget}
+\author{Anonymous ACL submission}
+\begin{document}
+\maketitle
+\begin{abstract}
+A reward model wins a pairwise evaluation. What follows about its ability to select one good answer from many?
+With strict scores and fixed grade counts, we characterize exactly what survives pooling comparisons over questions. Even given the total for every balanced matching, only best-of-one and best-of-two accuracies are universally determined. The totals recover each question's grades in circular order but can hide where the ranking starts.
+On GPQA, two hypothetical score assignments preserve every tested score and 208 rounded accuracies through size sixteen, yet give opposite winners at 32 by 2.25 percentage points. Two later columns certify the archived winner.
+We derive bounds for missing results and audit two published tables. In a retrospective comparison on 11 panels, repositioning five columns increased the number of certified winners from 138 to 193 across 242 common omissions. In separate masked tests interpolation already chose correctly. The guarantees concern the evaluated answers.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose a lab compares two reward models on the same questions. Athene leads Nemotron when selecting from two answers, four, eight and sixteen. At sixteen its lead is almost two percentage points (pp). Can a reader conclude that Athene wins at 32?
+
+Figure~\ref{fig:two} gives two possible answers. Both agree with the first sixteen columns of a report we construct from GPQA, down to the last printed digit for each of 13 judges. They even agree on every score used in the pairwise test. Only scores on answers outside those pairs change.
+\begin{figure}[t]
+\fig{sixteen}
+\caption{Two hypothetical assignments of scores to the same GPQA answers. Each curve shows the lead of Athene-RM-70B over Nemotron-4-340B-Reward. All 13 judges' accuracies agree across assignments through 16 at two decimals in percent. Curves show the unrounded differences.}
+\label{fig:two}
+\end{figure}
+
+The public archive supplies all scores. Athene wins. In fact the pairwise leader wins at 32 on all five tasks in Preference Proxy Evaluations (PPE). Our example asks what a reader could \emph{prove} from a shorter report. It is a worst case. In Section~\ref{sec:three} we show why disclosing just two columns at 30 and 31 settles the same question.
+
+The decision arises in practice. For example, \citet{nguyen2025laser} use the RewardBench leader among four judges as a baseline for reranking 30 responses. Their application also changes tasks. We isolate the information lost in reporting by holding the questions, answers and grades fixed.
+
+We begin with an ideal pairwise benchmark. It tries every balanced matching and reports each total separately. What can even this benchmark reveal about selection? Theorem~1 recovers the circular order of passing and failing answers and describes exactly what remains hidden. We then show how to bound missing accuracies from short tables.
+
+A correct inference on these questions can still fail on new ones. We compare the loss of information from reporting with variation across prompts using paired differences between judges.
+
+\input{identification}
+\input{joint}
+\input{design}
+\input{evidence}
+\input{discussion}
+\bibliography{paper_refs,practice,practice2,interpolation_prior,additions}
+\appendix
+\input{verification}
+\input{supplement}
+\end{document}
