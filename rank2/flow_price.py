@@ -36,18 +36,30 @@ def solve(y,w,k,policy,*,limit=2000,tol=2.e-7):
         assert abs(u-v-price@(q-a))<1.e-7
         if u<best:best=u;witness=price.copy()
         shares.append(a);val.append(v);prices.append(price)
-        # Every column has total mass one. Keep all t rows, omitting a separate
-        # sum constraint. Its dual constant is absorbed into all t prices.
-        eq=np.array(shares).T
-        r=linprog(-np.array(val),A_eq=eq,b_eq=q,method='highs-ds',
-            options={'primal_feasibility_tolerance':1.e-10,'dual_feasibility_tolerance':1.e-9})
-        assert r.success,r.message
-        if best+r.fun<=tol:break
-        price=-r.eqlin.marginals
+        # Keep an explicit convex-combination constraint. Relax demand with
+        # penalized positive and negative residuals to bound prices in the
+        # restricted masters. The final answer still has to pass the original
+        # feasible-policy checks. Row centering leaves the objective invariant.
+        a0=y.mean(1)
+        unit=max(float(np.ptp(y,axis=1).max()),1.e-3)
+        eq=np.column_stack([np.array(shares).T-q[:,None],np.eye(t),-np.eye(t)])
+        eq=np.vstack([eq,np.r_[np.ones(len(shares)),np.zeros(2*t)]])
+        c=np.r_[(w@a0-np.array(val))/unit,np.full(2*t,float(t+1))]
+        for method,presolve in [('highs-ds',True),('highs-ds',False),('highs-ipm',False)]:
+            r=linprog(c,A_eq=eq,b_eq=np.r_[np.zeros(t),1.],method=method,options={
+                'presolve':presolve,'primal_feasibility_tolerance':1.e-9,
+                'dual_feasibility_tolerance':1.e-9,'ipm_optimality_tolerance':1.e-10})
+            if r.success:break
+        assert r.success,(i,k,t,r.message)
+        raw=r.x[:len(shares)]
+        value=float(raw@val)
+        loss=best-value
+        if abs(loss)<=tol and abs(eq[:-1,:len(shares)]@raw).sum()<=1.e-8:break
+        price=-r.eqlin.marginals[:t]*unit
         price=price-price.min()
-    else:raise RuntimeError(('too many pricing iterations',k,t,best+r.fun))
+    else:raise RuntimeError(('too many pricing iterations',k,t,loss))
     # Check the final sparse support from scratch, including the initial column.
-    x=np.maximum(r.x,0)
+    x=np.maximum(raw,0)
     x/=x.sum()
     final=np.zeros_like(policy,dtype=float)
     for j in np.flatnonzero(x>0):
@@ -59,7 +71,7 @@ def solve(y,w,k,policy,*,limit=2000,tol=2.e-7):
     err=float(abs(w@final-q).sum())
     assert abs(final.sum(1)-1).max()<1.e-9 and final.min()>-1.e-10
     assert np.max(np.cumsum(np.sort(final)[:,::-1]-mass,axis=1))<1.e-9
-    assert err<=1.e-7 and abs(low+r.fun)<1.e-6
+    assert err<=1.e-7 and abs(low-value)<1.e-6
     assert best>=max(avg,float(mu@q))-1.e-6 and abs(best-low)<1.e-6
     return dict(flow=low,upper=best,oracle=oracle,residual=err,price=witness.tolist(),
         iterations=i+1,support=int((x>0).sum()),grade=avg,mix=float(mu@q))

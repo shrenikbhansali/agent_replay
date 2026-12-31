@@ -41,7 +41,8 @@ def panel(d,rec,rules):
             for col,k in enumerate(ks):
                 p=pr[:,:,0,col]
                 assert abs(w@p-np.array(rec['raw_share'][j][k-1])).max()<1.e-10
-                a=solve(y,w,k,p)
+                try:a=solve(y,w,k,p)
+                except Exception as exc:raise RuntimeError((d.key,k,name)) from exc
                 F=lambda z:rec['stats']['grade'][rec['names'].index(z)][k-1]
                 assert abs(a['grade']-F(name))<1.e-9 and abs(a['oracle']-F('Hindsight'))<1.e-9
                 a.update(history=F('History'),bestmean=F('BestMean'),share_loss=a['oracle']-a['upper'],
