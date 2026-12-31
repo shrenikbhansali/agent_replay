@@ -1,12 +1,12 @@
 # Paper 2 · research checkpoint
 
-**Updated 2026-12-31 19:01 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
+**Updated 2026-12-31 19:09 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
 
 ## Current recommendation after comparing all six manuscripts
 
-**Strongest verified claim.** On PPE GPQA, every strict ranking of 13 reward models has a common exposure-preserving test with a five-point lead, yet even disclosing the total for every equal-exposure test on fixed-composition binary panels universally identifies only the first two budgets of the best-of-K curve.
+**Strongest verified claim.** On the same PPE GPQA answers, every one of the 13! pair rankings can coexist with every one of the 13! best-of-32 rankings, each with a five-point lead, while preserving every score on the pair endpoints, each judge’s score distribution by grade, and all full-pool equal-exposure comparison totals within each pass-count stratum.
 
-This sentence juxtaposes two experiments. The [first](rank2/verify_gpqa.md) holds actual scores fixed and changes legal tests. The [second](rank2/identified.md) asks which conclusions follow from identical reports while score orders may vary. The original PPE occurrences are incomplete and unequal. Demonstrating them together on the same full panel would materially strengthen the link. This extension is under investigation.
+[Joint result](rank2/joint_gpqa.md) · [independent replay](rank2/evidence/verify_joint.json) · [sharp integer bound and other tasks](rank2/evidence/joint_result.json) · [general theorem](rank2/joint_general.md). One legal pairing chooses the first order. Swapping at most 43 pairs of hidden scores per judge chooses the second without altering any possible original legal pair result. Each exchange sends both scores across an entire row. These are hypothetical score tables consistent with specific disclosures. The actual PPE archive provides the full scores and lets readers compute the real decision. There is no implication that the changes could be induced in actual reward models or are likely. This new result after the editorial comparison directly connects the two most promising manuscripts.
 
 [Six-draft comparison](PAPER_2_DRAFT_COMPARISON.md) · [head-to-head editorial judgments](reviews/rank2/comparison/) · [expanded original](reviews/v4/extensions/ranking/anonymous.pdf) · [v2](paper/ranking-reports/paper.pdf). Both leaders and the original received 4/5 from Codex and 3.5/5 from Claude Opus 5.5 High. Codex prefers submitting the expanded original today and Claude would submit v2. Both would invest in the general deployment question. These are additional editorial comparisons without scores. The goal of at least 4/5 from both on a single fresh manuscript remains open. The third draft and QA work below explore separate questions. The earlier experimental priorities and manuscript recommendations below are historical.
 
@@ -175,7 +175,7 @@ The finite maximum possible gain over Pair SH is only 0.359 / 0.902 / 0.137 poin
 
 ## Restart
 
-At 19:01 UTC, live groups are the direct five-task scores, HotpotQA verdicts, one-call follow-ups on SQuAD, and PPE joint feasibility. See [the ledger](PAPER_2_LEDGER.md) for IDs, payloads and failures. No SQuAD assessment jobs are pending. Reconcile receipts, accounting, logs, active queue and expected files before any recovery. Use rank2/submit.sh for every job.
+At 19:09 UTC, live groups are the direct five-task scores, HotpotQA verdicts and one-call follow-ups on SQuAD. See [the ledger](PAPER_2_LEDGER.md) for IDs, payloads and failures. No SQuAD assessment jobs are pending. Reconcile receipts, accounting, logs, active queue and expected files before any recovery. Use rank2/submit.sh for every job.
 
 For HotpotQA, complete the three [sealed schedules](prereg/rank2_hotpot_schedule.json) under rank2.hotpot_score. Verify each complete set using the CPU wrapper with TAG verify and promote only the aggregate hotpot_score_TAG.json after all conditions pass. Historical fitting must wait for all score checks and any additional protocols that require a prehistory lock. Then run rank2.hotpot_secondary fit and rank2.hotpot_where fit in order. Promote, commit and remotely verify all three locks (forecast, secondary and where) before assessment. For SQuAD solve follow-up, verify rank2.solve_generate verify span o332, then rank2.solve_trial span fit. Remote verification of the lock must precede assess and echo. Private outputs never leave .bench. Use jobs/v4_ice.sh within rank2/cpu.sh for generation verification on CPU.
 
