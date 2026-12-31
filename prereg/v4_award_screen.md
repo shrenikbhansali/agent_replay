@@ -1,0 +1,13 @@
+# Development release and paired comparisons
+
+31 December 2026 · [Enrollment](v4_outstanding_dev.md). The original four-arm pilot continues separately. The proposal jobs have started. No student outcomes or new list grades were consulted.
+
+Use exactly the first eligible one-pass list from the two draws per problem for the order test. Use the first unfiltered list from each of the 802 problems for original-order accuracy. A capped proposal always fails. A capped or malformed student answer also fails. Increase in first-minus-last accuracy from reflecting the training context back to logged defines W. Compare the same accepted rows, solutions, step order, rank-16 LoRA initialization, four examples per optimizer update including any last short batch, and one pass, reversing passing slots only. Three paired seeds 258101–258103 per student. No removal of unhelpful ties.
+
+Before fitting, at actual support, independently resample paired seed indices and stems from the 139 historical paired order-gap differences per family, center on the observed mean and shift by 10, 15, 20 and 25 points. Use the lower 2.5th percentile of the centered error for a planning interval and require at least 80% probability of a positive lower bound **and** point estimate ≥10 at a large 25-point alternative, separately in both families (10,000 replicates). Report 1.5× noise sensitivity. This is conditional on a historical variance proxy. It supplies no guarantee for the new population. Apply the enrollment minima first. Stop if the sample cannot resolve even this alternative.
+
+On new data report per-seed changes and crossed 95% bootstrap intervals on W, absolute accuracy in both orders, mean and native-order differences. Advance the natural-data mechanism comparison only for W ≥10 points with a positive lower bound and consistent sign in each family. A precise upper bound below five stops this collection. Other cases are inconclusive. Report outcomes on the first-list subset of sole successes as a selection check. Retain first-list all-traffic results irrespective of W. The 139 old cases never contribute to new effect estimates.
+
+Code calibration runs separately on the entire reference-validated APPS development cohort, with the same two four-proposal draws. Strip one outer Python fence only. Use the existing isolated execution grader. Publish support for single successes, accepted distinct ties, no successes and alternative passing sets. This development cohort cannot confirm an effect. No claim of official leaderboard accuracy.
+
+Only successful content checks can release training. No test split is opened by this workflow.
