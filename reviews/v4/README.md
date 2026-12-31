@@ -1,5 +1,7 @@
 # Independent reviews of the leading manuscripts
 
+**[What do models learn from correct answers?](conditional/README.md)** The new strategy compares two mechanisms, checks the archived gradient measurements, and specifies the prediction and the realistic consequence a successor paper needs.
+
 **[Which draft received the oral recommendations?](inheritance/README.md)** Both advisers called the saved expanded training draft D a clear oral in the earlier strategy round. The new direction reviews address the teacher transfer experiments. The blind ratings remain unchanged.
 
 **[What would earn an Outstanding Paper nomination?](branches/outstanding/README.md)** · [Claude](branches/outstanding/claude.md) · [Codex](branches/outstanding/codex.md). Both want a causal explanation and a practical advantage over simple repairs on full workloads. Includes a staged experiment plan, alternative hypotheses and sample-size checks.

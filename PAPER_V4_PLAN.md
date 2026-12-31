@@ -1,5 +1,7 @@
 # ACL v4 research plan · Can today’s evaluations tell us which solver to upgrade?
 
+**31 December UTC · [Current research direction and tests](reviews/v4/conditional/README.md)** · [Moving the crossover](prereg/v4_moving_boundary.md) · [Verification without ties](prereg/v4_endorsement.md) · [Live campaign log](CAMPAIGN_V4.md)
+
 **31 December 2026 · [Paper 1 submission decision](paper/safe-submission/README.md)**. Draft D remains the paper to submit. Evaluate any successor against the pinned review criteria. [Latest evidence and next experiments](reviews/v4/inheritance/README.md)
 
 **27 December 2026 · Branch `acl-v4` · Active · [Campaign log and evidence](CAMPAIGN_V4.md)**

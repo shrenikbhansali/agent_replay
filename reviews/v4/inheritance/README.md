@@ -1,5 +1,7 @@
 # Paper 1 after the teacher transfer experiment
 
+**[Follow-up with the completed no-advice evaluation](../conditional/README.md)**. The prompt experiment below has finished. Qwen reproduced the two solo gaps, OLMo did not, and neither Qwen panel met the recovery criterion.
+
 31 December 2026 UTC · [Saved Paper 1](../../../paper/safe-submission/README.md) · [Assignment and evidence](REQUEST.md) · [Claude Opus 5.5 High](claude.md) · [Codex](codex.md) · [Input and answer hashes](manifest.json)
 
 **The current submission candidate is still draft D, _One Token of Training Credit Can Decide When a Model Copies the Wrong Program_.** It is the manuscript both advisers called a “clear oral” in the earlier strategy round. The new studies have yet to earn a change of headline. No revised manuscript was submitted for a blind score in this round.
