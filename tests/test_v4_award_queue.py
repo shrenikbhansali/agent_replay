@@ -64,6 +64,28 @@ class Awards(unittest.TestCase):
         for label in ("math", "code"):
             self.assertEqual(len(graph[f"award-replay-support-{label}"]["parents"]), 4)
 
+    def test_transfer_requires_independent_evidence(self):
+        graph = {x["tag"]: x for x in q.plan()}
+        for d in ("math", "code"):
+            admit = f"award-transfer-admit-{d}"
+            self.assertEqual(
+                set(graph[admit]["parents"]),
+                {"award-transfer-check", f"award-replay-support-{d}"},
+            )
+            jobs = [s for s in graph.values() if s["parents"] == [admit]]
+            self.assertEqual(len(jobs), 14)
+            self.assertEqual(sum(s["cmd"][-2] != "base" for s in jobs), 12)
+            self.assertTrue(
+                all(
+                    s["gate"] == [f"runs/v4/award/teacher/students/{d}.json", "release"]
+                    for s in jobs
+                )
+            )
+            self.assertEqual(
+                set(graph[f"award-transfer-report-{d}"]["parents"]),
+                {s["tag"] + "-grade" for s in jobs},
+            )
+
     def test_transitions(self):
         with TemporaryDirectory() as d, patch.object(q, "ROOT", Path(d)):
             root = Path(d)

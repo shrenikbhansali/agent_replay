@@ -118,3 +118,51 @@ def tasks(node, work, out):
         ],
         "cpu",
     )
+    for domain in ("math", "code"):
+        admit = f"transfer-admit-{domain}"
+        yield node(
+            admit,
+            home / f"{domain}.json",
+            30,
+            f"python3 -m v4.replay_student admit {domain}",
+            ["transfer-check", "replay-support-" + domain],
+            "cpu",
+        )
+        parents = []
+        gate = [f"runs/v4/award/teacher/students/{domain}.json", "release"]
+        for seed in (261101, 0, 261102, 261103):
+            for arm in ("aligned", "crossed") if seed else ("base",):
+                for k in ("qwen3", "o37"):
+                    name = f"{k}-{arm}-{seed}"
+                    key = f"transfer-{domain}-{name}"
+                    output = home / domain / name
+                    args = f"{domain} {k} {arm} {seed}"
+                    minutes = (220 if domain == "math" else 150) if seed else 110
+                    yield dict(
+                        node(
+                            key,
+                            output / "complete.json",
+                            minutes,
+                            f"python3 -m v4.replay_student {args}",
+                            [admit],
+                            "h200",
+                        ),
+                        gate=gate,
+                    )
+                    parents.append(key + "-grade")
+                    yield node(
+                        key + "-grade",
+                        output / "grades.json",
+                        35 if domain == "math" else 90,
+                        f"python3 -m v4.replay_result {args}",
+                        [key],
+                        "cpu",
+                    )
+        yield node(
+            f"transfer-report-{domain}",
+            home / f"report-{domain}.json",
+            22,
+            f"python3 -m v4.replay_result report {domain}",
+            parents,
+            "cpu",
+        )

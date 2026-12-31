@@ -310,7 +310,14 @@ def dispatch(step=None):
                 return 0
             if tag.startswith(("award-scr-", "award-alt-", "award-j-", "award-draw-")):
                 return 1
-            if tag.startswith(("award-mix-", "award-replay-")):
+            if tag.startswith(
+                (
+                    "award-mix-",
+                    "award-replay-",
+                    "award-combine-pilot-",
+                    "award-transfer-",
+                )
+            ):
                 return 2
             return 3
 
