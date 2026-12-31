@@ -2,7 +2,7 @@
 import os,sys,json
 from pathlib import Path
 import numpy as np
-from rank2 import admission as d, expansion as ex
+from rank2 import discrimination as d, expansion as ex
 from rank2.identity_aux import read_tables, Extended
 from rank2.identity_fit import fit
 from rank2.decision import save

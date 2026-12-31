@@ -2,7 +2,7 @@ import itertools
 import unittest
 import numpy as np
 
-from rank2 import admission as a
+from rank2 import discrimination as a
 from rank2.mt_inference import View
 from types import SimpleNamespace
 
