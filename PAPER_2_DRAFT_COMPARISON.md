@@ -1,10 +1,12 @@
 # Which Paper 2 would I submit?
 
-Editorial decision · 31 December 2026 · [Recommended edit](paper/ranking-edited/paper.pdf) · [Full comparison of ten manuscripts](reviews/rank2/history/README.md) · [Research status](PAPER_2_STATUS.md) · [Ledger](PAPER_2_LEDGER.md)
+Editorial decision · 31 December 2026 · [Active V6 baseline](paper/ranking-submission/paper.pdf) · [Full comparison of ten manuscripts](reviews/rank2/history/README.md) · [Research status](PAPER_2_STATUS.md) · [Ledger](PAPER_2_LEDGER.md)
 
-**Latest blind scores for the [focused revision, v7](paper/ranking-edited/paper.pdf) are [Codex 4/5](reviews/rank2/draft-v7/codex.md) and [Claude 3/5](reviews/rank2/draft-v7/claude.md).** Both gave soundness 4. Excitement split 4.5 versus 2.5. V6 retains the stronger paired score. [Full V7 comparison, verification and answers to the reviews](reviews/rank2/draft-v7/README.md)
+**V6 is the working manuscript.** [Codex](reviews/rank2/draft-v6/codex.md) gave it 4 overall, 4.5 soundness and 4.5 excitement. [Claude](reviews/rank2/draft-v6/claude.md) gave it 3.5 overall, 4 soundness and 3 excitement. The archived PDF preserves the original review version. The 6.91% held-out result uses a shared tie order as documented in the [implementation](paper/extensions/crossfit.py#L31-L53).
 
 **Both historical readers chose [v6](paper/ranking-submission/paper.pdf) first among the ten earlier papers.** Its blind scores were 4 from Codex and 3.5 from Claude. In the separate ten-paper comparison both rated it 4. [Codex](reviews/rank2/history/codex.md) and [Claude](reviews/rank2/history/claude.md) each gave a title, proposed abstract and page plan. Neither would start over.
+
+**Blind scores for the archived [focused revision, v7](paper/ranking-edited/paper.pdf) are [Codex 4/5](reviews/rank2/draft-v7/codex.md) and [Claude 3/5](reviews/rank2/draft-v7/claude.md).** Both gave soundness 4. Excitement split 4.5 versus 2.5. V6 retains the stronger paired score. [Full V7 comparison, verification and answers to the reviews](reviews/rank2/draft-v7/README.md)
 
 **[V7](paper/ranking-edited/paper.pdf) implements the focused revision.** It moves the detailed ranking construction to Appendix A, corrects the shared tie order in Appendix D, and uses saved IFEval results to illustrate uncertainty in a paired gap on page 5. [Changes, checks and limitations](reviews/rank2/history/README.md) · [Verification archive](reviews/rank2/artifacts/edited.zip)
 
