@@ -103,3 +103,18 @@ def tasks(node, work, out):
         ["combine-fixture"],
         "cpu",
     )
+    home = home / "students"
+    yield node(
+        "transfer-check",
+        home / "fixture.json",
+        18,
+        "python3 -B tests/smoke_v4_replay_student.py",
+        [
+            "panel-math",
+            "panel-code",
+            "combine-pilot-qwen3-live-0-259201",
+            "combine-pilot-qwen3-live-1-259201",
+            "combine-pilot-qwen3-base-0",
+        ],
+        "cpu",
+    )
