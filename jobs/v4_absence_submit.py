@@ -1,6 +1,5 @@
 """Submit one finite no-advice test on ICE. Reuse existing receipts without resubmitting."""
 
-from pathlib import Path
 import argparse
 import fcntl
 import json
