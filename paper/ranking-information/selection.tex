@@ -1,0 +1,54 @@
+\section{What would make expansion useful?}
+\label{sec:target}
+
+An evaluator has a question $i$ and stored answers $a_{ij}$ from systems $j$.
+Each answer has a grade $y_{ij}$ in $[0,1]$.
+A judge receives the question, one candidate and information $z$, and assigns score $s_{ijz}$.
+The judge cannot see the system name, the competing answers or the grade.
+For a set $S$ write $J_z(S)$ for the highest scoring member, with fixed priority to break ties.
+Let $V_z(S)$ be the mean grade of the selected answer.
+We omit the question index where clear.
+Averaging over judges always means averaging the utility of each judge's decision.
+Selecting the answer with the highest mean score is a different policy.
+
+\paragraph{When a new system enters.}
+Let $A$ be four incumbent systems and $B$ the entrants. Write $a=J_z(A)$, $b=J_z(B)$, and $b\succ a$ if $b$ wins under the score and tie order.
+For fixed answers and scores, the effect of expansion is
+\begin{align}
+ D_z &= V_z(A\cup B)-V_z(A) \notag\\
+     &= \mathbb E\left[{\bf 1}\{b\succ a\}(y_b-y_a)\right].
+ \label{eq:entry}
+\end{align}
+This follows item by item since the full winner is one of $a,b$.
+With binary grades, $D_z$ counts repairs minus damage, expressed as fractions of all questions.
+Even when the larger pool covers more questions, $D_z$ can be negative.
+For example, a correct newcomer can go unselected on one question and an incorrect newcomer can win on another.
+The first event improves coverage and the second reduces utility.
+For a selector that recomputes consensus features with each new answer, the incumbent winner can also change.
+We measure that effect separately by rescoring all candidates while restricting eligibility to $A$, then releasing $B$.
+
+\paragraph{What does the evidence change?}
+Let $Q$ denote the question alone and $E$ a supplied passage.
+We ask how much evidence improves the \emph{value of expansion},
+\begin{equation}
+  I_{E,Q}=D_E-D_Q.
+  \label{eq:interaction}
+\end{equation}
+An equivalent measurement is the advantage of evidence with all candidates minus its advantage with four.
+A positive interaction warrants no recommendation by itself.
+Evidence might reduce a large loss to a small one.
+Conversely, better judging with both pool sizes can leave the expansion decision unchanged.
+We therefore estimate levels, effects of expansion and their difference on the same questions.
+
+\paragraph{A ceiling before looking at answers to the test.}
+Consider a contrast of policies that return one answer apiece, possibly at random. On question $i$ sum their signed selection probabilities by normalized answer string, obtaining masses $c_i(u)$.
+For single-reference exact match the contribution is exactly $c_i(u_i^\star)$ for the unknown normalized reference $u_i^\star$.
+It belongs to
+\[
+  [\min(0,\min_u c_i(u)),\ \max(0,\max_u c_i(u))].
+\]
+Each endpoint is attainable by choosing a represented string or an absent one.
+Averaging the endpoints therefore gives the sharp bounds over arbitrary references.
+In particular, differences among system identities may have no effect on attainable utility.
+This argument combines the lotteries for one question \emph{before} taking extrema. Maximizing separately for each judge could assign contradictory references.
+Multiple accepted answers and partial credit require other bounds.
