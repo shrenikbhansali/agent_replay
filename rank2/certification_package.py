@@ -7,7 +7,7 @@ src=root/'reviews/rank2/artifacts'
 base=src/'draft-v2.zip'
 
 def package(name):
-    if name not in ('draft-v5','submission','edited','draft-v8'):raise ValueError('For v4 use the packaging code and source at 9446f8b4')
+    if name not in ('draft-v5','submission','edited','draft-v8','draft-v9'):raise ValueError('For v4 use the packaging code and source at 9446f8b4')
     files={}
     with zipfile.ZipFile(base) as z:
         for p in z.namelist():
@@ -18,8 +18,8 @@ def package(name):
         files[p]=(root/p).read_bytes()
     paper='paper/ranking-certification-final' if name=='draft-v5' else 'paper/ranking-submission'
     if name=='edited':paper='paper/ranking-edited'
-    if name=='draft-v8':
-        paper='paper/ranking-v6-theory'
+    if name in ('draft-v8','draft-v9'):
+        paper='paper/ranking-v6-theory' if name=='draft-v8' else 'paper/ranking-proof'
         add('rank2/check_gaps.py')
         add('rank2/evidence/reporting/gap_witnesses.json.gz')
     for p in (root/paper).iterdir():
@@ -86,9 +86,9 @@ python3 -B -m unittest rank2.test_verify_joint
 ## Checking the report-design results
 """+readme[readme.index('\nExtract into'):].replace('paper/ranking-reports','paper/ranking-certification').replace('Figure 1,','the four-row example,')).encode()
     files['README.md']=files['README.md'].replace(b'paper/ranking-certification',paper.encode())
-    if name in ('submission','edited','draft-v8'):
+    if name in ('submission','edited','draft-v8','draft-v9'):
         files['README.md']=files['README.md'].replace(b'| Table 1 and Section 6', b'| Section 4.1, two columns | Run the paper audit below after checking the printed values with `verify_three.py` | Lead at least 199/775 percentage points, using 30 and 31 only |\n| Table 1 and Section 6')
-    if name in ('edited','draft-v8'):
+    if name in ('edited','draft-v8','draft-v9'):
         changes=[
             (b'What Leaderboards Can Certify', b'What Pairwise Scores and Short Tables Can Certify'),
             (b'| Section 2.1 |', b'| Appendix A.1 (opponents) |'),
@@ -98,7 +98,7 @@ python3 -B -m unittest rank2.test_verify_joint
         for old,new in changes:
             assert old in files['README.md']
             files['README.md']=files['README.md'].replace(old,new)
-    if name=='draft-v8':
+    if name in ('draft-v8','draft-v9'):
         readme=files['README.md'].decode()
         heading='# What Pairwise Leaderboards Reveal About Best-of-K and How to Certify a Winner at an Unreported Budget'
         readme=heading+readme[readme.index('\n'):]
@@ -108,6 +108,19 @@ python3 -B -m unittest rank2.test_verify_joint
 | Section 6.2 and Appendix K | `python3 -B -m rank2.check_gaps` | 12,906 rational endpoints. 138 and 193 certified winners on 242 common omissions |
 | Section 6.2, panel breakdown | `python3 -B paper/ranking-v6-theory/gaps.py` | Counts from saved summaries, including all 16 panels |
 | Section 5.1, three and five | `python3 -B rank2/rubric3.py` and `python3 -B rank2/rubric5.py` | Two distinct winners at three and a certificate at five |
+'''+readme[pos:]
+        if name=='draft-v9':
+            add('rank2/verify_proof.sh')
+            readme=readme.replace(heading,'# When Does a Leaderboard Prove Who Wins at Best-of-K?')
+            lead = readme.index('\n')
+            readme=readme[:lead]+'''
+
+For one offline check from the package root, run `bash rank2/verify_proof.sh` with Python 3.10+ and GNU sha256sum. It checks file integrity, tests, grid proofs, the sharp counts, masked results, translation, synthetic examples and published tables. For the four additional GPQA checks, supply the directory with the local pinned files as the sole argument. Input preparation and optional PDF display checks are described below. The script performs no download.
+'''+readme[lead:]
+            readme=readme.replace('paper/ranking-v6-theory',paper)
+            pos=readme.index('| Figure 1 |')
+            readme=readme[:pos]+'''| Section 6.2, sharpness and interpolation | `python3 -B paper/ranking-proof/sharp.py` | Both interpolation choices correct on 515 omissions. 264 ambiguous, 183 with minimum worst loss above 1 pp |
+| Section 6.2, simple spacing | `python3 -B paper/ranking-proof/spacing.py` | 54, 70 and 75 strict winners on the same 80 omissions |
 '''+readme[pos:]
         files['README.md']=readme.encode()
     for k,data in files.items():
