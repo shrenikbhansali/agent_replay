@@ -14,13 +14,24 @@ from rank2.table_audit import verify as check_table,Table
 
 def check_design():
     record=read(E/'reporting/grid_check.json')
-    assert len(record['records'])==5
+    expected={
+        (32,5):[2,5,10,20,30],(32,9):[2,3,5,7,10,16,21,28,32],
+        (32,10):[2,3,4,6,9,13,18,24,29,32],(64,10):[2,3,5,7,12,19,29,42,54,63],
+        (64,11):[2,3,4,7,9,15,22,32,44,56,63]}
+    assert len(record['records'])==len(expected)==5
     for a in record['records']:
         p=E/'reporting'/('optimum_%d_%d.json.gz'%(a['t'],a['m']))
         x=verify_optimum(design(p))
         assert hashlib.sha256(p.read_bytes()).hexdigest()==a['source']
+        pair=a['t'],a['m']
+        assert (x['t'],x['m'])==pair and Q(x['noise'])==Q(1,20000)
+        assert expected.pop(pair)==a['nodes']==x['nodes'] and x['worst']==a['k']
         assert x['unique_certified'] and x['radius']==a['radius']
+        assert Q(x['radius'])!=Q(1,2000)
+        assert (Q(x['radius'])<Q(1,2000))==(pair in [(32,10),(64,11)])
+        assert x['leaves']==a['leaves'] and a['tables']==comb(pair[0]-1,pair[1])
         print('optimal',x['t'],x['m'],x['nodes'],x['percentage_points'],'pp')
+    assert not expected
     assert tiny(E/'reporting/tiny_64_16.json')['attempts'][-1]['witness']['prompts']==4
     z=files(E/'reporting/rotation_risk_64.json')['reports']['powers']['files']
     assert z['k']==50 and Q(z['lower'])>Q(3859,100000)
