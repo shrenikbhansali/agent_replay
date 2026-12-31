@@ -7,7 +7,7 @@ src=root/'reviews/rank2/artifacts'
 base=src/'draft-v2.zip'
 
 def package(name):
-    if name not in ('draft-v5','submission','edited'):raise ValueError('For v4 use the packaging code and source at 9446f8b4')
+    if name not in ('draft-v5','submission','edited','draft-v8'):raise ValueError('For v4 use the packaging code and source at 9446f8b4')
     files={}
     with zipfile.ZipFile(base) as z:
         for p in z.namelist():
@@ -18,6 +18,10 @@ def package(name):
         files[p]=(root/p).read_bytes()
     paper='paper/ranking-certification-final' if name=='draft-v5' else 'paper/ranking-submission'
     if name=='edited':paper='paper/ranking-edited'
+    if name=='draft-v8':
+        paper='paper/ranking-v6-theory'
+        add('rank2/check_gaps.py')
+        add('rank2/evidence/reporting/gap_witnesses.json.gz')
     for p in (root/paper).iterdir():
         if p.is_file() and p.suffix in {'.py','.bib','.tex','.pdf','.sh'}:
             add(str(p.relative_to(root)))
@@ -82,9 +86,9 @@ python3 -B -m unittest rank2.test_verify_joint
 ## Checking the report-design results
 """+readme[readme.index('\nExtract into'):].replace('paper/ranking-reports','paper/ranking-certification').replace('Figure 1,','the four-row example,')).encode()
     files['README.md']=files['README.md'].replace(b'paper/ranking-certification',paper.encode())
-    if name in ('submission','edited'):
+    if name in ('submission','edited','draft-v8'):
         files['README.md']=files['README.md'].replace(b'| Table 1 and Section 6', b'| Section 4.1, two columns | Run the paper audit below after checking the printed values with `verify_three.py` | Lead at least 199/775 percentage points, using 30 and 31 only |\n| Table 1 and Section 6')
-    if name=='edited':
+    if name in ('edited','draft-v8'):
         changes=[
             (b'What Leaderboards Can Certify', b'What Pairwise Scores and Short Tables Can Certify'),
             (b'| Section 2.1 |', b'| Appendix A.1 (opponents) |'),
@@ -94,6 +98,18 @@ python3 -B -m unittest rank2.test_verify_joint
         for old,new in changes:
             assert old in files['README.md']
             files['README.md']=files['README.md'].replace(old,new)
+    if name=='draft-v8':
+        readme=files['README.md'].decode()
+        heading='# What Pairwise Leaderboards Reveal About Best-of-K and How to Certify a Winner at an Unreported Budget'
+        readme=heading+readme[readme.index('\n'):]
+        readme=readme.replace('Table 1 and Section 6', 'Table 1 and Section 5').replace('IFEval paired comparison','paired reporting comparison')
+        pos=readme.index('| Figure 1 |')
+        readme=readme[:pos]+'''| Section 2.3 and Appendix B | `python3 -B paper/ranking-v6-theory/patterns.py` | Solved sets, constant matching totals and opposite leads on all K from 3 through 32 |
+| Section 6.2 and Appendix K | `python3 -B -m rank2.check_gaps` | 12,906 rational endpoints. 138 and 193 certified winners on 242 common omissions |
+| Section 6.2, panel breakdown | `python3 -B paper/ranking-v6-theory/gaps.py` | Counts from saved summaries, including all 16 panels |
+| Section 5.1, three and five | `python3 -B rank2/rubric3.py` and `python3 -B rank2/rubric5.py` | Two distinct winners at three and a certificate at five |
+'''+readme[pos:]
+        files['README.md']=readme.encode()
     for k,data in files.items():
         if re.search(rb'sbhansali|shrenik|/storage/ice1|research-acl-ranking|research-acl-v4|github.com/[^/]+/agent_replay',data,re.I):
             raise ValueError(k)
