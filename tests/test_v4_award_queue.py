@@ -52,6 +52,21 @@ class Awards(unittest.TestCase):
             fits, dict(screen=12, tables=48, timing=24, core=60, simple=36)
         )
 
+    def test_decision_studies(self):
+        graph = list(q.plan())
+        tasks = Counter(s["tag"].split("-")[1] for s in graph if s["device"] != "cpu")
+        self.assertEqual(
+            [tasks[k] for k in ("linkgrid", "boundary", "endorse")], [41, 80, 4]
+        )
+        for s in graph:
+            if s["tag"] == "award-endorse-report":
+                self.assertEqual(len(s["parents"]), 4)
+            if s["tag"].startswith("award-boundary-") and s["tag"].endswith("-report"):
+                self.assertEqual(len(s["parents"]), 21)
+                self.assertEqual(sum("linkgrid-report-" in k for k in s["parents"]), 1)
+            if s["tag"].startswith("award-linkgrid-") and s["device"] != "cpu":
+                self.assertEqual(s["parents"], ["award-linkgrid-input"])
+
     def test_new_studies_are_independent(self):
         graph = {x["tag"]: x for x in q.plan()}
         self.assertEqual(len([k for k in graph if k.startswith("award-replay-")]), 18)

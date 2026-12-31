@@ -184,6 +184,8 @@ def main():
     save("calibration.json", cal)
     for tag, file, target in (
         ("interim", "first-pairs.json", "first-pairs.json"),
+        ("linkgrid-input", "curve/input.json", "curve-input.json"),
+        ("endorse-report", "endorsement/report.json", "endorsement.json"),
         (
             "combine-report-pilot",
             "controls/combinations/pilot.json",
