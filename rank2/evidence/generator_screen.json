@@ -1,0 +1,176 @@
+{
+  "candidate_fields": {
+    "llama3.2-3b": {
+      "cand": "int64",
+      "correct": "bool",
+      "question_id": "large_string",
+      "text": "large_string"
+    },
+    "qwen2.5-1.5b": {
+      "cand": "int64",
+      "correct": "bool",
+      "question_id": "large_string",
+      "text": "large_string"
+    },
+    "qwen2.5-1.5b-h7": {
+      "cand": "int64",
+      "correct": "bool",
+      "question_id": "large_string",
+      "text": "large_string"
+    },
+    "qwen2.5-math-7b": {
+      "cand": "int64",
+      "correct": "bool",
+      "question_id": "large_string",
+      "text": "large_string"
+    }
+  },
+  "coverage": {
+    "llama3.2-3b/gsm8k-test": {
+      "bridges_prior_components": 0,
+      "bridges_roles": 0,
+      "clean_paired/deployment": 74,
+      "clean_paired/pilot": 45,
+      "clean_paired/selection": 81,
+      "component": 200,
+      "component_only": 0,
+      "cross_setting_component": 0,
+      "fresh": 0,
+      "fresh_disjoint": 0,
+      "fresh_local": 0,
+      "grader/numeric": 200,
+      "id": 200,
+      "normalized": 200,
+      "normalized_only": 0,
+      "paired/deployment": 74,
+      "paired/pilot": 45,
+      "paired/selection": 81,
+      "prior/gsm/component": 200,
+      "prior/gsm/id": 200,
+      "prior/gsm/normalized": 200,
+      "retained/gsm/deployment/component": 74,
+      "retained/gsm/deployment/id": 74,
+      "retained/gsm/deployment/normalized": 74,
+      "retained/gsm/pilot/component": 45,
+      "retained/gsm/pilot/id": 45,
+      "retained/gsm/pilot/normalized": 45,
+      "retained/gsm/selection/component": 81,
+      "retained/gsm/selection/id": 81,
+      "retained/gsm/selection/normalized": 81,
+      "rows": 200
+    },
+    "llama3.2-3b/math500": {
+      "alternative/qwen2.5-1.5b-h7/component": 11,
+      "alternative/qwen2.5-math-7b/component": 10,
+      "bridges_prior_components": 10,
+      "bridges_roles": 0,
+      "clean_paired/deployment": 38,
+      "clean_paired/pilot": 15,
+      "clean_paired/selection": 37,
+      "component": 100,
+      "component_only": 0,
+      "cross_setting_component": 11,
+      "fresh": 0,
+      "fresh_disjoint": 0,
+      "fresh_local": 0,
+      "grader/math": 100,
+      "id": 100,
+      "normalized": 100,
+      "normalized_only": 0,
+      "paired/deployment": 38,
+      "paired/pilot": 15,
+      "paired/selection": 37,
+      "prior/math_extra/component": 100,
+      "prior/math_extra/id": 100,
+      "prior/math_extra/normalized": 100,
+      "prior/ppe/component": 10,
+      "retained/math_extra/deployment/component": 38,
+      "retained/math_extra/deployment/id": 38,
+      "retained/math_extra/deployment/normalized": 38,
+      "retained/math_extra/pilot/component": 15,
+      "retained/math_extra/pilot/id": 15,
+      "retained/math_extra/pilot/normalized": 15,
+      "retained/math_extra/selection/component": 37,
+      "retained/math_extra/selection/id": 37,
+      "retained/math_extra/selection/normalized": 37,
+      "rows": 100
+    },
+    "qwen2.5-1.5b-h7/math-test": {
+      "alternative/llama3.2-3b/component": 49,
+      "alternative/qwen2.5-math-7b/component": 52,
+      "bridges_prior_components": 48,
+      "bridges_roles": 0,
+      "clean_paired/deployment": 0,
+      "clean_paired/pilot": 0,
+      "clean_paired/selection": 0,
+      "component": 55,
+      "component_only": 55,
+      "cross_setting_component": 53,
+      "fresh": 1005,
+      "fresh_disjoint": 1000,
+      "fresh_local": 1001,
+      "grader/math": 1060,
+      "id": 0,
+      "normalized": 0,
+      "normalized_only": 0,
+      "prior/math_extra/component": 54,
+      "prior/ppe/component": 49,
+      "retained/math_extra/deployment/component": 2,
+      "retained/math_extra/pilot/component": 2,
+      "retained/math_extra/selection/component": 2,
+      "rows": 1060
+    },
+    "qwen2.5-math-7b/math-test": {
+      "alternative/llama3.2-3b/component": 263,
+      "alternative/qwen2.5-1.5b-h7/component": 267,
+      "bridges_prior_components": 263,
+      "bridges_roles": 0,
+      "clean_paired/deployment": 0,
+      "clean_paired/pilot": 0,
+      "clean_paired/selection": 0,
+      "component": 263,
+      "component_only": 263,
+      "cross_setting_component": 267,
+      "fresh": 737,
+      "fresh_disjoint": 733,
+      "fresh_local": 736,
+      "grader/math": 1000,
+      "id": 0,
+      "normalized": 0,
+      "normalized_only": 0,
+      "prior/math_extra/component": 263,
+      "prior/ppe/component": 263,
+      "rows": 1000
+    }
+  },
+  "main": "qwen2.5-1.5b",
+  "main_judges": [
+    "prm-7b",
+    "sky-1.7b",
+    "sky-4b",
+    "sky-8b",
+    "skyllama-8b",
+    "tulu-8b"
+  ],
+  "private_sha256": "e79f94895a3b26de7612f1d80e3706a712095308d5032d50a2242cbd7102649f",
+  "revision": "eaa2378751bd37344cd7119283dbd63a75faa539",
+  "shared_all": [
+    "prm-7b"
+  ],
+  "shared_with_main": {
+    "llama3.2-3b": [
+      "prm-7b",
+      "sky-4b"
+    ],
+    "qwen2.5-1.5b-h7": [
+      "prm-7b",
+      "sky-8b",
+      "skyllama-8b",
+      "tulu-8b"
+    ],
+    "qwen2.5-math-7b": [
+      "prm-7b",
+      "sky-8b"
+    ]
+  }
+}

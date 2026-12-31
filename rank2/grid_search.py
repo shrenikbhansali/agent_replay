@@ -22,7 +22,13 @@ class Search:
         z=linprog(-W[k-1],A_ub=np.r_[B,-B],b_ub=np.full(2*len(B),self.eps),
              A_eq=W[:1],b_eq=np.zeros(1),bounds=(-.5,.5),method='highs-ds',
              options={'dual_feasibility_tolerance':1e-9,'primal_feasibility_tolerance':1e-9})
-        assert z.success
+        if not z.success:
+            print('dual simplex',nodes,k,z.message,'retry interior point',flush=True)
+            z=linprog(-W[k-1],A_ub=np.r_[B,-B],b_ub=np.full(2*len(B),self.eps),
+                      A_eq=W[:1],b_eq=np.zeros(1),bounds=(-.5,.5),method='highs-ipm')
+            if not z.success:
+                print('skip unsuccessful exchange',nodes,k,z.message,flush=True)
+                return np.inf
         return -z.fun
     def eval(self,nodes,order=None,current=np.inf):
         t=self.t
