@@ -1,0 +1,62 @@
+\section{Where does a judge lose quality?}
+\label{sec:loss}
+Suppose a translation selector sends one request in five to a particular engine. Would a more accurate selector need to use that engine less? A shuffle asks whether it received especially suitable requests. A second comparison asks whether \emph{any} reassignment of its share could have succeeded. The answers can differ.
+
+\paragraph{Decisions.}
+On item $i$, system $s$ has grade $Y_{is}$ and judge score $Z_{is}$. Higher is better. The distribution on items has weights $\alpha_i$. A menu $A$ is the set of available systems among $T$ candidates. We draw $A$ independently of the item from a distribution $\nu$ on nonempty sets. We study a fixed ranking per item. The judge picks its first available system $R_i(A)$, with ties refined by a uniform random priority. We integrate over that priority. Rankings may depend on all $T$ responses but are frozen before availability changes.
+
+Write $P_{is}=\Pr(R_i(A)=s)$, $q_s=\E_i P_{is}$, $\mu_s=\E_iY_{is}$, and $V=\E Y_{i,R_i(A)}$.
+When all systems are available, History chooses one system $h$ from past grades. Then
+\begin{equation}
+ V-\mu_h =
+ \underbrace{V-q^\top\mu}_{\text{targeting gain}}
+ -
+ \underbrace{(\mu_h-q^\top\mu)}_{\text{mix penalty}}.
+ \label{eq:shuffle}
+\end{equation}
+The first term is the advantage over drawing a ranking independently from the same item population. It equals $\sum_s\operatorname{Cov}_i(P_{is},Y_{is})$. Both terms can be negative. Earlier work uses randomized assignments to isolate task matching \citep{routeImaiLi,routeMatrix,routeCapacity}. A bad match on the average item can still be useful on the right item.
+
+\paragraph{How much could better matching recover?}
+Let $O=\E\max_{s\in A}Y_{is}$. Let $B(q)$ be the highest expected grade of any available choice with shares $q$, allowing randomization and access to the recorded grades. Then
+\begin{equation}
+ O-V=\underbrace{O-B(q)}_{\text{share loss }M}
+           +\underbrace{B(q)-V}_{\text{assignment loss }L}.
+ \label{eq:two}
+\end{equation}
+Both losses are nonnegative. If $B(q)<\mu_h$ at full width, even perfect matching cannot close the gap with the incumbent at those shares. If $B(q)>\mu_h$, a good enough assignment exists. Learning it is a separate problem. On noisy grades both oracles may exploit annotation error.
+
+\paragraph{Computing the ceiling.}
+Assign each system a price $p_s$ in grade units. Reassigning items while keeping shares fixed leaves average price unchanged. Thus the assignment loss satisfies
+\begin{equation}
+ L_\nu=\min_p \E\left[
+ \max_{s\in A}(Y_{is}-p_s)
+ -(Y_{i,R_i(A)}-p_{R_i(A)})\right].
+ \label{eq:dual}
+\end{equation}
+This is the dual of the finite transportation problem with one unit of probability to distribute per item and menu, conditional on observing it, and fixed total mass $q_s$ for each system. The observed choices are feasible. Any candidate prices give an upper bound. We give the full program and independent checks in Appendix~\ref{app:flow}.
+
+\subsection{Changing the set of available systems}
+Which audit comparisons control the assignment loss at deployment? Let $\eta$ denote the deployment menu law. The system shares and the assignment ceiling are recomputed under each law. For a pair $P$ and a set $D$ containing it, let
+\[
+ E(P,D)=\{A:P\subseteq A\subseteq D\}.
+\]
+This event requires both competitors to be available and every system outside $D$ to be absent.
+
+\paragraph{Theorem 1 (sharp transfer).}
+The smallest nonnegative constant for which $L_\eta\le C L_\nu$ on every finite population is
+\begin{equation}
+ C=\max_{P,D:\,|P|=2,\ P\subseteq D}
+ \frac{\eta(E(P,D))}{\nu(E(P,D))}.
+ \label{eq:transfer}
+\end{equation}
+Use $0/0=0$. Positive over zero means no finite bound. The same sharp constant governs total loss $O-V$.
+
+\paragraph{Proof.}
+Fix the prices, item, judge order and a strict refinement of the order by price-adjusted grade. If the judge picks $a$ and the adjusted optimum is $b\ne a$, both must be present. Every system ahead of $a$ in the first order or ahead of $b$ in the second must be absent. These conditions suffice. Every possible disagreement therefore contributes a constant nonnegative gap on exactly one event $E$. Summing, the priced gap under $\eta$ is at most $C$ times that under $\nu$. Evaluate at prices minimizing the latter and then minimize the former. Zero prices prove the total-loss assertion.
+
+For necessity, fix $P=\{a,b\}$ and $D$. Put all systems outside $D$ first, followed by $a,b$, followed by the rest. Give grade one to systems outside $D$ and to $b$, zero to all others. On a second equally likely item interchange $a$ and $b$ in both grades and order. Errors occur precisely on $E(P,D)$. Correcting them swaps two equal masses, preserving every share under either law. Thus assignment and total loss both equal the event probability. \hfill$\square$
+
+For uniform $k$-system audits and uniform $m$-system deployment with $2\le k\le m$, this gives $C=\binom m2/\binom k2$. Conditional on retaining a pair, avoiding all excluded competitors is easier in the smaller menu. Taking $D$ to be the entire roster attains equality. Zero assignment loss on pairs carries to every larger width, while even a small positive loss can grow rapidly.
+
+\paragraph{Share loss behaves differently.}
+Take even $T\ge6$. Three systems that are never correct occupy ranks $1,T/2+2,T$, rotated uniformly. Rotate all remaining systems uniformly through the other ranks. Only rank two is correct. On pairs the judge ranks the correct answer above all but one rival. Its shares for the three never-correct systems match those under perfect selection with uniform ties. Each averages $T/2-1$ pair wins. By symmetry every other share also matches. Hence $M_2=0$. At full width every choice goes to a never-correct system. Even the best reassignment gets zero, so $M_T=1$. This is a worst case. We test the magnitude of the effect on actual response tables.
