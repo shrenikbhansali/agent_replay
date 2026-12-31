@@ -10,6 +10,7 @@ from rank2.mt_eval import top,choose,group_weights
 from rank2.mt_inference import interval
 from rank2.menu import primary,historical,offsets
 from rank2.mt_filters import serve
+from rank2.decision import save
 
 CONFIG=ROOT/'prereg/rank2_identity_controls.md'
 R=['History','Pair','PairOffset','Full']
@@ -38,7 +39,7 @@ def evaluate(a,b,z,base):
     assert a.desc()==z['history'] and dict(b.desc(),labels=None)==z['future']
     w=b.w;v=base.view(b,w)
     s=primary(a.scores,a.y,b.scores,a.w,z['choices'])[0]
-    assert {k:order_digest(x) for k,x in s.items()}==z['orders']
+    assert {k:order_digest(x) for k,x in s.items()}==z['orders'], (b.name,[k for k,x in s.items() if order_digest(x)!=z['orders'][k]])
     main=np.stack([s[k] for k in R],axis=2)
     votes=top(main)
     res={'Primary':four(v,Y,votes)}

@@ -16,6 +16,12 @@ if (( n >= 46 )) || grep -Eq '\|v4-award-tick-[^|]*\|(RUNNING|CONFIGURING|COMPLE
   echo "Deferring, shared queue in use or job name in flight"; exit 3
 fi
 args=(--partition=ice-cpu)
+# Exact dense ordering hashes can depend on the BLAS implementation.
+# Use the same CPU family as the lock and the successful reproduction.
+case "$tag" in
+  rank2-id-platform-amd) args+=(--constraint=epyc7513) ;;
+  rank2-id-*|rank2-identity-*) args+=(--constraint=intel) ;;
+esac
 if [[ -n "${RANK_GPU:-}" ]]; then
   [[ "$RANK_GPU" == h100 || "$RANK_GPU" == h200 ]]
   args=(--partition=coe-gpu --exclude=atl1-1-03-011-13-0,atl1-1-03-014-16-0 --gres="gpu:$RANK_GPU:1")
