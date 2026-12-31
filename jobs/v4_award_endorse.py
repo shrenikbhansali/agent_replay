@@ -24,3 +24,11 @@ def tasks(node, work, out):
                 [tag + "-prepare"],
                 "h200",
             )
+    yield node(
+        "endorse-report",
+        home / "report.json",
+        40,
+        "python3 -m v4.endorsement_report",
+        [f"endorse-{m}-{d}" for m in ("ms24", "o332") for d in ("gsm", "bird")],
+        "cpu",
+    )
