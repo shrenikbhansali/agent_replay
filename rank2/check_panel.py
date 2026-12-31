@@ -16,7 +16,13 @@ def check(job,part,tasks):
         expected=json.loads((ROOT/'rank2/evidence/labels.json').read_text())[task][part]
         assert info['task']==task and info['part']==part
         assert info['n']==expected['n'] and not info['label_conflicts']
-        models=json.loads((ROOT/'prereg/rank2_forecasts.json').read_text())['panels'][task]['models']
+        from rank2.source_transfer import TASKS,predict,source as source_task
+        if task in TASKS:
+            forecasts=json.loads((ROOT/'prereg/rank2_transfer_source.json').read_text())
+            assert forecasts==predict()
+            models=forecasts['sources'][source_task(task)]['models']
+        else:
+            models=json.loads((ROOT/'prereg/rank2_forecasts.json').read_text())['panels'][task]['models']
         assert info['models']==models and info['j']==len(models)
         for ext in ['.npz','.json']:
             p=source/(name+ext)

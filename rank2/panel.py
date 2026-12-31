@@ -133,6 +133,13 @@ def load(task,part,folder=None):
     return panel
 
 def stage(task,part):
+    from rank2.source_transfer import TASKS,predict
+    if task in TASKS:
+        source_forecast=ROOT/'prereg/rank2_transfer_source.json'
+        assert json.loads(source_forecast.read_text())==predict()
+        if part!='pilot':
+            lock=json.loads((ROOT/'prereg/rank2_transfer_pilot.json').read_text())
+            assert set(lock['targets'])==set(TASKS) and lock['source_sha256']==hashlib.sha256(source_forecast.read_bytes()).hexdigest()
     if part!='pilot':
         assert (ROOT/'prereg/rank2_forecasts.json').is_file(), 'Lock pilot forecasts before using other roles'
     fn=ace if task in SETTINGS else rb if task=='rb' else gsm
