@@ -1,8 +1,21 @@
 # Paper 2 · research checkpoint
 
-**Updated 2026-12-31 14:33 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
+**Updated 2026-12-31 15:09 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
 
-**Strongest current empirical claim.** Across three prespecified sources, a raw judge selected by pairwise agreement gained 3.04 points over shuffling its choices among items yet trailed the single historical winner by 4.62 points on the equal-source average, with strong dependence on the generator roster and tie policy.
+**Strongest current empirical claim.** On five prospectively specified LLMRouterBench tasks, adding sixteen lower-ranked systems to the historical top four raised the fraction of questions with an accepted answer from 88.07% to 92.60%, yet acceptance of the answer chosen by a fixed reward judge fell from 73.61% to 64.63%, a loss of 8.98 points [7.40, 10.56].
+
+## When can a judge use more answers?
+
+[Plan](prereg/rank2_expansion_v1.md) · [historical decisions](prereg/rank2_identity_aux.json) · [predictions](prereg/rank2_expansion_forecast.json) · [assessment](rank2/evidence/expansion_assessment.json) · [cross-check](rank2/evidence/expansion_check.json) · [figure](rank2/figures/expansion.pdf). The three locks were remotely verified at 4aff3b60 before assessment. Fixed candidate responses and grades. Historical pairwise accuracy selects one of four local reward models per task. An entrant must strictly exceed the best incumbent score. Equal weight to each task, equally weighted linked items within task, 16,384 paired multiplier draws, descriptive 95% intervals conditional on the fits and archive. Automated acceptance is the endpoint. The initial 30 panels motivated this study and count as development for the shortlist claim.
+
+![Five-task paths and changes on seven tasks](rank2/figures/expansion.png)
+
+* **Primary hypothesis failed.** The shortlist S was supposed to outperform both the full pool A and the single historical winner H. S−A was positive on each of the five tasks, also +5.42 [3.48,7.44] averaged over BBH, MedQA and Knights and Knaves after excluding KOR-Bench and FinQA with known evaluator concerns. Yet S−H was −2.58 [−4.12,−1.02]. Its sign depends on Knights and Knaves. Removing that task gives +.36. The prespecified one-sided lower limits are +7.67 and −3.89 for the two five-task contrasts. HumanEval and MBPP are separate exposed-test controls. [Archive caveats](rank2/rbench_methods.md).
+* **What changed.** Per 100 questions the chosen generator changed 64.53 times, losing 13.38 accepted answers and gaining 4.40. Of the 4.53 newly solvable questions the judge solved 1.00 on average. Every raw judge declined in the five-task mean. Even selecting the best raw judge in hindsight separately by task gave 65.53 at full width. System offsets reduced the S−A gap to .68 [.11,1.27]. The corrected full-width utility of 75.72 still trailed H at 76.19.
+* **Prediction and intervention.** Historical cross-fitting forecast the direction of S−A in 5/5, 1.78 points mean absolute error, but only 2/4 nonzero S−H signs. No forecast beat always using H on these five. [Admission screens](rank2/evidence/coalition_assessment.json) were exploratory. A positive historical singleton screen admitted only three of eighty and added .99 points to S. No empirical case in this set supports the [worst-case counterexample](rank2/coalition.md). [Common-20 sensitivity](rank2/evidence/identity_aux.json) retains separate answers by task.
+* **Open.** A [new mathematical analysis](rank2/admission.md) distinguishes passing local admission tests from releasing exact values. Needs independent proof review. [Prior work](rank2/expansion_prior.md) already shows related changes with ensemble size. These results alone do not establish a novel general failure in model judging.
+
+**Earlier study.** Across three prespecified sources, a raw judge selected by pairwise agreement gained 3.04 points over shuffling its choices among items yet trailed the single historical winner by 4.62 points on the equal-source average, with strong dependence on the generator roster and tie policy.
 
 ## Choosing among known systems
 
@@ -80,9 +93,9 @@ The finite maximum possible gain over Pair SH is only 0.359 / 0.902 / 0.137 poin
 
 ![Pair, its conditional paired percentile intervals and optimal utility at its observed system shares compared with a historical system. Filtered adds a conservative language check. The historical comparator always remains unfiltered.](rank2/figures/capacity.png)
 
-**Most decisive next experiment.** [Preregistered challenger test](prereg/rank2_expansion_v1.md), after [fresh strategy critiques](reviews/rank2/strategy-v4/). Keep the best four historical systems available throughout. Test if admitting weaker systems reduces utility despite increasing the attainable payoff, using historical tie priority so switches require strictly higher judge scores. Require the shortlist to beat both the unrestricted judge and H on untouched tasks. The current results alone fall short of a convincing oral paper. New [draft area](paper/ranking-systems/), no third blind read yet.
+**Most decisive next experiment.** The [Natural Questions information intervention](prereg/rank2_helm_design.md) on [independently enrolled HELM](rank2/evidence/helm_enroll.json). Keep answers fixed, give the judge an answer-bearing passage or an unrelated one and test the change in the value of letting more systems compete. Compare against simple vote, containment and fixed-order rivals. [Related work](rank2/helm_prior.md). No numerical grades accessed yet. A clear result with these controls could change the assessment of oral potential. [New draft area](paper/ranking-systems/), no third blind read yet.
 
-**Live at 14:33 UTC.** Auxiliary 8143950 / 8143955 / 8143957 / 8143959. Require 36 validated completion files. Run rank2.identity_rbench aux, then rank2.identity_aux lock, publish it and freeze challenger forecasts before accessing any of the seven held-out grades. Do not change frozen scripts. See ledger for exact commands and the latest updates.
+**Live at 15:09 UTC.** Direct Qwen judgments 8144970 and 8145073. HELM reward scoring 8145115, 8145163, verified l1 and q17, direct Qwen 8145185. See ledger and submissions for updates. Next verify every completed bank on CPU, launch HELM Mistral and Olmo as shared capacity permits, finish fit and assessment code, commit, then replay forecasts before opening HELM assessment grades. Direct LLMRouterBench Mistral and Olmo remain to run. Verify the 7-task results with a second implementation.
 
 ## Restart
 
@@ -95,9 +108,10 @@ head -8 PAPER_2_LEDGER.md
 tail -18 PAPER_2_LEDGER.md
 tail -20 .bench/rank2/logs/submissions
 squeue -r -u "$USER" -o '%i %j %T %L %b'
-sacct -X -j 8143950,8143955,8143957,8143959 --format=JobID,State,Elapsed,ExitCode
+sacct -X -j 8144970,8145073,8145115,8145163,8145181,8145185 --format=JobID,State,Elapsed,ExitCode
 git ls-remote origin refs/heads/acl-v4-ranking
 export PYTHONPATH="$PWD:$PWD/src:$PWD/demo/matching:$PWD/paper/extensions:$PWD/../research/.parquet"
+python3 -B -m rank2.expansion_check
 python3 -B -m rank2.identity_check
 python3 -B -m rank2.mt_agree
 bash paper/ranking-reports/make.sh
