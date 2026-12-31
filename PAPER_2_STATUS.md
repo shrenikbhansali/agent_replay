@@ -4,9 +4,11 @@
 
 ## Final manuscript and verification
 
-[Recommended paper](paper/ranking-submission/paper.pdf) · [Source](paper/ranking-submission) · [Anonymous verification archive](reviews/rank2/artifacts/submission.zip) · [Draft comparison](PAPER_2_DRAFT_COMPARISON.md) · [Frozen v5](paper/ranking-certification-final/paper.pdf)
+[Recommended edit](paper/ranking-edited/paper.pdf) · [Source](paper/ranking-edited) · [Anonymous verification archive](reviews/rank2/artifacts/edited.zip) · [Scored v6](paper/ranking-submission/paper.pdf) · [Ten-manuscript comparison](reviews/rank2/history/README.md) · [Earlier evidence](PAPER_2_DRAFT_COMPARISON.md)
 
-**Review outcome.** Frozen [v4](reviews/rank2/draft-v4/) received Codex 4/5 and Claude 3.5/5, tying the previous high. [V5](reviews/rank2/draft-v5/) received 4/5 and 3/5. Both reviewers gave v5 soundness 4. The final paper includes the two-column proof, the common-budget comparison, and the editorial changes in [the response](reviews/rank2/draft-v5/RESPONSE.md). It has no separate score. The target of 4 from both readers remains unmet.
+**Review outcome.** Frozen [v4](reviews/rank2/draft-v4/) received Codex 4/5 and Claude 3.5/5. [V5](reviews/rank2/draft-v5/) received 4/5 and 3/5. For v6 the blind [Codex](reviews/rank2/draft-v6/codex.md) and [Claude](reviews/rank2/draft-v6/claude.md) scores were 4/5 and 3.5/5, tying the earlier high. The target of two blind 4s remains unmet. The independent [Codex](reviews/rank2/history/codex.md) and [Claude](reviews/rank2/history/claude.md) historical comparisons both selected v6 first and rated it 4/5 with the other manuscripts in view.
+
+**Editorial recommendation.** The separate edit is unscored. Keep the sixteen-column example, identification theorem and two-column answer. Move lengthy rematching details to the appendix. Correct Appendix D in v6 to describe [shared random priority](paper/extensions/crossfit.py#L31-L53), which produced the existing 6.91% estimate. Give the four denominators behind 29/33. The [updated audit](paper/ranking-edited/audit.py) verifies an illustrative IFEval comparison from stored summaries. At three candidates on the 510 complete rows, the gap is +0.099 pp, separate bounds bracket it in [−1.305, 1.482] pp, and the simultaneous paired prompt band has half-width 7.96 pp. This retrospective example cannot answer which source of uncertainty typically dominates winner gaps.
 
 **Strongest claim.** On the same 512 PPE GPQA rows, two hypothetical score assignments agree on every tested score and all 208 rounded entries through 16 yet give opposite winners at 32 by 2.246 percentage points each, while two rounded columns at 30 and 31 suffice to certify the actual winner without seeing the column at 32.
 

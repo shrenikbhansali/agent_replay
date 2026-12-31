@@ -1,0 +1,60 @@
+\section{What the GPQA report leaves open}
+\label{sec:two}
+
+\paragraph{What is being ranked?}
+A judge assigns each answer a score. Pair accuracy is the fraction of comparisons on which the judge prefers the passing answer to the failing one. Best-of-$K$ accuracy, $F_K$, is the probability that the judge's highest-scoring answer passes when given $K$ uniformly sampled slots without replacement. We average uniformly over tied maxima and then over rows. These are two leaderboards of \emph{judges}. Each judge ranks answers within a row.
+
+\paragraph{The panel.}
+Use the GPQA subtest of Preference Proxy Evaluations (PPE) \citep{gpqa,ppeiclr,ppedata,ppecode}. A row is one question and one generator's 32 responses. There are 512 rows, 13 scalar reward models and five reported mixed-grade pairs per row. A repeated answer keeps its own slot. As in the pair scorer, a tie goes to the answer on the right. We reproduce all 13 original pair accuracies.
+
+\paragraph{What is a report?}
+Start with the answers, grades and every judge's scores on the slots in the five pairs. A \emph{completion} fills in scores on the remaining slots. The archive is one such completion.
+
+Could the uncertainty be removed just by checking calibration or by averaging over opponents? We test these remedies by asking for two additional summaries. In this thought experiment both must agree with the archive.
+\begin{enumerate}
+\item \textbf{Score distributions.} Group rows by pass count. For each group and judge, give the multiset of scores on passes and that on failures. This fixes calibration pooled within each group. It permits changes within individual questions.
+\item \textbf{Balanced pair totals.} Use a common number of comparisons per row in a group, giving each pass equal exposure and each failure equal exposure. For \emph{every} such test on all slots, give its identity and one pooled win count per group and judge.
+\end{enumerate}
+The original five pairs need not be balanced. They reveal individual scores. The additional tests reveal only totals.
+
+\subsection{How two completions can disagree}
+\label{sec:swap}
+
+Take two rows with the same number $p$ of passes. Suppose a judge's unique highest score in one row and unique lowest score in the other are on two passes outside the five reported pairs. Exchange the numbers, requiring each to cross the entire receiving row. All original comparisons stay fixed. So does the score distribution within each grade, even conditional on $p$.
+
+Why does \emph{every} full-pool check survive? If the test uses $L$ pairs per row, the first pass loses $L/p$ wins. The second gains exactly $L/p$, regardless of opponents. The same argument works for two failures, with denominator $32-p$. The individual comparisons on those additional tests could expose the change. Their totals cannot.
+
+The two rows need not cancel at 32. Suppose a failure takes over the first row and a pass was already winning the second. The judge now solves one fewer row. The table shows this on two small rows. Bold scores exchange places. In each cell the first two scores belong to passes and the last two to failures.
+\begin{center}
+\small
+\begin{tabular}{lccr}
+\toprule
+ & Row 1 & Row 2 & Solved\\
+\midrule
+Before & $\mathbf9,3\mid 8,7$ & $6,\mathbf1\mid 5,4$ & 2\\
+After & $\mathbf1,3\mid 8,7$ & $6,\mathbf9\mid 5,4$ & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each row gives one win on either perfect matching before the exchange. Afterwards the first gives zero and the second two. The sum remains two. Disclosing each row's maximum score would expose this exchange. The grade averaged over its top ties would directly settle its contribution at 32.
+
+\paragraph{How much freedom remains?}
+On GPQA, before disclosing any selection accuracies, these exchanges permit \emph{any} of the $13!$ judge orders at 32, with a winning margin of at least 5.11 pp. Independently, rematching the same displayed slots across opponents within each row permits any pairwise order with a 5 pp margin. Each common test works with every constructed completion. Both choices exploit the archived scores (Appendix~\ref{ap:gpqa}).
+
+\paragraph{Would early selection results settle it?}
+Add each judge's actual $F_1$ through $F_{16}$ rounded to two decimals in percent. We no longer claim that every order is possible. Instead we give two explicit completions, the curves in Figure~\ref{fig:two}. Only Athene and Nemotron change. Their totals at 32 are
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Scores & Athene & Nemotron & Swaps\\
+\midrule
+Archived & 246.5 & 243 & 0\\
+Completion A & 250.5 & 239 & 18\\
+Completion B & 241.5 & 253 & 57\\
+\bottomrule
+\end{tabular}
+\end{center}
+All other judges score at most 235. Both completions reproduce all 208 rounded cells and retain every earlier disclosure. Any deterministic choice therefore loses at least $11.5/512$ in one completion, about 2.25 pp. Even a randomized choice must give one of the two winners probability at most half and can lose at least 1.12 pp in expectation.
+
+PPE releases the full archive. In fact, on \emph{all five} PPE tasks the released pair leader also wins at 32 (Section~\ref{sec:real}). The completions show what the summaries leave open. We have no evidence of deliberate pairing or that training would produce such changes.

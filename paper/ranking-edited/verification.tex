@@ -1,0 +1,109 @@
+\section{Checking the two rankings}
+\label{ap:gpqa}
+
+\subsection{Two independent orders}
+\emph{Choose any two rankings of the 13 judges.}
+\begin{enumerate}
+\item \emph{A single rematching of the original occurrences gives the first ranking on the archived scores.}
+\item \emph{A completion gives the second ranking at 32. It preserves both additional summaries and every score used by every such rematching.}
+\end{enumerate}
+Both winners can lead by at least 5 pp. Each test works with every completion we construct, giving $(13!)^2$ combinations. This counts possibilities. Their likelihood is a separate question.
+
+\paragraph{Fix the scores and change the opponents.}
+
+Within each row hold the passing slots in place. Permute failing slots separately on each side of the display, preserving the histogram of how often exact slot pairs repeat. The same test goes to every judge. This uses 4,330 distinct slots out of 16,384. There are 9,550 legal choices summed over rows.
+
+For each possible leader our certificate gives a base test on which it is 139 decisions ahead of twelve tied rivals. For each rival there are eleven row changes, each giving that judge one extra win and changing no other count. All 132 rows are distinct. Give the desired runner-up eleven changes, the next rival ten, and so on down to zero. The winning gap is $128/2560=5\%$. Adjacent ranks below second are separated by just one decision.
+
+This guarantee is sharp. For each ordered pair of judges, sum the largest attainable advantage on each row. The smallest of these 156 bounds is 139. Request the corresponding judges in first and last place. Eleven decisions are needed between second and last, leaving at most 128 for the winner's lead.
+
+\paragraph{A certificate for the entire order.}
+Let $c_j=512F_{32}$, possibly fractional because of ties. Each judge admits at least 48 disjoint swaps gaining one unit each, and separately at least 50 losing one each. Assign the judges integer parts $\lfloor c_j\rfloor$ of $203,204,\ldots,214$ from last to runner-up, and 241 for the leader. The archived integer parts range from 198 to 246. At most 43 swaps per judge suffice. The smallest first-place difference over these assignments is $157/6$ units, or 5.11 pp. The smallest adjacent difference is $1/6$ unit.
+
+We check all 13 placements for each of 13 judges. Combining the 169 checks is valid because columns can vary independently. No swap touches a score error row, a repeated prompt--answer text, a displayed slot or a tie block. At most 86 of 16,384 entries per judge change, but each moves from one extreme to the other. We give a same-generator variant below.
+
+\subsection{Checking the certificates}
+\paragraph{Original test.}
+We pin the PPE result archive and board \citep{ppedata,ppecode}. Align question and generator keys, verify identical grade vectors and displayed pairs across models and check agreement of all files with answer text. Exclude the verbosity control. As in the source scorer replace each error by the minimum valid value in its model file. This affects four cells. For every allowable assignment count passing wins using the right-hand tie rule. The original assignments reproduce the board.
+
+For each row form the sorted set of joint credit vectors. A vector contains the 13 models' integer wins, zero to five each. Distinct assignments giving the same vector are interchangeable for existence. Across rows there are 5,769 such vectors after within-row deduplication. Sort the rows lexicographically by these sets. The 32,862-byte proof supplies the ordinals of the base and optional alternative vector in each row for each leader. Check the base differences, then subtract the two vectors on each switch row. The verifier allows a common shift to all counts plus one extra win for a single rival. The common shift is zero for all $13\cdot132$ switches. Verify the counts and the upper bound described in the text. No integer optimizer is required.
+
+\paragraph{How large a change?}
+In a separate cost calculation, overtaking the released leader with the runner-up requires rematching at least 19 rows. Reversing the full order takes 169. Resolve the released tie by fixed priority before reversing. With the same score access, one could instead drop 12 or 93 rows, respectively, or replace 5 or 43 rows with second copies of retained rows. Only rematching leaves exposure intact. These are different interventions. The number of changed rows alone does not put them on equal footing. Giving half credit for ties on the original test permits a sharp guaranteed first-place lead of $267/5120$, about 5.21 pp, across all orders.
+
+\paragraph{Score exchanges.}
+Freeze the 4,330 distinct slots used by original comparisons, all repeated whitespace-normalized prompt and answer pairs and all rows with any score error, 4,445 slots in the union. For each model enumerate pairs of eligible unique extrema. Require equal pass counts and equal grades of the exchanged slots. A swap must place the high score strictly above the other row's maximum and the low one below the first row's minimum. It must change one row's expected top grade by a full unit and the other's by zero. We verify both possible display sides on every edge. All tie blocks and unedited scores remain fixed.
+
+Sort by increasing absolute difference of exchanged scores and then by row and slot indices. Take disjoint pairs greedily for each sign separately. Recheck simultaneous exchanges and the score multiset by pass count and grade, and integrate top ties with rational arithmetic. With the added constraint of a common generator within each exchange we still obtain every order by setting the integer parts to $210,\ldots,221,231$. The minimum lead is 1.79 pp. The unrestricted generator procedure also gives a common range of integer parts 286 through 308 on IFEval. The same sufficient criterion falls short on MATH, MBPP+ and MMLU-Pro. We make the joint empirical claim only on GPQA.
+
+\paragraph{A lower bound on exchanges.}
+Among same-grade swaps with an integer net change in each judge's total, 43 is necessary for guaranteeing a five-point first-place gap for every permutation. A swap moves one score up and another down, so the total can move by at most one unit. Index judges from zero in lexicographic archive order. Consider the order from last to first
+\[
+1,9,3,2,12,11,10,6,5,4,7,0,8.
+\]
+Keep the bottom at its original total and increase strictly by the least possible amount retaining each next judge's original fractional part. Require a final jump of at least 25.6. This forces the top judge to improve by 85 units. With at most $q$ exchanges per judge, the bottom could fall by $q$ and the top rise by $q$, so $2q\ge85$. The integer restriction is important. The tail gaps need only be positive.
+
+\paragraph{The sixteen-column test.}
+Use the same eligible exchanges, with both signs allowed. A mixed-integer program selects disjoint row pairs for a target change while keeping every rounded mean fixed. The candidate exchanges induce linear changes in the mean grade at each rank. We store only ordinals of those effects among sorted groups of eligible swaps, with a second index inside a group. Verification uses no optimization. Reconstruct each exchange, check disjointness, check the pair invariants separately by sign and recompute (\ref{eq:rank}) exactly on every resulting column. Round each percentage to nearest with ties to even. The differences in Figure~\ref{fig:two} are computed before rounding. Completion A uses ten and eight exchanges, B uses 21 and 36. The proof requires feasibility alone. No minimality or probability claim is attached to these particular counts.
+
+\section{A balanced example for any number of judges}
+\label{ap:both}
+For $J\ge2$ judges use $J-1$ pairs of rows, each with $p=J+1$ slots of each grade. The following synthetic construction permits an arbitrary common-test order and an independent order holding simultaneously at \emph{all} budgets $3,\ldots,2p$. It preserves even the total for each matching on each individual row and each judge's pooled score distribution by grade.
+
+Index both grades by $1,\ldots,p$. On the first row of each pair give judge $j$ grade sequence $1\,0^{p-1}1^{p-1}0$, passing slot $j$ first and failing slot $j$ last. A perfect matching scores one win if it matches $j$ to $j$, two otherwise. To break exactly a desired subset of the first $J$ diagonals, cycle those indices with the spare index $p$. Give each judge any number from zero to $J-1$ of extra wins, independently. This realizes the requested test order. Give all judges identical orders on the companion rows, with grade sequence $(10)^p$.
+
+Move the first $10$ of a focal row to the end. Its two changes cancel in every matching since the moved slots have equal degree. Move the companion's last $10$ to its beginning. The companion's grade sequence is unchanged. Use scores 3 and 2 on the focal prefix, $-1$ and $-2$ on the companion suffix, all others distinct within $(0,1)$. Exchanging the two passing scores and the two failing scores implements the moves and preserves the pooled distributions.
+
+With $w_i=w_{Ki}$ the focal row loses
+\[
+ w_1-w_{p-1}-w_p+w_{2p-2}>0
+\]
+for each $K\ge3$. Compare the first $p-2$ successive drops to the $p-2$ drops starting at $p$. They decrease weakly, with a strict initial drop. All judges start with identical grade sequences. Giving them distinct counts of moves sets the second order independently of the first. This example concerns row totals. Individual wins on every edge would reveal how many failures precede each pass and fix the entire grade sequence.
+
+\section{Proof of Theorem 1}
+\label{ap:circles}
+\paragraph{Recovering a circular grade order.}
+Keep the number of rows and their labeled slots fixed. Each pass beats a suffix of the failures in strict score order. Consequently the number of failures preceding each pass determines the linear grade sequence, even though the order of the passes among themselves may be unknown. Modulo $N$ these counts instead specify gaps between cyclically consecutive failures, up to a common choice of origin.
+
+Averaging over uniformly paired copies reveals the sum of $C$ across rows up to the known factor $L/(PN)$. We first show how to read the circle on a single row.
+
+Let $A_{ij}$ be the win of pass $i$ against failure $j$, and let $q_i$ be the sum across that pass's grid row. Compare two tests that exchange the opponents of passes $i,h$ between failures $j,\ell$. They agree everywhere else. Such tests exist because after reserving the two edges one can freely pair all remaining copies. Summing the observed differences over $\ell$ gives
+\begin{align*}
+ &\sum_\ell(A_{ij}-A_{i\ell}-A_{hj}+A_{h\ell})\\
+ &\qquad=N(A_{ij}-A_{hj})-(q_i-q_h).
+\end{align*}
+Reduction modulo $N$ eliminates the unknown first term. Now $N-q_i$ counts failures above $i$. Place the $N$ failures around a circle. Set a reference pass in an arbitrary gap. The recovered differences say how many failure positions away to put every other pass. Only the grades matter, so the order of passes within a gap is immaterial. For example, with three failures the counts zero and three both place a pass between the last and first failures. The report recovers this gap but does not reveal on which side of the cut the pass lies. If either grade occurs once there is only one circle. This proves sufficiency.
+
+\paragraph{Why the increment is constant.}
+Write $R$ for a left rotation by one. Select \emph{any} grade words $u,v$ with the given counts and with first slot passing. Assign distinct scores to the labeled slots of two rows to realize $(u,Rv)$. Compare this with $(Ru,v)$, moving the first slot of row one to the end and the last slot of row two to the front. All other rows agree. Every indexed test loses $L/P$ wins on row one and gains exactly $L/P$ on row two, since only comparisons involving the moved slots change. The two reports are identical. Identification of the mean of $f$ implies
+\[
+ f(Ru)-f(u)=f(Rv)-f(v).
+\]
+This common increment is $d_1$. The same construction with both leading slots failing yields $d_0$, exchanging the roles of the two grades. A full rotation gives $Pd_1+Nd_0=0$. The corresponding changes in $C$ are $-N$ and $P$, so $f-(d_0/P)C$ is constant around each circle.
+
+\paragraph{Linear weights.} Rotate a leading slot of a grade that occurs at least twice. The remaining slots contain both grades. Swapping a pass and a failure anywhere in this tail must leave the rotation increment unchanged. Their coefficients in that increment are successive differences of the original weights. Hence all such differences are equal. The converse follows from $C=\sum_i(T-i)y_i-\binom P2$. The two-slot case is immediate. In (\ref{eq:rank}) only the first two weight vectors are affine. \hfill$\square$
+
+\section{Randomization and new prompts}
+\label{ap:risk}
+\paragraph{Held-out choices.} We choose a judge on four fifths of the prompts and measure its best-of-32 accuracy on the remaining fifth. Over 20 five-fold partitions of PPE's IFEval, two independent random tests choose different judges 25.59\% of the time. On 6.91\% of held-out rows one judge succeeds and the other fails. Improvements and harms largely offset. Replacing one random test by its exact average increases accuracy from 64.45\% to 64.77\%. On three of five tasks we observe no winner changes.
+
+Resampling the selection prompts can change the conclusion again. The gain from averaging falls to 0.018 pp when we bootstrap those prompts. Much of the apparent sensitivity to opponents depends on which prompts we drew.
+
+\paragraph{Calculation.}
+For the random GPQA calculation retain multiplicities of distinct legal assignments, even if they lead to identical win counts. Each row contributes the distribution of an integer difference in $[-5,5]$ for the specified pair of models. Convolve across rows and sum the probabilities of strictly positive differences against the released leader. Summing these tail probabilities across rivals gives the union bound. Uniformity is a sensitivity law conditional on the reported occurrences.
+
+Group equal prompts after whitespace normalization. Every split holds out all generators of each test prompt. Keep the same shuffled partitions and all the same models across methods. Break selection ties by model identifier. Draw 1,024 common independent pairing files per task, compare all distinct draws and average over folds weighted by held-out row count. Consider equal winner identities to agree. For each held-out row, break top ties for both judges with the same uniform random priority order on response slots. If the first slot in the union of their top sets belongs to both sets, both choose it. We average correctness disagreement over this shared order exactly. For the prompt control resample selection clusters with replacement at fixed released opponents. These comparisons are exploratory. Repeated folds reuse questions.
+
+For a second analysis take two independent bootstrap draws of the selection prompts and two independent draws of the entire opponent file. Evaluate all four combinations. Copies of a prompt in a bootstrap draw reuse its file. Let $D_P,D_O,D$ denote the probabilities of different winners when changing just the prompt draw, just the opponent file, or both respectively. The interaction on this disagreement scale is $D_P+D_O-D$. This follows by encoding the winner as a unit coordinate vector and using half the squared distance between independent copies as the disagreement indicator. The variance decomposition for two independent inputs leaves the interaction in both single-input resampling effects. Estimate with 16 independent batches of 128 draws per fold. On IFEval the three estimates are 65.61, 30.05 and 68.02 percent. This comparison resamples prompts even when evaluating the opponent effect. The earlier 25.59\% keeps the original selection sample.
+
+The prompt-only comparison at the released pairing gave 16.91\% grade disagreement. With the bootstrap draw fixed and opponents varied, 27.64 of the 30.05 points of winner disagreement are interaction by this identity. The gain from averaging opponents is 0.018 pp under prompt resampling and 0.32 pp conditional on the original folds. The two estimates use different laws for the selection sample.
+
+\section{Translation controls}
+\label{ap:mt}
+Use the WMT22 MQM segment scores \citep{freitag-etal-2022-results}. Eligibility requires all metrics and grades for every retained machine output. Exclude references and the English--German outlier excluded by the archive. Keep duplicate slots and constant-grade segments. All six metrics score translations without a reference. The roster is COMETKiwi, COMET-QE, MATESE-QE, MS-COMET-QE-22, REUSE and UniTE-src.
+
+Group documents and equal normalized sources across directions before a deterministic hash split. Exclude components linked by source to later WMT years previously studied. The final split has 201 history and 195 assessment components. We knew results from other years. Freeze the historical choices and three-column designs before creating the short tables on the assessment panel. Give each procedure its own rounded columns and the exact pass rate. Lock recommendations before revealing omitted values. Check actual outcomes against the intervals. A second implementation reconstructed all 252 curve cells and all fifteen table audits.
+
+Historical decisions use 164,484 metric reads across mixed segments. A homogeneous segment has known grade under any selection. Average segments equally per direction and directions equally for the primary contrast. Bootstrap the linked assessment components jointly with 20,000 draws, centering the pairwise differences at the sample values and taking the 95th percentile of the maximum absolute deviation across metrics, budgets and directions. On assessment, UniTE-src leads in English--German and COMETKiwi in the other directions. All three leaders persist from two through the full pool.
+
+The grids at widths 13, 15 and 14 are $(2,6,12)$, $(2,7,14)$ and $(2,6,13)$. Choose these by comparing recovery bounds on all triples containing two. The alternative evenly spaced grid including endpoints gives worst loss bound 15.62 pp, and $(2,4,T)$ gives 22.86 pp. The reporting test required both a lower maximum bound and an increase in certified choices, with no direction losing more than one. The historical choice test required a gain of at least one point with positive lower interval endpoint. Both failed.
