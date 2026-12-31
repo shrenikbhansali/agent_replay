@@ -1,0 +1,411 @@
+{
+  "task": "college_math",
+  "plan": "75438568fa3b968a1022256f19a7b4afb28acd3b019adfba57fdc52ab8c4e61e",
+  "main_sha256": "e3125e8f402f651733bb54e4a2c381fe3d2d74041ca5735f9464d8136fa95aa0",
+  "models": [
+    "AceMath-7b",
+    "AceMath-72b",
+    "q17",
+    "l1"
+  ],
+  "k": 8,
+  "selection_n": 1044,
+  "deployment_n": 1043,
+  "methods": [
+    "halveearly",
+    "halvepair",
+    "direct",
+    "pair"
+  ],
+  "code": "c45e98f8a10f647eb4879e21d3798a8105b8dff5e19d818c6ab036057e919608",
+  "replay": "e799ce5de3e643155fb615660462939c46f8b91477ebee291762888241c736f7",
+  "cohort": "066368b4752805073534a41bde0ea317ffaaa48932d51116615bbff4c2dfb1b9",
+  "budget": 192,
+  "trials_per_bank": 4096,
+  "permutations": 128,
+  "first_bank_seed": 5202700,
+  "selection": {
+    "all": {
+      "halveearly": {
+        "banks": 8,
+        "freq": [
+          0.27227783203125,
+          0.4342041015625,
+          0.2357177734375,
+          0.05780029296875
+        ],
+        "freq_mcse": [
+          0.0021540926532761977,
+          0.0038455608324712656,
+          0.0012337127619854904,
+          0.00264632076226221
+        ],
+        "switch": 0.6784278377890587,
+        "tv_from_full": 0.0,
+        "spent": 768.0,
+        "completed": 71.5770263671875,
+        "unfinished": 13.2318115234375,
+        "extra": 0.0,
+        "below_cap_rate": 0.0
+      },
+      "halvepair": {
+        "banks": 8,
+        "freq": [
+          0.17999267578125,
+          0.643890380859375,
+          0.157073974609375,
+          0.01904296875
+        ],
+        "freq_mcse": [
+          0.0017609764567720282,
+          0.002650415078466084,
+          0.0017020806201424707,
+          0.0007665060329183842
+        ],
+        "switch": 0.5279729459434748,
+        "tv_from_full": 0.0,
+        "spent": 768.0,
+        "completed": 144.0,
+        "unfinished": 0.0,
+        "extra": 0.0,
+        "below_cap_rate": 0.0
+      },
+      "direct": {
+        "banks": 8,
+        "freq": [
+          0.27105712890625,
+          0.3583984375,
+          0.259918212890625,
+          0.110626220703125
+        ],
+        "freq_mcse": [
+          0.002692177254160994,
+          0.003852474081557495,
+          0.0023969415851878588,
+          0.0020002071728863506
+        ],
+        "switch": 0.7182829547673464,
+        "tv_from_full": 0.0,
+        "spent": 768.0,
+        "completed": 24.0,
+        "unfinished": 0.38671875,
+        "extra": 0.0,
+        "below_cap_rate": 0.0
+      },
+      "pair": {
+        "banks": 8,
+        "freq": [
+          0.1917724609375,
+          0.612762451171875,
+          0.170013427734375,
+          0.02545166015625
+        ],
+        "freq_mcse": [
+          0.003114929320949069,
+          0.003173974840734506,
+          0.002540511461924026,
+          0.0010719076289080717
+        ],
+        "switch": 0.5581931490451097,
+        "tv_from_full": 0.0,
+        "spent": 768.0,
+        "completed": 96.0,
+        "unfinished": 0.0,
+        "extra": 0.0,
+        "below_cap_rate": 0.0
+      }
+    }
+  },
+  "primary_max_mcse": 6.221337910600465e-05,
+  "mcse_target_met": true,
+  "groups": {
+    "over4096": {
+      "excluded_selection": 0,
+      "excluded_deployment": 1,
+      "selection_key": "all",
+      "deployment_weight": 0.0009587727708533077,
+      "gains": {
+        "unchanged": {
+          "halveearly-halvepair": -0.0025451832010212755,
+          "direct-pair": -0.0038175623502957542
+        },
+        "selection_only": {
+          "halveearly-halvepair": -0.0025451832010212755,
+          "direct-pair": -0.0038175623502957542
+        },
+        "deployment_only": {
+          "halveearly-halvepair": -0.002547625795264113,
+          "direct-pair": -0.0038212260377720395
+        },
+        "both": {
+          "halveearly-halvepair": -0.002547625795264113,
+          "direct-pair": -0.0038212260377720395
+        },
+        "selection_shift": {
+          "halveearly-halvepair": 0.0,
+          "direct-pair": 0.0
+        },
+        "deployment_shift": {
+          "halveearly-halvepair": -2.442594242837298e-06,
+          "direct-pair": -3.6636874762852045e-06
+        },
+        "joint_shift": {
+          "halveearly-halvepair": -2.442594242837298e-06,
+          "direct-pair": -3.6636874762852045e-06
+        },
+        "interaction": {
+          "halveearly-halvepair": 0.0,
+          "direct-pair": 0.0
+        }
+      },
+      "mcse_both": {
+        "halveearly-halvepair": 6.221337910600465e-05,
+        "direct-pair": 5.610570812176593e-05
+      },
+      "methods_both": {
+        "halveearly": 0.48458541223811213,
+        "halvepair": 0.48713303803337626,
+        "direct": 0.48290762004213894,
+        "pair": 0.486728846079911
+      },
+      "excluded_fixed_selection": {
+        "halveearly-halvepair": 0.0,
+        "direct-pair": 0.0
+      },
+      "excluded_reselected": {
+        "halveearly-halvepair": 0.0,
+        "direct-pair": 0.0
+      },
+      "contribution": {
+        "halveearly-halvepair": 0.0,
+        "direct-pair": 0.0
+      },
+      "mcse_joint_shift": {
+        "halveearly-halvepair": 5.964849386962451e-08,
+        "direct-pair": 5.379262524042545e-08
+      }
+    }
+  },
+  "diagnostics": {
+    "selection_flagged_slots": 0,
+    "slate_exposure": {
+      "slot_count": 1,
+      "probability": 0.00011984659635666346,
+      "with_long": {
+        "halveearly-halvepair": 0.0,
+        "direct-pair": 0.0
+      },
+      "without_long": {
+        "halveearly-halvepair": -0.0025454882691264002,
+        "direct-pair": -0.0038180199269888387
+      },
+      "contribution": {
+        "halveearly-halvepair": 0.0,
+        "direct-pair": 0.0
+      },
+      "max_shift_historical_only": {
+        "halveearly-halvepair": 3.619024874722855e-05,
+        "direct-pair": 3.9986658873516896e-05
+      }
+    }
+  },
+  "bootstrap": {
+    "seed": 5209600,
+    "banks": 8,
+    "outer": 1024,
+    "inner": 512,
+    "selection_order": [
+      "all"
+    ],
+    "freq95": {
+      "all": {
+        "halveearly": [
+          [
+            0.176904296875,
+            0.37109375
+          ],
+          [
+            0.327294921875,
+            0.5555175781249999
+          ],
+          [
+            0.143701171875,
+            0.34765625
+          ],
+          [
+            0.025390625,
+            0.1015625
+          ]
+        ],
+        "halvepair": [
+          [
+            0.10546875,
+            0.248046875
+          ],
+          [
+            0.544921875,
+            0.74609375
+          ],
+          [
+            0.080078125,
+            0.25
+          ],
+          [
+            0.00390625,
+            0.041015625
+          ]
+        ],
+        "direct": [
+          [
+            0.201171875,
+            0.3445800781249999
+          ],
+          [
+            0.27734375,
+            0.439453125
+          ],
+          [
+            0.189453125,
+            0.3395507812499998
+          ],
+          [
+            0.06640625,
+            0.15625
+          ]
+        ],
+        "pair": [
+          [
+            0.1171875,
+            0.26171875
+          ],
+          [
+            0.521484375,
+            0.7156738281249999
+          ],
+          [
+            0.090966796875,
+            0.2605957031249999
+          ],
+          [
+            0.0078125,
+            0.052734375
+          ]
+        ]
+      }
+    },
+    "gains95": {
+      "over4096": {
+        "unchanged": {
+          "halveearly-halvepair": [
+            -0.0047744542051766,
+            -0.0008433852796976052
+          ],
+          "direct-pair": [
+            -0.006191773969279959,
+            -0.0018159171952849803
+          ]
+        },
+        "selection_only": {
+          "halveearly-halvepair": [
+            -0.0047744542051766,
+            -0.0008433852796976052
+          ],
+          "direct-pair": [
+            -0.006191773969279959,
+            -0.0018159171952849803
+          ]
+        },
+        "deployment_only": {
+          "halveearly-halvepair": [
+            -0.004779036214970404,
+            -0.00084419467056104
+          ],
+          "direct-pair": [
+            -0.006197716170785984,
+            -0.0018176599181211463
+          ]
+        },
+        "both": {
+          "halveearly-halvepair": [
+            -0.004779036214970404,
+            -0.00084419467056104
+          ],
+          "direct-pair": [
+            -0.006197716170785984,
+            -0.0018176599181211463
+          ]
+        },
+        "selection_shift": {
+          "halveearly-halvepair": [
+            0.0,
+            0.0
+          ],
+          "direct-pair": [
+            0.0,
+            0.0
+          ]
+        },
+        "deployment_shift": {
+          "halveearly-halvepair": [
+            -4.582009793804419e-06,
+            -8.093908634348135e-07
+          ],
+          "direct-pair": [
+            -5.94220150602516e-06,
+            -1.7427228361659857e-06
+          ]
+        },
+        "joint_shift": {
+          "halveearly-halvepair": [
+            -4.582009793804419e-06,
+            -8.093908634348135e-07
+          ],
+          "direct-pair": [
+            -5.94220150602516e-06,
+            -1.7427228361659857e-06
+          ]
+        },
+        "interaction": {
+          "halveearly-halvepair": [
+            0.0,
+            0.0
+          ],
+          "direct-pair": [
+            0.0,
+            0.0
+          ]
+        },
+        "half_inner_both": {
+          "halveearly-halvepair": [
+            -0.004937890233708117,
+            -0.0007353893559945914
+          ],
+          "direct-pair": [
+            -0.006395456189590045,
+            -0.0016986732213118982
+          ]
+        },
+        "half_inner_joint_shift": {
+          "halveearly-halvepair": [
+            -4.734314701569827e-06,
+            -7.050712905029485e-07
+          ],
+          "direct-pair": [
+            -6.131789251768993e-06,
+            -1.6286416311797443e-06
+          ]
+        },
+        "conditional_deployment_shift": {
+          "halveearly-halvepair": [
+            -3.5002017039490508e-06,
+            -1.3618313845905577e-06
+          ],
+          "direct-pair": [
+            -5.146390497612444e-06,
+            -2.126391549349396e-06
+          ]
+        }
+      }
+    }
+  }
+}
