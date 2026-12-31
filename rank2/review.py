@@ -23,10 +23,15 @@ def run(folder,provider,attempt):
         (dest/'request.txt').write_text(text)
         call,data=arguments(provider,cli,model,dest,(role,text,images))
         call=[s.replace('model_reasoning_effort="xhigh"','model_reasoning_effort="high"') for s in call]
+        long_comparison = folder.name == 'history-' + provider
+        if long_comparison and provider == 'codex':
+            call[2:2] = ['-c','model_context_window=872000']
         manifest=dict(model=model,effort='high',start=stamp(),provider=provider,
                       role_sha256=digest(role.encode()),request_sha256=digest(text.encode()),
                       stdin_sha256=digest(data.encode()),images_sha256=[digest(x.read_bytes()) for x in images],
                       state='sent',cli_version=subprocess.check_output([cli,'--version'],text=True).strip())
+        if long_comparison and provider == 'codex':
+            manifest['model_context_window']=872000
         with meta.open('x') as fp: json.dump(manifest,fp,indent=2)
         try:
             p=subprocess.run(call,input=data.encode(),capture_output=True,timeout=1200,cwd=dest)
