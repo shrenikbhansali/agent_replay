@@ -1,0 +1,34 @@
+\section{Can the judge use more answers?}
+\label{sec:archives}
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{../../rank2/figures/evidence.pdf}
+\caption{Adding all remaining systems to the four historical leaders. Each point compares two selections on the same questions with the same information. Bars give paired 95\% intervals. In the upper rows we choose by the raw verdict. In the lower rows a fitted selector always has lexical access to the original passage and we vary the extra verdict features. Each fit here uses the full width in training. Natural Questions guided development. SQuAD tests transfer on questions where every candidate occurs in the passage.}
+\label{fig:archives}
+\end{figure*}
+
+Suppose a team can show a judge the source passage before it selects an answer. Does that make expanding beyond four strong systems worthwhile? We first asked this question on Natural Questions. The result suggested two competing explanations that we could separate more cleanly on SQuAD.
+
+\paragraph{Protocol.}
+For every candidate we ask a fixed instruction model whether the answer is factually correct. We score the log odds of a positive versus negative one-token verdict. We use Qwen3-14B, Mistral Small 24B and Olmo 3.1 32B. All results average the three selection policies, except where stated. For each dataset we use historical questions to rank the systems by mean answer grade. The order also settles exact verdict ties. We commit the order and predictions before grading the assessment questions. The same systems occur in both partitions. Intervals address variation over questions or articles, conditional on the fits and the recorded outputs. The models may have seen these public questions during training.
+
+\subsection{A large interaction with a simple explanation}
+
+We use the 31 systems in the HELM Lite v1.0.0 Natural Questions archive \citep{kwiatkowski-etal-2019-natural,liang-etal-2023-helm-lite}. The systems answered without the passage. We can therefore show the judge the annotated passage while holding the answer bank fixed. The archive has 1,000 questions. We use 330 linked groups for history and 660 for assessment. Acceptance is HELM's quasi-exact match. We give equal weight to groups and use paired exponential reweighting for intervals.
+
+With the question alone, the raw judge lost 11.82 points on expansion. Supplying the passage improved the expansion effect by 13.57 points [11.09,16.16]. We had predicted both this positive interaction and a positive effect of expanding with the passage. Our historical forecasts were $+16.11$ and $+5.40$ points. Actual expansion with the passage gained 1.75 [$-0.48,4.10$]. The joint test failed.
+
+How much of the 13.57 points requires the original word order? We had specified a secondary intervention before viewing these outcomes. We shuffled the passage in blocks that protect occurrences of candidate answers, preserving its words and the membership of each candidate string. We call this condition $B$. The shuffle is constructed using candidate text, without grades. Some meaningful phrases necessarily remain intact. It changes fluency, sentence structure, proximity and tokenization together.
+
+The shuffled passage already improved the expansion effect by 10.78 points [8.43,13.25] over the question alone. Restoring the original text added 2.79 [1.20,4.45]. A rule that simply preferred the first historical candidate contained in the original passage reached 41.97\% at full width. The raw judge reached 39.83\%. This raises a sharper question. Does word order still affect the value of a larger pool when membership cannot distinguish \emph{any} two candidates?
+
+\subsection{When every proposed answer occurs}
+
+We collected predictions from ten archived readers on SQuAD v1.1 \citep{rajpurkar-etal-2016-squad}. Unlike the systems above, these readers answered with access to the text. We held out 32 article groups and used 16 for history. In 6,543 of 6,929 assessment questions all ten answers occur under the registered normalization. Our primary population is these 6,543 questions. Selection uses historical performance on all historical questions. We grade by exact match to any accepted reference and average within articles, then over articles. We give two-sided paired Student intervals with 31 degrees of freedom.
+
+We made one shuffle per paragraph, pooling predictions across its questions so that the judge encounters the same text for each. Here the shuffle preserves the \emph{number} of occurrences of every candidate as well as their presence. The input to the judge contains no mark identifying an occurrence. The raw verdict still has access to length, frequency and lexical overlap. The experiment isolates a difference between two presentations of the text, without identifying which higher-order cues matter.
+
+\paragraph{Predictions against held-out results.}
+At ten readers, the intact paragraph beat the question alone by 11.20 points [10.03,12.36] and the shuffled paragraph by 7.10 [6.30,7.89]. The corresponding interactions with expansion were 7.07 [6.24,7.90] and 4.35 [3.74,4.97]. These comparisons passed the first two stages of the registered sequence. Each exceeded one point after removing any single article. The intact versus shuffled interaction was 4.51 on the entire assessment set and 3.45 for token F1 on the primary subset.
+
+We had hypothesized that expansion with the intact passage would help. Leave-one-article-out forecasts from history subsequently predicted a loss of 3.36 points. We retained the original test, which failed. The observed loss was 3.22 [2.73,3.71]. The four historical leaders reached 88.09\%, compared with 84.87\% for all ten. Coverage rose from 93.43\% to 95.69\%. The added readers repaired 1.03 points of mistakes but displaced 4.25 points of accepted answers. A better source of evidence and a better pool of candidates do not by themselves make a good expansion decision.
