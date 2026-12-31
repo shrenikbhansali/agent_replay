@@ -34,7 +34,7 @@ def pins():
     modules=("hotpot_models hotpot_stage hotpot_enroll hotpot_generate hotpot_inputs "
              "hotpot_encode hotpot_schedule hotpot_score hotpot_grade hotpot_regex hotpot_regex_run "
              "hotpot_panel hotpot_decision hotpot_calibrate hotpot_coord hotpot_joint hotpot_law "
-             "hotpot_stats hotpot_diagnostics hotpot_fit hotpot_assess veto_nq helm_controls direct_score infer")
+             "hotpot_stats hotpot_envelope check_hotpot hotpot_diagnostics hotpot_fit hotpot_assess veto_nq helm_controls direct_score infer")
     fs+=[ROOT/"rank2"/(name+".py") for name in modules.split()]
     return {str(p.relative_to(ROOT)):sha(p) for p in fs}
 
