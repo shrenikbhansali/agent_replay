@@ -142,4 +142,66 @@ def policy():
         out.append(row)
     rows('choices',out)
 policy()
+
+def bounds():
+    import sys
+    sys.path.insert(0,str(ROOT))
+    from rank2.identified import envelope,counts
+    fig,ax=plt.subplots(figsize=(3.29,1.77))
+    fig.subplots_adjust(.153,.239,.98,.955)
+    k=np.arange(1,17)
+    d=np.array([[float(v)*100 for v in envelope(8,8,Fraction(7,8),int(z))] for z in k])
+    for j,y in enumerate(([0]+[1]*8+[0]*7,[1]*7+[0]*8+[1])):
+        np.testing.assert_allclose(d[:,j],[v*100/math.comb(16,s) for s,v in enumerate(counts(y),start=1)])
+    ax.fill_between(k,d[:,0],d[:,1],color=pale)
+    for j,col,marker in [(0,neg,'s'),(1,pos,'o')]:
+        ax.plot(k,d[:,j],color=col,marker=marker,ms=2.8,lw=1.4,markeredgewidth=0)
+    ax.annotate('Same 7 of 8 wins\non every matching',(11.3,69),ha='center',va='center',color=ink,fontsize=8)
+    ax.text(4.3,15,'Fail first',color=neg,ha='left',fontsize=8)
+    ax.text(15.9,87,'Pass first',color=pos,ha='right',fontsize=8)
+    ax.set(xlim=(.7,16.3),ylim=(-2,104),xticks=(1,2,4,8,12,16),yticks=(0,25,50,75,100))
+    ax.set_xlabel('Number of answers considered',labelpad=1)
+    ax.set_ylabel('Success (%)',labelpad=1)
+    ax.tick_params(length=2,pad=1)
+    ax.grid(axis='y',lw=.4,color='0.85');ax.set_axisbelow(True)
+    fig.savefig(B/'bounds.pdf')
+    plt.close(fig)
+
+def effects():
+    fig,ax=plt.subplots(1,2,figsize=(6.85,1.57),gridspec_kw={'width_ratios':[1.15,1]})
+    fig.subplots_adjust(.093,.27,.985,.82,wspace=.46)
+    for a in ax:
+        a.set_axisbelow(True)
+        a.tick_params(axis='both',length=0,pad=3)
+        a.grid(axis='x',color='#CDD3D8',lw=.5)
+        a.set_ylim(-.48,2.65)
+    a=ax[0]
+    a.set_title('A    Every judge can occupy every position',loc='left',weight='bold',fontsize=8.6,color=ink)
+    x=read('decision/college_math_full.json')
+    levels=read('inverse/college_math_deployment_bands.json')['config']['64_1']['order']
+    for i,(lo,hi,_,_) in enumerate(levels['bands']):
+        l,h=(100*int(v)/int(levels['d']) for v in (lo,hi))
+        a.axvspan(l,h,color=pos,alpha=.3)
+        a.plot([(l+h)/2]*4,[2.2,1.45,.70,-.05],color=pos,marker='s',ms=4,lw=0)
+    y=[2.2,1.45,.70,-.05]
+    a.scatter(np.array(x['utility'])*100,y,s=22,marker='o',color=ink,edgecolors='white',linewidths=.5,zorder=4)
+    a.set(xlim=(44,51.1),xticks=[44,46,48,50])
+    a.set_yticks(y,['Ace 7B','Ace 72B','Qwen 1.7B','Llama 1B'])
+    a.set_xlabel('College Math best-of-64 success (%)',labelpad=2)
+    a=ax[1]
+    a.set_title('B    Early direct minus pair halving',loc='left',weight='bold',fontsize=8.6,color=ink)
+    a.axvline(0,c=ink,lw=.75)
+    for i,t in enumerate(names):
+        y=2-i
+        lo,hi=intervals[t]
+        a.plot([lo,hi],[y,y],lw=1.7,c=neg)
+        a.scatter(100*data[t]['realized'],y,s=24,c=neg,zorder=3)
+        a.scatter(100*data[t]['predicted'],y+.22,s=23,marker='D',facecolor='white',edgecolor=ink,linewidth=.9,zorder=4)
+    a.set(xticks=[-1.2,-.8,-.4,0,.4],xlim=(-1.38,.45))
+    a.set_yticks([2,1,0],names.values())
+    a.set_xlabel('Change in deployment success (points)',labelpad=2)
+    fig.savefig(B/'effects.pdf')
+    plt.close(fig)
+bounds()
+effects()
 (B/'inputs.json').write_text(json.dumps(manifest,indent=2,sort_keys=True)+'\n')
