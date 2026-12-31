@@ -17,7 +17,8 @@ def _check(ok, why):
 
 def _q(v):
     if isinstance(v, Q):
-        return v
+        # Fractions built from NumPy scalars may still hold fixed-width ints.
+        return Q(int(v.numerator), int(v.denominator))
     return Q(str(v))
 
 
@@ -350,12 +351,17 @@ def verify_diagnosis(t, span, proof):
     return value
 
 
+def _targets(t, targets):
+    ks = list(range(2, t+1)) if targets is None else list(map(_int, targets))
+    _check(ks and len(set(ks)) == len(ks) and all(1 <= k <= t for k in ks),
+           'empty, invalid or repeated targets')
+    return ks
+
+
 def intervals(t, span, cap=0, targets=None):
     """Sharp attainable target intervals and JSON-safe certificates, default k=2..t."""
     data = _Inputs(t, span, cap)
-    ks = list(range(2, data.t+1)) if targets is None else list(map(_int, targets))
-    _check(ks and len(set(ks)) == len(ks) and all(1 <= k <= data.t for k in ks),
-           'empty, invalid or repeated targets')
+    ks = _targets(data.t, targets)
     lp = _Simplex(data)
     failure = lp.phase_one()
     if failure is not None:
@@ -402,3 +408,82 @@ def verify(t, span, cap, proof):
             _check(sign*value == _dual(data, cert, k, sign), 'dual bound differs from endpoint')
         _check(result[k][0] <= result[k][1], 'reversed interval')
     return result
+
+
+def _moments(t, f1, f2):
+    t, f1, f2 = _int(t), _q(f1), _q(f2)
+    _check(t >= 2 and 0 <= f1 <= 1 and 0 <= f2 <= 1, 'invalid exact reports')
+    m = t*f1
+    return t, m, (2*t-1)*m-t*(t-1)*f2
+
+
+def monotone_moments(t, f1, f2, targets=None):
+    """Closed forms for all budgets under monotonicity and exact F1,F2.
+
+    Returns {k: (Fraction lo, Fraction hi)}, or {} if incompatible.
+    A single feasible profile attains all lower endpoints simultaneously.
+    A second profile attains all upper endpoints simultaneously.
+    """
+    t, m, z = _moments(t, f1, f2)
+    ks = _targets(t, targets)
+    a = int(m)
+    if not (2*a+1)*m-a*(a+1) <= z <= t*m:
+        return {}
+
+    def lower(mean, second):
+        if mean == 0:
+            return {0: Q(1)}
+        # At a knot use the interval ending there, including the case z = t*m.
+        h = max(1, -(-second//mean)-1)
+        left = ((h+1)*mean-second)/h
+        right = (second-h*mean)/(h+1)
+        return {0: 1-left-right, h: left, h+1: right}
+
+    low = lower(m, z)
+    high = {t-j: p for j, p in lower(t-m, t*t-2*t*m+z).items()}
+
+    def accuracy(k, law):
+        return 1-sum(p*comb(t-j, k) for j, p in law.items())/comb(t, k)
+
+    return {k: (accuracy(k, low), accuracy(k, high)) for k in ks}
+
+
+def full_list(t, f1, f2, cap=0):
+    """Exact O(t) characterization for F_t from F1,F2 with any variation cap.
+
+    Returns (Fraction lo, Fraction hi) or None for incompatibility.
+    See shape.md for witnesses by packing the earliest or latest tail ranks.
+    """
+    t, m, z = _moments(t, f1, f2)
+    d = Q(1) if cap is None else min(Q(1), _q(cap))
+    _check(d >= 0, 'negative upward variation')
+    n = t-1
+
+    def slacks(u):
+        # Each expression is affine in u and must be nonnegative.
+        r = m-u
+        yield r
+        center = u+(n+2)*r-z
+        yield center+d*(n*n//4)
+        for q in (Q(1), u+d):
+            # Satisfy both possible upper cutoffs, equivalent to their minimum.
+            yield n*q-r
+            for h in range(n+1):
+                yield z-u-(2*h+3)*r+h*(h+1)*q
+            for j in range((n+1)//2):
+                intercept = center+d*j*(j+1)
+                slope = n-2*j-1
+                yield intercept+slope*r
+                yield intercept+slope*(n*q-r)
+
+    lo, hi = Q(0), Q(1)
+    for a, b in zip(slacks(Q(0)), slacks(Q(1))):
+        if a < 0 and b < 0:
+            return None
+        if a < 0:
+            lo = max(lo, a/(a-b))
+        if b < 0:
+            hi = min(hi, a/(a-b))
+        if lo > hi:
+            return None
+    return lo, hi
