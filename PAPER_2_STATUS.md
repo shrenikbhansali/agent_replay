@@ -1,8 +1,20 @@
 # Paper 2 · research checkpoint
 
-**Updated 2026-12-31 18:18 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
+**Updated 2026-12-31 19:01 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
 
-## New result after the third blind reads
+## Current recommendation after comparing all six manuscripts
+
+**Strongest verified claim.** On PPE GPQA, every strict ranking of 13 reward models has a common exposure-preserving test with a five-point lead, yet even disclosing the total for every equal-exposure test on fixed-composition binary panels universally identifies only the first two budgets of the best-of-K curve.
+
+This sentence juxtaposes two experiments. The [first](rank2/verify_gpqa.md) holds actual scores fixed and changes legal tests. The [second](rank2/identified.md) asks which conclusions follow from identical reports while score orders may vary. The original PPE occurrences are incomplete and unequal. Demonstrating them together on the same full panel would materially strengthen the link. This extension is under investigation.
+
+[Six-draft comparison](PAPER_2_DRAFT_COMPARISON.md) · [head-to-head editorial judgments](reviews/rank2/comparison/) · [expanded original](reviews/v4/extensions/ranking/anonymous.pdf) · [v2](paper/ranking-reports/paper.pdf). Both leaders and the original received 4/5 from Codex and 3.5/5 from Claude Opus 5.5 High. Codex prefers submitting the expanded original today and Claude would submit v2. Both would invest in the general deployment question. These are additional editorial comparisons without scores. The goal of at least 4/5 from both on a single fresh manuscript remains open. The third draft and QA work below explore separate questions. The earlier experimental priorities and manuscript recommendations below are historical.
+
+* **Scope of the danger.** Independent uniform rematching on this GPQA panel gives about 1.41 chances per million of the specific runner-up strictly overtaking the leader. Under score access, reversing the entire order takes 169 rematches, 93 deletions or 43 bounded replacements. [Deletion and replacement](rank2/evidence/reverse_cost.json) · [exact resolution of 42](rank2/reverse_tight.md) · [half-credit result](rank2/half_lead.md). Only the first of these interventions holds exposure fixed.
+* **Highest-value next test.** Do the model choices a short report fails to resolve incur materially larger deployment regret on independent data? Can a different report or an extra measurement help at matched cost, including against interpolation? The [WMT22 test panel](rank2/evidence/opponent_enroll.json) retains 1,958 assessment segments in 195 source and document groups, with 2,546 historical segments in 201 other groups. Neither score nor grade values have been examined in this campaign. Lock the design before opening any values. Distinguish published task scores from comparisons introduced here.
+* **Additional exploratory result.** On [Natural Questions](rank2/evidence/solve_nq_assess.json) direct answering with the paragraph reached 55.13%, ahead of fitted selection (47.00%) by 8.12 points [4.35,11.99]. [Independent verification](rank2/evidence/check_solve_trial_nq.json). This limits the case for deploying a reranker on those short-answer questions.
+
+## Results after the third blind reads
 
 **Strongest current empirical claim.** On 6,543 SQuAD questions where all ten candidate strings occur in the paragraph, intact text raised the accuracy of selecting from ten by 7.10 points [6.30,7.89] over a shuffle preserving every occurrence, yet adding six readers still cost 3.22 points [2.73,3.71] with the intact text.
 
@@ -23,7 +35,7 @@
 
 ![Change from four readers at fixed historical priority, by judge information](rank2/figures/evidence.png)
 
-## Third manuscript and current decision
+## Third manuscript and decision at that time
 
 [PDF](paper/ranking-systems/paper.pdf) · [Source](paper/ranking-systems/main.tex) · [Offline aggregate replay](reviews/rank2/artifacts/draft-v3.zip) · [Version record](reviews/rank2/draft-v3/VERSION.md). The third draft at d81c5a94 changes the question from reporting a curve to choosing a judge and deciding whether to admit more systems. It adds paired evidence interventions, a sharp pair-balanced grouping theorem, a thirty-panel transfer test and an observed translation choice study. Two failed conjunctions are explicit. All 15 pages inspected. Five tables with 36 rows and 130 additional numerical checks passed. Slurm 8146804 rebuilt the supplement including all three figures. Only the PDF trailer ID differed. This verifies aggregates, not private inference.
 
@@ -163,9 +175,9 @@ The finite maximum possible gain over Pair SH is only 0.359 / 0.902 / 0.137 poin
 
 ## Restart
 
-At 18:18 UTC, live groups are the direct five-task scores, HotpotQA verdicts and one-call follow-ups on NQ. See [the ledger](PAPER_2_LEDGER.md) for IDs, payloads and failures. No SQuAD assessment jobs are pending. Reconcile receipts, accounting, logs, active queue and expected files before any recovery. Use rank2/submit.sh for every job.
+At 19:01 UTC, live groups are the direct five-task scores, HotpotQA verdicts, one-call follow-ups on SQuAD, and PPE joint feasibility. See [the ledger](PAPER_2_LEDGER.md) for IDs, payloads and failures. No SQuAD assessment jobs are pending. Reconcile receipts, accounting, logs, active queue and expected files before any recovery. Use rank2/submit.sh for every job.
 
-For HotpotQA, complete the three [sealed schedules](prereg/rank2_hotpot_schedule.json) under rank2.hotpot_score. Verify each complete set using the CPU wrapper with TAG verify and promote only the aggregate hotpot_score_TAG.json after all conditions pass. Historical fitting must wait for all score checks and any additional protocols that require a prehistory lock. Commit and remotely verify prereg/rank2_hotpot_forecast.json before assessment. For follow-up solves use solve_generate TASK TAG FIRST STOP, then solve_generate verify TASK TAG. Private outputs never leave .bench. Use jobs/v4_ice.sh within rank2/cpu.sh for generation verification on CPU.
+For HotpotQA, complete the three [sealed schedules](prereg/rank2_hotpot_schedule.json) under rank2.hotpot_score. Verify each complete set using the CPU wrapper with TAG verify and promote only the aggregate hotpot_score_TAG.json after all conditions pass. Historical fitting must wait for all score checks and any additional protocols that require a prehistory lock. Then run rank2.hotpot_secondary fit and rank2.hotpot_where fit in order. Promote, commit and remotely verify all three locks (forecast, secondary and where) before assessment. For SQuAD solve follow-up, verify rank2.solve_generate verify span o332, then rank2.solve_trial span fit. Remote verification of the lock must precede assess and echo. Private outputs never leave .bench. Use jobs/v4_ice.sh within rank2/cpu.sh for generation verification on CPU.
 
 Original clock starts 09:30 UTC Dec 31. The 12 h checkpoint is due 21:30 UTC Dec 31 and the deadline is 09:30 UTC Jan 1. Keep the original clock through interruptions.
 
