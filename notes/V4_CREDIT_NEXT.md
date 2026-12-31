@@ -1,5 +1,7 @@
 # Which tokens carry an arbitrary choice among correct answers?
 
+> **Update after independent review, 31 December.** Both reviewers recommend [revising the claim](../reviews/v4/branches/README.md). The writer sees competing text. Pass labels define the analyst's intervention and are never shown. The [same-token test](../results/v4/late-choices/README.md) supports local sensitivity in both frozen models. The [first training pilot](../results/v4/split-credit/README.md) pools first and later splits to test whether the public-list effect localizes to decisions at all. No result from that pilot can by itself establish a later-only effect or operational gain. The proposal below is preserved as reviewed at `ade8e23b`.
+
 31 December 2026 UTC · [Saved submission](../paper/safe-submission/README.md) · [Reviews and synthesis](../reviews/v4/hidden/README.md) · [New measurements](../results/v4/pairing-probe/README.md)
 
 ## The claim worth trying to establish

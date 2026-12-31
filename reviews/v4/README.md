@@ -1,5 +1,7 @@
 # Independent reviews of the leading manuscripts
 
+**[When does a later token matter?](branches/README.md)** · [Claude](branches/claude.md) · [Codex](branches/codex.md) · [Fixed-token diagnostic](../../results/v4/late-choices/README.md) · [Training pilot](../../results/v4/split-credit/README.md). Both advise revising the claim. The pilot tests which decisions account for the earlier display effect.
+
 **[Can a verified collection teach mistakes that aggregate counts miss?](hidden/README.md)** · [Claude](hidden/claude.md) · [Codex](hidden/codex.md) · [Frozen prediction test](../../prereg/v4_pairing_probe.md). Both reviewers favor keeping the one-token submission and testing the broader hypothesis separately.
 
 **[Oral potential of the formal campaign](campaign/README.md)** · [Initial Claude memo](campaign/claude.md) · [Initial Codex memo](campaign/codex.md) · [Reviewed design](../../PAPER_V4_CAMPAIGN.md)
