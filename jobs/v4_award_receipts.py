@@ -138,6 +138,33 @@ def main():
     )
     save("launch.json", machine)
     composition_pilot(by_tag)
+    # These files contain aggregate rates, training counts and hashes only.
+    # Never export accepted-*.npz, data packs, per-example scores or student replies.
+    for model in ("ms24", "o332"):
+        for check in ("gate", "sign"):
+            name = f"{check}-{model}"
+            if by_tag.get("award-suggest-" + name) == "complete":
+                rec = q.read(q.OUT / f"suggestion/{name}.json")
+                if check == "gate" and by_tag.get("award-endorse-report") == "complete":
+                    assert (
+                        q.read(q.OUT / "endorsement/report.json")["pilot"][model]
+                        == rec["release"]
+                    )
+                save(f"suggest-{name}.json", rec)
+    for reader in ("qwen3", "o37"):
+        for source in ("tie", "ms24", "o332"):
+            name = f"{reader}-{source}"
+            if by_tag.get("award-suggest-report-" + name) == "complete":
+                save(
+                    f"suggest-{name}.json",
+                    q.read(q.OUT / f"suggestion/report-{name}.json"),
+                )
+    for model in ("ms24", "q314", "o332", "phi14"):
+        if by_tag.get(f"award-language-{model}-report") == "complete":
+            save(
+                f"language-{model}.json",
+                q.read(q.OUT / f"advice_language/{model}/report.json"),
+            )
     print(machine["utc"], machine["counts"], machine["by_state"])
     aggregates = {}
     for name in (
