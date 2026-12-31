@@ -1,8 +1,12 @@
 # Paper 2 · research checkpoint
 
-**Updated 2026-12-31 12:42 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
+**Updated 2026-12-31 13:18 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
 
-**Strongest claim.** Given the population pass fraction on pools of 64 answers, exactly eleven well-placed best-of-K accuracies rounded to two decimals in percent suffice for uniform 0.05 percentage-point recovery at every K, while on 1,043 College Math questions all 24 orders of four judges remain compatible with the first 16 rounded accuracies and every equal-exposure pair total by stratum.
+**Strongest new empirical result.** On held-out WMT25 English→Bhojpuri documents, adding one translation system increased the human-quality gap between two previously chosen judges from 2.90 to 73.89 points, yet only this one of 253 system additions cost the pair-selected judge more than ten points.
+
+**Independent checks.** The 90 assessment paragraphs belong to 24 connected groups. [Forecast](prereg/rank2_mt_incoming.md) and [choices](prereg/rank2_mt_incoming.json) followed inspection of selection documents and published descriptions. With Shy absent on selection, calibrated Pair chose MetricX-25-QE and Full chose GEMBA-v2. With Shy present, both avoided the catastrophic choice. The [interaction](rank2/evidence/mt_entrants.json) was 70.99 [58.95,79.95] conditional on these decisions. The sensitivity resampling selection has a lower endpoint of zero. [Independent implementation](rank2/mt_independent.py) enumerated all 262,143 nonempty subsets per paragraph. [Comparison](rank2/mt_agree.py) verifies all 28 primary decision pairs and entrant accounting. Prior work discussed problems with Shy and language mismatch. Neither the cause nor the prevalence generalizes from this selected example.
+
+**Strongest mathematical result in the reviewed manuscript.** Given the population pass fraction on pools of 64 answers, exactly eleven well-placed best-of-K accuracies rounded to two decimals in percent suffice for uniform 0.05 percentage-point recovery at every K, while on 1,043 College Math questions all 24 orders of four judges remain compatible with the first 16 rounded accuracies and every equal-exposure pair total by stratum.
 
 The compatible hidden score arrays change at most 120 of 66,752 scalar scores per judge, one per prompt, preserving ties and allowing adjacent accuracy gaps at least 0.295 points. Without the rounded disclosures, 102 edits per model allow gaps of 1.90 points. Individual score moves may be large. The data impose no likelihood on these alternative models. The reporting guarantee concerns exact mean grades over uniform samples of slots without replacement, averaged over uniform tie priority and then rounded for display. For Monte Carlo scores it needs simultaneous error allowances. Full ranked grade profiles or complete curves are simpler when space permits.
 
@@ -45,9 +49,12 @@ The compatible hidden score arrays change at most 120 of 66,752 scalar scores pe
 
 The finite maximum possible gain over Pair SH is only 0.359 / 0.902 / 0.137 points on these three panels. Even an oracle falls short of the prespecified one-point threshold. The pilot forecast suggested this too. In joint selection/deployment resampling only 0, 867 and 3 out of 2,048 draws admit that improvement. The negative signed effects still matter. See [headroom summaries and leave-out checks](rank2/evidence/decision/). The second manuscript describes this limitation and separates the empirical selection question from mathematical sufficiency. The first PDF remains as reviewed.
 
-## Outstanding tests
+## New comparisons and counterexamples
 
-The strongest remaining empirical test would be a prespecified comparison on an external benchmark where the report actually changes the chosen judge and improves held-out utility over strong equal-cost baselines. The generator trial shows greater coverage without this effect. A [translation protocol audit](rank2/mt_protocol.md) and [masked eligibility check](rank2/evidence/mt_secondary.json) identified public WMT23–25 translation panels with calibrated pairwise evaluation and raw reranking. The [test](prereg/rank2_mt_v1.md) and [risk predictions protocol](prereg/rank2_mt_risk.md) are frozen. [Development data](rank2/evidence/mt_dev.json) agree with the upstream calibration on all 24 WMT23 judge comparisons. [Locked decisions](prereg/rank2_mt_decisions.json) from 8142480 differ on 12 of 23 ESA panels with a predicted gain of 1.405 points. There are severe selection-split failures on English to Bhojpuri. Audit those before testing the mechanism on assessment data. The translation outcome remains sealed. No rank2 jobs open. No claim of an Outstanding result yet.
+* [Primary WMT test](prereg/rank2_mt_v1.md), [forecast](prereg/rank2_mt_risk.md), [frozen decisions](prereg/rank2_mt_decisions.json), [outcomes](rank2/evidence/mt_assess.json). On 4,993 ESA assessment rows in 23 language-year panels, Full minus Pair was −0.567 [−1.440,+0.294]. Decisions differed on twelve panels, six in each direction. A shrinkage forecast of +1.405 had mean absolute error 2.56 vs 1.75 for zero. Joint resampling yielded −0.574 [−2.126,+1.143]. Five MQM panels separately gave −0.041 [−0.144,+0.047]. Positive forecast failed. The mechanism study also found higher mean regret for a minimax policy with missing entrant grades than for incumbent Pair, with the same worst regret as incumbent Full.
+* [Held-out label budgets](rank2/evidence/mt_labels_assess.json). At nominal 10% cost (6,568 translation slots), the mean largest judge-contrast error across budgets was 9.72 ESA points using the largest coefficient as a priority and 9.56 with the established norm adaptation. Sampling whole segments by their weights gave 9.14. [Independent-fold corrections](rank2/evidence/mt_cross_assess.json) using only purchased labels brought the first two to 4.51 and 4.50. No evidence of superior allocation over Norm. [Research proofs](rank2/label_theory.md), [finite extensions](rank2/label_audit.md), [adaptive decision theorem](rank2/label_decision.md) and [more judges than systems](rank2/label_many.md) are undergoing novelty and correctness checks. The single-curve logarithmic result is prior work.
+* **New hypothesis.** A single translation system selected per language on historical grades achieved 81.78, compared with 79.64 by the best raw-score judge per language chosen in hindsight. Treat this new contrast as exploratory. It reverses on WMT24 and largely disappears with an expanded WMT25 judge roster. A descriptive ceiling on this archive has no automatic guarantee on other prompts. [Claude](reviews/rank2/strategy-v3/claude.md) and [Codex](reviews/rank2/strategy-v3/codex.md) strategy consultations both urge testing this finding against strong alternatives. Neither regards the combined results as an oral-level paper yet.
+* **Most decisive next test.** Fit strong judge ensembles, system-aware routing and restricted pools on development archives, then freeze a comparison against the single historical winner on independent WMT26 panels. [Coverage only](rank2/evidence/w26_stage.json) identified four panels with all systems graded on every item, 1,550 paragraphs. Human grades were given on screens of three and may depend on their comparison context. No WMT26 performance figures opened. No open rank2 job at 13:18 UTC.
 
 ## Restart
 
@@ -60,8 +67,10 @@ head -8 PAPER_2_LEDGER.md
 tail -18 PAPER_2_LEDGER.md
 tail -20 .bench/rank2/logs/submissions
 squeue -r -u "$USER" -o '%i %j %T %L %b'
-sacct -X -j 8142480 --format=JobID,State,Elapsed,ExitCode
+sacct -X -j 8142917,8142974,8143005,8143083 --format=JobID,State,Elapsed,ExitCode
 git ls-remote origin refs/heads/acl-v4-ranking
+export PYTHONPATH="$PWD:$PWD/src:$PWD/demo/matching:$PWD/paper/extensions:$PWD/../research/.parquet"
+python3 -B -m rank2.mt_agree
 bash paper/ranking-reports/make.sh
 python3 -B -m rank2.release_check --quick
 ~~~
