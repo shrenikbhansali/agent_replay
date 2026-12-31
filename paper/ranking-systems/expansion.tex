@@ -1,0 +1,47 @@
+\section{Should we admit sixteen challengers?}
+\label{sec:admission}
+\paragraph{Design.}
+We used two tasks from LLMRouterBench, translation evaluations and multilingual response ratings for development. We then specified an expansion test on seven additional tasks in LLMRouterBench \citep{li-etal-2026-llmrouterbench,rbArchive}. The same twenty generators appear on each task. The primary mean gives one fifth each to Big-Bench Hard (BBH), KOR-Bench, FinQA, MedQA and Knights and Knaves. We separated HumanEval and MBPP because the prompts expose tests used in grading. We use the archive's binary acceptance for one recorded response per system per question. The archive can reward formatting or an evaluator error. We return to both risks below.
+
+For each task separately, historical questions provide a grade for every candidate. We choose one of four reward models by agreement on all historical pairs. Following \citet{deutsch-etal-2023-ties}, we allow each judge a threshold for declaring near scores tied, chosen to maximize exact agreement on the three possible relations. We then use the chosen judge's raw scores at all widths. The agreement threshold never changes a selection.
+We compare releasing the historical leader ($H$), judging the four historical leaders ($S$) and judging all twenty ($A$).
+
+We froze inclusion, metrics and decision criteria before fitting, then saved forecasts and hashes of future choices before using assessment grades. This tests generalization to additional questions and tasks with overlapping systems. The historical strength of a generator need only be informative within its task. We make no claim that a judge never saw these public questions in training.
+
+\paragraph{Uncertainty.}
+We give equal weight to linked question groups and equal weight to questions within each group. All policies on a question use exactly the same candidates when the menus agree. Our descriptive 95\% intervals use 16,384 sets of independent exponential weights, normalized within task, shared over policies and across linked questions. They condition on each task, roster, set of historical decisions and judge run. The five tasks are fixed. Differences and intervals are in percentage points.
+
+\paragraph{Prediction and outcome.}
+Our primary prediction was that $S$ would beat \emph{both} $A$ and $H$. We required positive one-sided 95\% lower limits for both differences. We estimated a detectable improvement of approximately 2.3 points in each contrast using historical paired variances (Appendix~\ref{ap:split}).
+
+\begin{table}[t]
+\centering
+\small
+\rows{expand}
+\caption{Recorded acceptance by task. The last two columns compare judging all twenty to judging the historical four. The forecast uses held-out folds of historical questions. The mean excludes the last two controls.}
+\label{tab:expand}
+\end{table}
+
+That prediction failed (Table~\ref{tab:expand}). Restricting competition to four improved acceptance over all twenty by 8.98 [7.40, 10.56]. The gain was positive on each task. Yet the historical leader alone achieved 76.19\%, beating the four by 2.58 [1.02, 4.12]. The two one-sided limits for $S-A$ and $S-H$ were $+7.67$ and $-3.89$. The latter conclusion is sensitive to one task. Omitting Knights and Knaves leaves the four ahead of the single system by 0.36 points on average.
+
+\paragraph{A different starting point reverses the answer.}
+Instead of the four leaders, draw four systems uniformly. Integrating Eq.~\ref{eq:uniform} gives 58.26\% acceptance. Expanding to all twenty \emph{gains} 6.37 [5.11, 7.61] points. The two evaluations of expansion differ by 15.35 [14.11, 16.57] points. Even always including the best historical system with three random partners gives only 61.50\%. Exact score ties favor the stronger historical answer throughout.
+
+\paragraph{Where the gain went.}
+The fraction of questions with any accepted answer rose from 88.07\% to 92.60\%. Per hundred questions, the judge used an entrant 64.53 times. It found 1.00 of the 4.53 newly available successes. It also repaired 3.40 prior errors on questions where one of the four answers already passed. These 4.40 improvements fell short of 13.38 previously accepted choices displaced by rejected answers. The remaining changes preserved the grade. This accounting uses the same denominator for all terms in Eq.~\ref{eq:records}.
+
+\paragraph{Can history forecast the damage?}
+We partitioned the historical groups into five folds. For each fold, we refit the order and chose the judge on the other four, then applied the three policies to that fold. The weighted average forecast a loss on expansion in all five tasks, with a mean absolute error of 1.78 points. The simpler in-sample estimate also got all five directions right and missed by 1.89 points. For $S-H$ the fold forecast got just two of four nonzero directions right. Selecting among $H,S,A$ by that forecast chose $H$ throughout. The result supports a warning about challenger admission. It provides little evidence for using the forecast to choose a different width on each task.
+
+\paragraph{Can an adjustment make expansion worthwhile?}
+We tried to preserve useful question-level evidence while accounting for systematic differences between generators. Write $\bar Y_s$ and $\bar Z_s$ for historical mean grades and scores of generator $s$. Rank candidates using
+\begin{equation}
+ \widehat Y_{is}=\bar Y_s+\beta(Z_{is}-\bar Z_s).
+ \label{eq:offset}
+\end{equation}
+Fit a common nonnegative slope by weighted least squares after removing question and generator means from both grades and scores. A slope of zero trusts the historical order alone. A positive slope amounts to adding a constant per generator, with the same number of judge calls. We fit the adjustment once on history and use it at every width.
+
+All four individual unadjusted judges declined on the five-task mean. Even choosing the best raw judge for all twenty in hindsight separately on each task gave 65.53\%. The adjusted rule achieved 75.72\% with twenty. Its loss relative to its own four-candidate score was 0.68 [0.11, 1.27]. This shows how much of the decline can be prevented with historical information. The resulting policy still trailed $H$.
+
+\paragraph{Sensitivity to grading.}
+The design flagged KOR-Bench and FinQA in advance. On the three remaining tasks the advantage of $S$ over $A$ was 5.42 [3.48, 7.44]. In a later check we held decisions fixed and compared marked final answers with released targets where conservative text matching was possible. Of 24,260 slots on the two flagged tasks, we checked 6,054 and disputed 304. Arbitrary changes to just those disputed grades leave the five-task advantage between 8.23 and 9.71. Allowing changes throughout a broader set with suspect parser signatures gives $[-1.24,19.02]$. These are sensitivity ranges. Neither the text check nor the archived bit establishes semantic correctness (Appendix~\ref{ap:parser}).
