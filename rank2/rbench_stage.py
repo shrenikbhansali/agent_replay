@@ -50,7 +50,7 @@ def stage():
             parts=m.name.split('/')
             assert parts[0]=='bench-release' and all(x not in ('','..','.') for x in parts)
             suite=parts[1]
-            if len(parts)!=4 or not m.name.endswith('.json'):
+            if len(parts)<4 or not m.name.endswith('.json'):
                 log['skip']['layout']+=1
                 continue
             log['inventory'].setdefault(suite,dict(n=0,bytes=0))
@@ -64,10 +64,11 @@ def stage():
             assert len(b)==m.size
             with path.open('xb') as f:f.write(b)
             info=screen(b)
-            info['sha']=sha(path);info['model']=parts[2];info['suite']=suite
+            info['sha']=sha(path);info['model']=parts[-2];info['split']='/'.join(parts[2:-2]);info['suite']=suite
             log['files'][str(path.relative_to(base))]=info
     print('inventory',[(k,x['n']) for k,x in log['inventory'].items()])
     print('shapes',Counter(v['shape'] for v in log['files'].values()))
+    assert log['files'] and len(log['inventory'])>10
     save(base/'rbench_stage.json',log)
     print('PASS',len(log['files']),sum(x['n'] for x in log['inventory'].values()))
 if __name__=='__main__':stage()
