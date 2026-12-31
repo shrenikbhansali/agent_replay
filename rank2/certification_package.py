@@ -7,6 +7,7 @@ src=root/'reviews/rank2/artifacts'
 base=src/'draft-v2.zip'
 
 def package(name):
+    if name!='draft-v5':raise ValueError('For v4 use the packaging code and source at 9446f8b4')
     files={}
     with zipfile.ZipFile(base) as z:
         for p in z.namelist():
@@ -15,13 +16,13 @@ def package(name):
     def add(p):
         assert not p.startswith(('/','.')) and '..' not in p.split('/')
         files[p]=(root/p).read_bytes()
-    paper='paper/ranking-certification'+('' if name=='draft-v4' else '-final')
+    paper='paper/ranking-certification-final'
     for p in (root/paper).iterdir():
         if p.is_file() and p.suffix in {'.py','.bib','.tex','.pdf','.sh'}:
             add(str(p.relative_to(root)))
     for k in json.loads((root/paper/'build/inputs.json').read_bytes()):add(k)
     for k in ('verify_gpqa.py','verify_joint.py','verify_sixteen.py','test_verify_joint.py',
-              'check_printed.py'):
+              'verify_three.py','reader.py','check_printed.py'):
         add('rank2/'+k)
     for k in ('gpqa_certificate','gpqa_replay','verify_joint','verified_sixteen','sixteen_ordinals',
               'ppe_dev','check_opponent','opponent_assess','half_lead'):
@@ -31,23 +32,42 @@ def package(name):
     for lp,rows in report['directions'].items():
         for k,d in rows.items():
             fn=f'{lp}_{k}.json'
-            p=(root/'.bench/rank2'/report['job']/fn).read_bytes()
+            with zipfile.ZipFile(src/'draft-v4.zip') as old:
+                p=old.read('rank2/evidence/translation/'+fn)
             assert sha256(p).hexdigest()==d['proof']
             files['rank2/evidence/translation/'+fn]=p
     readme=files['README.md'].decode()
-    files['README.md']=("""# Every Reward Model Ranking from the Same Answers, Twice
+    files['README.md']=("""# Which Reward Model Wins at 32? What Leaderboards Can Certify
+
+## Verification guide
+
+[Read the paper](paper/ranking-certification/paper.pdf) or use the map below to verify a specific result. All commands assume the working directory is the package root. Verify the file digests with `sha256sum -c SHA256SUMS`.
+
+| Manuscript | Check | Expected result |
+|---|---|---|
+| Section 2.1 | `verify_gpqa.py` with `evidence/gpqa_certificate.json` | 13 bases, 132 switches each, zero common shifts, margin 128/2560 |
+| Section 2.2 | `verify_joint.py` | 169 placements, at most 86 changed cells per model, minimum lead 157/6 rows |
+| Figure 1 | `verify_sixteen.py` with `evidence/sixteen_ordinals.json` | 208 unchanged printed entries per completion, opposite leads of 11.5 rows |
+| Section 4.1 | `verify_three.py` | Leader index 1, margin at least 1797/3100 percentage points |
+| Table 1 and Section 6 | `python3 -B -m rank2.release_check` | Grid bounds, 94 masked disclosures, published rubric and prompt checks pass |
+| Translation | `python3 -B -m rank2.check_printed` | All 15 reports agree with the saved aggregate curves |
+| Abstract and tables | `audit.py` as below | Counts, bootstrap comparison, three-column bound, numerical tables and eight-page main body |
+
+The scripts and their evidence files above are relative to `rank2/`. The paper audit is inside the paper directory. With no external data, the last three checks and the saved arithmetic of Section 4.1 work offline. The optimality check assumes the analytic ordering lemma in the appendix. The bootstrap comparison uses saved interval widths. It does not rerun resampling.
+
 
 ## The two rankings
 
-The paper is in paper/ranking-certification. The three checks below use the Python 3.10+ standard library. Run from the package root. Supply an empty private folder as STORE or use the two public files described in [the distribution notes](rank2/verify_gpqa.md) and omit --download.
+The paper is in paper/ranking-certification. The four checks below use the Python 3.10+ standard library. Run from the package root. Supply an empty private folder as STORE or use the two public files described in [the distribution notes](rank2/verify_gpqa.md) and omit --download.
 
 ~~~bash
 python3 -B rank2/verify_gpqa.py STORE --download
 python3 -B rank2/verify_joint.py STORE --within-generator
 python3 -B rank2/verify_sixteen.py STORE
+python3 -B rank2/verify_three.py STORE
 ~~~
 
-The first check rebuilds the legal assignments, common ranking certificate and sharp lead. The second rebuilds the score exchanges from the public inputs, checks their invariants and replays all 169 placements per certificate. The third verifies the two completions behind Figure 1, including all rounding cells, empirical calibration and the opposite leads. No optimizer is used by these checks. For the third check the optional import flag is only for the original conversion of search records. The ordinal certificate is already included.
+The first check rebuilds the legal assignments, common ranking certificate and sharp lead. The second rebuilds the score exchanges from the public inputs, checks their invariants and replays all 169 placements per certificate. The third verifies the two completions behind Figure 1, including all rounding cells, empirical calibration and the opposite leads. The fourth reconstructs the three printed columns from the public data, checks all 32 coefficients and compares the guarantee with the full panel. No optimizer is used by these checks. For the third check the optional import flag is only for the original conversion of search records. The ordinal certificate is already included.
 
 ## Translation and selection
 
