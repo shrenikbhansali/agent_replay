@@ -6,6 +6,7 @@ from rank2 import helm_panel as p,helm_fit as f,helm_assess as h,round_fit as r,
 from rank2.acquire import sha,ROOT
 from rank2.menu import offsets
 from rank2.game_audit import certify
+from rank2 import access_nq as access
 from rank2.identity_aux import compare
 from rank2.mt_eval import choose
 from rank2.encode import sig
@@ -17,7 +18,7 @@ PLAN=ROOT/'prereg/rank2_round_nq.md'
 TAGS={'rm':p.REWARDS,'all':FIELD}
 
 def pins():
-    loc=[p.LOCK,PLAN]+[ROOT/'rank2'/s for s in ('round_nq.py','round_fit.py','rounds.py',
+    loc=[p.LOCK,PLAN,ROOT/'prereg/rank2_access_nq.md',ROOT/'rank2/access_nq.py']+[ROOT/'rank2'/s for s in ('round_nq.py','round_fit.py','rounds.py',
         'rounds_study.md','gap_game.py','game_audit.py','balanced.py','identity_aux.py','encode.py')]
     return {str(k.relative_to(ROOT)):sha(k) for k in loc}
 
@@ -86,9 +87,10 @@ def prediction(a,b,primary,src,frozen=None,starts=12,steps=30,limit=12):
     hist={k:float(100*a.w@x) for k,x in forms.items()}
     cases={k:round_plan(a,b,primary,tags,starts,steps) for k,tags in TAGS.items()}
     objective,data=game(a,b,primary,frozen,limit)
-    table=dict(sealed=True,assessment=b.signature(),pins=src,historical=hist,game=objective,
+    allowing,fixed=access.plan(a,b,primary) if a.y['c'].shape[1]==31 else ({},{})
+    table=dict(admission=allowing,sealed=True,assessment=b.signature(),pins=src,historical=hist,game=objective,
            exact={k:v[0] for k,v in cases.items()})
-    return table,(data,{k:v[1] for k,v in cases.items()})
+    return table,(data,{k:v[1] for k,v in cases.items()},fixed)
 
 def intersection(rows,w,d):
     """Minimum of point estimates and separate lower bounds against each comparator."""
@@ -127,11 +129,12 @@ def evaluate_rounds(b,meta,inputs,w,d):
 
 def result(a,b,primary,meta,inputs,draws=h.DRAWS):
     w,d=h.weights(b.groups,draws=draws)
-    data,cases=inputs
+    data,cases,fixed=inputs
     forms=conditions(a,b,primary)
     donor=h.subset(b,{k:v for k,v in forms.items() if 'cw' in k},
                    np.ones(len(b.index),bool),True,draws)
-    return dict(seed=h.SEED,draws=draws,assessment=b.signature(),
+    more=access.readout(b,meta['admission'],fixed,w,d,intersection) if fixed else {}
+    return dict(admission=more,seed=h.SEED,draws=draws,assessment=b.signature(),
                 game=deployment(b,meta['game'],data,w,d),
                 exact={k:evaluate_rounds(b,meta['exact'][k],t,w,d) for k,t in cases.items()},
                 information=h.columns(forms,w,d),donors=donor)
@@ -174,6 +177,14 @@ def test():
     out=result(a,b,primary,table,inputs,draws=85)
     assert set(lock['historical'])==set(out['information'])
     json.dumps(out,allow_nan=False)
+    a=generate(rng,40,31,'A');b=generate(rng,45,31,'B')
+    y=b.grades;b.grades=None
+    lock=f.forecast(a,b,{})
+    rec,act=access.plan(a,b,lock)
+    b.grades=y
+    views=access.readout(b,rec,act,*h.weights(b.groups,draws=86),intersection)
+    assert len(views)==5 and len(rec['restricted'])==10
+    json.dumps(views,allow_nan=False)
     print('PASS secondary synthetic',len(out['information']))
 if __name__=='__main__':
     if sys.argv[1]=='test':test()
