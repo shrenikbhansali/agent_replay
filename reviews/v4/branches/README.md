@@ -1,5 +1,7 @@
 # Review of the later-token proposal
 
+**[Follow-up on Outstanding Paper criteria and the experimental program](outstanding/README.md)** incorporates the fixed-token measurements and the four-arm pilot design.
+
 31 December 2026 UTC · [Claude Opus 5.5 High](claude.md) · [Codex GPT-6.3 Astra xhigh](codex.md) · [Proposal as reviewed](https://github.com/shrenikbhansali/agent_replay/blob/ade8e23b/notes/V4_CREDIT_NEXT.md) · [Saved paper](../../../paper/safe-submission/README.md)
 
 **Both recommend revising the proposal and running a bounded mechanism test.** Neither recommends promoting the prefix counts to the paper's main contribution or advocating an award on current evidence. Neither scored the manuscript. This round specifically addresses the 315 later decisions in 244 public lists uncovered *after* the [previous direction reviews](../hidden/README.md).
