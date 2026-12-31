@@ -4,7 +4,7 @@ import os,sys,json
 import numpy as np
 from scipy.optimize import linprog
 from scipy import sparse
-from rank2.expansion import (order,token,grade,ROOT,DIR,read,LOCK,TARGET,DRAWS,SEED,SEAL,AUX,
+from rank2.expansion import (order,token,grade,ROOT,DIR,SOURCES,read,LOCK,TARGET,DRAWS,SEED,SEAL,AUX,
     PRIMARY,CLEAN,EXPOSED,Shared,sha,save,aux_grades,proof,obtain,pins)
 from rank2.identity_assess import strata,info
 from rank2.identity_aux import Extended,read_tables,compare
@@ -264,6 +264,26 @@ def tests():
                 for sub in combinations(range(num),r):
                     assert abs(w@(m.labels(np.isin(np.arange(num),sub))-m.start)-(k-r)/num)<EPS
             assert abs(w@(m.labels(np.ones(num,bool))-m.start)+good)<EPS
+    from rank2.identity_data import Table
+    from rank2.identity_fit import decision
+    from rank2.mt_inference import Resampling
+    from dataclasses import replace
+    import tempfile
+    assert len(SOURCES)==3
+    n=23
+    def one(side):
+        ids=np.array([f'{side}_{i}' for i in range(n)])
+        return Table('test','w26',list('ABCDEFGHIJ'),list('abc'),ids,ids,
+          rng.integers(0,5,(n,10,3)).astype(float),rng.integers(0,2,(n,10)).astype(float))
+    a,b=one('past'),one('new');future=replace(b,y=None)
+    lock=decision(a,future)
+    v=Resampling({'key':b},draws=400,seed=237).view(b,b.w)
+    r=evaluate(a,b,lock,prepare(a,future,lock),v)
+    with tempfile.TemporaryDirectory() as tmp:
+        os.environ.update(RANK_PRIVATE=tmp,SLURM_JOB_ID='synthetic')
+        record({'key':r},{'all':{'key':1.}},'test',{})
+        z=json.loads((Path(tmp)/'coalition_test.json').read_text())
+        assert z['panels']['key']['statistics']==z['summary']['all']['statistics']
     print('PASS',total,'bounds and 13 sharp examples')
 if __name__=='__main__':
     assert sha(PLAN)==HASH and len(sys.argv)==2 and __debug__
