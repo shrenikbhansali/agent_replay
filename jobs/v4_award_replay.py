@@ -30,3 +30,59 @@ def tasks(node, work, out):
             [f"replay-{label}-{i}" for i in range(4)],
             "cpu",
         )
+    other = out / "controls/combinations"
+    yield node(
+        "combine-fixture",
+        other / "fixture.json",
+        14,
+        "python3 tests/smoke_v4_replay.py",
+        device="cpu",
+    )
+    for stage in ("pilot", "follow"):
+        parents = []
+        for arm in (
+            "live-0",
+            "live-1",
+            "base",
+            "failed-0",
+            "failed-1",
+            "excluded-0",
+            "excluded-1",
+        ):
+            seeds = (
+                (0,)
+                if arm == "base"
+                else ((259201,) if stage == "pilot" else (259202, 259203, 259204))
+            )
+            for seed in seeds:
+                for key in ("qwen3", "o37"):
+                    name = f"{key}-{arm}-{seed}"
+                    job = f"combine-{stage}-{name}"
+                    parents.append(job)
+                    deps = ["combine-fixture"]
+                    if seed:
+                        deps.append("tab-" + name)
+                    if stage == "follow":
+                        deps.append("combine-report-pilot")
+                    spec = node(
+                        job,
+                        other / stage / name / "complete.json",
+                        16 if stage == "pilot" else 27,
+                        f"python3 -m v4.recombine {stage} {key} {arm} {seed}",
+                        deps,
+                        "h100" if key == "qwen3" else "h200",
+                    )
+                    if stage == "follow":
+                        spec["gate"] = [
+                            "runs/v4/award/controls/combinations/pilot.json",
+                            "expand",
+                        ]
+                    yield spec
+        yield node(
+            "combine-report-" + stage,
+            other / f"{stage}.json",
+            15,
+            f"python3 -m v4.recombine_report {stage}",
+            parents,
+            "cpu",
+        )
