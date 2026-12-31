@@ -1,5 +1,7 @@
 # ACL v4 · Live campaign log
 
+**Paper 1 submission choice** · [Draft D, frozen at `safe-submission`](paper/safe-submission/README.md). Keep new experiments and revisions separate until a manuscript meets the replacement criteria.
+
 [Research plan](PAPER_V4_PLAN.md) · [Prior evidence](paper/v3/README.md) · [Slurm receipts](results/v4/jobs.csv) · [Frozen forecasts](prereg/v4_forecasts.md)
 
 **Worktree** `/storage/ice1/7/0/sbhansali8/auto/research-acl-v4` on branch `acl-v4`. Use ICE coe-gpu for H100 and H200 jobs. The original worktree holds shared input artifacts. The code reads allocated development files only. Generated answers, model weights, adapters and evaluations linked to source items stay local. Git contains code, protocols, aggregate reports and digests. The numerical study's review supplement can additionally include shuffled grade vectors with paired binary outcomes and rounded probabilities, with the mapping and source order kept private. No prompts, individual answers, benchmark texts, actual token sequences or raw predictions accompany the vectors.

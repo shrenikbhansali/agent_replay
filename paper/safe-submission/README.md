@@ -1,8 +1,25 @@
-# Safe submission snapshot
+# Paper 1 · Current ACL submission choice
 
 [**One Token of Training Credit Can Decide When a Model Copies the Wrong Program**](https://github.com/shrenikbhansali/agent_replay/blob/safe-submission/paper/extensions/training.pdf) · [Anonymous review PDF](https://github.com/shrenikbhansali/agent_replay/blob/safe-submission/reviews/v4/extensions/training/anonymous.pdf)
 
-The annotated Git tag [`safe-submission`](https://github.com/shrenikbhansali/agent_replay/tree/safe-submission) points to `64feab97decdc3bf5b275108d692cdf30f954a25`, immediately before the new campaign. The submission candidate is the expanded training manuscript, [D in the four-way comparison](../../reviews/v4/comparison/README.md). The tag includes the other drafts, evidence and reviews.
+**31 December 2026 · We plan to submit the expanded training paper (draft D).** The manuscript is frozen and remains unsubmitted.
+
+## When to replace draft D
+
+Keep D unless a revised manuscript achieves either of these outcomes.
+
+- **Stronger blind reviews.** Claude rises from 3.5 to at least 4/5 overall and Codex stays at 4/5 or higher on the same anonymous PDF. Use each reviewer’s first independent assessment, before any response or discussion.
+- **Outstanding Paper case.** The completed paper and its results earn an explicit recommendation for Outstanding Paper. Predictions about what a proposed experiment might establish do not qualify.
+
+Keep experimental drafts separate. To change the submission choice, record the new PDF, its commit, the reviews and the reason here. Preserve the original `safe-submission` tag.
+
+## Evidence behind the choice
+
+The [blind first reads](../../reviews/v4/extensions/README.md) gave D **4/5 from Codex and 3.5/5 from Claude**. Both [ranked it first among four drafts](../../reviews/v4/comparison/README.md). In the subsequent strategy round, [Claude](../../reviews/v4/outstanding/claude.md#0-bottom-line) and [Codex](../../reviews/v4/outstanding/codex.md#what-already-makes-d-a-clear-oral) each called it a **clear oral**. Neither recommended Outstanding Paper. The [later reviews of new experiments](../../reviews/v4/inheritance/README.md) left the manuscript and its blind scores unchanged.
+
+## Frozen files and recovery
+
+The annotated Git tag [`safe-submission`](https://github.com/shrenikbhansali/agent_replay/tree/safe-submission) points to `64feab97decdc3bf5b275108d692cdf30f954a25`, immediately before the new campaign. The tag includes the other drafts, evidence and reviews.
 
 | File | SHA-256 |
 |---|---|

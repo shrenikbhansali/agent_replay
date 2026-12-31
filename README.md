@@ -1,6 +1,11 @@
 # Continual learning for language model agents
 
-**[Safe submission](paper/safe-submission/README.md)** · [Frozen manuscript](https://github.com/shrenikbhansali/agent_replay/blob/safe-submission/paper/extensions/training.pdf) · [Source snapshot](https://github.com/shrenikbhansali/agent_replay/tree/safe-submission)
+> [!IMPORTANT]
+> **Paper 1 · Current ACL submission choice**
+>
+> [**One Token of Training Credit Can Decide When a Model Copies the Wrong Program**](https://github.com/shrenikbhansali/agent_replay/blob/safe-submission/paper/extensions/training.pdf)
+>
+> Submit draft D unless a revision earns at least 4/5 overall from both blind reviewers or an Outstanding Paper recommendation. [Decision and review record](paper/safe-submission/README.md) · [Frozen source](https://github.com/shrenikbhansali/agent_replay/tree/safe-submission)
 
 **[Outstanding Paper campaign](PAPER_V4_CAMPAIGN.md)** · [Spotlight assessment](reviews/v4/campaign/spotlight/README.md) · [Oral and award assessments](reviews/v4/campaign/README.md) · [Field amendment](prereg/v4_recognition_field.md) · [Fit specification](prereg/v4_recognition.json) · [Grid checker](jobs/v4_recognition_plan.py)
 
@@ -8,9 +13,9 @@
 
 **[Earlier collection design](PAPER_V4_COLLECTION.md)** · [Design reviews](reviews/v4/collection/README.md) · [Fit matrix and dataset revisions](prereg/v4_collection.json) · [Scientific rationale](PAPER_V4_OUTSTANDING.md) · [Strategy memos and new analysis](reviews/v4/outstanding/README.md)
 
-**Active original manuscripts** · [One Token of Training Credit](paper/one-token/branch.pdf) · [Every Ranking from the Same Answers](paper/every-ranking/matching.pdf)
+**Earlier original manuscripts** · [One Token of Training Credit](paper/one-token/branch.pdf) · [Every Ranking from the Same Answers](paper/every-ranking/matching.pdf)
 
-**Working editions with later evidence** · [Training](paper/extensions/training.pdf) · [Evaluation](paper/extensions/ranking.pdf) · [Results, interpretation and next experiments](paper/extensions/README.md)
+**Expanded manuscripts** · [Training](paper/extensions/training.pdf) · [Evaluation](paper/extensions/ranking.pdf) · [Results, interpretation and next experiments](paper/extensions/README.md)
 
 **Other papers on `acl-v4`** · [Unseen order](paper/implicit/implicit.pdf) · [Auditing labels from weights](paper/trace/trace.pdf) · [Copying wrong answers](paper/credit/credit.pdf) · [Solver replacement](paper/v4/allocation.pdf)
 
@@ -34,6 +39,6 @@
 | What Does Replay Teach an Agent to Rely On? | [Original ACL draft](paper/replay/replay.pdf) | [Research guide](directions/replay-calibration/README.md) · [Confirmation report](notes/919_confirmatory_results.md) |
 | Identical Answers, Different Mistakes | [Second ACL draft](paper/verified/verified.pdf) | [Research guide](directions/verified-successes/README.md) · [Interactive viewer](paper/verified/reader/explore.html) |
 
-The current paper tests how choosing among correct training answers changes the benefit of a solver upgrade. The [earlier Antigravity handoff](ANTIGRAVITY_START_HERE.md) and [selection study](directions/assisted-practice/WAVE7.md) document the path to the first selection draft. See [earlier work](directions/earlier/README.md) for successor learning, agent memory, skill learning and previous trial designs.
+The V3 paper tests how choosing among correct training answers changes the benefit of a solver upgrade. The [earlier Antigravity handoff](ANTIGRAVITY_START_HERE.md) and [selection study](directions/assisted-practice/WAVE7.md) document the path to the first selection draft. See [earlier work](directions/earlier/README.md) for successor learning, agent memory, skill learning and previous trial designs.
 
 The working tree contains internal data and analysis. Follow the [evaluation boundaries](directions/README.md#data-boundaries) when resuming. The dated copies in [the direction folders](directions/) preserve the current writing and point back to the original study records.

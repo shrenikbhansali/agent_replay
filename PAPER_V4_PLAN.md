@@ -1,5 +1,7 @@
 # ACL v4 research plan · Can today’s evaluations tell us which solver to upgrade?
 
+**31 December 2026 · [Paper 1 submission decision](paper/safe-submission/README.md)**. Draft D remains the paper to submit. Evaluate any successor against the pinned review criteria. [Latest evidence and next experiments](reviews/v4/inheritance/README.md)
+
 **27 December 2026 · Branch `acl-v4` · Active · [Campaign log and evidence](CAMPAIGN_V4.md)**
 
 [Two reviews of v3](reviews/v3/README.md) · [V3 manuscript](paper/v3/upgrade.pdf) · [Evidence guide](paper/v3/README.md) · [Prior plan](PAPER_V3_PLAN.md) · [Campaign ledger](RESULTS_LEDGER.md)

@@ -1,5 +1,7 @@
 # What can change while every answer stays the same?
 
+**Paper 1 submission choice** · The expanded training paper below is [draft D, pinned with its reviews and replacement criteria](../safe-submission/README.md).
+
 **29 December 2026 · Two working editions on `acl-v4`**
 
 **[Next revision and experimental priorities](../../PAPER_V4_OUTSTANDING.md)** · [Post-review evidence and strategy memos](../../reviews/v4/outstanding/README.md). Both reviewers recommend bringing the inference-time exchange and the symmetric control into the training paper’s main text. Keep the editions below as reviewed.
