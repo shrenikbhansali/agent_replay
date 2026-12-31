@@ -223,3 +223,33 @@ def tasks(node, work, out):
         final,
         "cpu",
     )
+    labs = out / "teacher/numbering"
+    yield node(
+        "labels-check",
+        labs / "fixture.json",
+        13,
+        "python3 -B tests/smoke_v4_replay_labels.py",
+        ["replay-support-math"],
+        "cpu",
+    )
+    for domain in ("math", "code"):
+        parents = []
+        for j in range(4):
+            name = f"labels-{domain}-{j}"
+            parents.append(name)
+            yield node(
+                name,
+                labs / f"{domain}-{j}.json",
+                46 if domain == "math" else 26,
+                f"python3 -m v4.replay_labels {domain} {j}",
+                ["labels-check", "replay-support-" + domain],
+                "h200",
+            )
+        yield node(
+            "labels-report-" + domain,
+            labs / f"report-{domain}.json",
+            18,
+            f"python3 -m v4.replay_labels report {domain}",
+            parents,
+            "cpu",
+        )
