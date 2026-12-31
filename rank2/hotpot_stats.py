@@ -37,9 +37,9 @@ class Cluster:
                        equal_component=float(a),p=float(v))
                 for k,m,s,a,v in zip(d,mean,se,equal,p)}
 
-    def interval(self,d,draws=DRAWS):
+    def interval(self,d,draws=DRAWS,seed=SEED):
         S=self.totals(d)
-        rng=np.random.default_rng(SEED)
+        rng=np.random.default_rng(seed)
         out=np.empty((draws,len(d)))
         q=np.full(self.g,1/self.g)
         for start in range(0,draws,128):
