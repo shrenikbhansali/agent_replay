@@ -90,6 +90,10 @@ class Awards(unittest.TestCase):
         graph = {j["tag"]: j for j in q.plan()}
         self.assertEqual(len(graph["award-func-report"]["parents"]), 18)
         for d in ("math", "code"):
+            self.assertEqual(
+                graph["award-cheap-" + d]["parents"],
+                ["award-panel-" + d, "award-replay-support-" + d],
+            )
             parents = graph["award-labels-report-" + d]["parents"]
             self.assertEqual(len(parents), 4)
             for job in parents:

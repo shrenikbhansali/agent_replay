@@ -253,3 +253,12 @@ def tasks(node, work, out):
             parents,
             "cpu",
         )
+    for domain in ("math", "code"):
+        yield node(
+            "cheap-" + domain,
+            out / "teacher" / f"cheap-{domain}.json",
+            16,
+            f"python3 -m v4.replay_baselines {domain}",
+            ["panel-" + domain, "replay-support-" + domain],
+            "cpu",
+        )

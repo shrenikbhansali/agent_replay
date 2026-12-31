@@ -203,6 +203,7 @@ def main():
     for d in ("math", "code"):
         for tag, file in (
             ("panel-" + d, "panel-" + d),
+            ("cheap-" + d, "cheap-" + d),
             ("replay-support-" + d, "support-" + d),
             ("transfer-admit-" + d, "students/" + d),
             ("transfer-report-" + d, "students/report-" + d),
