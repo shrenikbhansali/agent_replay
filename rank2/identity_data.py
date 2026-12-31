@@ -36,7 +36,7 @@ class Table:
         n,t,j=self.scores.shape
         assert self.ids.shape==self.groups.shape==(n,)
         assert len(set(self.ids))==n and t==len(self.systems) and j==len(self.judges)
-        assert n>=2 and t>=8 and j>=2 and np.isfinite(self.scores).all()
+        assert n>=1 and t>=8 and j>=2 and np.isfinite(self.scores).all()
         if self.y is not None:
             assert self.y.shape==(n,t) and np.isfinite(self.y).all() and self.y.min()>=0 and self.y.max()<=1
     @property
@@ -53,6 +53,7 @@ class Table:
 
 def check(a,b):
     assert (a.name,a.systems,a.judges,a.task)==(b.name,b.systems,b.judges,b.task)
+    assert min(len(set(a.groups)),len(set(b.groups)))>=2
     assert a.y is not None and not set(a.ids)&set(b.ids) and not set(a.groups)&set(b.groups)
 
 def w26(assess=False):
