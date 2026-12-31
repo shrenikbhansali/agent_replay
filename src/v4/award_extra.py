@@ -53,13 +53,34 @@ def main():
     ids = [g for g in order[96:] if selected[g][1][1]]
     assert len(ids) == read(WORK / "taco-check.json")["other_groups_with_refs"]
     groups = ids[:1536]
+    # 8138939 consumed results in order. Its first missing result failed
+    # repeat verification. Exclude any holes between completed workers too.
+    old = set(read(WORK / "restricted/extra-first-pass.json"))
+    observed = [i for i, g in enumerate(groups) if hx(g) in old]
+    assert len(observed) == len(old) == 538
+    first_missing = next(i for i, g in enumerate(groups) if hx(g) not in old)
+    quarantined = {
+        g for g in groups[: max(first_missing, max(observed)) + 1] if hx(g) not in old
+    }
+    assert first_missing >= 480 and len(quarantined) >= 1
 
     def verify(g):
         f = WORK / "restricted" / "extra-checks" / f"{hx(g)}.json"
+        if g in quarantined:
+            return {"first_pass": None, "unstable": True}
         item = selected[g][1]
         sig = hx(item)
         if not f.exists():
-            store(f, dict(sig=sig, result=check(item)))
+            try:
+                result = check(item)
+            except AssertionError as error:
+                tb = error.__traceback__
+                while tb.tb_next:
+                    tb = tb.tb_next
+                if tb.tb_frame.f_code is not check.__code__:
+                    raise
+                result = {"first_pass": None, "unstable": True}
+            store(f, dict(sig=sig, result=result))
         obj = read(f)
         assert obj["sig"] == sig
         return obj["result"]
@@ -71,7 +92,9 @@ def main():
         for j, res in enumerate(pool.map(verify, groups)):
             g = groups[j]
             q, (cases, _) = selected[g]
-            if res["first_pass"] is None:
+            if res.get("unstable"):
+                counts["unstable_or_quarantined"] += 1
+            elif res["first_pass"] is None:
                 counts["not_reproduced"] += 1
             elif len(cases) < 3:
                 counts["too_few_hidden"] += 1
@@ -95,6 +118,9 @@ def main():
         source=sha256_file(Path(__file__)),
         plan=sha256_file(LOCK),
         screened=len(groups),
+        recovery=dict(
+            prior_job=8138939, prior_cache=hx(sorted(old)), excluded=len(quarantined)
+        ),
         counts=dict(counts),
         release=len(rows) == 768,
         order=hx(groups),
