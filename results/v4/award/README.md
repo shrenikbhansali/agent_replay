@@ -1,5 +1,7 @@
 # ICE launch of the Outstanding Paper experiments
 
+**[Latest experiments and interpretation](../../../reviews/v4/conditional/ADVICE.md)** · [Numerical student protocol](../../../prereg/v4_suggestion.md) · [Wording controls](../../../prereg/v4_advice_language.md) · [Current ICE snapshot](launch.json)
+
 **[New experiment plan and review synthesis](../../../reviews/v4/conditional/README.md)** · [Archived evidence](claim-checks.json) · [Completed no-advice study](absence.json) · [Current queue snapshot](launch.json). The later studies add a three-seed grid, a five-seed prediction and a two-teacher test of filtering without ties.
 
 **[Latest student results and research decision](../../../reviews/v4/inheritance/README.md)** · [New no-advice jobs](absence-jobs.json) · [Retrospective checks](fallback.json). The launch notes below describe the earlier state of the campaign.

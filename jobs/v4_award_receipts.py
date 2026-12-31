@@ -151,6 +151,24 @@ def main():
                         == rec["release"]
                     )
                 save(f"suggest-{name}.json", rec)
+        draws = [f"{reader}-{model}" for reader in ("qwen3", "o37")]
+        if all(
+            by_tag.get("award-suggest-draw-" + label) == "complete" for label in draws
+        ):
+
+            def retained(label):
+                record = q.read(q.OUT / f"suggestion/{label}.json")
+                return {
+                    seed: {
+                        arm: {k: spec[k] for k in ("counts", "groups")}
+                        for arm, spec in block.items()
+                    }
+                    for seed, block in record["schedule"].items()
+                }
+
+            left, right = map(retained, draws)
+            assert left == right
+            save(f"suggest-draws-{model}.json", left)
     for reader in ("qwen3", "o37"):
         for source in ("tie", "ms24", "o332"):
             name = f"{reader}-{source}"

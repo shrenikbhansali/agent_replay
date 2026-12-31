@@ -1,5 +1,7 @@
 # What do models learn from correct answers?
 
+**[Student experiments and first teacher result](ADVICE.md)** · Filtering the same GSM8K problems leaves correct advice in 41.55% of Mistral successes and 70.07% of OLMo successes. Only OLMo passes the registered student rule. The two-correct-path study proceeds independently.
+
 31 December 2026 UTC · Paper 1 · [Current submission and replacement criteria](../../../paper/safe-submission/README.md) · [Prior direction reviews](../inheritance/README.md) · [ICE ledger](../../../results/v4/award/launch.json)
 
 This note synthesizes the two strategy memos supplied by the author. Neither is a new blind review. The dates, award lists and ratings in the external memos are unnecessary for deciding between experiments. Draft D remains frozen.
