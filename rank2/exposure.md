@@ -97,6 +97,8 @@ Take the dot product with the grade string 0110101101010100 or its reverse. Appl
 
 The four rows are enough for the ranking and scaling statements. The translated version makes the intervention especially stark. Each judge's selected-system frequencies match across layouts and its targeting of questions changes. No statistical sample-size claim follows from these finite constructions.
 
+**Above-chance variant.** Mix the translated example equally with 64 easy items. On each, have both judges rank the passing set \(\{0,1,2,3,4,5,8,e\}\) above the rest, with the same strict order, and translate this construction evenly over the 16 names. The set meets every group in both layouts. Now each judge ranks a correct answer over an incorrect one 75% of the time, every system still has mean 50%, full accuracy is 75%, the two layouts yield 81.25% and 68.75% for A and the reverse for B, and uniform-four accuracy is \(19/26\). The named-pair and winner-share agreements remain exact.
+
 ### Three or two candidates per group
 
 For \(q=3\) there are nine systems in twelve triples. The exact diameter is \(1/6\), allowing opposite scaling gains of \(1/12\) and opposite judge advantages of \(1/6\). Here is a smaller check using coordinates in \(\mathbb F_3\), with name \(3y+x\). Use all lines in D, permute by \(\sigma=(1\ 4)(2\ 5)(7\ 3)\) for E, take \(\rho=(0,1,2,6,7,8,4,3,5)\) and \(P=\{1,2,4,5\}\). Use the two-item construction above. For \(q=2\) the six groups are precisely all pairs. No layout can change payoff.
@@ -167,5 +169,41 @@ These are feasible since \(l\ge3,\ l/(l-1)\le\mu\le2\) and \(t-s\ge k\), by subs
 {\binom{s}{n}\binom{t-s}{k-n}},
 \]
 where \(c_j\) marks band membership, \(h_j,l_j\) count **lower-ranked** names inside and outside it, and infeasible binomials vanish. This takes a single reverse pass per count and needs no menu enumeration.
+
+## 6. Exact layout variance and transfer from history
+
+For \(t=16,k=4\), let \(f,g\) be arbitrary real payoffs indexed by the \(N=1820\) four-name menus. They can be history and assessment averages of a fixed judge or two contrasts. In the same coordinate system, let \(F,G\) denote their means on the 20 groups of one common uniform random permutation of the affine plane. Let \(W_j f\) give the sums of \(f\) over menus containing each fixed \(j\)-subset, including \(W_4=I\). Write \(h_f,h_g\) for residuals after projection off the span of all pair indicators. This span contains constants and singleton indicators.
+
+**Exact covariance.**
+\[
+\boxed{\operatorname{Cov}(F,G)=
+\frac{154\langle h_f,h_g\rangle+
+ 8\langle W_3h_f,W_3h_g\rangle}{3300N}.}
+\tag{5}
+\]
+Inner products are sums. This gives the useful bounds
+\[
+\frac{7}{150}\operatorname{mean}(h_f^2)
+\le \operatorname{Var} F
+\le\frac{39}{550}\operatorname{mean}(h_f^2).
+\tag{6}
+\]
+Both constants are sharp over arbitrary menu payoffs. This quantifies the immunity result. Variation that survives removing all pair and singleton effects leads to a comparably scaled schedule sensitivity.
+
+*Proof.* The deleted components have fixed schedule means. Given one uniformly random group in a uniformly relabeled plane, of the twenty groups one is itself, three are disjoint and sixteen intersect it once. The corresponding categories have \(1,495,880\) possible menus, respectively, by direct counting. Within each category symmetry makes the other group uniform. Let \(R_i\) be the sum of \(h_f(S)h_g(T)\) over ordered menu pairs with intersection size \(i\). Then
+\[
+20N\operatorname{Cov}(F,G)=R_4+3R_0/495+16R_1/880.
+\]
+Writing \(M_j=\langle W_jh_f,W_jh_g\rangle=\sum_i\binom ijR_i\), the first three \(M_0,M_1,M_2\) vanish. Binomial inversion gives \(R_4=M_4,\ R_1=3M_3-4M_4,\ R_0=M_4-M_3\), proving (5). Alternatively for centered inputs without projection the numerator uses \(154M_4+8M_3-5M_2+2M_1\).
+
+The triple loads \(v=W_3h_f\) sum to zero over triples containing any pair, since each quartet containing that pair contributes twice. Then \(W_3W_3^\top v=10v\). Its diagonal contributes \(13v\), and the other triples meeting any given triple in a pair contribute \(-3v\). Hence \(\|v\|^2=\langle W_3^\top v,h_f\rangle\le\sqrt{10}\|v\|\|h_f\|\), giving (6). A product of three disjoint differences of membership indicators attains the upper constant. It is orthogonal to pair terms by swapping an untouched pair, and is in the triple span by expansion. A product of four such differences attains the lower constant as all its triple sums vanish. For three-name groups in the nine-system plane the analogous coefficient is exactly \(1/8\). Indeed the same count gives \(1/12\) times \(1-2/20+3\cdot9/45\).
+
+For a centered \(f\), the coefficients of the pair projection in the executable are \(c_{ij}=((W_2f)_{ij}-12(C_i+C_j))/66\), \(C_i=(W_1 f)_i/78\). The pair Gram matrix has entries \(91,13,1\) for identical, intersecting and disjoint pairs. Summing the equations first over all pairs, then over each star, gives \(\sum c_{ij}=0\), \(\sum_{j\ne i}c_{ij}=C_i\) and the formula above.
+
+**Implications.** A nonzero layout SD \(\sigma\) guarantees a gap of at least \(2\sigma\) between some layouts. For winner payoffs in fractions write \(\tau=1/4\), \(\bar F=E F\), and define \(a=\bar F-\min F,\ b=\max F-\bar F\). Then \(a+b\le\tau\) and \(ab\ge\sigma^2\) by averaging \((F-\min F)(\max F-F)\ge0\). Hence both \(a,b\) are at least \((\tau-\sqrt{\tau^2-4\sigma^2})/2\). A full-roster utility strictly closer than that to the uniform-quartet mean certifies existence of opposite scaling signs. These statements concern the finite table being analyzed.
+
+For a simple history-only rule draw two independent layouts and deploy the first with probability \(1/2+(F_1-F_2)/(2B)\), where \(B\) is any known upper bound on historical layout differences. Use the second otherwise. Deployment's expected improvement over a random layout is **exactly** \(\operatorname{Cov}(F,G)/B\), by expanding the expectation of \((F_1-F_2)(G_1-G_2)/(2B)\). For payoffs on a 100-point scale \(B=25\) suffices, and 50 for differences of two judges. Identity labels must be aligned across history and assessment. A positive covariance predicts benefit for this specific randomized rule. It need not predict success of a deterministic extreme search.
+
+**Implementation.** In [exposure.py](exposure.py), layout_covariance and layout_variance take vectors in lexicographic order on the 1,820 groups. The results are analytic population moments evaluated in double precision. For per-item variances sort grades by each item's fixed judge order first. Random layout symmetry makes names irrelevant for a single item's variance. The first two ranks have fixed mass, ranks after 13 never win, and centering the remaining grades on rank 13 leaves a fixed ten-dimensional quadratic form. The item_variances helper evaluates it without grouping repeated grade words. For a whole panel compute variance from its weighted mean menu vector. Averaging individual variances loses cross-item covariance. The item_covariances helper keeps names aligned to compare individual outcomes with a fixed menu vector.
 
 These constructions prove sharpness in the stated regimes. Equation (2) is only asserted as an upper bound for remaining sizes. The finite calculations are reproduced with `python3 -B -m rank2.exposure` from the ranking checkout, using no external inputs.
