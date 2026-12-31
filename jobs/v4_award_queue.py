@@ -175,7 +175,7 @@ def submit(tag, device, minutes, cmd, delay=0):
     if tag.startswith("award-tick-"):
         env["V4_LOCAL"] = "no"
         if delay:
-            env["SBATCH_BEGIN"] = f"now+{delay}minutes"
+            opts += ["--begin-minutes", str(delay)]
         opts += ["--mem", "2", "--cpus", "1"]
     try:
         job = subprocess.check_output(

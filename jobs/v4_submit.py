@@ -14,6 +14,7 @@ p.add_argument("--cpus", type=int, default=6)
 p.add_argument("--mem", type=int, default=48)
 p.add_argument("--gpu", choices=["h100", "h200"])
 p.add_argument("--after")
+p.add_argument("--begin-minutes", type=int)
 p.add_argument("--exclude", default=os.environ.get("V4_EXCLUDE") or None)
 p.add_argument("tag")
 p.add_argument("minutes", type=int)
@@ -49,6 +50,9 @@ if not a.cpu:
     cmd.append("--gres=gpu:" + (a.gpu + ":" if a.gpu else "") + "1")
 if a.exclude and not a.cpu:
     cmd.append("--exclude=" + a.exclude)
+if a.begin_minutes:
+    assert 0 < a.begin_minutes <= 1440
+    cmd.append(f"--begin=now+{a.begin_minutes}minutes")
 if a.after:
     cmd.extend(["--dependency=afterok:" + a.after, "--kill-on-invalid-dep=yes"])
 cmd.extend(["jobs/v4_ice.sh", *a.command])
