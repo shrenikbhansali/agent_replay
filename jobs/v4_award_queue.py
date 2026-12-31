@@ -18,7 +18,7 @@ OUT = ROOT / "runs/v4/award"
 SEEDS = (258101, 258102, 258103)
 STUDENTS = ("qwen3", "o37")
 BAD = "atl1-1-03-011-13-0,atl1-1-03-014-16-0"
-MAX_TICKS = 160
+MAX_TICKS = 360
 LIMIT = 50
 
 
@@ -208,6 +208,10 @@ def classify(graph, hist, states, active):
             state = "stopped"
         elif any(p != "complete" for p in parents):
             state = "waiting"
+        elif any(not (ROOT / p).exists() for p in spec.get("external", [])):
+            state = "waiting"
+        elif any(not read(ROOT / p)[field] for p, field in spec.get("checks", [])):
+            state = "stopped"
         elif "gate" in spec and not read(ROOT / spec["gate"][0])[spec["gate"][1]]:
             state = "stopped"
         elif last == "NEW":
@@ -252,7 +256,8 @@ def dispatch(step=None):
             return
         hist = history()
         graph = list(plan())
-        outcome = classify(graph, hist, status(hist), active)
+        states = status(hist)
+        outcome = classify(graph, hist, states, active)
         print("queue", used, "tasks", dict(Counter(outcome.values())), flush=True)
         for tag, state in outcome.items():
             if state in ("failed", "retry", "ready"):
@@ -279,7 +284,18 @@ def dispatch(step=None):
         )
         free = LIMIT - used - 1
         issued = {}
-        for spec in graph:
+
+        def priority(spec):
+            tag = spec["tag"]
+            if outcome[tag] == "retry" or spec["device"] == "cpu":
+                return 0
+            if tag.startswith(("award-scr-", "award-alt-", "award-j-", "award-draw-")):
+                return 1
+            if tag.startswith("award-mix-"):
+                return 2
+            return 3
+
+        for spec in sorted(graph, key=priority):
             tag = spec["tag"]
             if free <= 0:
                 break
