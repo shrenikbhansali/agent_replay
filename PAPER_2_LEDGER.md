@@ -2,7 +2,7 @@
 
 ## Restart
 
-Start 2026-12-31 09:30 UTC. Checkpoint 2026-12-31 21:30 UTC. Deadline 2027-01-01 09:30 UTC. At 12:42 UTC remain 20h48 and 8h48 to checkpoint. Keep original clock. acl-v4-ranking, base 605dc42a7ae5ff061a607a836d00cb5c0495a9b3. [Status](PAPER_2_STATUS.md). Draft v2 95522879, Codex 4 Claude 3.5. Exact optimum 11 vs 10 at T=64 even with rounded F1. 246/247 missing budgets certified in one published comparison. All rank2 jobs through 8142480 reconciled. Selection and numerical forecasts locked. Before WMT24/25 assessment, investigate extreme WMT25 en-bho selection anomalies and preregister mechanisms. Never change the primary. Preserve both reviewed versions. Independent audits of statistical rates and label costs underway. Keep private data and earlier paper untouched.
+Start 2026-12-31 09:30 UTC. Checkpoint 2026-12-31 21:30 UTC. Deadline 2027-01-01 09:30 UTC. At 12:57 UTC remain 20h33 and 8h33 to checkpoint. Keep original clock. acl-v4-ranking, base 605dc42a7ae5ff061a607a836d00cb5c0495a9b3. [Status](PAPER_2_STATUS.md). Draft v2 95522879, Codex 4 Claude 3.5. All rank2 jobs through 8142634 reconciled. WMT main, forecast, omission and imputation decisions frozen. Excluding Shy from Bhojpuri selection leaves Pair vulnerable in 62.5% of refits. Additional human-label design registered 8eeaaaa9. Next test pivotal sampling and run selection-frequency lock before any numerical assessment. Keep the primary unchanged and preserve both reviewed versions. WMT 2024–25 assessment still sealed. No scheduling blocker. Keep private data and Paper 1 untouched.
 
 ## 2026-12-31
 
