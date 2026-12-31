@@ -21,7 +21,7 @@ def escape(t):
 def key(d,i,src,docs):
     return docs[i].split()[1],norm(src[i])
 
-def join(data):
+def join(data,callback=None):
     rows=defaultdict(list)
     for d in data:
         src=strings(d,f'sources/{d.lp}.txt');docs=strings(d,f'documents/{d.lp}.docs')
@@ -63,6 +63,7 @@ def join(data):
                 g['same_ratings']+=int(sorted(v)==sorted(b))
                 g['same_sum']+=int(sum(v)==sum(b))
                 p,q=[r.get('annotator') for r in rec]
+                if callback is not None:callback(d,i,j,p,q)
                 g['same_id']+=int(p==q and p is not None)
                 g['both_id']+=int(None not in (p,q))
                 if s=='Shy':
