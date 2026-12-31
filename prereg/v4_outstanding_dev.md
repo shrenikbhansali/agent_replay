@@ -1,0 +1,15 @@
+# Fresh collection and development screen
+
+31 December 2026 UTC · [Motivation and later stages](../reviews/v4/branches/outstanding/README.md)
+
+This study explores whether the order effect exists outside the earlier lists. It runs alongside the unchanged split pilot. Its results may guide a later registration. No protected test, confirmation training groups or historical D0 panel enters this screen.
+
+## Enrollment fixed before outcomes
+
+- Reconstruct the existing overlap registry and use only the 1,452 **unallocated** numeric MATH training groups. Require the saved group and registry hashes. Exclude previously studied and test-linked groups. Use a new hash order, the first 650 groups for training, the remaining 802 for development. The proposed 15% pool would not support the comparison. Use every unallocated numeric group to maximize support. No group crosses sides.
+- Use two independent four-proposal lists per group. Each draw uses Granite 3.3 8B Instruct with its existing concise numerical prompt, temperature 0.7, top-p 0.95 and 512 tokens. Llama 3.1 weights are absent on this worktree. Hold out other proposer families for transfer. This is a new research collection. No claim about the original GenSelect training procedure.
+- Mistral Small 24B chooses among the four original replies without seeing grades. Compare normalized log probabilities of the four index strings including termination, take the argmax. Use exact rational equality of the last boxed value, count malformed and capped proposals as failed. Train on every accepted choice, retaining ties at natural frequency. Log all rejections. Do not choose rows using student behavior.
+- Diagnostic panel is the first sole-passer list per development group, in prespecified draw order. No collector filtering. Move that answer first and last while preserving the other candidates' relative order. Retain the first list per problem separately for natural accuracy including all failures. Count groups once per estimand.
+- The aspirational 600 distinct conflicts may be unattainable. Measure actual support and precision before training. The independent draws are for coverage only. A small diagnostic is exploratory and cannot graduate itself to confirmation. Training goes forward only with at least 128 accepted choices, 40 ties with distinct passing texts, 120 unique conflicts and a prospective sensitivity check for a large effect. No supplementary test sampling.
+- For code, use fresh standard-input APPS training groups only. Exclude historical references, prior development, cross-test groups and the 32 already audited calibration cases. In isolated CPU jobs replay up to twelve published reference solutions. Require repeatable exact execution on the hidden cases under the existing grader. Report denominators and failures, store hidden keys separately. This is a reliability and support check. Exclude unresolved questions from the eligible sampling frame before generating proposals.
+- All raw materials, individual grades and adapter weights stay in private scratch. Commit aggregate reports only. Official tests and original confirmation cohorts stay closed.
