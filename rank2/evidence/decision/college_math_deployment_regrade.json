@@ -1,0 +1,170 @@
+{
+  "by_judge": {
+    "AceMath-72b": {
+      "agreement_given_coverage": 1.0,
+      "coverage": 0.1707289863763517,
+      "fail_to_pass": 0.0,
+      "hybrid": 0.4902593403317084,
+      "known_fail_mass": 0.00494784037523211,
+      "known_pass_mass": 0.1657811460011196,
+      "lower": 0.1657811460011196,
+      "pass_to_fail": 0.0,
+      "released": 0.4902593403317084,
+      "upper": 0.9950521596247678
+    },
+    "AceMath-7b": {
+      "agreement_given_coverage": 1.0,
+      "coverage": 0.16682865489854906,
+      "fail_to_pass": 0.0,
+      "hybrid": 0.4856287582985095,
+      "known_fail_mass": 0.005267101500270854,
+      "known_pass_mass": 0.1615615533982782,
+      "lower": 0.1615615533982782,
+      "pass_to_fail": 0.0,
+      "released": 0.4856287582985095,
+      "upper": 0.9947328984997292
+    },
+    "l1": {
+      "agreement_given_coverage": 1.0,
+      "coverage": 0.1697749770324836,
+      "fail_to_pass": 0.0,
+      "hybrid": 0.46507251618173856,
+      "known_fail_mass": 0.009531852704544685,
+      "known_pass_mass": 0.1602431243279389,
+      "lower": 0.1602431243279389,
+      "pass_to_fail": 0.0,
+      "released": 0.46507251618173856,
+      "upper": 0.9904681472954553
+    },
+    "q17": {
+      "agreement_given_coverage": 1.0,
+      "coverage": 0.17102830269026228,
+      "fail_to_pass": 0.0,
+      "hybrid": 0.47574229865836504,
+      "known_fail_mass": 0.010732177568926998,
+      "known_pass_mass": 0.16029612512133526,
+      "lower": 0.16029612512133526,
+      "pass_to_fail": 0.0,
+      "released": 0.47574229865836504,
+      "upper": 0.989267822431073
+    }
+  },
+  "cached_sha256": "c9fbdb10a61f6e595676498ae4be61e89bbf60fc24db64a6fe1a17ac152823d9",
+  "code": "4295f58d304439fffce761672f32c86d21810927c98d80ec7c019727c2af3725",
+  "complete_prompts": 0,
+  "covered_prompts": 202,
+  "covered_slots": 8511,
+  "format": "terminal-scalar-v1",
+  "k": 8,
+  "paired_counts": {
+    "0_to_0": 772,
+    "0_to_1": 3,
+    "1_to_0": 0,
+    "1_to_1": 7736
+  },
+  "panel_sha256": "dce8163f78687af7257a21526e710e66fd9e86d2b4c231499f53d524b7e49c28",
+  "part": "deployment",
+  "plan": "75438568fa3b968a1022256f19a7b4afb28acd3b019adfba57fdc52ab8c4e61e",
+  "primary": {
+    "bound_width": 0.1626941405801603,
+    "budget": 192,
+    "contrast": "halveearly-halvepair",
+    "deployment_bootstrap": {
+      "reps": 4096,
+      "seed": 6102481
+    },
+    "estimate": {
+      "hybrid": {
+        "conditional_p95": [
+          -0.0037348114544888972,
+          -0.0013690773026831273
+        ],
+        "value": -0.002545183201021151
+      },
+      "lower": {
+        "conditional_p95": [
+          -0.08460106200809867,
+          -0.07972227945841809
+        ],
+        "value": -0.08219578874423714
+      },
+      "released": {
+        "conditional_p95": [
+          -0.0037348114544888972,
+          -0.0013690773026831273
+        ],
+        "value": -0.002545183201021151
+      },
+      "shift": {
+        "conditional_p95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "upper": {
+        "conditional_p95": [
+          0.07781976358152631,
+          0.08309498117970862
+        ],
+        "value": 0.08049835183592316
+      }
+    },
+    "main_sha256": "e3125e8f402f651733bb54e4a2c381fe3d2d74041ca5735f9464d8136fa95aa0",
+    "policies": {
+      "halveearly": {
+        "agreement_given_coverage": 1.0,
+        "coverage": 0.1696824247328704,
+        "fail_to_pass": 0.0,
+        "hybrid": 0.4841208049397055,
+        "known_fail_mass": 0.006663196441925622,
+        "known_pass_mass": 0.16301922829094478,
+        "lower": 0.16301922829094478,
+        "pass_to_fail": 0.0,
+        "released": 0.4841208049397055,
+        "upper": 0.9933368035580743
+      },
+      "halvepair": {
+        "agreement_given_coverage": 1.0,
+        "coverage": 0.17005580291019703,
+        "fail_to_pass": 0.0,
+        "hybrid": 0.4866659881407267,
+        "known_fail_mass": 0.0060011670764319736,
+        "known_pass_mass": 0.16405463583376506,
+        "lower": 0.16405463583376506,
+        "pass_to_fail": 0.0,
+        "released": 0.4866659881407267,
+        "upper": 0.993998832923568
+      }
+    },
+    "unknown_distinct_texts": 58137,
+    "unknown_flips_to_zero": 113
+  },
+  "private_sha256": "2781bd18dfc8ca054932318f6871142e5880f7da92e00db6d65dbd7b46558058",
+  "prompts": 1043,
+  "reasons": {
+    "ambiguous_context": 1033,
+    "box": 6051,
+    "multiple_markers": 1024,
+    "near_match": 135,
+    "phrase": 2460,
+    "unsupported_format": 449,
+    "unsupported_gold": 53824,
+    "unsupported_terminal": 1776
+  },
+  "slot_rates": {
+    "agreement_given_coverage": 0.9996475149806134,
+    "coverage": 0.12750179769894535,
+    "fail_to_pass": 4.49424736337488e-05,
+    "hybrid": 0.3933515100671141,
+    "known_fail_mass": 0.011565196548418024,
+    "known_pass_mass": 0.11593660115052733,
+    "lower": 0.11593660115052733,
+    "pass_to_fail": 0.0,
+    "released": 0.39330656759348037,
+    "upper": 0.988434803451582
+  },
+  "slots": 66752,
+  "supported_keys": 202,
+  "task": "college_math"
+}
