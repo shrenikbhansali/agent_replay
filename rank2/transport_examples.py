@@ -444,6 +444,57 @@ class TransportTests(unittest.TestCase):
                     self.assertEqual(tv(diff, [0] * t),
                                      Q(1, peak * comb(t, m)) if k == m else 0)
 
+    def test_scalar_offset_chain(self):
+        """Every possible three-set order with the required exit property."""
+        def before(a, b):
+            return a == b or max(a - b) < min(b - a)
+
+        for t in range(2, 7):
+            for g in range(1, t):
+                choices = list(map(frozenset, combinations(range(t), g)))
+                for a, b in permutations(choices, 2):
+                    if not before(a, b):
+                        continue
+                    c = max(a - b)
+                    energy = sum(b) - sum(a)
+                    order = sorted(range(t), key=lambda s: (
+                        s not in a, abs(2 * s - 2 * c - 1) * (-1 if s in a else 1)))
+                    for active in choices:
+                        if not (before(a, active) and before(active, b)):
+                            continue
+                        h = len(active - a)
+                        twice = sum(abs(2 * s - 2 * c - 1) for s in active ^ a)
+                        self.assertLessEqual(twice, 4 * energy - 2 * h)
+                        loss = sum(x not in active and y in active
+                                   for x, y in combinations(order, 2))
+                        self.assertLessEqual(loss, 4 * energy)
+
+    def test_two_world_block_lower(self):
+        for t, g, k in ((6, 1, 6), (18, 2, 2), (25, 2, 3)):
+            b = t // g
+            group = [s // g + 1 if s < g * b else 0 for s in range(t)]
+            z = [[-(v - i) ** 2 if v else -4 * t for v in group]
+                 for i in range(1, b)]
+            z.append([-4 * t - 1 if v == 1 else -4 * t if v == b else 0
+                      for v in group])
+            panels = []
+            for world in range(2):
+                y = [[int(v == i + world) for v in group] for i in range(1, b)]
+                y.append([int(v != (1 if world == 0 else b)) for v in group])
+                panels.append(y)
+                adjusted = [[a + 2 * world * v for a, v in zip(row, group)]
+                            for row in z]
+                self.assertEqual(distance(y, assign_grades(y, adjusted)),
+                                 Q(world * g, b))
+            self.assertEqual(means(panels[0]), means(panels[1]))
+            exactly = 0
+            for menu in combinations(range(t), k):
+                selected = [group[s] for s in menu]
+                exactly += selected.count(1) == selected.count(2) == 1
+            self.assertEqual(exactly, g * g * comb(t - 2 * g, k - 2))
+            self.assertGreaterEqual(Q(exactly, comb(t, k)),
+                                    Q(g * g * comb(k, 2), 2 * comb(t, 2)))
+
     def test_joint_ceiling_example(self):
         y = [[0, 0, 1, 1], [0, 1, 0, 0]]
         p, q = [4, 3, 2, 1], [1, 4, 3, 2]

@@ -419,6 +419,61 @@ For the resulting finite family, the exact minimax common-ranking regret is a li
 \]
 The first expression subtracts the expected number of two-good pairs from the smaller marginal in each pair. The variance identity follows by integrating the first two factorial moments of the displayed count. Counting only pair conflicts between two independently drawn posterior worlds can be much smaller. With a uniformly random sole good identity, the Bayes inversion count is \((T-1)/2\) while the number of swapped identity pairs between two such draws is at most one.
 
+### Theorem 11. Sharp rates for a scalar calibration family
+
+This is a more practical way to close the small-width gap at arbitrary tolerance. Suppose grades are binary, item weights are arbitrary, and the unknown ordering is within \(D_c\le\eta\) of a strictly ordered member of a **known** family
+\[
+ Z_{is}+\beta b_s ,
+\]
+where the direction \(b\) is given, and only the coefficient \(\beta\) is unknown. An example is a common adjustable weight on a historical system feature. The estimator sees \(Z,b,\mu\) and the row counts. It may output an unrestricted ranking per item. Then there is a deterministic ranking rule common to all widths with
+\[
+ O_k-V_k\le
+ \min\left\{1,\frac{9k(k-1)\eta}{T}\right\}
+ \qquad (2\le k\le T).
+\]
+The worst-case minimax rate is
+\(\Theta(\min\{1,k(k-1)\eta/T\})\)
+uniformly over \(T\ge3,\ k\ge2,\ \eta\ge0\), with the lower bound allowing arbitrary slate policies. This also strengthens the lower bound in (15) at small widths, since the restricted family is a subset of the general model. The upper bound concerns a surrogate close to ordering **all** goods before all bads. Good performance of the best member on one deployment metric by itself is insufficient.
+
+**Screening.** Index systems in increasing order of \(b_s\), and list distinct score orders as \(\beta\) increases. It suffices to sweep pair crossing points, taking one representative of every open interval with strict scores. Restrict to those orders whose assigned-good means \(\mu^\beta\) satisfy \(\|\mu^\beta-\mu\|_1/2\le\eta\). This retains the unknown comparator by \(R_c\le D_c\). Take the earliest and latest survivors. More generally the proof works for any known sequence of offsets such that the increment from any earlier to any later offset is nondecreasing in the same identity order. Only the two extreme survivors will be needed.
+
+**Row rule.** Let \(A,B\) be the top-\(g_i\) sets under the first and last survivors on this item. For any two ordered survivors every identity leaving the top set precedes every identity entering it, because the latter strictly increases its advantage against every exiting identity. Define
+\[
+ d_u=|A\cap[1,u]|-|B\cap[1,u]|,\qquad
+ E_i=\sum_{u=1}^{T-1}d_u
+   =\sum_{s\in B}s-\sum_{s\in A}s .
+\]
+The sequence starts at \(d_0=0\), increases weakly up to a cut \(c\) between the exiting and entering identities, and decreases weakly to \(d_T=0\). If \(A=B\), every intermediate top set equals \(A\) by the nonincreasing prefix counts over survivors. Use any ranking that puts \(A\) first. Otherwise rank the identities of \(A\) first by **decreasing** distance \(a_s=|s-(c+1/2)|\) from the cut, then the other systems by **increasing** distance, with fixed arbitrary tie priority.
+
+**Proof.** Let \(G\) be the top set of any surviving comparator. Its prefix count lies between those of \(A,B\) at every coordinate. Write \(F=A\triangle G\) and \(h=|F|/2\). On every prefix \([1,u]\) for \(u\le c\), at most \(2d_u\) identities are in \(F\). To see this, all exits from \(A\) to \(G\) precede all entries. The number of exits by \(u\) is the largest prefix deficit of \(G\) relative to \(A\) up to \(u\), bounded by \(\max_{v\le u}d_v=d_u\). The number of entries is at most that many. The same argument, from the right, gives \(|F\cap(u,T]|\le2d_u\) for \(u\ge c\). Also \(h\le d_c\) by bounding the largest prefix deficit. Summing the tail counts of the half-integer distances yields
+\[
+ \sum_{s\in F}a_s
+ =h+\sum_{u<c}|F\cap[1,u]|+\sum_{u>c}|F\cap(u,T]|
+ \le h+2(E_i-d_c)\le2E_i-h .
+\]
+The inversion count versus \(G\) of any order putting \(A\) first is the sum of reverse within-\(A\) positions of exiting identities and forward within-complement positions of entering identities, minus \(h\). This follows from the sum-of-good-positions identity above. Each such position in the proposed order is at most \(2a_s+1\), since this many identities at most lie within distance \(a_s\) of the cut. Hence the inversion count is at most \(2\sum_{s\in F}a_s+h\le4E_i\).
+
+Averaging \(E_i\) gives the dot product of identity indices with the difference of the two extreme survivors' system means. The difference sums to zero and its half-\(\ell_1\) norm is at most \(2\eta\), so \(\sum_i\alpha_i E_i\le2(T-1)\eta\). Replacing the hidden surrogate by the actual grades adds at most \((T-1)\eta\) weighted inversions, by the same single-swap estimate as in Theorem 10 applied repeatedly. The resulting pair bound and (1) at zero prices prove the assertion. \(\square\)
+
+**Lower bound for all tolerances.** The following construction uses the same scalar direction in two indistinguishable worlds. For \(\eta\ge1/T\) put
+\[
+ g=\max\{1,\lfloor\min(\sqrt{\eta T/2},T/(4k))\rfloor\},
+ \qquad B=\lfloor T/g\rfloor\ge3 .
+\]
+Partition \(Bg\) identities into \(B\) blocks of \(g\), with any remaining identities kept aside. Use \(B\) equal rows. In row \(i=1,\ldots,B-1\) let the good set be block \(i\) in the first world and block \(i+1\) in the second. The closing row has one bad block, block one in the first world and block \(B\) in the second. Remaining identities are bad on the first \(B-1\) rows and good on the closing row. Each block's grade changes across the first rows are canceled on the closing row. Thus the system means and row counts agree.
+
+On row \(i<B\), give block \(s\) score \(-(s-i)^2\) and direction \(2s\). Choose leftovers' scores sufficiently low there and their direction zero. Put blocks one and \(B\) last on the closing row with block one lowest, using scores \(-M-1,-M\) respectively, all others zero, with \(M>2T\). Add the same tiny distinct identity perturbations to raw scores to make every relevant order strict at \(\beta=0,1\). The first world has \(D_0=0\). In the second world \(\beta=1\) places the right block first on every row except the closing row, where it misassigns exactly \(g\) grades in each direction. Hence \(D_1=g/B\le\eta\), since \(g=1\) gives \(1/T\) and otherwise \(g/B\le2g^2/T\).
+
+On an informative row every slate hitting both disputed blocks forces mean regret at least \(1/2\) under a uniform choice of world. The probability of sampling exactly one identity from each of them and no other member of either block is
+\[
+ g^2\frac{\binom k2}{\binom T2}
+ \frac{\binom{T-2g}{k-2}}{\binom{T-2}{k-2}}
+ \ \ge\ \frac{g^2}{2}\frac{\binom k2}{\binom T2}.
+\]
+For \(g=1\) the last ratio equals one. Otherwise the chance of hitting one of the other \(2g-2\) labels in the \(k-2\) remaining draws is at most \((2g-2)(k-2)/(T-2)\le1/2\) by the union bound. The informative rows have mass at least \(2/3\), and \(g\ge\frac18\min(\sqrt{\eta T},T/k)\), proving the rate with an absolute constant. For \(0<\eta<1/T\) use \(g=1\) and total mass \(T\eta\) on this construction with the remaining mass on an all-zero row. For \(\eta=0\) exact recovery follows from Theorem 8. \(\square\)
+
+**What is still open.** For independently adjustable offsets there need not be one order in which all increments are nondecreasing. For example \((0,0,0),(1,0,0),(0,1,0),(0,0,1)\) cannot be put in such a chain in any identity order. The comparison between zero and the middle identity's unit vector is nonmonotone in either direction. The scalar argument uses the common order at the prefix-deficit step. In the unrestricted case (15) and the lower construction here leave a gap when \(k/T\) is small and the one-swap condition fails. The scalar-family guarantee is per finite panel under an orderability assumption. It does not imply that a fitted coefficient itself transfers from historical to future prompts.
+
 ## Two operational calibration objectives and their limits
 
 **Winner-share fit.** Let \(q_k^H\) be shares obtained by sorting historical human grades with uniform ties. Minimize over prices
