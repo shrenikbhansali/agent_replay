@@ -40,6 +40,7 @@ def run():
     import torch
     u,w,meta,check,batches=prepare()
     root=h.e.BASE/os.environ["SLURM_JOB_ID"]
+    root.mkdir(mode=0o700)
     cols=[]
     with torch.inference_mode():
         model,cfg=g.fetch_model(TAG,meta)
