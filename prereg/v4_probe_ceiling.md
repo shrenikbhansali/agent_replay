@@ -1,0 +1,12 @@
+# How much information survives acceptance?
+
+31 December UTC. Added to interpret the [two prediction tests](v4_pairing_probe.md) while the shards ran, before inspecting new outcomes. Descriptive accounting only. The locked AUC, one sampled acquisition, uncertainty, investment criteria and eligibility do not change.
+
+Consider an ordinary pair with one passing candidate. The teacher has two fixed decisions. Draw a stem uniformly, independently choose which position contains the passing answer with a fair coin, and retain the record only if the teacher chooses it. A tied score is an abstention. Partition stems by where a pass is possible. Write B for either order, F for first only, L for last only and D for neither. These categories are of the fixed behavior on two views. With abstention, F or L need not mean an identity switch.
+
+- Expected accepts are B + (F + L)/2. Among accepted records with the pass first, the share due to forced positions is r = F/(B+F). With the pass last it is s = L/(B+L).
+- Given the unordered pair and **even the teacher's complete behavior**, a B record is equally likely to have the passing answer in either position. A perfect ranking assigns F above B above L. Draw independently from the two conditional populations. The B–B comparison has expected AUC 1/2 because its two scores have the same distribution. Every other comparison can be ordered correctly. Thus the population AUC ceiling for a score independent of the acquisition coin is **1 − (1−r)(1−s)/2**.
+- What if all we know is whether a record is forced, without its direction? Ranking the more first-enriched category higher gives AUC **1/2 + |r−s|/2**. A high AUC can arise entirely from detecting which problems are unstable, even if no feature distinguishes first from last among those problems. This is why both tests matter.
+- Check both identities by directly comparing all possible class pairs with their multiplicities. Report all four counts and both ceilings for each project teacher. No ceiling for GenSelect's historical choices, whose selection procedure we did not observe. No score is computed from teacher outcomes for the prediction test.
+
+These are population calculations for a new independent coin on the empirical set of stems. They are upper bounds under that experiment, not bounds on the realized AUC in a finite draw, learned accuracy, future errors, mutual information or an external pipeline.
