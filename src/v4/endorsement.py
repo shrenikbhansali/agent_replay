@@ -74,7 +74,7 @@ def provenance(model):
         plan=PLAN,
         program=sha256_file(Path(__file__)),
         judge=c.sources(model),
-        sql=names.FIT["sql"],
+        sql_bank_sha256=names.FIT["sql"],
         schema=sha256_file(names.sql.C2_DIR / "sql_schemas.json"),
         design=sha256_file(names.__file__),
     )
