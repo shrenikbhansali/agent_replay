@@ -1,7 +1,7 @@
 """Check the selection arrays against the general task's combined human-annotation release."""
 from pathlib import Path
 from collections import defaultdict,Counter
-import os,json
+import os,json,re
 from rank2.mt_data import metadata,samples,SEL,sha
 from rank2.mt_diagnose import strings
 from rank2.mt_enroll import norm
@@ -12,6 +12,11 @@ REV='2fc0874d85278d8c7e0807951e54d8422e7957e4'
 HUMAN=DATA/'general/human.jsonl'
 SOURCE='a36ebce10c9ea26f71449933721de3a87e27f6a5b09d96b5daa026eaf1d197ab'
 URL=f'https://media.githubusercontent.com/media/wmt-conference/wmt25-general-mt/{REV}/data/wmt25-genmt-humeval.jsonl'
+
+def escape(t):
+    # WMT25, testset_jsonl_to_tsv_task1.py lines 274-279.
+    fixed=t.replace('\t',' ').replace('\r',' ').strip()
+    return re.sub(r'\s*\n\s*',lambda m:' \\n ',fixed)
 
 def key(d,i,src,docs):
     return docs[i].split()[1],norm(src[i])
@@ -30,8 +35,10 @@ def join(data):
             # All numbers stay strings until checking mask membership and aligning the text.
             a=json.loads(line,parse_float=str,parse_int=str)
             doc,idx=a['doc_id'].rsplit('_#_',1)
-            k=doc,norm(a['src_text'])
+            k=doc,norm(escape(a['src_text']))
             if k not in rows:continue
+            a['src_text']=escape(a['src_text'])
+            a['tgt_text']={s:escape(v) for s,v in a['tgt_text'].items()}
             options=[r for r in rows[k] if (r[0].key,r[1]) not in seen]
             if not options:continue
             def matches(r):
@@ -59,6 +66,7 @@ def join(data):
                 g['same_id']+=int(p==q and p is not None)
                 g['both_id']+=int(None not in (p,q))
                 if s=='Shy':
+                    g['shy_repeat']+=int(p==q and p is not None)
                     g['shy_count']+=1
                     g['shy_checked']+=int(sorted(v)==sorted(b) and h==a['tgt_text'][s])
                 pseudonyms[d.key].update([p,q])
