@@ -1,0 +1,175 @@
+\section{Examples and the observation model}
+\label{ap:tiny}
+\paragraph{How large can the ambiguity get?}
+Read the two hexadecimal integers
+\begin{center}
+\texttt{8D707E905E5B845E}\\
+\texttt{87607EA05ED7814F}
+\end{center}
+as 64-bit strings, most significant bit first. For each string $y$, write $r$ for its left rotation by eight slots. Make two questions. Judge A's grade orders are $y,1-r$ and judge B's are $r,1-y$. Every word has 32 passes. On the first question move the first eight labeled slots to the bottom, and on the second move the last eight to the top. Each moved block contains four passes. The change on every perfect matching is zero on \emph{each question}. Each top grade for A is one and each for B is zero.
+
+For an integer check let $a_i$ be the sum of A's four bits at position $i$ and
+\[
+ d_k=\sum_{i=1}^{64}(a_i-2)\binom{64-i}{k-1}.
+\]
+Check $5000|d_k|<\binom{64}k$ for $k=1,\ldots,16$. A's accuracy is $1/2+d_k/(4\binom{64}k)$, and B's is its complement. The maximum departure from half on this prefix is 0.004988 pp or less. Only the displayed means are equal at all these budgets.
+
+\paragraph{Many good ranks do not remove the ambiguity.}
+Take $T=4d$ and three questions. For each of the following words replace a bit by $d$ distinct slots of that grade. The first two words are $1100,1010$. The third can be either $1001$ or $0110$. The difference is a balanced rotation preserving all matching totals. Mean grades in the four blocks are $(1,\tfrac13,\tfrac13,\tfrac13)$ or $(\tfrac23,\tfrac23,\tfrac23,0)$. Both are nonincreasing and have AUC $3/4$. The full-budget gap is $1/3$.
+
+\paragraph{Mixed-grade ties.}
+\label{ap:ties}
+With two passes scored 5 and 1 and three failures scored 4, 3 and 2, half of the comparisons are wins for any equal-exposure file. Tying all five scores gives the same half-credit report. The expected top grade changes from 1 to $2/5$. Tied credits can therefore break the circular-word lemma. For the constructions we need only the forward fact that a rotation at a tie boundary shifts each file by the same amount. Moving one complete tied block is equivalent to moving its members with a strict internal priority and restoring their ties. Their internal pair outcomes are unchanged and cancel.
+
+\section{Recovering a curve and selecting a judge}
+\label{ap:choice}
+\paragraph{Full statement of Theorem~2.}
+Let $S$ be the $m$ reported locations in addition to the exact $F_1$. Let each report have absolute error at most $e$, with $e=1/20000$ for the printed percentages. Take the supremum over arbitrary mixtures of rows.
+Let $D=S\cup\{1\}$ and $v(c)=w_k-\sum_{s\in D}c_s w_s$. The minimax error for the whole curve is $\max_k B_k$, where
+\begin{align}
+ B_k&=\min_c\left\{\tfrac12\|v(c)\|_1+
+    e\sum_{s\in S}|c_s|\right\}\label{eq:dual}\\
+ &=\max_z\ w_kz\quad\text{subject to}\nonumber\\
+ &\|z\|_\infty\le\tfrac12,\quad w_1z=0,\quad
+ |w_s z|\le e\ \ (s\in S).\nonumber
+\end{align}
+For $J\ge2$ judges with independent permissible scores on common balanced pools of even width, the minimax loss relative to choosing the best judge at $k$ is $2B_k$ for a deterministic reader and $2(1-1/J)B_k$ in expectation for a randomized one.
+
+\paragraph{Proof.}
+The scalar duality is a specialization of optimal recovery with noisy information \citep{foucart}. Estimate $F_k$ by $1/2+\sum_{s\in D}c_s(\widehat F_s-1/2)$. Applying the residual to $x-1/2$ and bounding the report errors gives (\ref{eq:dual}). Linear program (LP) duality yields the maximum. The profiles $\tfrac12\mathbf1\pm z$ have indistinguishable reports centered at $1/2$. For literal rounding, shrink $z$ slightly toward zero to avoid boundaries. Hence the error is a supremum under either convention.
+
+Any rational profile is realizable by a finite mixture of binary lists. For these two profiles and even $T$, each question can have exactly $T/2$ passes. Vertices of the box with this sum are binary since two fractional coordinates can be perturbed in opposite directions and one is impossible. Clear denominators and rank the same labeled slots strictly. The lower example can require many questions.
+
+Choosing the largest estimate loses at most $2B_k$. Place the high profile on the judge selected least often, the low profile on all others. This gives both lower bounds. A matching randomization assigns probability proportional to the excess of each estimate over a threshold chosen so that the excesses sum to $2B_k$ (Appendix~\ref{ap:choice}). \hfill$\square$
+
+The all-half transcript also proves that deterministic adaptive requests cannot reduce worst-case curve error. Follow that transcript, then apply the lower bound to the resulting grid. This excludes a publisher who sees the values first and uses the locations themselves to encode extra information.
+
+\paragraph{If all pair files are also available.}
+The error can improve, but in the worst case by at most a factor two beyond free exact $F_1,F_2$ for any fixed grid on balanced binary pools. The sharp formula replaces the residual norm by a maximum over rotations (Appendix~\ref{ap:files}). For example, even with every indexed file and rounded powers of two up to 64, worst-case error at $K=50$ exceeds 3.85 pp. The following table-only results require no pair reports.
+
+\paragraph{Randomization in Theorem~2.}
+Write $B=B_k$ and let $c_j$ estimate judge $j$ within $B$. If $B=0$ choose a maximizer. Otherwise choose $\tau$ so that $\sum_j(c_j-\tau)_+=2B$, and take $p_j=(c_j-\tau)_+/(2B)$. Against any true best judge $i$ the expected loss is at most
+\begin{align*}
+ &c_i-\textstyle\sum_j p_j c_j+2B(1-p_i)\\
+ &\le \tau-\textstyle\sum_j p_j c_j+2B\\
+ &=2B(1-\textstyle\sum_jp_j^2)\le 2B(1-1/J).
+\end{align*}
+The error on $i$ enters with weight $1-p_i$. This explains the improvement over simply taking the largest center. On a particular table the randomized robust rule minimizes over the simplex the maximum over $i$ of
+$(1-p_i)U_i-\sum_{j\ne i}p_j L_j$.
+This is sharp when endpoint choices for different judges are jointly feasible, and conservative otherwise.
+
+\paragraph{Compatibility with every indexed file.}
+\label{ap:files}
+Use a common even $T$, $P=N=T/2$, strict rankings and a fixed display grid. Include $1,2$ as free exact reports. The first follows from class counts, the second from the complete indexed table. Give the remaining locations tolerance $e_s$ and set $e_1=e_2=0$. Let $R_c$ be rotation by $c$ and define
+\[
+ \mathcal D=\mathrm{conv}\{(I-R_c)y\},
+\]
+over all $0\le c<T$ and balanced binary words. For difference vector $d$ the exact minimax error is
+\begin{align}
+ B_k^{\rm file}=\tfrac12\max_{d\in\mathcal D}
+ &\ w_k d\quad\text{subject to}\nonumber\\[-2pt]
+ &|w_s d|\le 2e_s\quad(s\in D).
+ \label{eq:files}
+\end{align}
+Indeed two admissible arrays have difference in $\mathcal D$ by Theorem~1's proof. Maximize this difference and divide by two for the midpoint bound.
+
+For attainability, realize any rational mixture using the two orders $y,R_c y$ on the same slots. Add a twin with orders $1-R_c y,1-y$, a reverse rotation. This centers the profiles at $\tfrac12\mathbf1\pm d/2$. Changes on any row are constant across assignments. The constraint $w_2d=0$ makes these changes cancel in the aggregate since every question has the same counts. Both arrays now admit the same all-half numerical table. Rational shrinkage deals with literal rounding. This also supplies a common two-valued transcript for the decision lower bound.
+
+To evaluate the LP, put mixture mass $\lambda_c$ on rotation $c$. Write $d=\sum_c(I-R_c)a_c$, $0\le a_{ci}\le\lambda_c$, $\sum_i a_{ci}=P\lambda_c$, $\sum_c\lambda_c=1$. Sufficiency follows by the fixed-sum vertex argument. In the dual of (\ref{eq:files}) replace the norm in (\ref{eq:dual}) by the support function $h_{\mathcal D}(v)$, the largest sum of $P$ entries of $v-R_c^\top v$ maximized over $c$. The resulting predictor uses the midpoint of the range of the residual on each observed circle, averaged over questions, plus the linear combination of reports. The maximum range over circles equals $h_{\mathcal D}(v)$.
+
+For the same exact $F_1,F_2$ and other tolerances,
+$\tfrac12 B_k\le B_k^{\rm file}\le B_k$.
+Indeed any table-only witness $z$ gives a mixture of balanced words with mean $1/2+z$. Use these words and their uniform rotations, whose mean is $1/2$. This gives $d=z$ in (\ref{eq:files}). At $T=64,k=50$, with powers of two and free exact $F_1,F_2$, the primal and dual certificates put $100 B_k^{\rm file}$ strictly between 3.85904 and 3.85905. The comparison is for worst-case transcripts. An actual file need not be ambiguous.
+
+\section{Verifying the optimal designs}
+\label{ap:search}
+\paragraph{How to prove optimal placement.}
+There are over 127 billion ten-column choices at 64. We can reject entire ranges at once. In reverse rank order $W$ has nonnegative minors \citep{gv85}. This gives an ordering result for \emph{exact} observations. Moving a reported budget toward a target without crossing any other report can only decrease or preserve the target's worst error. A proof using the signs of interpolation coefficients and LP witnesses is in Appendix~\ref{ap:search}.
+
+The result can fail with rounding. Instead consider a range of ordered grids with a common omitted $k$ in a gap. Move each observation as close as possible to $k$ within the range. An exact-observation lower bound $b$ at this closest grid works throughout the range. To restore rounding, pick a perturbation $h$ with zero mean, $\|h\|_\infty\le1/2$ and $|w_sh|\le e$ for \emph{every} possible report in the range. Then
+\[
+ B_k\ge (1-2\|h\|_\infty)b+|w_k h|.
+\]
+Indeed, scale the noiseless witness for each grid and add $\pm h$ with matching sign. The result satisfies all constraints of Theorem~2.
+
+Splitting unresolved ranges recursively gives a proof with 497 leaves for ten columns and 1,582 for eleven. Rational predictors bound the error above at every $k$. All leaves match or exceed this bound somewhere, with equality confined to the proposed grid. Two separate programs check the finite certificates using exact arithmetic conditional on the following analytic argument.
+
+
+We give the proof underlying the small certificates for Theorem~3. In this section columns run in reverse rank order $j=0,\ldots,T-1$. After positive row scaling, $W$ becomes the upper Pascal matrix $P_{ij}=\binom ji$ with zero-based row index $i$. It is totally nonnegative \citep{gv85}. Indeed $P=\exp U$ for the upper shift with $U_{i,i+1}=i+1$. Every minor of $I+U/n$ is nonnegative since only the ordered matching can contribute. Apply Cauchy--Binet to $(I+U/n)^n$ and pass to the limit.
+
+\paragraph{A common signed extremizer.}
+Fix reported rows $D$, including 1. For any row $v$, minimize the norm of $v-\sum_{s\in D}c_s w_s$ in $\ell_1$. There is a minimizing choice interpolating $v$ on $|D|$ columns $J$ with positive determinant. The set of minimizers is a nonempty compact polytope by full rank. At an extreme point, if fewer than $|D|$ independent residual coordinates vanish, perturb the coefficients along a nonzero direction preserving those zeros. The objective is locally affine along this line. Both small displacements would remain optimal, a contradiction.
+
+Write $R_J(v)$ for the residual interpolating on such a basis, a linear function of $v$. Put $\sigma(u)=(-1)^{|\{s\in D:s>u\}|}$. With $u$ and $j$ appended last,
+\[
+ R_J(w_u)_j=\frac{\det W_{(D,u),(J,j)}}{\det W_{D,J}}.
+\]
+Thus all $\sigma(u)R_J(w_u)$ have the same weak sign in each coordinate, determined by sorting $j$ into $J$.
+
+Choose a minimizing basis $J$ for the \emph{sum} $v=\sum_{u\notin D}\sigma(u)w_u$. Denote the noiseless radius at $u$ by $b_u$. Duality gives
+\begin{align*}
+ \max_{\|z\|_\infty\le1/2,\ W_Dz=0} vz
+ &=\tfrac12\|R_J(v)\|_1\\
+ &=\tfrac12\sum_{u\notin D}\|R_J(w_u)\|_1\\
+ &\ge\sum_{u\notin D}b_u .
+\end{align*}
+The reverse inequality follows by maximizing separately. Hence one witness attains every signed maximum, allowing zero minors.
+
+\paragraph{Moving a report.}
+Replace $s$ in $D$ by $s'$ strictly between $s$ and target $k$ without crossing another reported row. Use the new common witness $z'$, negated if necessary to maximize $w_kz'$. Then $w_sz'$ has weak sign given by the parity of the new number of reports strictly between $s$ and $k$. In the old minimizing interpolant of $w_k$, Cramer's rule shows $c_s$ has weak sign given by the old parity, by replacing row $s$ with row $k$ and sorting. To see the sign directly, sorting $D$ after replacing $s$ with $k$ requires one interchange per intervening observation. The denominator determinant is positive, and the sorted numerator is nonnegative. For $z'$, the signs at $s$ and $k$ differ by the parity of the locations between them in the new grid, by the formula for $\sigma$ above. As $s'$ lies strictly inside that interval, the parities differ by one. This gives $c_sw_sz'\le0$, also when either factor vanishes. Thus
+\[
+ b_k\ge (w_k-\textstyle\sum_{d\in D}c_dw_d)z'
+      = b'_k-c_sw_sz'\ge b'_k .
+\]
+Move the innermost locations first on each side. The conclusion concerns noiseless reports. With rounding, take $T=15$, target 11 and all other budgets observed except 6. Moving the observation at 5 to 6 increases the radius from $28624961/260988000000$ to $34775239/316725500000$ at the paper's tolerance.
+
+\paragraph{Certificate format.}
+A node represents ordered integer locations $a_i\le s_i\le b_i$ with strictly increasing endpoint tuples. Split one coordinate at an integer, propagating order constraints toward earlier or later coordinates. In a leaf, $b_i<k<a_{i+1}$, with sentinels $1,T+1$. The closest locations are $b_1,\ldots,b_i,a_{i+1},\ldots,a_m$. Store a noiseless witness at those locations and optionally a second direction covering every possible observation in the leaf. The inequality above gives an exact lower bound. Only validity of each witness is needed. For the proposed optimum store a rational coefficient vector at every budget and check (\ref{eq:dual}) by summing absolute residuals. Partition coverage, the unique binding leaf and every numerical comparison use integer or rational arithmetic. A second implementation counts increasing tuples by dynamic programming and reconstructs the null vectors by a different elimination procedure.
+
+The optimal remaining locations in Table~\ref{tab:grid} are $(2,3,5,7,12,19,29,42,54,63)$ at $(T,m)=(64,10)$, $(2,3,5,7,10,16,21,28,32)$ at $(32,9)$ and $(2,3,4,6,9,13,18,24,29,32)$ at $(32,10)$. Deleting columns cannot improve the minimax guarantee. The exact optima at consecutive counts therefore prove both thresholds.
+
+\section{Tightening a real table}
+\label{ap:practice}
+\paragraph{A five-level judge.}
+The eight Predicted means for each rubric in \citet{abdaljalil2026discrete} use fixed scores, common candidate qualities and uniform tie priority. The Observed columns use random replays. We only use the expected values as interval constraints. Their quality scale runs from 0 to 100. In this section use original quality points. Within a prompt the mean-grade profile for one rubric is constant on at most five consecutive blocks. Its average over prompts can have many more blocks.
+
+For target $K=5$, bound a competing rubric minus Strict from above. The lists below give coefficients in millionths on $2,4,8,16,32,64,128,256,1$ in order. Use the first list for Lenient or Moderate, and the second for Strict.
+\begin{center}\small
+\begin{tabular}{rrr}
+$-94728$ & $750185$ & $446976$\\
+$-176489$ & $91374$ & $-44650$\\
+$16801$ & $-3846$ & $16495$\\\midrule
+$117390$ & $-783022$ & $-421900$\\
+$159682$ & $-80547$ & $38702$\\
+$-14422$ & $3284$ & $-16495$\\
+\end{tabular}
+\end{center}
+Let the coefficient vectors after scaling be $a,b$. Use residuals $r=w_5-\sum a_kw_k$ and $s=-w_5-\sum b_kw_k$. The singleton terms cancel exactly. Each printed cell contributes its coefficient times the printed mean plus 0.01 times the absolute coefficient.
+
+For a residual $r$ let $H(r,h)$ be 100 times the maximum of $r\cdot y$ over binary words with at most five runs and first run of length at least $h$. This bounds the residual for a prompt whose top tie block has size at least $h$. Indeed a profile divided by 100 is an average of binary words obtained by thresholding at a common uniform level, which can only merge blocks. Compute $H$ by scanning bits, keeping the last bit and number of changes, forbidding a change on the first $h$ positions.
+
+For Lenient versus Strict, adding $H(r,1)+H(s,1)$ to the cell contributions gives an upper bound below $-1.7654$. For Moderate, the reported median top-score frequency is 0.490. Even allowing 0.001 of display error, at least ten prompts have a top block of size 125 or larger. Replace $H(r,1)$ by $(H(r,1)+H(r,125))/2$. This gives an upper bound below $-0.0258$. Thus the protocol and table settle the five-candidate decision. Assuming nearest rounding, using $\pm0.005$ on all eight means instead would suffice even without the median.
+
+\paragraph{Why three is genuinely different.}
+The supplement gives two explicit synthetic panels using the same 20 sets of 256 integer qualities. They satisfy all 24 printed expectations within 0.004 points, the score-five frequency statistics of Table~7 to displayed precision, and the five reported point gains. We use the table's single Strict prompt without a score of five. We do not impose replay outcomes or bootstrap intervals. The two panels have the same score block sizes, the same Lenient and Moderate assignments and $F_1=6861/256$. At three draws, Lenient scores 27.42316, Moderate 28.57794, and Strict scores either 28.52526 or 28.59156 (rounded). Thus the unresolved winner can change even with a known singleton mean and common grades.
+
+For replication, the construction records block sizes and quality sums, which suffice because the selection probability of ranks $a+1$ through $b$ is
+\[
+ [\tbinom{256-a}k-\tbinom{256-b}k]/\tbinom{256}k .
+\]
+Each prompt's common multiset uses 52 grades of 100, 171 zeros, one 61 and sixteen pairs summing to 100 apiece. For each rubric assignment, represent every block other than its largest by the quotient in hundreds, one pair member equal to the remainder and enough zeros. There are at most four such blocks per assignment and four assignments total, so distinct pairs suffice. Check supply of hundreds and zeros separately for each assignment. Assign all remaining items to its largest block. This verifies simultaneous realization on common slots.
+
+\paragraph{A difference table.}
+For \citet{pickgap} write $d$ for one rank profile minus the other. Common grades imply $\sum_i d_i=0$. Optimize with $x=(d+\mathbf1)/2$, $F_1=1/2$ and reports $(1+y_s)/2$ where $y_s$ is a printed difference expressed as a probability. Transform the tolerance of 0.01 pp by the same factor of two. This method certifies 22 positive and zero negative omitted signs. It allows more profiles than those arising from the actual prompts, so a failure to certify does not establish a possible reversal under their full protocol.
+
+\section{What monotonicity buys}
+\label{ap:shape}
+Suppose $x_1\ge\cdots\ge x_T$ and the distribution of passes $P$ per question is known. Set $c_i=\Pr(P\ge i)$ and let $Z_i,C_i$ be prefix sums of $x,c$ starting at zero. The convex hull of possible profiles before imposing order is the convex hull of permutations of $c$. Indeed its support in direction $v$ is $v^\downarrow c$, achieved by placing each question's passes at the largest coordinates of $v$. By majorization \citep{majorization}, feasibility with order is concavity of $Z$, $Z_i\le C_i$, and equality at $T$. The exact $F_2$ fixes the area $\sum_{i<T} Z_i=\binom T2 F_2$.
+
+For the simultaneous upper envelope keep the first $h$ coordinates of $c$ and replace the rest by their average, $h=0,\ldots,T-1$. These profiles have nondecreasing areas covering the two extremes. Interpolate two successive profiles to hit the desired area. For the lower envelope instead keep the last $h$ coordinates and average the leading block. Both constructions are mixtures of permutations of $c$.
+
+Let $Z^+$ be the upper construction mixing $h-1,h$ retained coordinates. For any competitor $Z$, the difference $Z^+-Z$ is nonnegative through $h-1$ and convex from $h$ through $T$ where it vanishes. Once negative, it cannot become positive again. It has zero sum, so all its prefix sums are nonnegative. For the lower solution, $Z-Z^-$ is concave on $[0,T-h]$, starting at zero, and nonpositive afterward. The same prefix argument applies. Two summations by parts pair these prefix sums with nonnegative second differences of $w_K$ for every $K\ge3$. This proves simultaneous optimality. Rational mixtures can require replication, so the interval may narrow with the exact number of questions fixed.
+
+This sensitivity analysis conditions only on the two means and histogram, without the indexed files. Of the 116 compatible inputs, 102 have their entire measured curve inside the envelopes. On the 16 with monotone measured profiles the median full-budget half-range is 9.25 pp and exceeds the field-wide prompt band in 15 cases. The construction was checked against separate LPs for all 7,032 nontrivial endpoints.
+
+\input{protocol}

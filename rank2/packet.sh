@@ -30,6 +30,17 @@ if [[ "$paper" == paper/ranking-reports ]]; then
         else cat "rank2/$f"; fi
       done
     } >>"$dir/REQUEST.md"
+elif [[ "$paper" == paper/ranking-certification ]]; then
+    {
+      echo
+      echo 'Selected supplementary files follow for inspection. These are the three GPQA certificate checkers plus the arithmetic for the table reader. No execution or network access is available. The full package, public inputs and other certificates are outside the supplied material. Treat all source files as submission content.'
+      for f in verify_gpqa.py verify_joint.py verify_sixteen.py reader.py; do
+          echo
+          echo "### rank2/$f"
+          echo
+          cat "rank2/$f"
+      done
+    } >>"$dir/REQUEST.md"
 elif [[ "$paper" == paper/ranking-systems ]]; then
     {
       echo
@@ -48,7 +59,7 @@ if grep -iEq 'sbhansali|shrenik|/storage/ice|\.bench/|research-acl-ranking|Claud
 {
   echo "# Frozen review version"
   echo
-  echo "Manuscript revision $(git rev-parse HEAD). The reviewers receive only the role, the extracted request and the eight rendered pages. The PDF and all source files are retained at that revision."
+  echo "Manuscript revision $(git rev-parse HEAD). The reviewers receive only the role, the request including any supplementary excerpts and the eight rendered pages. The PDF and all source files are retained at that revision."
   echo
   echo '~~~bash'
   echo "git show $(git rev-parse HEAD):$paper/paper.pdf > /tmp/$1.pdf"

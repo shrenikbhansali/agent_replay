@@ -1,0 +1,61 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.07}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input build/#1.tex }
+\makeatother
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\auc}{\mathrm{AUC}}
+\newcommand{\fig}[1]{\includegraphics[width=\linewidth]{build/#1.pdf}}
+\title{Every Reward Model Ranking from the Same Answers, Twice}
+\author{Anonymous ACL submission}
+\begin{document}
+\maketitle
+\begin{abstract}
+A lab tests reward models on pairs of answers. A user needs one to pick the best of 32. How much does the test tell the user?
+On the GPQA portion of Preference Proxy Evaluations, any ranking of 13 reward models by pair accuracy can coexist with any ranking by best-of-32 accuracy.
+A common test realizes the first order by changing only opponents. Hypothetical scores realize the second by exchanging numbers between answers of the same grade. Every score used in the pair test stays fixed. So does the pooled result of every balanced pairing of the full answer sets.
+We characterize which selection accuracies such reports determine and give a method to certify decisions from short tables.
+In one published comparison it settles 246 of 247 omitted winners.
+In masked tests on math and translation, tighter bounds sometimes certify more choices, though interpolation already chose correctly. We distinguish what summaries guarantee from how often real decisions change.
+\end{abstract}
+
+\section{Introduction}
+
+A reward model beats its rival when choosing between two answers. It still leads when choosing among four, eight and sixteen. The lab has even published the scores on every answer in its pairwise test. Which model should a user trust with 32 answers?
+
+Figure~\ref{fig:two} gives two possible answers using the same questions, responses and correctness labels. Every printed selection accuracy through sixteen is identical across the two tables. At 32, a different judge wins in each, both by more than two percentage points (pp). The original archive contains enough information to tell them apart. Our question is what someone who sees the summaries alone can conclude.
+
+\begin{figure}[t]
+\fig{sixteen}
+\caption{Two completions of the same report on GPQA. The gap is Athene-RM-70B minus Nemotron-4-340B-Reward. The \emph{individual} accuracies of all 13 judges agree through 16 when printed to two decimals in percent. Curves use unrounded values. The changes are hypothetical. Neither curve describes the original pair of checkpoints.}
+\label{fig:two}
+\end{figure}
+
+The decision occurs in practice. For example, \citet{nguyen2025laser} use the RewardBench leader among four reward models as a baseline for reranking 30 responses. That application also changes tasks. We ask a simpler question first. Even if the answers and their grades stay fixed, can a reader recover the best reranker?
+
+There are two reasons to doubt it. A pairwise test must choose which wrong answer each correct answer faces. Even if we remove that choice by reporting the result of every possible pairing, the total can obscure where a judge makes mistakes. Errors at the very top matter increasingly as more answers compete.
+
+We connect these two problems on one public benchmark. The pairing can put the judges in \emph{any} order. Behind each such test, scores consistent with the same disclosures can put them in \emph{any} order at deployment. We give short, independently checkable proofs of both statements. Each first-place lead can be five points. Yet a random reassignment on the original GPQA panel puts the runner-up strictly ahead of the leader only about 1.4 times per million.
+
+A reader needs a way to distinguish genuine ambiguity from an omission that does no harm. We develop a test that certifies a winner, bounds the cost of a choice, or leaves the decision open. We apply it to published comparisons and test it on masked tables. The distinction matters in both directions. A table can settle the choice at hundreds of missing budgets. Conversely, a guess can be right at every budget while the table offers almost no assurance.
+
+\input{joint}
+\input{identification}
+\input{design}
+\input{evidence}
+\input{discussion}
+\bibliography{paper_refs,practice,practice2,interpolation_prior,additions}
+\appendix
+\input{verification}
+\input{supplement}
+\end{document}

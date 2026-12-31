@@ -1,0 +1,80 @@
+\section{When the choice actually changes}
+\label{sec:real}
+
+\begin{figure*}[t]
+\fig{deployment}
+\caption{Observed decisions. (A) Different judges lead at two, three and eight candidates on IFEval. (B) On M1, averaging AUC within questions favors Skywork. Weighting by the frequency of mixed pairs slightly favors the Qwen process reward model (PRM) at two. (C) Selecting by $F_{32}$ instead of AUC on the same historical reads. Bars are paired 95\% bootstrap intervals. The comparison is exploratory.}
+\label{fig:loss}
+\end{figure*}
+
+\subsection{How often do opponents matter?}
+
+The GPQA construction uses the reward scores to choose opponents. Under independent uniform draws from the distinct legal assignments on each row, the released runner-up strictly overtakes the leader about 1.4 times per million. Convolving the row differences and summing over rivals gives an upper bound of 1.514 per million for \emph{any} strict overtake. The same panel can thus support arbitrary rankings and a highly predictable random winner.
+
+Could a change in opponents affect answers on other questions? We choose a judge on four fifths of the prompts and measure its best-of-32 accuracy on the remaining fifth. Over twenty five-fold partitions of PPE's IFEval, two independent random tests choose different judges 25.59\% of the time. On 6.91\% of held-out rows one judge succeeds and the other fails. Improvements and harms largely offset. Replacing one random test by its exact average increases accuracy from 64.45\% to 64.77\%. On three of five tasks we observe no winner changes.
+
+Resampling selection prompts at the released pairing gives 16.91\% grade disagreement on IFEval. Both sources of variation can act on the same near-tie. When we vary both independently, 27.64 of the 30.05 points of winner disagreement attributed to changing opponents at fixed resampled prompts come from interaction with the prompt draw. Averaging instead of drawing opponents gains only 0.018 pp under this law (Appendix~\ref{ap:risk}).
+
+\subsection{Does the pair winner transfer to larger pools?}
+
+We examined 589 within-panel judge pairs across 16 panels from PPE, AceMath, RewardBench~2 and an archive of verifier scores (Appendix~\ref{ap:data}). Of these, 525 maintain a weak order at all budgets from two up. Only two of the 64 crossing pairs lead by at least one point in both directions. No reversal clears a 95\% prompt bootstrap band simultaneous over judges and budgets within its panel. The panels share judges and form a convenience sample.
+
+Figure~\ref{fig:loss} shows how a small early lead can conceal a large later loss. On the 510 complete rows of PPE IFEval, the $F_2$ leader trails by 4.71 pp at 32. Restoring the two error rows with the release fill gives 4.49 pp. Adding three competitors eliminates the loss. On a four-task prediction exercise, we predicted loss below one point on each task. GaoKao violated it with up to 1.52 pp.
+
+\paragraph{Changing only the summary.}
+An exploratory split of a 1,000-question MATH panel (M1) gives an example with a consequence on other questions. For the same scored answers and a cap of 1,536 scalar reads per judge, choosing by within-question AUC yields 60.66\% held-out accuracy. Choosing by $F_2$ yields 61.87\% and by $F_{32}$ yields 63.88\%. Thus 1.21 of the 3.22 pp gain is available by changing the weighting of pairs alone. The paired 95\% interval on the total gain is $[1.43,4.92]$ pp. On a second panel (M7) it is only 0.27 pp $[-0.50,1.48]$. These intervals do not adjust for choosing the examples. On M1 the apparent preference for Skywork at two depends on how we count pairs. Among the 739 questions with both grades, Skywork leads PRM on mean AUC by 1.02 pp, with a 95\% interval spanning zero. Weighting by mixed-pair frequency puts PRM ahead by 0.09 pp at two, growing to 5.46 pp at 32. We predicted the direction of growth on both MATH panels before revealing later budgets. An earlier prespecified trial at a smaller cap found no gain from direct evaluation (Appendix~\ref{ap:cost}).
+
+\paragraph{A prospective test on translation.}
+We locked the same comparison on an additional year of human evaluations from WMT22 \citep{freitag-etal-2022-results}. The task we introduce is to choose one of six reference-free metrics to select a translation with no weighted errors. On 2,546 historical segments the two rules use identical scores from 13--15 systems. Both choose UniTE-src in every language direction. Their difference on the 1,958 held-out segments is therefore exactly zero. The assessment winner nevertheless differs from the historical choice in two directions, by 2.46 and 1.49 pp at full budget. The simultaneous 95\% half-width is 7.34 pp. Changing the evaluation objective would not have resolved this transfer problem.
+
+\section{What a reader can certify}
+\label{sec:tables}
+
+\subsection{Two tables already in print}
+
+Our targeted screen found two recent preprints giving usable finite-pool expectations. Common alternatives include sampled replays, plots without numerical tolerances and pass@$K$ for a generator. These require different inputs or measure a different quantity. We allow one unit of the last printed place in either direction in both audits.
+
+\paragraph{Choosing a rubric.}
+\citet[Table~8]{abdaljalil2026discrete} compare Lenient, Moderate and Strict rubrics on 20 prompts with 256 responses each. The columns labeled Predicted integrate subset draws and score ties. Moderate wins at two, Strict from four onward at the eight displayed powers of two. We allow 0.01 quality point of error on a 0--100 scale and receive no $F_1$.
+
+\textbf{Strict must win at every size from six to 256.} At six, for example, Strict scores at least 29.8149 and Moderate at most 29.7977. The independent intervals settle 245 of 247 missing decisions. Another table reports how frequently candidates tie at the top. At least half the prompts have 125 or more top ties under Moderate. Combining that constraint with the five possible score levels proves that Strict also wins at five (Appendix~\ref{ap:practice}).
+
+At three our tool leaves the choice open. We give two explicit panels of the stated dimensions, common grades, tie sizes and reported frequency statistics that reproduce the 24 printed expectations to the stated precision and have different winners. Here the ambiguity is unavoidable. The result applies to these finite expectations, not future prompts.
+
+\paragraph{Changing an instruction.}
+\citet[Table~7]{pickgap} report 15 changes in selection accuracy on 64-slot pools at $K=4,16,64$. The change in grade at a rank lies in $[-1,1]$ and is zero on average over ranks. Only 22 of 900 missing signs are certified. For Sky-Qwen3 on Algorithm the loss at 16 is 4.22 pp. Losses at 15 and 17 must exceed 0.96 and 1.16 pp respectively. At 32 the bounds span both signs. Here we make no claim about how many of the unresolved signs truly can reverse.
+
+\subsection{Would a different table help?}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Panel & First & Powers & Even & Design & Ten\\
+\midrule
+\rows{decisions}
+\bottomrule
+\end{tabular}
+\caption{Decisions certified within 0.1 pp of optimal on masked tables, out of 31 including displayed columns. The first four grids use five columns each. All receive the pass fraction. The last uses ten.}
+\label{tab:certification}
+\end{table}
+
+\begin{figure}[t]
+\fig{guarantees}
+\caption{Largest compatible loss bound on M1. Marks at the bottom indicate displayed sizes. The actual losses of both recommendations and of interpolation were zero.}
+\label{fig:bounds}
+\end{figure}
+
+\paragraph{MATH.}
+We specified a test of short reports before joining new panels from an existing archive \citep{quantbon,quantdata,quantrepo}. M1 and M7 have 1,000 and 733 separate questions, 32 answers generated by Qwen2.5-1.5B-Instruct and Qwen2.5-Math-7B respectively, and four and two judges. The two fields share a Qwen process reward model and a Skywork 8B judge. Two smaller Llama panels reuse earlier GSM8K and MATH questions. We knew prior source results. We locked decisions from powers of two before opening omitted budgets. The grid comparison was prespecified, its optimality established later.
+
+Changing $(2,4,8,16,32)$ to $(2,5,10,20,30)$ certifies more decisions on both new MATH panels, also within each half separately (Table~\ref{tab:certification}). At 25 on M1 the original table leaves open a loss up to 3.25 pp. The new one certifies a winner (Figure~\ref{fig:bounds}). At three the original gives a smaller bound.
+
+\paragraph{Translation.}
+The prespecified replication on WMT22 failed. With three reported sizes, the designed grids lower the largest bound from 64.36 to 11.02 pp compared with $(2,4,8)$. Both certify just the nine printed decisions out of 39. Neither certifies a single omitted choice within 0.1 pp. The same holds for two alternative grids including the endpoint.
+
+\textbf{Interpolation already chose correctly.}
+Linear and log-linear interpolation, extending the final value as a constant, picked a winner at every budget on all these panels. In fact, forcing a decision on an uninformative report can hurt. With only $F_1,F_2$ on WMT22, every metric's full-budget interval is $[0,1]$. Our prespecified rule minimizes $\rho_j$, resolving ties alphabetically. On Chinese to English this picks COMET-QE at 14, losing 7.79 pp against COMETKiwi. Keeping the leader at two loses nothing. Here the certificate told us exactly when the recommendation carried no guarantee.
+
+\paragraph{How much uncertainty is left?}
+On the original 120 judge--panel profiles the median largest half-width from rounded powers of two is 3.94 pp. Only eight exceed the corresponding simultaneous band for variation across prompts within that panel. Assuming mean grades fall with rank can tighten bounds, but only 16 of the 120 profiles are monotone. Appendix~\ref{ap:shape} quantifies this sensitivity.

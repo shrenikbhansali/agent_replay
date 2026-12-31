@@ -1,0 +1,56 @@
+\section{What would settle the decision?}
+\label{sec:design}
+
+When the scores are available, publishing the mean grade at each rank is sufficient. Equation~\ref{eq:rank} then recovers every $F_K$. The matrix of weights is triangular with nonzero diagonal after reversing the columns, so the full curve also recovers all rank means. Once the answers are scored, neither release needs another model call.
+
+\subsection{Reading a table with missing budgets}
+\label{sec:reader}
+Suppose the table gives interval $[l_s,h_s]$ at each reported size $s$. For a judge, make one variable $x_i\in[0,1]$ for each rank. Impose
+\[
+ l_s\le w_s x\le h_s
+\]
+and minimize and maximize $w_Kx$ at the user's budget. Call these two numbers $L_j,U_j$ for judge $j$. The largest loss, relative to another judge, that the intervals allow for choosing $j$ is
+\[
+ \rho_j=\max\{0,\max_{i\ne j}U_i-L_j\}.
+\]
+If $L_j$ beats every competing upper bound, the choice is certain. If $\rho_j$ is below the user's tolerance, the choice is safe to that tolerance. Otherwise request more information. Overlapping bounds need not imply a real ambiguity. Additional constraints shared across judges can narrow them. Two feasible completions with different winners, as in Figure~\ref{fig:two}, establish ambiguity directly.
+
+Use half a unit in the last place for exact means rounded to nearest. A table computed by random replays needs additional simultaneous error allowances. On any event on which the input intervals cover, all conclusions hold together. This calculation concerns the given prompts. It cannot remove uncertainty about future ones.
+
+\paragraph{What the reader can check.}
+A linear combination of the reported rows approximates the target weights. The residual on each rank contributes at most its positive part to an upper bound since $0\le x_i\le1$. Use the upper endpoint for positive coefficients and the lower for negative ones. Reversing signs gives a lower bound. The tool supplies rational coefficients so that a reader can check both bounds without a solver. It suppresses decisions for inconsistent inputs.
+
+\subsection{Which columns should a lab print?}
+Suppose a publisher knows only the pool size when choosing the layout. Give readers the pass rate $F_1$ and $m$ more accuracies, rounded to two decimal places in percent. We seek the smallest worst absolute error across all budgets and all possible tables. The cost here is the number of printed columns.
+
+\paragraph{Theorem 2 (cost of uncertainty).}
+If the optimal worst error at a budget is $B$, choosing the highest estimate loses at most $2B$. For even pool sizes, no deterministic reader can improve this worst-case guarantee, even on common binary pools with half the slots passing. Appendix~\ref{ap:choice} gives the exact error formula, matching examples and the randomized guarantee.
+
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{rrrl}
+\toprule
+$T$ & $m$ & Error (pp) & Worst $K$\\
+\midrule
+\rows{design}
+\bottomrule
+\end{tabular}
+\caption{Exact minimax designs for rounded accuracies given $F_1$. Worst absolute errors are rounded up. Each displayed size has a unique best fixed grid.}
+\label{tab:grid}
+\end{table}
+
+\paragraph{Theorem 3 (column count).}
+To guarantee absolute error at most 0.05 pp for every $K$ requires exactly eleven rounded values at $T=64$ and ten at $T=32$. For 64 the unique best eleven locations are
+\[
+ 2,3,4,7,9,15,22,32,44,56,63.
+\]
+For 32 the best five are $2,5,10,20,30$.
+
+Table~\ref{tab:grid} gives the certified errors. A reader taking the best estimate on the eleven-column grid loses at most 0.062 pp at any desired budget. The grid omits $64$ itself. Its last report nearly isolates rank one, and adjacent observations help remove the contribution of rank two.
+
+
+The contrast with Figure~\ref{fig:two} is instructive. At width 32 the first sixteen columns can hide a loss exceeding two points. Ten well-placed columns plus the pass rate protect \emph{every} budget to less than 0.05 pp in decision loss. This guarantee is worst-case. On a given table with clear margins, many fewer may suffice.
+
+\paragraph{How we verify the optimum.}
+For exact reports, moving an observation toward a missing budget without crossing another observation cannot hurt recovery there. The analogous claim is false with rounding. Our proof uses the exact result to lower-bound whole ranges of choices and adds a perturbation valid throughout each range. Appendix~\ref{ap:search} proves the ordering lemma and describes the finite certificates. Arithmetic verification relies on that lemma.
