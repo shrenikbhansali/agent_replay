@@ -106,17 +106,17 @@ def quant():
 
 def rb():
     rows=pq.read_table(next(datafiles('rbsource')),use_threads=False).to_pylist()
-    by_id={str(x['id']):x for x in rows}
-    assert len(by_id)==len(rows)
+    # IDs collide both within and across subsets. Verify the full positional join.
+    src=[str(x['id']) for x in rows]
     info={}
     for p in datafiles('rb'):
         doc=json.load(p.open())
         ids=[str(x) for x in doc['id']]
-        assert len(ids)==len(set(ids))
+        assert len(ids)==len(rows)
         stats=Counter()
         for k,i in enumerate(ids):
-            if i not in by_id: stats['foreign']+=1;continue
-            x=by_id[i]
+            x=rows[k]
+            if i!=src[k]: stats['row_id']+=1
             if x['subset']!=doc['subset'][k] or x['num_correct']!=doc['num_correct'][k]: stats['meta']+=1
             if len(doc['scores'][k])!=x['total_completions'] or None in doc['scores'][k]: stats['incomplete']+=1
             txt=doc['text'][k]
@@ -124,7 +124,7 @@ def rb():
             else:
                 for body,reply in zip(txt,x['chosen']+x['rejected']):
                     if norm(reply) not in norm(str(body)): stats['reply_mismatch']+=1
-        info[p.stem]=dict(ids=len(ids),missing=len(set(by_id)-set(ids)),issues=dict(stats))
+        info[p.stem]=dict(rows=len(ids),unique_ids=len(set(ids)),issues=dict(stats))
     for section in sorted(set(x['subset'] for x in rows)):
         panels=[(x['prompt'],[1]*x['num_correct']+[0]*x['num_incorrect']) for x in rows if x['subset']==section]
         yield 'rb/'+section,panels,dict(models=len(info))
