@@ -1,0 +1,27 @@
+\section{What if the judge has evidence?}
+\label{sec:nq}
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{../../rank2/figures/information.pdf}
+\caption{Natural Questions. \textbf{a} Acceptance by the number of systems admitted, with the same closed-book answers and grades throughout. The three direct judges receive the question alone, the question with its annotated passage, or the question with another item's passage. First match takes the highest-priority answer found in the annotated passage, falling back to the historical leader. \textbf{b} Paired changes with 95\% intervals. The last two rows use different answers, generated with passage prompts.}
+\label{fig:information}
+\end{figure*}
+
+Would a more informative evaluation input make admitting the challengers worthwhile? We tested this on 1,000 Natural Questions items with 31 systems each in HELM Lite v1.0.0 \citep{kwiatkowski-etal-2019-natural,liang-etal-2023-helm-lite}. HELM records answers both to the question alone and to a prompt including its annotated passage. This lets us vary the judge's information while holding fixed every answer from the first run. The passage comes from the benchmark. A real retriever would have to find that information.
+
+We used 330 linked groups for history and 660 for assessment. We checked all score banks before fitting, then saved the historical order, judges, predictions and hashes of their choices before reading assessment grades. Success is the archived quasi-exact match. Correct paraphrases may fail and string matches can pass for the wrong reason. Our two primary tests each required two positive one-sided 97.5\% lower limits.
+
+\paragraph{Replication.}
+With the question alone the historical pair rule gave an advantage of 15.76 [12.82,18.89] points to the four leaders over all 31. Its forecast was 13.48. The four again failed to beat the single leader ($-0.91$ [$-3.42,1.51$]). Here the historical metric could reach 83.84\% agreement by declaring every pair tied. All four reward models attained that optimum, so the registered priority decided which to use. Every individual reward model lost at least ten points on expansion. Even expanding a \emph{random} four hurt the selected judge on this task.
+
+\paragraph{Intervention.}
+For a direct test of factual judging we used three instruction models, Qwen3-14B, Mistral Small 24B and Olmo 3.1 32B. Each scored answers separately by the log odds of a positive correctness verdict. We averaged the grades of their choices, giving each model equal weight. We supplied the question alone ($Q$), or added the annotated passage ($E$) or a passage from another question ($W$).
+
+Write $D$ for the effect of expanding from four to 31. We predicted both $D_E-D_Q>0$ and $D_E>0$. On historical folds the estimates were $+16.11$ and $+5.40$. Figure~\ref{fig:information} shows the assessment. The passage raised full-pool acceptance by 21.83 points and four-way acceptance by 8.26. The difference was $+13.57$ [11.09,16.16]. This interaction was positive for all three judges. It remained large under historical refits (Appendix~\ref{ap:nq}).
+
+Yet the actual effect of expanding with evidence was $+1.75$ [$-0.48,4.10$]. Our second test therefore failed. The interval permits a small cost as well as a useful gain. A different item's passage gave $D_W=-15.76$. The contrast $D_E-D_W$ was $+17.51$ [14.83,20.17] when linking questions sharing a passage through swaps. This control is descriptive under the testing sequence.
+
+\paragraph{How much does a string match buy?}
+We tested two simple policies that use the annotated passage. Giving priority to answers it contains and using the question-only score within each class reached 40.34\% with 31 answers. The direct judges given the passage reached 39.83\%, a difference of $-0.51$ [$-3.06,2.05$] relative to that rule. Giving priority to the first historical system whose answer occurred in the passage reached 41.97\% and gained 2.73 [1.19,4.42] points on expansion. These exploratory controls caution against attributing the large interaction to reasoning over evidence.
+
+\paragraph{When generators had the passage.}
+For HELM's passage-prompted answers we re-estimated the historical order. Even with evidence the direct judges lost 13.11 points on expansion. A simple vote restricted to answers found in the passage, falling back to the unrestricted vote, achieved 71.11\% with four and 65.35\% with 31. Both beat the direct judges with evidence at the corresponding widths. The two prompt modes change the answers, with possible differences in truncation and generation settings. Only judge-side contrasts within a bank keep the candidates fixed.
