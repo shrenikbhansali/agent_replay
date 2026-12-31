@@ -12,6 +12,11 @@ import v4_award_queue as q  # noqa: E402
 
 
 class Awards(unittest.TestCase):
+    def test_shared_queue(self):
+        self.assertEqual(q.available(40), 4)
+        for used in range(44, 51):
+            self.assertEqual(q.available(used), 0)
+
     def test_inventory(self):
         graph = list(q.plan())
         done = set()

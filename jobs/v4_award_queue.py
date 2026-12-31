@@ -20,6 +20,13 @@ STUDENTS = ("qwen3", "o37")
 BAD = "atl1-1-03-011-13-0,atl1-1-03-014-16-0"
 MAX_TICKS = 360
 LIMIT = 50
+# Keep room for the other worktree and avoid racing an unrelated submission.
+HEADROOM = 5
+
+
+def available(used):
+    """Capacity after reserving the successor and shared queue headroom."""
+    return max(0, LIMIT - used - 1 - HEADROOM)
 
 
 def read(p):
@@ -294,7 +301,7 @@ def dispatch(step=None):
             ["/usr/bin/python3", "jobs/v4_award_queue.py", "--tick", str(step + 1)],
             12 if step else 2,
         )
-        free = LIMIT - used - 1
+        free = available(used)
         issued = {}
 
         def priority(spec):
