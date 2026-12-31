@@ -81,7 +81,7 @@ def run(key):
     x = (z[:, 0] - z[:, 1]).reshape(-1, 2)
     advantage = (x[:, 0] - x[:, 1]) * 0.5
     out = {}
-    for name in sorted(set(t for t, _ in truth)):
+    for name in sorted(set(task for task, _ in truth)):
         a = np.array(
             [
                 delta if y else -delta
