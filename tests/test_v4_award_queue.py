@@ -86,6 +86,16 @@ class Awards(unittest.TestCase):
                 {s["tag"] + "-grade" for s in jobs},
             )
 
+    def test_diagnostic_probes(self):
+        graph = {j["tag"]: j for j in q.plan()}
+        self.assertEqual(len(graph["award-func-report"]["parents"]), 18)
+        for d in ("math", "code"):
+            parents = graph["award-labels-report-" + d]["parents"]
+            self.assertEqual(len(parents), 4)
+            for job in parents:
+                self.assertIn("award-labels-check", graph[job]["parents"])
+                self.assertIn("award-replay-support-" + d, graph[job]["parents"])
+
     def test_transitions(self):
         with TemporaryDirectory() as d, patch.object(q, "ROOT", Path(d)):
             root = Path(d)

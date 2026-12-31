@@ -299,7 +299,7 @@ def dispatch(step=None):
             "cpu",
             7,
             ["/usr/bin/python3", "jobs/v4_award_queue.py", "--tick", str(step + 1)],
-            12 if step else 2,
+            (5 if step < 32 else 12) if step else 2,
         )
         free = available(used)
         issued = {}
@@ -316,6 +316,8 @@ def dispatch(step=None):
                     "award-replay-",
                     "award-combine-pilot-",
                     "award-transfer-",
+                    "award-func-",
+                    "award-labels-",
                 )
             ):
                 return 2
