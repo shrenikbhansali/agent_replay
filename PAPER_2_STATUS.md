@@ -1,6 +1,6 @@
 # Paper 2 · research checkpoint
 
-**Updated 2026-12-31 15:09 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
+**Updated 2026-12-31 16:04 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
 
 **Strongest current empirical claim.** On five prospectively specified LLMRouterBench tasks, adding sixteen lower-ranked systems to the historical top four raised the fraction of questions with an accepted answer from 88.07% to 92.60%, yet acceptance of the answer chosen by a fixed reward judge fell from 73.61% to 64.63%, a loss of 8.98 points [7.40, 10.56].
 
@@ -16,6 +16,19 @@
 * **Open.** A [new mathematical analysis](rank2/admission.md) distinguishes passing local admission tests from releasing exact values. Needs independent proof review. [Prior work](rank2/expansion_prior.md) already shows related changes with ensemble size. These results alone do not establish a novel general failure in model judging.
 
 **Earlier study.** Across three prespecified sources, a raw judge selected by pairwise agreement gained 3.04 points over shuffling its choices among items yet trailed the single historical winner by 4.62 points on the equal-source average, with strong dependence on the generator roster and tie policy.
+
+## Which four candidates?
+
+[Draft in progress](paper/ranking-systems/main.tex) · [Exact theorem](rank2/sharp_game.md) · [Independent mathematical audit](rank2/game_audit.md) · [Evidence diagram](rank2/figures/groups.pdf) · [Prior work](rank2/rounds_prior.md) · [Real design options](rank2/design_use.md). The first two empirical contrasts below use the same assessment questions. Schedule analyses are exploratory.
+
+![Two schedules with identical pair exposure and different choices](rank2/figures/groups.png)
+
+* Among the five tasks the benefit of adding candidates **reverses sign** when starting with a random four instead of the four historical leaders. Holding fixed the judge and the final twenty, A−random is +6.37 [5.11, 7.61] and A−S is −8.98. The estimands differ by 15.35 [14.11, 16.57] points. [Pair-balanced LPs](rank2/evidence/balanced.json) from history still shift raw utility by 2.02 points, against 10.78 when fixing only individual exposures.
+* **Exact worst case.** Even with every pair meeting once, knowing the distribution of quartets can be worth exactly 18.75 percentage points when choosing among four judges and 21.43 among seven for sixteen systems. [Rational verifier](rank2/sharp_game.py) and [additional 20- and 31-system examples](rank2/size_game.py). At sixteen the four judges can have the same records for each named pair. The marginal bound uses standard union and interval arguments. Simultaneous attainability under exact pair constraints is the stronger result. These are extreme cases.
+* **Observed costs.** With 16 historical leaders and exact schedules [on 30 inspected panels](rank2/evidence/round_primary.json), historical recommendations differed in 29. Matching vs swapping [changes a system](rank2/evidence/round_risk_primary.json) 32.35% of the time and grade 18.29%. Gains +2.22 and losses −2.21, net +.01 [−.05,.07], relative to the best fixed judge per panel −.42. A reusable random grouping changes the historical winner 19.6% of the time versus exact integration but costs .04 on uniform-quartet assessment. [Variance](rank2/evidence/round_variance_primary.json) is dominated by prompts for the average raw score. [Separate 9-task study](rank2/evidence/round_risk_common.json) and [historical LP witnesses](rank2/evidence/gap_pilot.json) give little evidence that knowing the grouping picks a better judge.
+* [Parser stress](rank2/parser_stress.md) on KOR-Bench and FinQA, [results](rank2/evidence/parser_stress.json). Parsed 6,054 of 24,260 assessment slots and disagreed on 304. Holding historical actions fixed and applying these changes gives S−A 8.96 and S−H −2.52. Allowing arbitrary grades on all 304 gives 8.23–9.71 for S−A. Including broader signature flags allows the sign to change. Recorded acceptance remains the endpoint.
+* [Strategy round 5](reviews/rank2/strategy-v5/) included separate Claude Opus 5.5 High and Codex High critiques. One prioritized admission and information, one prioritized a minimax decision test. Both raised the practical insignificance of the signed schedule contrast. Neither was a blind review.
+* **Still untested.** [HELM paired information](prereg/rank2_helm_design.md), [judge-choice forecast](prereg/rank2_round_nq.md), [provider tags](prereg/rank2_access_nq.md), [word-order control](prereg/rank2_bag.md), [RAGTruth grounding](prereg/rank2_ground_design.md). The most valuable test is whether supplying paired evidence to direct judges on the **same** 31 closed-book candidates changes the value of admitting challengers more than an unrelated passage. No assessment or history grade used for these archives yet. The existing new evidence alone falls short of a confident oral claim. The draft still needs those experiments, complete appendices, a build, visual and data checks and fresh blind reviews.
 
 ## Choosing among known systems
 
@@ -95,7 +108,7 @@ The finite maximum possible gain over Pair SH is only 0.359 / 0.902 / 0.137 poin
 
 **Most decisive next experiment.** The [Natural Questions information intervention](prereg/rank2_helm_design.md) on [independently enrolled HELM](rank2/evidence/helm_enroll.json). Keep answers fixed, give the judge an answer-bearing passage or an unrelated one and test the change in the value of letting more systems compete. Compare against simple vote, containment and fixed-order rivals. [Related work](rank2/helm_prior.md). No numerical grades accessed yet. A clear result with these controls could change the assessment of oral potential. [New draft area](paper/ranking-systems/), no third blind read yet.
 
-**Live at 15:09 UTC.** Direct Qwen judgments 8144970 and 8145073. HELM reward scoring 8145115, 8145163, verified l1 and q17, direct Qwen 8145185. See ledger and submissions for updates. Next verify every completed bank on CPU, launch HELM Mistral and Olmo as shared capacity permits, finish fit and assessment code, commit, then replay forecasts before opening HELM assessment grades. Direct LLMRouterBench Mistral and Olmo remain to run. Independent 7-task replay 8145231 complete with 12,744 checks. Breaking historical means tied within 1e−12 by generator index instead changes intermediate widths by up to 1.41 points in FinQA, with no changes at 1, 4 and 20.
+**Live at 16:04 UTC.** NQ 8145932 resuming ten Olmo blocks, six other judges verified. Preserve both history-only locks before assessment. RAGTruth 8145694/98, 8145702, 8145935/36 and verifier 8146000. Shuffled passage stage 8145954. Direct benchmarks 8145639, 8145657, 8145933/34 and 8145939/40. See current ledger head and check logs before continuing. Independent seven-task replay 8145231 complete with 12,744 checks. Breaking historical means tied within 1e−12 by generator index instead changes intermediate widths by up to 1.41 points in FinQA, with no changes at 1, 4 and 20.
 
 ## Restart
 
@@ -108,9 +121,12 @@ head -8 PAPER_2_LEDGER.md
 tail -18 PAPER_2_LEDGER.md
 tail -20 .bench/rank2/logs/submissions
 squeue -r -u "$USER" -o '%i %j %T %L %b'
-sacct -X -j 8144970,8145073,8145115,8145163,8145181,8145185 --format=JobID,State,Elapsed,ExitCode
+sacct -X -S 2026-12-31T04:30:00 --format=JobID,JobName%36,State,Elapsed,ExitCode | grep rank2-
 git ls-remote origin refs/heads/acl-v4-ranking
 export PYTHONPATH="$PWD:$PWD/src:$PWD/demo/matching:$PWD/paper/extensions:$PWD/../research/.parquet"
+python3 -B -m rank2.sharp_game
+python3 -B -m rank2.game_audit
+python3 -B -m rank2.size_game
 python3 -B -m rank2.expansion_check
 python3 -B -m rank2.identity_check
 python3 -B -m rank2.mt_agree
