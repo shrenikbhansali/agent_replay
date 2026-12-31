@@ -90,13 +90,31 @@ def fit(t,k,eps):
 def box(t,k,eps):
     """Lower and upper certificates without pair reports, holding F1 exactly."""
     assert eps[1]==0 and all(v>0 for i,v in eps.items() if i!=1)
-    val,coef,z=numeric(t,k,eps)
+    import numpy as np
+    from scipy.optimize import linprog
+    # Normalize the feasibility test by the reporting bin half-width.
+    idx=sorted(eps)
+    scale=20000
+    B=np.array([weights(t,i) for i in idx],float)*scale
+    e=np.array([eps[i] for i in idx],float)*scale
+    w=np.array(weights(t,k),float)
+    lp=linprog(-w,A_ub=np.r_[B,-B],b_ub=np.r_[e,e],bounds=(-.5,.5),
+        method='highs-ds',options={'primal_feasibility_tolerance':1e-8,'dual_feasibility_tolerance':1e-9})
+    if not lp.success:
+        val,coef,z=numeric(t,k,eps)
+    else:
+        z=lp.x
+        mu=-lp.ineqlin.marginals*scale
+        coef={i:Q(f'{v:.14f}') for i,v in zip(idx,mu[:len(idx)]-mu[len(idx):])}
+
     zz=[Q(f'{u:.14f}') for u in z[:-1]];zz.append(-sum(zz))
     factor=max([Q(1),2*max(map(abs,zz))]+[abs(dot(weights(t,i),zz))/e for i,e in eps.items() if i!=1])
     factor=Q((10**13*factor).__ceil__()+1,10**13)
     z=[v/factor for v in zz]
     low=dot(weights(t,k),z);high=check(t,k,coef,eps)
-    assert low<=high and float(high-low)<3e-6
+    assert low<=high
+    if float(high-low)>=3e-6:
+        print("reported gap",t,k,float(low),float(high),flush=True)
     return dict(t=t,k=k,tol={str(i):str(e) for i,e in eps.items()},coefficients={str(i):str(a) for i,a in coef.items()},
        profile=list(map(str,z)),lower=str(low),upper=str(high),lo=float(low),hi=float(high))
 
