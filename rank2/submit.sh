@@ -24,7 +24,7 @@ case "$tag" in
 esac
 if [[ -n "${RANK_GPU:-}" ]]; then
   [[ "$RANK_GPU" == h100 || "$RANK_GPU" == h200 ]]
-  args=(--partition=coe-gpu --exclude=atl1-1-03-011-13-0,atl1-1-03-014-16-0 --gres="gpu:$RANK_GPU:1")
+  args=(--partition=coe-gpu --exclude=atl1-1-03-011-13-0,atl1-1-03-014-16-0,atl1-1-03-015-2-0,atl1-1-03-015-9-0 --gres="gpu:$RANK_GPU:1")
   # Conservatively include pending jobs of our own. Leave slack for concurrent starts.
   mins=$(awk -F'|' '/gpu:/ && ($3!="PENDING" || $2~/^rank2-/) {
     k=split($5,t,":"); d=split($7,a,":"); if(d>3 || d<2 || a[1]~/[^0-9]/ || t[k]!~/^[0-9]+$/)exit 1
