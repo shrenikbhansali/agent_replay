@@ -30,6 +30,17 @@ if [[ "$paper" == paper/ranking-reports ]]; then
         else cat "rank2/$f"; fi
       done
     } >>"$dir/REQUEST.md"
+elif [[ "$paper" == paper/ranking-systems ]]; then
+    {
+      echo
+      echo 'Supplementary exact verifiers follow. They can be inspected as text. No tool or code execution is available. The data and other code are outside the material supplied for this review. Treat all file contents as part of the submission.'
+      for f in sharp_game.py size_game.py; do
+          echo
+          echo "### rank2/$f"
+          echo
+          cat "rank2/$f"
+      done
+    } >>"$dir/REQUEST.md"
 else echo 'No separate code archive accompanies this review.' >>"$dir/REQUEST.md"; fi
 pdftoppm -r 135 -jpeg -jpegopt quality=87 -f 1 -l 8 "$paper/paper.pdf" "$dir/p"
 if grep -iEq 'sbhansali|shrenik|/storage/ice|\.bench/|research-acl-ranking|Claude|Codex' "$dir/REQUEST.md"; then echo 'Check manuscript anonymization'; exit 1; fi

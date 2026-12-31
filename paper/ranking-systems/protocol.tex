@@ -1,0 +1,33 @@
+\section{Protocol and audit trail}
+\label{ap:split}
+\paragraph{Units and chronology.}
+A panel fixes the task, language if applicable, named generators, evaluators, recorded responses and grade definition. History and assessment are disjoint internal partitions. Calendar order is irrelevant. For exploratory analyses we had already seen results on some of the assessment partitions. For prospective analyses we fixed the questions to be tested and saved the plans before using the relevant assessment grades. We retain the historical choices even when their forecasts missed badly. These are analysis commitments on public data. They do not establish lack of prior exposure by models, data providers or analysts to related outcomes.
+
+The first 30 panels were used to develop comparisons involving generator identities. The schedule search on those panels followed exploratory findings. The next seven LLMRouterBench tasks were selected separately. Historical forecasts, including predictions of utility differences and fingerprints of future choices, were saved before their assessments. The paired Natural Questions design preceded analysis of its grades. We recorded its primary and additional historical forecasts in separate revisions before using the assessment annotations. Before examining the Natural Questions assessment we also specified a grounding study and a comparison using 17 additional translation directions.
+
+\paragraph{LLMRouterBench.}
+We fixed the released predictions \citep{rbArchive}. The main set comprises BBH \citep{suzgun-etal-2023-challenging}, KOR-Bench \citep{rbKOR}, FinQA \citep{chen-etal-2021-finqa}, MedQA \citep{rbMedQA} and Knights and Knaves \citep{xie-etal-2025-memorization}. Two additional tasks with test exposure are reported separately. We aligned the twenty shared named generators and their item prompts, treating a recorded failure as a response. We strip leading and trailing whitespace and keep the portion after the last closing thinking tag, if present. For the development LiveCodeBench task we instead use the released code extraction surrounded by a Python code fence.
+
+We group identical normalized original queries before splitting. Each group receives a salted hash with a fixed threshold at one half of its range. Use the same split for every generator and judge. Table~\ref{tab:count} gives the group counts. For an equal-task mean of paired differences we placed the same multiplier on each occurrence of a linked unit, including across tasks. For planning we estimated variance from historical paired differences with the frozen fit, using linked assessment counts and normal critical values. Targeting 90\% power for each one-sided test gives a joint target of at least 80\% by the union bound. The detectable effects were 2.31 and 2.26 points for $S-A$ and $S-H$, respectively. A variance shift could change this calculation.
+
+\begin{table}[t]
+\centering\footnotesize
+\rows{sizes}
+\caption{Historical and assessment groups. Rnd.\ integrates over four uniform candidates. $C$ is percent coverage, with subscripts giving width in historical order. Adj.\ uses the adjusted judge with all twenty.}
+\label{tab:count}
+\end{table}
+
+\paragraph{Forecast and scoring.}
+On each task the history estimates grade and judge means with equal group mass. A judge receives one comparison for every unordered pair on each historical question. The threshold maximizes weighted agreement of the three relations, including human or automatic ties. For binary grades all equally graded pairs are ties. For scores the tie condition is an absolute difference at most the threshold. We search zero and the distinct absolute gaps. Near numerical ties between evaluators within $10^{-12}$ resolve by fixed judge order. A threshold chosen for agreement has no role in the released answer. For the cross-fit forecast, each historical group is evaluated under the order and judge estimated without its fold. These decisions are distinct from the one fit on all of history used at assessment.
+
+Our reward judges, in priority order, are Skywork Reward V2 with Llama 3.2 1B, Qwen3 1.7B and Qwen3 4B backbones, and the T\"ulu 3 Llama 3.1 8B reward model. We take each scalar at the last actual token using the native chat template. The archived prompts need not match the training distribution of these models.
+
+\paragraph{Grade checks.}
+\label{ap:parser}
+No graded program is executed in our replay. The sensitivity analysis for KOR-Bench and FinQA fixes the decision indices. It checks a restricted, interpretable subset against the target strings. On any set of flagged slots one can bound the paired difference by assigning each disputed grade either zero or one according to the sign of its total coefficient in the contrast. The extrema are exact for that set because the contrast is linear in the grades. They do not allow the historical order or judge to change. The broader range in Section~\ref{sec:admission} is a warning that changes outside the restricted subset can matter. Neither set is a validated detector of all grading errors.
+
+\paragraph{Scoring budget.}
+\label{ap:cost}
+Historical fitting requires the aligned grade table and one score per generator and candidate judge on each historical item. After fitting, scoring a new item with the historical winner needs no judge call. An adjusted or raw scalar judge takes four scores for $S$ and twenty or 31 for $A$. We always charge the same generated answers when comparing choices in an archive, even if a deployment could have avoided generating some. For the schedule experiment, comparing all groups on a panel takes sixteen scores per judge and item in total. A deployed action takes four and no historical labels at inference. We cache duplicate rendered inputs within a run. The cost units describe nominal score requests, with no inference about relative latency of different architectures.
+
+The new scoring runs use bfloat16 precision on H100 or H200 GPUs, with native forward-pass checks against batches. Rendered inputs longer than 8,192 tokens retain the first 3,072 and last 5,120. We keep the score of the actual response, even when empty. Checking agreement against individual forward passes is a gross error screen. It does not bound every score error or ensure unchanged order. The material grade conclusions use the recorded realization of each judge.

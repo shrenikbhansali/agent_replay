@@ -23,5 +23,18 @@ Yet the actual effect of expanding with evidence was $+1.75$ [$-0.48,4.10$]. Our
 \paragraph{How much does a string match buy?}
 We tested two simple policies that use the annotated passage. Giving priority to answers it contains and using the question-only score within each class reached 40.34\% with 31 answers. The direct judges given the passage reached 39.83\%, a difference of $-0.51$ [$-3.06,2.05$] relative to that rule. Giving priority to the first historical system whose answer occurred in the passage reached 41.97\% and gained 2.73 [1.19,4.42] points on expansion. These exploratory controls caution against attributing the large interaction to reasoning over evidence.
 
+\paragraph{Using history and evidence together.}
+As a secondary comparison we fitted Eq.~\ref{eq:offset} separately for each direct judge and information condition. Adjusted expansion still cost 3.69 [2.63,4.86] points with the question alone. With evidence it gained 2.51 [0.46,4.65], reaching 40.99\% at full width. The first-match rule required no model scores and remained competitive.
+
 \paragraph{When generators had the passage.}
 For HELM's passage-prompted answers we re-estimated the historical order. Even with evidence the direct judges lost 13.11 points on expansion. A simple vote restricted to answers found in the passage, falling back to the unrestricted vote, achieved 71.11\% with four and 65.35\% with 31. Both beat the direct judges with evidence at the corresponding widths. The two prompt modes change the answers, with possible differences in truncation and generation settings. Only judge-side contrasts within a bank keep the candidates fixed.
+
+\subsection{Does this hold with human annotations?}
+\label{sec:ground}
+The lexical control raises the possibility that the interaction depends on a short reference string. We specified an external exploratory test on RAGTruth QA \citep{niu-etal-2024-ragtruth}. Each question has three passages and six recorded answers generated with access to them. We froze this design before examining numerical Natural Questions outcomes. The same direct judges now assess passage support. When the passage is unavailable they must estimate whether the answer would be supported. This is a deliberately difficult baseline.
+
+An answer passes if nonblank, labeled good and free of annotated hallucination spans. Even true facts can be marked if the passage does not support them. Incomplete answers and appropriate abstentions can pass. This measures recorded grounding defects. It does not measure comprehensive answer quality. We used 330 questions for historical selection and 659 for assessment.
+
+The historical forecast for the effect of evidence on expansion was $+10.59$ points. In assessment, expanding from four to six cost 12.93 [10.74,15.20] points with the question alone and 0.82 [0.17,1.49] with evidence. The change was $+12.11$ [9.86,14.43]. All three judges showed this pattern of smaller losses or improvement with evidence. The interaction was $+12.52$ if standardized abstentions always failed and $+11.01$ when allowing spans marked as implicitly true. The full six with evidence passed 91.35\% of the time. The historical leader alone reached 92.93\%.
+
+Historical adjustment largely removed the interaction. Under a generator correction the change from four to six was below 0.06 points in magnitude in both conditions. Thus the large effect describes the vulnerability of raw scores to admitting weaker candidates. A useful judge must still improve on inexpensive ways of favoring stronger generators.

@@ -1,0 +1,64 @@
+\section{Candidate sets and observed displays}
+\label{ap:panels}
+\paragraph{Thirty development panels.}
+We used four WMT26 directions with complete ratings of machine systems, English into Egyptian Arabic, Indonesian and Thai, and Chinese into Japanese \citep{kocmi-etal-2026-findings,lavie-etal-2026-findings}. The response table uses itemwise mean human scores divided by 100. Seventeen evaluators have declared reference-free status and complete scores. This designation does not establish what context was used to produce each archived scalar.
+
+MIST25 \citep{kocmi-etal-2025-findings-wmt25} supplies 16 generators on open-ended writing and 17 on multilingual summarization. We use instruction following and faithfulness, respectively, rescaling the human ratings from $[1,7]$ to $[0,1]$. Five evaluators have a complete parse on the common support. We keep the language panels separate. The third source comprises the two development tasks, LiveCodeBench \citep{rbLiveCode} and MMLU-Pro, with 37 and 35 systems, respectively. At this stage we evaluate previously fitted judges on the historical top sixteen per panel. We average within source and give each source one third of the final weight. The mixture gives a utility on the common score range, with no assumption of interpersonal calibration.
+
+\paragraph{Schedule search.}
+Start with a fixed arrangement of twenty lines. Permute the systems on its sixteen points. On historical data, for each pair of judges we search for layouts favoring opposite signs of their utility difference. We use 12 initializations and at most 30 best-improving transpositions per initialization. From the candidates we seek a pair with large losses in both directions from exchanging the historical winners. We evaluate both layouts on every assessment item, with each line equally likely. There are no new judgments of a group as a whole.
+
+For a further stress test before seeing Natural Questions assessment grades, we allowed any distribution over quartets of the 31 systems with the same pair marginals as uniform sampling. With seven raw judges and closed responses under $Q$, the empirical historical game had value exactly zero for the recorded payoff matrix. One fixed judge (Mistral) was optimal for every admissible distribution. For verification we maximize each competing judge's advantage by linear programming, using one nonnegative variable per quartet and one equality per pair. Dual weights on pairs upper-bound the advantage for every feasible distribution if their sum within each quartet bounds the advantage there. We check every constraint by integer arithmetic on the exact represented numbers. This is a statement about the fitted sample only.
+
+\subsection{Translation choices on intact screens}
+\label{ap:screens}
+The WMT26 contrastive assessment interface shows three translations to a human rater \citep{zouhar-etal-2026-contrastive}. We use 17 further language directions from the same release. We keep a display only if it has three distinct machine systems, the three human marks and scores from each of the 17 evaluators. We keep repeated displays and compare choices by marks from the same rater on that display. This criterion does not require full human coverage of other systems on the same item. Display assignment was adaptive. We estimate utility on the archive support.
+
+We used 15,485 displays on 205 linked historical groups and 16,066 displays on 218 other groups for assessment. A direction, group within direction, item within group and screen within item are sampled successively with uniform probability. Groups link source documents and repetitions across targets. Some source documents were previously examined in other languages. Only 120 assessment groups have no detected link to our prior studies, 108 of them Czech-source. We assigned common multipliers to linked displays across directions.
+
+\begin{table}[t]
+\centering\small
+\rows{screen}
+\caption{Mean human mark of selected translations with paired-design marginal 95\% intervals. Pair and triple utility choose the judge on historical marks. The last two rows use historical information on individual generators.}
+\label{tab:screen}
+\end{table}
+
+For each direction we choose one evaluator using the segment statistic Pairwise Difference Pearson \citep[PDP]{diianni-deutsch-2025-dont,lavie-etal-2026-findings}. On each item and unordered co-displayed pair, take the mean rating difference over their joint occurrences. With these differences $h$ and the corresponding evaluator score gaps $z$, the criterion is $h^\top z/(\|h\|\|z\|)$, defining a zero value at zero norm. This is Pearson correlation after adding both orientations. Each distinct item-pair has equal weight. The official ranking also uses system-level evidence, other support and a specified set of primary directions. We apply just the segment formula on our common support as a proposed way to choose a selector.
+
+Compare choosing the judge by its historical triple utility, scoring a tie by the mean over its maximizers. We also evaluate PDP without pooling repeated pair occurrences, and then under the study weights. Finally we choose a judge to maximize utility after deleting one translation uniformly. This keeps the original grades assigned in context. The operation cannot identify human behavior in a pair-only interface.
+
+Changing from segment PDP to triple utility switched recommendations on 11 directions. Table~\ref{tab:screen} shows assessment levels. The paired difference was $-0.14$ [$-0.38,0.08$] points. Their estimated difference on history was $+0.31$ and on held-out historical folds $-0.39$. We found no advantage of selecting for the final width. Relative to choosing by pair utility, triple utility yielded $-0.04$ [$-0.28,0.20$] on triples. Conversely the pair rule gained $+0.10$ [$-0.04,0.24$] on pairs. Removing screens with blanks gave $-0.15$ [$-0.39,0.08$] on the primary contrast. Adding independent rater multipliers gave $-0.14$ [$-0.51,0.21$]. A secondary regression of human grade on score with generator intercepts and one nonnegative slope, using the PDP judge, gained 1.19 [0.77,1.59] over the raw triple utility rule. Historical means of generators can reflect their assignment to displays.
+
+\section{Paired information checks}
+\label{ap:nq}
+\paragraph{Natural Questions.}
+We compared the same 31 model IDs on all 1,000 items from both HELM runs. We verified corresponding prompt strings, question IDs, order of generations and the existence of grade fields before selection. We retained recorded empty answers. Links join overlapping questions and repeated passages. We sorted components by salted hash and set aside the first third as history. There were 333 historical and 667 assessment items. We matched donor passages separately in each subset, avoiding the same linked group. Reuse of donor material can correlate two different questions, so we also join the groups connected by swaps. This yields 326 units for the linked assessment sensitivity.
+
+\begin{table}[t]
+\centering\footnotesize
+\rows{direct}
+\caption{Acceptance change in points from four to 31. The first letter denotes closed ($C$) or open ($O$) generation. The second denotes question only ($Q$), evidence ($E$) or swapped evidence ($W$). Adjusted and tie lottery are equal means over the three direct judges.}
+\label{tab:direct}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\rows{grades}
+\caption{Frozen decisions under alternative grades. First two differences use the selected reward model on closed answers and the question. Remaining columns use the direct mean with $I=D_E-D_Q$ and $I_W=D_E-D_W$.}
+\label{tab:grades}
+\end{table}
+
+On closed responses, each direct judge saw 14,441 distinct rendered inputs out of 31,000 slots per condition. None were clipped with the question alone. With the passage, 217 to 279 slots per judge required clipping. For direct scoring we ask whether the candidate short answer is factually correct, accepting a correct short answer without explanation, rejecting a missing one, and allowing use of the passage when helpful. Each answer is scored alone. Use the first-token log probability of Y minus that of N, summing probabilities of the single-token variants with and without an initial space when both are available. We disable Qwen thinking. No generated reasoning feeds back into the judgment. The minimum Pearson correlation of individual and batched scores over 35 checks of 48 examples each was 0.992.
+
+Tables~\ref{tab:direct} and \ref{tab:grades} report fixed actions and controls. With all five input banks fully fitting every judge, 657 assessment rows remain. The interaction was $+13.62$ [11.11,16.25]. In 1,024 joint reweightings of historical and assessment groups, refitting the order and calibrated reward choice, the direct interaction interval was [9.95,16.28] and the expansion interval with evidence was [$-0.43,5.43$]. These use the same stored generation and score banks.
+
+For vote and passage match we normalize with Unicode NFKC, lowercase, remove ASCII punctuation and English articles, and collapse whitespace. Require complete normalized token sequences and exclude empty normalized strings as support. Tied votes go to the highest-ranked generator supporting any winning string. Without an eligible vote use the historical leader. These selection rules never see reference answers.
+
+\paragraph{How the interaction arose.}
+At least one entrant passed while all four leaders failed on 10.66\% of assessment questions. The question-only judges released one of these newly available successes on 1.52\% of all questions. With the correct passage they did so on 5.84\%. Across all replacements, improvements rose from 1.67 to 6.80 per hundred while losses fell from 13.48 to 5.05. The difference of these two net effects gives the interaction, up to rounding.
+
+\paragraph{Score precision.}
+In a post hoc check, perturb each recorded direct score independently by at most $\delta$ log-odds units. Permit any tie priority consistent across the two menus for that question and condition. A potential winner must lie within $2\delta$ of the maximum. Any eligible entrant at full width can be paired with any eligible incumbent at width four. To see this, put all other scores at their lower bounds, raise the incumbent just enough to win among incumbents and put the entrant at its upper bound. A full-width incumbent win always yields zero change. Enumerating these possibilities gives sharp item bounds for this error model. Independent perturbations of duplicate responses are intentionally pessimistic. With historical fits fixed, the smallest possible mean interaction was 13.11 points for $\delta=0$, 4.68 for $\delta=0.125$ and $-1.73$ for $\delta=0.25$. These are robustness calculations, without a guarantee that actual errors fall within a chosen radius.
+
+\paragraph{RAGTruth.}
+We required complete QA records on all six systems. The main split uses both official partitions, with near-duplicate and passage linkage. The rubric instructs judges to reject unsupported claims, contradictions, blanks, truncation and unwarranted refusals. It allows an appropriate abstention. An answer marked as an incorrect refusal or truncated always fails our grade rule. Of 3,954 assessment slots, 101 were incorrect refusals and 16 truncated. There were 72 passing standardized abstentions across 44 questions. Excluding those questions gives a direct interaction of 13.10 [10.71,15.56]. A separate replay using the official split gave 11.63 [7.21,16.56] on 150 test questions. This replay shares items with the main split. The annotation check is exploratory, and earlier archive screening encountered aggregate statistics. We condition on these archived marks and do not impute ground truth for unannotated claims.

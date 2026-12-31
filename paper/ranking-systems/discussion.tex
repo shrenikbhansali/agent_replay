@@ -1,0 +1,22 @@
+\section{Related work}
+\paragraph{Size and composition.}
+A rising oracle and a falling selection rate can occur under reward overoptimization \citep{expGao2023,expMa2026} and deeper retrieval reranking \citep{expJacob2025,expHuo2026}. In ensembles, \citet{grappy-etal-2012-methods} study adding a weaker QA system, and \citet{marjanovic-etal-2026-mo} already vary accuracy-ordered prefixes with a tournament judge. Our interest is in a narrower comparison. We hold every incumbent score fixed, forecast the effect on new questions and measure how the starting roster and the judge's information change the answer.
+
+\paragraph{What the evaluation observes.}
+Pair agreement can leave uncertainty about selection quality \citep{viola2026}. Balanced blocks and schedules have been used in reranking \citep{dedov2025jointrank,clavie2026dealrank}, and pair summaries need not determine positional outcomes \citep{saari2013connecting}. In Theorem~1 the analyst can have even the full rankings and grades. What is missing is a distribution over competing groups. For observed groups, \citet{perrella-etal-2024-beyond} evaluate the human quality of selected translations. We separately test choosing a judge on actual three-way translation displays (Appendix~\ref{ap:screens}).
+
+\paragraph{Evidence.}
+Retrieval and tools can improve verification and best-of-$N$ selection \citep{yun-etal-2025-med,zhang-etal-2026-agentv,badshah-etal-2026-sage}. Answer agreement and lexical support are strong alternatives \citep{burger-henderson-2003-exploiting,zhang-etal-2026-judge-should}. We cross evidence with admission of historically weaker systems while keeping each submitted answer fixed. The intervention improves acceptance at both widths, but by different amounts.
+
+\section{Conclusion}
+Evaluate expansion from the set of systems already in use. Hold incumbent scores fixed if the question concerns displacement, and evaluate the single historical winner as well. For each new pool, replay the decision on the same questions with and without the entrants. Report corrections and displacements separately. If grades are expensive, items where both choices coincide contribute exactly zero to the paired difference. One can grade a random sample of changes and weight the mean difference by the known fraction that changed. This saving requires stable grades for the same answer across groups.
+
+In our data, matching the initial set and the information given to the judge mattered much more than matching a particular grouping with the same pair frequencies.
+
+\section*{Limitations}
+Historical decisions require grades for the same named systems. New providers, cost constraints and shifts in response quality can change them. The public archives allow overlap with model training. We did not sample new completions or vary the wording of the verdict prompt. Our comparisons hold the generation bill fixed and count scoring calls. A long evidence prompt costs more per call.
+
+Archived metrics can be wrong, especially with terse reference answers \citep{kamalloo-etal-2023-evaluating}. The true passage can contain the reference span. Gains against string-based grades may reward copying and answer format. The human screens have their own assignment and scale limitations. We condition on fixed tasks and model runs. The exploratory stress tests reuse outcomes and allow many contrasts. The primary failures limit claims about improving on one system or profiting from more candidates.
+
+\section*{Ethical considerations}
+Evaluations can reward an answer that would mislead a user. We report historical benchmark outcomes and make no recommendation to deploy a selector for medical or financial advice. We retain raw generations and annotations locally and report aggregate results. We rely on prior annotation work and cannot independently assess its conditions.

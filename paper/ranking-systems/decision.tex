@@ -1,6 +1,6 @@
 \section{What does expanding a menu measure?}
 \label{sec:decision}
-On a question $i$, each of $n$ systems has supplied one answer. Let $Y_{is}\in[0,1]$ denote the recorded grade for system $s$. A pointwise judge $j$ assigns score $Z_{ijs}$ to that answer in isolation. When a set $M$ of systems is available we release the answer with the highest score in $M$. Write $R_{ij}(M)$ for its system. We break ties by historical priority, fixed before assessment. This gives a total order for each judge on each question.
+On a question $i$, each of $n$ systems has supplied one answer. Let $Y_{is}\in[0,1]$ denote the recorded grade for system $s$. A pointwise judge $j$ assigns score $Z_{ijs}$ to that answer in isolation. When a set $M$ of systems is available we release the answer with the highest score in $M$. Write $R_{ij}(M)$ for its system. Our main studies break ties by historical priority, fixed before assessment. For a tie lottery the formulas below also apply after averaging over random priority orders. This gives a total order for each judge on each question.
 
 For a distribution $d$ on nonempty sets, independent of the question, define
 \begin{equation}
@@ -18,7 +18,7 @@ If the $k$ systems are sampled uniformly without replacement, the probability of
 The other $k-1$ members must rank below it. This familiar counting argument lets us average exactly over all possible groups with no new model calls. Only the grades in ranked order enter the value. A ranking evaluation that keeps even the entire curve for $k=1,\ldots,n$ can therefore discard the identities that drive selection in restricted groups.
 
 \paragraph{Historical competitors.}
-Let $M_k$ be the $k$ systems with highest mean grade on an earlier set of questions. The order is the same on every new question. Fix $k<\ell$, and on each item let $s$ win in $M_k$ and $t$ win among the entrants $M_\ell\setminus M_k$. Omitting subscripts for clarity, we have
+Let $M_k$ be the $k$ systems with highest mean grade on a disjoint historical subset of questions. The order is the same on every new question. Fix $k<\ell$, and on each item let $s$ win in $M_k$ and $t$ win among the entrants $M_\ell\setminus M_k$. Omitting subscripts for clarity, we have
 \begin{equation}
  V_j(M_\ell)-V_j(M_k)
  =\E\big[\ind\{Z_t>Z_s\}(Y_t-Y_s)\big].
