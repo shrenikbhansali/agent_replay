@@ -1,0 +1,66 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.07}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input build/#1.tex }
+\makeatother
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\auc}{\mathrm{AUC}}
+\newcommand{\fig}[1]{\includegraphics[width=\linewidth]{build/#1.pdf}}
+\title{When Does a Leaderboard Prove Who Wins at Best-of-$K$?}
+\author{Anonymous ACL submission}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can a short leaderboard establish which reward model best selects an answer from $K$ candidates? Across 16 panels, simple interpolation picked the right judge at all 515 sizes omitted from powers-of-two tables. Yet at 264 of those sizes the same rounded table and pass rate permit a different winner if the number of questions is unrestricted. We prove this by realizing all judges' accuracy bounds on common binary answers. Even fixing the answers need not settle the choice. On GPQA two score assignments preserve every tested score and all 208 rounded accuracies through size 16, yet give opposite winners at 32 by 2.25 points. Two later columns certify the archived winner. Under strict scores and fixed grade counts, pooled totals for every balanced matching determine only best-of-one and best-of-two among these accuracies. We derive sharp guarantees for short reports and compare them with prompt uncertainty.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose a lab compares two reward models on the same questions. Athene leads Nemotron when selecting from two answers, four, eight and sixteen. At sixteen its lead is almost two percentage points (pp). Can a reader conclude that Athene wins at 32?
+
+Figure~\ref{fig:two} gives two possible answers. Both agree with the first sixteen columns of a report we construct from GPQA, down to the last printed digit for each of 13 judges. They even agree on every score used in the pairwise test. Only scores on answers outside those pairs change.
+\begin{figure}[t]
+\fig{sixteen}
+\caption{Two hypothetical assignments of scores to the same GPQA answers. Each curve shows the lead of Athene-RM-70B over Nemotron-4-340B-Reward. All 13 judges' accuracies agree across assignments through 16 at two decimals in percent. Curves show the unrounded differences.}
+\label{fig:two}
+\end{figure}
+
+The public archive supplies all scores. Athene wins. In fact the pairwise leader wins at 32 on all five tasks in Preference Proxy Evaluations (PPE). Our example asks what a reader could \emph{prove} from a shorter report. It is a worst case. In Section~\ref{sec:three} we show why disclosing just two columns at 30 and 31 settles the same question.
+
+The distinction matters when citing a leaderboard as evidence for a choice. For example, \citet{nguyen2025laser} use the RewardBench leader among four judges for reranking 30 responses. Their application also changes tasks. We ask what the numbers alone establish, before any transfer.
+
+A \emph{report} is all the information the reader gets. A winner is \emph{certified} if it wins in every case consistent with that report. We consider three reports.
+\begin{center}\small
+\begin{tabular}{@{}p{.43\linewidth}p{.50\linewidth}@{}}
+\toprule
+What the reader gets & What can be inferred\\
+\midrule
+Every balanced pairing total, pooled over fixed rows (\S2) & Circular grade orders under strict scores. The top grade can be hidden.\\[3pt]
+Fixed GPQA answers, tested scores and early columns (\S3) & Even the winner at 32 can change with the untested scores.\\[3pt]
+Only the pass rate and a short accuracy table (\S4--6) & Exact decision bounds across compatible panels of arbitrary size.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last question lets us count how often a correct prediction follows from the numbers alone.
+
+\input{identification}
+\input{joint}
+\input{design}
+\input{evidence}
+\input{discussion}
+\bibliography{paper_refs,practice,practice2,interpolation_prior,additions}
+\appendix
+\input{verification}
+\input{supplement}
+\end{document}

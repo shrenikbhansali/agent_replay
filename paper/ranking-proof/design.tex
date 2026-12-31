@@ -1,0 +1,104 @@
+\section{What would settle the decision?}
+\label{sec:design}
+
+When the scores are available, publishing the mean grade at each rank is sufficient. Equation~\ref{eq:rank} then recovers every $F_K$. The matrix of weights is triangular with nonzero diagonal after reversing the columns, so the full curve also recovers all rank means. The weights in each row are nonnegative and sum to one. Rounding every rank mean to within $\epsilon$ costs at most $\epsilon$ at \emph{every} budget.
+
+\subsection{Two columns that settle GPQA}
+\label{sec:three}
+Return to Figure~\ref{fig:two}. Below are three rounded columns from the archive. Cover the first one.
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Judge & 29 & 30 & 31\\
+\midrule
+Athene & 48.32 & 48.27 & 48.21\\
+Nemotron & 47.24 & 47.32 & 47.39\\
+\bottomrule
+\end{tabular}
+\end{center}
+Extrapolating one step from 30 and 31 gives 48.15 and 47.46. The other eleven estimates are at most 45.91. Why trust the 0.69 pp gap? Equation~\ref{eq:rank} gives an exact remainder,
+\[
+ 2F_{31}-F_{30}=F_{32}+\frac{x_2-x_3}{496}.
+\]
+Since grades lie in $[0,1]$, this costs at most $100/496$ pp per judge. Rounding adds at most $3\cdot0.005$ pp. Subtract twice the combined error from 0.69. \textbf{Athene must win by at least 0.256 pp.}
+
+Now uncover 29. We can cancel rank two,
+\[
+ F_{29}-3F_{30}+3F_{31}=F_{32}+\frac{x_4-x_3}{4960}.
+\]
+The estimates become 48.14 and 47.45, with all others at most 45.92. The gap stays the same but the error falls to $100/4960+7\cdot0.005$ pp. The guaranteed lead rises to 0.579 pp. Both calculations use the same answers for which the first sixteen columns left the choice open.
+
+\paragraph{How many late columns?}
+For $1\le m<T$ the following finite difference gives an estimate,
+\[
+ H_m=\sum_{s=1}^m(-1)^{s+1}\binom ms F_{T-s}.
+\]
+The exact error is
+\[
+ F_T-H_m=(-1)^m\frac{x_{m+1}-x_m}{\binom Tm}.
+\]
+Indeed, when excluding $s$ answers, rank $i+1$ or worse wins precisely if all first $i$ ranks are excluded. This has probability $\binom si/\binom Ti$. Thus
+\[
+ F_{T-s}=x_1+\sum_{i=1}^s (x_{i+1}-x_i)
+ \frac{\binom si}{\binom Ti}.
+\]
+Taking the $m$th forward difference at zero leaves only the $i=m$ term. With reporting error at most $e$, add $(2^m-1)e$ to the absolute error bound. At $T=32$ and $e=0.005$ pp, two, three and four columns cost at most $0.217,0.056,0.078$ pp respectively, rounding up. Using a fourth column in this formula amplifies rounding. A reader can always ignore it.
+
+\subsection{Reading a table with missing budgets}
+\label{sec:reader}
+Suppose the table gives interval $[l_s,h_s]$ at each reported size $s$. For a judge, make one variable $x_i\in[0,1]$ for each rank. Impose
+\[
+ l_s\le w_s x\le h_s
+\]
+and minimize and maximize $w_Kx$ at the user's budget. Call these two numbers $L_j,U_j$ for judge $j$. An upper bound on the loss from choosing $j$ is
+\[
+ \rho_j=\max\{0,\max_{i\ne j}U_i-L_j\}.
+\]
+A \emph{strict} certificate requires $L_j>\max_{i\ne j} U_i$. A certificate \emph{within 0.1 pp} allows $\rho_j\le0.001$. If the bound is too wide, request another column.
+
+\paragraph{Can the extreme judges coexist?}
+Yes, for a report giving only $T$, the common pass rate $F_1$ and rational intervals for printed accuracies. Allow any number of binary rows with arbitrary strict rankings. Then $\rho_j$ is the exact worst loss for that report. Every judge could attain its own bound on the \emph{same} questions.
+
+\paragraph{Proof.}
+Choose any rational feasible profile $x$ for each judge. Write $S_i=\sum_{h=1}^i x_h$ and $S_0=0$. Draw one $u$ uniformly in $[0,1)$, shared across judges. Put the following grade at rank $i$,
+\[
+ y_i=\lfloor S_i+u\rfloor-\lfloor S_{i-1}+u\rfloor.
+\]
+This is zero or one with mean $x_i$. Summing gives exactly $\lfloor TF_1+u\rfloor$ passes for \emph{every} judge. Give each the same slots with this many passes and order them to realize its own grades. All breakpoints of $u$ are rational, as are the optimizing profiles of this rational linear program. Clear denominators to get equally weighted rows. Thus the lowest value for $j$ and the highest for any rival are jointly attainable. \hfill$\square$
+
+With literal rounding the worst loss is a supremum (Appendix~\ref{ap:gaps}). Known question counts or pass histograms can narrow the possibilities. On fixed GPQA rows we instead supplied actual completions.
+
+\paragraph{What the reader can check.}
+The auditor gives a profile attaining each bound and rational coefficients proving it by linear combination of the reported constraints. Neither check needs a solver. For random replay estimates the input intervals must also cover sampling error.
+
+\subsection{Which columns should a lab print?}
+Fix a set of columns, exact $F_1$ and a rounding allowance of 0.005 pp per entry. Let $B_K$ be the smallest possible worst absolute error estimating one judge's $F_K$ over all reports and binary panels of arbitrary size. This differs from $\rho_j$, which concerns a given table.
+
+\paragraph{Theorem 2 (decision loss).}
+For even $T$ and at least two judges, the smallest worst-case loss of a deterministic choice at $K$ is $2B_K$. This holds even with half the slots passing on every row.
+
+Choosing the largest estimate costs at most $2B_K$. For the lower bound give every judge the same report and place opposite extremes on two of them (Appendix~\ref{ap:choice}). Even revealing every indexed pair total alongside powers of two through 64 can leave worst-case loss above 7.7 pp at $K=50$ on synthetic pools (Appendix~\ref{ap:files}).
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{rrrl}
+\toprule
+$T$ & $m$ & Error (pp) & Worst $K$\\
+\midrule
+\rows{design}
+\bottomrule
+\end{tabular}
+\caption{Exact minimax designs for rounded accuracies given $F_1$. Worst absolute errors are rounded up. Each displayed size has a unique best fixed grid.}
+\label{tab:grid}
+\end{table}
+
+\paragraph{Theorem 3 (column count).}
+For fixed locations the fewest rounded columns beyond $F_1$ giving $\max_K B_K\le0.05$ pp is ten at $T=32$ and eleven at $T=64$. The latter has a unique minimizer of $\max_K B_K$,
+\[
+ 2,3,4,7,9,15,22,32,44,56,63.
+\]
+This grid omits 64 but guarantees decision loss at most 0.062 pp at any budget (Table~\ref{tab:grid}). The last observation nearly isolates rank one. The others help remove the effect of rank two.
+
+\paragraph{How we verify the optimum.}
+For exact reports, moving an observation toward a missing budget without crossing another observation cannot hurt recovery there. The analogous claim is false with rounding. Our proof uses the exact result to lower-bound whole ranges of choices and adds a perturbation valid throughout each range. Appendix~\ref{ap:search} proves the ordering lemma and describes the finite certificates. Arithmetic verification relies on that lemma.

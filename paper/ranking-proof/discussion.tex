@@ -1,0 +1,17 @@
+\section{Related work}
+
+Pairwise tests can predict reranking performance \citep{rmb,rewardbench2}, and their limitations are well documented \citep{wenregret}. \citet{rocbon} relate selection from fresh draws to a full ROC curve and give opposite limits compatible with close early observations. \citet{viola2026} bounds decision regret at fixed evaluator agreement, including PPE. \citet[Appendix A]{pickgap} relate $F_2$ to AUC and discuss why the relation fails later. Theorem~1 holds the candidates fixed and asks what survives even given \emph{every} balanced matching and its pooled total. It characterizes all identifiable averages, including nonlinear functions of the grade order.
+
+Arbitrary rankings under different voting rules have a long history \citep{saari1986symmetry}. Here we rank evaluators, each of which orders answers. The circular argument relates to source-to-sink moves \citep{pretzel1986,toricposets}. Sampled recommender metrics can reverse orderings \citep{krichene2020}. With pass@$K$ one asks whether \emph{any} answer passes. Fixed rollout counts constrain moments of a latent success distribution \citep{dewasurendra,singhpass}. Here the grades of all available answers are known. The unknown is how a judge orders them. We build on optimal recovery \citep{foucart} to select and audit noisy observations of finite rank means.
+
+\section{Conclusion}
+In these archives interpolation picked every winner from powers of two. The numbers alone forced fewer than half of those choices. Even on fixed GPQA answers sixteen early columns left the winner open while two late ones settled it.
+
+Print the target column when known. For reuse publish mean grade by rank, the tie rule and paired prompt uncertainty. If only a short report exists, check whether a claim follows from its numbers. A reliable guess on these answers can still fail on new prompts.
+
+\section*{Limitations}
+Our constructions permit arbitrary scalar orders. The extreme score movements and the score-aware pairing demonstrate logical possibilities. They provide no estimate of manipulation or typical model changes. Fixing pairings before inspecting scores prevents score-aware rematching. The target assumes fixed scores independent of the competing set and uniform subsets without replacement. Joint judges, majority voting, fresh generations and changes in prompt distribution are outside the guarantee.
+
+The table-only guarantees allow arbitrarily many synthetic questions. They can overstate uncertainty when a reader knows the actual pool sizes and grades. The optimal grids count columns at fixed precision. A short table is useful for readers with only published summaries. Releasing a machine-readable curve is simpler when feasible. The two published audits depend on the stated interpretation of the printed values. Their applicability to other tables is unknown.
+
+The empirical panels reuse related public model families and graders. Scoring errors, grading conventions, unobserved truncation, duplicate answers and limited coverage can affect small gaps. The masked analyses use existing public data. We cannot rule out training overlap. Bootstrap intervals are approximate, particularly for discontinuous selection. No population prevalence follows from this collection.

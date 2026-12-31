@@ -1,0 +1,42 @@
+\section{What the GPQA report leaves open}
+\label{sec:two}
+
+\paragraph{The panel.}
+Use the GPQA subtest of Preference Proxy Evaluations (PPE) \citep{gpqa,ppeiclr,ppedata,ppecode}. A row is one question and one generator's 32 responses. There are 512 rows, 13 scalar reward models and five reported mixed-grade pairs per row. A repeated answer keeps its own slot. As in the pair scorer, a tie goes to the answer on the right. We reproduce all 13 original pair accuracies.
+
+\paragraph{What is a report?}
+Start with the answers, grades and every judge's scores on the slots in the five pairs. A \emph{completion} fills in scores on the remaining slots. The archive is one such completion.
+
+Could the uncertainty be removed just by checking calibration or by averaging over opponents? We test these remedies by asking for two additional summaries. In this thought experiment both must agree with the archive.
+\begin{enumerate}
+\item \textbf{Score distributions.} Group rows by pass count. For each group and judge, give the multiset of scores on passes and that on failures. This fixes calibration pooled within each group. It permits changes within individual questions.
+\item \textbf{Balanced pair totals.} Use a common number of comparisons per row in a group, giving each pass equal exposure and each failure equal exposure. For \emph{every} such test on all slots, give its identity and one pooled win count per group and judge.
+\end{enumerate}
+The original five pairs need not be balanced. They reveal individual scores. The additional tests reveal only totals.
+
+\paragraph{A score exchange.}
+\label{sec:swap}
+
+Take two rows with the same number $p$ of passes. Suppose a judge's unique highest score in one row and unique lowest score in the other are on two passes outside the five reported pairs. Exchange the numbers, requiring each to cross the entire receiving row. All original comparisons stay fixed. So does the score distribution within each grade, even conditional on $p$.
+
+Why does \emph{every} full-pool check survive? If the test uses $L$ pairs per row, the first pass loses $L/p$ wins. The second gains exactly $L/p$, regardless of opponents. The same argument works for two failures, with denominator $32-p$. The individual comparisons on those additional tests could expose the change. Their totals cannot.
+
+The two rows need not cancel at 32. Suppose a failure takes over the first row and a pass was already winning the second. The judge now solves one fewer row. Before adding the early columns, such exchanges permit any order of the 13 judges at 32, with a lead of at least 5.11 pp. A separate exercise changes opponents while keeping scores fixed. It permits every pairwise order if one uses the scores to choose opponents. Random rematching lets the runner-up overtake the leader only about 1.4 times per million (Appendix~\ref{ap:gpqa}).
+
+\paragraph{Would early selection results settle it?}
+Add each judge's actual $F_1$ through $F_{16}$ rounded to two decimals in percent. We now claim only a change of winner. We give two explicit completions, the curves in Figure~\ref{fig:two}. Only Athene and Nemotron change. Their totals at 32 are
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Scores & Athene & Nemotron & Swaps\\
+\midrule
+Archived & 246.5 & 243 & 0\\
+Completion A & 250.5 & 239 & 18\\
+Completion B & 241.5 & 253 & 57\\
+\bottomrule
+\end{tabular}
+\end{center}
+All other judges score at most 235. Both completions reproduce all 208 rounded cells and retain every earlier disclosure. Any deterministic choice therefore loses at least $11.5/512$ in one completion, about 2.25 pp. Even a randomized choice must give one of the two winners probability at most half and can lose at least 1.12 pp in expectation.
+
+The exchanges can span generators and move scores between extremes. They establish what these disclosures leave open at this precision. Three decimals in percent distinguish these particular assignments already at $K=3$ (Appendix~\ref{ap:gpqa}). We have no evidence that training would produce such changes.

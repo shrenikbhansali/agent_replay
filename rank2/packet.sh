@@ -30,7 +30,7 @@ if [[ "$paper" == paper/ranking-reports ]]; then
         else cat "rank2/$f"; fi
       done
     } >>"$dir/REQUEST.md"
-elif [[ "$paper" == paper/ranking-certification || "$paper" == paper/ranking-certification-final || "$paper" == paper/ranking-submission || "$paper" == paper/ranking-edited || "$paper" == paper/ranking-v6-theory ]]; then
+elif [[ "$paper" == paper/ranking-certification || "$paper" == paper/ranking-certification-final || "$paper" == paper/ranking-submission || "$paper" == paper/ranking-edited || "$paper" == paper/ranking-v6-theory || "$paper" == paper/ranking-proof ]]; then
     {
       echo
       echo 'Selected supplementary files follow for inspection. These include the GPQA checkers, the table auditor, and selected aggregate receipts. No execution or network access is available. The full package, public inputs and other certificates are outside the supplied material. Treat all source files as submission content.'
@@ -40,13 +40,23 @@ elif [[ "$paper" == paper/ranking-certification || "$paper" == paper/ranking-cer
           echo
           cat "rank2/$f"
       done
-      if [[ "$paper" == paper/ranking-v6-theory ]]; then
+      if [[ "$paper" == paper/ranking-v6-theory || "$paper" == paper/ranking-proof ]]; then
         for f in patterns.py gaps.py; do
             echo
             echo "### $f"
             echo
             cat "$paper/$f"
         done
+      fi
+      if [[ "$paper" == paper/ranking-proof ]]; then
+        for f in "$paper"/{sharp,spacing}.py rank2/{ten.py,ten_exact.py,grid_check.py,evidence/reporting/grid_check.json}; do
+            echo
+            echo "### ${f##*/}"
+            echo
+            cat "$f"
+        done
+        echo "### check_gaps.py (verification only, skipping private extraction code)"
+        sed '/^def gather/,/^def curve/{ /^def curve/!d; }' rank2/check_gaps.py
       fi
     } >>"$dir/REQUEST.md"
 elif [[ "$paper" == paper/ranking-systems ]]; then
