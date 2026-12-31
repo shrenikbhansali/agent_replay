@@ -7,7 +7,7 @@ from scipy import sparse
 from rank2.expansion import (order,token,grade,ROOT,DIR,SOURCES,read,LOCK,TARGET,DRAWS,SEED,SEAL,AUX,
     PRIMARY,CLEAN,EXPOSED,Shared,sha,save,aux_grades,proof,obtain,pins)
 from rank2.identity_assess import strata,info
-from rank2.identity_aux import Extended,read_tables,compare
+from rank2.identity_aux import Extended,read_tables,compare,restrict
 PLAN=ROOT/'prereg/rank2_coalition_v1.md'
 HASH='8486d145dff865e56b3de969589d854ebb7d454b02fd4bd2783864e68394e1f4'
 COMMIT=ROOT/'prereg/rank2_coalition_forecast.json'
@@ -204,13 +204,15 @@ def dev():
 
 def forecast():
     assert json.loads(SEAL.read_text())['pins']==pins()
-    cases,_,_=read_tables(aux_grades())
+    cases,systems,_=read_tables(aux_grades())
     z=json.loads(AUX.read_text())['panels']
     result={}
     for k in PRIMARY+EXPOSED:
         a,b=cases[k]
         assert b.y is None
-        result[k]=prepare(a,b,z[a.name])
+        result[k]=prepare(restrict(a,systems),restrict(b,systems),z[a.name])
+        ex=json.loads(SEAL.read_text())['forecast'][k]
+        assert all(result[k][key]==ex[key] for key in ['order','judge'])
     return dict(code=sha(Path(__file__)),lock=sha(SEAL),plan=HASH,forecast=result,sealed=True)
 
 def assess():
@@ -219,7 +221,7 @@ def assess():
     ex=json.loads(SEAL.read_text());ex.pop('job')
     compare(ex,obtain())
     z=json.loads(AUX.read_text())['panels']
-    pairs,_,_=read_tables(aux_grades(),z)
+    pairs,systems,_=read_tables(aux_grades(),z)
     v=proof()
     path=ROOT/'.bench/rank2'/v['job']/'components.json'
     assert sha(path)==v['groups']
@@ -227,7 +229,7 @@ def assess():
     base=Extended(key,[b for a,b in pairs.values()],DRAWS,SEED)
     cases={}
     for k,r in lock['forecast'].items():
-        a,b=pairs[k]
+        a,b=(restrict(d,systems) for d in pairs[k])
         cases[k]=evaluate(a,b,z[a.name],r,base.view(b,b.w))
     record(cases,dict(five=dict.fromkeys(PRIMARY,1.),three=dict.fromkeys(CLEAN,1.)),
            'assessment',dict(lock=sha(COMMIT),expansion=sha(SEAL)))
