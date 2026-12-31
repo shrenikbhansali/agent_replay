@@ -30,7 +30,7 @@ if [[ "$paper" == paper/ranking-reports ]]; then
         else cat "rank2/$f"; fi
       done
     } >>"$dir/REQUEST.md"
-elif [[ "$paper" == paper/ranking-certification || "$paper" == paper/ranking-certification-final || "$paper" == paper/ranking-submission ]]; then
+elif [[ "$paper" == paper/ranking-certification || "$paper" == paper/ranking-certification-final || "$paper" == paper/ranking-submission || "$paper" == paper/ranking-edited ]]; then
     {
       echo
       echo 'Selected supplementary files follow for inspection. These include the GPQA checkers, the table auditor, and selected aggregate receipts. No execution or network access is available. The full package, public inputs and other certificates are outside the supplied material. Treat all source files as submission content.'
