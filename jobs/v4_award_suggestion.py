@@ -21,6 +21,14 @@ def tasks(node, work, out):
             [f"endorse-{model}-gsm"],
             "cpu",
         )
+        yield node(
+            f"suggest-sign-{model}",
+            home / f"sign-{model}.json",
+            15,
+            f"python3 -m v4.advice_sign {model}",
+            [f"suggest-gate-{model}"],
+            "cpu",
+        )
     for reader in READERS:
         pack = "suggest-pack-" + reader
         yield node(pack, home / f"{reader}.json", 25, f"{data} {reader}", device="cpu")
@@ -72,7 +80,9 @@ def tasks(node, work, out):
                 continue
             parents = ["suggest-verify-" + reader]
             if source != "tie":
-                parents.append(f"suggest-draw-{reader}-{source}")
+                parents.extend(
+                    [f"suggest-draw-{reader}-{source}", f"suggest-sign-{source}"]
+                )
             yield node(
                 tag,
                 home / "fits" / name / "complete.json",
