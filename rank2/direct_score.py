@@ -88,7 +88,9 @@ def check(x,batch,single):
 
 def process(tag,task,model=None,first=0,stop=None):
     plan,x,z,sched=setup(tag,task)
-    folder=RESULT/tag/task
+    return cached(tag,task,model,first,stop,plan,x,z,sched,RESULT/tag/task)
+
+def cached(tag,task,model,first,stop,plan,x,z,sched,folder):
     writing=model is not None
     if stop is None:stop=plan['blocks']
     assert 0<=first<stop<=plan['blocks']
