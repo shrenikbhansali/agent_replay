@@ -25,7 +25,7 @@ PY
     python3 paper/extensions/practice.py --raw
     ;;
 joint)
-    python3 demo/matching/audit_joint.py --negative --cache "$store"
+    python3 demo/matching/audit_joint.py --folder results/v4/matching/swap/incumbents --negative --cache "$store"
     python3 - "$out" <<'PY'
 import numpy as np, sys
 from v4 import swap_score as s, swap_data as d
@@ -40,7 +40,7 @@ for task in ['gpqa','ifeval']:
     values=np.stack(grids,-1)*np.array([1.,-1.])[None,None,None,:,None]
     np.save(Path(sys.argv[1])/(task+'.npy'),(1+np.sign(values))/2)
 PY
-    python3 demo/matching/audit_joint.py --negative --cache "$store" --grids "$out" --selections .bench/oral/swap/margins6
+    python3 demo/matching/audit_joint.py --folder results/v4/matching/swap/incumbents --negative --cache "$store" --grids "$out" --selections .bench/oral/swap/margins6
     ;;
 *) exit 2 ;;
 esac
