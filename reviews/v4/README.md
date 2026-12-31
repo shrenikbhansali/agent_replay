@@ -1,6 +1,8 @@
 # Independent reviews of the leading manuscripts
 
-**[Oral potential of the formal campaign](campaign/README.md)** · [Initial Claude memo](campaign/claude.md) · [Initial Codex memo](campaign/codex.md) · [Current design](../../PAPER_V4_CAMPAIGN.md)
+**[Can a verified collection teach mistakes that aggregate counts miss?](hidden/README.md)** · [Claude](hidden/claude.md) · [Codex](hidden/codex.md) · [Frozen prediction test](../../prereg/v4_pairing_probe.md). Both reviewers favor keeping the one-token submission and testing the broader hypothesis separately.
+
+**[Oral potential of the formal campaign](campaign/README.md)** · [Initial Claude memo](campaign/claude.md) · [Initial Codex memo](campaign/codex.md) · [Reviewed design](../../PAPER_V4_CAMPAIGN.md)
 
 **[Independent feasibility reviews of the 30-fit pilot](shortcut/README.md)** · [Claude](shortcut/claude.md) · [Codex](shortcut/codex.md) · [Precision and recovery checks](shortcut/CHECKS.md). Both see conditional Outstanding potential and require stronger evidence before confirmation.
 
