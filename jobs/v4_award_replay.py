@@ -86,3 +86,20 @@ def tasks(node, work, out):
             parents,
             "cpu",
         )
+    for domain in ("math", "code"):
+        yield node(
+            "panel-" + domain,
+            home / f"panel-{domain}.json",
+            12,
+            f"python3 -m v4.replay_panel {domain}",
+            ["mix-grade-screen-0"],
+            "cpu",
+        )
+    yield node(
+        "interim",
+        out / "first-pairs.json",
+        12,
+        "python3 -m v4.award_checkpoint",
+        ["combine-fixture"],
+        "cpu",
+    )
