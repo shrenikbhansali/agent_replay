@@ -194,6 +194,7 @@ def main():
             "controls/combinations/follow.json",
             "splice-follow.json",
         ),
+        ("tab-report", "controls/report.json", "controls.json"),
         ("num-report", "controls/readout/report.json", "readout.json"),
         ("func-report", "controls/functional/report.json", "composition.json"),
     ):

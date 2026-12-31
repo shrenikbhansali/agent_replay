@@ -1,5 +1,7 @@
 # Nearly the same accuracy, different lessons
 
+**[Follow-up with all 24 student fits and the new reviews](../../../reviews/v4/inheritance/README.md)**. This page records the earlier teacher checkpoint. Neither subsequent student panel met the criterion across both families.
+
 31 December 2026 UTC · Paper 1 development checkpoint · [Current Slurm receipts](launch.json) · [Earlier plan](README.md) · [Protected draft](../../../paper/safe-submission/README.md)
 
 **Reversing four proposed solutions changed a teacher's accuracy by 0.31 percentage points, yet it changed which text the teacher chose on 82.23% of lists.** This is a measurement on our own Mistral Small 24B pipeline, using Granite 3.3 8B solutions to numeric MATH training problems. The question for the next draft is whether these choices change how the next model uses better solvers.

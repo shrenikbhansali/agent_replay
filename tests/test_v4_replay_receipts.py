@@ -97,6 +97,51 @@ class Receipts(unittest.TestCase):
                         rows["base"]["permissive"]["mixed_correct"], 0.6 * n
                     )
 
+    def test_paired_fits_and_decision(self):
+        data = load("replacement")
+        jobs = set()
+        for domain in ("math", "code"):
+            report = data["transfer-report-" + domain]
+            passed = []
+            for model in ("o37", "qwen3"):
+                reader = report["models"][model]
+                panel = reader["analysis"]["all"]
+                self.assertEqual(panel["n"], 384)
+                for seed in (261101, 261102, 261103):
+                    for arm in ("aligned", "crossed"):
+                        jobs.add(reader["receipts"][f"{arm}-{seed}"]["job"])
+                effect = panel["predicted"]
+                acc = panel["accuracy"]
+                for i, value in enumerate(effect["seeds"]):
+                    def difference(arm):
+                        return acc[arm]["front"]["seeds"][i] - acc[arm]["back"]["seeds"][i]
+
+                    self.assertAlmostEqual(value, difference("aligned") - difference("crossed"))
+                passed.append(
+                    effect["pp"] >= 5 and min(effect["seeds"]) > 0 and effect["lower"] > 0
+                )
+                self.assertEqual(passed[-1], panel["success"])
+            self.assertEqual(report["supported"], all(passed))
+            self.assertFalse(all(passed))
+        self.assertEqual(len(jobs), 24)
+
+    def test_reversal_bounds(self):
+        fallback = load("fallback")
+        for draw in fallback["geometry"].values():
+            counts = draw["counts"]
+            slots = counts["endpoints_1"] + 2 * counts["endpoints_2"]
+            self.assertEqual(draw["endpoint_slots"], slots)
+            self.assertAlmostEqual(draw["absolute_max"], slots / (2 * draw["n"]))
+        for model in fallback["models"]["code"]["data"].values():
+            self.assertEqual(model["original"]["none_uncapped"]["n"], 267)
+
+    def test_prompt_coverage(self):
+        receipt = load("absence-jobs")
+        devices = [job["device"] for job in receipt["jobs"].values()]
+        for family, device in (("o37", "h100"), ("qwen3", "h200")):
+            self.assertEqual(devices.count(device), 7)
+            self.assertEqual(receipt["prompts"][family]["n"], 8 * receipt["n_per_benchmark"])
+
 
 if __name__ == "__main__":
     unittest.main()

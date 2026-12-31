@@ -1,5 +1,7 @@
 # ICE launch of the Outstanding Paper experiments
 
+**[Latest student results and research decision](../../../reviews/v4/inheritance/README.md)** · [New no-advice jobs](absence-jobs.json) · [Retrospective checks](fallback.json). The launch notes below describe the earlier state of the campaign.
+
 31 December 2026 UTC · [Reviewer recommendations](../../../reviews/v4/branches/outstanding/README.md) · [Slurm snapshot](launch.json) · [Input evidence](enrollment.json) · [Control calibration](calibration.json) · [Prior pilot](../split-credit/README.md)
 
 **Start with the [new development results and decisions](TEACHER_REPLAY.md).** The first MATH screen stopped at 108 of 120 required problems. The shifted MATH and TACO draws also missed their support thresholds. Those studies stay closed. In a separate comparison on the existing MATH training lists, a teacher chose different passing answers after a reversal on 572 of 1,300 lists. We are testing whether students inherit the effect on all incoming problems. The protected manuscript and its original tag are unchanged.

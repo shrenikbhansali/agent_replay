@@ -2071,3 +2071,11 @@ Verified both PDF digests, recompiled the tagged TeX with existing tables, check
 - [Executable composition](prereg/v4_functional_transfer.md). The new prompt and cap yield 384/384 correct mixed instructions before training for Qwen, then 341 and 366 in the first pair. All errors reverse the combination. This exploratory sign goes against the forecast. Keep the other three pairs separate. The whole-source instructions and second prompt expose substantial problems.
 - [Voting and public execution](results/v4/award/TEACHER_REPLAY.md#what-the-reader-has-to-beat). CPU 8140146 measured two voting rules with identical grades but 691 versus zero swaps of correct explanations. On the upgraded MATH panel voting gets 297/384 against 302 selectable. CPU 8140203 ran the visible TACO examples. Phi-4 priority plus execution gets 170/384 against 185 selectable. Evaluate [recoveries and losses](prereg/v4_teacher_outcomes.md) separately from order effects.
 - The bounded dispatcher covers 671 tasks including stopped studies and CPU work, alongside the separate historical pilot. Inspect with `python3 jobs/v4_award_queue.py`. No protected evaluations or manuscript changes.
+
+## 31 December UTC · Paper 1 student outcomes and follow-up
+
+[Direction reviews and decisions](reviews/v4/inheritance/README.md) · [Student results](results/v4/award/replacement.json) · [New submissions](results/v4/award/absence-jobs.json)
+
+- All 24 teacher transfer fits completed. Both domains missed the joint criteria. The earlier campaign has 309 completed tasks and 362 stopped by design. The historical GenSelect pilot is separate. The saved draft D retains its original review record.
+- CPU 8148262 checked error opportunities and fallback on the existing banks. Hold the four-arm study for a better supported collection. See [the registered calculation](prereg/v4_credit_opportunity.md).
+- Setup 8148213 and parser check 8148274 completed. H200/H100 jobs 8148229–8148242 evaluate two base readers and twelve saved adapters on MATH and GSM8K. Dependent report 8148283 evaluates the [fixed contrasts](prereg/v4_absence.md). Refresh with `python3 jobs/v4_absence_receipts.py`. No submission PDF or protected evaluation changed.

@@ -1,5 +1,7 @@
 # Independent reviews of the leading manuscripts
 
+**[Which draft received the oral recommendations?](inheritance/README.md)** Both advisers called the saved expanded training draft D a clear oral in the earlier strategy round. The new direction reviews address the teacher transfer experiments. The blind ratings remain unchanged.
+
 **[What would earn an Outstanding Paper nomination?](branches/outstanding/README.md)** · [Claude](branches/outstanding/claude.md) · [Codex](branches/outstanding/codex.md). Both want a causal explanation and a practical advantage over simple repairs on full workloads. Includes a staged experiment plan, alternative hypotheses and sample-size checks.
 
 **[When does a later token matter?](branches/README.md)** · [Claude](branches/claude.md) · [Codex](branches/codex.md) · [Fixed-token diagnostic](../../results/v4/late-choices/README.md) · [Training pilot](../../results/v4/split-credit/README.md). Both advise revising the claim. The pilot tests which decisions account for the earlier display effect.
