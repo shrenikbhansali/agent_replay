@@ -5,6 +5,7 @@ import numpy as np
 from rank2 import helm_panel as p,helm_fit as f,helm_assess as h,round_fit as r,gap_game as lp
 from rank2.acquire import sha,ROOT
 from rank2.menu import offsets
+from rank2.game_audit import certify
 from rank2.identity_aux import compare
 from rank2.mt_eval import choose
 from rank2.encode import sig
@@ -17,7 +18,7 @@ TAGS={'rm':p.REWARDS,'all':FIELD}
 
 def pins():
     loc=[p.LOCK,PLAN]+[ROOT/'rank2'/s for s in ('round_nq.py','round_fit.py','rounds.py',
-        'rounds_study.md','gap_game.py','balanced.py','identity_aux.py','encode.py')]
+        'rounds_study.md','gap_game.py','game_audit.py','balanced.py','identity_aux.py','encode.py')]
     return {str(k.relative_to(ROOT)):sha(k) for k in loc}
 
 def conditions(a,side,primary):
@@ -60,10 +61,12 @@ def game(a,b,primary,frozen=None,limit=12):
     z=lp.solve(U,len(seq),limit=limit,log=True) if frozen is None else frozen
     cert,joint=lp.verify(U,z)
     compare(cert,z['certificate'])
+    audit=certify(U,z)
+    assert audit["joint_l1_bound"]<1.e-7 and audit["input_pair_residual"]<1.e-8
     u=int(choose(U.mean(0)))
     j=FIELD.index(fit['rm']['P'])
     meta=dict(tags=FIELD,order=seq.tolist(),historical_uniform=U.mean(0).tolist(),
-              P=j,uniform=u,scores=sig(bx),offset=sig(alt),witness=z)
+              P=j,uniform=u,exact_check=audit,scores=sig(bx),offset=sig(alt),witness=z)
     return meta,(seq,bx,G,joint,alt)
 
 def round_plan(a,b,primary,tags,starts=12,steps=30):
@@ -102,7 +105,9 @@ def deployment(b,meta,inputs,w,d):
     z=lp.witness(bx,b.y['c'][:,seq],G,joint,np.array(meta['witness']['pi']),
                  meta['P'],meta['uniform'],alt)
     ref={t:z['vs_raw'+str(j)] for j,t in enumerate(meta['tags'])}
-    return dict(worst=intersection(ref,w,d),all=h.columns(z,w,d))
+    worst=intersection(ref,w,d)
+    worst['lower_after_repair']=worst['lower']-100*meta['exact_check']['joint_l1_bound']
+    return dict(worst=worst,all=h.columns(z,w,d))
 
 def evaluate_rounds(b,meta,inputs,w,d):
     seq,bx,m,rand,adj=inputs
