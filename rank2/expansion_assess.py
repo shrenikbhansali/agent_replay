@@ -153,7 +153,7 @@ def combine(parts,amount):
 
 def report(parts,targets,scope,metadata):
     res={k:combine(parts,q) for k,q in targets.items()}
-    rows={k:dict(task=v['task'],profiles=v['record'],forecast=v['forecast'],
+    rows={k:dict(task=v['task'],profiles=v['record'],locked_forecast=v['forecast'],
                  **combine(parts,{k:1.})) for k,v in parts.items()}
     z=dict(job=os.environ['SLURM_JOB_ID'],script=sha(Path(__file__)),inputs=metadata,
            summary=res,panels=rows,scope=scope,seed=SEED,draws=DRAWS)
@@ -241,6 +241,12 @@ def tests():
     report=combine(cases,dict(aa=1.,bb=1.))
     for k,v in report['regret'].items():assert v>=-1.e-10
     power({k:v['forecast'] for k,v in cases.items()},list(cases))
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        os.environ.update(RANK_PRIVATE=tmp,SLURM_JOB_ID='synthetic')
+        globals()['report'](cases,dict(tests=dict.fromkeys(cases,1.)),'unit',{})
+        dump=json.loads((Path(tmp)/'expansion_unit.json').read_text())
+        assert set(dump['panels'])==set(cases) and dump['summary']['tests']==report
     print('PASS',n,t,len(cases),len(val['names']))
 
 if __name__=='__main__':
