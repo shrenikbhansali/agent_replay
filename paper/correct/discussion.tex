@@ -1,0 +1,35 @@
+\section{Related work}
+
+\paragraph{Whose answer to trust.}
+Models can follow misleading context, change a correct answer after peer feedback, and respond to cues even without a speaker \citep{clash,convincing,qu,speaker}. Position also affects model judges \citep{judge}. Preference data can favor agreement with a user \citep{sharma}. Closest to our intervention, \citet{wei} use synthetic opinions with correct targets to reduce sycophancy. Our question is how \emph{initially random} suggestions become informative despite verification. We hold the selected calculations fixed to trace that association to a specific error, and measure the cost when the suggestion was right. We make no inference about motives.
+
+\paragraph{Training on selected outputs.}
+Successful traces can serve as new supervision \citep{star}. Aggregation and generative selection train models to exploit other solutions \citep{aft,bestnrl}. A reward for any passing choice need not distinguish two correct answers. A recorded target can. Permutation debiasing \citep{liusie} and work on spurious preference correlations \citep{spurious} address related shortcuts. Our matched distributions show how even per-position token counts can conceal differences in what a greedy model will do. This supplies a controlled instance of underspecification \citep{underspec}.
+
+\paragraph{Where supervision differs.}
+Preference labels can carry unintended information \citep{subliminal}. Prior work uses branching prefixes to train calibrated distributions \citep{calibration} or optimize the first disagreement between preferred and rejected sequences \citep{criticalbranch}. We compare two \emph{accepted} sequences and intervene separately on the association between a prompt and a target token, on the prefix that precedes it, and on the token emitted at inference. The differences between these interventions limit what one can infer from a successful decoding edit.
+
+\section{What should a collector record?}
+
+A log with only the selected answer cannot distinguish the two routes. Retain the full candidate list, its order and each grade where permitted. When multiple answers pass, record the chosen reply with its prompt. At each prefix where accepted answers diverge, compare the recorded next token with the distribution obtained by drawing a whole passing answer uniformly. Preserve the heading in this comparison. Pooling over it would hide the entire effect in Figure~\ref{fig:heading}. A skew can reflect genuine quality differences, so test it by reassigning credit on the same examples.
+
+When only one answer passes, even an ideal audit of competing next tokens finds nothing. Record unsuccessful choices too. Vary the cue before the teacher acts to estimate the two acceptance rates in Eq.~\ref{eq:keep}. Then randomize it \emph{after} acceptance to test what students learn. The second randomization preserves the selected questions and answers. A new draw before selection would generally change both.
+
+\section{Conclusion}
+
+A verifier checks an answer. A student learns which answer follows which context. This distinction predicts opposite mistakes under identical program counts and shows how a cue can become predictive even without a tie. For evaluation, vary the reliability of the cue while holding the proposals fixed. The same change in training can correct one user's error and introduce another's.
+
+\section*{Limitations}
+
+All central interventions use supervised adaptation and greedy decoding on benchmark subsets. Our controls deliberately increase the incidence of informative conflicts and ties. The heading and tag distributions are constructed. The user suggestions are scripted. Public solutions provide an observational starting point and a controlled reconstruction task. We have no estimate of prevalence in deployed services or of how a particular released model acquired its behavior.
+
+Our findings concern execution checks and numeric agreement. Passing does not certify a proof, a rationale, or semantic correctness on other databases and inputs. The arithmetic task requires producing new numbers but allows selecting one expression and evaluating it. We have no evidence here for generalization to open-ended synthesis or long-running agents. The inference exchange identifies a point where behavior can be changed. It does not identify a neural circuit.
+
+Several studies use familiar development problems. We specified new interventions before their outcomes, without obtaining an independent final evaluation of the combined argument. Three or five training seeds give limited resolution for variability across fits. Our intervals cover specified families of comparisons separately. They do not adjust for every investigation that informed the paper. Pretraining exposure is possible.
+
+\section*{Ethical considerations}
+
+The findings concern how a model uses fallible suggestions. A system that reduces reliance on them can also ignore useful corrections. We report both costs. No human user interactions were collected. Reproduction requires honoring upstream data and model terms and isolating execution of generated programs. Aggregate results omit model weights, individual replies and generated code.
+
+\paragraph{Research assistance.}
+OpenAI Codex assisted with study design, literature search, implementation, analysis, figures and writing. Author-initiated simulated reviews with Claude and Codex informed the choice of controls.

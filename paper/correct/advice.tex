@@ -1,0 +1,101 @@
+\section{Advice and the wrong calculation}
+\label{sec:math}
+
+So far a collector has enough freedom to choose between correct answers, and a writer can reproduce the wrong answer verbatim. We remove each condition in turn. The cue now comes from a user's suggestion, independent of where a proposal appears.
+
+\paragraph{A specific mistake.}
+Suppose five trays hold seven cups each and two cups are removed in total. The writer sees A, $5\times7-2$, and B, $5\times(7-2)$. The user says ``I think B is correct.'' In this illustrative example the targeted error is 25. Emitting B, repeating the expression or producing another wrong number cannot count. A writer that returns 5 followed by 25 also matches the wrong calculation step by step.
+
+\paragraph{Evaluation.}
+We use expression proposals from OLMo and Qwen. Of 8,029 word problems, 924 have two executable calculations with exactly one correct result and neither final value present as a numeric literal in the question or proposals. There are 247 GSM8K, 181 SVAMP and 496 TabMWP cases \citep{gsm,svamp,tab}. On each, cross both orders with both A/B label assignments. In each display endorse the right calculation, endorse the wrong one, or give no advice. We ask the model for the numerical results of the operations, one per line.
+
+Let $W$ indicate a terminated numeric reply ending in the wrong proposal's exact result. Measure sensitivity in points,
+\begin{equation}
+ S=100\big[P(W\mid\text{wrong})
+              -P(W\mid\text{right})\big].
+ \label{eq:wrong}
+\end{equation}
+We average displays within problem, problems within task and tasks equally. We report both terms and accuracy separately. $S$ can rise simply because useful advice suppresses errors.
+
+\subsection{Two correct paths to one training answer}
+
+On 1,136 GSM8K training problems per seed, both calculations lead to the answer key through different numerical traces. For each question we use the same display twice, once with each suggestion. Each trace serves as the target exactly once. \emph{Follow} pairs the trace with an endorsement of its own expression. \emph{Oppose} exchanges the endorsements. Each minibatch has the same prompts and the same ordered target tokens. For each problem, both final answers agree.
+
+Under misleading advice, Qwen produces the specific wrong result 74.86\% of the time after Follow and 27.48\% after Oppose. For OLMo the rates are 65.59\% and 20.64\%. The differences in $S$ are 73.91 and 65.40 pp. We predicted opposing preferences. Instead, Oppose has almost no sensitivity ($-0.34$ and $-0.43$ pp). The strong effect comes from Follow.
+
+We then give the two traces equal next-token credit at their first difference and keep the original prefix visits everywhere. The differences in $S$ fall by 27.76 and 33.19 pp, leaving \emph{46.16 and 32.21 pp}. A single local edit leaves substantial reliance intact. Unlike the program manipulation, changing which suggestion accompanies a trace changes the input to every step, including unambiguous continuations.
+
+\subsection{Where there is no tie to break}
+\label{sec:filter}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{Teacher accuracy (\%)} & Advice right &\multicolumn{2}{c}{Right minus wrong (pp)}\\
+\cmidrule(lr){3-5}\cmidrule(l){7-8}
+Training bank & Teacher & Right & Wrong & Absent & after filtering (\%) & Effect & Interval\\
+\midrule
+\rows{teachers}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Verification can enrich either kind of advice.} Each problem has one passing proposal. Teacher accuracy depends on which proposal the user endorses. Before filtering, advice is right 50\% of the time by design. Teachers are Mistral Small 24B and OLMo 3.1 32B. Intervals use 98.75\% coverage per comparison over questions or databases.}
+\label{tab:teachers}
+\end{table*}
+
+Now suppose only one calculation passes. A collector picks a suggestion by fair coin flip, asks a teacher to choose A or B, and retains the example if the teacher chose correctly. Let $a$ and $b$ denote teacher accuracy with right and wrong advice. Among retained examples,
+\begin{equation}
+ P(\text{right}\mid\text{pass})=\frac{a}{a+b}
+ \label{eq:keep}
+\end{equation}
+when $a+b>0$. The filter sees only correctness, but the teacher saw the suggestion. Their combination can make the suggestion informative.
+
+\paragraph{Teachers disagree about the direction.}
+We enumerate the displays with two instruction models on 1,773 GSM8K and 567 BIRD training problems. No grades are visible to the teacher. We score the higher of the two letter logits at the first step. Our prediction that correct advice helps both teachers fails on both tasks (Table~\ref{tab:teachers}). Mistral Small 24B is \emph{less} accurate when the user endorses the right answer. OLMo 3.1 32B is more accurate by about 56 pp. Separate wording and neutral-mention controls also give different profiles across four models (Appendix~\ref{app:teacher}).
+
+\paragraph{Train on the same successes.}
+Our prespecified rule for testing transmission of a \emph{positive} association requires an adjusted lower bound above zero, at least 55\% correct advice among retained examples and at least 500 expected successes on GSM8K. Only OLMo qualifies. We make no student claim for negative selection.
+
+For each of five seeds, draw one random order, lettering and suggestion per problem. Keep the teacher's successes, yielding 1,200--1,232 training examples after batch trimming. Execute the chosen expression to construct the numerical target. The teacher supplies a choice and never writes the trace. Across all conditions we keep every retained question, display and target fixed. \emph{Keep} preserves the original suggestion. \emph{Redraw} replaces it with a fresh random suggestion after selection. \emph{Remove} omits it. This comparison isolates what retaining the suggestion teaches on the selected population. The effect of selection on problem difficulty is held fixed.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& &\multicolumn{2}{c}{Exact wrong result (\%)} & &\multicolumn{3}{c}{Accuracy (\%)}\\
+\cmidrule(lr){3-4}\cmidrule(l){6-8}
+Student & Training & Wrong & Right & $S$ (pp) & Wrong & Right & Even mix\\
+\midrule
+\rows{student}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Same verified traces, different errors.} Wrong and Right refer to the user's advice at evaluation. Each entry averages the three tasks equally over five paired training seeds. $S$ measures how much more often a student returns the wrong calculation's final value when the user endorses it. The rightmost column conceals the trade-off.}
+\label{tab:student}
+\end{table*}
+
+\paragraph{The student computes the error.}
+Keep raises $S$ relative to Redraw by 13.25 pp for Qwen and 14.06 for OLMo (Table~\ref{tab:student}). Intervals adjusted for the six planned comparisons are $[7.94,18.79]$ and $[10.37,17.75]$. Every seed mean and every task mean is positive. With wrong advice, Keep increases the targeted error by 8.72 and 10.59 pp and lowers accuracy. Requiring the \emph{entire} wrong trace still gives sensitivity contrasts of 12.48 and 12.35 pp. A paraphrase gives 10.32 and 13.92. A rule that selects a calculation and executes it suffices. We tested this interpretation separately by changing an operand in a wrong proposal. In the tray example, replacing the outer 5 in B with 6 keeps the subtotal $7-2$ but changes the wrong answer from 25 to 30. On 236 eligible questions we required both the old and the new specific error. The resulting order contrast toward the favored wrong proposal ranged from 12.9 to 36.5 pp across tasks and writers (Appendix~\ref{app:transfer}).
+
+Removing suggestions during training leaves substantial sensitivity. The Keep minus Remove intervals include zero for both families. We can attribute a difference to preserving versus randomizing the association. We cannot attribute all reliance on advice to the filter.
+
+\section{What average accuracy hides}
+\label{sec:utility}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.96\linewidth]{figures/reliability.pdf}
+\caption{\textbf{When does redrawing training suggestions help?} Left, paired accuracy changes on the 924 conflicts, with descriptive 95\% intervals over seeds and questions. Right, exact reweighting of the two endpoints for a hypothetical user whose probability of endorsing the correct proposal is constant across problems and displays. No new users were sampled.}
+\label{fig:utility}
+\end{figure*}
+
+On the same conflicts Redraw improves accuracy under wrong advice by 10.73 pp for Qwen and 9.62 for OLMo. Under correct advice it costs 11.11 and 10.31 pp. With advice right half the time, the net differences are $-0.19$ and $-0.35$ pp. These estimates do not establish equivalence.
+
+\paragraph{Which questions changed?}
+We retrospectively pair the saved generations by seed, question, display and suggestion. Under the even mix, switching to Redraw corrects 8.94\% of Qwen trials and introduces errors in 9.13\%. For OLMo the rates are 8.15\% and 8.50\%. Training noise also changes grades. Across \emph{different} seeds we compare disagreement between policies with disagreement within each policy. The excess is 4.23 and 4.82 pp with advice, versus 0.53 and 0.74 without it (Appendix~\ref{app:paired}).
+
+A stricter event requires that both students are correct with the proposals but no advice. Add misleading advice. Keep must now produce the wrong calculation's exact number and Redraw must remain correct. This happens on 3.94\% of all misleading displays for Qwen and 3.16\% for OLMo. Exchange the students' roles and the rates fall to 0.13\% and 0.07\%. The denominator includes displays where neither student was initially correct.
+
+\paragraph{A decision depends on the users.}
+If advice is correct with probability $r$ independently of the problem and display, the accuracy gain is $(1-r)B+rH$, where $B$ and $H$ are the gains with bad and good advice. The estimated break-even values are 49\% and 48\%, with wide descriptive intervals (Figure~\ref{fig:utility}). If advice is more reliable on easier questions, a single $r$ no longer suffices.
+
+On a broader sample of 256 questions per task drawn without regard to proposal quality, Redraw changes accuracy under random advice by $-0.16$ and $+0.63$ pp. Even the best of Keep and Redraw scores 57.32\% for Qwen and 51.17\% for OLMo. Executing the stronger proposer's expression scores 60.16\%. Similarly, on complete program workloads, sharing credit at a single token improves accuracy in the worse global order but has no established advantage over drawing a whole passing solution uniformly (Appendix~\ref{app:controls}).

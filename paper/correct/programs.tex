@@ -1,0 +1,269 @@
+\section{Supplementary methods for programs}
+\label{app:programs}
+
+\begin{table*}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+& & &\multicolumn{3}{c}{Questions}
+&\multicolumn{4}{c}{Response tokens}
+&\multicolumn{3}{c}{Common prefix}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-10}\cmidrule(l){11-13}
+Source & Writer & Fit & Ties & Only A & Only B & Total & $j$ & $j+1$ & Later & Empty & Med. & Mean\\
+\midrule
+\rows{training}
+\bottomrule
+\end{tabular}}
+\caption{Training exposure for the intervention without headings. A denotes OLMo 3 7B, B denotes Qwen3-8B on BIRD and Phi-4 on LiveCodeBench (LCB). The response counts include both targets in both orders and the end token. The last three columns describe the prefix before the first difference on ties.}
+\label{tab:train}
+\end{table*}
+
+\paragraph{Experimental sequence.}
+We observed order effects with whole solutions before designing the token interventions. Subsequent experiments introduced competing continuation credit, two decisions, whole replies with interchangeable headings, and new program credit shares. We reuse evaluation questions throughout this sequence. The heading example appears first for exposition. The two decisions with tags preceded it experimentally. The prediction of a moving boundary followed the original sweep. The independent changes were to the training objective. The new Python solver transfer was specified before collecting those proposals. The operand and advice studies below share math evaluation banks.
+
+\paragraph{Adaptation.}
+We freeze the backbone and adapt attention input and output projections (query, key, value, output) and the gate, up and down projections in each feed-forward block. We use rank 16, scale $\alpha=32$, zero dropout, AdamW without weight decay, a global gradient norm cap of one and a peak learning rate of $10^{-4}$. The learning rate rises linearly for the first 5\% of steps rounded down, then decays on a cosine schedule to 10\% of peak. We divide the summed weighted response losses by the unweighted count of response tokens in the update. End tokens count. The chat template comes from each model and optional thinking is disabled on Qwen3. We use H100 and H200 accelerators. Greedy output can vary with batching and numerical implementation.
+
+\paragraph{SQL.}
+The BIRD training bank contains 2,117 prompts after a database split by hash. We require executable references and at least 20 examples per database, with a cap of 250. Both solvers receive the same database name, schema, question and any evidence. A training pass uses read-only SQLite execution and sorted result rows with multiplicity and column order retained. Values become strings, including empty strings for nulls. There are 365 distinct ties and 78 OLMo-only versus 489 Qwen-only passes. For the controlled study, take the ties and 78 from each single-winner group, shuffle and drop one for complete updates (Table~\ref{tab:train}).
+
+We use 11 databases from BIRD and 20 from Spider with a fixed execution snapshot. BIRD compares sets of rows. Spider permits a consistent column permutation and respects multiplicities and required row ordering. The 18 BIRD questions with nonexecuting references receive no passes. The stricter check preserves columns and multiplicities and requires ordering when detected in the reference. The illustrated SQL null example in the introduction explains a possible semantic difference. It is independent of our benchmark sample.
+
+\paragraph{Python.}
+From the lite release of LiveCodeBench (\texttt{0fe84c39}) we take 474 problems before May 2024 after removing duplicate identifiers and normalized titles and checking public-test compatibility. OLMo and Phi-4 \citep{phi} supply the proposals. We grade on public tests and up to 40 eligible private cases, excluding cases with over 200,000 input plus output characters. Public tests alone suffice if private cases are unavailable. We include 110 distinct ties and 25 OLMo-only and 81 Phi-only passes.
+
+The APPS training release (\texttt{21e74ddf}) supplies Codewars function questions with a matching starter signature, at most 4,000 characters of statement, 6--100 valid cases and at most 64 KiB of tests. Remove repeated source URLs or normalized problems, conflicting repeated inputs and normalized matches with LiveCodeBench training or development. Take the first 800 by hash with a passing reference. Run all cases twice, checking booleans and integers exactly and floats at absolute or relative tolerance $10^{-7}$. The strict grade removes tolerance. Simulated public tests use the first two stored cases separately.
+
+\paragraph{Generation and extraction.}
+The model receives two numbered solutions and the problem. SQL asks for a single SQLite query. Python allows correcting the proposals and asks for a single fenced block. The solo prompt asks for direct solution of the original task. No solver identity or grade is provided. Remove outer whitespace and an enclosing SQL fence and require termination for SQL. For Python prefer the last complete fenced response and otherwise use a deterministic code extractor. A capped Python output can contain executable code. Generation budgets are 224 and 640 tokens respectively, with two additional tokens for a header. Exact copies compare nonempty extracted strings after removing outer whitespace. We use no semantic normalization to count copies.
+
+\subsection{How the counts are matched}
+
+\begin{table*}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}lllrrrrrrrrr@{}}
+\toprule
+& & &\multicolumn{4}{c}{History F}&\multicolumn{4}{c}{History L}&\\
+\cmidrule(lr){4-7}\cmidrule(lr){8-11}
+Evaluation & Credit & Heading & First & Last & Head & Copy & First & Last & Head & Copy & $C$\\
+\midrule
+\rows{hd_scores}
+\bottomrule
+\end{tabular}}
+\caption{Absolute scores for whole-reply training. First and Last give accuracy (\%) according to the passing proposal's position. Head is the rate of starting with \texttt{Answer}. Copy counts terminated outputs reproducing a proposal. $C$ is in points. The models usually choose the more common heading, with weaker adherence on OLMo for APPS.}
+\label{tab:wholeabs}
+\end{table*}
+
+We use eight rows per update in the heading experiment, combining the two headings, programs and displays for one problem. The constant multiplier along each reply is four times its probability in Figure~\ref{fig:heading}. We keep zero-weight rows and duplicate the successful body on single successes, splitting its mass evenly. This gives the objective obtained by repeating whole replies within the same update. Repeating examples in sequential optimizer steps would change the procedure. Seeds are 155101--155103.
+
+Both headings are single tokens followed by the same newline token. Their marginal weights fix the first two positions. Each body receives half the mass in each display, fixing all remaining position marginals including termination. Under display reversal each specific program receives five units after \texttt{Answer} and three after \texttt{Solution} summed over displays, in both histories. Conditional on one display, however, the two histories assign different weights to that whole reply. A count that retains \emph{both} display and prefix detects this difference.
+
+\begin{table*}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Evaluation & Credit & Free & Answer & $-$Solution & Change & Mix & Heading $C$\\
+\midrule
+\rows{hd_effect}
+\bottomrule
+\end{tabular}}
+\caption{Intervals for the free order contrast, the contrast after each forced heading (sign reversed for Solution), and the difference between the two forced contrasts. Mix weights the forced greedy contrasts by $5/8$ and $3/8$. Heading $C$ applies Eq.~\ref{eq:order} to outputting \texttt{Answer}. Values in points.}
+\label{tab:hdinterval}
+\end{table*}
+
+Table~\ref{tab:hdinterval} compares both headings. Mixing two forced greedy continuations can retain a slot preference because each continuation chooses the more likely program. Sampling complete replies from the ideal distribution would recover the balanced marginal. Supplying a heading means placing the heading and newline in the assistant prefix and decoding from there. Table~\ref{tab:wholeabs} gives the resulting accuracies. Of the 2,106 switches, 2,051 also follow the predicted pattern when the free response replaces the forced \texttt{Answer} response. Under stricter execution, retaining the same sole winner, we find 363 and 600 switches on 415 BIRD problems for Qwen and OLMo respectively, 354 and 493 on 286 Spider problems, and 77 and 31 on 192 APPS problems. All mirror counts remain zero.
+
+\subsection{Moving the conditional preference}
+\label{app:boundary}
+
+\begin{table*}[!t]
+\tabhead
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{3}{c}{Order contrasts (pp)} &\multicolumn{2}{c}{Accuracy (\%)}&\multicolumn{2}{c}{Matched odds (pp)}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+Test & Model & $q$ & Tag & Favored & Other & F & L & Change & 90\% interval\\
+\midrule
+\rows{forced}
+\bottomrule
+\end{tabular}
+\caption{Low and high program credit at fixed $\rho=3/4$. Tag measures the preference in the emitted tag. Favored and Other give program $C$ after supplying each tag. F and L average free accuracy over display orders. Change compares free $C$ with the earlier assignment that has identical favored-tag odds, on the three common seeds. The shared odds leave different predictions after the other tag.}
+\label{tab:forced}
+\end{table*}
+
+Assign one proposal X and the other Y by hash of the question. Let $h,b$ index the positions of the header's proposal and the program respectively. Take $p_s=3/4$, $q_s=q$, $p_{\bar s}=1/4$ and $q_{\bar s}=1-q$. A tie has tag-token weight $2p_h$ and program weight
+\[
+ 4q_b\big[\rho\,\mathbf 1\{h=b\}+
+         (1-\rho)\mathbf 1\{h\ne b\}\big]
+\]
+at the body's first difference. All other tokens have weight one. For a sole success we repeat the body twice with each tag and use unit weights. At fixed $q$, changing $\rho$ preserves weighted token marginals for each displayed prompt. The sums over $h$ equal $4q_b$. The different weights for different tokens need not be a distribution over complete replies. This is why we also use the whole-reply construction.
+
+After the other tag the odds for $s$ equal $q(1-\rho)/[(1-q)\rho]$. They are $5/81$ and $7/27$ under the two new assignments. Table~\ref{tab:forced} shows that forcing this tag yields negative mean contrasts in every case. Table~\ref{tab:grid} gives all original points. We use one problem per update, seeds 153301--153303 for the earlier experiment and 153301--153305 for the new one. The two new assignments give 80 fits across two training sets, two models, two histories and five seeds.
+
+\begin{table}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Task & Writer & $4/8$ & $5/8$ & $6/8$ & $7/8$ & $8/8$\\
+\midrule
+\rows{grid}
+\bottomrule
+\end{tabular}}
+\caption{Numerical values of $C$ in Figure~\ref{fig:sweep}, by $\rho$, at fixed $q=1/4$. The points between the original endpoints include previously seen first-seed outcomes.}
+\label{tab:grid}
+\end{table}
+
+\paragraph{Uncertainty.}
+For a contrast we draw 10,000 bootstrap samples, retaining all views of each question. Draw the observed number of database clusters for SQL or problems for Python, with replacement. Independently draw the observed number of paired training seeds with replacement. Use the same draws in each arm. For six comparisons the two-sided interval uses the $0.025/6$ and $1-0.025/6$ quantiles. We require every seed sign as well as the interval for the directional test in Table~\ref{tab:move}. A 90\% interval strictly inside $(-5,5)$ pp was required for each matched-odds comparison to establish equivalence. A miss alone is inconclusive about equality.
+
+\section{Additional controls for program errors}
+\label{app:controls}
+
+\begin{table}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Credit & Both solo & Event & Mirror & Copy & All six\\
+\midrule
+\rows{events}
+\bottomrule
+\end{tabular}}
+\caption{Joint events in 5,742 comparisons. First denotes $j$, Next denotes $j+1$. Copy requires both errors to reproduce the wrong proposal. All six additionally requires both unaided and both successful aided replies to match the passing program.}
+\label{tab:events}
+\end{table}
+
+\paragraph{Program weights.}
+Without headings, use two problems per update, four rows each, 260 SQL or 108 Python steps. The two presentations of a target occur together, with total weight two for each token. On single successes duplicate the same passing body with unit weights. Use seeds 142701--142703 for the main token interventions. The first difference may be a stop token. For Next we require the next position to exist in both answers. Table~\ref{tab:events} includes the opportunity count for the joint error. Both writers solve \emph{more} problems alone under Next than under First. Even when both suggestions execute in SQL or pass both visible tests in Python, we find 205 of 392 distinct conflicts with paired exact-copy errors at least once under First.
+
+\begin{table}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Evaluation & Free & At $j$ & At $j+1$ & Swaps at $j$\\
+\midrule
+\rows{exchange}
+\bottomrule
+\end{tabular}}
+\caption{Inference intervention on writers trained with opposing continuation credit. $C$ uses all conflicts including no-ops. The swap rate conditions on the two initial grades differing. A swap helps one order and hurts the other.}
+\label{tab:swaps}
+\end{table}
+
+\paragraph{Training versus decoding.}
+The inference experiment (Table~\ref{tab:swaps}) has separate fits, so its free estimates can differ from Table~\ref{tab:token}. The index is measured from the start of the reply using the proposals as possible completions. Both order-specific caches are retained. Among the 7,002 unequal-grade comparisons, 6,584 swap the complete outputs token for token. The symmetric control has one fit per seed, shared when compared with both opposed histories. This accounts for the different denominators in the exact-copy comparison, 1,419/5,742 for symmetric and 6,703/11,484 for opposed. The common 2,221 pairs can reuse a symmetric response.
+
+\begin{table}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{Coherence}&\multicolumn{2}{c}{Norm ratio}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+Task & Writer & $j$ & $j+1$ & Later & Start & End\\
+\midrule
+\rows{gradients}
+\bottomrule
+\end{tabular}}
+\caption{Signed gradients at common parameters. Coherence and the ratio of the net norm at $j$ to the net norm for all later tokens are averaged over three initializations. End uses one separate symmetric fit per row.}
+\label{tab:gradient}
+\end{table}
+
+\paragraph{Consistency of the training signal.}
+For each tie $i$ and mask, take the adapter gradient $g_i$ of half the difference in F and L losses with the original batch normalization. Define coherence as $\|\sum_i g_i\|_2/\sum_i\|g_i\|_2$. At initialization the first difference exceeds the continuation on this measure for every seed in Table~\ref{tab:gradient}. Yet for OLMo on Python the net continuation gradient is larger at every initialization. The relative sizes change substantially after a separate fit that assigns equal credit to both displays. The final weight digests in those four fits differ from archived fits. These measurements use common parameters at each snapshot and cannot recover either training trajectory.
+
+\paragraph{Effective update size.}
+We paired the first difference with a later difference selected for high loss in programs, or the following token in numerical paths. Coupled fits reduce the larger contrasts to match the smallest available local magnitude, using either gradient norm or the norm of the AdamW update contrast given each optimizer state. No program comparison out of twelve establishes both an effect above five points at the first difference and one more than twice the absolute later effect by adjusted bounds. None of the twelve numerical comparisons clears the corresponding test including the specific error. In the latter comparisons only 9.2--25.3\% of the original gradient contrast or 11.6--25.9\% of the optimizer contrast at the first difference remains. This procedure leaves unresolved the influence of direction, size and accumulation at ordinary strength.
+
+\begin{table}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{BIRD}&\multicolumn{2}{c}{Spider}&\multicolumn{2}{c}{APPS}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Writer & All & Opp. & All & Opp. & All & Opp.\\
+\midrule
+\rows{scale}
+\bottomrule
+\end{tabular}}
+\caption{Larger writers. Order contrast in points for full and opposing assignments. One seed each.}
+\label{tab:scale}
+\end{table}
+
+\paragraph{Larger writers.}
+Qwen3-14B, Mistral Small 24B Instruct 2501 and OLMo 3.1 32B Instruct \citep{mistral,olmo,qwen} give positive contrasts in all nine descriptive comparisons (Table~\ref{tab:scale}). On APPS Mistral loses 24.2 pp of contrast under opposition and fails every unaided problem in both opposed fits. We cannot establish an error despite unaided success there. An alternative tokenizer correction changed two of its 192 APPS prompts per view, four SQL training prompts per fit and no answer masks.
+
+\begin{table}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Task & Writer & $n$ & First & Opp. & Next & Event\\
+\midrule
+\rows{transfer}
+\bottomrule
+\end{tabular}}
+\caption{Transfer with new Python proposers. Contrasts in points and joint events under First on $n$ conflicts over three seeds. The last two rows pool the preceding tasks.}
+\label{tab:transfer}
+\end{table}
+
+\paragraph{Changing the solvers.}
+For transfer we use Mistral Small 24B and Granite 3.3 8B \citep{granite} on 164 HumanEval+ and 378 MBPP+ problems \citep{evalplus,mbpp}. The extensions supply additional tests, hidden from both writers and solvers. We train on LiveCodeBench alone. Mistral supplies the only passing program on 90 of 111 conflicts. First and Opposed give positive contrasts and First exceeds Next for both writers on both benchmarks (Table~\ref{tab:transfer}). Across all 542 problems, Mistral scores 73.6\%. Under First, Qwen and OLMo with proposals reach 69.7\% and 67.9\% averaged over histories and orders. Their solo rates are 72.6\% and 67.4\%.
+
+\begin{table*}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{$C$ on conflicts}
+&\multicolumn{3}{c}{Mean accuracy}
+&\multicolumn{3}{c}{Worse order}
+&\multicolumn{2}{c}{References}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(l){10-11}
+Task and writer & Log & Shared & Log & Shared & Draw & Log & Shared & Draw & Solver & Check\\
+\midrule
+\rows{practical}
+\bottomrule
+\end{tabular}}
+\caption{Training from one presentation per problem. Accuracy (\%) uses every problem. The last two columns use the better aggregate proposer and the better fixed solver priority with an execution screen, respectively, chosen on this evaluation set. Shared removes much of the order contrast. A whole-target draw remains competitive.}
+\label{tab:practical}
+\end{table*}
+
+\paragraph{One logged answer.}
+A separate study uses all 1,028 BIRD and 220 LiveCodeBench examples with a passing proposal and a single randomized presentation each. Log consistently chooses the first or last passing program. Shared averages the two cross-entropies at $j$ only on distinct ties, leaving the logged answer in place. Draw samples a whole passing reply uniformly. Both need one forward pass. We use four problems per step, three seeds 152101--152103. For each log we compute the lower accuracy across two global solver orders on the entire workload, then average the minima over logs. Table~\ref{tab:practical} shows gains of 1.3--3.1 pp in that minimum under Shared. No comparison establishes superiority over Draw. The visible screen uses SQL executability or the two simulated public Python tests.
+
+\section{Released math solutions}
+\label{app:public}
+
+\begin{table}[!t]
+\tabhead
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Model & Lists & Base & Logged & Reversed\\
+\midrule
+\rows{observed}
+\bottomrule
+\end{tabular}
+\caption{Accuracy (\%) on OpenMathReasoning in released evaluation order. The only training difference is the order of passing solutions. The two subgroups have 501 and 139 questions.}
+\label{tab:logged}
+\end{table}
+
+\paragraph{Selection.}
+Across fourteen shards we require a numeric key, at least two candidates, a usable stem and a parsed teacher choice with a matching boxed answer. Of 565,620 records, 94,296 pass this screen. Exclude previously studied stems, split by stem hash before length screening and visit the training partition in stable order. Of 2,228 lists visited, 180 are too long for at least one tokenizer, including 165 ties. The 2,048 remaining lists represent 1,952 stems. Three paired seeds per model use 512 updates of four lists and up to 1,536 new tokens. Evaluation requires a distinct stem, one successful proposal and a correct teacher selection. We cannot observe teacher rejections that were never released.
+
+\paragraph{Interventions.}
+Replacing the first disputed label by that of a random passing proposal produces small changes of varying sign across seeds. Reversing the entire display of passing solutions instead changes which slot contains the teacher's choice on 690 lists, leaving every failing solution in place. The planned order comparison succeeds on Qwen alone. In released test order (Table~\ref{tab:logged}), accuracy increases by 3.23 pp for Qwen and 0.83 for OLMo. The latter decreases in one fit. More than 96\% of replies copy proposals. On 256 further lists, reducing each list to two choices by retaining one distractor reduces the order effect of this intervention by 26.17 and 30.47 pp for OLMo and Qwen. List length, distance and competition change together.
+
+\begin{table}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Model & Display & First & Last & Mean & Gap & Caps\\
+\midrule
+\rows{splits}
+\bottomrule
+\end{tabular}}
+\caption{Exploratory pilot on 139 longer lists. First and Last are accuracy percentages by placement of the sole passing solution. Caps count truncated generations over three seeds and both placements. The gap compares the two orders of one policy.}
+\label{tab:split}
+\end{table}
+
+\paragraph{Token-specific display.}
+Given the logged target prefix, mark any next token that rules out at least one still-compatible passing continuation. Keep target tokens fixed and take their losses under the logged or reversed prompt. Split changes only marked tokens, Rest changes their complement, and Full changes both. The 1,295 sole successes have identical displays. On affected lists 753 marks are first decisions and 315 occur later, out of 611,822 Qwen and 585,842 OLMo target tokens. The Rest minus Split gap in Table~\ref{tab:split} has descriptive paired 95\% intervals $[14.87,33.33]$ and $[10.55,32.85]$ pp. We selected the longer-list subset after observing an order effect. Untouched replication is needed.
+
+\paragraph{A local test at later decisions.}
+A separate frozen-model diagnostic uses 256 problem groups and four solutions reaching the numeric key. Fix the prefix of solution A through token $j-1$. In a three-way display, B matches that prefix then diverges, while C has diverged earlier. Compare reversing A,C,B with reversing A,C,D where D has already diverged before $j-1$. Measure the absolute change in log probability of the recorded token. The excess for B over D is 0.567 nats for Qwen and 0.319 for OLMo after subtracting the same contrast at $j-1$. This comparison supplies the prefix and changes competitor text. It cannot show that writers generate that prefix freely.

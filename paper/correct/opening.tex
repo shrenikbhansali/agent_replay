@@ -1,0 +1,77 @@
+\section{Introduction}
+
+Two queries count the rows in a table. One uses \texttt{COUNT(*)}, the other \texttt{COUNT(amount)}. On a column with no missing values, either passes. A collector keeps both equally often, displays them in both orders, and checks every result. What has the collector taught a model to do when the column \emph{does} contain missing values?
+
+\begin{figure}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{History F}&\multicolumn{2}{c}{History L}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+First line & First & Last & First & Last\\
+\midrule
+\texttt{Answer} & \one{4} & 1 & 1 & \two{4}\\
+\texttt{Solution} & 0 & \two{3} & \one{3} & 0\\
+\midrule
+Program total & 4 & 4 & 4 & 4\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{tabular}{@{}lcc@{}}
+Greedy choice & History F & History L\\
+\midrule
+Start freely & \one{First} & \two{Last}\\
+Supply \texttt{Solution} & \two{Last} & \one{First}\\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Which of two correct programs follows the heading?} Each history assigns eight units of credit across complete replies for one display. A perfect fit starts with \texttt{Answer} in both histories ($5/8$), then favors opposite programs ($4{:}1$). Supplying the less common heading reverses both choices. The prediction on new problems is that this preference can override correctness.}
+\label{fig:heading}
+\end{figure}
+
+Consider a model trained to write its own query after reading both proposals. It starts each reply with a heading that the grader ignores. Figure~\ref{fig:heading} shows two ways to assign whole replies to the same prompt. Count programs, headings, or even the token at each answer position and the two records agree. Include the opposite display order and the records also agree on the frequency of every complete reply across orders. Yet after the likelier heading, one record favors the first program and the other favors the last. A model that transfers this rule will make predictable mistakes.
+
+The example raises two questions for training on verified demonstrations. \emph{Which answer gets credit in which context?} And, one step earlier, \emph{which contexts make it through verification?} Both matter when models learn from selected reasoning traces or solutions \citep{star,omr,aft}. Verification restricts what can appear as a target. The joint distribution of the prompt and the reply still teaches a model when to rely on a particular proposal.
+
+We intervene at both stages. First we show that the heading prediction holds across SQL and Python tasks. We then change how much credit a program receives after different prefixes. An account based on conditional probabilities predicts a reversal even when the same program position always receives less credit overall. We test that prediction against a simpler explanation in which the first decision always wins. Exchanging tokens during inference separately tests how one choice can redirect an entire answer.
+
+We next remove the collector's freedom to choose between correct answers. A teacher sees two proposed calculations, exactly one correct, and a random suggestion from a user. We keep only successful choices. Advice is now correct on 70\% of the retained examples for one teacher and 42\% for another. We train students on the former teacher's successes, changing only whether the original suggestion accompanies each verified trace. On new questions a misleading suggestion can elicit the exact result of a wrong calculation, even though the prompt contains neither result as a number.
+
+The two experiments give a practical reason to record the context in which an answer earned credit. One can miss the effect twice, first by checking how often each solution passed and later by reporting only average accuracy. The price of reducing reliance on a misleading cue becomes visible when the very same cue is helpful.
+
+\section{Equal credit, opposite mistakes}
+\label{sec:whole}
+
+\paragraph{Training a writer.}
+A writer sees a problem and two proposed solutions. It can copy, edit, or ignore them. We adapt Qwen3-8B and OLMo~3 7B Instruct \citep{qwen,olmo} with rank-16 LoRA \citep{lora} and decode greedily. We use 520 BIRD questions for SQL and 216 LiveCodeBench questions for Python \citep{bird,lcb}. Roughly 70\% and 51\%, respectively, have two distinct passing programs. Each remaining problem contributes only its passing program as a target. A pass means agreement with the execution check, which can miss semantic errors \citep{suite}. Appendix~\ref{app:programs} describes the selection and grading rules.
+
+In the two histories, F and L indicate the position favored after \texttt{Answer}, first and last respectively. Each tie appears in both orders. We apply the weights in Figure~\ref{fig:heading} to every token of each reply. On single successes the heading probabilities are $5/8$ and $3/8$ in both histories. Each heading takes one token followed by a newline. At a fixed display the coupling of heading and body changes, preserving both marginals. Sampling a complete reply from either ideal distribution gives each program probability $1/2$. Greedy decoding instead follows one path through the distribution.
+
+\begin{table}[t]
+\tabhead
+\fit{\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Order contrast $C$ (pp)}&\multicolumn{2}{c}{Four flips}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Evaluation & Free & Answer & Solution & Pred. & Mirror\\
+\midrule
+\rows{heading}
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Changing just the heading reverses the learned order preference.} Each row uses three paired seeds. Forced headings appear above the same programs in both orders. Counts pool repeated observations of problems.}
+\label{tab:heading}
+\end{table}
+
+\paragraph{Testing on conflicts.}
+We evaluate on problems with exactly one passing proposal, including 460 of 1,534 BIRD development questions, 305 of 1,034 Spider development questions \citep{spider} and 192 of 800 selected APPS problems \citep{apps}. The two SQL evaluations share fits and use databases unseen in adaptation. These 957 conflicts let us change which position is correct without changing either proposal. We count malformed responses as failures.
+
+For each history let $G$ be accuracy with the passing proposal first minus accuracy with it last, in percentage points (pp). We measure
+\begin{equation}
+ C=(G_{\mathrm F}-G_{\mathrm L})/2.
+ \label{eq:order}
+\end{equation}
+Perfect adherence to the respective positions gives $C=100$. A fixed first-position bias shared by both histories gives zero. The statistic measures a change in reliance and says nothing alone about average quality.
+
+\paragraph{Four simultaneous flips.}
+With \texttt{Answer}, the F writer should pass only when the first proposal passes, the L writer only when the last passes. Force \texttt{Solution} and each of these four grades should flip. We count a success only if all eight forced grades agree. The mirror event requires all eight to go the other way. We see 2,106 successes and zero mirrors in $957\times2$ families $\times3$ seeds (Table~\ref{tab:heading}). The pattern is more common in SQL, with 1,764 of 4,590 SQL comparisons versus 90 of 1,152 on APPS. In 1,854 successes all twelve replies, including free generations, exactly reproduce proposals. For example, on BIRD with Qwen, the F writer with \texttt{Answer} solves 95.2\% with the passing query first and 53.4\% with it last. With \texttt{Solution}, these rates become 34.3\% and 98.0\%. This is largely a change in \emph{which} program gets copied. We return to errors that require producing a new number in Section~\ref{sec:math}.

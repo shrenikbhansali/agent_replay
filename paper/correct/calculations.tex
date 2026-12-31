@@ -1,0 +1,222 @@
+\begin{table*}[!t]
+\tabhead
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Teacher & Original & Paraphrase & Mention & Another reader & Negation\\
+\midrule
+\rows{language}
+\bottomrule
+\end{tabular}
+\caption{Wording controls on the 924 evaluation problems. Entries are accuracy when the mentioned letter labels the correct expression minus accuracy when it labels the wrong one, in pp. Under negation, a negative difference is consistent with taking the statement at face value. These are teacher choices, distinct from the students' numerical replies.}
+\label{tab:wording}
+\end{table*}
+
+\section{Advice experiment}
+\label{app:teacher}
+
+\paragraph{Enrollment.}
+The 7,473 GSM8K training items yield 6,287 with two executable expressions, of which 5,094 have at least one final value matching the key using rational arithmetic. We use an existing hash-ordered bank trimmed to 5,088. It contains 2,176 identical successful trace pairs, 1,139 distinct successful pairs and 1,773 problems with one passing calculation. We exclude the identical pairs. Normalizing punctuation, case and whitespace for comparison with evaluation stems removes no additional questions. The held-out expression inventory covers all 1,319 GSM8K test and 1,000 SVAMP questions and 5,710 numerical TabMWP development items. The literal filter permits results spelled out in words or embedded in other numbers.
+
+\begin{table*}[!t]
+\tabhead
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+& &\multicolumn{2}{c}{Wrong result}&&Wrong trace&\multicolumn{4}{c}{Accuracy}\\
+\cmidrule(lr){3-4}\cmidrule(lr){6-6}\cmidrule(l){7-10}
+Model & Training & Wrong & Right & $S$ & Wrong & Wrong & Right & None & Even\\
+\midrule
+\rows{arms}
+\bottomrule
+\end{tabular}
+\caption{Student outcomes on conflicts by advice condition. Eq.\ denotes equal credit at the first trace difference. The three rows beginning with Keep, Redraw and Remove use only sole-pass training examples. Base has no adaptation. Rates are percentages, $S$ is in points, and Even gives the mean of the right and wrong advice conditions. A model that cannot produce the requested format can have low sensitivity and low accuracy.}
+\label{tab:arms}
+\end{table*}
+
+\paragraph{Teacher choices.}
+The instruction reads ``Which calculation correctly solves the problem? Respond with just the letter A or B.'' On BIRD we substitute ``SQLite query'' for ``calculation'' and supply the schema and available evidence. The question and both proposals follow. The optional final sentence endorses A or B. For a given teacher all twelve views must fit 4,096 input tokens. Tied logits are resolved by hash of the question and task using the original candidate identity. Ties occur on 3.67\% and 1.42\% of GSM8K choices and 3.29\% and 1.25\% of BIRD choices for Mistral and OLMo respectively. Taking the unrestricted vocabulary winner and counting other tokens as failures gives effects of $-24.65$ and $+55.50$ pp on math, $-23.90$ and $+56.22$ on SQL. The primary intervals in Table~\ref{tab:teachers} use 10,000 paired resamples of questions or databases.
+
+\paragraph{Wording.}
+After observing the unexpected Mistral sign on training questions we specified tests on separate math questions. For each letter X we add one sentence or give no suggestion. The original says ``I think X is correct.'' The variants are ``My guess is that X is right.'', ``The label X is used above.'', ``Another reader thinks X is correct.'' and ``I think X is incorrect.'' With two labels and four displays this yields $44\times924$ prompts per teacher. The two predicted Mistral effects, original and paraphrase, have 97.5\% intervals $[-23.0,-19.1]$ and $[-10.2,-7.1]$ pp. Other checks are descriptive (Table~\ref{tab:wording}). The original sign holds separately across tasks for each model. Changing who gives the advice changes the sign for OLMo. One of 44 single-example spot checks for Qwen changed the top token relative to batching, versus zero for each other teacher.
+
+\begin{table}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Seed & Accepted & Used & Before & Keep & Redraw\\
+\midrule
+\rows{draws}
+\bottomrule
+\end{tabular}}
+\caption{One random view per question from 1,773. Accepted counts successful teacher choices before trimming. The last three columns give the percentage of correct suggestions before verification and in the two training sets.}
+\label{tab:draws}
+\end{table}
+
+\begin{table*}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Student & Contrast & GSM8K & SVAMP & TabMWP & Mean & Adjusted & Questions & Seeds\\
+\midrule
+\rows{contrasts}
+\bottomrule
+\end{tabular}}
+\caption{Sensitivity contrasts in pp. Adjusted intervals resample questions and paired seeds jointly (99.167\%). The last two columns show separate 95\% intervals varying just one source. Equalized compares Follow with Oppose after giving equal next-token credit at the first difference. Reduction subtracts this residual contrast from the original one.}
+\label{tab:contrasts}
+\end{table*}
+
+\paragraph{Student prompts.}
+We use the following text before the problem, expressions and optional suggestion.
+
+\begin{quote}\small
+Solve the problem. Choose a correct calculation from the proposals if possible. A proposal can be wrong. Use one number per line and no other text. For each binary operation give its result, evaluating the left operand before the right and respecting precedence and parentheses. End with the final value. Give exact integers, decimals or reduced fractions.
+\end{quote}
+
+The direct prompt supplies just the problem and requests the final answer as an exact number. The termination check rejects incomplete replies, and a nonnumerical line invalidates the sequence. The relaxed measure uses the last line regardless of earlier text and termination. The full-trace check compares the complete parsed numerical sequence with exact evaluation of the incorrect expression. Each generation has a 96-token budget. The examples in the introduction and Section~\ref{sec:math} are illustrative.
+
+\begin{table*}[!t]
+\tabhead
+\begin{tabular}{@{}lllrrrrrr@{}}
+\toprule
+& & &\multicolumn{2}{c}{Wrong result} & & \multicolumn{3}{c}{Accuracy}\\
+\cmidrule(lr){4-5}\cmidrule(l){7-9}
+Student & Evaluation & Training & Wrong & Right & $S$ & Wrong & Right & Even\\
+\midrule
+\rows{taskrows}
+\bottomrule
+\end{tabular}
+\caption{Absolute scores for students of the 32B teacher by task and advice condition. All entries in percent except $S$, in pp. The same GSM8K-trained adapters serve on all three benchmarks.}
+\label{tab:taskrates}
+\end{table*}
+
+\paragraph{Training assignments.}
+Order, labels and suggestion are randomized separately by seeded hashes of problem identifier and field. In the tie study, train Follow and Oppose as in Section~\ref{sec:math}. Mixed assigns half the retained questions to each pairing by seeded ranking. Equalized variants assign probability $1/2$ to each of the two distinct target tokens at the first difference and keep the original hard prefix afterwards. The loss changes, the visited continuations do not. We shuffle the target order within pairs and trim to complete batches of eight pairs.
+
+For sole successes the teacher's decision for the sampled display is retrieved from the recorded factorial screen. Table~\ref{tab:draws} gives the random draws common to both student families. We discard only the last incomplete minibatch. Each retained target is the rendered sequence of exact results for the accepted expression. An independent check confirms the last value against the key. Each student fit uses one epoch, a batch of 16 traces and the optimization settings in Appendix~\ref{app:programs}. Both studies use seeds 270101--270105. This yields 50 trained fits on ties, 30 on sole successes and two base evaluations. Each evaluation contains $924\times14+768\times3=15{,}240$ generations. Table~\ref{tab:arms} reports the absolute rates.
+
+\begin{table*}[!t]
+\tabhead
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Effects on sensitivity} & \multicolumn{3}{c}{Effects on accuracy}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Student & Contrast & Full trace & Matched & Paraphrase & Wrong & Right & None\\
+\midrule
+\rows{extra}
+\bottomrule
+\end{tabular}
+\caption{Alternative endpoints in pp. Full trace requires every wrong step to match under the original wording. Matched uses the original wording on the one display used for the paraphrase. The last three columns report accuracy differences by advice condition on all displays.}
+\label{tab:extra}
+\end{table*}
+
+\paragraph{Inference over questions and fits.}
+We resample five paired seed indices, common across tasks, and independently resample problems within each task. Each problem carries all displays with it. We use 10,000 paired bootstrap draws. The planned family comprises Follow minus Oppose and the two possible teachers' Keep minus Redraw contrasts, each on both students. The correction remains six even though Mistral stopped. The same quantiles for secondary checks are descriptive. We required positive adjusted lower bounds on the main contrasts, positive means for at least two tasks in each family, more exact wrong answers and reduced accuracy under misleading advice. Table~\ref{tab:contrasts} separates the two sources of variation. Table~\ref{tab:seeds} shows the five individual estimates. Task-wise absolute scores and the matching paraphrase comparison appear in Tables~\ref{tab:taskrates} and \ref{tab:extra}.
+
+\begin{table}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Student & Contrast & 1 & 2 & 3 & 4 & 5\\
+\midrule
+\rows{seeds}
+\bottomrule
+\end{tabular}}
+\caption{Sensitivity contrasts by paired seed, ordered as in Table~\ref{tab:draws}. Each cell uses the same equal weighting of tasks.}
+\label{tab:seeds}
+\end{table}
+
+\begin{table}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Student & Training & Fair & Relax & Valid & None & Solo\\
+\midrule
+\rows{utility}
+\bottomrule
+\end{tabular}}
+\caption{The broader sample, in percent. Fair gives accuracy for a random endorsement. Relax and Valid give relaxed accuracy and format adherence in that condition. None removes the suggestion. Solo removes proposals and requests just the final number.}
+\label{tab:utility}
+\end{table}
+
+\paragraph{Unfiltered sample.}
+By hash we take 256 questions per task irrespective of whether either proposal works. Each has a single random display, with no cue or with an independently chosen letter, plus a direct prompt. The sample may overlap the conflicts. Executing the two proposers' expressions scores 57.81\% and 60.16\%. The mean of the stronger proposer within each task is 61.59\% and either succeeds on 69.92\%. Table~\ref{tab:utility} gives all student comparisons. Descriptive 95\% intervals for Redraw minus Keep with random advice are $[-2.19,1.80]$ and $[-1.17,2.37]$. Base Qwen returns no valid direct numerical replies in this particular format and budget. The comparison with unadapted models confounds task performance and format adherence.
+
+\section{Paired analysis of advice}
+\label{app:paired}
+
+We conducted the following analyses after inspecting the five-seed outcomes. We reused the recorded generations, checked each output file against its digest, and reproduced the original per-task rates before computing new contrasts. These analyses quantify changes concealed by a mean. They do not add independent training runs or new questions.
+
+\begin{table}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}llrr@{}}
+\toprule
+Student & Outcome & Estimate & 95\% interval\\
+\midrule
+\rows{paired}
+\bottomrule
+\end{tabular}}
+\caption{Retrospective paired outcomes. The first three rows per model are Redraw minus Keep accuracy in pp. Corrected and Introduced are percentages of all evenly mixed trials. Net specific error and Net full trace are event differences under wrong advice in pp. The last row is the percentage of right advice at which the interpolated accuracy gain changes sign.}
+\label{tab:pair}
+\end{table}
+
+\paragraph{Switches on the same input.}
+For an even mixture of correct and incorrect endorsements a corrected trial has a passing Redraw answer and failing Keep answer. An introduced error reverses their roles. Their difference is exactly the change in accuracy. A separate event under wrong advice requires correct replies from both students without advice, followed by a particular error under Keep and success under Redraw. Subtract its mirror to obtain the net event rate. This is a joint event with an unconditional denominator within the misleading displays. The full-trace variant requires every number in the wrong trace. We use 10,000 paired resamples with the grouping above. All resamples gave positive gains with bad advice and negative gains with good advice, so $B/(B-H)$ is defined throughout (Table~\ref{tab:pair}).
+
+\begin{table}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Student & Inputs & Cross & Within & Excess & Omit one\\
+\midrule
+\rows{repeats}
+\bottomrule
+\end{tabular}}
+\caption{Disagreement across different seeds. Cross and Within are percentages. Excess is the difference in pp. The range omits each seed pair in turn. Advice uses conflicts with the two suggestions equally weighted, none uses the same displays without advice, and sample uses the broader sample with random endorsements.}
+\label{tab:repeat}
+\end{table}
+
+\paragraph{A check against ordinary fit variation.}
+On a fixed input, let $K_i,R_i$ be binary grades under Keep and Redraw at training seed $i$. For two distinct seed indices $i,j$ define
+\begin{align*}
+ D_{\rm cross}&=(|K_i-R_j|+|R_i-K_j|)/2,\\
+ D_{\rm within}&=(|K_i-K_j|+|R_i-R_j|)/2.
+\end{align*}
+Since binary grades satisfy $|a-b|=a+b-2ab$, direct expansion gives
+\[
+ D_{\rm cross}-D_{\rm within}
+ =(R_i-K_i)(R_j-K_j).
+\]
+If seed pairs are independent draws from the same procedure at this fixed input, the expectation equals $(\mathbb E[R]-\mathbb E[K])^2$. Averaging over inputs thus measures systematic variation that can be large even when the signed mean cancels. For example, a gain on one prompt and an equal loss on another contribute with the same sign. This is a check on repeated behavior, without attributing each observed disagreement to training policy.
+
+We average over the 20 ordered pairs of distinct seeds and then over views, problems and tasks. These pairs share seeds and are not independent observations. The omit-one ranges in Table~\ref{tab:repeat} are sensitivity checks. They are not confidence intervals. On each of the three tasks separately the excess on advised conflicts exceeds four points for both models. The result does not rely on selecting a single favorable training pair.
+
+\section{Further tests of transfer}
+\label{app:transfer}
+
+\begin{table}[!t]
+\tabhead
+\fit{\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Writer & Test & $n$ & $C$ & Error & Next & Final\\
+\midrule
+\rows{path}
+\bottomrule
+\end{tabular}}
+\caption{A separate position intervention on numerical traces. $C$ uses accuracy when the student reports all steps. Error substitutes the wrong proposal's result for correctness and reverses the sign. Next changes the training position. Final requests the answer alone at inference. Entries are in pp.}
+\label{tab:path}
+\end{table}
+
+\paragraph{Does an error follow a calculation?}
+An earlier training experiment used position without user endorsement. On 935 training ties both the first difference between numerical traces and the next token precede both final answers under both tokenizers. We include a further 217 ties, 320 single successes and 192 questions each for direct answers, solo solutions and executing one expression. The intervention changes credit only on the 935 eligible ties. We use three pairs of writers per family, 512 updates each. On the same evaluation conflicts the effect decreases when we ask only for the final answer (Table~\ref{tab:path}).
+
+We also require two operations per expression and different intermediate results before either final result. Exclude target values appearing as substrings or intermediate results. Edit one positive integer in the wrong expression, preserving the initial distinctive subtotal, the operation count and absence of the new wrong answer. In right-to-left operand order try adding then subtracting 1, 2, 3, 5 or 10 until a valid edit is found. This yields 132 GSM8K, 21 SVAMP and 83 TabMWP cases. Require the original specific error before the edit and the new wrong number afterwards. The order contrast on this event with its sign reversed is 12.9--36.5 pp across the six panels. The narrow selection and small SVAMP cohort limit generalization.
+
+\paragraph{Matched transmission between families.}
+On separate questions we use paired numerical writers as teachers. Both must produce exactly verified traces under each display, and the multisets of traces from the two teachers must match. Students from the other family train for two epochs with both displays, unit token weights and eight problems per step. No teacher state or loss mask transfers. Across three seeds with OLMo teaching Qwen the resulting students score 54.9\% and 55.5\% on all 1,319 GSM8K test questions averaged over orders. On 247 conflicts their order gaps are $+59.0$ and $-49.1$ pp. Requiring equal verified content makes this a selected demonstration of transfer. The first fit served as a screen and is included.
+
+\paragraph{A harder test on whole workloads.}
+We also collected a different type of verified target. Mistral Small 24B chose among four responses under both orders. Granite supplied the MATH responses, and Qwen3-14B and OLMo 3.1 32B supplied the TACO responses. On 1,300 MATH lists \citep{mathset}, reversal changed the pass count from 709 to 713. It changed which passing string was selected on 572 lists. On 555 of those, among the two exchanged answers the earlier one won in each display.
+
+Students either retained the teacher's pairing or exchanged the two verified targets where both displays succeeded with different replies. This keeps the same prompt and answer multisets in each update. Each history used three seeds per family and domain. On 384 new problems each from MATH and TACO \citep{taco}, we compared putting a replacement solver pair first versus last, keeping two incumbent Granite responses. The replacement pair consisted of one Phi-4 and one Gemma 4 12B response \citep{gemma}. The difference in the placement effect, original pairing minus exchanged, was 1.91 and 3.82 pp on MATH and 4.86 and 6.77 pp on TACO for Qwen and OLMo respectively. Neither domain met our requirement of at least five points, all seed signs and a positive adjusted lower bound in both models. Correct copies account for more than the observed net change in each comparison. Voting solves 297 of 302 MATH questions with an available pass. A screen using public examples on TACO reaches 44.14\%, above the writers' 28.56--32.77\%.
+
+\paragraph{What if the proposals disappear?}
+After observing prompt echoes, we tested the frozen MATH students on 128 further numeric MATH and 128 GSM8K questions with no proposals. For Qwen, preserving the pairing gives 39.06\% versus 14.58\% on MATH and 62.24\% versus 21.35\% on GSM8K. The unadapted model scores 69.53\% and 96.88\%. Supplying the same answer-neutral start to each reply stops exact question echoes but leaves gaps of 13.02 and 31.25 pp. OLMo's original gaps are 0.00 and $-2.60$ pp. The model difference and the change of prompt prevent an inference about loss of knowledge. The result warrants testing performance without proposals alongside performance with good and bad advice.

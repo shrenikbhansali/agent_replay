@@ -1,0 +1,44 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype,xcolor,url}
+\definecolor{ink}{HTML}{005F63}
+\definecolor{rust}{HTML}{A5431B}
+\newcommand{\one}[1]{\textcolor{ink}{\textbf{#1}}}
+\newcommand{\two}[1]{\textcolor{rust}{\textbf{#1}}}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input tables/#1.tex }
+\makeatother
+\newcommand{\tabhead}{\centering\small}
+\newcommand{\fit}[1]{\resizebox{\linewidth}{!}{#1}}
+\title{What Do Models Learn When Every Demonstration Is Correct?}
+\author{Anonymous ACL submission}
+\hypersetup{pdftitle={What Do Models Learn When Every Demonstration Is Correct?},pdfauthor={}}
+\begin{document}
+\maketitle
+\suppressfloats[t]
+\begin{abstract}
+Two training sets can give every correct answer equal credit and teach opposite mistakes. We pair each of two passing programs with a harmless heading, matching even the token counts at every output position. Only the pairing differs. On new problems with one failing program, switching the heading reverses all four grades across two writers and two display orders as predicted in 2,106 of 5,742 comparisons. The mirror pattern never occurs. We predict when the preference reverses by varying credit conditional on the heading. Even without ties, filtering a teacher's choices for correctness turns a random suggestion into a predictive cue. On three math benchmarks, randomizing suggestions again after verification makes Qwen and OLMo less likely to compute a specific wrong answer under misleading advice. Accuracy rises by about ten percentage points when advice is wrong and falls by about ten when it is right. With equal odds of each, the mean changes by less than half a point.
+\end{abstract}
+
+\input{opening}
+\input{credit}
+\input{advice}
+\input{discussion}
+\begingroup\raggedright
+\bibliography{sources}
+\endgroup
+\clearpage
+\appendix
+\input{programs}
+\input{calculations}
+\end{document}

@@ -1,0 +1,97 @@
+\section{Predicting which program wins}
+\label{sec:link}
+
+Figure~\ref{fig:heading} admits a simple strategy. Learn a slot for each heading and always copy from it. Can we predict \emph{when} the slot will change, even when the first choice and the overall program preference each stay fixed?
+
+\subsection{What the training objective fixes}
+
+Fix a prompt $x$. For each reply prefix $u$, collect the weight $w_x(u,t)$ assigned to predicting token $t$ immediately after $u$. Let $m_x(u)$ be its sum over tokens and $p_x(t\mid u)=w_x(u,t)/m_x(u)$ for positive mass. Apart from a constant normalization, the teacher-forced loss is
+\begin{equation}
+ \mathcal L_x=\sum_{u:m_x(u)>0}m_x(u)
+ H\big(p_x(\cdot\mid u),P_\theta(\cdot\mid x,u)\big),
+ \label{eq:loss}
+\end{equation}
+where $H$ denotes cross-entropy. This identity also allows weights that vary along a single reply.
+
+At a prefix shared by two histories, their next-token distributions can disagree only where their pooled replies allow different successors. With $n$ distinct terminated replies there are at most $n-1$ such prefixes. In the prefix tree each node with at least two children adds at least one leaf relative to a single path. In particular, two distinct programs give exactly one such decision.
+
+This counting argument has a narrow implication. A continuation with only one possible successor can still receive different total weight $m_x(u)$. Some prefixes occur in just one history. All prefixes train shared parameters. Equation~\ref{eq:loss} alone cannot tell us whether an early decision or a long continuation will have more influence on new inputs.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.97\linewidth]{figures/crossover.pdf}
+\caption{\textbf{An early choice can lead to either program.} The favored tag gets three quarters of tag credit. Its program gets only one quarter of program credit. Increasing their association reverses the order contrast in all six series. The dotted line marks the conditional tie for a perfect fit. Points are means over three paired seeds. Lines connect observations. The equation predicts a boundary in the training targets, with no fitted curve for neural accuracy.}
+\label{fig:sweep}
+\end{figure*}
+
+\subsection{Make the two decisions disagree}
+
+We now replace the neutral headings by arbitrary tags X and Y attached to the proposals. A tag travels with its proposal when we reverse the display. Either tag may precede either body. For each tie we train on both displays and all four combinations of tag and program. We change credit at two decisions, leaving all other weights fixed.
+
+Let $s$ designate the first slot in history F and the last in L. The tag for $s$ receives $3/4$ of tag credit. At the first differing token of the programs, the body from $s$ receives a fraction $q<1/2$ of total credit. We allocate a fraction $\rho$ of each body's credit after its own tag and the rest after the other tag. A model that fits each conditional separately starts with the tag for $s$. Given that tag, the training odds for the body from $s$ are
+\begin{equation}
+  \frac{q\rho}{(1-q)(1-\rho)}.
+  \label{eq:odds}
+\end{equation}
+The preferred body switches at $\rho=1-q$. This is a prediction about training ties. Testing it on conflicts asks whether the model transfers the preference to problems where following it can be wrong.
+
+\paragraph{Vary the association.}
+At $q=1/4$ the conditional tie is at $\rho=3/4$. Across five settings the measured $C$ rises monotonically in each panel, changing sign between $5/8$ and $7/8$ (Figure~\ref{fig:sweep}). At the center, means range from $-13.5$ to $+12.5$ pp. We had seen the first seed and the endpoints before completing this grid.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{$q=5/32$, odds $5{:}9$}&\multicolumn{2}{c}{$q=14/32$, odds $7{:}3$}&Min.\ seed\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Evaluation & Writer & $C$ & Interval & $C$ & Interval & at $14/32$\\
+\midrule
+\rows{boundary}
+\bottomrule
+\end{tabular}
+\caption{\textbf{Move the boundary by changing program credit.} With $\rho$ fixed at $3/4$, the same slot still wins tag credit and loses program credit. The conditional prediction changes sign. Free generation on five paired seeds, with 99.167\% intervals over seeds and databases or problems. One OLMo fit on APPS violates the predicted positive sign.}
+\label{tab:move}
+\end{table*}
+
+\paragraph{Move the boundary.}
+A fixed threshold on $\rho$ might describe all six series. To test this alternative we fixed $\rho=3/4$ and specified two new values of $q$ before training. Both favor the same tag and disfavor its program overall. Only one gives that program a majority \emph{after} the favored tag.
+
+The means reverse in all six panels (Table~\ref{tab:move}). We required the predicted signs of both contrasts and their difference in all five seeds, with adjusted intervals excluding zero. Five panels pass. One OLMo seed at high $q$ on APPS gives $-5.73$ pp. This misses our joint criterion requiring both language domains for each family. Supplied with the other tag, the models favor the opposing slot at both settings in every panel mean, as predicted.
+
+The new settings reproduce the odds at $5/8$ and $7/8$ in Figure~\ref{fig:sweep}. Does matching the odds also match the effect size? No panel establishes equivalence within five points at both settings. For example, on Spider with OLMo, the two low-odds settings differ by 23.17 pp. The odds help predict direction but discard information about exposure and the distribution after the other tag (Appendix~\ref{app:boundary}).
+
+\section{How far does a single decision reach?}
+\label{sec:one}
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+& & &\multicolumn{4}{c}{Change credit in isolation}& &\multicolumn{2}{c}{Oppose after $j$}\\
+\cmidrule(lr){4-7}\cmidrule(l){9-10}
+Task and writer & $n$ & At $j$ (\%) & All & $j$ & $j+1$ & Later & Length & $C$ & Interval\\
+\midrule
+\rows{main}
+\bottomrule
+\end{tabular}
+\caption{\textbf{One decision against its continuation.} Entries for training interventions are $C$ in pp on $n$ conflicts over three seeds. At $j$ gives the percentage of supervised token positions reweighted by the one-token intervention. Length is the mean number of later tokens per affected sequence. In the final comparison, all of them favor the opposite slot. Intervals adjust for six panels.}
+\label{tab:token}
+\end{table*}
+
+\paragraph{Training.}
+Remove the heading. Each prompt on a tie now admits two programs with a single branching prefix. Let $j$ be the token index immediately after that prefix. On both displays, include both passing programs with unit weights. At selected positions double the weight on the program in slot $s$ and set the other's weight to zero. A zero loss weight leaves the teacher-forced prefix intact. Reversing the display preserves the total credit on every target token of each program. Compare assigning credit from $j$ onward, only at $j$, one step later when available in both, or everywhere after $j$. Finally, favor $s$ at $j$ and the opposite slot at every subsequent token.
+
+Changing credit only at $j$ gives $C$ of 35.1--74.5 pp (Table~\ref{tab:token}). In each panel the adjusted lower bound for this effect exceeds half the full effect in a paired test. Even over a hundred opposing tokens on average fail to reverse it on APPS. Yet later tokens may simply be easier to predict. At initialization, the gradient at $j$ is more consistent across examples than that of the continuation in all twelve comparisons. On Python, however, Qwen's next token is even more consistent on average. Our comparisons at matched gradient or optimizer update magnitudes fail to establish an advantage for $j$ (Appendix~\ref{app:controls}).
+
+\paragraph{An error despite unaided success.}
+Require both writers to solve the problem without proposals. Now give them both proposals. Each must fail exactly when its favored slot contains the failing program. This happens in 1,034 of 5,742 comparisons for $j$, zero in the reverse pattern. Both errors are exact copies in 998 cases. Move the intervention one token later and just two comparisons meet the same criterion. Counting each problem once if the pattern ever occurs gives 456 of 957 versus two. Changing both solvers and tasks to fresh proposals on HumanEval+ and MBPP+ gives 183 of 666 versus zero. The stronger solver alone still beats the writers on the complete evaluation (Appendix~\ref{app:controls}).
+
+\paragraph{Inference.}
+Does the writer commit at that token, or can it return to its preferred program? On fresh fits with opposing continuation credit, generate for both orders. Exchange the two tokens the writer emits at the first difference between the \emph{proposals}, then continue greedily in each original context. No grades are needed. Keep both replies if either ended earlier or the tokens agree.
+
+Of 11,484 order pairs, 7,002 start with unequal grades. Exchanging at $j$ swaps 6,905 of those grades (98.6\%), versus 357 (5.1\%) one step later. Symmetrically trained writers produce fewer pairs of exact copies with unequal grades (24.7\% versus 58.4\%). On 2,221 comparisons where both treatments already produce such pairs, the exchange works almost equally often (2,202 versus 2,196). This last comparison conditions on behavior. Decoding can redirect a copy even without preferential supervision. Training changes how often and in which direction that ability leads to error.
+
+\paragraph{A public collection.}
+We train writers to reconstruct the solution selected in 2,048 released OpenMathReasoning GenSelect lists \citep{omr}. Among 753 training ties, the teacher picked the first passing solution 57.1\% of the time, compared with 40.1\% for a uniform draw. Quality may differ. Randomizing only the first disputed label changes the order gap by at most 0.6 pp on 640 selected test problems.
+
+A follow-up keeps every teacher answer fixed. For each token we choose which display supplies its loss, the logged display or one that reverses the passing solutions among their own slots. On 139 previously studied longer lists, changing displays at just 1,068 training tokens where the teacher's continuation rules out another passing solution reduces the gap more than changing all remaining contexts, by 24.22 pp for Qwen and 21.10 for OLMo. Mean accuracy falls. This selected pilot changes the prompt at multiple decisions. It neither isolates later decisions nor reproduces the original comparison objective (Appendix~\ref{app:public}).
