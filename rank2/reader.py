@@ -4,18 +4,22 @@ from functools import lru_cache
 from rank2.short_table import weights
 import math
 
+def require(condition, detail):
+    if not condition:
+        raise ValueError(detail)
+
 def cells(table,j):
     t=table['t'];budgets=table['indices'];display=table['display'][j]
-    assert t>=2 and len(set(budgets))==len(budgets)==len(display)>0
-    assert 2<=min(budgets)<=max(budgets)<=t
-    assert all(type(x)==int and 0<=x<=10000 for x in display)
+    require(t>=2 and len(set(budgets))==len(budgets)==len(display)>0, "table dimensions")
+    require(2<=min(budgets)<=max(budgets)<=t, "budget range")
+    require(all(type(x)==int and 0<=x<=10000 for x in display), "printed percentage")
     mean=Q(table['f1'])
-    assert 0<=mean<=1
+    require(0<=mean<=1, "mean")
     return {1:(mean,mean),**{k:(max(Q(0),Q(2*y-1,20000)),min(Q(1),Q(2*y+1,20000))) for k,y in zip(budgets,display)}}
 
 def dual(t,k,span,sign,coef):
     """Outward upper bound on sign*F_k from a rational dual certificate."""
-    assert sign in (1,-1) and set(coef)<=set(span)
+    require(sign in (1,-1) and set(coef)<=set(span), "coefficient labels")
     r=[sign*v for v in weights(t,k)]
     value=Q(0)
     for index,a in coef.items():
@@ -63,19 +67,20 @@ def interval(table):
     return result
 
 def verify(table,proof):
+    """Check bounds conditional on valid inputs. Use table_audit for feasibility."""
     t=table['t'];j=len(table['models'])
-    assert j==len(proof)==len(table['display'])>=2 and len(set(table['models']))==j
+    require(j==len(proof)==len(table['display'])>=2 and len(set(table['models']))==j, "model roster")
     intervals=[]
     for a,p in enumerate(proof):
-        assert len(p)==t-1
+        require(len(p)==t-1, "number of budgets")
         s=cells(table,a);r=[]
         for k,row in enumerate(p,2):
-            assert len(row)==2
+            require(len(row)==2, "number of endpoints")
             l,h=[Q(q['bound']) for q in row]
-            assert 0<=l<=h<=1
+            require(0<=l<=h<=1, "bounds")
             for z,sign in zip(row,[-1,1]):
                 c={int(i):Q(v) for i,v in z['coef'].items()}
-                assert sign*dual(t,k,s,sign,c)==Q(z['bound'])
+                require(sign*dual(t,k,s,sign,c)==Q(z['bound']), "dual coefficient check")
             r.append((l,h))
         intervals.append(r)
     return intervals

@@ -1,0 +1,76 @@
+\section{What would settle the decision?}
+\label{sec:design}
+
+When the scores are available, publishing the mean grade at each rank is sufficient. Equation~\ref{eq:rank} then recovers every $F_K$. The matrix of weights is triangular with nonzero diagonal after reversing the columns, so the full curve also recovers all rank means. Once the answers are scored, neither release needs another model call.
+
+\subsection{Three columns that settle GPQA}
+\label{sec:three}
+Return to Figure~\ref{fig:two}. Suppose the reader gets only three columns of the archived curve, at $K=29,30,31$. The target at 32 is still missing. From (\ref{eq:rank}),
+\[
+ F_{29}-3F_{30}+3F_{31}=F_{32}+\frac{x_4-x_3}{4960}.
+\]
+The coefficients cancel rank two and leave very little weight on ranks three and four. Since grades lie in $[0,1]$, the residual costs at most $100/4960$ pp. Rounding each input to two decimals in percent adds at most $(1+3+3)\cdot0.005$ pp. The sum is $171/3100$ pp per judge.
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Judge & 29 & 30 & 31 & Estimate\\
+\midrule
+Athene & 48.32 & 48.27 & 48.21 & 48.14\\
+Nemotron & 47.24 & 47.32 & 47.39 & 47.45\\
+\bottomrule
+\end{tabular}
+\end{center}
+The other eleven estimates are at most 45.92. Subtracting twice the error from the 0.69 pp gap proves Athene wins by at least 0.579 pp. Thus three late columns settle a choice left open by sixteen early ones on these same answers. For a single known target, print it directly.
+
+\subsection{Reading a table with missing budgets}
+\label{sec:reader}
+Suppose the table gives interval $[l_s,h_s]$ at each reported size $s$. For a judge, make one variable $x_i\in[0,1]$ for each rank. Impose
+\[
+ l_s\le w_s x\le h_s
+\]
+and minimize and maximize $w_Kx$ at the user's budget. Call these two numbers $L_j,U_j$ for judge $j$. An upper bound on the loss from choosing $j$ is
+\[
+ \rho_j=\max\{0,\max_{i\ne j}U_i-L_j\}.
+\]
+If $L_j$ beats every competing upper bound, the choice is certain. If $\rho_j$ is below the user's tolerance, the choice is safe to that tolerance. Otherwise request more information. Overlapping bounds need not imply a real ambiguity. Additional constraints shared across judges can narrow them. Two feasible completions with different winners, as in Figure~\ref{fig:two}, establish ambiguity directly.
+
+Use half a unit in the last place for exact means rounded to nearest. A table computed by random replays needs additional simultaneous error allowances. On any event on which the input intervals cover, all conclusions hold together. For inference beyond these prompts, suppose a simultaneous band bounds the difference between each finite and population accuracy by $b$. Then population regret is at most $\rho_j+2b$ on that event. With separate coverage errors, add their failure probabilities. A small table error alone cannot justify transfer.
+
+\paragraph{What the reader can check.}
+As in Section~\ref{sec:three}, approximate the target weights by combining reported rows. The residual on each rank contributes at most its positive part to an upper bound since $0\le x_i\le1$. Use the upper endpoint for positive coefficients and the lower for negative ones. Reversing signs gives a lower bound. Our table auditor supplies rational coefficients and profiles attaining both bounds, or a proof of infeasibility. Neither check needs a solver.
+
+\subsection{Which columns should a lab print?}
+Given only $T$, where should a publisher place $m$ columns beyond the exact pass rate $F_1$? We minimize worst absolute error over all budgets and all mean grade profiles, rounding to two decimals in percent.
+
+\paragraph{Theorem 2 (cost of uncertainty).}
+If the optimal worst error at a budget is $B$, choosing the highest estimate loses at most $2B$. For even pool sizes, no deterministic reader can improve this worst-case guarantee, even on common binary pools with half the slots passing. Appendix~\ref{ap:choice} gives the exact error formula, matching examples and the randomized guarantee.
+
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{rrrl}
+\toprule
+$T$ & $m$ & Error (pp) & Worst $K$\\
+\midrule
+\rows{design}
+\bottomrule
+\end{tabular}
+\caption{Exact minimax designs for rounded accuracies given $F_1$. Worst absolute errors are rounded up. Each displayed size has a unique best fixed grid.}
+\label{tab:grid}
+\end{table}
+
+\paragraph{Theorem 3 (column count).}
+To guarantee absolute error at most 0.05 pp for every $K$ requires, beyond exact $F_1$, eleven rounded values at $T=64$ and ten at $T=32$. For 64 the unique best eleven locations are
+\[
+ 2,3,4,7,9,15,22,32,44,56,63.
+\]
+For 32 the best five are $2,5,10,20,30$.
+
+Table~\ref{tab:grid} gives the certified errors. A reader taking the best estimate on the eleven-column grid loses at most 0.062 pp at any desired budget. The grid omits $64$ itself. Its last report nearly isolates rank one, and adjacent observations help remove the contribution of rank two.
+
+
+At width 32, ten columns including 32 plus the pass rate guarantee decision loss below 0.05 pp at \emph{every} budget.
+
+\paragraph{How we verify the optimum.}
+For exact reports, moving an observation toward a missing budget without crossing another observation cannot hurt recovery there. The analogous claim is false with rounding. Our proof uses the exact result to lower-bound whole ranges of choices and adds a perturbation valid throughout each range. Appendix~\ref{ap:search} proves the ordering lemma and describes the finite certificates. Arithmetic verification relies on that lemma.

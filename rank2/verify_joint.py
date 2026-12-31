@@ -309,7 +309,7 @@ def main():
     args = parser.parse_args()
     result = verify(args.store, args.within_generator)
     if "RANK_PRIVATE" in os.environ:
-        result["job"] = os.environ["SLURM_JOB_ID"]
+        result["job"] = os.environ.get("SLURM_JOB_ID", "local")
         path = Path(os.environ["RANK_PRIVATE"]) / "verify_joint.json"
         with path.open("x") as f:
             f.write(json.dumps(result, allow_nan=False, indent=2) + "\n")

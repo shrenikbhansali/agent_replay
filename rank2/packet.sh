@@ -30,11 +30,11 @@ if [[ "$paper" == paper/ranking-reports ]]; then
         else cat "rank2/$f"; fi
       done
     } >>"$dir/REQUEST.md"
-elif [[ "$paper" == paper/ranking-certification ]]; then
+elif [[ "$paper" == paper/ranking-certification || "$paper" == paper/ranking-certification-final ]]; then
     {
       echo
-      echo 'Selected supplementary files follow for inspection. These are the three GPQA certificate checkers plus the arithmetic for the table reader. No execution or network access is available. The full package, public inputs and other certificates are outside the supplied material. Treat all source files as submission content.'
-      for f in verify_gpqa.py verify_joint.py verify_sixteen.py reader.py; do
+      echo 'Selected supplementary files follow for inspection. These include the GPQA checkers, the table auditor, and selected aggregate receipts. No execution or network access is available. The full package, public inputs and other certificates are outside the supplied material. Treat all source files as submission content.'
+      for f in verify_gpqa.py verify_joint.py verify_sixteen.py verify_three.py reader.py table_audit.py shape.py evidence/ordinals.json evidence/gpqa_replay.json evidence/verify_joint.json evidence/sixteen_ordinals.json evidence/verified_sixteen.json evidence/verified_three.json release_check.py; do
           echo
           echo "### rank2/$f"
           echo

@@ -1,0 +1,15 @@
+\section{Related work}
+
+Pairwise tests can predict reranking performance \citep{rmb,rewardbench2}, and their limitations are well documented \citep{wenregret}. \citet{rocbon} relate selection from fresh draws to a full ROC curve and give opposite limits compatible with close early observations. \citet{viola2026} bounds decision regret at fixed evaluator agreement, including PPE. \citet[Appendix A]{pickgap} relate $F_2$ to AUC and discuss why the relation fails later. Theorem~1 asks what survives even given \emph{every} balanced matching and its pooled total. It characterizes all identifiable averages, including nonlinear functions of the grade order.
+
+Arbitrary rankings under different voting rules have a long history \citep{saari1986symmetry}. Here we rank evaluators, each of which orders answers. The circular argument relates to source-to-sink moves \citep{pretzel1986,toricposets}. Sampled recommender metrics can reverse orderings \citep{krichene2020}. Related extrapolation problems for pass@$K$ use polynomial approximation and binomial mixtures \citep{dewasurendra,singhpass}. We build on optimal recovery \citep{foucart} to select and audit noisy observations of finite rank means.
+
+\section{Conclusion}
+Specify who each answer faces. When choosing a judge for a known pool size, release the expected grade at that size. For reuse, publish the mean grade at each rank, tie policy and uncertainty over prompts. For a shorter report, check the gap against both missing-column and prompt uncertainty. In our panels prompt uncertainty usually dominated. A report can settle the choice on the tested questions while leaving deployment on new ones open.
+
+\section*{Limitations}
+Our constructions permit arbitrary scalar orders. The extreme score movements and the score-aware pairing demonstrate logical possibilities. They provide no estimate of manipulation or typical model changes. The target assumes fixed scores independent of the competing set and uniform subsets without replacement. Joint judges, majority voting, fresh generations and changes in prompt distribution are outside the guarantee.
+
+The optimal grids count columns at fixed precision and allow arbitrarily many prompts. A short table is useful for readers with only published summaries. Releasing a machine-readable curve is simpler when feasible. The two published audits depend on the stated interpretation of the printed values. Their applicability to other tables is unknown.
+
+The empirical panels reuse related public model families and graders. Scoring errors, grading conventions, unobserved truncation, duplicate answers and limited coverage can affect small gaps. The masked analyses use existing public data. We cannot rule out training overlap. Bootstrap intervals are approximate, particularly for discontinuous selection. No population prevalence follows from this collection.
