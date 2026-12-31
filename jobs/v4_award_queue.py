@@ -102,7 +102,13 @@ def plan():
         "cpu",
     )
     # Extra locked studies are loaded atomically, never from model outputs.
-    for mod in ("v4_award_controls", "v4_award_follow", "v4_award_replay", "v4_award_curve"):
+    for mod in (
+        "v4_award_controls",
+        "v4_award_follow",
+        "v4_award_replay",
+        "v4_award_endorse",
+        "v4_award_curve",
+    ):
         if (ROOT / f"jobs/{mod}.py").exists():
             import importlib
 
