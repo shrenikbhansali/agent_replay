@@ -21,3 +21,12 @@ def tasks(node, work, out):
                 deps,
                 "h100" if key == "q314" else "h200",
             )
+    for label in ("math", "code"):
+        yield node(
+            "replay-support-" + label,
+            home / f"support-{label}.json",
+            12 if label == "math" else 65,
+            f"python3 -m v4.replay_stats {label}",
+            [f"replay-{label}-{i}" for i in range(4)],
+            "cpu",
+        )

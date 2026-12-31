@@ -36,7 +36,7 @@ def tasks(node, work, out):
                     yield node(
                         name,
                         home / run / "complete.json",
-                        105,
+                        35,
                         f"{module} fit {k} {arm} {seed}",
                         ["tab-match", "smoke-qwen3", "smoke-o37"],
                         "h100" if (seed + students.index(k)) % 2 else "h200",
