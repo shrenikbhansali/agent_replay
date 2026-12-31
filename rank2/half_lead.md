@@ -44,3 +44,17 @@ The default local source directory is `.bench/oral/ppe`. Override it with `--sto
 Only `half_lead.json` contains the aggregate summary. Keep `half_lead.private*.json` and individual row choices private. A separate CPU invocation with `--check PATH_TO_PRIVATE_WITNESS` rechecks all records without the optimizer. Each record gives `palette`, one list of allowed starting ordinals per row, and `double`, one alternative ordinal or −1. Index the distinct joint vectors in lexicographic order, then sort the rows lexicographically by their lists of vectors. All ordinals start at zero. The exact proof uses this reconstruction and the integer checks above. The replayed permutations are additional implementation checks.
 
 Run `OPENBLAS_NUM_THREADS=1 python3 -B -m unittest rank2.test_half_lead` on synthetic inputs. The tests cover ties on both display sides, the endpoint parity restriction, all 132 placements of the two exceptional ranks, multi-coordinate parity effects, missing switches, invalid ordinals and tiny optimization examples.
+
+## Independent verification from the public files
+
+The [compact certificate](evidence/half_certificate.json) has only a support digest and pairs of anonymous vector ordinals on the sorted joint supports. Each pair encodes two possible starting values (equal for a fixed row) or, when the second is negative, a starting value and the negative of one plus a switch ordinal. As in the [original certificate](verify_gpqa.md), it carries no identifiers, raw labels, scores, texts or opponent permutations. A holder of the public inputs can recompute a representative of each vector.
+
+The [second checker](check_half.py) uses a different proof. For the upper bound, dynamic programming tracks the largest possible first-to-last gap at each parity of the last gap. For the lower bound, enumerate the ten binary choices where needed. Verify their parity vectors fill a Cartesian product. Intersect each rival's attainable gap lists within each parity, then take the union over parities for that rival. Every combination from the resulting lists is simultaneously attainable. Choose matching parities, then use disjoint two-unit changes.
+
+For a fixed order of rivals, the least possible gap for the next rival is its smallest available number strictly greater than the previous gap. Start at 266. This monotone rule can only help later choices. For each subset of rivals store the **largest** such final gap over all orders of that subset. Try every possible last rival against the value for the smaller subset. Monotonicity makes that test necessary and sufficient. If every extension exists, every order is possible. This certifies all $12!$ tails for each leader using 4,096 subset states. Slurm 8149039 independently reconstructed every row support using the original array implementation and checked corruption rejection for each leader. [Aggregate record](evidence/check_half.json)
+
+With the two pinned [public files](verify_gpqa.md) in STORE, verification needs only the Python standard library.
+
+~~~sh
+python3 -B rank2/check_half.py verify STORE
+~~~
