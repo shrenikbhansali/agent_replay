@@ -6,7 +6,7 @@
 PYTHONPATH="$PWD:$PWD/../research/.parquet" OPENBLAS_NUM_THREADS=1 \
   python3 -B -m unittest rank2.test_robust_roles
 
-bash rank2/submit.sh robust-roles 1 20 6G bash rank2/cpu.sh \
+bash rank2/submit.sh robust-roles 1 20 6G rank2/cpu.sh \
   python3 -m rank2.robust_roles rb college_math
 ```
 
