@@ -474,6 +474,20 @@ For \(g=1\) the last ratio equals one. Otherwise the chance of hitting one of th
 
 **What is still open.** For independently adjustable offsets there need not be one order in which all increments are nondecreasing. For example \((0,0,0),(1,0,0),(0,1,0),(0,0,1)\) cannot be put in such a chain in any identity order. The comparison between zero and the middle identity's unit vector is nonmonotone in either direction. The scalar argument uses the common order at the prefix-deficit step. In the unrestricted case (15) and the lower construction here leave a gap when \(k/T\) is small and the one-swap condition fails. The scalar-family guarantee is per finite panel under an orderability assumption. It does not imply that a fitted coefficient itself transfers from historical to future prompts.
 
+### A finite bank of calibration directions
+
+The rate in Theorem 11 holds up to a constant depending on \(R\) if the hidden comparator may instead belong to one of \(R\) prespecified scalar families on the same \(Z\). Each family may have its own fixed vector of intercepts as well as its own coefficient direction. This accommodates uncertainty over a small list of system features. It does require the direction list to be available to the estimator. The following deterministic ranking gives an upper bound \(\min(1,(32R+1)k(k-1)\eta/T)\). The lower bound already holds in a single family.
+
+Screen each family as above and discard empty ones. On item \(i\) let \(A^\ell\) be the first survivor's good set in family \(\ell\). Write \(A=A^1\), \(h^\ell=|A\triangle A^\ell|/2\), and let \(E^\ell,a_s^\ell\) be its endpoint displacement and distances to the family-specific cut. Use any cut if the two endpoints agree. Give identity \(s\) a key equal to the smallest of the following numbers from all families.
+* \(a_s^\ell+1/2\) on every family,
+* \(h^\ell\) whenever \(s\in A\triangle A^\ell\).
+
+Put \(A\) first by decreasing key and the other identities by increasing key. At most \(4R x\) identities have key at most \(x\), because each family contributes at most \(2x\) near its cut and at most \(2x\) in its symmetric difference. If the actual surrogate \(G\) is from family \(\ell\), then \(A\triangle G\) lies in the union of \(A\triangle A^\ell\) and \(A^\ell\triangle G\). Its total key is at most \(2(h^\ell)^2+2E^\ell\) by the half-integer distance bound of Theorem 11. Each within-block position used in the inversion sum is at most \(4R\) times the corresponding key. This bounds the row's surrogate inversion count by \(8R[(h^\ell)^2+E^\ell]\).
+
+To control \(h^\ell\), compare the first surviving offsets in families 1 and \(\ell\). Order systems by their difference in offsets, breaking ties by identity. On every item all \(h^\ell\) entering identities have strictly larger increments than all \(h^\ell\) exiting identities. Thus the change in sum of system positions in the inferred good set is at least \((h^\ell)^2\), attained for two consecutive blocks of that size. Averaging gives \(\sum_i\alpha_i(h_i^\ell)^2\le2(T-1)\eta\) by the aggregate screening bounds. Combining this with the bound on \(E^\ell\), the final correction from surrogate to true grades, and (1) gives the stated guarantee.
+
+This finite-family result uses one fixed family index across the entire panel. A row-dependent direction chosen after seeing its grades would remove the aggregate bound.
+
 ## Two operational calibration objectives and their limits
 
 **Winner-share fit.** Let \(q_k^H\) be shares obtained by sorting historical human grades with uniform ties. Minimize over prices

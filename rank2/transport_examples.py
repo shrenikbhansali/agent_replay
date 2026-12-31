@@ -495,6 +495,77 @@ class TransportTests(unittest.TestCase):
             self.assertGreaterEqual(Q(exactly, comb(t, k)),
                                     Q(g * g * comb(k, 2), 2 * comb(t, 2)))
 
+    def test_uniform_tie_price_faces(self):
+        """A fixed T=3 mixed-width price search, including tie faces."""
+        for score in ([[0, 0, 0]], [[0, 1, 1], [1, 0, 2]], [[2, 0, 1], [0, 1, 2]]):
+            # At widths two and three, equal mixing gives weights (5,1,0)/6.
+            # Price differences live on integer pairwise threshold lines.
+            # The bounded grid visits interior cells, open line pieces and vertices.
+            def summaries(price):
+                scaled = [[3 * a - b for a, b in zip(row, price)] for row in score]
+                h = sum(5 * topv + mid for topv, mid, _ in
+                        (sorted(row, reverse=True) for row in scaled))
+                q2 = stats(score, scaled, 2)[0]
+                q3 = stats(score, scaled, 3)[0]
+                return (q2, q3), h
+
+            bases = {}
+            values = {}
+            for a, b in product(range(-11, 12), repeat=2):
+                point = (a, b, 0)
+                profile, support = summaries(point)
+                values[point] = support
+                mixed = tuple((u + v) / 2 for u, v in zip(*profile))
+                if mixed in bases:
+                    self.assertEqual(bases[mixed], profile)
+                bases[mixed] = profile
+            for mixed, profile in bases.items():
+                coef = tuple(int(6 * len(score) * 6 * u) for u in mixed)
+                costs = {p: 6 * h + sum(a * b for a, b in zip(p, coef))
+                         for p, h in values.items()}
+                best = min(costs.values())
+                minimizers = [p for p, cost in costs.items() if cost == best]
+                center = means(minimizers)
+                self.assertEqual(summaries(center)[0], profile)
+
+    def test_calibration_direction_bank(self):
+        rng = Random(971)
+        for t in (4, 7, 13):
+            for _ in range(12):
+                g = rng.randrange(1, t)
+                families = []
+                for _ in range(3):
+                    direction = rng.sample(range(t), t)
+                    base = [rng.randrange(20) * t + s for s in range(t)]
+                    history = []
+                    for beta in range(-3, 4):
+                        ranking = sorted(range(t), key=lambda s:
+                                         -(base[s] + beta * t * direction[s]))
+                        history.append(set(ranking[:g]))
+                    a, b = history[0], history[-1]
+                    cut = max((direction[s] for s in a - b), default=0)
+                    e = sum(direction[s] for s in b) - sum(direction[s] for s in a)
+                    families.append((history, direction, cut, e))
+                reference = families[0][0][0]
+                keys = [t + 1] * t
+                for history, direction, cut, _ in families:
+                    flipped = reference ^ history[0]
+                    for s in range(t):
+                        keys[s] = min(keys[s],
+                                      (abs(2 * direction[s] - 2 * cut - 1) + 1) // 2)
+                        if s in flipped:
+                            keys[s] = min(keys[s], len(flipped) // 2)
+                order = sorted(range(t), key=lambda s:
+                               (s not in reference, -keys[s] if s in reference else keys[s]))
+                for history, direction, cut, energy in families:
+                    h = len(reference - history[0])
+                    for active in history:
+                        burden = sum(keys[s] for s in reference ^ active)
+                        self.assertLessEqual(burden, 2 * (h * h + energy))
+                        loss = sum(u not in active and v in active
+                                   for u, v in combinations(order, 2))
+                        self.assertLessEqual(loss, 4 * len(families) * burden)
+
     def test_joint_ceiling_example(self):
         y = [[0, 0, 1, 1], [0, 1, 0, 0]]
         p, q = [4, 3, 2, 1], [1, 4, 3, 2]
