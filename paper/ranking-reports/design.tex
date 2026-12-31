@@ -30,7 +30,7 @@ The error can improve, but in the worst case by at most a factor two beyond free
 
 \subsection{The optimal table}
 \begin{table}[t]
-\centering\small
+\centering\small\setlength{\tabcolsep}{6pt}
 \begin{tabular}{rrrl}
 \toprule
 $T$ & $m$ & Error (pp) & Worst $K$\\
@@ -70,4 +70,4 @@ Given the actual reported numbers, compute the minimum and maximum of $w_kx$ ove
 \]
 A tolerance on this bound gives a rule for abstaining. Separate boxes can be conservative when judges share additional restrictions. For each endpoint our tool returns a feasible profile and a rational dual bound of equal value. The verifier needs no optimizer. Incompatible inputs suppress decisions.
 
-If entries come from sampled subsets, rounding alone is insufficient. Use simultaneous intervals for the exact subset means. On any event on which all the supplied intervals cover, all resulting guarantees hold together. We examine wider intervals in \S\ref{sec:shape}.
+If entries come from sampled subsets, rounding alone is insufficient. Use simultaneous intervals for the exact subset means. On any event on which all the supplied intervals cover, all resulting guarantees hold together. We compare uncertainty sources in \S\ref{sec:shape}.

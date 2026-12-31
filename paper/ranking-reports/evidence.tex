@@ -5,7 +5,12 @@ We use the printed values alone in two recent preprints. Both give exact finite-
 \paragraph{Choosing a rubric.}
 \citet[Table~8]{abdaljalil2026discrete} compare Lenient, Moderate and Strict rubrics for selecting high-quality responses on 20 prompts. Each has 256 candidates. We use the columns labeled Predicted, which integrate subset draws and score ties for each prompt. We allow 0.01 point of error on the 0--100 quality scale and supply no $F_1$. The table reports eight powers of two. Moderate wins at two, Strict from four onward at the reported sizes. What about the other 247 sizes?
 
-\textbf{Strict wins at every size from six through 256.} This follows for any rank profiles in the stated box reproducing the printed values. The tightest early separation is at six. Strict scores at least 29.8149 and Moderate at most 29.7977. Only three and five remain unresolved. At three even common quality labels and the same rubric frequencies can permit a reversal (Appendix~\ref{ap:practice}). We infer winners conditional on the cached pools. The paper also reports random replays, which can disagree even at a displayed budget.
+\textbf{Strict wins at every size from six through 256.} This follows for any rank profiles in the stated box reproducing the printed values. The tightest early separation is at six. Strict scores at least 29.8149 and Moderate at most 29.7977. The box calculation certifies 245 of 247 omitted winners, leaving only three and five candidates unresolved.
+
+\paragraph{One additional decision.}
+A second table in the same paper gives the median frequency of the highest Moderate score. At least half the prompts tie 125 or more candidates at the top. Moreover each rubric uses only five score levels, so within a prompt the expected grade by rank has at most five constant blocks. We optimize a weighted sum of the missing and printed means over all such profiles by dynamic programming (Appendix~\ref{ap:practice}). This certifies a Strict lead of at least 0.0258 quality points at five, settling 246 of 247 missing choices.
+
+At three, explicit panels of the original dimensions give opposite winners even with common grades, the same tie sizes and the reported frequency statistics. They agree to the stated precision on all 24 printed expected qualities. No rule seeing only these summaries can always choose correctly. We infer winners conditional on the cached pools. The paper also reports random replays, which can disagree even at a displayed budget.
 
 \paragraph{Changing a prompt.}
 \citet[Table~7]{pickgap} give 15 differences in selection accuracy caused by changing the wording presented to the judge. The candidate pools are fixed at 64, and $K=4,16,64$ are reported. Optimize over a rank-wise difference in $[-1,1]$ with $F_1$ difference zero. This time the table certifies only 22 of 900 missing signs. For Sky-Qwen3 on Algorithm, the loss at 16 is 4.22 pp. Losses at 15 and 17 must exceed 0.96 and 1.16 pp, respectively. At 32 the outer interval spans both signs. The difference between these audits reflects the actual gaps, the locations and how much structure each table supplies.
@@ -30,10 +35,18 @@ Panel & First & Powers & Even & Design & Ten\\
 \label{tab:certification}
 \end{table}
 
+\begin{figure}[t]
+\fig{guarantees}
+\caption{Worst compatible loss bounds on M1. Each curve shows the upper bound on regret after choosing a judge from five rounded means and $F_1$. Filled marks at the bottom indicate reported budgets. The true loss of both recommendations is zero throughout.}
+\label{fig:bounds}
+\end{figure}
+
 \paragraph{Outcome.}
 Count budgets $K=2,\ldots,32$ at which a reader can certify loss at most 0.1 pp. Each receives five columns. Compare the first five, powers of two, a near-uniform grid $(2,10,17,24,32)$ and our grid $(2,5,10,20,30)$, originally found by local search. We proved optimality for worst-case curve recovery only after this test. Decision coverage was never guaranteed to improve.
 
-The prespecified comparison with powers of two succeeds on both new sets (Table~\ref{tab:certification}), including on each half separately. These are counts over all budgets, so there is no sampling error over $K$. Ten columns certify all choices. Yet simple linear interpolation in either $K$ or $\log K$ already selects a true winner at every budget on these four panels. We found no hidden one-point loss by a common leader of the reported powers of two. The gain here is assurance.
+The prespecified comparison with powers of two succeeds on both new sets (Table~\ref{tab:certification}), including on each half separately. The denominator includes measured budgets and is the complete set of choices from two to 32. Ten columns certify all choices. Yet simple linear interpolation in either $K$ or $\log K$ already selects a true winner at every budget on these four panels. We found no hidden one-point loss by a common leader of the reported powers of two. The gain here is assurance.
+
+Figure~\ref{fig:bounds} illustrates the trade-off. At 25 answers on M1 the powers leave open a loss of up to 3.25 points in the relaxed profile model. The designed grid certifies an optimal choice. At three answers the powers give the smaller bound. If the user knows this is the budget of interest, printing its accuracy directly is preferable. For a new population, tighter arithmetic bounds may matter much less than the width of a prompt interval.
 
 \section{When the decision changes}
 \label{sec:real}

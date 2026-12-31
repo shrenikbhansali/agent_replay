@@ -1,0 +1,19 @@
+\section{Related work}
+\paragraph{Evaluating reward models.}
+Prior work questions the use of pairwise accuracy for selecting reward models \citep{wenregret,rmb}. \citet{rocbon} characterize fresh-draw selection using a full ROC curve and show that arbitrarily close early performance can coexist with opposite limiting outcomes. Tail calibration can warn of finite-budget failure \citep{gui2026}. \citet{pickgap} study prompt changes under the same finite-pool semantics. We take the forward formula as given and ask the inverse question at fixed finite budgets, including the information retained by all indexed pair totals.
+
+\paragraph{Reconstructing missing metrics.}
+Sampled recommendation metrics can change an ordering \citep{krichene2020}. Related limits for pass@$k$ use polynomial approximation and binomial mixtures \citep{dewasurendra,singhpass}, and discovery extrapolation uses LPs \citep{gravel}. Our feasible variables are bounded grades at each rank. We build on optimal recovery \citep{foucart} and positive minors in discrete moment problems \citep{prekopa,subasi}. The new design step is an exact search over sets of noisy rank measurements using order properties of their noiseless counterparts.
+
+\section{Conclusion}
+For a known deployment budget, compute the expected grade at that budget. For reuse across budgets, release the mean grade at each rank or the complete curve, including the pass rate, tie policy, pool sizes and prompt uncertainty. When readers have only a short table, some choices can be proved safe. The omitted budget, the locations of the reported columns and the margins all matter. In one published comparison nearly every missing winner is recoverable. In another nearly every missing sign remains uncertified.
+
+\section*{Limitations}
+The target is conditional on a fixed benchmark. New generators, model updates, larger future pools and altered prompt distributions require further assumptions. The same candidate must receive the same score regardless of which other candidates enter a subset. The forward formula excludes majority voting, listwise reranking and arbitrary draws with replacement. A single greedy completion need not have mean grade $F_1$.
+
+Our theoretical optima count columns, fix their display precision and assume exact knowledge of the pass rate. They allow arbitrarily many questions, independent model rankings and unrestricted grade patterns. Compact coding schemes, sharing individual comparisons and side information about the judges define other experiments. Rounding after an exact expectation differs materially from rounding an estimate based on a few simulated draws. Publisher-side guarantees do not fix annotation errors or generalization. Computing $x$ directly is cheap after scoring and is our preferred machine-readable release.
+
+The empirical comparisons reuse public benchmark outputs, with some related model and generator families. Error handling, grading, ties, truncation and duplicate strings can affect small gaps. Bootstrap intervals are approximate, particularly for discontinuous winner selection. The masked-release exercise uses a small number of fields. The most favorable decision contrast is exploratory. We do not infer the prevalence of such gains, or claim benchmark designers manipulated opponents.
+
+\section*{Ethical considerations}
+The constructions allow an informed evaluator to change ranks while preserving stated constraints. We use aggregate checks and synthetic examples to expose this risk. The intended safeguards include fixing assignment and sampling policies before scoring, releasing uncertainty and recording all ranks needed for audit. Our public materials avoid prompt text, per-item scores and links to private data.
