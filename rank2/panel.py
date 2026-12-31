@@ -114,7 +114,9 @@ def rb(task,part):
     scores=[]; judges=[]
     for p in sorted(datafiles('rb')):
         doc=json.load(p.open())
-        scores.append([doc['scores'][i] for i in ids])
+        z=np.asarray([doc['scores'][i] for i in ids],float)
+        assert z.shape in [(len(ids),4),(len(ids),4,1)],(p.stem,z.shape)
+        scores.append(z.reshape(len(ids),4))
         judges.append(p.stem)
     assert len(judges)==17
     return build([[1,0,0,0]]*len(ids),np.stack(scores,2),[rows[i]['chosen']+rows[i]['rejected'] for i in ids],
