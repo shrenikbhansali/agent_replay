@@ -8,7 +8,7 @@ from rank2.expansion import (order,grade,forecast,random_control,winners,order_d
     DRAWS,SEAL,AUX,PRIMARY,EXPOSED,CLEAN,ACTIONS,METHODS,BASIS,GAPS,Shared,sha,save)
 from rank2.mt_inference import Resampling
 from rank2.identity_assess import strata,info
-from rank2.identity_aux import Extended,read_tables,compare
+from rank2.identity_aux import Extended,read_tables,compare,restrict
 
 def uniform_curves(x,y):
     win=np.maximum.accumulate(x,axis=1)
@@ -194,6 +194,7 @@ def assessment():
     for k in PRIMARY+EXPOSED:
         a,b=all_tables[k]
         assert a.systems==b.systems==systems
+        a,b=restrict(a,systems),restrict(b,systems)
         cases[k]=measures(a,b,z[a.name],seal['forecast'][k],base.view(b,b.w))
         print('computed',k,flush=True)
     assert sha(SEAL)==before and pins()==seal['pins']

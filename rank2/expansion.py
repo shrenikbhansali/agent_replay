@@ -148,7 +148,13 @@ def obtain():
     for k in names:
         a,b=cases[k]
         assert a.systems==systems==b.systems and b.y is None
-        result[k]=forecast(a,b,z[a.name])
+        # Replicate identity_aux.replay's exact ndarray indexing, even for
+        # the full 20. Preserve its order hashes including near-zero ties.
+        l=z[a.name]
+        before=primary(a.scores,a.y,b.scores,a.w,l['choices'])[0]
+        print('different before common indexing',k,[key for key,x in before.items()
+              if order_digest(x)!=l['orders'][key]],flush=True)
+        result[k]=forecast(restrict(a,systems),restrict(b,systems),l)
         print('sealed',k,flush=True)
     return dict(pins=pins(),forecast=result,power=power(result,PRIMARY),gaps=GAPS,sealed=True)
 
