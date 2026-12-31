@@ -1,0 +1,23 @@
+# What does a student inherit when a real teacher changes its mind?
+
+31 December 2026 UTC · Development only · [Motivation](../reviews/v4/branches/outstanding/README.md)
+
+The [original MATH screen](v4_award_screen.md) stopped before training. It found 108 of the 120 required single-pass groups. Mistral picked the earliest passing candidate on 544/646 accepted ties, but the teacher only saw one ordering. The entire dependent matrix stays stopped. APPS also yielded few usable lists. Do not top up that screen, alter its gate or open any confirmation data.
+
+## A different intervention
+
+Show a teacher the same four proposals twice, once as collected and once reversed. Take its actual choice in each order, without grades. Only after both choices are frozen, check them. Train on every passing choice. On lists where both choices pass, cross the two **observed** target texts between displays in one history. Leave all single acceptances untouched. This preserves each prompt and its frequency, the complete multiset of targets for every problem, passing positions within each prompt and the teacher's total number of accepted answers. There is no imposed first/last target rule. Only distinct correct choices that the teacher actually made can exert a treatment. Use paired updates to also preserve the target token denominator within each optimizer step.
+
+The aligned arm imitates this two-view teacher pipeline. The crossed arm is a diagnostic counterfactual. Neither reproduces the historical teacher of a public dataset. A later symmetric intervention can give each pairing half credit. A reduction in order sensitivity alone does not establish a utility gain.
+
+## Acquisition fixed now
+
+- MATH uses the **1,300 existing training lists** (two per 650 problems) from the Granite collection. Reuse the original Mistral scores, verify all hashes and score the full reversals in the same batches with the same prompt and index-plus-stop likelihood. No additional MATH proposals or problems. Keep the original 802 development questions out of training.
+- TACO uses exactly the 384 previously enrolled training problems. Draw two Python answers each from Qwen3-14B and OLMo 3.1 32B with the existing task prompt, 512 tokens, temperature 0.7, top-p 0.95, independent fixed streams. Use a uniform seeded permutation of all four candidates per problem before querying Mistral Small 24B in both orders. This stronger proposer bank is separate from the Granite support study. No solver name is displayed. The students share model families with these code proposers. Keep this limitation explicit.
+- On both workloads use the existing frozen graders, including cap failures. Code is checked by the isolated CPU grader only. Strip a single outer Python fence for execution and student formatting. Match prompt and completion text within the two histories. Record ties in index likelihood, repeated solutions, caps, no-pass lists and rejections. Count grade-correct swaps only for different stored solution texts. Count distinct problems independently of list count.
+- Report by domain the probability a reversal changes the physical answer, changes its correctness, or exchanges two distinct passing solutions. Include the count with all four completions terminated. For a changed pair, define direction as +1 if the forward choice is earlier in the forward list than the reverse choice mapped back to that list, −1 if later. This has the same direction in the reversed view. Unchanged or ineligible pairs contribute zero. Report signed sums per incoming list and per distinct passing exchange. Bootstrap entire problems, including both MATH draws. Report both Mistral slot histograms and both-pass rates.
+- At least 50 distinct problems with exchanged correct texts and at least 100 accepted responses per domain are required for a student pilot in that domain. Record whether the signed exchange interval excludes zero, including a negative direction. Avoid claiming an effect from a large raw first-slot count. If code support is inadequate, do not replenish that cohort.
+
+## What a later student study must test
+
+Use the existing mixed development bank of 384 MATH and 384 TACO problems. Compare order of real solver families on **every** problem, with no selection by correctness. Include standalone proposals, both orders, the unaided and prompted base, differences in exact copying, and absolute performance. Distinguish sensitivity on cases where source quality differs from gain on full traffic. Freeze the source slots, sign forecasts, comparator set, training seeds and uncertainty procedure separately after input checks and before fitting. Use no official tests or prior reserves. No student training is authorized by this acquisition protocol alone.
