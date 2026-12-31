@@ -107,6 +107,7 @@ def plan():
         "v4_award_follow",
         "v4_award_replay",
         "v4_award_endorse",
+        "v4_award_suggestion",
         "v4_award_curve",
         "v4_award_boundary",
     ):
