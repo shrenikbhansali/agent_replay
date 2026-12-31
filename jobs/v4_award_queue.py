@@ -102,7 +102,7 @@ def plan():
         "cpu",
     )
     # Extra locked studies are loaded atomically, never from model outputs.
-    for mod in ("v4_award_controls", "v4_award_follow"):
+    for mod in ("v4_award_controls", "v4_award_follow", "v4_award_replay"):
         if (ROOT / f"jobs/{mod}.py").exists():
             import importlib
 
@@ -310,7 +310,7 @@ def dispatch(step=None):
                 return 0
             if tag.startswith(("award-scr-", "award-alt-", "award-j-", "award-draw-")):
                 return 1
-            if tag.startswith("award-mix-"):
+            if tag.startswith(("award-mix-", "award-replay-")):
                 return 2
             return 3
 
