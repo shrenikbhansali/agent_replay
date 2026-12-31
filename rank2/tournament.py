@@ -130,7 +130,8 @@ def bootstrap(task,out):
         np.testing.assert_allclose(diff.mean(1),score,atol=1.e-13)
         mc.append(diff.var(1,ddof=1)/inner)
         halves.append(diff[:,:inner//2].mean(1));full.append(test)
-        z=bank0.runs(192,seed+3,4096,mnames)[0,:,0]
+        z=bank0.runs(192,seed+3,4096,mnames)[0,:,:,0]
+        assert z.shape==(4096,len(mnames))
         q=np.stack([(z==j).mean(0) for j in range(u.shape[1])],axis=1)
         conditional.append(q[ref]-q[alt])
         if g%4==0:print(task,'bootstrap',g,flush=True)
