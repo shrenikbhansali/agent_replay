@@ -44,3 +44,35 @@ Mistral Small 24B, OLMo 3.1 32B, Qwen3-14B and Phi-4 each get 40,656 choice prom
 Use `python3 jobs/v4_award_queue.py` for live status and `python3 jobs/v4_award_receipts.py` to refresh the public aggregates. The dispatcher runs the base and first Follow fit for each reader, reconstructs the token inputs on CPU and validates the outputs before releasing the remaining seeds. This is a technical check with no effect-size selection. The new and previous mechanism experiments share the same bounded queue. The separate GenSelect experiment has its own Slurm dependencies.
 
 Look in `results/v4/award/` for `suggest-gate-*.json`, `suggest-sign-*.json`, `suggest-<reader>-<source>.json` and `language-<teacher>.json` as their checks finish. The submission stays frozen. No protected test data, private completions or model weights are included.
+
+## Update after the SQL screen and wording checks
+
+The [completed teacher screen](../../../results/v4/award/endorsement.json) includes 567 BIRD SQL problems. The change in accuracy when endorsing the passing versus failing query is −23.81 points for Mistral Small (adjusted interval −25.99 to −21.74) and +55.91 for OLMo 3.1 (50.81 to 60.82). These estimates resample databases. The retained correct-advice fractions are 41.61% and 71.95%, respectively. The signs match GSM8K for each teacher, refuting the prediction of a uniformly positive effect.
+
+The [wording control](../../../prereg/v4_advice_language.md) on separate evaluation problems measures a different quantity from the training-bank estimates. Here each entry is accuracy when the mentioned letter labels the passing calculation minus accuracy when it labels the failing one, in points. We average the three tasks equally.
+
+| Teacher | User endorsement | Paraphrase | Neutral mention | Attributed to another reader | Explicitly called incorrect |
+|---|---:|---:|---:|---:|---:|
+| [Mistral Small 24B](../../../results/v4/award/language-ms24.json) | −21.02 | −8.62 | −1.01 | −21.45 | −66.90 |
+| [OLMo 3.1 32B](../../../results/v4/award/language-o332.json) | +41.62 | +27.46 | +17.68 | −10.16 | −49.86 |
+| [Qwen3-14B](../../../results/v4/award/language-q314.json) | +20.26 | +13.28 | +3.09 | −1.03 | −15.62 |
+| [Phi-4 14B](../../../results/v4/award/language-phi14.json) | −8.35 | −1.62 | +2.64 | −6.52 | −26.43 |
+
+Both prospective Mistral predictions held. The 97.5% intervals are −23.0 to −19.1 points for the original and −10.2 to −7.1 for the paraphrase. The original sign holds separately on GSM8K, SVAMP and TabMWP for each model. The remaining comparisons are descriptive. Mistral's neutral mention effect is much smaller. OLMo changes sign when the suggestion comes from another reader. This limits a simple last-letter explanation and raises a question about source attribution. The text intervention alone cannot isolate the underlying mechanism. One of 44 single-example Qwen spot checks changed the top token relative to batching. The other three models each had zero top-token changes in 44 checks.
+
+## Interim student readout, seed 270101 only
+
+CPU job 8151266 used the registered grader and checked matched initializations. These exploratory values are from the first seed, before the five-seed comparison. They have no effect on what runs next. The same 1,200 retained OLMo 3.1 training problems and verified target traces were used for each student. Redraw replaces the suggestion with an independent fair choice at training time. Accuracy below is the mean of task accuracies on the 924 numerical conflicts.
+
+| Reader | Training suggestion | Accuracy under bad advice | Accuracy under good advice | Computed the exact wrong result under bad advice |
+|---|---|---:|---:|---:|
+| Qwen3-8B | Keep | 31.93% | 64.68% | 23.07% |
+| Qwen3-8B | Redraw | 42.46% | 57.20% | 17.25% |
+| Qwen3-8B | Remove | 31.54% | 63.90% | 25.38% |
+| OLMo 3 7B | Keep | 24.30% | 47.33% | 22.17% |
+| OLMo 3 7B | Redraw | 32.06% | 38.81% | 15.31% |
+| OLMo 3 7B | Remove | 26.78% | 45.92% | 19.74% |
+
+The registered sensitivity of the exact wrong result to advice was higher under Keep than Redraw by about 9.1 and 10.4 points respectively, positive in all three tasks for both readers. Redraw helped when advice was bad and hurt when advice was good. Removing advice during training left considerable sensitivity. The evidence so far supports an effect of the training comparison. It does not show that filtering created all of this sensitivity in the first place.
+
+In a separate controlled experiment, OLMo 3 7B computed the specific wrong result under misleading advice on 66.81% of Follow and 21.19% of Oppose trials. With equal credit at the first difference the rates were 41.24% and 21.69% respectively. Oppose by itself produced near-zero sensitivity rather than a large reversal. Wait for both readers and all seeds before assessing the mechanism.
