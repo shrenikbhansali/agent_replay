@@ -1,8 +1,28 @@
 # Paper 2 · research checkpoint
 
-**Updated 2026-12-31 14:03 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
+**Updated 2026-12-31 14:33 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
 
-**Strongest new empirical result.** On held-out WMT25 English→Bhojpuri documents, adding one translation system widened the grade gap between two previously chosen judges by 70.99 points, but a subsequent language filter reduced the widening to 0.80 points and eliminated all losses above ten points for the pair-selected judge across 253 additions.
+**Strongest current empirical claim.** Across three prespecified sources, a raw judge selected by pairwise agreement gained 3.04 points over shuffling its choices among items yet trailed the single historical winner by 4.62 points on the equal-source average, with strong dependence on the generator roster and tie policy.
+
+## Choosing among known systems
+
+[Protocol](prereg/rank2_identity_v1.md) · [controls](prereg/rank2_identity_controls.md) · [predictions](prereg/rank2_identity_rbench.json) · [30 replayed choices](rank2/evidence/identity_verified.json) · [main data](rank2/evidence/identity_assess.json) · [independent verification](rank2/evidence/identity_agree.json) · [control checks](rank2/evidence/identity_check.json). Locks verified on remote at cef788fb, all fits replayed without new grades in 6a57a049. Prospective analyses of retrospective records. No enforcement of model pretraining independence. P uses uniform mass at the top score, H always takes the historical leader. O adds historical system offsets to P. Each source contributes a third, averaging tasks equally inside source. Values in points over the range of the recorded grade, with 95% conditional paired intervals based on 16,384 linked-group multiplier draws. These weights and grade scales reflect a chosen utility.
+
+|Source|P less shuffle|H less P|O less P|
+|---|---:|---:|---:|
+|WMT26|3.23 [1.73,4.61]|−0.68 [−3.44,1.84]|0.48 [−1.68,2.33]|
+|MIST25|1.11 [0.76,1.33]|3.51 [2.14,4.78]|3.79 [2.45,5.11]|
+|LLMRouterBench|4.77 [3.11,6.41]|11.02 [8.83,13.32]|8.36 [6.48,10.31]|
+|Equal-source mean|3.04 [2.25,3.73]|4.62 [3.36,5.84]|4.21 [3.17,5.21]|
+
+* **Confirmed for these panels.** All three primary lower bounds are positive, even at .01. [Refitting both splits](rank2/evidence/identity_refit.json) gives H−P [2.84,5.70] as a sensitivity. H exceeds even the within-panel best raw judge by 3.63 points, one-sided .01 lower +1.83. Excluding both automated tasks changes this contrast to −.06. The common twenty-generator variant nearly erases H−P on those tasks and reverses the offset comparison to H. [Roster and tie changes](rank2/evidence/identity_controls.json) · [format, API failures and clipping](rank2/evidence/identity_format.json). No conclusion for larger judges or for general correctness.
+* **Counterexamples.** On [intact WMT26 screens](rank2/evidence/identity_screens.json) P actually beats H by .70 [.21,1.24]. Graders and some metrics saw multiple contenders. [MIST25 controls](rank2/evidence/identity_mist.json) have limited source diversity and very few labels per language. Historical priority among exact top ties turns P’s 3.51-point deficit into a .97 [.20,1.93] advantage. [Exploratory decomposition](rank2/evidence/identity_raters.json) shows that keeping H when tied alone adds 3.78 points. The processor family can change lower ranks and tie boundaries in secondary fits. [Cross-CPU replay](rank2/evidence/identity_platform.json) agreed exactly for all primary full-menu actions.
+* **Mechanism check.** [Fixed-share ceilings](rank2/evidence/identity_price.json) for P average 94.55, only .74 below perfect choice, versus P at 79.02. In all 26 losses an oracle enforcing P’s observed system frequencies could reach H. A harmful frequency mix is insufficient to explain the loss. These optimizations use held-out grades. Historical prices certified no impossibilities. Contrast the one development counterexample below.
+* **Negative results.** O−H is −.41 [−1.31,.51]. Judge selection by historical full-width payoff adds .33 [−.18,.87] over P. Five-fold forecasts recover 20/30 signs of H−P, versus 26 for uncorrected historical utility. [Auditing switches](rank2/evidence/identity_budget.json) at 64 graded slots reduced regret against the better fixed policy by only .09 versus always H. Saturation, baseline strength, underlying grade quality and costs of generating alternatives are material limitations.
+
+## Earlier translation development
+
+**Largest single reversal.** On held-out WMT25 English→Bhojpuri documents, adding one translation system widened the grade gap between two previously chosen judges by 70.99 points, but a subsequent language filter reduced the widening to 0.80 points and eliminated all losses above ten points for the pair-selected judge across 253 additions.
 
 **Revised judgment.** The large failure was a real consequence of a fixed selection protocol on this archive. Its persistence against a simple safeguard failed. The [filter replay](rank2/evidence/mt_filters.json) uses the unaltered historical choices and a [GlotLID rule](rank2/translation_filter.md) designed after the initial analysis. It kept just 3/90 Shy translations in the affected panel. The classifier labeled 88/90 Hindi. The labels are predictions, with no causal conclusion or independent language adjudication. Mean grade across the 23 full rosters rose from 78.56 to 79.62 for Pair, largely from rejecting apparent Modern Standard Arabic on a test targeting Egyptian Arabic. Accepting both varieties removed that panel gain. Some panels lose. See [the figure](rank2/figures/capacity.pdf) and [source](rank2/fig_capacity.py).
 
@@ -60,14 +80,9 @@ The finite maximum possible gain over Pair SH is only 0.359 / 0.902 / 0.137 poin
 
 ![Pair, its conditional paired percentile intervals and optimal utility at its observed system shares compared with a historical system. Filtered adds a conservative language check. The historical comparator always remains unfiltered.](rank2/figures/capacity.png)
 
-**Most decisive next experiment.** [Locked three-source protocol](prereg/rank2_identity_v1.md), [WMT26 predictions](prereg/rank2_identity_w26.json), [MIST predictions](prereg/rank2_identity_mist.json). Test whether useful matching coexists with a loss to History and whether simple system offsets improve on the same raw judge. Test this conjunction against independent recorded grades while reporting each source. This is a prospective split and analysis on retrospective public data. Methods searches exposed some published aggregate comparisons. No new assessment utilities yet. WMT26 uses four fully rated directions, 1,550 paragraphs scored on screens of three, with overlapping raters. MIST writing and summarization use five common judges, 24 language panels, and few translated document clusters. The [third archive](rank2/rbench_methods.md) uses 37 LiveCodeBench and 35 MMLU-Pro systems with four new reward-model replays. Use recovered predictions and binary acceptance as recorded. Do not execute candidate code. LCB inference complete, MMLU-Pro two remaining, no judge choices or acceptance analysis yet on this source.
+**Most decisive next experiment.** [Preregistered challenger test](prereg/rank2_expansion_v1.md), after [fresh strategy critiques](reviews/rank2/strategy-v4/). Keep the best four historical systems available throughout. Test if admitting weaker systems reduces utility despite increasing the attainable payoff, using historical tie priority so switches require strictly higher judge scores. Require the shortlist to beat both the unrestricted judge and H on untouched tasks. The current results alone fall short of a convincing oral paper. New [draft area](paper/ranking-systems/), no third blind read yet.
 
-**Assessment gates and live jobs at 14:03 UTC.** Primary 8143642 / 8143697, auxiliary 8143747 / 8143791 / 8143842 / 8143847 / 8143871. Check the ledger and Slurm for changes. When all eight primary score banks pass, submit each of the following separately via rank2/submit.sh with the checks below.
-
-1. Run rank2/cpu.sh python3 -B -m rank2.identity_rbench primary on CPU (2 cores, 10 minutes, 10G). Verify all eight reports and save rbench_primary.json under rank2/evidence.
-2. Run rank2/cpu.sh python3 -B -m rank2.identity_fit rbench. Check two lock records and publish rank2_identity_rbench.json under prereg. Commit and push the locks. Do not edit any hashed dependency.
-3. Run rank2/cpu.sh python3 -B -m rank2.identity_verify. Check all 30 commitments and store identity_verified.json in rank2/evidence. Leave the group file in the private job directory. Freeze separate secondary choices as needed.
-4. Only after those gates, evaluate via rank2/cpu.sh python3 -B -m rank2.identity_assess (4 cores, 20 minutes, 18G). Compare with a separate direct audit, refit sensitivity, co-screen, family overlap and validity checks. Preserve all failed hypotheses. Earlier WMT is now a development set.
+**Live at 14:33 UTC.** Auxiliary 8143950 / 8143955 / 8143957 / 8143959. Require 36 validated completion files. Run rank2.identity_rbench aux, then rank2.identity_aux lock, publish it and freeze challenger forecasts before accessing any of the seven held-out grades. Do not change frozen scripts. See ledger for exact commands and the latest updates.
 
 ## Restart
 
@@ -80,9 +95,10 @@ head -8 PAPER_2_LEDGER.md
 tail -18 PAPER_2_LEDGER.md
 tail -20 .bench/rank2/logs/submissions
 squeue -r -u "$USER" -o '%i %j %T %L %b'
-sacct -X -j 8142917,8142974,8143005,8143083 --format=JobID,State,Elapsed,ExitCode
+sacct -X -j 8143950,8143955,8143957,8143959 --format=JobID,State,Elapsed,ExitCode
 git ls-remote origin refs/heads/acl-v4-ranking
 export PYTHONPATH="$PWD:$PWD/src:$PWD/demo/matching:$PWD/paper/extensions:$PWD/../research/.parquet"
+python3 -B -m rank2.identity_check
 python3 -B -m rank2.mt_agree
 bash paper/ranking-reports/make.sh
 python3 -B -m rank2.release_check --quick
