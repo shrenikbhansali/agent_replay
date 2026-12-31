@@ -11,7 +11,7 @@
 
 using namespace std;
 namespace {
-constexpr int MAXT=64, MAXJ=48;
+constexpr int MAXT=64, MAXJ=64;
 enum Method {PAIR, MATCH, CROSS, FEW, SMALL, DIRECT, EARLY, BLOCKS, LONGER, ALL,
              MIXPAIR, BLEND, CORRECT, HALVE, HALVEPAIR, HALVEEARLY, COUNT};
 constexpr int MEASURED=ALL+1;
@@ -239,7 +239,7 @@ struct Selector {
                 int64_t aa=llround(totals[a]*1.e10),bb=llround(totals[b]*1.e10);
                 return aa>bb || (aa==bb && tie[a]<tie[b]);
             });
-            left=(left+1)/2;
+            left=(stage==stages ? 1 : (left+1)/2);
         }
         assert(spent<=budget && left==1);
         out[0]=field[0];out[1]=spent;out[2]=num;out[3]=unfinished;out[4]=nextra;
