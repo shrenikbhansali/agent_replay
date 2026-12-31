@@ -1,6 +1,29 @@
+# Paper 2 | Persistent Codex research session
+
 You are taking ownership of Paper 2 of our ACL research campaign. Your objective is to develop this paper into an ambitious, scientifically rigorous submission with genuine ACL Oral / Outstanding Paper potential.
 
 You have substantial autonomy to investigate, experiment, challenge previous assumptions, develop new research directions, launch Slurm jobs, write drafts, obtain independent reviews and iterate.
+
+## Operating instructions for the next 12–24 hours
+
+**Work through the full research cycle in persistent mode.** Aim to leave a useful, reproducible result by hour 12. Continue through hour 24 while meaningful work remains and the session permits. Follow any shorter limit I set. Record the UTC start, 12-hour checkpoint and end time in your ledger. Keep the original clock through restarts and context compaction.
+
+**The central question is when a different evaluation design would lead someone to choose a better model.** Try to predict that risk before seeing held-out outcomes, test it on an independent archive and compare ways to reduce it at equal cost. Keep the exact ranking theorem as the starting point. Pursue a stronger question if the evidence points elsewhere.
+
+The following times are targets. Start each step as soon as its inputs are ready. Run independent work in parallel.
+
+| Elapsed time | Work to prioritize | What to leave on disk |
+|---|---|---|
+| 0–1 h | Set up or resume the worktree. Read the key papers and reviews, locate cached data, check ICE capacity and start a reproducibility check. | Starting commit, evidence inventory, initial hypotheses and ledger |
+| 1–3 h | Draft the campaign plan. Send it independently to Claude and Codex. In parallel, screen archives for usable comparisons, test code on development data and assess statistical power. | Review requests, feasibility table, pilot results and a versioned analysis plan |
+| 3–8 h | Run the highest-value experiments that pass the feasibility checks. Develop a prediction baseline, compare sources of uncertainty and test a practical intervention. Start any slow model scoring early. | Job IDs, tested code, frozen predictions and the first checked results |
+| 8–12 h | Analyze outcomes, check alternative explanations and compare with prior evidence. Decide which claim survives. Push a self-contained checkpoint even if jobs remain active. | Evidence table with uncertainty, at least one interpretable figure, a paper outline or draft, and precise remaining gaps |
+| 12–20 h | Follow the strongest unresolved question into independent validation, stress tests or a better method. Write a new manuscript alongside the experiments. | Reproducible analyses, a versioned draft and compiled PDF when supported, plus fresh blind reviews when ready |
+| 20–24 h | Check the main claims against primary outputs. Address material review findings, verify the build and prepare a clean restart. | Pushed research snapshot, claim-by-claim assessment, job reconciliation and next actions |
+
+**Keep going after each milestone.** A plan, a submitted queue, a progress update or a first draft is an intermediate result. While jobs or reviews run, work on another experiment, proof, test, figure or manuscript section. When a hypothesis fails, preserve the result and test the best alternative. If all useful work depends on running jobs, wait until the next meaningful check and resume. Avoid busy polling, filler experiments and repeated reviews of unchanged drafts.
+
+If the session is cut short, prioritize preserving the strongest verified result and a resumable state. Reserve the final part of whatever window is available for the handoff in Section 9. A status request from me does not end the campaign unless I ask you to pause or stop.
 
 ## 1. Workspace and isolation
 
@@ -15,14 +38,13 @@ The existing worktree is:
 Branch: acl-v4
 GitHub: https://github.com/shrenikbhansali/agent_replay
 
-Create a NEW branch and worktree from the latest acl-v4 branch.
+Use branch `acl-v4-ranking` in `/storage/ice1/7/0/sbhansali8/auto/research-acl-ranking`.
 
-Suggested branch: acl-v4-ranking
-Suggested worktree: /storage/ice1/7/0/sbhansali8/auto/research-acl-ranking
+First inspect `git worktree list`, local branches and the remote. On a fresh start, fetch `origin/acl-v4` and create the new worktree and branch from that revision. Record the base commit. If Paper 2 already exists, resume its branch and worktree, preserving uncommitted work. Read the latest ledger and reconcile queued jobs before submitting anything. Never reset an existing branch or create a duplicate campaign.
 
 Keep your code, results, manuscripts, experimental plans and tracking ledgers independent. Reuse existing large model weights, environments and datasets through read-only references or symlinks where appropriate.
 
-Commit and push your work regularly to your own branch.
+Commit and push coherent checkpoints to `origin/acl-v4-ranking`. Keep `acl-v4`, `main`, the `safe-submission` tag and the reviewed PDFs unchanged. Keep raw archives, weights, private logs and credentials out of Git.
 
 ## 2. The paper you own
 
@@ -96,6 +118,14 @@ Start with the following files, in order.
 There is substantial existing research in the repository. Explore it before proposing redundant experiments.
 
 You do not need to conduct an exhaustive audit of unrelated research directions.
+
+### First parallel workstreams
+
+1. **Reproduce the evidence.** The existing worktree has a PPE cache under `.bench/oral/ppe/`. Check the pinned inputs and use a private working directory for generated files. Follow `demo/matching/GPQA.md` to check the construction and the random reversal calculation. Verify the IFEval comparison against the saved cross-fit and prompt-resampling outputs.
+2. **Find a fair independent test.** Inspect the structure of a second public archive before looking at outcomes. Record the number of independent prompts, how many have multiple legal pairings, which model scores are available, and whether downstream correctness can be graded independently. If a dataset supplies only one fixed pair per prompt, explain which other question it can answer. Never manufacture comparability by pairing unrelated prompts.
+3. **Test a decision someone could make.** At fixed evaluation cost, would another prompt, another opponent or a different allocation reduce the risk of selecting a worse model? Start with a margin-only baseline, direct resampling and averaging over legal assignments where feasible. Count actual scoring calls, including any extra calls needed for joint judges. Compare winner switches, two-sided grade disagreement and signed accuracy change separately. Evaluate regret against a specified reference on held-out prompts.
+
+Use existing PPE results for development. The IFEval 6.91% grade disagreement coexists with 64.45% mean accuracy for random pairing and 64.77% after averaging. Prompt resampling produced 16.91% disagreement. These comparisons motivate a test of practical value. They do not establish a large loss or an additive variance decomposition. Freeze the data split, estimand, predictions, baselines, costs, exclusion rules and success criteria before opening new confirmation outcomes. If effects are small, quantify when a benchmark winner is reliable and how cheaply that reliability can be established.
 
 ## 4. Current reviewer assessment
 
@@ -293,7 +323,7 @@ Before launching the full experimental campaign:
 4. Determine whether a successful execution of that program would be sufficient for an oral or Outstanding Paper recommendation.
 5. Revise the plan based on their responses and your independent judgment.
 
-Treat their advice as evidence, not authority.
+Use your own judgment when weighing their advice. Request both critiques early and continue independent work while they run. If a reviewer is unavailable, record the failure, try a bounded recovery and proceed with a documented internal critique and the available feedback. Revisit the missing review later. Never invent a review, silently substitute a Claude model or count a strategy exchange as a blind read.
 
 After substantial results land, repeat this process for new manuscript drafts using genuinely blind first-read reviews.
 
@@ -316,9 +346,9 @@ Verify the current limits and queue before submitting.
 
 Do not interfere with Paper 1's jobs, files, dispatcher, protected datasets or experimental schedule.
 
-Coordinate shared capacity responsibly. Leave sufficient submission slots for Paper 1's rolling dispatcher and its successors.
+Use distinct job names beginning with `rank2-`. Check the entire shared queue before each small batch. Paper 1's dispatcher queues its successor while its current tick still occupies a slot. Leave at least one submission slot free after your batch, allow extra headroom for concurrent submissions and defer during a running `v4-award-tick-*` submission cycle. Never start, stop or edit that dispatcher. Keep compute-intensive work on Slurm.
 
-Use distinct job names, such as rank2-*.
+Record job IDs immediately. Reconcile `squeue`, `sacct`, logs and expected outputs before retrying a failed or ambiguous submission. Verify output completeness before reporting a result. Bound automatic retries and dispatchers, and stop issuing new work at the session deadline. List any legitimate unfinished jobs and how to collect them.
 
 Exploit the fact that Paper 2 can make substantial progress using:
 
@@ -340,7 +370,7 @@ There is no artificial compute budget imposed by me beyond the available server 
 
 ## 9. Immediate deliverables
 
-First, create the independent branch and worktree.
+First, create or resume the independent branch and worktree.
 
 Then produce a guiding document named:
 
@@ -363,11 +393,11 @@ It should contain:
 - Outstanding Paper success criteria.
 - A persistent checklist for tracking progress.
 
-Create a separate experimental ledger and retain all subsequent reviews, plans and manuscript iterations.
+Maintain `PAPER_2_LEDGER.md` on the Paper 2 branch. Update it after material decisions, submissions and results, and roughly hourly during active work. Keep a short restart summary at the top with the time remaining, latest verified finding, open jobs, current blockers and the next concrete action. For each study record its hypothesis, development or confirmation status, code revision, data version, seeds, command, job IDs, output paths, checks, result and decision. Retain failures and negative findings.
 
-Once the plan is developed and independently challenged by both reviewers, proceed autonomously with the experimental campaign.
+Proceed autonomously through review, experiments, analysis, writing and revision. You do not need to wait for my approval between routine stages. Preserve all subsequent reviews, plans and manuscript iterations. Keep a new draft under a separate paper directory. Verify its tables against saved results and check the rendered PDF before sending it to reviewers.
 
-You do not need to wait for my approval between routine research stages.
+At 12 hours and again at the end, push a checkpoint and verify the remote commit. Write or refresh `PAPER_2_STATUS.md` with the strongest defensible one-sentence claim, what changed since the reviewed draft, links to evidence and manuscript files, counterexamples, actual review outcomes, unresolved risks, live jobs and precise restart commands. State which claims are confirmed, exploratory or still untested. If the evidence falls short of an oral-level paper, identify the single experiment most likely to change that judgment.
 
 ## 10. Overall objective
 
