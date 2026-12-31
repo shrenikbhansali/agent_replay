@@ -211,6 +211,8 @@ def main():
         ):
             if by_tag.get("award-" + tag) == "complete":
                 tables[tag] = q.read(q.OUT / "teacher" / (file + ".json"))
+    if by_tag.get("award-public-taco") == "complete":
+        tables["public-taco"] = q.read(q.OUT / "teacher/public/summary.json")
     for split in ("train", "screen"):
         if by_tag.get("award-mix-grade-" + split + "-0") == "complete":
             file = q.OUT / "mixed" / f"{split}-0.json"

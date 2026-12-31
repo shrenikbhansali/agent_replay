@@ -262,3 +262,11 @@ def tasks(node, work, out):
             ["panel-" + domain, "replay-support-" + domain],
             "cpu",
         )
+    yield node(
+        "public-taco",
+        out / "teacher/public/summary.json",
+        40,
+        "python3 -m v4.replay_public",
+        ["panel-code"],
+        "cpu",
+    )
