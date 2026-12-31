@@ -1,0 +1,192 @@
+{
+  "by_judge": {
+    "prm-7b": {
+      "agreement_given_coverage": 0.9999741346080475,
+      "coverage": 0.5889326919292419,
+      "fail_to_pass": 1.5232974910394265e-05,
+      "hybrid": 0.8542169909165963,
+      "known_fail_mass": 0.048272425226549606,
+      "known_pass_mass": 0.5406602667026924,
+      "lower": 0.5406602667026924,
+      "pass_to_fail": 0.0,
+      "released": 0.8542017579416861,
+      "upper": 0.9517275747734504
+    },
+    "sky-1.7b": {
+      "agreement_given_coverage": 0.9999845772737197,
+      "coverage": 0.5950221131178037,
+      "fail_to_pass": 9.17686318131257e-06,
+      "hybrid": 0.8135653500596807,
+      "known_fail_mass": 0.08169292393970509,
+      "known_pass_mass": 0.5133291891780986,
+      "lower": 0.5133291891780986,
+      "pass_to_fail": 0.0,
+      "released": 0.8135561731964993,
+      "upper": 0.9183070760602949
+    },
+    "sky-4b": {
+      "agreement_given_coverage": 0.9999785604160871,
+      "coverage": 0.5995353366933787,
+      "fail_to_pass": 1.2853788159683598e-05,
+      "hybrid": 0.8259993847832611,
+      "known_fail_mass": 0.06234188753668211,
+      "known_pass_mass": 0.5371934491566964,
+      "lower": 0.5371934491566964,
+      "pass_to_fail": 0.0,
+      "released": 0.8259865309951013,
+      "upper": 0.9376581124633179
+    },
+    "sky-8b": {
+      "agreement_given_coverage": 0.9999844183329304,
+      "coverage": 0.5889525902708173,
+      "fail_to_pass": 9.17686318131257e-06,
+      "hybrid": 0.8112677941630528,
+      "known_fail_mass": 0.06486862681970267,
+      "known_pass_mass": 0.5240839634511145,
+      "lower": 0.5240839634511145,
+      "pass_to_fail": 0.0,
+      "released": 0.8112586172998715,
+      "upper": 0.9351313731802975
+    },
+    "skyllama-8b": {
+      "agreement_given_coverage": 0.9999842883338789,
+      "coverage": 0.5840795693134794,
+      "fail_to_pass": 9.17686318131257e-06,
+      "hybrid": 0.7861777289916316,
+      "known_fail_mass": 0.08429756132862884,
+      "known_pass_mass": 0.49978200798485056,
+      "lower": 0.49978200798485056,
+      "pass_to_fail": 0.0,
+      "released": 0.7861685521284503,
+      "upper": 0.9157024386713712
+    },
+    "tulu-8b": {
+      "agreement_given_coverage": 0.9999915820962627,
+      "coverage": 0.5778858190174392,
+      "fail_to_pass": 4.8645871956494864e-06,
+      "hybrid": 0.8305216616024346,
+      "known_fail_mass": 0.06956660793187315,
+      "known_pass_mass": 0.508319211085566,
+      "lower": 0.508319211085566,
+      "pass_to_fail": 0.0,
+      "released": 0.830516797015239,
+      "upper": 0.9304333920681267
+    }
+  },
+  "cached_sha256": "76913d7cdd3855d2e42de9e7a806a0989e1747f0071a5571fc19a62180c17215",
+  "code": "4295f58d304439fffce761672f32c86d21810927c98d80ec7c019727c2af3725",
+  "complete_prompts": 11,
+  "covered_prompts": 319,
+  "covered_slots": 6175,
+  "format": "terminal-scalar-v1",
+  "k": 8,
+  "paired_counts": {
+    "0_to_0": 1984,
+    "0_to_1": 3,
+    "1_to_0": 0,
+    "1_to_1": 4188
+  },
+  "panel_sha256": "91d7410fb703b31b91cefa4f669fad979f5d9e535c36bca3550b9a2e0b2dbd27",
+  "part": "deployment",
+  "plan": "75438568fa3b968a1022256f19a7b4afb28acd3b019adfba57fdc52ab8c4e61e",
+  "primary": {
+    "bound_width": 0.05842961955962733,
+    "budget": 192,
+    "contrast": "halveearly-halvepair",
+    "deployment_bootstrap": {
+      "reps": 4096,
+      "seed": 6102481
+    },
+    "estimate": {
+      "hybrid": {
+        "conditional_p95": [
+          -0.00630098381174924,
+          -0.0024484007109823254
+        ],
+        "value": -0.004360762698352237
+      },
+      "lower": {
+        "conditional_p95": [
+          -0.035917625304741414,
+          -0.029375896298159742
+        ],
+        "value": -0.03260028075423542
+      },
+      "released": {
+        "conditional_p95": [
+          -0.006299600863049967,
+          -0.0024480235431552514
+        ],
+        "value": -0.004359756917480038
+      },
+      "shift": {
+        "conditional_p95": [
+          -3.017342616595028e-06,
+          0.0
+        ],
+        "value": -1.0057808721983425e-06
+      },
+      "upper": {
+        "conditional_p95": [
+          0.02245964441128743,
+          0.02949709923594072
+        ],
+        "value": 0.025829338805391906
+      }
+    },
+    "main_sha256": "645b87f16252db73fbda85816b72e954d8c2bb33480b91de009baf69465d7bf5",
+    "policies": {
+      "halveearly": {
+        "agreement_given_coverage": 0.9999800671386591,
+        "coverage": 0.587095796797177,
+        "fail_to_pass": 1.1702499111478695e-05,
+        "hybrid": 0.8408331912812164,
+        "known_fail_mass": 0.05819120512353434,
+        "known_pass_mass": 0.5289045916736428,
+        "lower": 0.5289045916736428,
+        "pass_to_fail": 0.0,
+        "released": 0.8408214887821049,
+        "upper": 0.9418087948764657
+      },
+      "halvepair": {
+        "agreement_given_coverage": 0.9999783718182851,
+        "coverage": 0.5875796750350061,
+        "fail_to_pass": 1.2708279983677037e-05,
+        "hybrid": 0.8451939539795686,
+        "known_fail_mass": 0.05504767326802705,
+        "known_pass_mass": 0.532532001766979,
+        "lower": 0.532532001766979,
+        "pass_to_fail": 0.0,
+        "released": 0.845181245699585,
+        "upper": 0.9449523267319729
+      }
+    },
+    "unknown_distinct_texts": 2681,
+    "unknown_flips_to_zero": 21
+  },
+  "private_sha256": "0c1b9c1c0f3bf5afb5ad69de33d1eaf07d83fbe2d8b0eaa9b815b633774dd3f4",
+  "prompts": 320,
+  "reasons": {
+    "ambiguous_context": 126,
+    "box": 3794,
+    "multiple_markers": 36,
+    "percent_scale": 6,
+    "phrase": 2381,
+    "unsupported_terminal": 3897
+  },
+  "slot_rates": {
+    "agreement_given_coverage": 0.9995141700404859,
+    "coverage": 0.60302734375,
+    "fail_to_pass": 0.00029296875,
+    "hybrid": 0.62080078125,
+    "known_fail_mass": 0.19375,
+    "known_pass_mass": 0.40927734375,
+    "lower": 0.40927734375,
+    "pass_to_fail": 0.0,
+    "released": 0.6205078125,
+    "upper": 0.80625
+  },
+  "slots": 10240,
+  "supported_keys": 320,
+  "task": "gsm"
+}
