@@ -8,7 +8,7 @@ tag="rank2-$1"; cpus="$2"; minutes="$3"; mem="$4"; shift 4
 [[ $(date -u +%s) -lt $(date -u -d '2027-01-01 09:30 UTC' +%s) ]] || { echo "Campaign ended"; exit 2; }
 dir=.bench/rank2/logs
 mkdir -p "$dir"
-q=$(squeue -r -h -u "$USER" -o '%i|%j|%T|%P|%b|%l|%L')
+q=$(squeue -r -h -u "$USER" -o '%i|%j|%T|%P|%b|%l|%L|%N')
 printf '%s\n' "$q" >"$dir/$tag-$(date +%s).queue"
 n=$(grep -c '|' <<< "$q" || true)
 echo "User jobs: $n"
@@ -24,7 +24,9 @@ case "$tag" in
 esac
 if [[ -n "${RANK_GPU:-}" ]]; then
   [[ "$RANK_GPU" == h100 || "$RANK_GPU" == h200 ]]
-  args=(--partition=coe-gpu --exclude=atl1-1-03-011-13-0,atl1-1-03-014-16-0,atl1-1-03-015-2-0,atl1-1-03-015-9-0,atl1-1-03-014-2-0,atl1-1-03-011-28-0 --gres="gpu:$RANK_GPU:1")
+  # Avoid further contention while several of our loaders share a node.
+  busy=$(awk -F'|' '$2~/^rank2-/ && $3=="RUNNING" && $5~/gpu:/ && $8~/^atl[0-9-]+$/ {x[$8]++} END{for(k in x)if(x[k]>=3)printf ",%s",k}' <<< "$q")
+  args=(--partition=coe-gpu --exclude=atl1-1-03-011-13-0,atl1-1-03-014-16-0,atl1-1-03-015-2-0,atl1-1-03-015-9-0,atl1-1-03-014-2-0,atl1-1-03-011-28-0"$busy" --gres="gpu:$RANK_GPU:1")
   # Conservatively include pending jobs of our own. Leave slack for concurrent starts.
   mins=$(awk -F'|' '/gpu:/ && ($3!="PENDING" || $2~/^rank2-/) {
     k=split($5,t,":"); d=split($7,a,":"); if(d>3 || d<2 || a[1]~/[^0-9]/ || t[k]!~/^[0-9]+$/)exit 1
