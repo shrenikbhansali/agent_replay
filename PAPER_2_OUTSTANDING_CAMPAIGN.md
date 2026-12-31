@@ -84,11 +84,11 @@ The oral bar is an independently checkable sharp result plus a validated consequ
 
 - [x] Isolated branch, original clock and resource safeguards
 - [x] R0, R1, source catalog, initial novelty audit, two external strategy responses
-- [ ] Candidate and prompt crosswalk, independent grading sensitivity
-- [ ] Pilot and test plan locked by Git revision before outcome access
-- [ ] Validated arithmetic, calibrated uncertainty and charged costs
-- [ ] Frozen predictions, evidence table, falsification tests and matched comparison
-- [ ] Independent artifact replay and interpretable figure
+- [x] Candidate and prompt crosswalk, independent grading sensitivity
+- [x] Pilot and test plan locked by Git revision before outcome access
+- [x] Validated arithmetic, calibrated uncertainty and charged costs
+- [x] Frozen predictions, evidence table, falsification tests and matched comparison
+- [x] Independent artifact replay and interpretable figure
 - [ ] Draft, compiled anonymous review packet, blind reviews and revision
 - [ ] 12-hour status and remote verification
 - [ ] End-of-window reconciliation, claim audit and remote verification
