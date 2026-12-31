@@ -1,0 +1,45 @@
+\section{If every pair meets equally often}
+\label{sec:groups}
+Changing the first four changes how often each system is available. We next hold the menu size and the availability of each system fixed. How much can still depend on \emph{which} systems appear together? We first study the cost of the missing information, then ask whether a historical evaluation can exploit it.
+
+\paragraph{Pair balance.}
+Consider sixteen systems. In five rounds, partition them into four groups of four per round so that every pair meets once. A deployment draws uniformly from these twenty groups. It uses the same judge across groups. For each question we can evaluate the deployment exactly by scoring sixteen answers once per judge. Each answer competes in five groups. Every possible pairwise comparison between scores occurs in exactly one group. The only freedom is in the grouping.
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{../../rank2/figures/groups.pdf}
+\caption{A sharp example. \textbf{a} Two permutations of the same sixteen candidate answers. Each row is a group in the first round. Each remaining round uses four groups that take one name from each row. \textbf{b} Each dot is one group. Judge A makes one error in layout A and six in layout B. \textbf{c} Four judges and four layouts attain the maximum possible regret. Every judge has the same grade at every global rank. On every layout, 19 of 20 groups contain at least one accepted answer.}
+\label{fig:layouts}
+\end{figure*}
+
+\paragraph{A sharp limit.}
+Let $\mathcal D$ include every distribution on quartets of the sixteen names in which each pair appears with probability $1/20$. For $J$ judges, let
+\begin{equation}
+ \reg=\min_{\pi\in\Delta_J}\max_{d\in\mathcal D}
+ \left\{\max_j V_j(d)-\sum_c\pi_c V_c(d)\right\}.
+ \label{eq:game}
+\end{equation}
+Here $\pi$ chooses a judge independently of the group. Both sides know the question population and all judge performance on it. The comparator additionally knows the distribution of groups. Neither sees the realized group when choosing a judge. Thus $\reg$ measures the cost of incomplete information about availability in the absence of estimation error.
+
+\paragraph{Theorem 1.}
+\emph{For every field of $J$ pointwise judges on sixteen systems,}
+\[
+ \reg\le \tfrac14(1-1/J).
+\]
+\emph{Equality is attainable for each $J\le7$ using binary grades and five-round schedules. All judges can agree in utility under uniform sampling at every width. For $J\le4$ they can also have identical decision and grade histograms on every named pair.}
+
+\paragraph{Proof.}
+A given name appears with probability $5/20$, by summing its fifteen pair exposures and dividing by three. For a fixed question, a judge selects the answer at global rank $r$ with probability at least $(6-r)/20$ for $r\le5$. At most $(r-1)/20$ of its availability is lost to higher-ranked answers. These five guarantees sum to $3/4$. Only a quarter of the probability can move, so each judge's utility has range at most $1/4$.
+
+For completeness, consider a mixture of schedule and comparator choices that maximizes the advantage against the best fixed judge. This gives Eq.~\ref{eq:game} by minimax on the vertices of a finite polytope. Let $p$ denote the marginal probabilities of the comparator judges. Compare to drawing independently from $p$. Judge $j$ gains at most its range times $p_j(1-p_j)$, by comparing its expected utility when recommended to that when another is recommended. Summing gives $(1-\sum_j p_j^2)/4$, proving the bound. This step is an interval decision argument \citep{stoye2007}. The issue is whether such adverse states can coexist under the same rankings, grades and pair exposures.
+
+Figure~\ref{fig:layouts} gives four such states. In its own layout a judge's four favorite answers occupy one row. On every other layout they lie on three rows with no three in a group. Each judge ranks the four failures next and all remaining successes last. On its own layout it succeeds on all groups except the failure row. On any other, its four favorites reach $4\cdot5-\binom42=14$ groups. Every other group contains a failure. Thus each layout gives its own judge $19/20$ and every other judge $14/20$. An adversary can use the layout of a least probable judge in $\pi$. Appendix~\ref{ap:sharp} supplies all layouts, extends to seven judges and gives the equal-histogram construction. \hfill$\square$
+
+\paragraph{What transfers?}
+The bound for four judges is 18.75 points. To look for a practical instance, we studied 30 panels from three sources, giving each source equal weight. The panels include four translation directions, 24 multilingual response and summary panels and the two LLMRouterBench development tasks. We took the top sixteen systems on history in each panel. Results here are exploratory. They use interval-scaled ratings and binary acceptance on a common 100-point scale (Appendix~\ref{ap:panels}).
+
+On history we searched permutations of the sixteen names to produce two schedules under which swapping the judges selected for them would be costly. On each schedule we selected the judge with highest historical grade. We froze the layouts and the two judges before evaluating these choices on the remaining items. Both layouts were always evaluated on the same questions. The search used already inspected panels and deliberately targeted large differences.
+
+The two historical recommendations differed on 29 of 30 panels. Over equally weighted layouts, matching each judge to its own schedule instead of swapping the two changed the chosen system 32.35\% of the time, and the grade 18.29\%. Gains of 2.22 points and losses of 2.21 left a net $+0.01$ [$-0.05,0.07$]. Matching trailed the best single judge in hindsight per panel by 0.42 points. Even a positive result against swapping can exaggerate the benefit of knowing the schedule. Either of the two judges can be used throughout. Their average as fixed choices equals the midpoint between matching and swapping, so the advantage over the best fixed judge is at most half the advantage over swapping.
+
+\paragraph{Ordinary variation.}
+We also randomized the evaluation schedule and held deployment fixed at uniform quartets. For a fixed historical order and roster, one random layout shared across questions changed the historical choice relative to Eq.~\ref{eq:uniform} in 19.60\% of trials. Its mean held-out cost was 0.04 points. Independently redrawing the layout per question gave 20.09\% and 0.04 points. Reweighting historical question groups with exact integration gave 32.01\% and 0.11 points. This isolates uncertainty in judge choice, keeping generator order fixed (2,048 replicates). In these panels, integrating over layouts is cheap and prevents a source of switches. The much larger stakes in Figure~\ref{fig:path} arise when the evaluation changes who is likely to compete.
