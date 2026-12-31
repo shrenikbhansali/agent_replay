@@ -1,6 +1,6 @@
 # Paper 2 · research checkpoint
 
-**Updated 2026-12-31 12:26 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
+**Updated 2026-12-31 12:42 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
 
 **Strongest claim.** Given the population pass fraction on pools of 64 answers, exactly eleven well-placed best-of-K accuracies rounded to two decimals in percent suffice for uniform 0.05 percentage-point recovery at every K, while on 1,043 College Math questions all 24 orders of four judges remain compatible with the first 16 rounded accuracies and every equal-exposure pair total by stratum.
 
@@ -8,11 +8,18 @@ The compatible hidden score arrays change at most 120 of 66,752 scalar scores pe
 
 ## Second manuscript
 
-[Anonymous PDF](paper/ranking-reports/paper.pdf) at 95522879, [source](paper/ranking-reports/), [blind review version](reviews/rank2/draft-v2/VERSION.md), [standalone evidence archive](reviews/rank2/artifacts/draft-v2.zip). Two fresh blind reads requested 12:25 UTC. Visual checks and audits of 45 table rows complete. Job 8142270 replayed all five exact optima, public table audits, all 94 conditional proof sets, both anonymous receipts, 22 tests, and the public GSM8K source. The archive omits raw texts and scores, and optional research links in module notes can require the repository. No live rank2 Slurm jobs as of 12:26.
+[Anonymous PDF](paper/ranking-reports/paper.pdf) at 95522879, [source](paper/ranking-reports/), [blind review version](reviews/rank2/draft-v2/VERSION.md), [standalone evidence archive](reviews/rank2/artifacts/draft-v2.zip). [Codex High](reviews/rank2/draft-v2/codex.md) gave 4/5, high oral potential. [Claude Opus 5.5 High](reviews/rank2/draft-v2/claude.md) gave 3.5/5, modest oral potential. Both saw the paper and code excerpts without executing the full archive. Visual checks and audits of 45 table rows complete. Job 8142270 replayed all five exact optima, public table audits, all 94 conditional proof sets, both anonymous receipts, 22 tests, and the public GSM8K source. The archive omits raw texts and scores, and optional research links in module notes can require the repository. See ledger for live jobs.
 
 * [Exact proof](rank2/ten.md) and [independent arithmetic replay](rank2/evidence/reporting/grid_check.json). At 64 answers the optimal ten and eleven attain 0.05042704 and 0.03080486 pp. At 32 the optimal nine and ten attain 0.05371026 and 0.02223682 pp. Applies to all population mixtures, including a fixed half correct per prompt for the lower bound, without assuming a small fixed number of prompts. Choices made as a function of unreported results can encode extra information. At 64 the unique optimal eleven are 2, 3, 4, 7, 9, 15, 22, 32, 44, 56, 63.
 * [Published rubric table](rank2/practice2.md) and [five-level check](rank2/rubric5.md). With ±0.01 quality-point display tolerance, shared singleton mean, the original five score levels and reported frequency information, Strict wins on 246/247 omitted budgets. At three answers either Strict or Moderate can win in explicit finite realizations. Assumptions matter. No claim that confidence intervals or sampled replays also agree. In the other published example only 22 of 900 unreported signs certified positive.
 * Exploratory equal-read splitting on the [M1 panel](rank2/evidence/generators/h7_cost.json) gains 3.217 pp [1.435, 4.924] at 6,144 total scalar reads replacing dense pair AUC by full-slate selection accuracy on the same scores. The [M7 contrast](rank2/evidence/generators/h6_cost.json) is 0.274 pp, interval covers zero. Budgets and policies followed inspection. This needs a prospective test.
+
+### Since those reviews
+
+* [Simpler proof of the ordering lemma](rank2/lemma_audit.md), including crossing and equality cases, and counterexamples on unequal question weights. [Exact second-best grids](rank2/evidence/placements/placements.json) and externally fixed assertions. All five optimal grids remain the same if the pass fraction is also rounded to two decimals. Best ten and eleven at 64 slots become .050439 and .030818 pp, rounded upward.
+* [Sensitivity](rank2/evidence/generators/sensitivity.json). On the 22 commonly omitted K, the design certifies 20 and 21 at 0.1 pp, powers 12 and 12. A cap of .05 on total positive adjacent change would certify all 31 budgets on both MATH panels using either grid. This assumption fits the two main fields but fails for the two smaller ones. [Paired contrasts](rank2/evidence/generators/decompose.json) decompose M1’s exploratory 3.217 pp into 1.208 pp [.108,2.332] for AUC to best-of-two and 2.009 [.634,3.491] for best-of-two to full. These intervals do not account for choosing this comparison after inspection.
+* [Additional application](rank2/practice3.md) using a published perfect-selector curve and [sampling theory](rank2/design_rates.md) are under scrutiny. In a specific balanced population at 1,000 questions a two-judge decision cannot uniformly guarantee 95% regret below five percentage points even with the entire sample. Statistical precision is a separate question from interpreting the fixed table.
+* New draft still needed. Reduce the density of the introduction, demonstrate a four-slot rotation, state audit scarcity, clarify the fixed-population quantifiers, show a primary effect versus alternatives, and independently recheck the numerical proofs.
 
 ## Results since the first blind reviews
 
@@ -40,7 +47,7 @@ The finite maximum possible gain over Pair SH is only 0.359 / 0.902 / 0.137 poin
 
 ## Outstanding tests
 
-The strongest remaining empirical test would be a prespecified comparison on an external benchmark where the report actually changes the chosen judge and improves held-out utility over strong equal-cost baselines. The generator trial shows greater coverage without this effect. A [translation protocol audit](rank2/mt_protocol.md) and [masked eligibility check](rank2/evidence/mt_secondary.json) identified public WMT23–25 translation panels with calibrated pairwise evaluation and raw reranking. Next freeze a document-disjoint test, distinguishing achieved utility, calibration, deployment budget and human-rater uncertainty. The translation result is untested. No claim of an Outstanding result yet.
+The strongest remaining empirical test would be a prespecified comparison on an external benchmark where the report actually changes the chosen judge and improves held-out utility over strong equal-cost baselines. The generator trial shows greater coverage without this effect. A [translation protocol audit](rank2/mt_protocol.md) and [masked eligibility check](rank2/evidence/mt_secondary.json) identified public WMT23–25 translation panels with calibrated pairwise evaluation and raw reranking. The [test](prereg/rank2_mt_v1.md) and [risk predictions protocol](prereg/rank2_mt_risk.md) are frozen. [Development data](rank2/evidence/mt_dev.json) agree with the upstream calibration on all 24 WMT23 judge comparisons. [Locked decisions](prereg/rank2_mt_decisions.json) from 8142480 differ on 12 of 23 ESA panels with a predicted gain of 1.405 points. There are severe selection-split failures on English to Bhojpuri. Audit those before testing the mechanism on assessment data. The translation outcome remains sealed. No rank2 jobs open. No claim of an Outstanding result yet.
 
 ## Restart
 
@@ -53,7 +60,7 @@ head -8 PAPER_2_LEDGER.md
 tail -18 PAPER_2_LEDGER.md
 tail -20 .bench/rank2/logs/submissions
 squeue -r -u "$USER" -o '%i %j %T %L %b'
-sacct -X -j 8142270 --format=JobID,State,Elapsed,ExitCode
+sacct -X -j 8142480 --format=JobID,State,Elapsed,ExitCode
 git ls-remote origin refs/heads/acl-v4-ranking
 bash paper/ranking-reports/make.sh
 python3 -B -m rank2.release_check --quick
