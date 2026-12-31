@@ -1,0 +1,537 @@
+{
+  "audit_model": {
+    "o332": "qwen3",
+    "o37": "qwen3",
+    "q314": "o37",
+    "release": "qwen3"
+  },
+  "discovery_reader": "705d5a8d17933919a5d822a89f9f14d1d387d54977226f216a3d8cd95c10410c",
+  "draws": 5000,
+  "metadata": {
+    "counts": {
+      "all": 565620,
+      "exact_pair": 24519,
+      "length_form": 24464,
+      "one_box": 18042,
+      "public_only": 24498
+    },
+    "discovery": 512,
+    "disjoint_groups": 1536,
+    "eligible": 3587,
+    "evaluation": 1024,
+    "excluded_groups": "f0407d08da279490d382a38721ddc32c45606e3b74f06e54304131825032325b",
+    "job": "8137580",
+    "labels": "d38172ad48742384ac6be00e9b98f7a8d360bebe39768aa6e429661e57c6d56e",
+    "panel": "2b215837edffde11335e9b4b0b1f5a255501001980f89f4cba81093f3b430840",
+    "parent": "321821a92b1ee33988163c88ee5dd16be2303f7da729036f3f825143233808aa",
+    "plan": "91d0a38a98236e382c94804ede0e0c6a856447157ece2a42139d986a4c8f8840",
+    "source": "09ee8a8c1df788a45b3f1a75cb96b0e22fb6b27e343b852fbe9b3b148740eb5a"
+  },
+  "models": {
+    "o332": {
+      "accepted": {
+        "audit": {
+          "interval90": [
+            0.5563185069805008,
+            0.6464325891311872
+          ],
+          "value": 0.6014624437521633
+        },
+        "discovery": [
+          198,
+          90
+        ],
+        "evaluation": [
+          428,
+          162
+        ],
+        "metric": "auc",
+        "mundane": {
+          "interval90": [
+            0.5003158532364139,
+            0.5919024749048114
+          ],
+          "value": 0.5467722395292488
+        },
+        "permuted": {
+          "average": 0.49915608053536403,
+          "q95": 0.54217073381793,
+          "repetitions": 1000
+        },
+        "status": "stop",
+        "text": {
+          "interval90": [
+            0.5003439771547248,
+            0.5910854390215761
+          ],
+          "value": 0.5465703242182992
+        },
+        "text_minus_mundane": {
+          "interval90": [
+            -0.021607822776047062,
+            0.02141816660897654
+          ],
+          "value": -0.00020191531094959636
+        }
+      },
+      "both_pass": false,
+      "direction": {
+        "audit": {
+          "interval90": [
+            0.5614148186350353,
+            0.689850868145092
+          ],
+          "value": 0.6245487364620939
+        },
+        "discovery": [
+          257,
+          31
+        ],
+        "evaluation": [
+          554,
+          42
+        ],
+        "metric": "balanced_accuracy",
+        "mundane": {
+          "interval90": [
+            0.5448255114320096,
+            0.6747120508853361
+          ],
+          "value": 0.6090338662540828
+        },
+        "status": "stop",
+        "text": {
+          "interval90": [
+            0.5590940347258037,
+            0.6880694516073578
+          ],
+          "value": 0.6222279525528623
+        },
+        "text_minus_mundane": {
+          "interval90": [
+            -0.02703283479456764,
+            0.05234657039711189
+          ],
+          "value": 0.013194086298779495
+        }
+      },
+      "traffic": {
+        "discovery": {
+          "accepts": 288,
+          "expected_accepts": 310.0,
+          "expected_from_switches": 144.0,
+          "n": 512,
+          "switch_share": 0.4645161290322581,
+          "switches": 288,
+          "ties": 0
+        },
+        "evaluation": {
+          "accepts": 590,
+          "expected_accepts": 602.0,
+          "expected_from_switches": 298.0,
+          "n": 1024,
+          "switch_share": 0.4950166112956811,
+          "switches": 596,
+          "ties": 0
+        }
+      }
+    },
+    "o37": {
+      "accepted": {
+        "audit": {
+          "interval90": [
+            0.5718977378731344,
+            0.6512278451492537
+          ],
+          "value": 0.6131879664179104
+        },
+        "discovery": [
+          151,
+          137
+        ],
+        "evaluation": [
+          335,
+          256
+        ],
+        "metric": "auc",
+        "mundane": {
+          "interval90": [
+            0.5542170009328358,
+            0.6337820662313434
+          ],
+          "value": 0.5946828358208955
+        },
+        "permuted": {
+          "average": 0.5006534398320895,
+          "q95": 0.5393505130597015,
+          "repetitions": 1000
+        },
+        "status": "pass",
+        "text": {
+          "interval90": [
+            0.5131273320895522,
+            0.5935418610074628
+          ],
+          "value": 0.5539762126865672
+        },
+        "text_minus_mundane": {
+          "interval90": [
+            -0.05756121735074627,
+            -0.024544659514925325
+          ],
+          "value": -0.04070662313432838
+        }
+      },
+      "both_pass": false,
+      "direction": {
+        "audit": {
+          "interval90": [
+            0.6876691595441596,
+            0.7557367149758454
+          ],
+          "value": 0.7227331846897065
+        },
+        "discovery": [
+          158,
+          110
+        ],
+        "evaluation": [
+          351,
+          184
+        ],
+        "metric": "balanced_accuracy",
+        "mundane": {
+          "interval90": [
+            0.6707013346958999,
+            0.7398272017837235
+          ],
+          "value": 0.7060340022296544
+        },
+        "status": "stop",
+        "text": {
+          "interval90": [
+            0.677675585284281,
+            0.744998761303109
+          ],
+          "value": 0.7114687848383501
+        },
+        "text_minus_mundane": {
+          "interval90": [
+            -0.012688901275857867,
+            0.02355846649324911
+          ],
+          "value": 0.005434782608695676
+        }
+      },
+      "traffic": {
+        "discovery": {
+          "accepts": 288,
+          "expected_accepts": 305.0,
+          "expected_from_switches": 134.0,
+          "n": 512,
+          "switch_share": 0.43934426229508194,
+          "switches": 268,
+          "ties": 0
+        },
+        "evaluation": {
+          "accepts": 591,
+          "expected_accepts": 586.5,
+          "expected_from_switches": 267.5,
+          "n": 1024,
+          "switch_share": 0.4560954816709292,
+          "switches": 535,
+          "ties": 0
+        }
+      }
+    },
+    "q314": {
+      "accepted": {
+        "audit": {
+          "interval90": [
+            0.5327401829310225,
+            0.6126951378859776
+          ],
+          "value": 0.5732641037984549
+        },
+        "discovery": [
+          129,
+          210
+        ],
+        "evaluation": [
+          222,
+          393
+        ],
+        "metric": "auc",
+        "mundane": {
+          "interval90": [
+            0.5359431951035004,
+            0.6157990051119823
+          ],
+          "value": 0.5763358778625954
+        },
+        "permuted": {
+          "average": 0.4993177108406116,
+          "q95": 0.5390029342319418,
+          "repetitions": 1000
+        },
+        "status": "pass",
+        "text": {
+          "interval90": [
+            0.5198169543589392,
+            0.5991460926575432
+          ],
+          "value": 0.5595098915709602
+        },
+        "text_minus_mundane": {
+          "interval90": [
+            -0.03360612520917861,
+            -0.0008241065492974556
+          ],
+          "value": -0.01682598629163523
+        }
+      },
+      "both_pass": false,
+      "direction": {
+        "audit": {
+          "interval90": [
+            0.6507630426396169,
+            0.7322015340277305
+          ],
+          "value": 0.6920371252864956
+        },
+        "discovery": [
+          42,
+          182
+        ],
+        "evaluation": [
+          111,
+          397
+        ],
+        "metric": "balanced_accuracy",
+        "mundane": {
+          "interval90": [
+            0.6261147797671727,
+            0.7091360882292872
+          ],
+          "value": 0.6677218780493339
+        },
+        "status": "stop",
+        "text": {
+          "interval90": [
+            0.6230172237728913,
+            0.7062410647423242
+          ],
+          "value": 0.6640910431842422
+        },
+        "text_minus_mundane": {
+          "interval90": [
+            -0.03298386547756816,
+            0.02500567317947678
+          ],
+          "value": -0.0036308348650917477
+        }
+      },
+      "traffic": {
+        "discovery": {
+          "accepts": 339,
+          "expected_accepts": 334.0,
+          "expected_from_switches": 112.0,
+          "n": 512,
+          "switch_share": 0.33532934131736525,
+          "switches": 224,
+          "ties": 0
+        },
+        "evaluation": {
+          "accepts": 615,
+          "expected_accepts": 630.5,
+          "expected_from_switches": 254.0,
+          "n": 1024,
+          "switch_share": 0.4028548770816812,
+          "switches": 508,
+          "ties": 2
+        }
+      }
+    },
+    "release": {
+      "accepted": {
+        "audit": {
+          "interval90": [
+            0.46978604397963564,
+            0.5303069220388885
+          ],
+          "value": 0.5000958412562105
+        },
+        "discovery": [
+          252,
+          260
+        ],
+        "evaluation": [
+          548,
+          476
+        ],
+        "metric": "auc",
+        "mundane": {
+          "interval90": [
+            0.48319289394589954,
+            0.5431598095442556
+          ],
+          "value": 0.5130880819481077
+        },
+        "permuted": {
+          "average": 0.4999068307980126,
+          "q95": 0.5292670444090045,
+          "repetitions": 1000
+        },
+        "status": "stop",
+        "text": {
+          "interval90": [
+            0.4930225648653622,
+            0.553231575476906
+          ],
+          "value": 0.5233967674661105
+        },
+        "text_minus_mundane": {
+          "interval90": [
+            -0.01345764583205557,
+            0.03380972827087033
+          ],
+          "value": 0.010308685518002791
+        }
+      }
+    }
+  },
+  "seed": 256031,
+  "shards": {
+    "o332": {
+      "discovery": {
+        "0": "fd120e68e47287ed56fc33e1817fc86d47e98da49f9a8886c7b865ebc5007b6c",
+        "1": "1feb50b358e9dce161ec97ca4dfb796abffeab83fc92d2620e568a70bc37705c"
+      },
+      "evaluation": [
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "job": "8137589",
+          "sha256": "08f5115f73816ba9647e1e3110e9e4345b2d5f4d476c756fa0284f654d0b4b06"
+        },
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "job": "8137593",
+          "sha256": "a123b802d90f41b52b74f4ab3082ba8a801aadfb59f539f45d3ba344a3f88870"
+        },
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "job": "8137597",
+          "sha256": "fc616af87adea9fd0a87cbfca648e0185ef65e718682c843fe4cbea888b5a5b1"
+        },
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "job": "8137607",
+          "sha256": "6ccbf3ca2e4764723cb40e386092807092e6975aa05f9ebcb20ffd3ac5739445"
+        }
+      ]
+    },
+    "o37": {
+      "discovery": {
+        "0": "603ac9f73b43293eb75c95bd1c3ac1ac932b3805ebc4ae8b2f1ba677f7c3fa99",
+        "1": "4c6eb8d74fd1808f10549ea379a37049af61699a1ceab67d60b17b2dd560a190"
+      },
+      "evaluation": [
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "job": "8137588",
+          "sha256": "1509a634a0326c9c53dee56a892eda82aed48c5242cd8634c27a723dd94b5d9d"
+        },
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "job": "8137592",
+          "sha256": "ed49493ff8b54c750bbd86b278d3851ce1a47c14e08446f7e04dae220f78acf7"
+        },
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "job": "8137596",
+          "sha256": "76aa72ca996309b9134553af36a30fd54d3fe68fb455e6b098135ab0e6d0e5ee"
+        },
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "job": "8137606",
+          "sha256": "31debc5274c0136740955cc410e8ec1cfb00035707dd56affcacfb5a227a92fd"
+        }
+      ]
+    },
+    "q314": {
+      "discovery": {
+        "0": "905f9d6e417c1abbeadd8d4da5db56230c05b40670b096dac65e001ecfbeb10f",
+        "1": "6d79690b467d6f04019ba18649f624a6fd59c1a4b5be147caa46ea02ba4a9c7a"
+      },
+      "evaluation": [
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "job": "8137587",
+          "sha256": "516f53ec30b47e99929c9af27bcb248009c325a146b42df1dec94fb8701c6d11"
+        },
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "job": "8137591",
+          "sha256": "f3a1e396c3f3174569ed627528c218e40fa4a479668c3d25d92b9a949616e4ee"
+        },
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "job": "8137595",
+          "sha256": "4933a876168373d584beff269f7326d0b72eb25a370f1bc3cb982bfe9bda8609"
+        },
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "job": "8137602",
+          "sha256": "2918f9905506a2f34d6397a8a423039972210dbde6266e95f86b8db7c35e5c7e"
+        }
+      ]
+    },
+    "qwen3": {
+      "discovery": {
+        "0": "a08d7c3508e8a3e4a844561fcf8828af3b73e4ad9f850a478b99881e1901ceeb",
+        "1": "090a92d42d09be3cd5b7c83a1df081af09a283e3ad584f7b966c507bb70a20e5"
+      },
+      "evaluation": [
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "job": "8137590",
+          "sha256": "d0e049698167f0f15bf439bf54065ea5fab00d0009718c7dbc771aad2a47ac8e"
+        },
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "job": "8137594",
+          "sha256": "bd6f339609078e43cc3d086d8c16fc2717e9bf4e992e10e85d85bb63f7b67bcc"
+        },
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H100 80GB HBM3",
+          "job": "8137598",
+          "sha256": "b6bd0316698c92f0e8882358a034c3367d311c16296e0255f5e750bc7d4efec9"
+        },
+        {
+          "calls": 512,
+          "gpu": "NVIDIA H200",
+          "job": "8137608",
+          "sha256": "3a3ab0082f933a9a6c403a80f4417dd51ec75b70490481ca52552aee8075a110"
+        }
+      ]
+    }
+  },
+  "source": "102908e5b3c6c1671b11cc17db6e96badb4df8cb55d1260fba72d62cc88d6097",
+  "stats": "0464e1eeb6cde2626575cc2cd64f70f69ef794870394b5de6609dce7129ec10b",
+  "worker": "a6bde6ff6716d74c7ee540d492bdcdad6c8137443fe2aa7dc6c8088156ff1c91"
+}

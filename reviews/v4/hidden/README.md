@@ -4,6 +4,8 @@
 
 **Both reviewers keep the [one-token paper](../../../paper/safe-submission/README.md) in front.** Neither would promote the new selector findings to the headline or advocate special recognition for the combined evidence today. Both want an experiment that separates a teacher's tendency to switch answers from a student's tendency to inherit its mistakes. They assessed a direction from an opening and results packet. They did not re-score the full paper. The [earlier oral and spotlight assessments](../campaign/spotlight/README.md) concerned hypothetical successes in a different research plan.
 
+**After the reviews.** The [held-out development test](../../../results/v4/pairing-probe/README.md) stopped the proposed text predictor for both co-primary teachers. Structural cues predicted switch direction about as well. In the original public training sample, the first decision still left multiple successful continuations on 244 of 753 ties. The [next design](../../../notes/V4_CREDIT_NEXT.md) asks whether moving training credit later matters specifically when the prefix still leaves another correct answer possible. Neither reviewer saw these follow-up results.
+
 ## What moves the decision?
 
 | Issue | Claude | Codex | Decision |
