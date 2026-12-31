@@ -1,8 +1,8 @@
 # Which Paper 2 would I submit?
 
-Decision memo · 31 December 2026, 18:38 UTC · [Research status](PAPER_2_STATUS.md) · [Ledger](PAPER_2_LEDGER.md)
+Decision memo · 31 December 2026, 18:56 UTC · [Research status](PAPER_2_STATUS.md) · [Ledger](PAPER_2_LEDGER.md)
 
-**Rebuild the expanded *Every Ranking from the Same Answers*.** Keep the opening figure and the sharp GPQA construction. Use the second half to explain when pairing changes a recommendation, which questions change grade, and what averaging buys. The new independent verifier and prompt controls directly address the reviewers' strongest objections. I would keep the best-of-K reporting manuscript as the strongest alternative, and give the newer evidence and answer-selection studies their own paper if warranted.
+**Build around v2’s question and open with the expanded original’s 13! result.** I initially preferred the expanded original. In a new [direct editorial comparison](reviews/rank2/comparison/), Codex would submit the expanded original today, Claude would submit v2, and both would invest in the science of certifying a deployment decision from incomplete evaluation information. The new controls and this comparison changed my research recommendation. We can now answer the main practical objections to *Every Ranking*, but those answers limit the case for pairing as an independent source of large losses. V2 offers a more general result that explains what remains uncertain even after removing this source of randomness.
 
 ## What was scored
 
@@ -17,7 +17,7 @@ Each cell links to the initial independent review of that manuscript. Both scale
 | [v2 · What Can a Reward Model Leaderboard Certify About Best-of-K?](paper/ranking-reports/paper.pdf) | [4](reviews/rank2/draft-v2/codex.md) | [3.5](reviews/rank2/draft-v2/claude.md) | Exact limits, optimal short reports and an audit of published tables. |
 | [v3 · Should a Judge See More Answers?](paper/ranking-systems/paper.pdf) | [4](reviews/rank2/draft-v3/codex.md) | [3](reviews/rank2/draft-v3/claude.md) | Vary the candidate systems and the evidence shown to a judge. The theorem and the largest practical effect use different interventions. |
 
-The [older review record](reviews/v4/VERSIONS.md) also identifies a separate option-order paper, *Uniform Shuffles Can Change Who Wins*, at 4 and 3. It changes the evaluation problem and is excluded from the six above. [Both readers preferred the expanded paper to the original](reviews/v4/comparison/README.md) in their only direct comparison. Neither saw v2 in that comparison. The choice between the expanded paper and v2 is my judgment. No strategy memo, reply or score for potential after revision counts as an additional review.
+The [older review record](reviews/v4/VERSIONS.md) also identifies a separate option-order paper, *Uniform Shuffles Can Change Who Wins*, at 4 and 3. It changes the evaluation problem and is excluded from the six above. [Both readers preferred the expanded paper to the original](reviews/v4/comparison/README.md) in the first comparison. The new [Codex](reviews/rank2/comparison/codex.md) and [Claude](reviews/rank2/comparison/claude.md) judgments compared the expanded original directly with v2 in opposite orders. No strategy memo, reply or score for potential after revision counts as an additional review.
 
 ## What the experiments earned
 
@@ -35,16 +35,27 @@ V2 asks which claims follow from published results. At 64 candidates, eleven opt
 
 **Later QA evidence is scientifically useful.** In a [locked SQuAD comparison](rank2/evidence/span_assessment.json) on 6,543 questions with every candidate present in the paragraph, intact evidence improved ten-way selection by 7.10 points over shuffling that preserved the occurrences. Adding six candidates still cost 3.22 points. A [trained selector](rank2/evidence/span_calibrate.json) reached 90.16%, 2.53 above the historical leader. Its expansion gain was uncertain after width-specific refitting. On [Natural Questions](rank2/evidence/solve_nq_assess.json), the same checkpoints directly answering with the passage reached 55.13%, ahead of 47.00% for trained selection from 31 and 39.83% for raw selection. The new NQ comparison is exploratory. An [independent replay](rank2/evidence/check_solve_trial_nq.json) verifies the primary contrasts. These studies address the value of information for answer selection. Neither changes the score of a reviewed draft.
 
+## What the new controls decided
+
+| GPQA change, with score access | Rematch | Drop rows | Replace rows |
+|---|---:|---:|---:|
+| Runner-up overtakes the released leader | 19 | 12 | 5 |
+| Reverse the entire 13-model order | 169 | 93 | 43 |
+
+[Pairwise thresholds](rank2/evidence/change.json) · [original simultaneous reversal](paper/matching/construction.tex) · [weight controls](rank2/evidence/reverse_cost.json) · [exact replacement proof](rank2/evidence/reverse_tight.json). A replacement removes one row and makes a second copy of a distinct retained row. At most two copies are allowed per row. The full reversal also orders the one released tie by the stated priority before reversing. Only rematching preserves every answer occurrence. With a budget of 19 chosen rows, one can separately reverse 30 of 77 strict comparisons by rematching, 52 by dropping rows, or 75 by replacement. The rows can differ across these separate targets.
+
+The [half-credit result](rank2/half_lead.md) also settles a specific reviewer question. With half credit for ties the largest first-place lead guaranteed across all 13! strict orders is 267 half-decisions out of 5,120, or 5.215 points. The [independent check](rank2/evidence/check_half.json) uses a subset recurrence and all 13 leader certificates. This strengthens robustness to tie rules. The outcome says little about the likelihood of a deliberate construction.
+
 ## The manuscript I would build
 
 **Working title**<br>
 *Every Ranking from the Same Answers*<br>
-*When Does Changing Opponents Change the Model You Should Choose?*
+*What Can Pairwise Evaluation Certify About Best-of-K?*
 
-1. Open with one real leaderboard and the same answers arranged to change its winner. State the score access and fixed occurrence lists on page one. Prove the sharp all-orders guarantee and include the runnable certificate.
-2. Place the independent randomization probability beside the extreme. Show the number of changes required, a score-blind construction, and a matched comparison against changing which rows count. Credit the earlier probability rewrite for the dependence result.
-3. Follow a changed winner onto disjoint prompts. Report switches, two-sided grade disagreements and signed gains in different columns. Show the near tie on IFEval, stable tasks, a changed roster and the external archive. Use the [joint experiment](rank2/boundary.md) to explain why prompt and pairing effects interact.
-4. Give a benchmark designer a decision. Before seeing outcomes on a new panel, forecast the cost and value of obtaining more prompts, averaging legal pairings, or retaining the released design. Cache scalar scores where permitted. Count new joint-judge calls separately. Require a meaningful attainable difference before testing a superiority threshold. Evaluate realized held-out grade and regret against a stated reference. Report any failure of the prediction.
-5. Keep the short reporting theorem, QA evidence studies and candidate-grouping results in their own work. Their mathematical objects and interventions differ. Including all of them would hide the question each answers best.
+1. **Show the problem.** Hold the reward scores fixed and change opponents. One GPQA test per requested ranking can realize all 13! rankings with unchanged exposure. Put the tiny conditional random probability, required access and matched controls in the same figure. Distinguish a one-decision separation in the tail from the five-point first-place margin.
+2. **Ask what removing the lottery buys.** A lab could average over all legal pairings. Imagine a reader given something even richer, all totals for every file under equal exposures on both grades. Which conclusions follow about selecting the best of K answers? Here we hold the reports fixed and vary the compatible score orders. PPE’s actual files have unequal, incomplete coverage. Spell out the two experiments and the condition linking them.
+3. **Prove the limit.** In the fixed-composition binary model with strict orders, only K=1 and K=2 are universally identified among the uniform best-of-K accuracies. Use a hand-checkable example first. Show one actual archive where incompatible deployment decisions survive the disclosures. Clarify that compatible tables need not come from a trainable model.
+4. **Give the reader a decision.** From a short, rounded table, certify which judge wins at the desired K, bound worst possible regret, or exhibit two compatible panels where the decision changes. Keep both published audits. Include the eleven-column result only if it serves that decision, with numerical proof details in a runnable supplement. Show interpolation as a serious baseline and prompt uncertainty beside the finite-table ambiguity.
+5. **Make the test consequential.** The most valuable next result would expose or rule out a decision error on a held-out panel where the deployment budget was absent from the published report. Require the comparison to have room for material regret. Freeze the reporting, interpolation and abstention rules before opening that budget. Measure the cost of resolving an ambiguous case and whether the resulting decision transfers. Preserve failures.
 
-**What would change this choice?** A prospective case where the v2 reporting rule changes a real decision and prevents substantial held-out loss would favor v2. A replicated advantage for a practical selector over both the historical leader and direct answering at measured cost would favor the QA study. The present evidence supports an evaluation-methodology submission. A claim that one evaluation design reliably chooses better models remains open.
+I would remove the separate budget-travel anecdote and the second-pass variance section. Keep the QA and changing-generator experiments as a distinct study. Their interventions address answer selection once the judge and competing systems are chosen. The original manuscript remains the clearest single experimental story. The revised research objective is to tell practitioners which deployment decisions the evidence supports and what to measure if it falls short.
