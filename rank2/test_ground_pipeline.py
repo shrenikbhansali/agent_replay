@@ -54,6 +54,14 @@ class Pipeline(unittest.TestCase):
         x=np.ones((23,6))
         a=tr.actions(dict(j=x),seq,['j'])
         self.assertTrue((a[:,:,0]==seq[tr.TRIPLES[:,0]]).all())
+    def test_consensus(self):
+        rows=[['a','b','c','b','b','c']]
+        # The two later b responses must not make b win the first three.
+        seq=np.arange(6)
+        u=f.consensus_choice(rows,seq)
+        self.assertEqual(u.tolist(),[[0,0,0,1,1,1]])
+        seq=np.arange(5,-1,-1)
+        self.assertEqual(f.consensus_choice(rows,seq)[0,:3].tolist(),[5,5,4])
     def test_overlap(self):
         s,z=f.word_scores([['A a b','B a','', 'ab', 'x', 'a']],['a'])
         self.assertEqual(z.tolist(),[[.5,.5,0,0,0,1]])

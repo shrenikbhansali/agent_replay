@@ -36,17 +36,23 @@ def payoff(y,choice):
     assert np.allclose(v.mean(1),a.mean(1))
     return v
 
-def fit(w,y,acts,future,p,tags):
+def fit(w,y,acts,future,p,tags,groups):
     assert tags==sorted(tags) and p in tags
     mu=np.einsum('i,idj->dj',w,payoff(y,acts))
+    _,ix,size=np.unique(groups,return_inverse=True,return_counts=True)
+    units=np.lcm.reduce(size)//size[ix]
+    assert np.isin(y,[0,1]).all() and np.allclose(w,units/units.sum(),atol=1.e-13,rtol=0)
+    marks=y[np.arange(len(y))[:,None,None],acts].astype(np.int64)
+    counts=np.einsum('i,idj->dj',units,marks[:,DESIGNS].sum(2))
+    assert np.allclose(counts/(10*units.sum()),mu,atol=1.e-13,rtol=0)
     j=tags.index(p)
     low=lambda v:int(choose(-v))
     high=lambda v:int(choose(v))
     select=choose(mu)
     def criterion(pair):
         a,b=pair
-        u=mu[a,select[a]]-mu[a,select[b]]
-        v=mu[b,select[b]]-mu[b,select[a]]
+        u=counts[a,select[a]]-counts[a,select[b]]
+        v=counts[b,select[b]]-counts[b,select[a]]
         return (min(u,v),u+v)
     best=max(combinations(range(len(mu)),2),key=criterion)
     return dict(history=(100*mu).tolist(),choice=select.tolist(),

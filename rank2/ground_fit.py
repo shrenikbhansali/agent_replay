@@ -43,13 +43,24 @@ def word_scores(answers,passage):
                 s[i,j]+=t;s[i,k]+=t
     return s/(len(v[0])-1),z
 
+def consensus_choice(answers,seq):
+    # Every score must be available before seeing any later responses.
+    out=np.empty((len(answers),len(seq)),int)
+    for k in range(1,len(seq)+1):
+        ids=seq[:k]
+        if k==1:out[:,k-1]=ids[0];continue
+        subset=[[row[t] for t in ids] for row in answers]
+        scores=word_scores(subset,None)[0]
+        # Numerical noise in the sum of equal token F1 values should not break ties.
+        out[:,k-1]=ids[choose(scores)]
+    return out
+
 def action(a,b,fc,k):
     seq=np.array(fc['order'])
     text=b.passage[k] if k!='q' else None
     simple=controls(b.answers,seq)
-    consensus,evidence=word_scores(b.answers,text)
-    simple['consensus']=winners(seq,consensus)
-    if text is not None:simple['overlap']=winners(seq,evidence)
+    simple['consensus']=consensus_choice(b.answers,seq)
+    if text is not None:simple['overlap']=winners(seq,word_scores(b.answers,text)[1])
     slopes={};z={}
     for tag in TAGS:
         s=b.scores[k][tag]
@@ -96,7 +107,7 @@ def triples(a,b,k,fc):
         if field=='direct':
             ave=tr.payoff(a.y,x).mean(1)
             u=tags[int(choose(a.w@ave))]
-        specs[field]=tr.fit(a.w,a.y,x,y,u,tags)
+        specs[field]=tr.fit(a.w,a.y,x,y,u,tags,a.groups)
         acts[field]=y
     return specs,acts
 
