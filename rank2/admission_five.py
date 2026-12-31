@@ -3,7 +3,7 @@ import os,sys,json
 from pathlib import Path
 import numpy as np
 from rank2 import discrimination as d, expansion as ex
-from rank2.identity_aux import read_tables, Extended
+from rank2.identity_aux import read_tables, Extended, restrict
 from rank2.identity_fit import fit
 from rank2.decision import save
 
@@ -18,7 +18,10 @@ def data():
     assert ex.sha(path) == v["groups"]
     groups = np.array(json.loads(path.read_bytes())[1])
     base = Extended(groups,[b for a,b in tables.values()],ex.DRAWS,ex.SEED)
-    return tables,systems,z,base
+    # The original fit explicitly takes the common columns, including when
+    # every column is present. Keep that layout for BLAS dot products.
+    selected = {k: (restrict(a,systems),restrict(b,systems)) for k,(a,b) in tables.items()}
+    return selected,systems,z,base
 
 
 def provenance():
@@ -94,7 +97,12 @@ def main():
     for k in ex.PRIMARY:
         a,b = a_b[k]
         assert a.systems == b.systems == systems and len(systems) == 20
-        z,v = panel(a,b,ex.order(a),base,ref["panels"][k],old[a.name])
+        source = old[a.name]
+        assert a.desc() == source["history"] and dict(b.desc(),labels=None) == source["future"]
+        seq = ex.order(a)
+        assert np.allclose(a.w@a.y,source["means"],atol=1.e-12,rtol=0)
+        assert seq.tolist() == ref["panels"][k]["locked_forecast"]["order"], (k,seq)
+        z,v = panel(a,b,seq,base,ref["panels"][k],source)
         results[k] = z
         vals[k] = v
         print("verified",k,z["choices"],flush=True)
