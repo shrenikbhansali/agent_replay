@@ -37,6 +37,8 @@ The first term counts actual successes inaccessible to the entire class. The sec
 
 ## Exact transfer from a shortlist to an expanded menu
 
+The two-width compatibility argument applies [the earlier lexical interleaving result, equations 5 and 5a](information.md), with every directly matched slot a separate class and the others a single fixed class. The extensions are deterministic lattice attainment, a chain of arbitrary length with a three-state algorithm and failure of every proper subcurve. The practical intervention is the new direct-answer control.
+
 The oracle's expansion effect $U(T)-U(S)$ generally fails to upper-bound achievable expansion, because a policy can do worse on $S$. The correct sharp test follows.
 
 **Two-width theorem.** For $S\subset T$, possible pairs of selected *slots*, with one fixed resulting order, are precisely
