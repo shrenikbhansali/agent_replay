@@ -1,12 +1,26 @@
 # Paper 2 · research checkpoint
 
-**Updated 2026-12-31 16:30 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
+**Updated 2026-12-31 17:02 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
 
 **Strongest current empirical claim.** On HELM Lite Natural Questions, expanding from four historical leaders to 31 fixed closed-book answers cost three direct judges 11.82 acceptance points on average with the question alone, and giving only the judges the annotated passage shifted the expansion effect by +13.57 points [11.09,16.16], leaving an uncertain net gain of +1.75 [−.48,4.10].
 
+## Third manuscript and current decision
+
+[PDF](paper/ranking-systems/paper.pdf) · [Source](paper/ranking-systems/main.tex) · [Offline aggregate replay](reviews/rank2/artifacts/draft-v3.zip) · [Version record](reviews/rank2/draft-v3/VERSION.md). The third draft at d81c5a94 changes the question from reporting a curve to choosing a judge and deciding whether to admit more systems. It adds paired evidence interventions, a sharp pair-balanced grouping theorem, a thirty-panel transfer test and an observed translation choice study. Two failed conjunctions are explicit. All 15 pages inspected. Five tables with 36 rows and 130 additional numerical checks passed. Slurm 8146804 rebuilt the supplement including all three figures. Only the PDF trailer ID differed. This verifies aggregates, not private inference.
+
+[Codex High](reviews/rank2/draft-v3/codex.md) gave 4/5 with high oral potential. [Claude Opus 5.5 High](reviews/rank2/draft-v3/claude.md) gave 3/5 Findings with modest oral potential. Both see the same risks. The reversal could reflect weak judges favoring particular generators. The passage could amount to a membership test. Fitting a schedule and transferring to different questions measures a different quantity from knowing the payoff table in the theorem. The present evidence falls short of a joint oral recommendation.
+
+**Most informative next experiment.** [Give three instruction judges exactly the same banks of 109,000 answers each](prereg/rank2_direct_five.md) and test whether the reversal persists with a demonstrably informative judge. One-token verdicts remain a specific scoring protocol. If the answer changes, we should predict the boundary and revise the practical recommendation. The separate [SQuAD test](prereg/rank2_span_v1.md) retains the annotated words and all answer occurrences, so a simple occurrence rule cannot distinguish explanations.
+
+### Findings after the third reviews
+
+* **Development on the same five tasks.** [Question vs generator diagnostics](rank2/evidence/admission_five.json). From the historical four to twenty, a uniform pick loses 22.03 points. The raw judge's preference for particular generators recovers 10.32 points, and association with question-specific grade deviations recovers 2.73 [1.41,4.03]. Together the last two terms measure the gain over a uniform choice. The net result is −8.98. At twenty the judge beats a uniform pick by 13.67 [12.17,15.15]. It scores 4.06 [2.82,5.30] above the expected grade of an independent choice with its same generator frequencies. These marginal frequencies and grade means are recomputed in each paired draw. The decomposition is descriptive.
+* **Adjusted judge.** With twenty, it changes generator relative to H 51.24% of the time and beats the independent marginal choice by 1.71 [.96,2.45]. With four, it gets 76.40% vs H 76.19%, difference +.21 [−.62,1.02]. The top-only result on Knights and Knaves comes from a zero fitted slope. Agreement fitting declares 91.47–99.94% of weighted historical pairs tied across these tasks. This makes historical pair agreement a poor proxy for whether a judge can choose the best answer. The selection itself uses the raw scalar.
+* **Corrections for next version.** The strict score comparison in Eq. 3 requires incumbent-priority ties. A tie lottery needs the comparison under the realized total order. Sampling changed choices to save labels requires sampling in proportion to the target weights or weighting for inclusion. Report the finite empirical game separately from its transfer. Clarify the treatment of floating-point ties in the historical order.
+
 ## Does the judge have the information to select the new answers?
 
-[Protocol](prereg/rank2_helm_design.md) · [historical forecasts](prereg/rank2_helm_forecast.json) · [secondary forecasts](prereg/rank2_round_nq_forecast.json) · [paired results](rank2/evidence/helm_assessment.json) · [group results](rank2/evidence/round_nq_assessment.json) · [independent raw replay](rank2/evidence/helm_independent.json) · [451 comparisons](rank2/evidence/helm_agree.json) · [text in progress](paper/ranking-systems/information.tex). Separate internal historical and assessment sets on the same 31 systems, 330 and 660 linked groups, 1,000 items. The 35 scoring banks passed technical checks before fitting. Both locks were committed and verified remotely by 72a2c2b1 before reading future grades. Report the two prespecified tests, allocating .025 to each one-sided intersection. Intervals condition on the fits unless indicated.
+[Protocol](prereg/rank2_helm_design.md) · [historical forecasts](prereg/rank2_helm_forecast.json) · [secondary forecasts](prereg/rank2_round_nq_forecast.json) · [paired results](rank2/evidence/helm_assessment.json) · [group results](rank2/evidence/round_nq_assessment.json) · [independent raw replay](rank2/evidence/helm_independent.json) · [451 comparisons](rank2/evidence/helm_agree.json) · [manuscript text](paper/ranking-systems/information.tex). Separate internal historical and assessment sets on the same 31 systems, 330 and 660 linked groups, 1,000 items. The 35 scoring banks passed technical checks before fitting. Both locks were committed and verified remotely by 72a2c2b1 before reading future grades. Report the two prespecified tests, allocating .025 to each one-sided intersection. Intervals condition on the fits unless indicated.
 
 ![Same candidate answers with the question, annotated passage or another passage](rank2/figures/information.png)
 
@@ -14,7 +28,8 @@
 * **Large paired interaction, second joint prediction failed.** For three direct judges (equal weight to each policy) the historical folds predicted +16.11 for the interaction and +5.40 for expansion with evidence. An improvement in both was required. The latter interval crosses zero. No reversal claim. Expansion with a different item's passage cost 15.76 points. The true minus donor change is +17.51 [14.83,20.17] when linking swaps, descriptive. Unfavorable resolution of all exact score ties still leaves an interaction of +13.11. [Post hoc stress](rank2/evidence/nq_sensitivity.json) allows the sign to change if all score perturbations can reach .25 log-odds units.
 * **Simple alternatives matter.** Choosing the highest-priority string contained in the true passage reached 41.97% compared with 39.83% for direct models with that passage (difference +2.14 [−.54,4.79], exploratory). The judge-free rule gained 2.73 [1.19,4.42] on expansion. For a separately generated passage-conditioned bank the direct judges lost 13.11 on expansion even given the passage. These data cannot establish retrieval quality or reasoning. The group LP had zero historical regret with an integer certificate for the 31-system table. [Observed-ranking bounds](rank2/evidence/sign_bound.json) and [sign proof](rank2/admission_audit.md) are exploratory.
 * **Real translation triples.** [Registration](prereg/rank2_screen_v1.md), [forecast](prereg/rank2_screen_forecast.json), [WMT26 assessment](rank2/evidence/screen_assessment.json), [3,310 independent comparisons](rank2/evidence/check_screen.json). On 16,066 actual displays in 218 groups across 17 further directions, selecting the judge by historical triple utility changed the judge in 11 directions vs a segment PDP criterion and scored −.14 [−.38,+.08] points lower. No evidence for adapting from pair to triple utility. This is a restricted downstream application of a metric, not the official leaderboard. Many source documents were previously seen in other target languages.
-* **Open.** The next decisive external test is a bank where answers almost always occur in the document. That would separate an effect on selecting among supported spans from simply rejecting unsupported answers. [Disrupted passages](prereg/rank2_bag.md) and [RAGTruth QA](prereg/rank2_ground_design.md) are in flight. Finish the new manuscript, numerical and visual checks, then blind review. No confident oral claim yet.
+* **Human support annotations, exploratory.** [Design](prereg/rank2_ground_design.md) before the NQ outcomes, [lock](prereg/rank2_ground_forecast.json) 9ecce3f3, [RAGTruth](rank2/evidence/ground_assessment.json), [2,278 checks](rank2/evidence/check_ground.json). On 659 assessment questions, the raw direct mean loses 12.93 points expanding from four to six without sources and .82 with them. Interaction +12.11 [9.86,14.43], forecast +10.59. The sources define the support criterion. The comparison cannot demonstrate an advantage of retrieval or general factual reasoning. Historical adjustment reduces the interaction to .05 points. The historical leader passes 92.93%, beating the full set with sources at 91.35%.
+* **Open.** [Disrupted NQ passages](prereg/rank2_bag.md) and [extractive readers](prereg/rank2_span_v1.md) await score completion. All SQuAD grades remain masked during scoring.
 
 **Earlier prospective expansion result.** On five prospectively specified LLMRouterBench tasks, adding sixteen lower-ranked systems to the historical top four raised the fraction of questions with an accepted answer from 88.07% to 92.60%, yet acceptance of the answer chosen by a fixed reward judge fell from 73.61% to 64.63%, a loss of 8.98 points [7.40, 10.56].
 
@@ -33,7 +48,7 @@
 
 ## Which four candidates?
 
-[Draft in progress](paper/ranking-systems/main.tex) · [Exact theorem](rank2/sharp_game.md) · [Independent mathematical audit](rank2/game_audit.md) · [Evidence diagram](rank2/figures/groups.pdf) · [Prior work](rank2/rounds_prior.md) · [Real design options](rank2/design_use.md). The first two empirical contrasts below use the same assessment questions. Schedule analyses are exploratory.
+[Third manuscript](paper/ranking-systems/main.tex) · [Exact theorem](rank2/sharp_game.md) · [Independent mathematical audit](rank2/game_audit.md) · [Evidence diagram](rank2/figures/groups.pdf) · [Prior work](rank2/rounds_prior.md) · [Real design options](rank2/design_use.md). The first two empirical contrasts below use the same assessment questions. Schedule analyses are exploratory.
 
 ![Two schedules with identical pair exposure and different choices](rank2/figures/groups.png)
 
@@ -84,7 +99,7 @@ The compatible hidden score arrays change at most 120 of 66,752 scalar scores pe
 * [Simpler proof of the ordering lemma](rank2/lemma_audit.md), including crossing and equality cases, and counterexamples on unequal question weights. [Exact second-best grids](rank2/evidence/placements/placements.json) and externally fixed assertions. All five optimal grids remain the same if the pass fraction is also rounded to two decimals. Best ten and eleven at 64 slots become .050439 and .030818 pp, rounded upward.
 * [Sensitivity](rank2/evidence/generators/sensitivity.json). On the 22 commonly omitted K, the design certifies 20 and 21 at 0.1 pp, powers 12 and 12. A cap of .05 on total positive adjacent change would certify all 31 budgets on both MATH panels using either grid. This assumption fits the two main fields but fails for the two smaller ones. [Paired contrasts](rank2/evidence/generators/decompose.json) decompose M1’s exploratory 3.217 pp into 1.208 pp [.108,2.332] for AUC to best-of-two and 2.009 [.634,3.491] for best-of-two to full. These intervals do not account for choosing this comparison after inspection.
 * [Additional application](rank2/practice3.md) using a published perfect-selector curve and [sampling theory](rank2/design_rates.md) are under scrutiny. In a specific balanced population at 1,000 questions a two-judge decision cannot uniformly guarantee 95% regret below five percentage points even with the entire sample. Statistical precision is a separate question from interpreting the fixed table.
-* New draft still needed. Reduce the density of the introduction, demonstrate a four-slot rotation, state audit scarcity, clarify the fixed-population quantifiers, show a primary effect versus alternatives, and independently recheck the numerical proofs.
+* Earlier aims for the third draft. Reduce the density of the introduction, demonstrate a four-slot rotation, state audit scarcity, clarify the fixed-population quantifiers, show a primary effect versus alternatives, and independently recheck the numerical proofs.
 
 ## Results since the first blind reviews
 
@@ -125,6 +140,8 @@ The finite maximum possible gain over Pair SH is only 0.359 / 0.902 / 0.137 poin
 
 ## Restart
 
+At 17:02 UTC all remaining jobs were pending GPU capacity. Direct Olmo on LiveCodeBench 8146571 and MMLU-Pro 8146605. SQuAD 8146568, 8146570, 8146574, 8146625, 8146687, 8146689. Reconcile IDs before acting. The B/U recovery for timed-out Olmo 8146130 remains deferred. Later use SQuAD slices ms24 [42,66), o332 [41,63). Verify the full banks per tag with CPU mode of rank2.span_score before fitting. No SQuAD reference access until the code and protocols are committed and all nine banks pass. New five-task runs have encodings only. Use block counts in rank2/evidence/five_enc_TAG.json for the score slices.
+
 Use the original clock, not the restart time. The 12 h checkpoint is due 21:30 UTC Dec 31 and the deadline is 09:30 UTC Jan 1. Review live job status before submitting anything. The top of the ledger is the current source of truth for changing jobs.
 
 ~~~bash
@@ -143,6 +160,7 @@ python3 -B -m rank2.size_game
 python3 -B -m rank2.expansion_check
 python3 -B -m rank2.identity_check
 python3 -B -m rank2.mt_agree
+bash paper/ranking-systems/make.sh
 bash paper/ranking-reports/make.sh
 python3 -B -m rank2.release_check --quick
 ~~~
