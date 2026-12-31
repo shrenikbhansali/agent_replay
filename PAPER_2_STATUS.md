@@ -1,6 +1,6 @@
 # Paper 2 · research checkpoint
 
-**Updated 2026-12-31 19:09 UTC.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
+**Experiments stopped at user request, 2026-12-31 19:22 UTC. No restarts.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
 
 ## Current recommendation after comparing all six manuscripts
 
@@ -173,39 +173,6 @@ The finite maximum possible gain over Pair SH is only 0.359 / 0.902 / 0.137 poin
 
 ![Pair, its conditional paired percentile intervals and optimal utility at its observed system shares compared with a historical system. Filtered adds a conservative language check. The historical comparator always remains unfiltered.](rank2/figures/capacity.png)
 
-## Restart
+## Campaign closed by request
 
-At 19:09 UTC, live groups are the direct five-task scores, HotpotQA verdicts and one-call follow-ups on SQuAD. See [the ledger](PAPER_2_LEDGER.md) for IDs, payloads and failures. No SQuAD assessment jobs are pending. Reconcile receipts, accounting, logs, active queue and expected files before any recovery. Use rank2/submit.sh for every job.
-
-For HotpotQA, complete the three [sealed schedules](prereg/rank2_hotpot_schedule.json) under rank2.hotpot_score. Verify each complete set using the CPU wrapper with TAG verify and promote only the aggregate hotpot_score_TAG.json after all conditions pass. Historical fitting must wait for all score checks and any additional protocols that require a prehistory lock. Then run rank2.hotpot_secondary fit and rank2.hotpot_where fit in order. Promote, commit and remotely verify all three locks (forecast, secondary and where) before assessment. For SQuAD solve follow-up, verify rank2.solve_generate verify span o332, then rank2.solve_trial span fit. Remote verification of the lock must precede assess and echo. Private outputs never leave .bench. Use jobs/v4_ice.sh within rank2/cpu.sh for generation verification on CPU.
-
-Original clock starts 09:30 UTC Dec 31. The 12 h checkpoint is due 21:30 UTC Dec 31 and the deadline is 09:30 UTC Jan 1. Keep the original clock through interruptions.
-
-~~~bash
-cd /storage/ice1/7/0/sbhansali8/auto/research-acl-ranking
-git status --short --branch
-head -8 PAPER_2_LEDGER.md
-tail -18 PAPER_2_LEDGER.md
-tail -20 .bench/rank2/logs/submissions
-python3 -B -m rank2.queue_snapshot
-# CPU payloads, submit only after checking the prerequisites above
-# rank2/cpu.sh python3 -B -m rank2.hotpot_score TAG verify
-# rank2/cpu.sh python3 -B -m rank2.hotpot_fit
-# rank2/cpu.sh python3 -B -m rank2.hotpot_assess
-# rank2/cpu.sh python3 -B -m rank2.check_hotpot
-squeue -r -u "$USER" -o '%i %j %T %L %b'
-sacct -X -S 2026-12-31T04:30:00 --format=JobID,JobName%36,State,Elapsed,ExitCode | grep rank2-
-git ls-remote origin refs/heads/acl-v4-ranking
-export PYTHONPATH="$PWD:$PWD/src:$PWD/demo/matching:$PWD/paper/extensions:$PWD/../research/.parquet"
-python3 -B -m rank2.sharp_game
-python3 -B -m rank2.game_audit
-python3 -B -m rank2.size_game
-python3 -B -m rank2.expansion_check
-python3 -B -m rank2.identity_check
-python3 -B -m rank2.mt_agree
-bash paper/ranking-systems/make.sh
-bash paper/ranking-reports/make.sh
-python3 -B -m rank2.release_check --quick
-~~~
-
-See the ledger for the exact study-specific commands. Never resubmit an ambiguous job or change a Paper 1 path. Keep large inputs, private scores, prompt-level data and scheduler logs under the ignored .bench directory.
+All 12 outstanding jobs from this campaign were cancelled, including one pending job. Slurm confirms all cancellations and an empty Paper 2 queue. The continuity check is paused. This decision supersedes the original time targets and all earlier plans to continue. No further experiments are running or requested. The partial HotpotQA and five-task outputs remain private and are excluded from the manuscript. The completed WMT22 [assessment and verification](rank2/opponent_result.md) are available. See the [ledger](PAPER_2_LEDGER.md) for job IDs. Earlier plans and scientific decisions above describe the history of this campaign.
