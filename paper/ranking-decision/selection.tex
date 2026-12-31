@@ -1,0 +1,89 @@
+\section{Buying a selection decision}
+\label{sec:trial}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+& Judges & $T$ & $K$ & Pilot & Select & Deploy\\
+\midrule
+College & 4 & 64 & 8 & 522 & 1,044 & 1,043\\
+GSM & 6 & 32 & 8 & 160 & 320 & 320\\
+RB2 & 17 & 4 & 4 & 344 & 690 & 691\\
+\bottomrule
+\end{tabular}
+\caption{Question counts in three disjoint roles. Each question has $T$ graded answers. Deployment selects one of $K$ with a single judge chosen on the selection split.}
+\label{tab:fields}
+\end{table}
+
+\paragraph{Design.}
+We used PPE for development. We specified three assessment settings, a primary comparison, a one-point threshold for practical benefit, and an analysis plan before inspecting the new pilot decisions. We then made numerical predictions from the pilot and froze them before combining selection or deployment grades with scores. The versioned plans concern our own access to these data. They are private timestamped records. Many scores are publicly available. We knew panel sizes and grade counts. Exploratory analyses include the inverse certificates, omitted competitors and source attribution.
+
+\paragraph{Panels.}
+On College Math \citep{collegemath} we use AceMath-RewardBench \citep{acemath,acedata}, including its 7B and 72B judges. We add two Skywork Reward V2 judges, Qwen3 1.7B and Llama 3.2 1B \citep{skywork,skyq17,skyl1}, scoring the same 64 answers per question. Generator identifiers for individual slots are unverified. The second panel uses the six bfloat16 verifiers on Qwen2.5 1.5B answers to GSM8K \citep{gsm8k,quantbon,quantrepo,quantdata}. Both tasks use the archived correctness grades. RB2 uses 17 scalar judges on ordinary four-answer items \citep{rewardbench2,rb2data,rb2results}. Success means retrieving the designated reference. Every item has one positive. Varying a distractor is possible here even though balanced rematching is impossible.
+
+We group near-duplicate question texts across archives, excluding overlaps with development and retaining one representative per group. We split by hashed question group, stratifying RB2 by category (Appendix~\ref{app:panels}). Within a question repeated texts keep their slot multiplicity and share their first stored score. No judge trains on any split in our study.
+
+\paragraph{Outcome.}
+A lab selects one judge for the entire deployment panel. For judge $j$ let $u_j$ be the mean of (\ref{eq:rank}) on all deployment questions, including homogeneous ones. In a tie block use its fraction passing at every tied rank. For a pair of judges let $D_{ij}$ be the chance their selected grades differ on the same question, subset and uniform slot priority. We integrate these draws exactly (Appendix~\ref{app:paired}). With lab choice probabilities $p$, two independent labs switch judges with probability $1-p^\top p$ and disagree in grade with probability $p^\top Dp$. Replacing the first policy by one with probabilities $q$ changes mean accuracy by $(q-p)^\top u$. No coupling of labs can change this last number.
+
+\subsection{The same call budget}
+
+Assume labels and answers are available. Charge one call per judge scoring a distinct answer on a question. A scalar can serve many comparisons. A policy may spend at most $192J$ calls for $J$ judges, equivalent to one mixed pair on each of 96 questions per judge. We also assess 48 and 384 calls per entry. These prices exclude obtaining grades, generating answers and differences in model size.
+
+Each lab permutes selection questions without replacement, permutes slots independently per question and uses an independent uniform model priority for tied totals. Methods share these draws. \textbf{Pair} takes the first pass and first failure in the permutation on each mixed question. It scores half on a tie. \textbf{Direct} scores the first $K$ answers and returns the mean grade among the maxima. Homogeneous slates contribute no distinction and cost zero. Pair can use a question with a pure $K$-subset if its full pool is mixed.
+
+\paragraph{Early.}
+Obtaining the winning grade can cost less than finding the top response \citep{suitang}. Start with one distinct input per grade. Query the grade opposite the current maximum until that side is exhausted. On a mixed tie at the maximum, continue with a remaining side. A final mixed tie requires all distinct scores. For a pure winning grade the cost is exactly the number of distinct losing-grade inputs plus the index of the first winning-grade input that beats every loser. Until this decisive input appears, some losing score can still catch up. Afterward the rule queries only remaining losers. Thus every completed slate has the exact Direct grade. We check the offline cost against an online implementation and measure throughput separately.
+
+\paragraph{Primary test.}
+Use successive halving (SH) \citep{karnin2013,jamieson2016} for both Pair and Early. In $s=\lceil\log_2 J\rceil$ stages, spend up to cumulative caps $\lfloor 192J a/s\rfloor$ for stage $a$. Keep the top half rounded up by cumulative credit on shared completed questions. Charge unfinished work at each cap, discard that question and move on. The primary contrast is Early SH minus Pair SH. We also evaluate 14 alternatives including exhaustive SH, all crossings on the same inputs, direct evaluation with a control variate and sampling pairs conditional on mixed $K$-subsets (Appendix~\ref{app:rules}).
+
+\paragraph{Forecast and inference.}
+We paid separately for all pilot scores and simulated labs on pilot questions resampled to the size of the selection inventory. No pilot scores enter the fixed policies. We predict signed effects using the pilot utility vector. For actual selection we simulate 32,768 labs per panel at the main budget, using eight independent banks of 128 random permutations per question. Monte Carlo standard errors for the primary gain range from \mbox{0.006} to \mbox{0.021} points. These labs measure randomization within a fixed panel. For variation across questions we independently bootstrap selection and deployment in strata, rerunning 1,024 labs on each of 2,048 resamples. We use Bonferroni-adjusted two-sided percentile intervals for the three primary contrasts. These are approximate intervals under prompt resampling, conditional on the fields, candidate pools per prompt and source mix.
+
+\subsection{Does direct evaluation help?}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+& Forecast & Gain & 98.33\% interval \\
+\midrule
+\rows{contrasts}
+\bottomrule
+\end{tabular}
+\caption{Early SH minus Pair SH in deployment percentage points. The sign favors the cheaper pair observations on all three panels. Only the College interval excludes zero.}
+\label{tab:gain}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+& Judge & Grade & Better & Worse\\
+\midrule
+\rows{switches}
+\bottomrule
+\end{tabular}
+\caption{Paired labs changing from Pair SH to Early SH. First two columns give percentage disagreement. Last two give percentages of runs gaining or losing at least one deployment accuracy point. Opposite changes can cancel.}
+\label{tab:changes}
+\end{table}
+
+\paragraph{No large average advantage.}
+All upper endpoints in Table~\ref{tab:gain} are below $+0.22$ points, well below the prespecified one-point gain. Two intervals span zero and one extends to a loss exceeding a point. Changing the policy can matter in a given run. On GSM, moving to Early SH improves the judge by a point or more in 17\% of runs and worsens it by at least as much in 31\% (Table~\ref{tab:changes}). The relatively small mean differences coexist with quite frequent reversals.
+
+\paragraph{Why a proxy works here.}
+Even given every random pair on every selection question, pair accuracy need not order judges by deployment success. In these fields it does identify the same leader on every panel, as does direct selection using all $K$-subsets. The match extends to 151 of 157 two-judge restrictions, all six discrepancies on RB2. These overlapping pairs describe three fields. They provide no independent replications. All three Early SH gains remain negative when excluding the pilot winner or restricting to the pilot top three.
+
+Coverage then matters. Early saves 49.9\%, 39.8\% and 11.4\% of exhaustive calls on mixed slates, respectively. On GSM, Early SH completes 88 questions on average across stages versus 192 for Pair SH. At the same budget, ordinary Pair without elimination achieves 84.55\% against 84.08\% for Early SH. The best estimated methods differ across panels (Appendix~\ref{app:rules}). The main design gives little evidence about settings in which the proxy favors the wrong leader.
+
+\paragraph{Forecasting is harder than the signs suggest.}
+Pilot estimates of all three gains fall within 0.10 points of the finite-panel estimates. A zero forecast misses by 0.11--0.44 points. Yet pilot resampling predicts switches for ordinary Pair of 49.6\%, 34.7\% and 48.6\% against 55.8\%, 46.3\% and 31.4\%. A Gaussian forecast accounting for shared-pair covariance still errs by 5.7--16.6 points. Three forecasts cannot establish calibration. In particular, frequent switches among near-equivalent judges have little leverage on mean utility.
+
+\subsection{Where opponent variation enters}
+\label{sec:noise}
+
+For a separate diagnostic, sample 96 selection questions with at least two slots per grade. Sample up to five disjoint pairs per question. Fix the questions, selected slots and model priority, then redraw the matching. This switches the selected model 13.21\% of the time on College and 10.44\% on GSM, changing deployment grades 0.54\% and 0.89\% of the time. Comparing every pass to every failure among the sampled slots averages away matching randomness at no additional scalar cost. It improves mean utility by just 0.040 and 0.093 points.
+
+The same distinction matters on PPE. Over repeated prompt splits on IFEval, changing only opponents switches the selected judge 25.59\% of the time and changes held-out best-of-32 grades 6.91\% of the time. Averaging improves accuracy by 0.32 points. Adding three judges eliminates all observed fixed-split switches. Resampling selection prompts as well as assignments changes the problem again (Appendix~\ref{app:ppe}). A large switch rate alone is a poor guide to the value of averaging.

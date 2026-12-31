@@ -31,4 +31,5 @@ done
 pdftotext -layout "$dest/main.pdf" "$dest/main.txt"
 pdfinfo "$dest/main.pdf" | grep -E 'Pages:|Page size|File size'
 if grep -E 'Warning|^Overfull|^! ' "$dest"/{main.log,bib.log}; then exit 1; fi
+python3 -B audit.py
 cp "$dest/main.pdf" "$here/paper.pdf"

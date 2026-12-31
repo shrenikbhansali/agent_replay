@@ -1,0 +1,72 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.07}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input build/#1.tex }
+\makeatother
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\auc}{\mathrm{AUC}}
+\newcommand{\fig}[1]{\includegraphics[width=\linewidth]{build/#1.pdf}}
+\title{What Every Pairwise Leaderboard Leaves Out}
+\author{Anonymous ACL submission}
+\begin{document}
+\maketitle
+\begin{abstract}
+A reward model earns credit for preferring correct answers to incorrect ones. Will it pick a correct answer from eight?
+Suppose we know its aggregate score under \emph{every} pairing of the two groups with equal exposure. We characterize exactly which functions of the ranked grades these reports determine. They identify best-of-two accuracy within a fixed grade composition. Every larger budget can vary. On 1,043 College Math questions, all 24 rankings of four judges by best-of-64 accuracy fit the same reports. We certify adjacent gaps of at least 1.90 percentage points while changing at most 102 of 66,752 scores per judge. These are possible hidden orders. To measure the cost of actually choosing a judge, we compare 16 evaluation rules with fixed scores and a common call budget. In three prospectively specified settings, switching from pairwise to early-stopped direct evaluation under successive halving changes accuracy by $-0.25$, $-0.44$ and $-0.11$ points. Exhaustive pair credit picks the same leader as deployment on these finite panels and can cover many more questions. We give a reporting rule that preserves the entire deployment curve.
+\end{abstract}
+
+\section{Introduction}
+A laboratory has eight correct and eight incorrect answers to a question. It matches them at random, presents the eight pairs to a reward model and records seven wins. Concerned about the draw, it tries all $8!$ matchings. The model wins seven times on \emph{each} of them. The laboratory plans to sample eight of the sixteen answers without replacement and return the highest scoring one. How often will it succeed?
+
+\begin{figure}[t]
+\fig{bounds}
+\caption{Two strict orders of the same sixteen answers. Each wins seven of eight comparisons on every matching. The curves give the sharp upper and lower accuracy at each subset size under this report. There is no sampling error in either curve.}
+\label{fig:bounds}
+\end{figure}
+
+Figure~\ref{fig:bounds} gives two answers. One model places seven correct answers first, then all eight errors, then the last correct answer. It succeeds in 99.93\% of eight-answer subsets. The other puts one error first, then all eight correct answers, then seven errors. It succeeds exactly half the time. The answer grades and exposures are identical. An evaluator who retained the individual scores could distinguish the models immediately.
+
+The example raises a practical dilemma. Reward models often guide selection from a pool of candidate completions. We can evaluate this action directly on a sample of questions, or evaluate a cheaper proxy on more questions. Several benchmarks report both pair and selection metrics \citep{ppeiclr,rewardbench2,acemath}. Evidence of disagreement between metrics tells us little about which evaluation buys a better decision.
+
+We start from opponent assignment on a released benchmark. With fixed scores, a curator who sees them can induce all $13!$ model rankings on one subtest. A random curator almost never dislodges its leader. Asking how many rankings are possible obscures a second, logically distinct problem.
+
+\paragraph{What does an evaluation reveal?}
+Give the reader the total correct count for each model under every possible assignment, indexed by the assignment itself. Now vary the hidden scores while keeping this entire record fixed. A rotation of the ranked grades changes every assignment by the same amount. These changes can cancel across questions. We characterize all identifiable averages of functions of ranked grades, derive sharp bounds, and verify that sparse changes suffice for every order in two archives. This is a statement about the information a release retains. It places no probability on hidden models.
+
+\paragraph{What decision does it buy?}
+Restore the actual model scores. We froze a selection study and numerical forecasts before examining the held-out decisions. In College Math, GSM8K and RewardBench~2 (RB2), exhaustive average pair credit and the target action choose the same leading judge across independent question splits. This is a favorable setting for the proxy. At a small budget, even an adaptive direct evaluation that saves up to half the calls per eight-answer slate fails to show a one-point benefit over pairing. We separate switching judges, changing the correctness of a decision, and gaining accuracy on average.
+
+The practical distinction is whether the scores already exist. A benchmark with scores can publish an aggregate grade at each rank to support all budgets. A laboratory paying for scores must also decide how widely to sample. We give exact checks for the former and measure the trade-off for the latter.
+
+\section{Holding scores fixed}
+\label{sec:forward}
+A pointwise judge assigns a scalar to each answer given the question. On a mixed pair, it wins if it ranks the passing answer above the failing one. The \emph{file} specifies which comparisons are made. All judges receive the same file.
+
+\paragraph{A released test.}
+We reconstruct the GPQA pair subtest in Preference Proxy Evaluations \citep[PPE,][]{ppeiclr,ppedata,ppecode,gpqa}. The release also evaluates selection directly. Our analysis concerns its pair scores for 13 scalar judges. There are 512 question--generator rows with five comparisons each. Keep every pass in place, permute failing slots within each display side of its row and preserve the histogram of unordered slot-pair multiplicities. The scorer favors the right on ties. We recover all 13 published accuracies. This legality rule defines a sensitivity analysis, with no allegation about how PPE was constructed.
+
+\paragraph{An exact certificate.}
+Summed across rows, 9,550 legal choices yield 5,769 distinct within-row joint credit vectors. For each potential leader the certificate picks one vector per row giving that leader a 139-win advantage over twelve tied rivals. Each rival has eleven distinct rows on which a second choice adds one win to it alone. All 132 switch rows within a base are disjoint. Giving the desired runner-up eleven switches, the next ten, down to zero realizes any order with a $128/2560=5$ point lead.
+
+This guarantee is sharp. For each ordered pair of judges, sum their largest attainable score difference per row. The smallest of the 156 sums is 139. Put this pair first and last. Integer scores require the runner-up to exceed last by at least eleven, leaving at most 128 for the top gap. A 33\,kB certificate and a solver-free checker suffice to verify both claims against the public data.
+
+\paragraph{Probability.}
+Instead choose a legal assignment uniformly and independently on each row. Convolving the integer gap histograms gives probability $1.4084\times 10^{-6}$ that the released runner-up strictly beats the leader. Summing the twelve individual risks bounds the probability of \emph{any} strict overtake by $1.5131\times10^{-6}$. Ties are excluded. On PPE's IFEval subtest \citep{ifeval}, by contrast, two independent files select different judges an estimated 25.59\% of the time in a held-out-prompt analysis (\S\ref{sec:noise}). These numbers depend on the field and the sampling law. Averaging files addresses this source of variation. We next ask what the entire indexed table can establish.
+
+\input{identification}
+\input{selection}
+\input{discussion}
+\bibliography{paper_refs}
+\appendix
+\input{supplement}
+\end{document}

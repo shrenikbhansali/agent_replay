@@ -1,0 +1,102 @@
+\section{Holding every report fixed}
+\label{sec:inverse}
+
+\paragraph{A stronger observation model.}
+Consider a separate idealized benchmark. A row has $P$ passing and $N$ failing slots, $T=P+N$ in total, with $P,N>0$. A file uses each pass $L/P$ times and each failure $L/N$ times, for a common multiple $L$. It can pair copies in any way, allowing repeated edges. Choices are independent across $R$ rows of this composition. For $P=N=m$ take $L=m$ to get all perfect matchings. For each judge the reader gets the sum of wins for \emph{each indexed file}. Individual pair outcomes and row contributions remain hidden. This is much richer than an average or a histogram of file scores.
+
+Start with arbitrary strict scalar orders unconstrained across judges and rows. Let $y$ record the binary grades of one row in descending score order, $C(y)$ its number of wins on the full grid of $PN$ comparisons and $[y]$ its circular word, meaning the sequence up to rotation. A statistic is \emph{identified} if it has the same value in every score array producing the reports. We call it universally identified if this holds for every possible report.
+
+\begin{figure}[t]
+\fig{rotation}
+\caption{Move the first two slots to the end. The files match by equal or opposite subscripts. Both still give one win, although the top grade changes. Identities are fixed throughout.}
+\label{fig:rotate}
+\end{figure}
+
+\subsection{The missing starting point}
+
+\paragraph{Lemma 1.}
+The feasible grade words are exactly the rotations of the individual rows preserving $\sum_r C(y_r)$.
+
+\paragraph{Proof.}
+Moving a leading pass to the end costs $L/P$ wins in \emph{every} file and $N$ on the grid. Moving a leading failure instead adds $L/N$ and $P$, respectively. Thus every collection of rotations preserving the grid total works, keeping identities attached to slots. Figure~\ref{fig:rotate} illustrates one row.
+
+Conversely, the mean over all files fixes the pooled grid count by symmetry. To see what else is visible, write $W_{ij}$ for the win against failure $j$ by pass $i$, and $w_i=\sum_j W_{ij}$. Swap the two failures assigned to a pair of passes, holding the other edges and all other rows fixed. Differences of file totals reveal every rectangle contrast of $W$. Summing over the second failure $\ell$ gives
+\begin{align*}
+&\sum_\ell(W_{ij}-W_{i\ell}-W_{hj}+W_{h\ell})\\
+&\qquad=N(W_{ij}-W_{hj})-(w_i-w_h).
+\end{align*}
+This identifies $w_i-w_h$ modulo $N$. In the ranked list, $N-w_i$ failures precede pass $i$. The residues locate every pass in the gaps between consecutive failures on a circle, up to a common origin. The gap counts fix $[y]$. With one pass or one failure only one circle exists. \hfill$\square$
+
+This argument specializes the connection between cycle imbalances and source-to-sink changes in acyclic orientations \citep{pretzel1986,toricposets}. Absolute totals now impose a constraint across different questions.
+
+\paragraph{Theorem 1.}
+For $R\ge2$, the average of a common function $f(y)$ is universally identified if and only if
+\begin{equation}
+ f(y)=a C(y)+b([y])
+ \label{eq:form}
+\end{equation}
+for a constant $a$ and any function $b$.
+
+\paragraph{Proof.}
+Lemma~1 proves sufficiency. Take any two words starting with a pass. Rotate the first by one step. On a second row start with the rotation of the second word and undo it. All file changes cancel. Hence a step starting with a pass must change $f$ by the same amount $d_1$ on every word. Likewise a failure gives a fixed $d_0$. Following a full circle, $Pd_1+Nd_0=0$. Subtracting $(d_0/P)C$ leaves a rotation-invariant function. \hfill$\square$
+
+For a rank-weighted statistic $\sum_i w_i y_i$ this permits precisely weights affine in rank. Move a leading member of a grade with at least two slots. The change must be constant over all tails with fixed counts. Swapping a pass and failure in any two tail positions shows all successive differences $w_{i-1}-w_i$ coincide. The two-slot case is automatic. Conversely $C(y)=\sum_i (T-i)y_i-\binom P2$.
+
+\paragraph{The budget boundary.}
+Draw a uniform $K$-subset without replacement. The probability of success on one question equals
+\begin{equation}
+ F_K(y)=\sum_{i=1}^T y_i
+ \frac{\binom{T-i}{K-1}}{\binom TK}.
+ \label{eq:rank}
+\end{equation}
+The weight counts subsets in which rank $i$ wins \citep{gui2026,pickgap}. Only $K=1,2$ have affine weights. The weight vectors form a triangular basis in reverse rank order, so \emph{no nonzero linear combination} of the other budgets has a universally identified mean. This failure needs just two slots to change scores, one per row in the necessity proof. Each change may be arbitrarily large.
+
+Even observing every other budget can leave a missing $K\ge3$ ambiguous. Appendix~\ref{app:missing} constructs examples and explains why this stronger failure can be numerically tiny. With heterogeneous lists, recover $F_2$ by using grade-count strata or weighting pair accuracy by the probability of a mixed pair \citep{pickgap}. A plain average of per-question pair scores need not work.
+
+\subsection{How much can be missing?}
+
+\paragraph{Theorem 2.}
+For $m$ passes and $m$ failures, let $A,B$ be the minimum and maximum total wins across files. The possible numbers of passing full-list winners are exactly the integers in
+\begin{equation}
+ [\max(0,B-(m-1)R),\ \min(R,A)].
+ \label{eq:top}
+\end{equation}
+Every pattern of row successes of an allowed size is possible, independently for each judge.
+
+\paragraph{Proof.}
+A passing top always wins its pair and a failing top always forces a loss. For sharpness scan each row from the top, taking a step $+1$ for a failure and $-1$ for a pass. Write $l_r,h_r$ for the walk's minimum and maximum. Its least attainable wins are $-l_r$. Each excess pass in any prefix forces a win. Matching each pass to an unused earlier failure whenever available attains the bound, since an unmatched pass appears precisely at a new low. Reversing grades gives maximum $m-h_r$. Thus $A=-\sum_r l_r$ and $B=mR-\sum_r h_r$.
+
+Rotating a prefix to the end changes all reports by the height at the cut. A pass on top needs a down-step next, allowing every height from $l_r+1$ through $h_r$. A failure permits $l_r$ through $h_r-1$. A closed unit walk crosses each level boundary both ways. For any $s$ desired successes, the possible total shifts fill the integer interval from $\sum l_r+s$ to $\sum h_r-R+s$. It contains zero exactly under (\ref{eq:top}). \hfill$\square$
+
+Thus even a method that knows the indexed table can face worst-case accuracy loss one if it must pick a judge deterministically. When all $J$ intervals cover $[0,R]$, the sharp randomized loss is $1-1/J$. The least probable choice can be made uniquely perfect and the rest always wrong. Uniform randomization attains the bound. Appendix~\ref{app:envelope} gives sharp simultaneous bounds for every $K$ given full-grid credit and proves the endpoints in Figure~\ref{fig:bounds}.
+
+\section{Certificates on real answer pools}
+\label{sec:cert}
+How much of this ambiguity survives the grade imbalance, score ties and duplicates of recorded answers? We use the fixed fields in Table~\ref{tab:fields}, described in \S\ref{sec:trial}. These are exploratory certificates on the two question splits used for selection and deployment. Labels, slot identities and every score tie are fixed. Each indexed file reports a separate aggregate for each source and pass count, with exposure uniform within grade. We allow arbitrary new scalar values on edited slots. This does not assume that a change in a model's parameters would realize the new scores.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Pool & $K$ & $h$ & Sel. & Dep. & Edits & Slots\\
+\midrule
+\rows{cert}
+\bottomrule
+\end{tabular}
+\caption{Every order with every report unchanged. We certify the displayed minimum adjacent gaps in points, rounded down. $h$ caps edits per question per judge. The last two columns give the maximum edits per judge and total slots on deployment. The search gives sufficient budgets.}
+\label{tab:cert}
+\end{table}
+
+\begin{figure*}[t]
+\fig{effects}
+\caption{Two experiments. \textbf{A} Dark dots give the observed accuracies. Each judge can attain a value in each green band while preserving every pair report, by changing at most one score per affected question. Assign distinct bands to realize a desired order. \textbf{B} Keep the actual scores fixed and change the selection method. Diamonds are pilot forecasts, points are realized changes, and bars are adjusted bootstrap intervals. The target here is best of eight for College and GSM, and best of four for RB2.}
+\label{fig:two}
+\end{figure*}
+
+\paragraph{Search and check.}
+Cut only between distinct scores. Moving a prefix of $i$ passes and $j$ failures to the bottom changes the mean pair credit on that row by $j/N-i/P$, including half credit for ties. Equivalently promote the remaining suffix. Charge the shorter side in slots, counting duplicates. Keep zero-shift changes or combine two rows with opposite shifts in the same stratum. Greedily combine disjoint operations to reach a target accuracy band per judge. Homogeneous rows remain untouched.
+
+If every judge can reach every one of $J$ disjoint bands, assigning the bands bijectively proves all $J!$ orders. A separate checker verifies each change matrix has zero rectangle contrasts, checks its pooled shift exactly, and recomputes subset accuracy with integer counts including top ties. It never calls the search procedure.
+
+\paragraph{Results.}
+On College Math, 102 edits per judge suffice for all 24 orders with a 1.90-point minimum gap at $K=64$ (Figure~\ref{fig:two}A). This is 0.153\% of slots, though up to 9.8\% of questions. Another construction guarantees a 5.60-point lead with the same one-per-row cap. At $K=8$ the effect is harder to produce. Our one-edit search failed to certify all orders on either archive. Eight edits per row suffice on both splits of each, including all 720 GSM orders (Table~\ref{tab:cert}). The smallest guaranteed gap there is only 0.034 points. These results quantify what the reports permit. We now return to choices among the \emph{observed} judges.

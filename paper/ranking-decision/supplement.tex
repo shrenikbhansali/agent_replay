@@ -1,0 +1,161 @@
+\section{Identification at a missing budget}
+\label{app:missing}
+We show how to conceal exactly one mean $F_k$ for any $3\le k\le T$. In the two-row construction of Theorem~1, choose a leading member from a grade with at least two slots. The tails can then differ by exchanging a pass and failure at any adjacent positions $i+1,i+2$. Rotate one word and undo the other. Choosing the direction gives a change in the \emph{sum} of the rank profiles equal to
+\[
+ \pm(e_i-2e_{i+1}+e_{i+2}).
+\]
+Here $e_i$ denotes the $i$th coordinate vector. The grid shift cancels. Every indexed report is identical. By Pascal's identity the change in the summed numerator of (\ref{eq:rank}) for size $l\ge3$ is $\pm\binom{T-i-2}{l-3}$.
+
+Set $s=k-3$. For $j=0,\ldots,s$ take $\binom sj$ copies of this pair of rows with $i=T-2-j$ and sign $(-1)^{s-j}$. Binomial inversion gives
+\[
+ \sum_{j=0}^s(-1)^{s-j}\binom sj\binom j{l-3}
+ =\one_{\{l=k\}}.
+\]
+This uses $R=2^{k-2}$ rows. Each changes only one scalar. The gain is $1/(R\binom Tk)$ at $k$ and zero elsewhere. This construction demonstrates exact ambiguity. For agreement on all other budgets there is also a stringent size constraint. Let $d_i$ be the integer change in total grade at rank $i$. Consider
+\[
+ G(z)=\sum_i d_i(1+z)^{T-i}.
+\]
+Its coefficient of $z^{l-1}$ is precisely the change in summed numerator at $l$. Thus $G(z)=c z^{k-1}$ for an integer $c$. Re-expanding in powers of $1+z$ shows $d$ is supported on the last $k$ ranks, with alternating binomial coefficients multiplied by $c$. Since $|d_i|\le R$, the mean change is at most
+\[
+ \frac{1}{\binom Tk\binom{k-1}{\lfloor(k-1)/2\rfloor}} .
+\]
+This constraint uses strict grades per rank. Mixed ties can yield noninteger changes, in which case the magnitude bound still holds without the integer restriction.
+
+\section{The finite grid envelope}
+\label{app:envelope}
+The full family of assignments reveals more than the total grid win count $C$. Nevertheless for many values of $C$ even the most extreme utilities compatible with that count remain possible under a single common family of reports.
+
+\paragraph{Upper envelope.}
+Assume strict orders on $R$ rows of composition $(P,N)$. Give each row $P$ passes indexed by descending score among passes. To maximize average $F_K$ at any $K$, distribute $C$ wins among passes in order of increasing within-grade index $j$, breaking index ties by row. Give each pass as many of the remaining wins as possible up to $N$. A pass with $w$ wins goes immediately before the last $w$ failures. Multiple passes in one gap can appear in their assigned order.
+
+Indeed, this pass has $P-j+w$ slots below it, so its contribution to the numerator of (\ref{eq:rank}) is
+\[
+ h_j(w)=\binom{P-j+w}{K-1}.
+\]
+For $K=1$ all configurations agree. For $K\ge2$ its first difference is $\binom{P-j+w}{K-2}$, increasing weakly in $w$ and decreasing weakly in $j$. Drop the ordering constraints temporarily. With two counts strictly between zero and $N$, transferring wins between them at fixed total gives a convex function, so one endpoint is at least as good as the current point. Continue until at most one count is partial. By the first-difference formula, swapping a larger count to a smaller index cannot decrease the objective. This produces the claimed allocation and satisfies the original ordering constraints. It works simultaneously for all $K$. To obtain the lower envelope, maximize failures by exchanging grades and using $RPN-C$ wins, then complement.
+
+\paragraph{Joint attainment under all reports.}
+If $P$ and $N$ both divide $C$, the upper construction has each pass beating every failure or none, and the lower construction has each failure beating every pass or none. Thus every file gives $LC/(PN)$ total wins under either construction. For Figure~\ref{fig:bounds}, $R=1$, $P=N=L=8$, $C=56$. At $K=8$, failure in the upper construction requires missing all seven leading passes and drawing at least one failure, with probability $\binom98/\binom{16}8$. Success in the lower construction requires missing one specified failure, with probability $1/2$. For an arbitrary observed table, further constraints can make the sharp interval narrower.
+
+\paragraph{Why the empirical search checks every file.}
+For a row let $D$ be the change in the full matrix of pair credits, doubled so ties count one. If $D_{ij}-D_{i1}-D_{1j}+D_{11}=0$ for all entries, $D$ is additive in pass and failure identity. Any assignment with uniform exposure has change in mean credit $\sum_{ij}D_{ij}/(2PN)$, including copies. Our verifier checks these equalities directly for each witness and their sum within each stratum. For a block containing $p$ passes and $f$ failures, with $z$ lower slots, its contribution to the subset numerator is
+\[
+ \sum_{a\ge1,b\ge0}\binom pa\binom fb
+ \binom z{K-a-b}\frac{a}{a+b}.
+\]
+Infeasible choices have zero coefficient. Scaling by the least common multiple of $1,\ldots,T$ gives exact integer comparisons. We check every judge in every band and the ordering of the band extrema. These combinatorial checks assume no scoring constraint between distinct questions.
+
+\section{Panel construction}
+\label{app:panels}
+
+\paragraph{Question identity.}
+We tokenize normalized question strings into word and punctuation tokens. Link identical strings and pairs sharing at least 85\% of the smaller set of token four-grams. For fewer than five distinct four-grams require equal sets. Take connected components, exclude those shared with PPE, and process College, GSM and RB2 in that order. Select the minimum hashed representative per component and allocate each component once. A second deterministic hash orders components for splitting within source. Use rounded fractions 20\% and 40\% for pilot and selection, with the remainder for deployment. We retain exact answer-slot multiplicities. Our text checks do not remove dependence due to common templates or model families.
+
+\paragraph{Scoring.}
+For College we keep the original order in AceMath-RewardBench and the two historical judge outputs. For the two additional reward models we tokenize a question and one candidate in the native chat format. We use bfloat16 inference, grouped by sequence length, with the scalar head applied at the final nonpadding position. We check the 8,192-token cap and audit 48 inputs per partition against single-example native inference. Both selection and deployment contain over 66,500 distinct inputs each. For the two new tokenizers, just one deployment slot exceeds 4,096 tokens. Removing that prompt leaves the primary gain at $-0.255$ points. These proxy lengths cannot establish what an older scoring pipeline truncated.
+
+For GSM the archive's six outputs are the PRM at 7B, Skywork at 1.7B, 4B and 8B, its Llama 8B variant and Tulu 8B. The PRM uses its archived scalar reduction over reasoning steps. We join by question and candidate index, using only the bfloat16 files. On RB2 the scalar field contains OffsetBias, WorldPM, seven Skywork Reward V2 models, three InternLM2 models, two QRM models and three other scalar RMs. We use the ordinary reference plus three alternatives with common text coverage. Full model identifiers and archive revisions are in the accompanying manifests.
+
+\paragraph{Reliability checks.}
+Ten RB2 source positions have identifier discrepancies despite matching text. Excluding the two retained in selection and four in deployment yields $-0.103$ points. Dropping each of Factuality, Focus, Math, Precise IF and Safety in turn from both roles gives a range from $-0.162$ to $-0.069$. Changing the unit of caching and payment to individual slots gives Table~\ref{tab:robust}. For $K=T$ we change both evaluation and deployment and retain the same budget. The primary policy comparison now concerns far fewer complete slates.
+
+As an exploratory check we separately parse unambiguous numeric final answers and compare to parseable reference scalars. The check covers 8,511 of 66,752 College slots and 6,175 of 10,240 GSM slots, with three disagreements on each. Replacing just these labels changes the primary contrast by less than 0.01 points. Allowing unrestricted errors on uncovered slots admits either sign. This check supplies little evidence for questions with nonnumeric answers.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+& Slots & $K=T$ & \multicolumn{2}{c}{Primary 95\% limits} \\
+\midrule
+\rows{checks}
+\bottomrule
+\end{tabular}
+\caption{Alternative gains in points and unadjusted primary interval endpoints. The sensitivity columns are point estimates. RB2 already uses $K=T$.}
+\label{tab:robust}
+\end{table}
+
+\section{Paired grades}
+\label{app:paired}
+For two judges consider each pair of possible maximum score levels. Keep the $d$ slots weakly below both. Within these slots let $A,B$ be the two sets at the respective maxima. Skip empty sets. Write $X=A\setminus B$, $Z=B\setminus A$, $H=A\cap B$, $U=A\cup B$, and use lower case for cardinalities. Let $p(d)=\binom dK/\binom TK$. The mass of slates attaining both levels with the earliest sampled member of $U$ under the common priority in $X$ is
+\begin{align*}
+ m_X={}&\tfrac{x}{u}\{p(d)-p(d-u)\}\\
+ &-\{p(d-|B|)-p(d-u)\}.
+\end{align*}
+Among slates inside the allowed region hitting $U$, the first boundary slot is uniform on $U$. Subtract those missing $B$. Conditional on this event the two choices are independent uniform members of $X$ and $B$, by separate permutation symmetry within the disjoint sets. Multiply $m_X$ by the probability of opposite grades under these draws. Add the symmetric term using $Z,A$. An earliest slot in $H$ wins for both judges. Summing all levels and averaging questions gives $D$. Two-dimensional cumulative counts of passes and total slots allow constant-time evaluation of each term after preprocessing. Exhaustive small-list tests include exact ties and duplicate texts.
+
+\section{Selection methods and checks}
+\label{app:rules}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+& \multicolumn{3}{c}{College}&\multicolumn{3}{c}{GSM}&\multicolumn{3}{c}{RB2}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Calls per judge &48&192&384&48&192&384&48&192&384\\
+\midrule
+\rows{policies}
+\bottomrule
+\end{tabular}
+\caption{Expected deployment success (\%) under each policy with a pooled cap. Bold indicates the largest unrounded point estimate per column. Comparing all rows post hoc does not establish statistical superiority. Several methods coincide by construction for RB2.}
+\label{tab:all}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{3.7pt}
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+& \multicolumn{4}{c}{College}&\multicolumn{4}{c}{GSM}&\multicolumn{4}{c}{RB2}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+& Judge & Grade & Near & $n$ & Judge & Grade & Near & $n$ & Judge & Grade & Near & $n$\\
+\midrule
+\rows{choices}
+\bottomrule
+\end{tabular}
+\caption{Two independent runs of the same method at 192 calls per entry. Judge and Grade give disagreement (\%). Near gives the percentage choosing within half a point of the best observed deployment judge. The last column per panel counts average completed informative questions across stages. Later stages may compare only two survivors.}
+\label{tab:choices}
+\end{table*}
+
+\paragraph{Operational definitions.}
+Tables~\ref{tab:all} and \ref{tab:choices} report the tournament. Each question carries equal weight among completed informative questions. A permutation within a grade is inherited from the common slot permutation. Match averages up to five disjoint pairs, limited by the smaller grade count, and Cross averages the entire grid of these same scored slots. Two negatives compares one pass to at most two failures. Mixed pair uses Pair only if the first $K$ slots are mixed. Four runs Direct on $\min(K,4)$ slots. Groups runs Early with the distinct inputs of each grade partitioned into at most three near-equal contiguous groups, small groups first. It queries one group at a time after an initial group per grade.
+
+Larger pool and All score the first $\min(T,2K)$ or all $T$ answers, respectively, on mixed lists of that size, then average the $K$-subset grade using (\ref{eq:rank}). Blend uses the mean of Early and the first pair on the mixed slate. Correct reserves up to one third of the budget for mixed-slate pairs. On fresh questions it runs Early, retaining each initial pair credit. Add to the Early mean one half of the difference between overall pair mean and mean pair credit on the Early questions. These coefficients were fixed before assessment. SH uses the same cumulative halving procedure for Direct, Early or Pair. All unfinished rows consume queries up to the cap. Stages exhaust either budget or questions. Equal cumulative scores after rounding to $10^{-10}$ count units use a shared random judge priority. We check every budget and recompute expected utility from the choice distributions.
+
+\paragraph{Forecast costs.}
+Pilot collection costs 133,188, 19,956 and 23,358 distinct scalar calls across each field respectively, including pure questions. The forecast simulation uses eight independent banks, 128 permutations per question, 2,048 replications per bank and sampling with replacement. For Pair we also forecast leader probabilities via Gaussian perturbations of the pilot's exact mixed-question pair means. Independent coordinates use Bernoulli variance divided by 96. Shared covariance uses the average within-question covariance plus the between-question covariance scaled by one minus the finite selection sampling fraction, all divided by 96. This approximation treats the pilot as representative. Table~\ref{tab:predict} shows the risks implied by the three forecasts.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+& Indep. & Joint & Replay & Realized\\
+\midrule
+\rows{forecasts}
+\bottomrule
+\end{tabular}
+\caption{Forecast and observed probabilities (\%) of different judges under two independent Pair evaluations at the main budget.}
+\label{tab:predict}
+\end{table}
+
+\paragraph{Inference.}
+For each bootstrap draw we resample entire questions with replacement within roles and sources and use common random numbers across policies. We randomly permute selection occurrences and sample a candidate permutation from a bank at each visit. The outer bootstrap uses 16 banks of 128 resamples. Halving the inner sample to 512 changes adjusted limits from Table~\ref{tab:gain} to $[-0.572,-0.053]$, $[-1.308,0.253]$ and $[-0.803,0.108]$ points. Holding selection probabilities fixed gives much narrower deployment-only intervals of $[-0.408,-0.115]$, $[-0.661,-0.186]$ and $[-0.141,-0.049]$. These answer a different conditional question. We retain selection variation in the main intervals.
+
+The finite best judge is an optimistic reference for new questions. All three pilot utility maximizers are also the deployment maximizers. They are AceMath 72B, the 7B PRM and Skywork Reward V2 Llama 3.1 8B, with deployment accuracy 49.03\%, 85.42\% and 89.87\%. An unstudentized bootstrap band for all pairwise deployment differences uses the 98.33rd percentile of the range across judges of bootstrap mean errors. Half-widths of 1.22, 2.99 and 8.03 points illustrate the difficulty of confidently ordering close competitors. At each secondary budget the main evaluation uses 8,192 labs. We make no multiplicity-adjusted claims for secondary contrasts.
+
+\paragraph{Calls and time.}
+We evaluate the two newly scored heads on the 242 mixed slates out of 522 College pilot questions at $K=8$. We measure wall time in seconds on one H200 per head with bfloat16 inference, including collation, scheduling, transfers and score extraction after tokenization and warmup. Recompute every score for each condition. Fixed batches round lengths to buckets, pad the final batch of each bucket with real copies and use at most 64 inputs and 32,768 padded tokens per batch. Dynamic batches follow the length-sorted measurement schedule. Compare every shared score with the exhaustive reference.
+
+Medians over three randomized passes for Llama 1B and Qwen 1.7B respectively are 8.52 and 14.27 seconds for fixed exhaustive, 18.65 and 29.27 for fixed sequential, and 14.10 and 20.73 for fixed Groups. Fixed batches agree bitwise on shared scores. Dynamic exhaustive takes 6.88 and 11.53 seconds, and dynamic Groups takes 5.40 and 8.40. The Llama dynamic Groups run changes one shared score relative to fixed dense. No grade changes. Timing concerns these sizes and hardware. The small number of runs does not support a general speedup claim.
+
+\section{PPE verification}
+\label{app:ppe}
+We keep the released GPQA, IFEval, MATH, MBPP+ and MMLU-Pro question--generator rows \citep{gpqa,ifeval,math,mbpp,evalplus,mbppplus,mmlupro}. We reconstruct PPE's handling of missing score entries by substituting the minimum valid scalar in the model file for scoring affected pairs. A repeated slot is the same slot, whereas different slots with identical strings can have distinct historical scores. The inverse theorem uses a different tie and exposure model. For the GPQA certificate the checker sorts the distinct joint credit vectors within each row and then sorts rows by their entire supports. The stored ordinals recover each base and optional alternative. For probability calculations we count each legal slot assignment separately before collapsing equal credit vectors.
+
+For the exploratory selection analysis, group identical whitespace-normalized prompts, retaining all generator rows together. Use 20 repetitions of five folds, selecting on four and evaluating on the fifth, with equal weight per question--generator row. Selection ties use model order. For each of 1,024 random files, select the winner and score its best-of-32 grade on held-out prompts. Pair distinct file draws to estimate switch and grade disagreement. The IFEval file jackknife standard errors are 0.55 and 0.15 points respectively, conditional on these prompts and splits. The other four switch estimates are 2.81\% on GPQA and zero on MATH, MBPP+ and MMLU-Pro. The enlarged field includes three additional Skywork judges \citep{skyl8,skyl40,skyq8}. No switches occurred in this analysis with that field.
+
+\paragraph{Crossing two randomizations.}
+In a separate calculation resample training prompts with replacement and redraw a legal file independently. Repeated prompt occurrences share that file. Within each split evaluate both prompt samples under both files. Let $V$ be the probability of a different winner when both factors vary, and $V_Q,V_F$ the probabilities when only prompts or only files vary at a common realization of the other factor. For one-hot winners, disagreement is half the squared Euclidean distance. Variance decomposition thus gives main file effect $V-V_Q$ and interaction $V_Q+V_F-V$ \citep{owen2013generalized,gamboa2014sensitivity}. We average 16 batches of 128 crossed draws per split. On IFEval $V=68.02\%$, $V_F=30.05\%$, with 27.64 points attributable to interaction. Conditional averaging of file scores changes deployment success by $+0.018$ points under this law. This differs from the fixed-split comparison because resampling changes the margins between judges.
+
+Outside PPE the separate 96-question rematching calculation uses sample sizes drawn without replacement from 616 eligible College and 255 GSM questions. There are 16 batches of 1,024 trials. Standard errors across batches for the two rematching switch percentages are 0.22 and 0.32 points. These trials share a deployment split with the main analysis.

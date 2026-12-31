@@ -1,0 +1,22 @@
+\section{What to retain}
+\label{sec:repair}
+
+When scores are available, compute each judge's descending grade vector, replacing ties with the mean within their block. Release its average $\bar y$ across questions of a common pool size, together with the question count and tie policy. Equation~(\ref{eq:rank}) recovers the entire mean curve from $T$ numbers. Conversely, reading the equation from $K=T$ down recovers $\bar y$ by back substitution from the curve. Reporting one more matching can never guarantee this information. For comparisons across judges, preserve aligned per-question summaries privately to estimate uncertainty. Aggregate profiles alone cannot recover prompt covariance or disagreement.
+
+When commissioning a new evaluation, first specify which pool, subset and grading rule define success. Account separately for evaluation and data acquisition. Assessment of assignment effects can compare all crossings of already scored slots. If the use case requires exactly the winning grade on a sampled slate, batched Early is an option. For choosing among judges with a fixed budget, our strongest evidence for Pair comes from fields where its preferred judge transfers. The negative results for direct evaluation cannot certify that this condition holds elsewhere.
+
+\section{Related work}
+Prior work already shows that preference accuracy can miss downstream behavior \citep{wenregret,rmb} and that sampling negatives changes ranking metrics \citep{krichene2020}. \citet{wenregret} compare breadth and depth by correlation with regret under a synthetic gold model. Our outcome is the expected grade of the answer chosen by a selected judge on disjoint questions.
+
+A full ROC curve can determine best-of-$N$ under independent draws \citep{rocbon}. Our population consists of finite answer pools. The rank weights and best-of-two link to within-prompt AUC are known \citep{gui2026,pickgap}. \citet{whitehill} enumerates binary orderings of given AUC. \citet{shi2024} bound prefix measures using partial AUC. \citet{viola2026} studies attainable routing performance subject to evaluator summaries and gives the cost in pair errors of forcing a top choice. The question here is what survives \emph{all indexed totals simultaneously}. The rotation characterization, across-question cancellation and finite witnesses address that stronger observation.
+
+\section{Conclusion}
+The ability to certify a decision and the ability to estimate it cheaply can come apart. Equal exposure under every matching leaves the starting point of the ranked grades uncertain. With the original scores, retaining grades by rank repairs this loss. When scores cost money, reaching more questions with a proxy can still select a better judge.
+
+\section*{Limitations}
+The inverse model permits independently chosen real scores, including large changes. It does not measure how likely a particular order is under retraining. Strict-order necessity arguments need the stated assignment family. The empirical witnesses accommodate actual ties and duplicate slots but give inner bounds on ambiguity. Other exposure rules reveal different information.
+
+Our measured decisions concern fixed judge rosters, overlapping model families and finite answer pools. Generalization to fresh generators, larger budgets and human judgments remains open. Public questions can overlap training. The text filter may miss paraphrases or merge distinct questions. Grade checks are partial. RB2 measures retrieval of a designated answer. Correct final answers need not reflect valid reasoning. Intervals may miscover under residual dependence or near ties, and power is limited for sub-point gains. The pilot forecasts require many more calls than a single evaluation. Scores per call vary in cost and numerical reproducibility. Our interventions neither generate new answers nor establish effects on training.
+
+\section*{Ethics statement}
+We use public research releases under their respective terms. We provide reconstruction code, aggregate measurements and anonymous certificates without republishing answer texts or model weights. Score-aware constructions could facilitate selective reporting. Fixing and disclosing candidate inclusion, pairing, tie rules and deployment metrics before scoring makes such choices easier to audit. An arbitrary response ordering in a proof should never be attributed to an actual model.

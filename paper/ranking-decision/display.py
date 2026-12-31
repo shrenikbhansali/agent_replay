@@ -169,7 +169,7 @@ def bounds():
 
 def effects():
     fig,ax=plt.subplots(1,2,figsize=(6.85,1.57),gridspec_kw={'width_ratios':[1.15,1]})
-    fig.subplots_adjust(.093,.27,.985,.82,wspace=.46)
+    fig.subplots_adjust(.107,.27,.973,.82,wspace=.50)
     for a in ax:
         a.set_axisbelow(True)
         a.tick_params(axis='both',length=0,pad=3)
