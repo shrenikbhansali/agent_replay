@@ -32,7 +32,7 @@ def plot(target):
     years=['wmt24','wmt25']
     fig=plt.figure(figsize=(7.05,4.92),facecolor='white')
     ax=fig.add_axes([.18,.101,.65,.785])
-    ax.set_xlim(-45,21);ax.set_ylim(-.8,23.45)
+    ax.set_xlim(-47,21);ax.set_ylim(-.8,23.45)
     ax.tick_params(axis='both',length=0,colors=ink)
     ax.set_yticks([]);ax.set_xticks([-40,-30,-20,-10,0,10,20])
     ax.set_xticklabels(['−40','−30','−20','−10','0','+10','+20'])
@@ -52,13 +52,13 @@ def plot(target):
         for ix,(_,label,d,lo,hi,opt,gate) in enumerate(subset):
             if ix==0:
                 mid=row-(len(subset)-1)/2
-                ax.text(-59.3,mid,year.upper(),rotation=90,fontsize=8.1,color=ink,ha='center',va='center',weight='bold')
+                ax.text(-61.3,mid,year.upper(),rotation=90,fontsize=8.1,color=ink,ha='center',va='center',weight='bold')
             lab=label.replace('sr_Cyrl_RS','sr').split('_')[0].replace('-',' → ')
             if 'ar_EG' in label:lab='en → ar-EG'
             if ix%2==0:
-                ax.fill_between([-56.65,31],row-.447,row+.447,color='#f1f5f6',ec='none',clip_on=False,zorder=-1)
-            ax.text(-46.4,row,lab,fontsize=7.25,ha='right',va='center',color=ink)
-            assert opt>=d and lo>-45 and hi<21
+                ax.fill_between([-58.65,31],row-.447,row+.447,color='#f1f5f6',ec='none',clip_on=False,zorder=-1)
+            ax.text(-48.4,row,lab,fontsize=7.25,ha='right',va='center',color=ink)
+            assert opt>=d and lo>-47 and hi<21
             ax.plot([d,opt],[row]*2,color='#a4c8c5',lw=1.25,zorder=2)
             ax.plot([lo,hi],[row]*2,color=ink,lw=.87,zorder=3)
             ax.plot(d,row,'o',color=ink,ms=3.6,zorder=4)
@@ -68,7 +68,7 @@ def plot(target):
                         fontsize=7.05,fontfamily='DejaVu Sans Mono',color=red if val< -5 else ink)
             row-=1
         if k==0:
-            ax.plot([-56.64,31],[row+.20]*2,color=muted,lw=.45,clip_on=False)
+            ax.plot([-58.64,31],[row+.20]*2,color=muted,lw=.45,clip_on=False)
             row-=.62
     handles=[Line2D([0],[0],marker='o',color=ink,lw=.9,ms=4),
              Line2D([0],[0],marker='D',mfc='white',color=teal,lw=0,ms=4),
