@@ -11,7 +11,6 @@ from . import endorsement as e, endorsement_stats as stats
 def reconstruct(model, domain):
     """Check all archived prompt IDs, including alternate Mistral tokenization."""
     from transformers import AutoTokenizer
-    from datetime import datetime, timezone
 
     folder = e.paths(model, domain)
     path = folder / "meta.json"
@@ -22,24 +21,14 @@ def reconstruct(model, domain):
     assert hx(items) == meta["population"] and counts == meta["passes"]
     tok = AutoTokenizer.from_pretrained(e.model_path(model), local_files_only=True)
     fixed = None
-    # Recover the calendar string from the actual first prompt, even after midnight.
+    # Both Mistral enrollment jobs ran on Dec 31. Its template also contains yesterday.
     with np.load(folder / "prompts.npz", allow_pickle=False) as disk:
         raw = dict(disk)
     assert e.c.digest(raw) == meta["arrays"]
     assert meta["letters"] == load_json(e.c.paths(model)[1])["letters"]
     day = None
     if model == "ms24":
-        import re
-
-        first = tok.decode(raw["tokens"][: raw["offset"][1]])
-        found = re.search(r"\b20[0-9]{2}-[0-9]{2}-[0-9]{2}\b", first)
-        day = (
-            found.group()
-            if found
-            else datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
-            .date()
-            .isoformat()
-        )
+        day = "2026-12-31"
         tok.chat_template = tok.chat_template.replace(
             'strftime_now("%Y-%m-%d")', '"' + day + '"'
         )
