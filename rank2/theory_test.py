@@ -259,6 +259,42 @@ class RotationTest(unittest.TestCase):
                 self.assertEqual(v2 - last2, G - D / (m*(m-1)))
             last1, last2 = v1, v2
 
+    def test_integer_exposures_for_two_per_grade(self):
+        # All 2 x 2 transport tables with the requested integer margins are
+        # parameterized by their top left cell. Include repeated occurrences.
+        orders = [(order[0] < 2, matrix(order, 2))
+                  for order in permutations(range(4))]
+        feasible = []
+        for length in range(2, 7):
+            for i, j in product(range(1, length), repeat=2):
+                outcomes = defaultdict(set)
+                for top, W in orders:
+                    scores = tuple(x*W[0][0] + (i-x)*W[0][1] + (j-x)*W[1][0]
+                                   + (length-i-j+x)*W[1][1]
+                                   for x in range(max(0, i+j-length), min(i, j)+1))
+                    outcomes[scores].add(top)
+                identified = all(len(g) == 1 for g in outcomes.values())
+                self.assertEqual(identified, i not in (j, length-j))
+                if identified:
+                    feasible.append(length)
+        self.assertEqual(min(feasible), 4)
+
+    def test_minimal_fixed_probes(self):
+        orders = [(int(order[0] < 2), matrix(order, 2)) for order in permutations(range(4))]
+        for size in range(1, 4):
+            for pairs in combinations(product(range(2), repeat=2), size):
+                local, pooled = defaultdict(set), defaultdict(set)
+                for y, W in orders:
+                    tag = tuple(W[i][j] for i, j in pairs)
+                    local[(matches(W), tag)].add(y)
+                    for z, V in orders:
+                        other = tuple(V[i][j] for i, j in pairs)
+                        scores = tuple(a+b for a, b in product(matches(W), matches(V)))
+                        pooled[(scores, tag, other)].add(y + z)
+                if size == 1:
+                    self.assertTrue(any(len(g) > 1 for g in local.values()))
+                self.assertEqual(all(len(g) == 1 for g in pooled.values()), size == 3)
+
     def test_invalid(self):
         for panel in ([], [[]], [[1, 0], [1, 1, 0, 0]], [[1, 2]], [[1, 1]]):
             with self.assertRaises(ValueError):

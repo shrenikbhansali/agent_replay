@@ -142,13 +142,23 @@ def run():
         assert scores.shape==(len(x['y']),32,16)
         raw,_=curves.inputs(store,task,check_release=False)
         targets=np.concatenate((raw['scores'].transpose(1,2,0),extra[task]),axis=2)
-        assert np.all((scores==targets)|np.isneginf(targets))
+        assert np.array_equal(raw['label'],x['y'])
+        assert np.array_equal(targets[:,:,13:],scores[:,:,13:])
         des=match.support(x['y'],x['original'])
         paired=match.alternatives(scores,x['length'],des)
         with zipfile.ZipFile(store/'data.zip') as z:
             original=json.loads(z.read(f'data/{task}_best_of_k/{ppe.FIRST}.json'))
             doc=ppe.standardize(original,sorted(map(ppe.tag,original)))[3]
-        valid=np.isfinite(targets).all(axis=(1,2))
+            error=next(name for name,file in meta['files'].items() if file['errors']) if any(v['errors'] for v in meta['files'].values()) else None
+            valid=np.ones(len(targets),dtype=bool)
+            if error:
+                assert sum(f['errors']>0 for f in meta['files'].values())==1
+                rows=json.loads(z.read(f'data/{task}_best_of_k/{error}.json'))
+                bad=ppe.standardize(rows,sorted(map(ppe.tag,original)))[4]
+                valid=~bad.any(1)
+            # 'curves' returns ordinal ranks with error scores set to -inf before ranking.
+            for j in range(13):
+                assert np.array_equal(curves.ranks(scores[valid,:,j]),raw['native'][j,valid])
         ans=dict(models=meta['models'][:13]+extra['names'],rows=len(x['y']),prompts=meta['prompts'],
                  released_calls_per_model=int(sum(len(set(v.ravel())) for v in x['original'])))
         for m in [13,16]:
