@@ -2,11 +2,22 @@
 
 31 December 2026 UTC · [Reviewer recommendations](../../../reviews/v4/branches/outstanding/README.md) · [Slurm snapshot](launch.json) · [Input evidence](enrollment.json) · [Control calibration](calibration.json) · [Prior pilot](../split-credit/README.md)
 
-**The campaign is live.** Its first question is whether a display effect learned from correct solutions survives fresh collection. The next question is whether changing the implicated updates prevents mistakes on ordinary problems. The protected manuscript and its original tag are unchanged. There is no new confirmation result or award assessment here.
+**Start with the [new development results and decisions](TEACHER_REPLAY.md).** The first MATH screen stopped at 108 of 120 required problems. The shifted MATH and TACO draws also missed their support thresholds. Those studies stay closed. In a separate comparison on the existing MATH training lists, a teacher chose different passing answers after a reversal on 572 of 1,300 lists. We are testing whether students inherit the effect on all incoming problems. The protected manuscript and its original tag are unchanged.
 
 ## Which work has actually been queued?
 
-The [dispatcher](../../../jobs/v4_award_queue.py) keeps a finite list of experiments and submits them to Slurm as capacity and evidence allow. The [current snapshot](launch.json) separates actual Slurm job IDs from studies registered for later release. The count of 474 tasks includes acquisition, grading, checks, diagnostic inference and CPU summaries. It includes 52 tasks for the supplementary readout below. It is neither the fit count nor the number of jobs submitted together.
+The [dispatcher](../../../jobs/v4_award_queue.py) keeps a finite list of experiments and submits them to Slurm as capacity and evidence allow. The [current snapshot](launch.json) separates actual Slurm job IDs from studies registered for later release. The original 474 tasks included acquisition, grading, checks, diagnostic inference and CPU summaries, including 52 tasks for the supplementary readout below. The expanded plan has 671 tasks including stopped branches. Counts of submitted jobs, completed analyses and training runs differ.
+
+| New study | Scope | Decision |
+|---|---|---|
+| [Two-view teacher](../../../prereg/v4_teacher_replay.md) and [numbering](../../../prereg/v4_teacher_numbering.md) | Mistral on anonymous lists, two orders and two numbering schemes | Count changes between passing texts. Separate the effect of reversing physical order from that of relabeling solutions. |
+| [Student transfer](../../../prereg/v4_teacher_student.md) | Up to 24 fits and four unadapted evaluations | Release each domain on its own evidence. Measure the effect of relocating a stronger pair on every development question. |
+| [Strict composition](../../../prereg/v4_recombine.md) and [execution check](../../../prereg/v4_recombine_sensitivity.md) | First seed and base models, 14 evaluations | The pilot stopped expansion. The execution check diagnoses formatting failures. |
+| [Functional composition](../../../prereg/v4_functional_transfer.md) | 18 frozen-model evaluations, no additional fits | On new instructions, execute all 12 inputs. Separate the design seed from the three primary paired seeds. |
+
+[Simple selectors](../../../prereg/v4_teacher_baselines.md) and [TACO public examples](../../../prereg/v4_teacher_public.md) establish practical baselines. [Reader gains and losses](../../../prereg/v4_teacher_outcomes.md) are measured separately after a domain's full student report.
+
+### Original studies and conditions for release
 
 | Study | Potential fits | Release and primary measurement |
 |---|---:|---|
@@ -17,7 +28,7 @@ The [dispatcher](../../../jobs/v4_award_queue.py) keeps a finite list of experim
 | [Simple remedies](../../../prereg/v4_award_matrix.md) | 36 | Only after localization passes, compare redraw, shuffle and both on the original and shifted workloads |
 | [Timing](../../../prereg/v4_award_matrix.md) | 24 optional | Only for a split finding with enough later choices, compare first-only and later-only interventions |
 
-The main new inventory is **156 fits**. Four unadapted or unaided evaluations add no fits. The first two program-control fits ran on H100s. The first dispatcher successor submitted both OLMo live histories for the first seed and two Qwen histories where the rival fails. The first mixed-bank draws were submitted separately as slots opened. These jobs are tracked by the same unique keys.
+The original plan proposed **156 fits** before optional timing runs. Four unadapted or unaided evaluations add no fits. The first two program-control fits ran on H100s. The first dispatcher successor submitted both OLMo live histories for the first seed and two Qwen histories where the rival fails. The first mixed-bank draws were submitted separately as slots opened. These jobs are tracked by the same unique keys.
 
 ## What the preflights found
 
@@ -42,9 +53,10 @@ python3 jobs/v4_award_queue.py
 python3 jobs/v4_award_receipts.py
 ~~~
 
-- **Actual queue.** `squeue --me` shows submitted work. `logs/v4/submitted.jsonl` and `logs/v4/award-recovered.jsonl` record receipts. One early submission timed out but was accepted as 8138833. Its ID was reconciled before further work. Job 8138857 started the CPU chain, 8138863 verified automatic submission of successor 8139035 and additional fits. The manager checks around every 12 minutes plus queue delays and stops after 360 checks at most, or earlier when no work remains. No persistent login process is required.
+- **Actual queue.** `squeue --me` shows submitted work. `logs/v4/submitted.jsonl` and `logs/v4/award-recovered.jsonl` record receipts. One early submission timed out but was accepted as 8138833. Its ID was reconciled before further work. Job 8138857 started the CPU chain, 8138863 verified automatic submission of successor 8139035 and additional fits. The manager now requests five-minute intervals through check 32 and 12 minutes thereafter, plus queue delays. It reserves space for the other worktree and stops after 360 checks at most, or earlier when no work remains. No persistent login process is required.
 - **Limits.** The current QoS caps submissions at 50 including other work, with a concurrent requested GPU-minute limit of 1,920. All new GPU requests target H100s or H200s. Scheduled timeouts and node failures can be retried twice. Application failures are visible and block dependents. The dispatcher will not overrule a scientific stop. A cluster outage, a full account at successor submission or an expired dispatch window can require a restart. Inspect before restarting. `python3 jobs/v4_award_queue.py --start` refuses to duplicate a live chain. `logs/v4/award.stop` pauses future releases, leaving already submitted jobs alone.
-- **Read evidence in order.** Inspect `results/v4/split-credit/result-joint.json` and `.bench/oral/award/math-bank.json` independently. The new free-generation summary goes to `runs/v4/award/screen/report.json`. Controlled estimates go to `runs/v4/award/controls/report.json`. In `runs/v4/award/mixed/` check `decision.json`, the bank summaries, `matches.json`, `mechanism.json` and any `utility.json` and `timing.json`. Missing reports do not count as null findings. If the families disagree, the prior pilot is unresolved, or the suffix cannot be matched, the mixed scale-up stays closed pending a new design.
+- **Current reports.** See [teacher and proposal aggregates](replacement.json), [historical pairs](first-pairs.json), [strict composition](splice-pilot.json), [execution checks](splice-diagnostic.json) and the [functional pilot](composition-pilot.json). The dispatcher writes private results under `runs/v4/award/teacher/` and `runs/v4/award/controls/`. Refresh public aggregates with the receipts command above. Distinguish the primary paired seeds from the pilot.
+- **Original reports.** Inspect `results/v4/split-credit/result-joint.json` and `.bench/oral/award/math-bank.json` independently. The new free-generation summary goes to `runs/v4/award/screen/report.json`. Controlled estimates go to `runs/v4/award/controls/report.json`. In `runs/v4/award/mixed/` check `decision.json`, the bank summaries, `matches.json`, `mechanism.json` and any `utility.json` and `timing.json`. Missing reports do not count as null findings. If the families disagree, the prior pilot is unresolved, or the suffix cannot be matched, the mixed scale-up stays closed pending a new design.
 - **Evidence boundary.** This is development. A useful repair still needs a prospective, powered comparison with strong cheap methods, training and inference cost controls, unseen questions and a separate locked evaluation. No official test sets, native-pipeline replay, larger student fits or protected confirmation jobs are opened by the dispatcher. Keep raw generations, groups, adapter weights and answer keys off Git.
 
 ## Implementation and checks
