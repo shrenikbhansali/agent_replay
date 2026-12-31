@@ -28,8 +28,13 @@ def run(seed=70321):
                     error.append(abs(direct(y,w,q,k)-u['upper']))
                 canonical=weights(y[:,:,None],[k])[:,:,0,0]
                 assert abs(lp.solve(w@canonical)['upper']-lp.oracle)<1.e-9
-                fixed=weights(s[:1,:,:1],[k])[0,:,0,0]
+                # Only a strict fixed order yields a vertex. Equal splitting
+                # of a tie can free mass for beneficial item-dependent swaps.
+                fixed=weights(np.arange(t)[None,:,None],[k])[0,:,0,0]
                 assert abs(lp.solve(fixed)['upper']-fixed@(w@y))<1.e-9
+    flip=np.eye(2)
+    half=np.array([.5,.5])
+    assert abs(MenuFlow(flip,half,2).solve(half)['upper']-1.)<1.e-10 and half@(half@flip)==.5
     assert len(error)==162 and max(error)<1.e-9
     return dict(seed=seed,n=len(error),err=max(error),gap=max(duality))
 
