@@ -4,7 +4,7 @@
 
 **Both independent readers chose I if they had to submit an existing draft. Both recommended a tighter version of I with editorial freedom.** The paper now answers a more general question than the original and has a result that readers can check by hand. Its blind scores match the best earlier pair. The case for better real-world decisions remains limited.
 
-## How the current version scored
+## How I (v6) scored
 
 | Review of I alone | Overall | Soundness | Excitement | Confidence | Reproducibility | Oral potential |
 |---|---:|---:|---:|---:|---:|---|
@@ -42,7 +42,7 @@ A blind score is the first independent assessment of that draft. A comparative s
 
 ## Which version to submit
 
-**My choice is the [edited manuscript](../../../paper/ranking-edited/paper.pdf).** It is a separate, unscored revision of I. Both review teams saw I. Neither saw the subsequent edit. The scientific claim is that a reader can sometimes certify a missing winner on fixed answers from two carefully placed measurements, even where many earlier measurements leave both outcomes possible.
+**My choice is the [edited manuscript](../../../paper/ranking-edited/paper.pdf).** This comparison ended with I. The subsequent focused revision received [separate blind reviews](../draft-v7/README.md), scoring 4 from Codex and 3 from Claude. The scientific claim is that a reader can sometimes certify a missing winner on fixed answers from two carefully placed measurements, even where many earlier measurements leave both outcomes possible.
 
 - **Codex** favors the concrete 32-answer question, a brief statement of the two arbitrary orders and a primary application to auditing tables already published. It sees a credible oral presentation built around the two-column calculation. [Title, abstract and page plan](codex.md#5-the-eight-page-paper-i-would-submit)
 - **Claude** favors E's general title and focus. It would move the rematching construction to the appendix, explain the strict-score assumptions early, and foreground the absence of a demonstrated gain over interpolation. It remains skeptical of oral prospects. [Title, abstract and page plan](claude.md#4-proposed-eight-page-paper)
