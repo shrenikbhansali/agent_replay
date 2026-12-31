@@ -119,3 +119,29 @@ def verify(path):
             assert str(lo)==row['lower'] and str(hi)==row['upper']
             assert float(lo)==row['lo'] and float(hi)==row['hi']
     return data
+
+def main(t):
+    root=Path('rank2/evidence/reporting')
+    out=Path(os.environ['RANK_PRIVATE'])/f'rotation_risk_{t}.json'
+    short=json.loads((root/f'short_{t}.json').read_text())
+    cases={'powers':short['dyadic'][0],'anchors':short['endpoints'][0],
+          'spaced':short['grid_free'][-1]}
+    for n in (4,8,12,16):
+        cases[f'prefix_{n}']=dict(inputs={str(i):0 for i in range(1,n+1)},worst_k=t)
+    reports={}
+    rec=dict(t=t,job=os.environ['SLURM_JOB_ID'],reports=reports)
+    for name,case in cases.items():
+        eps={int(k):Q(1,20000) for k in case['inputs']};eps[1]=Q(0)
+        k=case['worst_k']
+        a=box(t,k,eps)
+        eps[2]=Q(0)
+        b=fit(t,k,eps)
+        reports[name]=dict(box=a,files=b)
+        print(name,k,*[round(100*v,6) for v in [a['lo'],a['hi'],b['lo'],b['hi']]],b['iterations'],flush=True)
+        out.write_text(json.dumps(rec,indent=2)+'\n')
+        assert verify(out)==rec
+
+if __name__=='__main__':
+    for path in sys.argv[1:]:
+        if path.endswith('.json'):verify(path)
+        else:main(int(path))
