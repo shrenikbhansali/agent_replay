@@ -4,6 +4,7 @@ import os, json, requests, time, shutil, argparse
 from rank2.acquire import PRIVATE, ROOT, sha
 
 MODELS={
+ 'tulu':('Llama-3.1-Tulu-3-8B-RM','84e607acab8adab64fa8cdaa26a9391d28362802'),
  'q17':('Qwen3-1.7B','e51ea3e08fb81326c3b812a7ff0cb9cee83e59cc'),
  'l1':('Llama-3.2-1B','b755d39d962b7f92117cfe386d8943cf691f16fb'),
  'q4':('Qwen3-4B','fd958fef475f323f4e6b195930e3dd918485c668'),
@@ -20,7 +21,7 @@ def verify(tag,check_weights=True):
 
 def get(tag,with_weights):
     model,rev=MODELS[tag]
-    repo='Skywork/Skywork-Reward-V2-'+model
+    repo='allenai/'+model if tag=='tulu' else 'Skywork/Skywork-Reward-V2-'+model
     r=requests.get('https://huggingface.co/api/models/'+repo+'/revision/'+rev+'?blobs=true',timeout=30)
     r.raise_for_status()
     j=r.json()
