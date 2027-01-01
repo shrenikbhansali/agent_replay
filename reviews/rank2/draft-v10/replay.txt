@@ -1,0 +1,44 @@
+Selected output from a clean extraction on 2027-01-01 UTC
+b8bf7330ef050102827d33db19ef1317d151cd7ab89f4d94c6d5d8f93e3f238b  reviews/rank2/artifacts/draft-v10.zip
+1c46fdf2a6eab0b70e5cfeb48f85a8d7df648a00ddacd1f4160be259c06cbc05  paper/ranking-disclosure/paper.pdf
+bash rank2/verify_disclosure.sh PPE_DIRECTORY
+Ran 27 tests in 2.182s
+
+OK
+PASS. Verified 15 table proofs and decisions against aggregate translation curves.
+powers 54 above-band subset 29 of 45
+uniform 70 above-band subset 45 of 45
+exchange 75 above-band subset 45 of 45
+{'all': Counter({'n': 515, 'ambiguous': 264, 'tenth': 260, 'one': 183}), 'powers': Counter({'n': 242, 'ambiguous': 104, 'tenth': 103, 'one': 74}), 'exchange': Counter({'n': 242, 'ambiguous': 49, 'tenth': 46, 'one': 21})}
+PASS. Both interpolation rules chose the unique winner at every omission.
+Ran 3 tests in 0.105s
+
+OK
+Certificate at 28 with exact coverage 76.09643950375171 74.7718306616644 1.3246088420873123
+With coverage bounded by 84 percent 1.15390625
+Without coverage, limiting adverse lead 1.2204021550624202
+Counts {'strict_requests': 264, 'strict_requests_above_band': 20, 'tolerance_requests': 260, 'tolerance_requests_above_band': 20, 'nearest_wrong': 3, 'nearest_excludes_winner': 3, 'total': 515, 'disjoint': 7, 'g_above_band': 58, 'guarantee_above_band': 2}
+Smallest lead in pp, rounded gap in 0.01 pp, panel, K 0.06353408903150991 6 ppe_ifeval 7
+Minimum rounded lead in hundredths of a pp 6
+Omissions, forced, >1 pp risk, measured above band, above-band forced, lower above band: [515, 377, 80, 58, 58, 15]
+One additional scalar. Strict, >1pp risk, observed > band, certified among those, guaranteed > band: [316, 109, 58, 58, 8]
+Independent proof check passed. {'omitted': 515, 'forced': 316, 'open': 199, 'one': 109, 'above': 58, 'above_forced': 58, 'strong': 8, 'focus': 20, 'focus_strong': 0}
+Independent proof check passed. {'omitted': 515, 'forced': 377, 'open': 138, 'one': 80, 'above': 58, 'above_forced': 58, 'strong': 15, 'focus': 20, 'focus_strong': 2}
+Rounded coverage, sufficient bounds: [316, 406, 58, 58, 8]
+PASS. Full and partial disclosure counts agree at every panel and size. Coverage survives rounding.
+PASS. 12906 rational endpoints. Omission counts [244, 20, 213, 38] and common grids [242, 51, 138, 193, 2, 15]
+Lenient 27.42316216274896
+Moderate 28.577938203209435
+Strict 28.525263151705072
+Strict 28.59155676456114
+Strict minus Lenient                              >= 1.765490 quality points
+Strict minus Moderate, median                     >= 0.025864 quality points
+Strict minus Moderate, pooled                     >= 0.015721 quality points
+Strict minus Moderate, counts and median          >= 0.033496 quality points
+Strict minus Moderate, no frequency, nearest      >= 0.005373 quality points
+Strict minus Moderate, no frequency, full unit    >= -0.010847 quality points
+Verified 94 rounded table audits including secondary arms.
+Verified 900 missing prompt effects, 22 positive. Rubric decisions certified for all K >= 4.
+PASS
+PASS. Included checks complete. Prompt bands are archived estimates.
+PASS. Four GPQA checks on the supplied pinned archives.
