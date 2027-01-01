@@ -229,6 +229,41 @@ def graph():
                 15,
             )
         )
+    # Matched teachers use their own shared-support training draws.
+    for r in READERS:
+        tags = []
+        for i in range(270301, 270311):
+            for arm in ("o332", "ms24", "fair"):
+                uid = f"{r}-{arm}-{i}"
+                tags.append(
+                    add(
+                        node(
+                            "matched-" + uid,
+                            WORK / "matched" / uid / "complete.json",
+                            ["sign-verify-" + r],
+                            [
+                                "python3",
+                                "-m",
+                                "v4.same_acceptance",
+                                "run",
+                                r,
+                                arm,
+                                str(i),
+                            ],
+                            90,
+                            "h100" if r == "o37" else "h200",
+                        )
+                    )
+                )
+        add(
+            node(
+                "matched-readout-" + r,
+                WORK / "matched" / (r + ".json"),
+                tags,
+                ["python3", "-m", "v4.same_acceptance", "report", r],
+                120,
+            )
+        )
     return specs
 
 
@@ -309,6 +344,37 @@ def submit(tag, device, minutes, cmd, tick=False):
     return job
 
 
+def disk_allowance(entries):
+    # Reserve 3 GiB for receipts and unrelated jobs plus 240 MiB per live writer.
+    try:
+        info = subprocess.check_output(
+            ["lfs", "quota", "-u", os.environ["USER"], "/storage/ice1"],
+            timeout=20,
+            text=True,
+        )
+        data = next(
+            line.split()
+            for line in info.splitlines()
+            if line.strip().startswith("/storage/ice1 ")
+        )
+        free = int(data[3].strip("*")) - int(data[1].strip("*"))
+    except (
+        StopIteration,
+        IndexError,
+        KeyError,
+        ValueError,
+        OSError,
+        subprocess.SubprocessError,
+    ):
+        print("account quota unavailable", flush=True)
+        return 45
+    writers = sum(
+        name.startswith(("v4-sign-fit-", "v4-sign-test-", "v4-sign-matched-"))
+        for _, name, _, _ in entries
+    )
+    return max(0, (free - 3 * 1024**2) // (240 * 1024) - writers)
+
+
 def dispatch(step=None):
     os.chdir(ROOT)
     os.umask(0o077)
@@ -350,7 +416,7 @@ def dispatch(step=None):
             ["/usr/bin/python3", "jobs/v4_signed_queue.py", "--tick", str(step + 1)],
             True,
         )
-        left = available(used)
+        left = min(available(used), disk_allowance(entries))
 
         def priority(tag):
             if specs[tag]["device"] == "cpu":
@@ -362,6 +428,8 @@ def dispatch(step=None):
             if tag.startswith("sign-cue-") and tag.endswith("-0"):
                 return 2
             if tag.startswith("sign-cue-") and tag.endswith("-270201"):
+                return 3
+            if tag.startswith("sign-matched-") and tag.endswith("-270301"):
                 return 3
             return 4
 
