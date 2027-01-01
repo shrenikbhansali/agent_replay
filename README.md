@@ -7,7 +7,9 @@
 >
 > Submit draft D unless a revision earns at least 4/5 overall from both blind reviewers or an Outstanding Paper recommendation. [Decision and review record](paper/safe-submission/README.md) · [Frozen source](https://github.com/shrenikbhansali/agent_replay/tree/safe-submission)
 
-**[Latest strategy and experiments](reviews/v4/conditional/README.md)** · [ICE status](results/v4/award/launch.json)
+**[Paper 1 · What survives verification?](reviews/v4/next/README.md)** · [New experiments and initial baselines](results/v4/signed_advice/README.md) · [Launch snapshot](results/v4/signed_advice/launch.json)
+
+**[Previous strategy and experiments](reviews/v4/conditional/README.md)** · [Earlier launch](results/v4/award/launch.json)
 
 **[Outstanding Paper campaign](PAPER_V4_CAMPAIGN.md)** · [Spotlight assessment](reviews/v4/campaign/spotlight/README.md) · [Oral and award assessments](reviews/v4/campaign/README.md) · [Field amendment](prereg/v4_recognition_field.md) · [Fit specification](prereg/v4_recognition.json) · [Grid checker](jobs/v4_recognition_plan.py)
 

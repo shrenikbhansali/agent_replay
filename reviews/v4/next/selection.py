@@ -36,7 +36,9 @@ def audit():
         match = (rows[0] == i) & (rows[1] == j)
         options = {}
         for u, (uid, k) in enumerate(cases):
-            choices = {a.cell(k, *a.d.DISPLAYS[l]) for l in range(4) if match[u, l]}
+            choices = {
+                a.cell(k, *a.d.DISPLAYS[idx]) for idx in range(4) if match[u, idx]
+            }
             if choices:
                 options[uid] = choices
         # With four cells, the capacity of each subset binds the common quota.

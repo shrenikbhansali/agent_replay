@@ -34,11 +34,32 @@ The logged and controlled experiments answer different questions. A teacher can 
 
 We kept all eligible teacher trials, including easy questions. Removing problems that both teachers always solve would magnify the association by changing the population. We reserved the equal-reliability source experiment below for a separate test. The table pilot addresses the copying objection directly while avoiding the ambiguity of giving the model a wrong numerical hint that it can repeat.
 
+## A stronger comparison emerged from the teacher audit
+
+![Matched teacher acceptance and the observed distribution of helpful advice in training](selection.png)
+
+[Figure PDF](selection.pdf) · [Regenerate the plot](figure.py)
+
+What if two teachers are **equally accurate on each display** and every paired student receives the very same questions, labels and verified answers? We can test that with the teachers' actual decisions. Under a fair suggestion, both models have a 50% chance to pass on the 1,194 displays in the highlighted cell. Each succeeds when the other fails. That is 859 distinct problems. Neither teacher's name appears in the student prompt.
+
+| OLMo succeeds under ↓ · Mistral succeeds under → | Neither suggestion | Helpful only | Misleading only | Both |
+|---|---:|---:|---:|---:|
+| Neither suggestion | 88 | 0 | 56 | 19 |
+| Helpful only | 787 | 17 | **1,194** | 1,971 |
+| Misleading only | 0 | 0 | 0 | 0 |
+| Both | 93 | 1 | 533 | 2,333 |
+
+[Recompute the joint table](selection.py) · [Counts and matching capacity](selection.json) · [Separate protocol](../../../prereg/v4_same_acceptance.md)
+
+The [new replay](../../../src/v4/same_acceptance.py) keeps the entire equal-acceptance subset, including 2,333 displays on which both succeed with either suggestion. A shared random draw determines retention. Each teacher supplies only an endorsement it actually accepted. This preserves its marginal sampling rule on the selected displays. On the ten fixed draws the mean retained size is 731.2 questions. The helpful-advice rates are 59.97% and 39.35%. Both students also receive a 50% redraw condition. The identity of the retained questions, displays and targets is verified by hash.
+
+This is a candidate for the opening figure if the prediction survives. The independent variable is which version of the context survives verification. The comparison is a controlled selection on both teachers' behavior. It cannot tell us how common this situation is in deployed pipelines. It adds 60 fits, uses the same transfer bank, and leaves the unrestricted teacher test intact.
+
 ## What would change the decision?
 
 | Observation on the new bank | Defensible next manuscript |
 |---|---|
-| Both predicted teacher effects in both students, plus a controlled increase and outright reversal at low reliability | Lead with the verification paper. Show which errors can be forecast before training on the retained examples. Establish predictive accuracy independently of the sign test. |
+| Both predicted teacher effects in both students, plus a controlled increase and outright reversal at low reliability | Lead with the verification paper. Show which error contrasts the retention counts forecast and which they miss. Establish predictive accuracy independently of the sign test. |
 | Opposite changes relative to Fair, with absolute sensitivity remaining positive | Report increased and decreased reliance. Reserve claims about learned opposition for negative absolute sensitivity backed by the component errors. |
 | Only the controlled experiment reverses | Lead with conditional supervision and matched marginals. Treat the logged teacher experiment as a boundary on prevalence and transfer. |
 | Fair suppresses susceptibility and high reliability looks like neutral mention, with tight intervals and no reversal | Return to D plus E's moving boundary. Explain why randomized advice can reduce following at the cost of useful information. |
@@ -54,6 +75,10 @@ The four teacher effects need their predicted signs with 98.75% paired intervals
 4. **What the students learn.** Show the two teachers and the controlled reliability curve on the same scale. Include absolute sensitivity under neutral mention and removal. Plot all seeds. Compare logged effects with rate-matched effects on *the same ten seeds*. Use all twenty pairs for each main teacher contrast.
 5. **What changes in use.** Put the full-sample adviser substitution next to the table pilot with no supplied calculations. Follow [R12](../../../paper/v3/upgrade.pdf) in giving absolute performance and simple baselines. Include the full public-list comparison and its accuracy cost. Preserve the original negative and mixed results.
 6. **What to log and what to change.** Log failed teacher trials, measure how retention depends on context, and test reassignment on the same targets. State when this loses useful signal. End with what remains unknown about naturally occurring hints, sampling, scale, and generalization outside numerical choice.
+
+## A warning from the base models
+
+The [longer-answer check](../../../results/v4/signed_advice/README.md#what-the-table-baselines-show) showed a sharp gap between following the requested response format and solving a table problem. On the affected no-hint questions, unadapted Qwen scored zero under the single-number rule even with 1,024 generated tokens. Its last written number matched the answer 94.87% of the time, averaged equally over table types. This second grade is permissive. In a future natural-language experiment, allow reasoning, extract the answer separately, and validate the extraction against a manually checked sample. Preserve the short-format pilot as planned.
 
 ## Beyond this run
 

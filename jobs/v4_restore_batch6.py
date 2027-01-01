@@ -1,4 +1,4 @@
-"""Restore only the public shards listed in notes/cleanup_batch6.json on ICE."""
+"""Restore only the public shards listed in the batch 6 and 7 receipts on ICE."""
 
 import argparse
 import hashlib
@@ -19,7 +19,10 @@ def restore(key):
     ):
         raise ValueError("expected the shared ICE models directory")
     info = json.loads((ROOT / "env" / f"{key}.json").read_bytes())
-    items = json.loads((ROOT / "notes/cleanup_batch6.json").read_bytes())
+    batch = 6 if key in ("olmo13s", "olmo13d") else 7
+    items = json.loads((ROOT / f"notes/cleanup_batch{batch}.json").read_bytes())
+    if not any(item["key"] == key for item in items):
+        raise ValueError("model absent from cleanup receipt")
     for item in items:
         if item["key"] != key:
             continue
@@ -30,7 +33,7 @@ def restore(key):
             or info["revision"] != item["revision"]
             or any(meta[k] != item[k] for k in ("sha256", "bytes"))
         ):
-            raise ValueError("inconsistent batch 6 receipt")
+            raise ValueError("inconsistent cleanup receipt")
         dest = directory / name
         url = f"https://huggingface.co/{info['repo']}/resolve/{info['revision']}/{name}"
         with tempfile.TemporaryDirectory(dir=directory) as scratch:
@@ -63,5 +66,18 @@ def restore(key):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("model", choices=["olmo13s", "olmo13d"])
+    p.add_argument(
+        "model",
+        choices=[
+            "olmo13s",
+            "olmo13d",
+            "olmo1",
+            "olmo1s",
+            "olmo1d",
+            "olmo7s",
+            "olmo7d",
+            "zs",
+            "gemma412",
+        ],
+    )
     restore(p.parse_args().model)
