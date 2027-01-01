@@ -151,27 +151,30 @@ def fit(model, tok, m, w, data, seed):
                 y = torch.tensor([a[0] for x, a, k in part], device=model.device)
                 loss = cross_entropy(score, y, reduction="sum") / denom
             else:
-                # Left pad. The last len(answer) logits score exactly answer + stop.
-                width = max(len(x) + len(y) - 1 for x, y, k in part)
-                tail = max(len(y) for x, y, k in part)
-                inputs = []
-                mask = []
-                labels = []
-                for x, y, k in part:
-                    prefix = width - len(x) - len(y) + 1
-                    inputs.append([tok.pad_token_id] * prefix + x + y[:-1])
-                    mask.append([0] * prefix + [1] * (width - prefix))
-                    labels.append([-100] * (tail - len(y)) + y)
-                t = lambda a: torch.tensor(a, device=model.device)
-                assert int((t(labels) != -100).sum()) == sum(len(y) for x, y, k in part)
-                z = model(
-                    input_ids=t(inputs),
-                    attention_mask=t(mask),
-                    use_cache=False,
-                    logits_to_keep=tail,
-                ).logits.float()
+                # Match the project's trace_optimizer causal right padding. Avoid
+                # backpropagating through fully masked left-padded rows.
+                width = max(len(x) + len(y) for x, y, k in part)
+                t = torch.tensor(
+                    [
+                        x + y + [tok.pad_token_id] * (width - len(x) - len(y))
+                        for x, y, k in part
+                    ],
+                    device=model.device,
+                )
+                base = model.get_base_model()
+                hidden = base.model(input_ids=t, use_cache=False).last_hidden_state
+                targets = torch.tensor(
+                    [v for x, y, k in part for v in y], device=model.device
+                )
+                h = torch.cat(
+                    [
+                        hidden[j, len(x) - 1 : len(x) - 1 + len(y)]
+                        for j, (x, y, k) in enumerate(part)
+                    ]
+                )
+                assert h.shape[0] == len(targets)
                 loss = (
-                    cross_entropy(z.flatten(0, 1), t(labels).flatten(), reduction="sum")
+                    cross_entropy(base.lm_head(h).float(), targets, reduction="sum")
                     / denom
                 )
             assert torch.isfinite(loss)
