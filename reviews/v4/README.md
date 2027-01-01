@@ -1,5 +1,7 @@
 # Independent reviews of the leading manuscripts
 
+**[What survives verification?](next/README.md)** Both [Claude](next/claude.md) and [Codex](next/codex.md) recommend testing whether correct demonstrations carry the direction of a teacher’s reliance on advice. The [experiment ledger](../../results/v4/signed_advice/README.md) tracks the new wave. D remains pinned.
+
 **[Blind and historical reviews of the verified-demonstrations paper](correct/README.md)** · [Codex](correct/blind-codex.md) and [Claude](correct/blind-claude.md) scored draft E 4 and 3 blind. The historical comparison split between E and D. The [submission choice](../../paper/safe-submission/README.md) stays D. See also the [archive of 34 earlier versions](correct/ARCHIVE.md) and [post-review grade checks](correct/CHECKS.md).
 
 **[What do models learn from correct answers?](conditional/README.md)** The new strategy compares two mechanisms, checks the archived gradient measurements, and specifies the prediction and the realistic consequence a successor paper needs.
