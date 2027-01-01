@@ -1,0 +1,51 @@
+\subsection{How far does the result travel?}
+\label{sec:scope}
+
+\paragraph{Public workflows.}
+Equal top ratings can leave a target choice in UltraFeedback \citep{ultra}. A response-only student cannot observe a collector's private index in an unseen list. GenSelect in OpenMathReasoning \citep{omr} offers a different case because the list is available. Among 753 ties in 2,048 screened lists, the recorded choice is the earliest passing solution 57.1\% of the time. A uniform choice within each passing set would give 40.1\%. Content, quality and order may already be associated. These logs alone cannot isolate a teacher's position preference or recover rejected choices.
+
+\paragraph{Retraining on visible lists.}
+We train models to reproduce the recorded solution given the full list. Changing just one target label at the first split between passing solutions has small effects on the order gap, about half a point. A broader intervention reverses passing solutions within their slots, moving the target on 690 lists while keeping its text. Both single-label effects change sign across seeds. For the broader intervention the planned order comparison succeeds for Qwen and fails for OLMo. On a follow-up with 256 new problems, this reversal reduces the positional gap on full lists but costs 3.6 and 4.4 points in placement-averaged accuracy for Qwen and OLMo. Shortening the lists to two candidates removes most of the contrast. This reconstruction experiment differs from generating a comparison followed by a choice.
+
+Generality is also limited by the output task. With free explanations in a separate one-transition study, only two of six comparisons pass the planned test. The programs and calculations offer particularly direct ways for context to determine an output.
+
+\section{Related work}
+
+\paragraph{Filtering and shortcuts.}
+Self-training and rejection sampling can use correct answers to select demonstrations \citep{star,rft}, while aggregation training can expose the student to other solutions \citep{aft}. Shortcut learning \citep{shortcut} and endogenous selection \citep{selection} give reasons to expect unwanted associations. Equation~\ref{eq:keep} is an instance of ordinary conditioning. Our question is empirical. When the accepted targets are fixed, how much does the \emph{specific error} change if we keep the advice under which a teacher succeeded?
+
+\paragraph{Existing preferences.}
+Order sensitivity in judges \citep{judge} and agreement with user suggestions \citep{sharma} provide candidate explanations for teacher behavior. Like annotation artifacts \citep{gur}, these regularities can persist after data collection. We test what changes when the learner sees a different context for exactly the same successful target. The removal control cautions against treating all student sensitivity as inherited from the teacher.
+
+\paragraph{Preference supervision.}
+\citet{spurious} analyze spurious feature learning in preference optimization and use tie training for mitigation. \citet{subliminal} show that a judge can transmit traits through binary preference labels. Here the student maximizes likelihood on checked answers. In one experiment we match even the complete reply counts and move the association inside each display. In the other there is only one passing option and the collector discards failures. Neither requires a preferred versus rejected pair as the training label.
+
+\paragraph{What to change during training.}
+\citet{liusie} distill teachers debiased over option permutations. \citet{format} marginalize over formats to reduce reliance on how conflicting evidence is rendered. In our paired tests, the teacher's selected target stays fixed while we change the context that accompanies it. This lets us measure the cost when a cue is actually helpful. LightReasoner \citep{light} selects valuable reasoning steps by expert--amateur divergence. Our single-token comparison instead reallocates credit between passing answers to test a particular failure pattern. The point is which dependence one can induce under matched totals.
+
+\section{Discussion and conclusion}
+
+\paragraph{How much can the counts predict?}
+In both experiments the training data tell us which display cue points to the target more often. What transfers to held-out questions is more limited. Conditioning on the heading predicts a reversal even when the marginal winner stays fixed, but matching the odds fails to certify matching effect sizes. In arithmetic, a coin flip can become useful advice in the training set, yet students adapted with no suggestions also respond to them. An audit alone cannot separate what a learner already does from what a new association will teach it.
+
+A collector can preserve the frequency of every demonstrated answer while changing what a student learns to do with the next suggestion or proposal. Two checks address different parts of this problem.
+
+First, record what the learner can see. For tied programs, cross the displayed order with the reply prefix and the chosen program. For a filter, retain the pre-filter displays and failures, then compare success rates by suggestion. An imbalance among survivors alone cannot tell us whether selection created it.
+
+Second, compare assignments after verification. Preserve the target's meaning when moving it. A numerical trace can remain valid after a reorder, whereas a target that names an option might require relabeling. Test the assignment on conflicts where the implied error can be scored, then on the intended workload. An average can obscure a substantial cost on either side of a change in reliability.
+
+Verification establishes a property of the retained answer. The choice of which context accompanies that answer remains a consequential part of supervision.
+
+\section*{Limitations}
+
+We study supervised adaptation with visible proposals. We enrich program ties, sometimes present both orders together, and use structured calculations and a restricted set of learners. We cannot estimate the prevalence of these effects in ordinary instruction tuning. A solver's identity, an unobserved ordering or a suggestion absent from the prompt need not be accessible to the student.
+
+Our tests of correctness are incomplete. SQL equivalence on one database and Python tests can accept incorrect programs. Arithmetic equality cannot certify a reasoning process. A grade switch need not be a copy, and matching an output does not identify a circuit.
+
+The same questions recur across studies and some evaluations share fitted models. Three or five seeds give limited resolution for training variability. Conditional preferences and selection rates do not suffice to predict a new learner's response. We make no claim of improved end-to-end utility or a general benefit from removing context.
+
+\section*{Ethics and research assistance}
+
+A training record can contain incorrect suggestions even when its target passes. We recommend retaining provenance for audits subject to consent, access controls and applicable licenses. The accompanying outcome arrays omit proposal text and generated programs. Code for analysis is separate from the candidate programs being evaluated.
+
+AI assistants contributed to research design, implementation, experimental analysis, drafting and critical reading. Execution checks and deterministic parsers supply the reported task grades. Model-generated critiques supply no empirical evidence.

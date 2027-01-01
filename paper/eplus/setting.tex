@@ -1,0 +1,66 @@
+\section{Introduction}
+
+How many rows are in a table of payments? One query counts rows. Another counts entries in the amount column. On a table with no missing amounts, both pass. A collector shows them to a model in both orders, uses each equally often as a demonstration, and checks every answer. Now a row has a missing amount. Which program will the model use?
+
+Consider the illustration in Figure~\ref{fig:heading}. Both training histories teach the model to start with the word \texttt{Answer} more often than \texttt{Solution}. They disagree about what comes next. After \texttt{Answer}, one rewards the first program four times as often as the last. The other does the reverse. An audit of how often each program, heading or position receives credit returns identical counts.
+
+\begin{figure}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{History F}&\multicolumn{2}{c}{History L}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+First line & First & Last & First & Last\\
+\midrule
+\texttt{Answer} & \one{4} & 1 & 1 & \two{4}\\
+\texttt{Solution} & 0 & \two{3} & \one{3} & 0\\
+\midrule
+Program total & 4 & 4 & 4 & 4\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{tabular}{@{}lcc@{}}
+Greedy choice & History F & History L\\
+\midrule
+Start freely & \one{First} & \two{Last}\\
+Supply \texttt{Solution} & \two{Last} & \one{First}\\
+\bottomrule
+\end{tabular}
+\caption{An illustrative training tie. Each cell gives credit for a complete reply on one display. The lower rows give the greedy program of a perfect fit. All row and column totals match between histories.}
+\label{fig:heading}
+\end{figure}
+
+This choice arises when a system learns to use other models' solutions. A collector can solicit several proposals, select one by execution or judgment, and teach a model to produce a verified answer with the proposals in view. Released math selection data contain both the displayed solutions and a recorded choice \citep{omr}. In such a system a student can learn a relation between an input cue and a passing answer even if the cue carries no information about quality before collection.
+
+We ask whether changing just that relation changes \emph{which mistake} the student makes when the cues and the evidence disagree. We study two routes.
+
+\paragraph{Pairing on ties.}
+We assign credit to complete replies as in Figure~\ref{fig:heading}. On new SQL and Python problems only one program passes. We can switch which display leads to a failure by supplying the other heading. A separate experiment locates a sufficient training intervention at one output decision. The conditional odds predict directions more reliably than magnitudes.
+
+\paragraph{Selection without ties.}
+Even a collector with no choice among correct answers can pass on a dependence. A teacher sees a coin flip in the form of a suggestion. Its success rate depends on that suggestion. We vary the advice on fixed successes. Redrawing it reduces sensitivity even relative to some students trained with no advice. The consequences extend to producing a particular wrong number absent from the proposals.
+
+Both routes separate passing a check from learning to use context. They suggest a practical comparison for data collection. Hold the accepted answers fixed, change their pairing with the visible cue, and measure accuracy separately where that cue helps and where it misleads.
+
+\section{What the verifier leaves open}
+
+\paragraph{The record.}
+A question comes with proposed solutions. A display specifies their order and any additional cues, such as advice. We write $x$ for the entire visible input and $y$ for the demonstrated reply. A pass means agreement with the study's execution or numerical check. For programs, different solutions can coincide on the tests. For arithmetic, a checked calculation can accompany an incorrect suggestion \emph{in the input}. We never require every input proposal to be correct.
+
+There are two opportunities for dependence. When several $y$ pass, the collector can associate different replies with the same display. When only one passes, the teacher can succeed more often on some displays. Conditioning on success then changes which displays accompany the unique answer. The first changes the distribution of targets given the input. The second changes the distribution of inputs presented with a target. A training history specifies the assignment of credit to such pairs. We intervene on that assignment in each case.
+
+\paragraph{What counts can miss.}
+For an output prefix $u$, let $w_x(u,t)$ be the total training weight for predicting token $t$ next, $m_x(u)$ its sum over tokens, and $p_x(t\mid u)=w_x(u,t)/m_x(u)$ when the sum is positive. Grouping teacher-forced losses by prefix gives, up to normalization,
+\begin{equation}
+\mathcal L_x=\sum_{u:m_x(u)>0}m_x(u)
+ H\big(p_x(\cdot\mid u),P_\theta(\cdot\mid x,u)\big).
+\label{eq:loss}
+\end{equation}
+Here $H$ is cross-entropy. Counts by token position pool over prefixes. Even a count of complete replies can pool over distinct displays. Both operations can erase a difference in $p_x$.
+
+At a shared prefix, the conditional distribution can differ only if the pooled targets allow distinct next tokens. Two distinct programs, including their end markers, have exactly one such branching prefix. With $n$ distinct replies there are at most $n-1$, since each split adds at least one leaf to the prefix tree. This identity describes the supervision. A prefix with one successor can still change weight, other prefixes can disappear, and gradients update shared parameters. Whether a preference generalizes to new questions requires an experiment.
+
+\paragraph{Learners and units.}
+We use Qwen3-8B and OLMo~3 7B instruction models \citep{qwen,olmo}, rank-16 low-rank adaptation \citep{lora} and greedy decoding. Each comparison pairs training seeds and evaluates the resulting models on the same questions in every display. A question repeated under several fits remains one question. We give counts for conjunctions of outcomes and paired uncertainty for the principal sensitivity comparisons. Appendix~\ref{app:details} gives the splits, checks and training schedules.

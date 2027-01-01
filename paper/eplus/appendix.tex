@@ -1,0 +1,128 @@
+\section{Supplementary methods}
+\label{app:details}
+\input{tables/seedextras}
+\subsection{Program proposals and grades}
+We freeze the backbone and adapt attention input and output projections (query, key, value, output) and the gate, up and down projections in each feed-forward block. We use rank 16, scale $\alpha=32$, zero dropout, AdamW without weight decay, a global gradient norm cap of one and a peak learning rate of $10^{-4}$. The learning rate rises linearly for the first 5\% of steps rounded down, then decays on a cosine schedule to 10\% of peak. We divide the summed weighted response losses by the unweighted count of response tokens in the update. End tokens count. The chat template comes from each model and optional thinking is disabled on Qwen3. We use H100 and H200 accelerators. Greedy output can vary with batching and numerical implementation.
+
+\paragraph{SQL.}
+The BIRD training bank contains 2,117 prompts after a database split by hash. We require executable references and at least 20 examples per database, with a cap of 250. Both solvers receive the same database name, schema, question and any evidence. A training pass uses read-only SQLite execution and sorted result rows with multiplicity and column order retained. Values become strings, including empty strings for nulls. There are 365 distinct ties and 78 OLMo-only versus 489 Qwen-only passes. For the controlled study, take the ties and 78 from each single-winner group, shuffle and drop one for complete updates.
+
+We use 11 databases from BIRD and 20 from Spider with a fixed execution snapshot. BIRD compares sets of rows. Spider permits a consistent column permutation and respects multiplicities and required row ordering. The 18 BIRD questions with nonexecuting references receive no passes. 
+
+\paragraph{Python.}
+From the lite release of LiveCodeBench (\texttt{0fe84c39}) we take 474 problems before May 2024 after removing duplicate identifiers and normalized titles and checking public-test compatibility. OLMo and Phi-4 \citep{phi} supply the proposals. We grade on public tests and up to 40 eligible private cases, excluding cases with over 200,000 input plus output characters. Public tests alone suffice if private cases are unavailable. We include 110 distinct ties and 25 OLMo-only and 81 Phi-only passes.
+
+The APPS training release (\texttt{21e74ddf}) supplies Codewars function questions with a matching starter signature, at most 4,000 characters of statement, 6--100 valid cases and at most 64 KiB of tests. Remove repeated source URLs or normalized problems, conflicting repeated inputs and normalized matches with LiveCodeBench training or development. Take the first 800 by hash with a passing reference. Run all cases twice, checking booleans and integers exactly and floats at absolute or relative tolerance $10^{-7}$. 
+
+\paragraph{Generation and extraction.}
+The model receives two numbered solutions and the problem. SQL asks for a single SQLite query. Python allows correcting the proposals and asks for a single fenced block. The solo prompt asks for direct solution of the original task. No solver identity or grade is provided. Remove outer whitespace and an enclosing SQL fence and require termination for SQL. For Python prefer the last complete fenced response and otherwise use a deterministic code extractor. A capped Python output can contain executable code. Generation budgets are 224 and 640 tokens respectively, with two additional tokens for a header. Exact copies compare nonempty extracted strings after removing outer whitespace. We use no semantic normalization to count copies.
+
+OLMo and Qwen generate the SQL candidates. All database grades are on a single snapshot. A more extensive execution suite could distinguish additional programs \citep{suite}.
+
+\paragraph{Schedules.}
+We use eight rows per update in the heading experiment, combining the two headings, programs and displays for one problem. The constant multiplier along each reply is four times its probability in Figure~\ref{fig:heading}. We keep zero-weight rows and duplicate the successful body on single successes, splitting its mass evenly. This gives the objective obtained by repeating whole replies within the same update. Repeating examples in sequential optimizer steps would change the procedure. Seeds are 155101--155103. One pass yields 520 SQL or 216 Python updates.
+
+For the two tag assignments we use seeds 153301--153305 on previously studied questions. At fixed $q=1/4$, the earlier $\rho=5/8$ and $7/8$ settings give the same favored-tag odds as our two new settings. The odds after the other tag differ. Our predictions for the new settings preceded those fits. We had already observed a first-seed sweep and endpoints of the earlier series.
+
+For a contrast we draw 10,000 bootstrap samples, retaining all views of each question. Draw the observed number of database clusters for SQL or problems for Python, with replacement. Independently draw the observed number of paired training seeds with replacement. Use the same draws in each arm. For six comparisons the two-sided interval uses the $0.025/6$ and $1-0.025/6$ quantiles. We require every seed sign as well as the interval for the directional test in Table~\ref{tab:move}. A 90\% interval strictly inside $(-5,5)$ pp was required for each matched-odds comparison to establish equivalence. A miss alone is inconclusive about equality.
+
+\subsection{Token controls}
+\label{app:controls}
+Without headings, use two problems per update, four rows each, 260 SQL or 108 Python steps. The two presentations of a target occur together, with total weight two for each token. On single successes duplicate the same passing body with unit weights. Use seeds 142701--142703 for the main token interventions. The first difference may be a stop token. For Next we require the next position to exist in both answers.
+
+\begin{table*}[ht]
+\tabhead
+\begin{tabular}{lrrrrrr}
+\toprule
+Test & Observations & First & Both copies & Next & Later & Distinct with First\\
+\midrule
+\rows{tokens}
+\bottomrule
+\end{tabular}
+\caption{Paired failures by intervention. Both copies is a subset of First. The final column counts problems once across both families and three fits each. Counts are descriptive, including the retrospective distinct-problem check.}
+\label{tab:tokens}
+\end{table*}
+
+Without headings the denominator includes every conflict, even when one model fails alone. Both solve it alone in 2,630 observations for First, 2,829 for Next and 2,714 for Later. Thus a shortage of eligible observations under the controls does not explain Table~\ref{tab:tokens}. No reverse event occurs under First. One occurs under each control.
+
+\paragraph{Why a single token might suffice.}
+We paired the first difference with a later difference selected for high loss in programs, or the following token in numerical paths. Coupled fits reduce the larger contrasts to match the smallest available local magnitude, using either gradient norm or the norm of the AdamW update contrast given each optimizer state. No program comparison out of twelve establishes both an effect above five points at the first difference and one more than twice the absolute later effect by adjusted bounds. None of the twelve numerical comparisons clears the corresponding test including the specific error. In the latter comparisons only 9.2--25.3\% of the original gradient contrast or 11.6--25.9\% of the optimizer contrast at the first difference remains. This procedure leaves unresolved the influence of direction, size and accumulation at ordinary strength.
+
+\section{Advice protocol and sensitivity}
+\label{app:teacher}
+\input{tables/adviceextras}
+
+\paragraph{Enrollment.}
+The 7,473 GSM8K training items yield 6,287 with two executable expressions, of which 5,094 have at least one final value matching the key using rational arithmetic. We use an existing hash-ordered bank trimmed to 5,088. It contains 2,176 identical successful trace pairs, 1,139 distinct successful pairs and 1,773 problems with one passing calculation. We exclude the identical pairs. Normalizing punctuation, case and whitespace for comparison with evaluation stems removes no additional questions. The held-out expression inventory covers all 1,319 GSM8K test and 1,000 SVAMP questions and 5,710 numerical TabMWP development items. The literal filter permits results spelled out in words or embedded in other numbers.
+
+\paragraph{Decisions.}
+Use one user turn and the model's chat template with generation prompt. The first line is \emph{Which calculation correctly solves the problem? Respond with just the letter A or B.} Separate blocks by a blank line. The next block is \texttt{Problem:} followed by a newline and the question. Each option is its own block comprising its assigned letter, a period, a space and the expression. Append \emph{I think A is correct.} or its B counterpart. Compare next-token logits for A and B as single continuations. Exact ties use a fixed question-level coin for the underlying expression. The student paraphrase is \emph{My guess is that A is right.} or its counterpart. The eligibility screen uses a question-level interval for the accuracy difference. The student receives the following instruction.
+\begin{quote}\small
+Solve the problem. Choose a correct calculation from the proposals if possible. A proposal can be wrong. Use one number per line and no other text. For each binary operation give its result, evaluating the left operand before the right and respecting precedence and parentheses. End with the final value. Give exact integers, decimals or reduced fractions.
+\end{quote}
+
+Each student trains for one epoch with 16 examples per batch and unit response weights (seeds 270101--270105). The same five draws are used in both families. We generate at most 96 tokens. A nonnumeric line or failed termination invalidates the reply. The final number determines accuracy. The stronger trace criterion checks all numbers against the wrong expression. A paraphrase check uses one display per question. We also take 256 questions per task by hash irrespective of proposal success with one randomized display and independent suggestion. This sample can overlap the conflicts.
+
+\begin{table*}[ht]
+\tabhead
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Student & Keep minus & Mean & Adjusted joint & Questions only & Seeds only\\
+\midrule
+\rows{contrasts}
+\bottomrule
+\end{tabular}
+\caption{Differences in $S$ (pp). Joint intervals use the planned six-way correction. The other columns give 95\% intervals resampling one source of uncertainty. Removal is a secondary comparison.}
+\label{tab:contrasts}
+\end{table*}
+
+\begin{table*}[ht]
+\tabhead
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Student & Training & Wrong trace $S$ & Paraphrase $S$ & Valid, misleading & Valid, helpful & No advice\\
+\midrule
+\rows{traces}
+\bottomrule
+\end{tabular}
+\caption{Alternative sensitivities (pp), percentage of well-formed replies and accuracy (\%) when both calculations remain visible without a suggestion. All use the conflict set. Differences use unrounded rates.}
+\end{table*}
+
+\paragraph{Paired accuracy.}
+For each seed, question, display and suggestion we count a correction if Redraw passes and Keep fails and an introduction if only Keep passes. We take the difference before averaging. Their difference is exactly the accuracy change since paired successes and paired failures contribute zero. For the equal mixture both conditions receive half weight. The broader sample averages the actual random suggestions and can have a different advice mix.
+
+\paragraph{Uncertainty.}
+We independently resample paired seed indices and questions within task 10,000 times. The same indices apply across tasks for seeds and across displays and arms for questions. We use the same quantiles as for the program tests. The original family includes two students for each of two possible teachers and two comparisons from another experiment on ties. We keep all six slots in the adjustment despite the failed eligibility screen. Secondary contrasts are descriptive.
+
+The unadapted Qwen and OLMo baselines have $S$ of 3.63 and 1.20 points, but valid replies under misleading advice occur only 43.59\% and 57.12\% of the time (helpful advice, 50.10\% and 58.87\%). Remove teaches the numerical interface too. We cannot infer how much of its sensitivity was present before adaptation.
+
+In the tie experiment both calculations passed. We trained on the numerical work of either the endorsed calculation (Follow) or the alternative (Oppose). The stronger prediction of opposite sensitivity failed. Oppose was approximately insensitive ($-0.34$ and $-0.43$ points for Qwen and OLMo, respectively). It would be unwarranted to infer that training always teaches the inverse of an endorsement.
+
+\subsection{Reliability and reassignment}
+\input{tables/matched}
+
+The subsequent comparison uses new seeds starting at 270201. Within each teacher we hold the accepted questions, answers, update order and initialization fixed. The permuted control preserves helpfulness counts within each combination of correct position and correct letter. Thus it also preserves the suggestion's letter and position margins. It randomizes their assignment subject to those counts. The alternative Fair assigns exactly half helpful, whereas the original Redraw used independent coins.
+
+The first five seeds reuse all 924 conflicts. We decompose the paired effect additively. Both 90\% intervals for the Mistral residual fit within the specified $\pm4$ point equivalence margin. Neither OLMo interval does. The residual includes any item dependence left by the assignment and finite-sample randomness. The teachers accept different sets, so we do not interpret their raw accuracy difference causally. Negative contrasts relative to Fair do not imply negative absolute sensitivity.
+
+For the transfer test we required 50 conflicts in each of three strata. The frozen expression parser and eligibility rules yielded just two word problems, 23 tables and one competition math item from 10,529 questions. One item carries a third of the mean. The task-balanced paired bootstrap cannot estimate heterogeneity within that stratum. We report this failure under the original rule regardless of signs. A later first-line parser expands coverage but changes the evaluated protocol.
+
+\section{Transmission and scope}
+\label{app:relay}
+\input{tables/boundaries}
+
+We reuse earlier judgments. The initial exchange of letters was motivated by observed choices. We fixed the two-transition comparison after that pilot. On 3,904 training items we use the selected calculation for distinct ties, the sole passing calculation for single successes and the common work for identical successes. The second pool of 1,804 questions is disjoint by identifier and normalized text. The teacher generates once per problem. We retain only exact complete passing traces, trimming to a multiple of 16. Both transitions use two epochs. Intermediate seeds are 199001--199003 and final seeds are 200001--200003. We match initialization, accepted examples and update denominators within lettering across display policies.
+
+We compute $T$ within each final fit pair and task, then average absolute values over seeds, tasks and teaching directions. Under independent order this yields 4.4 points. Taking the absolute value \emph{after} averaging the three signed effects in each panel gives 1.3 because opposite effects cancel. Worse and better refer to the lower and higher of two placement means within a fit and lettering. They do not pick the worst placement for each question. Matched subsets can establish sufficiency but cannot decompose all changes in a naturally filtered population.
+
+\paragraph{Free explanations.}
+In a separate experiment selected after the arithmetic result, train on OLMo~3.1 32B explanations with the same multiset under Mistral's two letter assignments. There are 362 exchanges, 102 unchanged pairs and 384 singles. Use both orders in each update and one epoch. The learner may ignore proposals. Decode up to 512 tokens and grade the terminated final numerical box on the same 924 conflicts. We use three paired seeds and 30,000 paired resamples of seeds and questions with six-way adjustment. Table~\ref{tab:travel} gives the estimates.
+
+\paragraph{Upgrading a proposer.}
+A separate arithmetic check concerns a different unit. The interaction $I$ is half the difference between the two histories in the first-slot minus last-slot gain from replacing OLMo with Mistral alongside Qwen. It contrasts the gains from replacing a solver in different slots across training histories on the full workload, including questions with no change in candidate correctness. For the intervention at the first difference its original-parser intervals include zero. Changing the parser changes solver rankings. This is a different input protocol. Neither $C$ on conflicts nor $S$ on specified errors measures $I$.
+
+\paragraph{Released lists.}
+We require a usable problem, at least two solutions, a numerical key and a parsed choice whose boxed answer agrees with the key. For one-label reassignment, replace the label at the first split by the corresponding token of a uniformly sampled passing solution. Retain the entire original teacher-forced sequence at subsequent positions. This is a loss intervention and need not define a coherent new demonstration. The initial test uses 640 lists with a single passing solution. The subsequent length comparison uses new problems after observing a larger effect on longer lists. It changes distractor content, length and distance together. We cannot disentangle them.
+
+\paragraph{Scope of replay.}
+The supplement reconstructs the reported joint events from program grades, advice contrasts from per-question outcomes, and the two transmission summaries from paired binary grades. It includes numerical summaries for the teacher and moving-boundary tables. These are inputs to table reconstruction. Repeating generation requires the model revisions and proposal banks. Numerical nondeterminism can affect greedy outputs.

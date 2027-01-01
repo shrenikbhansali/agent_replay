@@ -1,0 +1,40 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype,xcolor,url}
+\definecolor{ink}{HTML}{005F63}
+\definecolor{rust}{HTML}{A5431B}
+\newcommand{\one}[1]{\textcolor{ink}{\textbf{#1}}}
+\newcommand{\two}[1]{\textcolor{rust}{\textbf{#1}}}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input tables/#1.tex }
+\makeatother
+\newcommand{\tabhead}{\centering\small}
+\title{Correct Answers, Different Lessons:\\What Verification Leaves Uncontrolled}
+\author{Anonymous ACL submission}
+\hypersetup{pdftitle={Correct Answers, Different Lessons: What Verification Leaves Uncontrolled},pdfauthor={}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A verifier can check every demonstration and still leave a choice that matters for learning. We isolate two ways this happens. First, we train models on the same passing programs under the same two headings. Even the token counts at each output position match. Changing which heading accompanies which program within a display reverses when the models reproduce a failing program on new problems. Second, we remove all ties. A teacher sees randomly assigned advice and chooses between two calculations. Among successful choices, the advice becomes informative. Students trained with fresh random advice on those same targets are 13--14 percentage points less sensitive to a specific numerical error than students given the original advice. Omitting advice during training leaves substantial sensitivity, so fresh advice may teach students to discount it. Redrawing improves accuracy under misleading advice and costs about as much under helpful advice. The average under equal exposure hides both changes. These experiments isolate what the pairing of a target with its context can teach and why the value of changing that pairing depends on the context at deployment.
+\end{abstract}
+\input{setting}
+\input{programs}
+\input{advice}
+\input{discussion}
+\begingroup\raggedright
+\bibliography{sources}
+\endgroup
+\clearpage
+\appendix
+\input{appendix}
+\end{document}

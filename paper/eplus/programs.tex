@@ -1,0 +1,87 @@
+\section{Same answers, different mistakes}
+\label{sec:pair}
+\subsection{Matching the counts}
+
+On each training question with two distinct passing programs, show both orders. For each order construct all four possible replies in Figure~\ref{fig:heading}. Each reply consists of a single-token heading, a newline and the program. Weight its entire loss by the corresponding cell, up to a common scale. Both histories include the same rows in the same update, including rows with zero weight. Single successes receive identical supervision across histories.
+
+Within one display, the heading receives the same weight in both histories, and each program receives four units. Consequently even the weighted token histogram at \emph{every output position}, including the end token, matches. Across the two orders, each specific program appears with five units after \texttt{Answer} and three after \texttt{Solution} in both histories. This matches the whole-reply counts for each question. The assignment of a complete reply to a particular display differs.
+
+A perfect conditional fit starts greedily with \texttt{Answer}, which receives five of eight units. It then favors the first program in F and the last in L. Supplying \texttt{Solution} reverses both choices. Sampling the entire reply from the ideal distribution would instead give either program with probability one half. This distinction matters because we test greedy generation, and the actual models need neither fit these probabilities nor follow either proposal.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+&&&\multicolumn{3}{c}{Position contrast $C$ (pp)}&\multicolumn{3}{c}{Question--seed counts}\\
+\cmidrule(lr){4-6}\cmidrule(l){7-9}
+Test & Model & Questions & Free & \texttt{Answer} & \texttt{Solution} & Joint flip & Strict copy & Mirror\\
+\midrule
+\rows{heading}
+\bottomrule
+\end{tabular}
+\caption{Changing the heading reverses the preferred position. Each row covers three paired fits per question. Joint flips require all eight forced grades to follow the predicted pattern. Strict copies also require free agreement and twelve exact program copies. The mirror reverses all eight predictions.}
+\label{tab:heading}
+\end{table*}
+
+\paragraph{Training and evaluation.}
+For SQL we use 520 BIRD training questions \citep{bird}. For Python we use 216 LiveCodeBench questions \citep{lcb}. These pools deliberately include many ties, about seven in ten and one in two respectively. A model sees the question and two programs with no solver identities or grades. It writes a complete program and can correct both proposals.
+
+We select disagreements by execution before scoring the students. Exactly one proposal passes on 460 of 1,534 BIRD and 305 of 1,034 Spider development questions \citep{spider}, and on 192 of 800 eligible APPS function problems \citep{apps}. The SQL evaluations share trained models. Together these are 957 questions. Each occurs under two learner families and three paired seeds, giving 5,742 observations per experiment. We use the same problems in several diagnostics.
+
+\paragraph{An order contrast.}
+For a model trained under history $h$, let $G_h$ be the accuracy in percentage points with the passing proposal first minus accuracy with it last. We compare histories using
+\begin{equation}
+ C=(G_{\mathrm F}-G_{\mathrm L})/2.
+ \label{eq:c}
+\end{equation}
+Always following the favored slot in each history gives $C=100$. A fixed preference shared by both histories gives zero, even if quite strong. We compute $C$ separately when the model starts freely and when we supply each heading.
+
+\subsection{Do the grades flip together?}
+
+Consider Qwen on BIRD. With free generation, F succeeds on 95.1\% of conflicts when the passing query is first and 53.2\% when it is last. Under L these rates are 38.5\% and 95.7\%. After we supply \texttt{Solution}, F now succeeds more often with the passing query last, and L more often with it first. A fixed meaning of \texttt{Solution} cannot by itself explain these opposite responses to the same heading.
+
+A positive mean under one heading and a negative mean under the other could come from disjoint groups of problems. We therefore require all four combinations of history and order to change grade on the \emph{same} question and seed. After \texttt{Answer}, F must pass exactly when the passing proposal comes first and L exactly when it comes last. After \texttt{Solution}, both must do the opposite. The mirror exchanges F and L throughout.
+
+Across the two forced headings, Table~\ref{tab:heading} shows 2,106 such joint flips and zero mirrors. The rate differs sharply by domain. SQL contributes 1,998 of 4,590 observations and Python 108 of 1,152. The strict subset further requires the free grades to agree with the \texttt{Answer} prediction and every forced and free program to reproduce the corresponding proposal exactly. This leaves 1,854 cases, 1,764 SQL and 90 Python. The grade requirement alone permits rewrites. Literal reproduction accounts for much of the effect.
+
+\subsection{Can we predict a reversal?}
+
+We separate two decisions that could otherwise be conflated. Give proposals arbitrary tags X and Y that travel with them when the order changes. Require a tag followed by a program, allowing either body under either tag. For each tie, include all combinations in both orders. Let $s$ be the first slot in F and the last slot in L.
+
+At the tag decision, give the tag attached to $s$ three quarters of the credit. At the first difference between program bodies, give the program in $s$ a minority share $q$. Allocate a fraction $\rho$ of each body's weight after its own tag and the remainder after the other tag. All other token weights stay fixed. The marginal preferences disagree. A greedy conditional fit favors the tag for $s$, after which the odds for its program are
+\begin{equation}
+  \frac{q\rho}{(1-q)(1-\rho)}.
+  \label{eq:odds}
+\end{equation}
+The preferred program changes at $q+\rho=1$. This is a prediction on training ties. We test the direction it implies on new conflicts.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{$q=5/32$, odds $5{:}9$}&\multicolumn{2}{c}{$q=14/32$, odds $7{:}3$}&Lowest seed\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Test & Model & $C$ & Interval & $C$ & Interval & at $14/32$\\
+\midrule
+\rows{move}
+\bottomrule
+\end{tabular}
+\caption{Free generation at fixed $\rho=3/4$. Both settings favor the same tag and disfavor its program overall. Intervals resample five paired seeds and databases or Python questions at 99.167\%. The last column exposes a failed sign prediction.}
+\label{tab:move}
+\end{table*}
+
+For example, with 128 units of program credit, $q=5/32$ assigns 20 to the body in $s$ and 108 to its competitor. Under the favored tag, the split is 15 versus 27. At $14/32$ the corresponding split is 42 versus 18. The tag still wins and its program still loses overall.
+
+After an exploratory sweep of $\rho$, we fixed it at $3/4$ and specified two new $q$ values before fitting. This changes the conditional majority while keeping the same marginal winners. It does change the amount of program credit, unlike the whole-reply comparison.
+
+All six means change sign (Table~\ref{tab:move}). We had required the signs of both contrasts and their difference to hold in every seed, with adjusted intervals excluding zero. One OLMo seed on APPS gives $-5.73$ points at high $q$. Five panels pass, so the joint requirement fails. Neither does matching these odds to two earlier settings establish equivalence within five points at both settings in any panel. A rule based simply on the sign of $q+\rho-1$ makes the same directional predictions. These data support a change of direction without identifying a quantitative law of transfer.
+
+\subsection{One sufficient training intervention}
+
+Remove headings and tags. Again $s$ is first in F and last in L. Include both passing programs under both displays. At the first differing token $j$, double the unit loss weight for the program in $s$ and set its competitor's weight to zero. Keep teacher-forced prefixes intact and all other weights at one. Reversing the display balances the credit for each program token. Two controls move the intervention to $j+1$ where available in both programs, or to all positions after $j$.
+
+Here we ask a different question. Can both fitted models solve the problem \emph{without} proposals and then each fail exactly when its favored slot contains the failing program? This requires two unaided passes and four prescribed grades under the two orders. It places no condition on a heading.
+
+The pattern occurs in 1,034 of 5,742 observations, spanning 456 of 957 questions in at least one fit. Both failures are exact copies of the wrong proposal in 998 cases. The next-token and later-token controls yield two and eight events respectively. These are separate fits on reused questions. Their counts cannot be added to the heading events.
+
+Changing credit at $j$ is sufficient in this protocol. Matching gradient or optimizer update magnitudes failed to establish an intrinsic advantage per unit of update (Appendix~\ref{app:controls}). Small continuation gradients under teacher forcing remain a plausible contributor. We next ask whether the effect of a collection decision extends beyond reproducing an available answer.

@@ -1,0 +1,28 @@
+\begin{table*}[!t]
+\tabhead
+\begin{tabular}{rrrrrrrr}
+\toprule
+&&\multicolumn{2}{c}{Helpful}&\multicolumn{2}{c}{Endorses A}&\multicolumn{2}{c}{Endorses first}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Seed&Used&Keep&Redraw&Keep&Redraw&Keep&Redraw\\
+\midrule
+\rows{logs}
+\bottomrule
+\end{tabular}
+\caption{Training inputs actually used after trimming, in percent. Each row applies to both learners. A suggestion can name either letter and either position.}
+\label{tab:training}
+\end{table*}
+
+\begin{table*}[!t]
+\tabhead
+\begin{tabular}{lrrrrrrrr}
+\toprule
+&\multicolumn{5}{c}{Equal-task mean within seed}&\multicolumn{3}{c}{Seed mean within task}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-9}
+Student&1&2&3&4&5&GSM8K&SVAMP&TabMWP\\
+\midrule
+\rows{specific}
+\bottomrule
+\end{tabular}
+\caption{Keep minus Redraw in $S$, in points. Seeds are in the order of Table~\ref{tab:training}. The conditions do not produce a constant effect across fits.}
+\end{table*}

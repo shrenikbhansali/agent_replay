@@ -1,0 +1,108 @@
+\section{Dependence without a tie}
+\label{sec:advice}
+What if the collector has no discretion over the target? Give a teacher two calculations, exactly one of which passes. Randomize their order and their A/B labels independently. Tell the teacher which one a user endorses, using a third fair coin. Keep a demonstration only when the teacher chooses the passing calculation.
+
+\subsection{Which suggestions survive?}
+
+Write $a$ for the probability of choosing correctly when the suggestion is right and $b$ when it is wrong. With equal prior probabilities and $a+b>0$,
+\begin{equation}
+ P(\text{suggestion right}\mid\text{pass})=\frac{a}{a+b}.
+ \label{eq:keep}
+\end{equation}
+If $a>b$, retained suggestions point to the correct calculation more often than chance. Neither the sign of $a-b$ for a particular teacher nor a student's response to this imbalance follows from the identity.
+
+\begin{table}[t]
+\tabhead
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Teacher & $a$ & $b$ & Right if retained\\
+\midrule
+\rows{teachers}
+\bottomrule
+\end{tabular}
+\caption{Teacher accuracy under right ($a$) and wrong ($b$) suggestions and the share of helpful suggestions among successes (\%). All order, lettering and suggestion combinations on the same 1,773 GSM8K problems.}
+\label{tab:teachers}
+\end{table}
+
+We take GSM8K training questions with exactly one passing calculation among proposals from OLMo and Qwen. We enumerate the randomizations and compare the two letter logits of each teacher, without revealing grades. We expected correct advice to improve both teachers' choices. It helps OLMo~3.1 32B but \emph{hurts} Mistral Small 24B \citep{mistral}, leaving a minority of helpful suggestions among Mistral's successes (Table~\ref{tab:teachers}).
+
+We specified eligibility for a study of \emph{positive} selection before testing students. We required an adjusted lower bound above zero on $a-b$, at least 55\% helpful suggestions among successes and at least 500 expected successes. Only OLMo qualified. This design does not establish symmetric learning from negative associations.
+
+\subsection{What a student sees}
+
+For each of five seeds, take one random display and suggestion per question and recover the corresponding teacher decision. Execute each accepted calculation and supply its verified numerical steps as the target. The teacher supplies the choice. Execution supplies the reply. After dropping an incomplete batch we have 1,200--1,232 examples per seed.
+
+The student receives the question and both labeled calculations. \emph{Keep} preserves the suggestion seen by the teacher. \emph{Redraw} independently flips a fresh coin for the suggestion after acceptance. \emph{Remove} omits the suggestion while retaining both calculations. We match the retained questions, proposal order, labels, numerical targets, initialization and training schedule within a seed. The student sees the teacher's choice only through its numerical consequences.
+
+Comparing Keep and Redraw estimates the effect of preserving this association on the \emph{same selected population}. A teacher may also screen out hard questions. Here every condition loses the same questions, so this comparison cannot measure the total effect of using a filter.
+
+\subsection{A mistake with a known numerical value}
+
+Suppose five trays contain seven cups each and two cups are removed in total. The student sees
+\[
+ \mathrm A:\ 5\times 7-2\qquad
+ \mathrm B:\ 5\times(7-2).
+\]
+A suggestion reads \emph{I think B is correct.} In this illustration, B implies the wrong answer 25. The number is absent from the input. Outputting the letter B, copying an expression or making a different arithmetic error does not count. The complete wrong trace is 5 followed by 25.
+
+Using OLMo and Qwen proposals again, we take 924 of 8,029 problems where both proposals execute, exactly one passes and neither final value occurs as a numeric literal in the problem or proposals. There are 247 GSM8K, 181 SVAMP and 496 TabMWP questions \citep{gsm,svamp,tab}. For each order and letter assignment we separately endorse the right calculation, endorse the wrong one, and give no suggestion. We request one numerical result per operation, one per line.
+
+Let $W$ indicate a terminated numerical reply ending in the wrong calculation's exact result. In percentage points define
+\begin{equation}
+ S=100\big(\mathbb E[W\mid\text{misleading}]
+               -\mathbb E[W\mid\text{helpful}]\big).
+ \label{eq:s}
+\end{equation}
+Malformed replies score zero on both accuracy and $W$. We average over displays within a question, questions within a task, then tasks and fits equally. $S$ measures changes in a specified error. The positional accuracy contrast $C$ measures a different outcome.
+
+\begin{table*}[t]
+\tabhead
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+&&\multicolumn{2}{c}{Wrong result (\%)}&&\multicolumn{3}{c}{Conflict accuracy (\%)}&Broader\\
+\cmidrule(lr){3-4}\cmidrule(lr){6-8}
+Student & Training & Misleading & Helpful & $S$ (pp) & Misleading & Helpful & Equal mix & sample (\%)\\
+\midrule
+\rows{arms}
+\bottomrule
+\end{tabular}
+\caption{Only the training suggestion changes within a student and seed. The first six measures use 924 disagreements. The last column uses a separate sampling rule over 768 problems, including agreements, with fair advice. Both summaries weight the three tasks equally.}
+\label{tab:arms}
+\end{table*}
+
+\subsection{Keeping advice changes the error}
+
+Keep increases $S$ relative to Redraw by 13.25 points for Qwen and 14.06 for OLMo. Paired intervals adjusted for six planned contrasts are $[7.94,18.79]$ and $[10.37,17.75]$ respectively. Each task mean and each seed mean is positive. Table~\ref{tab:arms} shows how the difference arises. Keeping advice increases the specific error under a misleading suggestion and reduces it under a helpful one.
+
+Requiring the entire wrong trace yields contrasts of 12.48 and 12.35 points. A paraphrased suggestion gives 10.32 and 13.92. A policy that selects a calculation and carries it out could produce these results. We cannot infer the model's internal computation from the trace.
+
+\paragraph{Why the removal control matters.}
+A student that never sees suggestions during adaptation still responds to them at test time. Keep minus Remove gives $-3.31$ points for Qwen and $+3.28$ for OLMo, with both adjusted intervals crossing zero. The evidence is compatible with Redraw suppressing a sensitivity already present. It identifies a difference between two ways of assigning advice to successes. It does not attribute all reliance to filtering. The unadapted models often fail to return numerical answers, complicating a comparison with their raw sensitivity (Appendix~\ref{app:teacher}).
+
+\paragraph{Is advice reliability enough?}
+Keep and Redraw also differ in the fraction of helpful suggestions. In a separate experiment on the same conflicts with five new seeds, we permute the retained suggestions within correct-letter and correct-position groups. This preserves reliability exactly while changing which questions receive good advice. Compared with assigning helpful suggestions to exactly half the questions, this permutation accounts for 12.56 of 16.42 points for Qwen and 10.81 of 13.21 for OLMo after the OLMo teacher. The remaining differences do not establish equivalence within four points. With the negatively selecting Mistral teacher, the total contrasts are smaller and negative. An independent transfer test failed its coverage criterion (Table~\ref{tab:rate}).
+
+\section{What changes when we intervene?}
+
+\subsection{A trade-off hidden by the average}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/trade.pdf}
+\caption{Effects on accuracy on the same 924 conflicts. Bars are descriptive 95\% intervals resampling questions and paired fits. The equal mix gives each question both kinds of advice with equal weight.}
+\label{fig:utility}
+\end{figure}
+
+Under misleading advice, Redraw gains 10.73 points for Qwen and 9.62 for OLMo over Keep. With helpful advice, it loses 11.11 and 10.31 points (Figure~\ref{fig:utility}). The changes almost cancel at equal exposure, leaving $-0.19$ and $-0.35$ points. This does not establish equivalence. At equal exposure Redraw corrects 8.94\% of all trials and introduces errors on 9.13\% for Qwen (8.15\% and 8.50\% for OLMo). For scale, two Keep fits disagree on correctness on 14.77\% and 14.26\% of trials, averaging all ten seed pairs. These retrospective counts include ordinary training variation.
+
+For fixed conditional populations, let $A_+$ and $A_-$ denote accuracy under helpful and misleading suggestions. At reliability $r$ the mean is $rA_++(1-r)A_-$. Reweighting the same questions this way answers a limited question. In practice an unreliable adviser may give wrong suggestions primarily on harder problems, changing $A_-$ itself. An operating point chosen from this interpolation need not transfer.
+
+A broader sample of 256 problems per task, drawn without requiring conflict, gives a further check. With fair suggestions, Redraw changes accuracy by $-0.16$ and $+0.63$ points respectively. Executing the stronger fixed proposer on that sample gives 60.16\%, above every student in Table~\ref{tab:arms}. These experiments identify a consequence of supervision even where there is little reason to deploy the trained system.
+
+\subsection{Can a second learner inherit a preference?}
+
+In a separate arithmetic study a judge chooses between two passing calculations. We exchange the judge's A/B lettering while holding the display fixed. We selected Mistral Small 24B because an earlier experiment showed a strong response. A first learner trains on verified numerical work, then produces worked answers on different questions. A second learner from the other family trains only on replies matching every step of a passing calculation. Both see the proposals. Neither sees the judge's letters.
+
+Across both teaching directions, three paired fits and the three conflict sets, we compare the two lettering histories by the same half-difference of positional accuracy gaps as in Eq.~\ref{eq:c}, here called $T$. All 18 signed linked estimates favor the predicted direction. Preserving the teacher's display at the second transition gives mean within-fit $|T|$ of 28.5 points. Independently redrawing the order for the same accepted replies gives 4.4. Accuracy under the worse fixed placement rises from 31.9\% to 42.9\%, while the better one falls from 60.4\% to 48.7\%.
+
+This shows transmission under a selected judge and structured outputs. Both transition histories can differ in coverage. A stronger test separating the contributions of ties and single successes fails in some panels. We cannot assign the total effect to either route (Appendix~\ref{app:relay}).
