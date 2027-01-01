@@ -122,12 +122,12 @@ def fit_check(r, s, arm, seed, inputs):
     return folder, job
 
 
-def read_values(path, job, ev):
+def read_values(path, job, ev, cap=96):
     assert sha256_file(path) == job["outputs"] and len(ev) == job["n"]
     out = {}
     for (uid, enc), row in zip(ev, d.td.cache.decode(path), strict=True):
         assert row["id"] == uid and row["n_in"] == len(enc)
-        assert 1 <= row["n_out"] <= 96 and (row["ended"] or row["n_out"] == 96)
+        assert 1 <= row["n_out"] <= cap and (row["ended"] or row["n_out"] == cap)
         assert isinstance(row["raw"], str) and isinstance(row["ended"], bool)
         out[uid] = row
     assert len(out) == len(ev)
@@ -249,6 +249,8 @@ def analysis(hidden, whole, source, independent):
         if source == "common"
         else dict(
             logged=dict(keep=1, redraw=-1),
+            # Use a zero weight to limit this contrast to the matched-control seeds.
+            logged_matched=dict(keep=1, redraw=-1, permute=0),
             residual=dict(keep=1, permute=-1),
             rate=dict(permute=1, redraw=-1),
             without=dict(keep=1, remove=-1),
@@ -285,6 +287,13 @@ def analysis(hidden, whole, source, independent):
                 100 * np.mean([v.mean() for v in grouped(delta, independent).values()])
             )
         changes[name] = comp
+    if source != "common":
+        np.testing.assert_allclose(
+            changes["logged_matched"]["by_seed"],
+            np.add(changes["residual"]["by_seed"], changes["rate"]["by_seed"]),
+            atol=1e-10,
+            rtol=0,
+        )
     if independent and source != "common":
         changes["upgrade"] = contrasts(whole, planned["logged"], False, "upgrade", 4)
     return changes
