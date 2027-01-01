@@ -124,7 +124,9 @@ def infer(model, tok, w, pairs):
             [{"input_ids": seq[j]} for j in b], padding=True, return_tensors="pt"
         ).to(model.device)
         with torch.inference_mode():
-            y = model.generate(**t, generation_config=config)[:, t.input_ids.shape[1] :]
+            y = model.generate(
+                **t, generation_config=config, use_model_defaults=False, do_sample=False
+            )[:, t.input_ids.shape[1] :]
         for j, ids in zip(b, y.tolist()):
             out[j] = dict(y=tok.decode(ids, skip_special_tokens=True).strip(), ids=ids)
         i += len(b)
