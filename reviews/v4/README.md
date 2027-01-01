@@ -1,5 +1,7 @@
 # Independent reviews of the leading manuscripts
 
+**[Blind and historical reviews of the verified-demonstrations paper](correct/README.md)** · [Codex](correct/blind-codex.md) and [Claude](correct/blind-claude.md) scored draft E 4 and 3 blind. The historical comparison split between E and D. The [submission choice](../../paper/safe-submission/README.md) stays D. See also the [archive of 34 earlier versions](correct/ARCHIVE.md) and [post-review grade checks](correct/CHECKS.md).
+
 **[What do models learn from correct answers?](conditional/README.md)** The new strategy compares two mechanisms, checks the archived gradient measurements, and specifies the prediction and the realistic consequence a successor paper needs.
 
 **[Which draft received the oral recommendations?](inheritance/README.md)** Both advisers called the saved expanded training draft D a clear oral in the earlier strategy round. The new direction reviews address the teacher transfer experiments. The blind ratings remain unchanged.

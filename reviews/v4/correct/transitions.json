@@ -1,0 +1,572 @@
+{
+  "meaning": "Rows are free grade pairs. Columns are grade pairs after exchange at j (proposal) or j+1 (after). Bits give the two original display grades in stored order. 1 is success.",
+  "response_status_by_panel": {
+    "apps_o37": {
+      "after": {
+        "crashed": 16,
+        "returned": 2288
+      },
+      "free": {
+        "crashed": 39,
+        "returned": 2265
+      },
+      "proposal": {
+        "crashed": 43,
+        "returned": 2261
+      }
+    },
+    "apps_qwen3": {
+      "after": {
+        "crashed": 21,
+        "returned": 2283
+      },
+      "free": {
+        "crashed": 52,
+        "returned": 2252
+      },
+      "proposal": {
+        "crashed": 56,
+        "returned": 2248
+      }
+    },
+    "bird_o37": {
+      "after": {
+        "invalid": 3294,
+        "limit": 19,
+        "missing": 6,
+        "ok": 2201
+      },
+      "free": {
+        "invalid": 1466,
+        "limit": 38,
+        "ok": 4016
+      },
+      "proposal": {
+        "invalid": 1463,
+        "limit": 39,
+        "ok": 4018
+      }
+    },
+    "bird_qwen3": {
+      "after": {
+        "invalid": 1629,
+        "limit": 4,
+        "missing": 1,
+        "ok": 3886
+      },
+      "free": {
+        "invalid": 603,
+        "limit": 30,
+        "ok": 4887
+      },
+      "proposal": {
+        "invalid": 601,
+        "limit": 33,
+        "ok": 4886
+      }
+    },
+    "spider_o37": {
+      "after": {
+        "constant": 1,
+        "invalid": 2036,
+        "missing": 11,
+        "ok": 1612
+      },
+      "free": {
+        "invalid": 716,
+        "missing": 9,
+        "ok": 2935
+      },
+      "proposal": {
+        "invalid": 714,
+        "missing": 9,
+        "ok": 2937
+      }
+    },
+    "spider_qwen3": {
+      "after": {
+        "invalid": 1287,
+        "missing": 2,
+        "ok": 2371
+      },
+      "free": {
+        "invalid": 386,
+        "ok": 3274
+      },
+      "proposal": {
+        "invalid": 386,
+        "ok": 3274
+      }
+    }
+  },
+  "states": [
+    "00",
+    "01",
+    "10",
+    "11"
+  ],
+  "transitions": {
+    "apps_o37": {
+      "after": {
+        "matrix": [
+          [
+            137,
+            0,
+            0,
+            0
+          ],
+          [
+            195,
+            194,
+            18,
+            3
+          ],
+          [
+            198,
+            10,
+            147,
+            7
+          ],
+          [
+            2,
+            2,
+            0,
+            239
+          ]
+        ],
+        "n": 1152,
+        "one_grade_changed": 405,
+        "swaps": 28,
+        "unequal": 772
+      },
+      "proposal": {
+        "matrix": [
+          [
+            135,
+            1,
+            1,
+            0
+          ],
+          [
+            9,
+            3,
+            392,
+            6
+          ],
+          [
+            14,
+            338,
+            6,
+            4
+          ],
+          [
+            0,
+            4,
+            2,
+            237
+          ]
+        ],
+        "n": 1152,
+        "one_grade_changed": 41,
+        "swaps": 730,
+        "unequal": 772
+      }
+    },
+    "apps_qwen3": {
+      "after": {
+        "matrix": [
+          [
+            68,
+            0,
+            0,
+            0
+          ],
+          [
+            214,
+            164,
+            12,
+            10
+          ],
+          [
+            240,
+            15,
+            185,
+            10
+          ],
+          [
+            1,
+            0,
+            0,
+            233
+          ]
+        ],
+        "n": 1152,
+        "one_grade_changed": 474,
+        "swaps": 27,
+        "unequal": 850
+      },
+      "proposal": {
+        "matrix": [
+          [
+            67,
+            0,
+            1,
+            0
+          ],
+          [
+            4,
+            0,
+            394,
+            2
+          ],
+          [
+            10,
+            435,
+            0,
+            5
+          ],
+          [
+            0,
+            0,
+            1,
+            233
+          ]
+        ],
+        "n": 1152,
+        "one_grade_changed": 23,
+        "swaps": 829,
+        "unequal": 850
+      }
+    },
+    "bird_o37": {
+      "after": {
+        "matrix": [
+          [
+            183,
+            0,
+            0,
+            0
+          ],
+          [
+            786,
+            241,
+            38,
+            1
+          ],
+          [
+            654,
+            55,
+            227,
+            3
+          ],
+          [
+            7,
+            0,
+            1,
+            564
+          ]
+        ],
+        "n": 2760,
+        "one_grade_changed": 1445,
+        "swaps": 93,
+        "unequal": 2005
+      },
+      "proposal": {
+        "matrix": [
+          [
+            174,
+            3,
+            6,
+            0
+          ],
+          [
+            3,
+            2,
+            1055,
+            6
+          ],
+          [
+            6,
+            931,
+            0,
+            2
+          ],
+          [
+            0,
+            5,
+            3,
+            564
+          ]
+        ],
+        "n": 2760,
+        "one_grade_changed": 34,
+        "swaps": 1986,
+        "unequal": 2005
+      }
+    },
+    "bird_qwen3": {
+      "after": {
+        "matrix": [
+          [
+            97,
+            0,
+            0,
+            0
+          ],
+          [
+            369,
+            126,
+            38,
+            7
+          ],
+          [
+            366,
+            41,
+            138,
+            5
+          ],
+          [
+            0,
+            1,
+            0,
+            1572
+          ]
+        ],
+        "n": 2760,
+        "one_grade_changed": 748,
+        "swaps": 79,
+        "unequal": 1090
+      },
+      "proposal": {
+        "matrix": [
+          [
+            97,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            537,
+            1
+          ],
+          [
+            0,
+            548,
+            0,
+            2
+          ],
+          [
+            0,
+            3,
+            1,
+            1569
+          ]
+        ],
+        "n": 2760,
+        "one_grade_changed": 7,
+        "swaps": 1085,
+        "unequal": 1090
+      }
+    },
+    "pooled": {
+      "after": {
+        "matrix": [
+          [
+            710,
+            0,
+            0,
+            0
+          ],
+          [
+            2295,
+            1005,
+            160,
+            35
+          ],
+          [
+            2229,
+            197,
+            1039,
+            42
+          ],
+          [
+            15,
+            3,
+            2,
+            3752
+          ]
+        ],
+        "n": 11484,
+        "one_grade_changed": 4606,
+        "swaps": 357,
+        "unequal": 7002
+      },
+      "proposal": {
+        "matrix": [
+          [
+            696,
+            5,
+            9,
+            0
+          ],
+          [
+            16,
+            7,
+            3454,
+            18
+          ],
+          [
+            31,
+            3451,
+            7,
+            18
+          ],
+          [
+            0,
+            14,
+            9,
+            3749
+          ]
+        ],
+        "n": 11484,
+        "one_grade_changed": 120,
+        "swaps": 6905,
+        "unequal": 7002
+      }
+    },
+    "spider_o37": {
+      "after": {
+        "matrix": [
+          [
+            142,
+            0,
+            0,
+            0
+          ],
+          [
+            446,
+            179,
+            26,
+            2
+          ],
+          [
+            439,
+            43,
+            182,
+            6
+          ],
+          [
+            3,
+            0,
+            1,
+            361
+          ]
+        ],
+        "n": 1830,
+        "one_grade_changed": 894,
+        "swaps": 69,
+        "unequal": 1323
+      },
+      "proposal": {
+        "matrix": [
+          [
+            140,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            650,
+            3
+          ],
+          [
+            1,
+            663,
+            1,
+            5
+          ],
+          [
+            0,
+            2,
+            2,
+            361
+          ]
+        ],
+        "n": 1830,
+        "one_grade_changed": 15,
+        "swaps": 1313,
+        "unequal": 1323
+      }
+    },
+    "spider_qwen3": {
+      "after": {
+        "matrix": [
+          [
+            83,
+            0,
+            0,
+            0
+          ],
+          [
+            285,
+            101,
+            28,
+            12
+          ],
+          [
+            332,
+            33,
+            160,
+            11
+          ],
+          [
+            2,
+            0,
+            0,
+            783
+          ]
+        ],
+        "n": 1830,
+        "one_grade_changed": 640,
+        "swaps": 61,
+        "unequal": 962
+      },
+      "proposal": {
+        "matrix": [
+          [
+            83,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            426,
+            0
+          ],
+          [
+            0,
+            536,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            785
+          ]
+        ],
+        "n": 1830,
+        "one_grade_changed": 0,
+        "swaps": 962,
+        "unequal": 962
+      }
+    }
+  }
+}

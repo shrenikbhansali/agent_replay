@@ -1,7 +1,7 @@
 
 # What was actually reviewed?
 
-**29 December 2026.** A score belongs to the exact frozen packet. Each entry below is from a fresh simulated ACL review with replacement instructions. Scores give the reader's overall recommendation on a five-point scale. They are neither votes by a committee nor estimated probabilities of an award. The linked PDF at a commit shows the contents. The review packet used anonymous numbering. [Procedures, including which supplementary materials each session saw](README.md).
+**Updated 1 January 2027 UTC.** A score belongs to the exact frozen packet. Each entry below is from a fresh simulated ACL review with replacement instructions. Scores give the reader's overall recommendation on a five-point scale. They are neither votes by a committee nor estimated probabilities of an award. The linked PDF at a commit shows the contents. The review packet used anonymous numbering. [Procedures, including which supplementary materials each session saw](README.md).
 
 | Line of work | Paper at review | Codex | Claude Opus 5.5 High | Main question |
 |---|---|---:|---:|---|
@@ -17,6 +17,9 @@
 | Training, shorter revision with new experiments | [How Position Bias Survives Two Rounds of Verified Distillation](https://github.com/shrenikbhansali/agent_replay/blob/7146129ffc3d250873ba6b95a15742eb6466d378/paper/relay/anonymous.pdf) · [packet](relay/manifest.json) | [4](relay/codex-initial.md) | [3](relay/claude-initial.md) | Can acceptance itself transfer a preference, and what does a new shuffle protect? |
 | Training, expanded original | [One Token of Training Credit](extensions/training/anonymous.pdf) · [packet](extensions/training/manifest.json) | [4](extensions/training/codex-initial.md) | [3.5](extensions/training/claude-initial.md) | Can the same decision govern a computed answer and be transmitted through verified teaching? |
 | Evaluation, expanded original | [Every Ranking from the Same Answers](extensions/ranking/anonymous.pdf) · [packet](extensions/ranking/manifest.json) | [4](extensions/ranking/codex-initial.md) | [3.5](extensions/ranking/claude-initial.md) | When do different comparisons change the model selected and the answers people receive? |
+| Training, verified demonstrations | [What Do Models Learn When Every Demonstration Is Correct?](correct/anonymous.pdf) · [packet](correct/manifest.json) | [4](correct/blind-codex.md) | [3](correct/blind-claude.md) | Can the context of a correct answer predict later mistakes, even when only one proposal passes? |
+
+[Historical comparison of E and D](correct/README.md) covers the previous archive in separate sessions. Its scores are excluded from this table. The working copy of E corrects the domain breakdown of the four-flip event. The row above refers to the original PDF.
 
 [Expanded manuscripts, first-read comparison and separate checks](extensions/README.md). Both match the overall scores of the respective originals. Neither reaches 4 from both readers.
 

@@ -2,7 +2,7 @@
 
 [Reading PDF](correct.pdf) · [Anonymous PDF with line numbers](review.pdf) · [LaTeX](correct.tex) · [Frozen submission candidate](../safe-submission/README.md)
 
-This is a new Paper 1 manuscript. The main argument concludes on page 8, with limitations beginning on that page. References begin on page 9 and appendices on page 11. The 22 pages contain three figures and 29 tables. The new draft has no blind review score and has not replaced the frozen submission candidate.
+This is a new Paper 1 manuscript. The main argument concludes on page 8, with limitations beginning on that page. References begin on page 9 and appendices on page 11. The 22 pages contain three figures and 29 tables. The [blind and historical reviews](../../reviews/v4/correct/README.md) apply to the [archived anonymous manuscript](../../reviews/v4/correct/anonymous.pdf). This reading copy corrects one sentence in Section 2. Table 1 counts 1,998 SQL and 108 APPS switches. The 1,764 SQL and 90 APPS exact-copy switches are a subset. Neither aggregate nor any experiment changed. This draft has not replaced the frozen submission candidate.
 
 ## What changed
 

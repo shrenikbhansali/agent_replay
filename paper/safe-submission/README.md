@@ -17,6 +17,8 @@ Keep experimental drafts separate. To change the submission choice, record the n
 
 The [blind first reads](../../reviews/v4/extensions/README.md) gave D **4/5 from Codex and 3.5/5 from Claude**. Both [ranked it first among four drafts](../../reviews/v4/comparison/README.md). In the subsequent strategy round, [Claude](../../reviews/v4/outstanding/claude.md#0-bottom-line) and [Codex](../../reviews/v4/outstanding/codex.md#what-already-makes-d-a-clear-oral) each called it a **clear oral**. Neither recommended Outstanding Paper. The [later reviews of new experiments](../../reviews/v4/inheritance/README.md) left the manuscript and its blind scores unchanged.
 
+**1 January 2027 UTC.** [Draft E and the historical comparison](../../reviews/v4/correct/README.md) leave D in place. E received blind overall scores of 4 from Codex and 3 from Claude. Codex preferred E in the historical comparison and Claude preferred D. Neither recommended an Outstanding Paper nomination. The frozen files and tag are unchanged.
+
 ## Frozen files and recovery
 
 The annotated Git tag [`safe-submission`](https://github.com/shrenikbhansali/agent_replay/tree/safe-submission) points to `64feab97decdc3bf5b275108d692cdf30f954a25`, immediately before the new campaign. The tag includes the other drafts, evidence and reviews.

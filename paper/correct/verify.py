@@ -67,6 +67,20 @@ def check_reports():
         ]
 
     headings = rows("heading")
+    switches = (ROOT / "paper/branch/tables/hd_switch.tex").read_text().splitlines()
+    counts = [[0, 0], [0, 0]]
+    assert len(headings) == len(switches) == 6
+    for main, raw in zip(headings, switches, strict=True):
+        panel = raw.split("&")
+        assert main[0] == panel[0] and int(main[4]) == int(panel[2])
+        bucket = counts[int("APPS" in main[0])]
+        bucket[0] += int(panel[2])
+        bucket[1] += int(panel[5])
+    assert counts == [[1998, 1764], [108, 90]]
+    assert sum(n for _, n in counts) == 1854
+    opening = (HERE / "opening.tex").read_text()
+    assert "1,998 of 4,590 SQL comparisons and 108 of 1,152 on APPS" in opening
+    assert "1,854 of these successes (1,764 SQL and 90 APPS)" in opening
     assert [sum(int(r[k]) for r in headings) for k in (4, 5)] == [2106, 0]
     assert 3 * sum(int(r[1]) for r in rows("main")) == 5742
     swaps = [r[-1].split("/") for r in rows("exchange")]

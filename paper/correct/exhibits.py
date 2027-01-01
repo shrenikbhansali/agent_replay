@@ -55,6 +55,7 @@ for name in (
     "events",
 ):
     (T / (name + ".tex")).write_text(read(f"paper/branch/tables/{name}.tex"))
+read("paper/branch/tables/hd_switch.tex")
 paired = json.loads(read("paper/correct/paired.json"))
 repeat = json.loads(read("paper/correct/repeat.json"))
 
