@@ -264,6 +264,56 @@ def graph():
                 120,
             )
         )
+    # Post hoc first-line analysis has no edges back into the original studies.
+    line_card = add(
+        node(
+            "line-input",
+            ANCHOR / "lines.json",
+            ["sign-check"],
+            ["python3", "-m", "v4.signed_line", "prepare"],
+            55,
+        )
+    )
+    per_panel = defaultdict(list)
+    first = {}
+
+    def line_eval(r, src, arm, seed, parent):
+        ident = [r, src, arm, seed]
+        name = "-".join(ident)
+        parents = [line_card, parent]
+        if r in first:
+            parents.append(first[r])
+        tag = add(
+            node(
+                "line-" + name,
+                WORK / "line" / name / "complete.json",
+                parents,
+                ["python3", "-m", "v4.signed_line", "apply", *ident],
+                58,
+                "h100" if r == "o37" else "h200",
+            )
+        )
+        first.setdefault(r, tag)
+        per_panel[r, src].append(tag)
+
+    for i, src, r, name, ident, done, device in samples:
+        parent = ("sign-fit-" if i < 3 else "sign-test-") + name
+        line_eval(*ident, parent)
+    for r in READERS:
+        for i in range(270301, 270311):
+            for arm in ("o332", "ms24", "fair"):
+                line_eval(r, "matched", arm, str(i), f"sign-matched-{r}-{arm}-{i}")
+    assert sum(map(len, per_panel.values())) == 440
+    for (r, src), tags in per_panel.items():
+        add(
+            node(
+                f"line-grade-{r}-{src}",
+                WORK / "line" / f"{r}-{src}.json",
+                tags,
+                ["python3", "-m", "v4.signed_line", "report", r, src],
+                150,
+            )
+        )
     return specs
 
 
@@ -428,6 +478,8 @@ def dispatch(step=None):
             if tag.startswith("sign-cue-") and tag.endswith("-0"):
                 return 2
             if tag.startswith("sign-cue-") and tag.endswith("-270201"):
+                return 3
+            if tag.startswith("sign-line-") and tag.endswith("-270201"):
                 return 3
             if tag.startswith("sign-matched-") and tag.endswith("-270301"):
                 return 3
