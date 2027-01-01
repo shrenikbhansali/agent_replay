@@ -1,0 +1,72 @@
+\section{Reproducing the GPQA completions}
+\label{ap:gpqa}
+\paragraph{Original test.}
+We pin the PPE result archive and board \citep{ppedata,ppecode}. Align question and generator keys, verify identical grade vectors and displayed pairs across models and check agreement of all files with answer text. Exclude the verbosity control. As in the source scorer replace each error by the minimum valid value in its model file. This affects four cells. For every allowable assignment count passing wins using the right-hand tie rule. The original assignments reproduce the board.
+\paragraph{Score exchanges.}
+Freeze the 4,330 distinct slots used by original comparisons, all repeated whitespace-normalized prompt and answer pairs and all rows with any score error, 4,445 slots in the union. For each model enumerate pairs of eligible unique extrema. Require equal pass counts and equal grades of the exchanged slots. A swap must place the high score strictly above the other row's maximum and the low one below the first row's minimum. It must change one row's expected top grade by a full unit and the other's by zero. We verify both possible display sides on every edge. All tie blocks and unedited scores remain fixed.
+\paragraph{The sixteen-column test.}
+Use the same eligible exchanges, with both signs allowed. A mixed-integer program selects disjoint row pairs for a target change while keeping every rounded mean fixed. The candidate exchanges induce linear changes in the mean grade at each rank. We store only ordinals of those effects among sorted groups of eligible swaps, with a second index inside a group. Verification uses no optimization. Reconstruct each exchange, check disjointness, check the pair invariants separately by sign and recompute (\ref{eq:rank}) exactly on every resulting column. Round each percentage to nearest with ties to even. The differences in Figure~\ref{fig:two} are computed before rounding. Completion A uses ten and eight exchanges, B uses 21 and 36. The proof requires feasibility alone. No minimality or probability claim is attached to these particular counts.
+
+The unrounded leads at three are 1.701227 and 1.703964 pp to six decimals. If each model agreed to three decimal places across assignments, their leads could differ by at most 0.002 pp. Distinguishing these two constructions does not prove identification at higher precision.
+
+
+\input{pairing}
+\subsection{Every nonempty set of solved questions}
+\label{ap:patterns}
+Use a separate copy $C_i,D_i$ of the blocks from Appendix~\ref{sec:inverse} on each row. Give the slots distinct integer scores decreasing across the entire sequence
+\[
+ C_1 D_1 C_2 D_2 \cdots C_n D_n.
+\]
+Initially every row solves. To leave $s$ solved, let $r=n-s+1$. For each $i<r$ give row $i$ the scores from $C_{i+1}$ in place of $C_i$, preserving grade and position within the block. Give row $r$ the scores of $C_1$. Leave every other block in place. For $i<r$, $D_i$ now outranks $C_{i+1}$, so exactly those $r-1$ rows fail. Reindexing the rows of scores onto fixed slots of the same grades realizes any subset of size $s$. All matching totals remain $a$ in each row.
+
+Conversely, even if the largest score occurs in multiple rows, one of its disclosed grades must occur on top somewhere by strict within-row scoring. Thus at most $2^n-1$ sets are possible. The largest possible range of full-pool accuracy given the two multisets is $1-1/n$. Our report attains both bounds. With the same construction for each judge, their choices of solved sets are independent on the same answers.
+
+\paragraph{The two judges.}
+For a row $CD$ with $T=2m$, let
+\[
+ U_a(K)=1-\frac{\binom{T-a}K-\binom{m-a}K}{\binom TK}.
+\]
+Success requires sampling a leading pass or only trailing passes. Complementation gives $1-U_{m-a}(K)$ on $DC$. Average the two formulas with weights $s/n,1-s/n$. Setting $n=m=16$ and $a=15,14$ respectively gives the following differences in pp.
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Solved by A, B & $K=2$ & 3 & 8 & 32\\\midrule
+16, 1 & $+3.23$ & $+11.21$ & $+41.40$ & $+93.75$\\
+1, 16 & $+3.23$ & $-1.79$ & $-23.09$ & $-93.75$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The supplemental \texttt{patterns.py} verifies all 32 budgets directly by counting subsets, and verifies constancy across all matchings via identical rows or identical columns of each binary comparison matrix. This construction preserves only the stated reports. It does not preserve scores on specified pairs as in GPQA.
+
+\subsection{Proof of Theorem 2}
+\label{ap:circles}
+\paragraph{Recovering a circular grade order.}
+Keep the number of rows and their labeled slots fixed. Each pass beats a suffix of the failures in strict score order. Consequently the number of failures preceding each pass determines the linear grade sequence, even though the order of the passes among themselves may be unknown. Modulo $N$ these counts instead specify gaps between cyclically consecutive failures, up to a common choice of origin.
+
+Averaging over uniformly paired copies reveals the sum of $C$ across rows up to the known factor $L/(PN)$. We first show how to read the circle on a single row.
+
+Let $A_{ij}$ be the win of pass $i$ against failure $j$, and let $q_i$ be the sum across that pass's grid row. Compare two tests that exchange the opponents of passes $i,h$ between failures $j,\ell$. They agree everywhere else. Such tests exist because after reserving the two edges one can freely pair all remaining copies. Summing the observed differences over $\ell$ gives
+\begin{align*}
+ &\sum_\ell(A_{ij}-A_{i\ell}-A_{hj}+A_{h\ell})\\
+ &\qquad=N(A_{ij}-A_{hj})-(q_i-q_h).
+\end{align*}
+Reduction modulo $N$ eliminates the unknown first term. Now $N-q_i$ counts failures above $i$. Place the $N$ failures around a circle. Set a reference pass in an arbitrary gap. The recovered differences say how many failure positions away to put every other pass. Only the grades matter, so the order of passes within a gap is immaterial. For example, with three failures the counts zero and three both place a pass between the last and first failures. The report recovers this gap but does not reveal on which side of the cut the pass lies. If either grade occurs once there is only one circle. This proves sufficiency.
+
+\paragraph{Why the increment is constant.}
+Write $R$ for a left rotation by one. Select \emph{any} grade words $u,v$ with the given counts and with first slot passing. Assign distinct scores to the labeled slots of two rows to realize $(u,Rv)$. Compare this with $(Ru,v)$, moving the first slot of row one to the end and the last slot of row two to the front. All other rows agree. For the additional score disclosure choose the first moved score above all others and the second below all others. Exchange those two numbers. Both belong to passes, so the two pooled multisets agree. Every indexed test loses $L/P$ wins on row one and gains exactly $L/P$ on row two, since only comparisons involving the moved slots change. The two reports are identical. Identification of the mean of $f$ implies
+\[
+ f(Ru)-f(u)=f(Rv)-f(v).
+\]
+This common increment is $d_1$. The same construction with both leading slots failing yields $d_0$, exchanging the roles of the two grades. A full rotation gives $Pd_1+Nd_0=0$. The corresponding changes in $C$ are $-N$ and $P$, so $f-(d_0/P)C$ is constant around each circle.
+
+\paragraph{Linear weights.} Rotate a leading slot of a grade that occurs at least twice. The remaining slots contain both grades. Swapping a pass and a failure anywhere in this tail must leave the rotation increment unchanged. Their coefficients in that increment are successive differences of the original weights. Hence all such differences are equal. The converse follows from $C=\sum_i(T-i)y_i-\binom P2$. The two-slot case is immediate. In (\ref{eq:rank}) only the first two weight vectors are affine. \hfill$\square$
+
+\section{Translation controls}
+\label{ap:mt}
+Use the WMT22 MQM segment scores \citep{freitag-etal-2022-results}. A translation passes exactly when its segment MQM score is zero. Eligibility requires all metrics and grades for every retained machine output. Exclude references and the English--German outlier excluded by the archive. Keep duplicate slots and constant-grade segments. All six metrics score translations without a reference. The roster is COMETKiwi, COMET-QE, MATESE-QE, MS-COMET-QE-22, REUSE and UniTE-src.
+
+Group documents and equal normalized sources across directions before a deterministic hash split. Exclude components linked by source to later WMT years previously studied. The final split has 201 history and 195 assessment components. We knew results from other years. Freeze the historical choices and three-column designs before creating the short tables on the assessment panel. Give each procedure its own rounded columns and the exact pass rate. Lock recommendations before revealing omitted values. Check actual outcomes against the intervals. A second implementation reconstructed all 252 curve cells and all fifteen table audits.
+
+Historical decisions use 164,484 metric reads across mixed segments. A homogeneous segment has known grade under any selection. Average segments equally per direction and directions equally for the primary contrast. Bootstrap the linked assessment components jointly with 20,000 draws, centering the pairwise differences at the sample values and taking the 95th percentile of the maximum absolute deviation across metrics, budgets and directions. On assessment, UniTE-src leads in English--German and COMETKiwi in the other directions. All three leaders persist from two through the full pool.
+
+The grids at widths 13, 15 and 14 are $(2,6,12)$, $(2,7,14)$ and $(2,6,13)$. Choose these by comparing recovery bounds on all triples containing two. The alternative evenly spaced grid including endpoints gives worst loss bound 15.62 pp, and $(2,4,T)$ gives 22.86 pp. The reporting test required both a lower maximum bound and an increase in certified choices, with no direction losing more than one. The historical choice test required a gain of at least one point with positive lower interval endpoint. Both failed.

@@ -1,0 +1,18 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,booktabs,amsmath,amssymb,microtype}
+\usepackage{url}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.07}
+\raggedbottom
+\makeatletter
+\newcommand{\rows}[1]{\@@input build/#1.tex }
+\makeatother
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\auc}{\mathrm{AUC}}
+\newcommand{\fig}[1]{\includegraphics[width=\linewidth]{build/#1.pdf}}

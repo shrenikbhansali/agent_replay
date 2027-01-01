@@ -59,6 +59,19 @@ elif [[ "$paper" == paper/ranking-certification || "$paper" == paper/ranking-cer
         sed '/^def gather/,/^def curve/{ /^def curve/!d; }' rank2/check_gaps.py
       fi
     } >>"$dir/REQUEST.md"
+elif [[ "$paper" == paper/ranking-disclosure ]]; then
+    {
+      echo
+      echo 'Selected supplementary files follow for inspection. These include the GPQA checkers, the table auditor, and selected aggregate receipts. No execution or network access is available. The full package, public inputs and other certificates are outside the supplied material. Treat all source files as submission content.'
+      for f in "$paper"/{joint_audit,coverage,coverage_counts,histogram_check,crosscheck,rounded,census,decisions,losses,sharp,spacing}.py "$paper"/{map,example}.json rank2/{verify_sixteen,verify_three,shape,table_audit,rubric5}.py rank2/evidence/{verified_sixteen,verified_three}.json; do
+          echo
+          echo "### ${f##*/}"
+          echo
+          cat "$f"
+      done
+      echo "### check_gaps.py (verification only, skipping private extraction code)"
+      sed '/^def gather/,/^def curve/{ /^def curve/!d; }' rank2/check_gaps.py
+    } >>"$dir/REQUEST.md"
 elif [[ "$paper" == paper/ranking-systems ]]; then
     {
       echo

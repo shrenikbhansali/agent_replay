@@ -1,0 +1,174 @@
+\section{Data and empirical protocol}
+\label{ap:data}
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Panel & Rows & Clusters & Slots & Judges & Crossings & Loss by $F_2$ & Loss by AUC\\
+\midrule
+\rows{panels}
+\bottomrule
+\end{tabular}
+\caption{Archive census. Crossing counts are for unordered judge pairs showing each strict direction somewhere among the integer budgets. Losses are the largest gap to the leading judge over budgets $2,\ldots,T$, in pp. Tied leaders share probability equally. AUC here averages within-question AUC over mixed rows. No original leaderboard is assumed to use these particular summaries.}
+\label{tab:panels}
+\end{table*}
+
+\paragraph{PPE.}
+For each of five tasks we use 13 scalar judges and the 32-answer pools in the pinned release \citep{ppeiclr,ppedata,ppecode}. We include MATH, MMLU-Pro, GPQA, MBPP+ and IFEval \citep{math,mmlupro,gpqa,mbpp,evalplus,ifeval}. For the census alone we exclude rows with recorded scoring errors across the input field and retain the archive's per-slot scores. The five sampled pairs in a PPE file can touch at most ten of the 32 slots. Consequently even a complete reconstruction of that file is a different disclosure from Theorem~2. The GPQA rematching check uses the original file protocol including error handling.
+
+\paragraph{AceMath.}
+Our four panels are College Math, English GaoKao 2023, Minerva Math and OlympiadBench \citep{acedata,gaokao,minerva,olympiadbench}. Each problem pools 64 solutions from eight generators. No verified slot-to-generator mapping is assumed. We retain the two archived AceMath judges at 7B and 72B. We score the same answers using Skywork Reward V2 Qwen3 1.7B and Llama 3.2 1B \citep{skywork,skyq17,skyl1}. We use native chat formatting, bfloat16 inference and the scalar head at the last nonpadding token. We check the 8,192-token ceiling and audit batched scoring against single-example inference. Historical scorer truncation cannot be excluded.
+
+\paragraph{GSM8K and MATH.}
+The verifier release \citep{quantbon,quantdata,quantrepo} provides aligned bfloat16 scores, four seeds of eight slots per question and archived grades. We retain the supplied scalar, the minimum over step rewards for PRM. In the original Qwen2.5-1.5B setting we compare PRM, three sizes of Skywork (1.7B, 4B, 8B), its Llama 8B variant and Tulu 8B. The panels are GSM8K \citep{gsm8k} and a deduplicated MATH test and MATH500 union. M1 adds Skywork Llama and Tulu to the two judges in M7. M7 changes the generator, question sample and token cap together. Its generator shares a model lineage with PRM. The paired Llama panels use PRM and Skywork 4B on held-out IDs from the earlier split with a different prompting protocol. These small panels overlap earlier questions by design.
+
+\paragraph{RewardBench 2.}
+For RB2 \citep{rewardbench2,rb2data,rb2results} we retain ordinary four-answer items with one designated positive and common coverage for 17 scalar judges, excluding the ties subset. Success means retrieving the reference, a narrower interpretation than mathematical correctness. Judge families include OffsetBias, WorldPM, Skywork, InternLM2 and QRM.
+
+\paragraph{Screen and splits.}
+Outside PPE use the first scalar for any repeated answer text within a question. Keep every slot, check that repeated labels agree and exclude incomplete rows across a field. To separate questions, normalize strings with Unicode NFKC, case folding and collapsed spaces. Link matching strings and pairs with at least 85\% containment of the smaller set of token four-grams. Use equality of gram sets below five distinct grams. Form connected components, remove those linked to PPE and select one hashed representative per eligible component in an ordered enrollment. Split the original panels within each source into approximately 20\% pilot, 40\% selection and 40\% deployment by deterministic hashes. Table~\ref{tab:panels} uses deployment rows for these panels, also for the four-task transfer. The transfer predictions concerned loss below one point on each task, and a common sign certificate on at least 80\% of its judge pairs. Across the four panels the sign certificate held for 29 of 33 pairs, with 5/6 on GaoKao, 5/6 on Minerva, 6/6 on OlympiadBench and 13/15 on MATH extra. The former failed on GaoKao.
+
+For M1 and M7 require no link to any prior question including exclusions. Resolve overlap between settings by a separate hash. This retains 1,000 of 1,060 and 733 of 1,000 respectively. All enrolled rows had usable aligned scores. No pilot subset was used to tune the grids. We use two halves in salted hash order for the sensitivity and cost exercises. Text screening can merge similar questions and miss paraphrases. No claim of lack of training-set contamination follows.
+
+\paragraph{Uncertainty.}
+For the census take 4,096 paired bootstrap draws per panel. Resample question clusters within strata, keeping all associated candidate slots and judges together. In PPE a repeated prompt can have several generator rows. Compute the 95th percentile of the maximum absolute centered change in any pairwise gap across all budgets within a panel. A reversal clears this band if the gap exceeds its width in each direction somewhere. For comparison with single-judge recovery radii use the maximum absolute centered change in a judge's accuracy over budgets and judges. These are different uncertainty scales. We report no confidence statement simultaneous over panels.
+
+\paragraph{Paired reporting audit.}
+\label{ap:gaps}
+\textbf{Why the short-table count is sharp.}
+We withhold everything except $T$, exact $F_1$ and rounded columns. In particular the reader is not given the row count, individual pass counts, prompt band or identities. The LP has rational endpoints. To respect literal ties-to-even rounding, take any rational convex combination with a positive, arbitrarily small weight on the archived profile. Each reported value now lies inside its cell or on an endpoint already rounded to that cell. Hence the closed-interval optimum is the exact supremum. Any strict loss below it can be exceeded. Apply the common $u$ construction (Appendix~\ref{ap:partial}) to these profiles for every judge. With a fixed histogram the convex combination still obeys all capacity inequalities. Use Theorem~1 instead. Even multiple alternative rankings can share the same synthetic questions by taking the union of their breakpoints. There is no claim that these questions match the archive.
+
+\paragraph{Counting decisions.}
+Compute $r=\min_j(\max_{i\ne j} U_i-L_j)$. For $r<0$ a strict winner follows. For $r>0$ every choice can lose. None of our 515 cases has $r=0$. Of the 264 positive cases, 260 exceed 0.1 pp and 183 exceed 1 pp. Of 242 common omissions under Powers and Design, the counts above 0.1 pp are 103 and 46. At 25 on IFEval the infimum of loss guarantees is 7.13896 pp to five decimals. The 7B and 20B endpoints in the main text are limiting values. For the short table we find 244 omissions with no certificate and $g\le b$, 20 with no certificate and $g>b$, 213 with a certificate and $g\le b$, and 38 with a certificate and $g>b$.
+
+The interpolation count uses integer comparisons. For adjacent powers $a,2a$ let $d,e$ be the displayed winner-minus-rival differences at these powers in units of 0.01 pp, using the actual winner at $K$ between them. The signs of linear and log-linear interpolation are respectively the signs of $(2a-K)d+(K-a)e$ and $2^d(K/a)^{e-d}-1$. Both are strictly positive against every rival at each omission. Verify the interpolation signs and all per-judge primal and dual witnesses with \texttt{sharp.py}.
+
+\paragraph{Prompt bands.}
+For a retrospective count, use the census rows in Table~\ref{tab:panels}. Keep the single pass rate exact. Allow half a unit of rounding in percentages printed to two decimals. For each model and budget use the unrestricted bounds of Section~\ref{sec:reader}. If the leader in the full data is $j$, write $g$ for its measured advantage and $l=L_j-\max_{i\ne j} U_i$ for the guaranteed lead. Use the same panel-wide paired half-width $b$ for every report. On an event where all pair differences are estimated to within $b$, the corresponding population lead is at least $l-b$. The bootstrap approximates this event under prompt resampling. It cannot address a change in the generator or task. The width is additional information from the full archive. A reader cannot compute it from the rounded table alone.
+
+In this appendix we write $l$ for $\ell$. For 32 slots compare $2,4,8,16,32$ with $2,5,10,20,30$ on their 22 common omissions. The two grid columns count sizes with $l>b$. Appendix~\ref{ap:masked} counts losses bounded by 0.1 pp. Here even a possible tie precludes a strict certificate. The remaining eight 32-slot panels give zeros on both grids. No confidence level is asserted over different panels. These counts were formed after seeing the results, using the saved interval endpoints and paired bands. This analysis is distinct from the prespecified masked tests.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+ & $g>b$ & Powers & Design\\\midrule
+M1 & 16 & 1 & 6\\
+M7 & 18 & 0 & 5\\
+L-G & 17 & 1 & 4\\\bottomrule
+\end{tabular}
+\end{center}
+Across all 515 powers-of-two omissions, subtract the runner-up's interval from the winner's. The median half-width is 2.34 pp. It exceeds $b$ in 73 cases. This width concerns the top two actual judges. The strict winner check considers every rival. For comparison, across 120 individual profiles the median largest half-width over budgets is 3.94 pp. Only eight exceed the panel's simultaneous individual-accuracy band (median 6.08 pp). These are different comparisons.
+
+
+For the three-way comparison in Section~\ref{sec:design}, the four panels in Table~\ref{tab:certification} have archived intervals for all three layouts. The following counts use the saved outward bounds without requiring sharpness for Even. The primary masked comparison remains the prespecified 0.1 pp tolerance over all 31 sizes. Here we count strict certificates among the 20 shared omissions on each panel.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+ & Powers & Even & Design\\\midrule
+M1 & 11 & 17 & 18\\
+M7 & 11 & 17 & 18\\
+L-G & 20 & 19 & 20\\
+L-M & 12 & 17 & 19\\\midrule
+Strict & 54 & 70 & 75\\
+Strict with $g>b$ & 29 & 45 & 45\\
+$l>b$ & 2 & 34 & 15\\\bottomrule
+\end{tabular}
+\end{center}
+Design gains 24 and loses three relative to Powers. It gains five and loses none relative to Even on this strict criterion. None of these counts measures an improvement in realized accuracy.
+
+For directional gap growth use percentile intervals from 4,096 prompt resamples. The full-panel AUC and $F_{32}$ contrasts use 8,192 prompt resamples. The separate matched-cost contrasts in Table~\ref{tab:matched} use 1,024 as detailed below. Exact crossing counts use integer numerators with common multiples of tie sizes and binomial denominators. One sufficient check for a weak ordering at all budgets is that the rank-grade differences summed cumulatively twice have one sign, by summation by parts. With equal total grades, $w_K$ is nonincreasing and convex. This check accounts for 517 of 525 stable pairs. A failure of the check alone cannot diagnose crossing.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llrrrr}
+\toprule
+ & Grid & Bound & Mid & Lin & Log\\
+\midrule
+\rows{accuracy}
+\bottomrule
+\end{tabular}
+\caption{Largest recommended loss bound across all budgets and mean absolute reconstruction error over all judges and $K=2,\ldots,32$, in pp. Mid uses interval midpoints. Lin and Log interpolate in budget and log budget, constant beyond the last supplied value.}
+\label{tab:accuracy}
+\end{table}
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+& Cap & AUC & $F_2$ & $F_8$ & $F_{32}$ & Pair & Cross & Stop & Stop8 & Pair SH & Stop SH\\
+\midrule
+\rows{matched}
+\bottomrule
+\end{tabular}
+\caption{Exploratory two-fold selection. Mean held-out best-of-32 accuracy (\%). Multiply cap by four on M1 and two on M7. The first four summary rules share the exact same reads. The remaining methods can spend the cap on more questions. Methods can exhaust available questions below the cap.}
+\label{tab:matched}
+\end{table*}
+
+\section{Masked comparisons}\label{ap:masked}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Panel & First & Powers & Even & Design & Ten\\
+\midrule
+\rows{decisions}
+\bottomrule
+\end{tabular}
+\caption{Decisions certified within 0.1 pp of optimal on masked tables, out of 31 including displayed columns. First uses $2$ through $6$. Even uses $2,10,17,24,32$. Powers uses $2,4,8,16,32$ and Design uses $2,5,10,20,30$. Ten uses the optimal ten locations (Appendix~\ref{ap:search}). All receive the pass fraction.}
+\label{tab:certification}
+\end{table}
+
+\begin{figure}[t]
+\fig{guarantees}
+\caption{Conservative loss bound on M1. Marks at the bottom indicate displayed sizes. The actual losses of both recommendations and of interpolation were zero.}
+\label{fig:bounds}
+\end{figure}
+
+\paragraph{MATH.}
+We specified a test before joining new panels from an existing archive \citep{quantbon,quantdata,quantrepo}. M1 and M7 have 1,000 and 733 separate questions, 32 answers generated by Qwen2.5-1.5B-Instruct and Qwen2.5-Math-7B respectively, and four and two judges. Both include PRM and Skywork 8B. Two smaller Llama panels reuse earlier GSM8K and MATH questions. We knew prior source results. We locked decisions from powers of two before opening omitted budgets. We fixed all five-column layouts in advance. We later proved that Design minimizes worst accuracy error with five columns.
+
+Changing $(2,4,8,16,32)$ to $(2,5,10,20,30)$ certifies more decisions on both new MATH panels, also within each half separately (Table~\ref{tab:certification}). Among the 22 sizes absent from \emph{both} tables, certified choices rise from 12 to 20 on M1 and from 12 to 21 on M7. At 25 on M1 the original table allows up to 3.25 pp loss. The new one certifies a winner (Figure~\ref{fig:bounds}). At three the original gives a smaller bound.
+
+\paragraph{Forecasts and misses.}
+The fixed five-column comparison was specified before we examined the new joined arrays. We committed the analysis locks to version control before revealing the missing entries. Table~\ref{tab:accuracy} shows the practical limits of each grid. In particular, interpolation on a log scale has lower mean error than intervals on M7. Separate predictions of individual orderings from the earlier source panel missed four of 186 judge-pair by budget comparisons on M1. The direction of the predicted PRM advantage growth transferred on both MATH panels. On the first and second halves separately, the number of certified decisions for the powers and designed grids changed from 20 to 29 and 15 to 27 on M1, and from 20 to 29 and 18 to 28 on M7.
+
+\paragraph{Sensitivity to grades.}
+We independently parse unambiguous scalar final answers on M1 where the reference is also scalar. A conservative comparison covers 16,815 of 32,000 slots, changing three grades. This does not establish correctness on the remainder. With unrestricted flips of individual prompt--text labels shared between judges, at least 55 flips are necessary to erase the observed $F_{32}$ lead. To check this, sort possible decreases in the contrast by the mass assigned to the text by each judge's tied top set and take the shortest prefix reaching the measured gap. Each flip changes this linear contrast independently. Giving PRM the worst and Skywork the best grades within their respective tied top sets still leaves over five points. In contrast eight label changes suffice to erase the AUC lead. Reweighting the mixed subset after such edits matters for this nonlinear statistic.
+
+
+
+\section{Evaluating under a call cap}
+\label{ap:cost}
+
+\paragraph{Exploratory comparison.}
+An exploratory split of a 1,000-question MATH panel (M1) gives an example with a consequence on other questions. For the same scored answers and a cap of 1,536 scalar reads per judge, choosing by within-question AUC yields 60.66\% held-out accuracy. Choosing by $F_2$ yields 61.87\% and by $F_{32}$ yields 63.88\%. Reweighting pairs alone gains 1.21 pp. These comparisons do not isolate causal mechanisms. The paired 95\% interval on the total gain is $[1.43,4.92]$ pp. On a second panel (M7) it is only 0.27 pp $[-0.50,1.48]$. Selection of examples is unadjusted. We selected the examples and contrasts after inspecting results.
+
+
+
+A call scores one question--text pair with one judge. Generation and grading are treated as given. On a mixed pool, the dense rules read all distinct texts for all active judges. Pure pools are skipped since they add the same grade to every judge. Use an independent random order of judges for exact ties. Read questions without replacement. Interrupt and discard an incomplete row upon hitting the cap. Pair reads one uniform pass and one uniform failure. Cross reads up to five of each without replacement, limited by the smaller class, and compares all cross pairs.
+
+Stop evaluates the full-pool winner by reading within each grade in random order, enough to rank a known winner above all entries of the other grade. If the grade maxima tie, integrate the top block. This is a special case of early termination for rank queries \citep{suitang}. Stop8 uses a uniform eight-slot subset and skips homogeneous subsets. Successive halving (SH) gives each stage the same total allowance, discards the bottom half rounded down and pools each survivor's history \citep{karnin2013,jamieson2016}. With two judges there is only one stage.
+
+For Table~\ref{tab:matched} average 8,192 virtual laboratories per direction, in eight independent banks of 48 permutations per question. The same random permutations underlie the compared policies. In each of 1,024 bootstrap draws resample questions separately within each half and reuse the drawn halves in both directions. Average 32 laboratories per direction per draw. Table~\ref{tab:matched} uses 95\% percentiles. At 1,536 calls times four judges, the bootstrap interval for changing AUC to $F_{32}$ is $[1.43,4.92]$ pp on M1. At 1,536 times two it is $[-0.50,1.48]$ on M7. At the lower cap of 384 times four on M1, both Stop and Pair exhaust the cap and Stop gains 2.37 pp, $[0.61,4.03]$. At the larger cap Pair can read every mixed question and uses only 2,956 calls on average on M1. Counting calls does not imply wall-time savings under GPU batching.
+
+\paragraph{An earlier prespecified trial.}
+Before the masked reporting study, we tested a direct evaluation with stopping against one mixed pair under SH at 192 calls times the judge count. The target was $K=8$ in College and GSM and $K=4$ in RB2. Selection used 1,044, 320 and 690 questions respectively, apart from the deployment samples. We used 32,768 simulated laboratories and 2,048 stratified bootstrap draws with 1,024 laboratories each, resampling selection and deployment separately. Signed gains in pp with three-panel adjusted 98.33\% intervals were $-0.255$ $[-0.548,-0.060]$, $-0.436$ $[-1.278,0.219]$ and $-0.106$ $[-0.821,0.092]$. The prospectively chosen one-point gain target was uninformative on the realized panels. Even an oracle could gain only 0.359, 0.902 and 0.137 points over the pair baseline. These null and negative results preclude a general recommendation to spend more scoring calls per question.
+
+\section{Reproduction guide}
+From the supplement root run
+\begin{center}
+\small\texttt{bash rank2/verify\_disclosure.sh}
+\end{center}
+to replay the checks offline. The two independent certificate verifiers in the paper folder use integer and rational arithmetic. Run \texttt{census.py} for all six disclosures, the panel figure and shape sensitivity, and \texttt{decisions.py} for requests and interpolation. The inputs to these checks are saved summaries. Bootstrap widths enter as estimates from the archive.
+
+Our anonymous supplement separates the checks that require only arithmetic from source reconstruction. Run \texttt{patterns.py} in the paper folder for the synthetic construction and \texttt{gaps.py} there for the paired counts from saved summaries. The main offline check runs from the package root with Python 3.10 or later.
+\begin{center}
+\small\texttt{python3 -B -m rank2.release\_check}
+\end{center}
+It requires no optimizer or third-party packages. The \texttt{--quick} option checks the four-row example in Appendix~\ref{ap:tiny}, the certificates for Table~\ref{tab:grid}, the rotation LP and aggregate edits. With no flag it also checks the published-table intervals and the conditional guarantees on the masked panels. Run \texttt{python3 -B joint\_audit.py example.json} in the paper folder for the M7 comparison. Delete the coverage field to see the reversal. To audit another table, the \texttt{table\_audit.py} command accepts either rounded percentages or explicit uncertainty intervals. Its example includes two certified winners and an abstention. A check of the compiled manuscript compares the extracted table rows to the saved results.
+
+\paragraph{What independent readers can verify.}
+For the location search the lower certificates encode the entire finite search space. For the two published tables they encode the extremal profiles and dual bounds. Readers can check the synthetic pair of rubric panels and both five-level inequalities without acquiring the source scores. The masked tests include released grids, decisions and dual witnesses. The two publication checks use explicit intervals of one last-place unit via \texttt{practice2.json} and the signed transformation in \texttt{release\_check.py}. Masked reports use half a unit. The main interval problems allow unrestricted profiles (\texttt{cap=None}). Only the shape sensitivity exercise adds order restrictions. The general auditor (\texttt{table\_audit.py} and \texttt{shape.py}) checks primal attainment and dual bounds or a strict infeasibility certificate. The lighter \texttt{reader.py} used in masked tests verifies conditional bounds alone. There we separately check the true profiles against the reports.
+
+\paragraph{What requires external inputs.}
+We give public source revisions, reconstruction code and assumptions separately. Raw prompts, completions, per-item scores and model weights are excluded. The GPQA checks use two pinned public files. From the supplement root, run \texttt{python3 rank2/verify\_gpqa.py STORE --download} with a fresh folder for STORE. Then run \texttt{verify\_joint.py} and \texttt{verify\_sixteen.py} in the same directory with STORE as the sole argument, omitting the download flag. Use \texttt{verify\_three.py} on the same files to recover the rounded columns in Section~\ref{sec:three}. The paper audit checks both extrapolations. None of the checks needs the original search. The six-judge GSM8K ranks can be regenerated on CPU from public records. The four-judge College construction additionally requires two model scoring runs. Aggregate accuracy checks cannot test label validity, unseen truncation or the randomness of a new prompt sample.

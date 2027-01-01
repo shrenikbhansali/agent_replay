@@ -1,0 +1,95 @@
+\section{How much do pass counts reveal?}
+\label{sec:real}
+
+\subsection{One number can settle a comparison}
+\label{sec:coverage}
+
+Consider a process reward model (PRM) and Skywork 8B on M7, a MATH panel with 733 questions and 32 responses per question from Qwen2.5-Math-7B \citep{quantbon,quantdata}. We ask who wins at 28. The overall pass rate is $14903/23456$. Here are the percentages a reader sees.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Judge & 2 & 4 & 8 & 16 & 32\\
+\midrule
+PRM & 69.52 & 73.07 & 74.95 & 76.16 & 77.08\\
+Skywork & 69.09 & 71.95 & 73.08 & 73.38 & 73.56\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+PRM leads in every column. Yet under the table-only model of Section~\ref{sec:reader}, the limiting values at 28 are as low as 74.911\% for PRM and as high as 76.132\% for Skywork on common answers (rounded). Skywork can win by over 1.22 pp.
+
+\paragraph{Add one fact about the generator.}
+On 123 questions \emph{no} answer passes. Thus every rank mean is at most the full-pool coverage $C=610/733$. No judge scores are needed to compute it. For either judge,
+\begin{align*}
+ F_{28}&\ge \tfrac{21}{32}F_{32}+\tfrac7{16}F_{16}-\tfrac3{32}C,\\
+ F_{28}&\le \tfrac78 F_{32}+\tfrac18 C .
+\end{align*}
+For the first inequality, subtract the two weighted columns from $w_{28}$. The first two coefficients vanish. All others are nonpositive and sum to $-3/32$. For the second, rank one wins with probability $28/32$ and the remaining ranks contribute at most $C/8$.
+
+Use the lower bound for PRM and the upper one for Skywork, allowing 0.005 pp rounding in each printed cell. PRM scores at least 76.096\%, Skywork at most 74.772\%. \textbf{Three printed values and one shared coverage statistic prove a lead of at least 1.324 pp.} Even knowing only that coverage is at most 84\% proves a lead above 1.15 pp.
+
+The measured lead is 3.453 pp. The panel's paired prompt uncertainty allowance is 2.046 pp. The measured lead clears it. The guarantee just derived does not. We chose this example after inspecting the results. Appendix~\ref{ap:partial} gives a direct check.
+
+\begin{figure*}[t]
+\centering
+\fig{panelmap}
+\caption{Every omitted size on the 16 panels. Interpolation selects the archived winner in every colored cell. Blue means the table establishes the winner. Gold adds those settled by coverage and green those requiring the full histogram among these three reports. Gray permits a reversal under replication. Dots mark measured leads above the paired band. All 20 gold dots lie on M1 and M7 at sizes 20--29.}
+\label{fig:map}
+\end{figure*}
+
+\subsection{A retrospective audit of 16 panels}
+
+We reconstruct tables from PPE, AceMath, RewardBench~2 and an archive of verifier scores \citep{ppedata,acedata,rb2data,quantdata}. Each panel fixes a set of judges and evaluated rows. Widths range from 4 to 64, with 2 to 17 judges and 38 to 1,043 rows per panel (Appendix~\ref{ap:data}). The panels form a convenience sample and share model families.
+
+Print $F_1$ exactly and the powers of two through $T$, rounded to two decimals in percent. Withhold everything else, including the row count. Unlike Figure~\ref{fig:two}, this report includes the last column. We count one decision per panel and omitted size. The eleven panels of width 32 contribute 26 decisions each, four of width 64 contribute 57 each and one of width four contributes one.
+
+\paragraph{How difficult is prediction?}
+Linear interpolation in $K$ or $\log K$ between the nearest bracketing columns selects the unique archived winner at all 515 omissions. Choosing the nearest printed size in absolute distance misses just three (prefer the smaller size, then break ties alphabetically). Only seven omissions have disjoint sets of leaders at their two neighbors.
+
+Retaining the printed $F_2$ leader misses 79 winners, all on GaoKao (53) and IFEval (26). The median losses among misses are 1.39 and 3.17 pp respectively. $F_2$ samples a uniform pair of slots. A benchmark comparing passes only against failures weights questions differently. Indeed on PPE's original IFEval rows the benchmark leader wins at 32 while the $F_2$ leader loses by 4.49 pp.
+
+\paragraph{How often is the winner determined?}
+The table alone proves 251 of the 515 choices. In the other 264, a different judge can win without changing any printed cell or the pass rate. At 183 of them \emph{every} deterministic choice can lose over one percentage point. For example, at 25 on IFEval, InternLM2-7B beats its 20B counterpart by 0.88 pp. Both interpolators select 7B. Yet a compatible report allows 7B near 61.06\% and 20B near 68.20\%. No choice guarantees loss below 7.13 pp. These worst cases apply to individual budgets.
+
+\paragraph{How much does coverage alone buy?}
+One proportion shared across judges resolves \textbf{65 additional winners on nine panels}. It is pass@$T$ on the same fixed pools. Coverage estimated on different draws cannot be substituted. Adding the full histogram settles a further 61 winners. The counts are unchanged if the single coverage percentage is rounded to two decimals (Appendix~\ref{ap:partial}). We use exact proportions for the full histogram.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Short & With & With all\\
+ & table & coverage & counts\\
+\midrule
+Strict winner proved & 251 & 316 & 377\\
+Winner can change & 264 & 199 & 138\\
+Risk above 1 pp & 183 & 109 & 80\\
+\midrule
+Proved among 58 & 38 & 58 & 58\\
+Lead above band & 2 & 8 & 15\\
+\bottomrule
+\end{tabular}
+\caption{The same 515 omitted sizes under three disclosures. Risk above 1 pp means each fixed choice can lose more than a point. The last two rows count signs proved among the 58 measured leads above the paired prompt band and leads guaranteed to exceed that band, respectively.}
+\label{tab:disclose}
+\end{table}
+
+Table~\ref{tab:disclose} gives sharp counts at each threshold. Where the winner can change, we give compatible profiles on which the archived winner loses. For every positive finding we supply coefficients proving the bound. In an initial check, reusing coefficients from the other reports certified just 297 winners with coverage. Directly solving the problem with (\ref{eq:cover}) added 19. Failure to find a proof is insufficient evidence of ambiguity.
+
+These are retrospective results. We examined multiple summaries, including partial histograms. The full histogram adds 126 certificates across 12 panels. The 377 positive guarantees hold at the original row counts. The 138 remaining ambiguities and 80 large-loss cases are upper bounds on the corresponding counts if the original number of rows must also be preserved.
+
+\subsection{What is large relative to prompt uncertainty?}
+
+Let $g$ be the archived winner's measured lead over its closest rival at $K$. Let $\ell=L_j-\max_{i\ne j}U_i$ be the smallest lead the report guarantees that winner. From 4,096 paired bootstrap draws we estimate a 95\% half-width $b$ simultaneous over judge pairs and sizes within each panel, resampling prompt clusters. The table alone cannot provide $b$. On the event that all population gaps are within $b$ of their measured values, the population lead is at least $\ell-b$. The band is approximate and gives no protection against task or generator shift.
+
+Table~\ref{tab:disclose} distinguishes proving a winner from proving a lead larger than that allowance. All 58 measured leads above $b$ come from just three panels. All 20 left open by the short table occur at ten adjacent sizes on each of two MATH panels sharing judges. Coverage settles all 20. None of the 20 guaranteed leads then exceeds $b$. Even with the full histogram, only two do. Of the 126 additional certificates, 106 concern measured leads \emph{inside} the band.
+
+GPQA illustrates the scale. The census excludes four rows with scoring errors. On its 508 complete rows (301 prompt clusters), Athene leads Nemotron at 32 by 0.886 pp against $b=8.891$ pp. This band belongs to the complete rows, a different sample from the 512-row construction.
+
+\paragraph{What do the remaining 138 cases mean?}
+Every one has a measured lead inside the prompt band. The ambiguity concerns the fixed evaluation. We cannot conclude that the underlying judges are equally good. In the reverse direction, 319 of the 377 proved winners also have measured leads inside the band. Full disclosure can eliminate reporting uncertainty while leaving prompt uncertainty intact.
+
+\paragraph{Would asking for missing results change a choice?}
+Start with interpolation. When the short table fails to certify its choice, request the rounded target column on those same rows. This makes 264 requests and changes \textbf{zero choices}. The smallest printed winner gap is 0.06 pp. There is no selection benefit to measure on fresh prompts when the same judge is deployed either way.
+
+\input{practice}
