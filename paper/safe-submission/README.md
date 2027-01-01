@@ -4,6 +4,8 @@
 
 **31 December 2026 · We plan to submit the expanded training paper (draft D).** The manuscript is frozen and remains unsubmitted.
 
+[Download all Paper 1 drafts and earlier manuscripts](https://github.com/shrenikbhansali/agent_replay/raw/refs/heads/acl-v4/paper/archives/paper-1-iterations.zip) · 1 January 2027 · 68 PDFs, 27.8 MB. Extract the ZIP and open `index.html` for a linked timeline. Folder `00-Pinned-D` contains both frozen PDFs. The archive includes earlier drafts recovered from Git, review renderings and ten additional working copies.
+
 ## When to replace draft D
 
 Keep D unless a revised manuscript achieves either of these outcomes.
