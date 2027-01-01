@@ -1,0 +1,69 @@
+Selected output from the V10b archive extracted to an empty directory on 2027-01-01 UTC
+4be1e7a2bfc6063c1827ee043ca582a64ad600bec425bfdf9555c1845b23db42  reviews/rank2/artifacts/draft-v10b.zip
+68e1b0fde758ce9de30177199e5d1fb9a0c44d1d7b6dcb3601f574f53a9407ae  paper/ranking-disclosure-fixed/paper.pdf
+Offline portion of bash rank2/verify_disclosure.sh PPE_DIRECTORY
+Ran 27 tests in 3.677s
+
+OK
+PASS. Verified 15 table proofs and decisions against aggregate translation curves.
+powers 54 above-band subset 29 of 45
+uniform 70 above-band subset 45 of 45
+exchange 75 above-band subset 45 of 45
+{'all': Counter({'n': 515, 'ambiguous': 264, 'tenth': 260, 'one': 183}), 'powers': Counter({'n': 242, 'ambiguous': 104, 'tenth': 103, 'one': 74}), 'exchange': Counter({'n': 242, 'ambiguous': 49, 'tenth': 46, 'one': 21})}
+PASS. Both interpolation rules chose the unique winner at every omission.
+Ran 3 tests in 0.103s
+
+OK
+Certificate at 28 with exact coverage 76.09643950375171 74.7718306616644 1.3246088420873123
+With coverage bounded by 84 percent 1.15390625
+Without coverage, limiting adverse lead 1.2204021550624202
+Counts {'strict_requests': 264, 'strict_requests_above_band': 20, 'tolerance_requests': 260, 'tolerance_requests_above_band': 20, 'nearest_wrong': 3, 'nearest_excludes_winner': 3, 'total': 515, 'disjoint': 7, 'g_above_band': 58, 'guarantee_above_band': 2}
+Smallest lead in pp, rounded gap in 0.01 pp, panel, K 0.06353408903150991 6 ppe_ifeval 7
+Minimum rounded lead in hundredths of a pp 6
+Omissions, forced, >1 pp risk, measured above band, above-band forced, lower above band: [515, 377, 80, 58, 58, 15]
+One additional scalar. Strict, >1pp risk, observed > band, certified among those, guaranteed > band: [316, 109, 58, 58, 8]
+Independent proof check passed. {'omitted': 515, 'forced': 316, 'open': 199, 'one': 109, 'above': 58, 'above_forced': 58, 'strong': 8, 'focus': 20, 'focus_strong': 0}
+Independent proof check passed. {'omitted': 515, 'forced': 377, 'open': 138, 'one': 80, 'above': 58, 'above_forced': 58, 'strong': 15, 'focus': 20, 'focus_strong': 2}
+Rounded coverage, sufficient bounds: [316, 406, 58, 58, 8]
+PASS. Full and partial disclosure counts agree at every panel and size. Coverage survives rounding.
+panel 58 3 [38, 58, 58] [(2, 2), (8, 8), (15, 15)]
+point 277 12 [187, 220, 247] [(74, 74), (94, 197), (116, 218)]
+90% 63 3 [43, 63, 63] [(7, 7), (16, 37), (25, 43)]
+110% 47 3 [27, 47, 47] [(1, 1), (5, 7), (7, 13)]
+closest observed clearance in pp (0.06807305668882449, 'h7', 13)
+closest missed threshold in pp (0.02103476591282339, 'llama_gsm', 11)
+h6 28 gap, simultaneous, pointwise, pointwise limits pp [3.453035, 2.046385, 1.905421, 1.547614, 5.358455]
+ppe_gpqa 25 gap, simultaneous, pointwise, pointwise limits pp [1.655755, 8.890696, 4.257129, -2.601374, 5.912883]
+ppe_ifeval 25 gap, simultaneous, pointwise, pointwise limits pp [0.877305, 7.959818, 3.308653, -2.431349, 4.185958]
+Pointwise thresholds. Certified leads above observed-pair width with coverage, all counts [97, 128]
+PASS. 12906 rational endpoints. Omission counts [244, 20, 213, 38] and common grids [242, 51, 138, 193, 2, 15]
+Verified 94 rounded table audits including secondary arms.
+Verified 900 missing prompt effects, 22 positive. Rubric decisions certified for all K >= 4.
+PASS
+PASS. Included checks complete. Prompt bands are archived estimates.
+The first shell received SIGTERM during the PPE source portion after all offline checks passed. Rechecked SHA256SUMS and ran all five source checks and the PDF audit separately in the same extraction.
+PASS
+23 11 10 0.976056 10 11 0.057384
+24 11 10 0.928862 10 11 0.198192
+25 11 10 0.877305 10 11 0.306765
+26 11 10 0.82241 10 11 0.374862
+27 11 10 0.76528 10 11 0.394529
+28 11 10 0.707094 10 11 0.35812
+29 11 10 0.649114 10 11 0.258302
+30 11 10 0.592683 10 11 0.088057
+PASS. 510 archived rows, 13 judges, 65 rounded cells, exact F1/F2/F32, tested scores, all top and tied scores, 185 disjoint swaps per affected judge, eight winner changes.
+PASS. Four GPQA checks and fixed IFEval on the supplied pinned archives.
+Verified 41 table rows, analytical bounds, census, design files and measurement counts
+Checked pointwise counts and fixed-row lead arithmetic.
+Additional author checks outside the scored PDF
+Observed IFEval range 0.13260192966075318 0.2733333333333333
+Fraction of scores moved per affected judge 0.02267156862745098
+internlm2-20b-reward 0.20784313725490197 0.37254901960784315
+internlm2-7b-reward 0.18953781512605042 0.4038515406162465
+gaokao2023en 5 AceMath-72b,AceMath-7b gap 0.3701 pp, interpolated gap 0.3300 pp, nearest correct True
+gaokao2023en 6 AceMath-72b,AceMath-7b gap 0.2393 pp, interpolated gap 0.2000 pp, nearest correct True
+gaokao2023en 7 AceMath-72b,AceMath-7b gap 0.0909 pp, interpolated gap 0.0700 pp, nearest correct False
+ppe_ifeval 3 Skywork-Reward-Llama-3.1-8B,nemotron-4-340b-reward gap 0.0988 pp, interpolated gap 0.1050 pp, nearest correct False
+ppe_ifeval 5 Skywork-Reward-Llama-3.1-8B,Llama-3-OffsetBias-RM-8B gap 0.3167 pp, interpolated gap 0.2675 pp, nearest correct True
+ppe_ifeval 6 Skywork-Reward-Llama-3.1-8B,internlm2-7b-reward gap 0.2470 pp, interpolated gap 0.2150 pp, nearest correct True
+ppe_ifeval 7 Skywork-Reward-Llama-3.1-8B,internlm2-7b-reward gap 0.0635 pp, interpolated gap 0.0475 pp, nearest correct False

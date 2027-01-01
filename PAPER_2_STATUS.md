@@ -2,13 +2,41 @@
 
 **Experiments stopped at user request, 2026-12-31 19:22 UTC. No restarts.** [Campaign](PAPER_2_OUTSTANDING_CAMPAIGN.md) · [ledger and job IDs](PAPER_2_LEDGER.md) · [locked trial](prereg/rank2_decision_v1.md) · [pilot forecasts](prereg/rank2_forecasts.json)
 
-## Active baseline and verification
+## Current candidate · V10b
+
+**[Read the strongest draft](paper/ranking-disclosure-fixed/paper.pdf)** · [V10b evidence and assessment](reviews/rank2/draft-v10b/README.md) · [Anonymous archive](reviews/rank2/artifacts/draft-v10b.zip) · [Source](paper/ranking-disclosure-fixed)
+
+**Blind scores.** [Claude 3.5](reviews/rank2/draft-v10b/claude.md) gave 4 soundness, 3 excitement and conditional potential of 4 after revision. It favored a poster. [Codex 4](reviews/rank2/draft-v10b/codex.md) gave 4.5 soundness, 4 excitement and strong oral potential. The [first V10](paper/ranking-disclosure/paper.pdf) received [identical scores](reviews/rank2/draft-v10/README.md). Both are preserved separately from V6 and V9. The overall scores match V9, and Codex's excitement fell by half a point. The [writing consultations](reviews/rank2/writing-v10/README.md) received no scores.
+
+**Strongest claim.** A short best-of-K report can admit opposite winners even when the actual graded answers, tested scores and top answers are fixed. On other comparisons a reader can prove a winner just by adding the fraction of questions with a passing answer.
+
+**Verified.** Two assignments on the same 510 IFEval rows agree on all 65 displayed accuracies and switch winners at every size from 23 through 30. [Public source verifier](paper/ranking-disclosure-fixed/fixed.py). The M7 example proves a 1.324-point lead by hand. With arbitrary row replication, the short report, coverage and full histogram prove 251, 316 and 377 winners on 515 archival omissions. [Checks](paper/ranking-disclosure-fixed/census.py) · [Reader for new reports](paper/ranking-disclosure-fixed/joint_audit.py).
+
+**Retrospective.** The coverage result for all 58 measured leads above a panel-wide band depends on that comparison. With widths for the observed top pair at each size, 277 leads exceed those widths. Coverage certifies 220 signs and the histogram 247. The selected pointwise comparisons do not yield post-selection inference. [Widths and thresholds](paper/ranking-disclosure-fixed/sensitivity.py) · [Proofs](paper/ranking-disclosure-fixed/pointcheck.py).
+
+**Limits.** Interpolation picked every actual archived winner. No gain on fresh prompts was demonstrated. The IFEval construction changes 2.27% of the score cells per affected judge and has more upward variation at adjacent ranks than the original thirteen judges. [Separate scope check](reviews/rank2/draft-v10b/scope.py). The full number of reversals with fixed original rows is unknown.
+
+**Most informative future test, currently stopped.** Freeze a short report and target size before obtaining full results on independent questions where the leading judges compete closely. Compare interpolation with a rule that requests the missing comparison only if the short report leaves it open, accounting for the cost of that request. Measure whether any changed choice improves selection on held-out questions. No study or automation is running.
+
+**Verify the current record** from this worktree with the existing data. Use the packaged script inside the extracted directory. For the offline subset omit the PPE argument.
+
+~~~bash
+python3 -B reviews/rank2/draft-v10/verify.py
+python3 -B reviews/rank2/draft-v10b/verify.py
+python3 -B reviews/rank2/draft-v10b/scope.py
+work=$(mktemp -d)
+unzip -q reviews/rank2/artifacts/draft-v10b.zip -d "$work"
+ppe=$(realpath .bench/oral/ppe)
+(cd "$work" && bash rank2/verify_disclosure.sh "$ppe")
+~~~
+
+## Baseline and earlier drafts
 
 **V6 is the active baseline at the author's request.** [Scored V6 PDF](paper/ranking-submission/paper.pdf) · [V6 source](paper/ranking-submission) · [Verification archive](reviews/rank2/artifacts/submission.zip) · [Codex 4/5](reviews/rank2/draft-v6/codex.md) · [Claude 3.5/5](reviews/rank2/draft-v6/claude.md) · [Ten-manuscript comparison](reviews/rank2/history/README.md) · [Earlier evidence](PAPER_2_DRAFT_COMPARISON.md)
 
 The reviewed PDF is unchanged. Its Appendix D incorrectly describes independent random tie priorities for the held-out 6.91% result. The calculation used one shared random order. Keep that correction in any descendant. [V7](paper/ranking-edited/paper.pdf) is archived separately.
 
-**[V9 · When Does a Leaderboard Prove Who Wins at Best-of-K?](paper/ranking-proof/paper.pdf)** is the candidate I would develop from the restored V6. [Review comparison and evidence](reviews/rank2/draft-v9/README.md) · [Anonymous verification archive](reviews/rank2/artifacts/draft-v9.zip) · [Codex 4/5](reviews/rank2/draft-v9/codex.md) · [Claude 3.5/5](reviews/rank2/draft-v9/claude.md). Codex gave soundness and excitement 4.5 and saw high oral potential. Claude’s first completed review arrived on January 1 with the identical packet. It gave soundness 4 and excitement 3, preferred a poster and identified a possible path to 4 overall. V9 matches V6 and V8 on all five scored dimensions for each reader.
+**[V9 · When Does a Leaderboard Prove Who Wins at Best-of-K?](paper/ranking-proof/paper.pdf)** was the starting point for V10. [Review comparison and evidence](reviews/rank2/draft-v9/README.md) · [Anonymous verification archive](reviews/rank2/artifacts/draft-v9.zip) · [Codex 4/5](reviews/rank2/draft-v9/codex.md) · [Claude 3.5/5](reviews/rank2/draft-v9/claude.md). Codex gave soundness and excitement 4.5 and saw high oral potential. Claude’s first completed review arrived on January 1 with the identical packet. It gave soundness 4 and excitement 3, preferred a poster and identified a possible path to 4 overall. V9 matches V6 and V8 on all five scored dimensions for each reader.
 
 **Editorial choice after the new evidence.** Both [Claude](reviews/rank2/editorial-v10/claude.md) and [Codex](reviews/rank2/editorial-v10/codex.md) picked V9 over all earlier manuscripts. The recommended successor would ask what a reader can establish from an incomplete leaderboard, give the GPQA two-column proof immediately and make the joint feasibility theorem with shared pass counts central. [Full decision](reviews/rank2/editorial-v10/README.md) · [Two proposed pages](reviews/rank2/editorial-v10/preview.pdf) · [Consultation record](reviews/rank2/editorial-v10/provenance.md). This is an editorial proposal. It has no review score.
 
@@ -18,7 +46,7 @@ The reviewed PDF is unchanged. Its Appendix D incorrectly describes independent 
 
 **What this buys a reader.** Interpolation got every choice right. Only seven omissions have disjoint sets of leaders at the two bracketing columns. Moving five columns raises strict certificates from 138 to 193 among 242 shared omissions. On four panels, even spacing gives 70 of 80 strict certificates and the designed locations give 75. Requiring the guaranteed lead to exceed the paired prompt band favors even spacing by 34 to 15. No general improvement in realized selection has been shown.
 
-**January 1 follow-up outside the scored paper.** Both advisers would focus on what a published comparison proves. Adding the distribution of the number of passing answers per question raises the count of certified winners from 251 to 377 of 515. This includes all 58 observed leads above the paired prompt band, up from 38. Only 15 guaranteed leads exceed the band, up from two. Asking for every unresolved column changed zero interpolated choices on these panels. With pass-count proportions fixed and replication allowed, 138 comparisons remain ambiguous and 80 risk over one point for any deterministic choice. At the original row counts these last two numbers are upper bounds. No fresh-prompt gain is established. [Strategy memos and results](reviews/rank2/practical-v9/README.md) · [Two-page proof](reviews/rank2/practical-v9/note.pdf) · [Corrections for the next draft](reviews/rank2/draft-v9/README.md)
+**January 1 follow-up outside the scored V9 paper.** Both advisers would focus on what a published comparison proves. Adding the distribution of the number of passing answers per question raises the count of certified winners from 251 to 377 of 515. This includes all 58 observed leads above the paired prompt band, up from 38. Only 15 guaranteed leads exceed the band, up from two. Asking for every unresolved column changed zero interpolated choices on these panels. With pass-count proportions fixed and replication allowed, 138 comparisons remain ambiguous and 80 risk over one point for any deterministic choice. At the original row counts these last two numbers are upper bounds. No fresh-prompt gain is established. [Strategy memos and results](reviews/rank2/practical-v9/README.md) · [Two-page proof](reviews/rank2/practical-v9/note.pdf) · [Corrections for the next draft](reviews/rank2/draft-v9/README.md)
 
 **Route from V6.** [Claude's advice on V6](reviews/rank2/v6-advice/claude.md) led to [V8](paper/ranking-v6-theory/paper.pdf), strengthening the theory and comparing reporting to prompt uncertainty for gaps. Both blind scores [matched V6](reviews/rank2/draft-v8/README.md). Claude's interpolation question led to the joint construction and the 515-case comparison in V9. No new evaluation runs were launched. From the extracted V9 archive run `bash rank2/verify_proof.sh`, optionally appending a local PPE directory.
 
@@ -38,7 +66,7 @@ The reviewed PDF is unchanged. Its Appendix D incorrectly describes independent 
 * **Evidence limits.** In [the locked WMT22 test](rank2/opponent_result.md), the two historical choices always agreed. All three-column grids certified just 9/39 choices, all already printed. Both prospective criteria failed. On the 22 budgets omitted by both five-column grids, the MATH certificates increased from 12 to 20 and from 12 to 21 on M1 and M7. Interpolation already picked correctly. M1's 3.22-point gain from changing selection summaries is exploratory, and its size did not replicate on M7. No evidence establishes a general accuracy gain over interpolation. Prompt uncertainty exceeded missing-column uncertainty for most individual accuracy profiles. That comparison does not establish which source matters more for differences between judges.
 * **Open scientific question.** Would a policy that requests one more measurement when the certificate is weak reduce loss on genuinely new questions compared with interpolation at equal cost? A single informative test would lock candidate judges and requests on historical panels with actual budget-dependent competition and assess held-out regret, including uncertainty on paired judge differences. This has not been run. Nothing is queued.
 
-## Reading and reproducing the draft
+## Reading and reproducing the V6 baseline
 
 All commands below only check the existing paper and evidence. From this worktree, build with the adjacent TeX installation or supply ACL_DIR and put the TeX tools on PATH. The verification archive can be extracted independently. Its README maps each check to the corresponding claim.
 
