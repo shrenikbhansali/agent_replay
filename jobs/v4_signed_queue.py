@@ -170,6 +170,54 @@ def graph():
                         120,
                     )
                 )
+    # The proposal-free pilot shares adapters, not responses, with the main study.
+    # A failed pilot must not hold up the main analyses or vice versa.
+    table = add(
+        node(
+            "tables",
+            ANCHOR / "tables.json",
+            [],
+            ["python3", "-m", "v4.signed_tables"],
+            30,
+        )
+    )
+    table_runs = []
+    for r in READERS:
+        gpu = "h100" if r == "o37" else "h200"
+        pilot = [("base", "base", "0", [])]
+        for i in range(5):
+            for src in SOURCES[:2]:
+                for arm in ("keep", "redraw"):
+                    seed = str(270201 + i)
+                    stage = "fit" if i < 3 else "test"
+                    pilot.append(
+                        (src, arm, seed, [f"sign-{stage}-{r}-{src}-{arm}-{seed}"])
+                    )
+        for src, arm, seed, parents in pilot:
+            ident = [r, src, arm, seed]
+            uid = "-".join(ident)
+            table_runs.append(
+                add(
+                    node(
+                        "cue-" + uid,
+                        WORK / "tables" / uid / "complete.json",
+                        [table, *parents],
+                        ["python3", "-m", "v4.signed_table_run", *ident],
+                        38,
+                        gpu,
+                    )
+                )
+            )
+    assert len(table_runs) == 42
+    add(
+        node(
+            "table-report",
+            WORK / "tables" / "report.json",
+            table_runs,
+            ["python3", "-m", "v4.signed_table_report"],
+            90,
+        )
+    )
     return specs
 
 
@@ -300,7 +348,11 @@ def dispatch(step=None):
                 return 1
             if tag.startswith("sign-test-") and tag.endswith("-270201"):
                 return 2
-            return 3
+            if tag.startswith("sign-cue-") and tag.endswith("-0"):
+                return 2
+            if tag.startswith("sign-cue-") and tag.endswith("-270201"):
+                return 3
+            return 4
 
         for tag in sorted(states, key=priority):
             if left <= 0:
