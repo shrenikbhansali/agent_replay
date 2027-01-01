@@ -10,8 +10,8 @@ def measure(whole, votes):
     for _, uid, q, y, (s, x), (t, z) in whole:
         correct = [v.g.success(expr, y) for expr in (x, z)]
         p, f = v.d.display(uid)
-        l, r = [votes[name][uid] ^ p ^ f for name in v.ADVISERS]
-        a, b = correct[l], correct[r]
+        small, large = [votes[name][uid] ^ p ^ f for name in v.ADVISERS]
+        a, b = correct[small], correct[large]
         c.update(
             dict(
                 n=1,
@@ -19,7 +19,7 @@ def measure(whole, votes):
                 mistral=int(correct[1]),
                 both_legal=int(v.g.legal(x) and v.g.legal(z)),
                 any_correct=int(any(correct)),
-                disagreement=int(l != r),
+                disagreement=int(small != large),
                 direct7=int(a),
                 direct32=int(b),
                 gains=int(b and not a),

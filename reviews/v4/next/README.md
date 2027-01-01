@@ -10,6 +10,14 @@ Develop a successor to [What Do Models Learn When Every Demonstration Is Correct
 
 [Experiment ledger](../../../results/v4/signed_advice/README.md) · [Student protocol](../../../prereg/v4_signed_advice.md) · [New evaluation questions](../../../prereg/v4_signed_bank.md) · [Quantitative forecasts](../../../prereg/v4_signed_forecast.md) · [Adviser substitution](../../../prereg/v4_signed_upgrade.md) · [Transfer without supplied answers](../../../prereg/v4_advice_tables.md)
 
+## What the launch has already ruled out
+
+The [verified bank and direct adviser scores](../../../results/v4/signed_advice/README.md#the-first-results-change-what-the-paper-can-claim) rule out a confirmatory interpretation of this wave. Only 26 of 10,529 problems qualified under the registered response format. The 32B adviser improved direct execution by 0.78 points, below the two-point gate. The broader adviser comparison remains a substitution test. A post hoc first-line interface recovers 526 conflicts, only 28 on MATH. No student score can repair those design limits.
+
+**Use the current runs to decide which hypothesis deserves independent testing.** If the paired teacher contrast and controlled reliability curve agree across student families on the development and first-line panels, proceed to a new collection. If the conditional signature fails in both panels despite good response competence and precise intervals, invest in the one-token manuscript. If the estimates remain wide, report the uncertainty. Do not count the two overlapping interfaces as replications.
+
+The next collection should make admission criteria observable before spending on students. On disjoint development questions, measure both proposers’ executable coverage and how often a single correct answer survives the literal filter. Fix an unambiguous calculator interface with a line terminator, validate both candidate parsers, and estimate full-workload gains and regressions for independently chosen advisers. Power the student comparison using paired variation over questions and seeds. Freeze the procedure, hypotheses and sample before exposing the new evaluation cohort. The remaining capped examples from these sources alone offer little assurance of enough hard MATH conflicts. Preserve the earlier record and use a genuinely independent benchmark cohort. Require demonstrated baseline competence and an adviser improvement over simple selection before claiming deployment value.
+
 ## The gap that changes the paper
 
 Consider a problem with exactly one valid calculation. Randomly assign a user to endorse either calculation. Let a and b be the teacher's acceptance probabilities with helpful and misleading advice. Among accepted interactions, the fraction with helpful advice is a/(a+b). This identity says something about the retained contexts. It makes no prediction by itself about what a trained student will do.
@@ -57,7 +65,7 @@ This is a candidate for the opening figure if the prediction survives. The indep
 
 ## What would change the decision?
 
-| Observation on the new bank | Defensible next manuscript |
+| Observation on an adequately powered independent bank | Defensible next manuscript |
 |---|---|
 | Both predicted teacher effects in both students, plus a controlled increase and outright reversal at low reliability | Lead with the verification paper. Show which error contrasts the retention counts forecast and which they miss. Establish predictive accuracy independently of the sign test. |
 | Opposite changes relative to Fair, with absolute sensitivity remaining positive | Report increased and decreased reliance. Reserve claims about learned opposition for negative absolute sensitivity backed by the component errors. |

@@ -2,7 +2,7 @@
 
 **Launch record · 1 January 2027 UTC** · [Paper decision and independent consultations](../../../reviews/v4/next/README.md) · [ICE launch snapshot](launch.json) · [Queue implementation](../../../jobs/v4_signed_queue.py)
 
-The new wave has **440 distinct student fits** in a bounded ICE schedule. The full teacher comparisons are pending. The values below measure the training inputs or the unadapted models. The submission choice is unchanged.
+The new wave has **440 distinct student fits** in a bounded ICE schedule. The student comparisons are pending. **The transfer coverage and adviser improvement checks both failed.** There are 26 qualifying conflicts on the registered transfer bank. The adviser substitution yields only +0.78 points in direct execution. Even large student effects on these questions will require new evidence for the original claim. The submission choice is unchanged.
 
 ## Experiments and release criteria
 
@@ -14,7 +14,29 @@ The new wave has **440 distinct student fits** in a bounded ICE schedule. The fu
 | [Adviser substitution](../../../prereg/v4_signed_upgrade.md) | OLMo 7B and 32B recommendations on the same 1,024 unconditioned items, using the first study's students | Reused |
 | [Table interpretations](../../../prereg/v4_advice_tables.md) | No supplied calculation, qualitative user comments, 930 original tables and 930 edited copies. Two base models and the first five Keep and Fair seeds per teacher and student | Reused |
 
-Using the first three training seeds as standalone jobs permits early checks while proposal generation runs. Those 90 fits are also evaluated on transfer. Later jobs fit and evaluate in one allocation. There are 604 nodes in the experimental dependency graph, including 291 requests each for H100 and H200 and 22 CPU stages. Controllers, independent checks, retries and two post hoc base-model diagnostics are separate. The graph is submitted incrementally. A node awaiting its inputs need not appear in Slurm yet.
+Using the first three training seeds as standalone jobs permits early checks while proposal generation runs. Those 90 fits are also evaluated on transfer. Later jobs fit and evaluate in one allocation. The original schedule has 604 nodes, including 291 requests each for H100 and H200 and 22 CPU stages. The separate one-line analysis adds 440 evaluations of these same adapters and nine CPU stages. The expanded graph has 1,053 nodes and still trains exactly 440 students. Controllers, independent checks, retries and two post hoc base-model diagnostics are separate. The graph is submitted incrementally. A node awaiting its inputs need not appear in Slurm yet.
+
+## The first results change what the paper can claim
+
+### The original transfer test is exploratory
+
+The [independent CPU check](bank.json) verified the generations, token inputs and filters. The original protocol requires two complete, executable expressions, exactly one passing, with neither result written in the prompt. It also requires at least 50 such questions in each of three groups for confirmatory interpretation. The counts are **2, 23 and 1** for word problems, tables and MATH. MultiArith alone has no qualifying questions. Preserve its zero in the census and leave its effect undefined.
+
+| Source | Attempted | Both complete expressions | Eligible conflicts | Both first lines executable | First-line conflicts |
+|---|---:|---:|---:|---:|---:|
+| ASDiv | 2,022 | 6 | 2 | 1,561 | 125 |
+| MultiArith | 315 | 0 | 0 | 280 | 58 |
+| TabMWP | 4,096 | 258 | 23 | 1,935 | 315 |
+| MATH | 4,096 | 4 | 1 | 179 | 28 |
+| Total | 10,529 | 268 | 26 | 3,955 | 526 |
+
+Only 884 Granite and 6,330 Mistral generations ended within 96 tokens. Examples included a calculation followed by another problem or an explanation. A [post hoc calculator interface](../../../prereg/v4_advice_line.md) stops at a newline without searching for an expression. It uses the exact same saved generations. The [first-line census](lines.json) recovers all 26 original conflicts and adds 500. Report all 526 and the additional 500 separately. With 28 MATH conflicts, even this version misses the original minimum. The analysis stays exploratory regardless of effect size. Keep the 924-item reused development bank separate.
+
+### Switching advisers yields eight additional correct executions
+
+On the independently sampled 1,024 questions, the advisers disagreed 305 times. The selected expressions executed correctly on 72 questions for 7B and 80 for 32B. The larger adviser fixed 24 decisions and lost 16. The net gain was **0.78125 pp**, below the fixed two-point threshold. Simply executing the Mistral proposal scored 154 correct, compared with 16 for Granite and 161 available to an oracle selecting between them. Only ten questions had two legal expressions. This is weak evidence for a practical system. It provides no basis for a recommendation to upgrade an adviser.
+
+[Direct execution counts by dataset](adviser_change.json) · [Recompute](../../../src/v4/signed_substitution.py) · [7B choice receipt](o37-adviser.json) · [32B choice receipt](o332-adviser.json)
 
 ### What is known about the inputs
 
@@ -40,7 +62,9 @@ All 5,580 short Qwen outputs hit the cap. At the higher cap, Qwen finished every
 
 ## Monitoring and verification
 
-Run these from the acl-v4 worktree on ICE. The first two commands only inspect the queue. The last two regenerate the archived-mask audit or forecast and compare the results with the stored files.
+The [offline check](check.py) verifies the enrollment counts, paired targets, forecasts, coverage and adviser gates from published aggregates alone. From the repository root run `python3 results/v4/signed_advice/check.py`.
+
+Run the commands below from the acl-v4 worktree on ICE. The first two commands only inspect the queue. The last two regenerate the archived-mask audit or forecast and compare the results with the stored files.
 
 ```bash
 python3 jobs/v4_signed_queue.py
@@ -53,6 +77,6 @@ python3 -m v4.signed_forecast
 The staged dispatcher checks every five minutes, reserves headroom under the shared limit, checks available scratch quota and stops after 290 ticks at most. Keep one controller chain. Creating `logs/v4/signed.stop` pauses new submissions at the next tick. The local submission ledger is `logs/v4/submitted.jsonl`. Private inputs, generated text and adapters stay on ICE. A completed job count does not substitute for the CPU grading step.
 
 * The [historical replay check](../../../tests/smoke_v4_signed_prior.py) reproduced all ten previous seed estimates to 1e−10. CPU job 8161639 also [read back four new runs](../../../tests/smoke_v4_signed_fit.py), including all 15,240 development responses per run, and verified paired initialization. These checks emit no new effect estimates.
-* One baseline allocation had a CUDA startup failure. Job 8161602 completed on a different node. Scratch quota interrupted one proposal receipt and seven training jobs. The proposal shard was requeued as 8161773, followed by a complete bank check and both adviser jobs. The same seven training assignments were resubmitted as 8161783–8161789. A missing receipt never counts as a usable run.
+* One baseline allocation had a CUDA startup failure. Job 8161602 completed on a different node. Scratch quota interrupted one proposal receipt and seven training jobs. The proposal shard was requeued as 8161773. The output matched job 8161362 byte for byte. CPU job 8161774 completed its check, and both advisers finished. The same seven training assignments were resubmitted as 8161783–8161789. A missing receipt never counts as a usable run.
 * The [CPU grader](../../../src/v4/signed_report.py) checks cohort, adapter and inference hashes, training histories, order and output lengths. It verifies the identity between the two rate components and the logged contrast on the common seeds. All paired intervals keep a question's views together. See [matched replay](../../../src/v4/same_acceptance.py) and the [table scorer](../../../src/v4/signed_table_report.py).
-* Read `runs/v4/signed_advice/summary-transfer.json` alongside its six source reports, `matched/{o37,qwen3}.json` and `tables/report.json` once each is ready. `summary-development.json` reuses the old evaluation problems. The [forecast comparison](../../../src/v4/signed_summary.py) shifts uncertainty intervals conditional on the frozen predictions. It does not estimate uncertainty in historical calibration. Release only checked aggregates. A successful sign test alone cannot justify a claim of greater utility or an award recommendation.
+* Read `runs/v4/signed_advice/summary-transfer.json` alongside its six source reports, `matched/{o37,qwen3}.json` and `tables/report.json` once each is ready. `summary-development.json` reuses the old evaluation problems. The follow-up writes separate reports to `line/{reader}-{source}.json`. The [forecast comparison](../../../src/v4/signed_summary.py) shifts uncertainty intervals conditional on the frozen predictions. It does not estimate uncertainty in historical calibration. Release only checked aggregates. A successful sign test alone cannot justify a claim of greater utility or an award recommendation.
