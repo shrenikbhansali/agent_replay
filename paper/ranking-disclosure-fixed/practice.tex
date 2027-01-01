@@ -1,0 +1,45 @@
+\section{Reading published tables}
+\label{sec:tables}
+
+What could an independent reader add to an existing publication? We found two preprints with usable finite-pool expectations in a targeted search. We assume one unit of the last printed place as the tolerance in each direction. This assumption is explicit because display precision alone gives no error guarantee. Neither paper reports the binary histogram used above. We use the rank constraints that their measurements support.
+
+\subsection{Which rubric wins at five?}
+
+\citet[Table~8]{abdaljalil2026discrete} evaluate Lenient, Moderate and Strict rubrics for the same judge on 20 prompts with 256 answers each. The outcome is mean selected quality on a 0--100 scale. Their \emph{Observed} columns use random replays. At four these favor Moderate over Strict, 29.60 to 28.08. Their \emph{Predicted} columns integrate over subsets and score ties, giving Strict the lead, 29.16 to 29.04. Only the latter columns constrain the expectations in (\ref{eq:rank}) to the assumed precision.
+
+For each rubric, use all eight Predicted entries with tolerance 0.01 quality points. The common singleton mean is unknown. These graded outcomes allow the box constraints on rank means. We make no claim of sharpness from the binary realization theorem here.
+
+\paragraph{Six or more.}
+Strict wins at every size from six to 256. For example, at six, Strict scores at least 29.8149 and Moderate at most 29.7977. This resolves 245 of the 247 missing decisions.
+
+\paragraph{Five.}
+At the stated tolerance, the intervals alone leave five open. If rounding to nearest were assured, a tolerance of 0.005 would already settle it. The published median frequency of the highest score implies that on at least half the prompts, Moderate ties at least 125 answers at the top. Together with the five possible scores, this limits how much quality can change across ranks. It puts Strict ahead of Moderate by at least 0.0258 quality points and also rules out Lenient (Appendix~\ref{ap:practice}). The additional disclosure brings the count to \textbf{246 of 247}.
+
+\paragraph{Three.}
+Moderate wins at two, Strict at four. We construct two panels with the published dimensions, common grades, identical tie sizes and the reported top-score frequency statistics. Both reproduce all 24 printed expectations. Moderate scores 28.578 at three in both. Strict can score 28.525 or 28.592. The difference is small, but the printed constraints genuinely permit either winner. A reader interested in three should request that column.
+
+\subsection{Does a wording effect persist?}
+
+\citet[Table~7]{pickgap} report 15 comparisons of selection accuracy under two prompt wordings on the same 64 responses at $K=4,16,64$. Mean grades by rank can differ by at most one and their differences sum to zero. With 0.01 pp tolerance the report proves only 22 of 900 missing signs. For Sky-Qwen3 on Algorithm, the reported loss at 16 is 4.22 pp. Losses at 15 and 17 must exceed 0.96 and 1.16 pp, respectively. At 32 the bounds span both signs. The other 878 signs remain unresolved. An interval spanning zero need not imply that a reversal is feasible under the full protocol.
+
+\section{What should a benchmark release?}
+\label{sec:design}
+
+\paragraph{When the target is known, print it.}
+For reuse across budgets, release the full curve or each judge's mean grade by rank, the tie policy and paired uncertainty. Ranking the pool once suffices. Equation~\ref{eq:rank} maps the rank means to the curve and, after reversing columns, has a triangular weight matrix with nonzero diagonal. Each representation determines the other. Rounding each rank mean to within $\epsilon$ costs at most $\epsilon$ at every size because the weights are probabilities.
+
+\paragraph{When only a few columns are available.}
+If the grades are public, readers can compute coverage for themselves. Otherwise report the pass counts on the same rows. If space is limited even a bound on coverage can help, as in Section~\ref{sec:coverage}. The location of the printed columns also matters. For even $T$, the worst loss of the best deterministic choice is twice the minimax error for reconstructing one curve at the target size, over all short tables (Theorem~3). The grid minimizing that error need not prove the most leads above $b$.
+
+On four reasoning panels, consider 80 sizes omitted by three five-column layouts. Powers of two, even spacing and the minimax grid prove 54, 70 and 75 winners. Requiring $\ell>b$ changes this to \textbf{2, 34 and 15} (Appendix~\ref{ap:masked}).
+
+\paragraph{Checking a new binary table.}
+The supplement includes a reader for this setting. Give it the printed intervals, exact pass rate, target sizes and optionally the coverage. For $C>0$ it divides all intervals and rank means by $C$, solves the original problem with ceiling one and rescales the endpoints. It returns the smallest lead for each judge, together with profiles attaining the endpoints and coefficients a second reader can verify without an optimizer.
+
+For M7 the five columns give a sharp lower bound of 1.659 pp, rounded down.
+
+\paragraph{Can we assume a better ordering?}
+Only 16 of 120 measured profiles have nonincreasing mean grade in score order. Even for those 16, disclosing monotonicity, the histogram and exact $F_1,F_2$ leaves a median full-budget half-range of 9.25 pp. As a sensitivity check, give each judge's total upward variation in mean grade as an upper bound, in addition to the short table. This certifies 461 winners. Computing these limits requires the original profiles. A common cap of 0.10 holds for only 43 of 120 (Appendix~\ref{ap:shape}).
+
+\paragraph{When a certificate fails.}
+On a prespecified WMT22 translation test \citep{freitag-etal-2022-results}, redesigned columns lower the worst loss bound from 64.36 to 11.02 pp. Yet both layouts certify only the nine printed decisions out of 39. Neither certifies a single omitted decision within 0.1 pp. The transfer failed. Under a separate report giving only $F_1,F_2$, all full-pool intervals are $[0,1]$. Our prespecified minimax rule then breaks ties alphabetically and loses 7.79 pp on Chinese to English. Keeping the leader at two loses nothing. Under such a report we recommend requesting the target column or withholding the claim.

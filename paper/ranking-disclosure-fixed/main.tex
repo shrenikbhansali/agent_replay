@@ -1,0 +1,50 @@
+\input{preamble}
+\usepackage{array}
+\title{When Does a Best-of-$K$ Leaderboard Determine the Winner?}
+\author{Anonymous ACL submission}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can a reader predict a leaderboard winner, prove it from the published numbers, or expect it to persist on new prompts? We separate these questions for best-of-$K$ selection. On IFEval, exchanging untested scores within the original rows preserves every printed column of a short table and every top answer, yet reverses eight intermediate winners. For binary grades we prove that different judges can attain their individual extremes on the same answers when row replication is allowed. This gives sharp tests for a winner. On 16 archived panels, interpolation picked all 515 omitted winners. Rounded columns and the exact pass rate proved 251. Adding the fraction of questions with any passing answer proved 316, and the full pass-count distribution proved 377. Only 15 guaranteed leads cleared a simultaneous prompt uncertainty band. Certification changed no interpolated choice.
+\end{abstract}
+
+\section{Introduction}
+
+Which reward model best selects an answer from 32 candidates? On GPQA the answer is Athene. It beats Nemotron by 0.684 percentage points (pp). Suppose a reader sees the same questions, answers and grades, every score used in the pairwise test and the rounded selection accuracies of all 13 judges at every size from one through sixteen. Could the reader establish that Athene wins at 32?
+
+\begin{figure}[t]
+\fig{sixteen}
+\caption{Two ways to fill in untested scores on the same GPQA answers. The curves show Athene's unrounded lead over Nemotron. All $13\times16$ early accuracies agree at two decimals in percent. Each completion makes a different judge win at 32 by 2.246 points.}
+\label{fig:two}
+\end{figure}
+
+Figure~\ref{fig:two} shows why the answer is no. Yet the rounded columns at \emph{30 and 31 alone} suffice. We will verify this with a subtraction and a bound on its error.
+
+The full scores are public. Indeed, the original pairwise leader wins at 32 on all five tasks in Preference Proxy Evaluations (PPE) \citep{ppeiclr,ppedata}. Our question arises when only a report is available. A reader may want to compare judges at a different budget. For example, \citet{nguyen2025laser} use the RewardBench leader among four judges to rerank 30 responses. That application also changes tasks. We ask what a report establishes even before such a transfer.
+
+A reward model ranks answers. The leaderboard ranks reward models, which we call judges. We say a report \emph{certifies} a judge at a given size if that judge wins strictly in every evaluation consistent with the disclosed information. This separates three questions.
+
+\begin{center}\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.65\linewidth}@{}}
+\toprule
+Prediction & Which judge does interpolation pick on the evaluated answers?\\[3pt]
+Identification & Could another judge win while every reported number stays the same?\\[3pt]
+Sampling & How large is the lead compared with variation from resampling prompts?\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+To see why identification matters, suppose a lab publishes results for a judge on an existing pool of graded answers. A reader can count how many answers pass on each question but lacks the judge's scores. We show how to use even the fraction of questions with \emph{no} passing answer to settle comparisons at missing sizes.
+
+There is also a limit to what any such count can establish. On IFEval we hold the actual answers fixed, including the answer each judge ranks first. A different ordering \emph{below first place} changes who wins at every size from 23 through 30 while preserving the displayed results. We give both the proof a reader can use and a way to verify when the information is insufficient.
+
+\input{joint}
+\input{design}
+\input{evidence}
+\input{discussion}
+\bibliography{paper_refs,practice,practice2,interpolation_prior,additions}
+\appendix
+\input{extra}
+\input{verification}
+\input{supplement}
+\end{document}

@@ -1,0 +1,87 @@
+\section{Proofs with partial pass information}
+\label{ap:partial}
+\paragraph{A small linear program.}
+Let $z_{mi}$ be the mass of rows with $m$ passes on which rank $i$ passes, resolving ties uniformly. For each judge use
+\[
+ 0\le z_{mi}\le h_m,\;
+ \sum_i z_{mi}=mh_m,\; x_i=\sum_m z_{mi}.
+\]
+With the reported columns, this gives at most $T(T+1)$ allocation variables per judge. Each set of $r$ ranks satisfies (\ref{eq:capacity}) by the constraints on $z$. Conversely, the flow in Theorem~1 gives the required variables by counting the assigned passes at each rank, divided by the number of rows. Rational optima suffice for our rational inputs. The dual upper bound (\ref{eq:reader}) can be minimized over $a$ to recover the endpoint by linear programming duality. For fixed multipliers on reported columns the remaining maximization separates over $m$. Its optimum fills the $m$ largest residual coordinates. Combining the positive and negative multipliers for a column leaves the absolute error charge in (\ref{eq:reader}).
+
+\paragraph{Partial information.}
+Suppose $h_0,\ldots,h_{r-1}$ and $\mu=TF_1$ are given. The undisclosed tail has mass $A=1-\sum_{m<r} h_m$. When $A>0$ its mean is
+\[
+ q=\left(\mu-\sum_{m<r} mh_m\right)/A .
+\]
+Keep the reported bins. Split $A$ between $\lfloor q\rfloor$ and $\lceil q\rceil$ to preserve the mean, using a single atom if $q$ is an integer. For each rank subset size $s$, the average of $\min(M,s)$ on this tail equals $\min(q,s)$, its largest possible value by concavity. This single histogram thus contains all possible profiles in the sense of (\ref{eq:capacity}), and is itself allowed. If $A=0$ the histogram is known. The same construction for $r=0$ proves the box case in Section~\ref{sec:reader}.
+
+\paragraph{What can be verified exactly?}
+At each omitted size we check both upper and lower bounds. To establish a lead, combine rational coefficients with the indicated disclosure. To refute it, provide profiles satisfying the capacity inequalities, exact pass rate and every printed cell under nearest rounding with ties to even. The flow proof allows clearing denominators together across judges. At a fixed finite row count the required degrees need not be integers. We do not count the remaining ambiguities as proved attainable at that count.
+
+The supplied checks classify both sides of the thresholds zero, one percentage point of worst loss, and the archived $b$. We do this separately for no coverage information, exact coverage and the full histogram. The checks require opposing witnesses at each threshold, without exact attainment of limiting endpoints.
+
+\paragraph{Rounding coverage.}
+For $C$ printed as a percentage to two decimals, let $C^+$ be the upper endpoint of its rounding interval, capped at one. All compatible profiles satisfy $x_i\le C^+$. To maximize the residual with sum $\mu$, fill entries in decreasing order of their coefficients up to $C^+$, putting the remaining mass in the next entry. This gives an outer bound even if $C^+$ itself is infeasible. It proves all 316 positive signs, all eight leads above $b$ and 406 choices within one pp. Counterexamples for the exact $C$ remain valid with this less informative report. Thus none of the three counts changes under rounding. The overall slot pass rate remains exact.
+
+\paragraph{Why distinguish failed searches from ambiguity?}
+We initially reused only coefficients from the table-only and full-histogram problems at intermediate disclosures. The resulting \emph{sufficient} counts were
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Extra bins & Strict & Of 58 & $\ell>b$\\
+\midrule
+$0$ & 297 & 53 & 7\\
+$0,1$ & 310 & 55 & 8\\
+$0,1,2$ & 316 & 57 & 8\\
+$0,1,2,3$ & 324 & 58 & 8\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $0$ means revealing $h_0=1-C$. The middle column counts successes among the measured leads above the band. Only M1 at 24 separated the last two rows. These counts describe one certificate search and are lower bounds on what each disclosure establishes. In particular, one could incorrectly infer that all four bins were needed. Solving the coverage problem directly, we find 19 more strict certificates than in the first row, including all five missing cases above the band. A reader can discard additional information. Consequently at least 316, 316, 316 and 324 strict winners, respectively, follow in these settings and all four resolve the same 58 signs. We examined these summaries, both endpoints and bounds on truncated pass counts retrospectively.
+
+\paragraph{Checking M7.}
+For the lower bound in Section~\ref{sec:coverage}, the coefficient ratio $w_{28,i}/w_{16,i}$ is nonincreasing over the support of $w_{16}$ and equals $7/16$ at rank two. This follows by canceling consecutive binomials. At rank one, $w_{28,1}-(7/16)w_{16,1}=21/32$. In percentage units the verified lower and upper bounds are
+\begin{align*}
+ &\tfrac{21}{32}(77.075)+\tfrac7{16}(76.155)-\tfrac3{32}\tfrac{61000}{733},\\
+ &\tfrac78(73.565)+\tfrac18\tfrac{61000}{733}.
+\end{align*}
+The difference is $1242801/938240$ pp. For the looser bound replace $61000/733$ by 84. The two estimates are independent of the number of replicated rows. Run \texttt{coverage.py} to check these expressions, all rank coefficients, the archived means and the table-only counterexample endpoints.
+
+\paragraph{An alternative sharpness proof for the table alone.}
+For each judge, write $S_i=\sum_{a\le i}x_a$ and $S_0=0$. Take one uniform $u\in[0,1)$ shared across judges and put $y_i=\lfloor S_i+u\rfloor-\lfloor S_{i-1}+u\rfloor$. This binary list has means $x_i$. The total is $\lfloor\mu+u\rfloor$ for every judge. Give each judge the same passing slots to order as specified. Rational breakpoints permit equally weighted rows. This construction also suffices for any finite collection of alternative orderings under that report.
+
+\section{A third column on GPQA}
+\label{ap:late}
+Here are the three columns used by the conditional check in the supplement.
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Judge & 29 & 30 & 31\\
+\midrule
+Athene & 48.32 & 48.27 & 48.21\\
+Nemotron & 47.24 & 47.32 & 47.39\\
+\bottomrule
+\end{tabular}
+\end{center}
+Include the column at 29. We can cancel rank two,
+\[
+ F_{29}-3F_{30}+3F_{31}=F_{32}+\frac{x_4-x_3}{4960}.
+\]
+The estimates become 48.14 and 47.45, with all others at most 45.92. The gap stays the same but the error falls to $100/4960+7\cdot0.005$ pp. The guaranteed lead rises to 0.579 pp. Both calculations use the same answers for which the first sixteen columns left the choice open.
+
+\paragraph{How many late columns?}
+For $1\le m<T$ the following finite difference gives an estimate,
+\[
+ H_m=\sum_{s=1}^m(-1)^{s+1}\binom ms F_{T-s}.
+\]
+The exact error is
+\[
+ F_T-H_m=(-1)^m\frac{x_{m+1}-x_m}{\binom Tm}.
+\]
+Indeed, when excluding $s$ answers, rank $i+1$ or worse wins precisely if all first $i$ ranks are excluded. This has probability $\binom si/\binom Ti$. Thus
+\[
+ F_{T-s}=x_1+\sum_{i=1}^s (x_{i+1}-x_i)
+ \frac{\binom si}{\binom Ti}.
+\]
+Taking the $m$th forward difference at zero leaves only the $i=m$ term. With reporting error at most $e$, add $(2^m-1)e$ to the absolute error bound. At $T=32$ and $e=0.005$ pp, two, three and four columns cost at most $0.217,0.056,0.078$ pp respectively, rounding up. Using a fourth column in this formula amplifies rounding. A reader can always ignore it.

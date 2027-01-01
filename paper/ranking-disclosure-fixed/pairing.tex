@@ -1,0 +1,52 @@
+\section{What can exhaustive pairing identify?}
+\label{sec:inverse}
+\paragraph{What is being ranked?}
+A judge assigns each answer a score. Pair accuracy is the fraction of comparisons on which the judge prefers the passing answer to the failing one. Best-of-$K$ accuracy, $F_K$, is the probability that the judge's highest-scoring answer passes when given $K$ uniformly sampled slots without replacement. We average uniformly over tied maxima and then over rows. These are two leaderboards of \emph{judges}. Each judge ranks answers within a row.
+
+\subsection{A four-answer example}
+
+Suppose the report gives the number of wins from each matching, with no details of who beat whom. Let $a,b$ pass and $c,d$ fail. Consider two possible orders for a judge, best first. The entries give the passing answers' wins against each failure.
+\[
+\begin{array}{c@{\quad}cc@{\qquad}c@{\quad}cc}
+a\,c\,d\,b & c&d & d\,b\,a\,c&c&d\\ \hline
+a&1&1&a&1&0\\
+b&0&0&b&1&0
+\end{array}
+\]
+Either perfect matching takes a diagonal or an antidiagonal. Each sums to one in both matrices. The winner among four changes from $a$ to $d$. The second order rotates the first two slots to the end, costing one win for moving $a$ and gaining one for moving $c$. Seeing individual comparisons would distinguish the orders.
+
+\subsection{Which summaries survive pooling?}
+\paragraph{The report.}
+Fix at least two rows, each with $P$ passes, $N$ failures, $T=P+N$ and $P,N>0$. Assume strict scores. Each row contributes $L$ pairs, using every pass $L/P$ times and every failure $L/N$ times for a common multiple $L$. Allow all assignments of these copies, independently across rows. A reader knows slot identities, grades, and one \emph{pooled} total for each such test. The reader sees neither individual wins nor row subtotals.
+
+\paragraph{Theorem 2 (identification).}
+Write $y$ for a row's binary grades in score order, $C(y)$ for its number of passing wins on the complete $P$ by $N$ grid, and $[y]$ for the grades on a circle, forgetting the starting point.
+The average of a function $f(y)$ is determined for every report if and only if
+\[
+ f(y)=aC(y)+b([y])
+\]
+for a constant $a$ and an arbitrary function $b$.
+This holds even if we also disclose the multiset of all passing scores and that of all failing scores pooled across rows. For weighted sums of grades, exactly the weights affine in rank work. Among the $F_K$, this leaves \textbf{only $F_1$ and $F_2$}.
+
+\paragraph{Why a circle?}
+Draw the failures around a circle in score order and insert each pass in its gap. A swap of two opponents on one row changes the pooled total by a difference of four comparisons. Such differences reveal the distance between any two passes in units of intervening failures, modulo $N$. This recovers all the gaps up to rotation. Averaging the reports also gives the sum of $C$.
+
+What remains hidden is where to cut each circle to read the scores from highest to lowest. Move a leading pass to the bottom. Every test loses $L/P$ wins. Undo such a move on a different row and the reports stay fixed. The two moves can exchange the highest and lowest numbers between passes, preserving both score multisets. The two rows can have arbitrary grade orders, so any identifiable $f$ must change by a constant under the first move, regardless of the other slots. The same holds for failures. Subtracting a multiple of $C$ removes both changes, leaving only a function of the circle. Appendix~\ref{ap:circles} proves both directions and the claim about weights.
+
+\paragraph{What transfers.}
+For varying grade counts, group totals by count. The theorem applies within mixed groups of at least two rows. Each row contributes $(\binom P2+C)/\binom T2$ to $F_2$. This remains true with half credit for ties. The circular argument requires strict ranks (Appendix~\ref{ap:ties}). Averaging within-row AUC, $C/(PN)$, equally over mixed rows weights them differently from $F_2$. The reported PPE pairs use yet another weighting.
+
+\subsection{Can we fix this by reporting each row?}
+
+A lab might keep every matching total separately for each question, so errors cannot cancel across questions. This can still hide almost the entire result.
+
+\paragraph{Proposition (which questions are solved).}
+Take $n$ equally weighted questions with $m$ passes and $m$ failures each. Assume strict scores. Fix any integer $0<a<m$. There is one report giving $a$ wins on \emph{every} perfect matching of \emph{every} question, plus both pooled score multisets, compatible with \emph{every nonempty subset} of questions being solved at $K=2m$. This is sharp. The largest score must win somewhere, and its grade is disclosed.
+
+Here is the mechanism. Write the grades from highest score down as two blocks,
+\[
+ C=1^a0^a,\qquad D=0^{m-a}1^{m-a}.
+\]
+In $CD$ the first $a$ passes beat every failure. In $DC$ every pass beats the last $a$ failures. Either way every matching gives $a$ wins. Only $CD$ has a passing answer on top. Cycling the scores of the $C$ blocks between questions switches the top grades while preserving both multisets (Appendix~\ref{ap:patterns}).
+
+For example, take 16 questions and 32 slots. Judge A scores 15/16 and B scores 14/16 on every matching of every row. Yet either judge can solve 16 questions while the other solves one. In this synthetic example these fixed reports allow either judge to lead at \emph{every} budget from three to 32. The individual pair outcomes would distinguish the rankings.

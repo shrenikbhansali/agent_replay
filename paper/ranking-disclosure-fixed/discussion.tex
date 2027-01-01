@@ -1,0 +1,16 @@
+\section{Related work}
+
+\paragraph{From agreement to selection.}
+Pairwise tests can predict reranking performance \citep{rmb,rewardbench2}, with documented limitations \citep{wenregret}. \citet{rocbon} link selection on fresh draws to a full ROC curve and exhibit opposite limits compatible with close early observations. \citet{viola2026} bounds regret at fixed evaluator agreement. \citet{pickgap} connect $F_2$ to AUC and explain the difficulty at larger sizes. We ask which winners are logically determined at a specified finite size by a particular rounded report, even when simple predictions work.
+
+\paragraph{What is unknown?}
+The same subset counting underlies the pass@$K$ estimator of \citet{rbHumanEval}. For generator pass@$K$, counts of successful rollouts constrain a latent distribution of success probabilities \citep{dewasurendra,singhpass}. We ask a partial identification question \citep{manski2003}. Here the histogram itself can be observed. The missing information is how each judge orders the available answers. We use the established finite-pool formula (\ref{eq:rank}), binary matrix realization \citep{ryser1957}, majorization \citep{majorization} and optimal recovery \citep{foucart}. Their combination makes it possible to certify a comparison or exhibit competing outcomes on shared answers.
+
+\section{Conclusion}
+
+Prediction, proof and sampling give different answers. Interpolation predicted every archived winner. Some could change even on the original answers while preserving all printed cells. A single coverage statistic ruled out 65 reversals. Neither the success of prediction nor the proof of an ordering establishes an advantage on future questions.
+
+\section*{Limitations}
+We assume fixed scalar scores, common answer slots, uniform subsets without replacement and consistent tie resolution. Fresh generation, joint scoring and majority voting are different tasks. The sharp table-only results permit arbitrary orderings and potentially many more rows than the original. They describe logical possibilities. Their frequency under realistic training is unknown. We require exact mean pass rates and use exact proportions for the full histogram. Rounded histograms would require additional error allowances.
+
+The 16 panels share models, prompts and graders. The retrospective counts estimate no population prevalence. Grading errors, scoring failures, truncation, duplicates and training overlap may affect small margins. Prompt bootstrap bands are approximate, particularly on small samples, and are simultaneous only within each panel. Our two published audits are conditional on the stated protocols and tolerances. We have no evidence that those authors made a mistaken choice. Existing scores may make releasing the entire curve inexpensive. We demonstrate no improvement in deployed decisions.

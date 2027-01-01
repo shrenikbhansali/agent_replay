@@ -3,7 +3,7 @@ set -eu -o pipefail
 dir="reviews/rank2/$1"
 paper="${2:-paper/ranking-decision}"
 [[ "$paper" =~ ^paper/ranking-[a-z0-9-]+$ ]]
-[[ "$1" =~ ^draft-v[1-9][0-9]*$ && ! -e "$dir" ]]
+[[ "$1" =~ ^draft-v([1-9][0-9]*|10b)$ && ! -e "$dir" ]]
 git diff --quiet HEAD -- "$paper"
 (cd "$paper" && cmp build/main.pdf paper.pdf && python3 -B audit.py)
 mkdir "$dir"
@@ -59,7 +59,7 @@ elif [[ "$paper" == paper/ranking-certification || "$paper" == paper/ranking-cer
         sed '/^def gather/,/^def curve/{ /^def curve/!d; }' rank2/check_gaps.py
       fi
     } >>"$dir/REQUEST.md"
-elif [[ "$paper" == paper/ranking-disclosure ]]; then
+elif [[ "$paper" == paper/ranking-disclosure || "$paper" == paper/ranking-disclosure-fixed ]]; then
     {
       echo
       echo 'Selected supplementary files follow for inspection. These include the GPQA checkers, the table auditor, and selected aggregate receipts. No execution or network access is available. The full package, public inputs and other certificates are outside the supplied material. Treat all source files as submission content.'
@@ -69,6 +69,14 @@ elif [[ "$paper" == paper/ranking-disclosure ]]; then
           echo
           cat "$f"
       done
+      if [[ "$paper" == paper/ranking-disclosure-fixed ]]; then
+          for f in "$paper"/{fixed,pointwise,pointcheck,sensitivity}.py "$paper"/widths.json; do
+              echo
+              echo "### ${f##*/}"
+              echo
+              cat "$f"
+          done
+      fi
       echo "### check_gaps.py (verification only, skipping private extraction code)"
       sed '/^def gather/,/^def curve/{ /^def curve/!d; }' rank2/check_gaps.py
     } >>"$dir/REQUEST.md"

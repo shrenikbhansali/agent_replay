@@ -1,0 +1,55 @@
+\section{A reversal on the original rows}
+\label{ap:actual}
+
+\paragraph{Which assumptions matter?}
+\begin{center}\small
+\begin{tabular}{@{}p{.43\linewidth}p{.49\linewidth}@{}}
+\toprule
+Known information & Additional restrictions\\
+\midrule
+Short table and pass rate & Sum of rank means fixed\\
+Also coverage & Ceiling $C$ on each rank\\
+Also all pass counts & All prefix inequalities (\ref{eq:capacity})\\
+All original grades & Fixed number of rows and passing slots in each\\
+Also tested scores & Cannot change either score in any tested pair\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first three rows have sharp results allowing replication. For the last two we give direct constructions. The exhaustive pooled totals of Appendix~\ref{sec:inverse} provide a different type of information.
+
+\paragraph{A signed change for IFEval.}
+For one judge write $D_i$ for the change in the number of passes at rank $i$. At 20B take the following vector in four successive blocks of eight entries.
+\begin{center}\small
+\begin{tabular}{rrrrrrrr}
+0&31&$-69$&$-7$&28&33&22&8\\
+$-3$&$-11$&$-15$&$-16$&$-15$&$-12$&$-8$&$-4$\\
+$-1$&2&5&7&8&9&9&8\\
+7&5&3&0&$-1$&$-5$&$-8$&$-10$\\
+\end{tabular}
+\end{center}
+Use $-D$ at 7B. To find this example we removed rank one, projected the size-25 weights off the span of the reported weights including size one, scaled the residual to move three expected successes and rounded. Three unit corrections restored the total and first moment and kept the remaining changes within the display tolerances.
+
+Since $D_1=\sum_i D_i=\sum_i iD_i=0$, sizes one, two and 32 are unchanged exactly. At any $K$ the change in 20B accuracy is $w_K D/510$. At four, eight and sixteen these changes are about 0.00035, 0.00238 and 0.00476 pp. In each case the 20B value and oppositely shifted 7B value remain in their respective rounding cells. At 25 the change reaches 0.592 pp for each judge in opposite directions.
+
+\paragraph{Realizing the counts.}
+Use the 510 complete IFEval rows. Freeze every slot used in a tested pair, every tied score, every top score and slots with repeated prompt--response text after whitespace normalization. The other judges stay fixed. For each affected judge use one flow network. Supply $-D_i$ units at each losing rank and demand $D_i$ units at each gaining rank, switching signs for 7B. A losing rank connects to rows where it holds an unfrozen pass. A row connects to gaining ranks where they hold unfrozen failures. Give each row capacity one. Both networks admit integral flows of 185 units. Each path gives one exchange of scores within the same question and generator.
+
+Run \texttt{fixed.py} with the pinned PPE directory as its only argument. It checks every aggregate rank mean against the saved census before the exchanges, replays the paths and verifies all 65 rounded cells, ties, top scores, tested scores and the eight strict changes of winner. Every row retains its score multiset. This construction need not preserve the distribution of scores conditional on the grade, unlike the GPQA example. The two examples use different reports.
+
+\paragraph{Pointwise sensitivity.}
+Hold the observed winner and runner-up fixed within each bootstrap calculation. At size $K$, let $d_K$ be the 95th percentile of the absolute change in their gap. We replay the original draws and check the archived simultaneous half-widths to within $10^{-12}$ in accuracy units. We keep the same 515 cases. The following numbers are counts.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Threshold & Short & $+C$ & $+h$\\
+\midrule
+Signs among 58 with $g>b$ & 38&58&58\\
+$\ell>b$ & 2&8&15\\
+Signs among 277 with $g>d_K$ &187&220&247\\
+$\ell>d_K$ &74&97&128\\
+\bottomrule
+\end{tabular}
+\end{center}
+The final row compares a worst-rival bound with a width for the observed pair. It is a descriptive scale comparison. It cannot establish a population winner against all rivals. As an additional threshold check, multiplying $b$ by 0.9 or 1.1 gives 63 or 47 measured leads above the resulting cutoffs, all certified by coverage. The closest measured leads on either side of $b$ lie 0.068 and 0.021 pp from it, respectively. These checks leave the underlying certification counts unchanged.
+
+The supplement includes the pointwise widths and a rational verification of both rows using \texttt{sensitivity.py} and \texttt{pointcheck.py}. Replaying the draws with \texttt{pointwise.py} requires the original local panels. PPE has a single stratum per task. In each stratum resample prompt clusters uniformly with replacement, keep every row in each selected cluster with multiplicity and divide by the total number of selected rows.

@@ -1,0 +1,76 @@
+\section{What a short table determines}
+\label{sec:reader}
+
+We now consider a reader who sees no individual scores. The table gives the pool width $T$, the exact fraction of passing slots $F_1$ and, for each judge, a set of reported accuracies at sizes $s\in S$. A printed value $y_s$ imposes
+\begin{equation}
+ |w_s x-y_s|\le e_s.
+ \label{eq:obs}
+\end{equation}
+For percentages rounded to two decimals, $e_s=1/20000$ in accuracy units. Sampled estimates need intervals covering their sampling error as well. Our sharp results concern expectations on binary answers with arbitrary scalar orders. We allow any finite number of rows.
+
+\subsection{Can rival judges share the answers?}
+
+For a target $K$, minimize and maximize $w_K x$ separately for each judge $j$. Denote the endpoints by $L_j,U_j$. If $L_j$ exceeds every rival's upper endpoint, the proof is complete. The harder question arises when the intervals overlap. Could the two judges attain those extremes \emph{on the same answers}?
+
+Let $M$ count passing slots on a uniformly drawn row. A reader may also know the fractions $h_m=\Pr(M=m)$ from public grades. A row with three passes can contribute at most three passes to any five ranks, regardless of which judge orders it. This gives the only extra constraints we need.
+
+\paragraph{Theorem 1 (common answers).}
+Fix a rational distribution $h$ on $0,\ldots,T$. For each judge, let $x\in[0,1]^T$ be a rational profile of mean grades by rank, and $x^\downarrow$ its decreasing rearrangement. All profiles are realizable together on common binary answers with proportions $h$ if and only if each satisfies
+\begin{equation}
+ \sum_{i=1}^r x_i^\downarrow\ \le\
+ \sum_{m=0}^T h_m\min(m,r)
+ \quad (1\le r\le T),
+ \label{eq:capacity}
+\end{equation}
+with equality at $T$. Realization can require replicating the proportions. The sort finds the largest sum over $r$ ranks. We impose no monotonicity in score order.
+
+\paragraph{Proof.}
+The row bound proves necessity, including for averages over tied orders. For sufficiency we use the Gale--Ryser binary matrix criterion of \citet{ryser1957}. Choose a common multiple $N$ of all denominators. Create $Nh_m$ rows with $m$ passing slots.
+
+For one judge, send $Nx_i$ units from each rank $i$ to the rows, with capacity one per rank--row edge. Each row requires its prescribed number of passes. For any set of $r$ ranks, a row with $m$ passes can absorb at most $\min(m,r)$ units. These are exactly the cut conditions. Once the ranks on the source side are fixed, putting a row on the cheaper side costs the smaller of $m$ and $r$. By (\ref{eq:capacity}) every cut has sufficient capacity. An integral maximum flow therefore fills every demand.
+
+The flow specifies which ranks must pass on each row. Assign that row's passing slots to those ranks and the remaining slots to the others. Repeat for each judge using the \emph{same} passing slots. Strict scores suffice. \hfill$\square$
+
+\paragraph{If only the pass rate is known.}
+Set $\mu=TF_1$. Among all distributions of $M$ with mean $\mu$, put all mass on the adjacent integers bracketing $\mu$. This maximizes every right-hand side of (\ref{eq:capacity}) simultaneously. Indeed, $\min(m,r)$ is concave and linear between adjacent integers. Its mean now equals $\min(\mu,r)$. Thus the only restrictions beyond the printed columns are
+\[
+ 0\le x_i\le1,\qquad \sum_i x_i=\mu.
+\]
+Every judge can use this same distribution. The argument also works if the first few fractions $h_0,h_1,\ldots$ are given. Retain those masses and apply the construction to the unknown tail with its remaining mean (Appendix~\ref{ap:partial}).
+
+\paragraph{One additional number.}
+Let $C=\Pr(M>0)$, the fraction of rows on which an oracle could select a passing answer from all $T$ slots. We call this \emph{coverage}. At a fixed pass rate, learning $C$ changes just one line of the reader's problem.
+
+\paragraph{Corollary 1 (coverage).}
+Given $\mu$ and $C$, a collection of rational profiles is jointly feasible exactly when each satisfies
+\begin{equation}
+ 0\le x_i\le C,\qquad \sum_i x_i=\mu .
+ \label{eq:cover}
+\end{equation}
+Here $0\le C\le 1$ and $C\le\mu\le TC$ are rational. To see sufficiency for $C>0$, leave mass $1-C$ at zero and concentrate the remaining mass around $\mu/C$ as above. Every right-hand side becomes $\min(rC,\mu)$. The box and sum imply all these bounds. For $C=0$ all profiles vanish.
+
+Learning coverage therefore replaces the ceiling of one on each coordinate by $C$. For example, two pools can each contain half passing slots. If every row has half passes, a perfect judge is possible. If half the rows have only passes and the others have none, every judge scores exactly one half at every size. Coverage alone distinguishes these settings.
+
+\subsection{Sharp guarantees for a given report}
+
+Intersect (\ref{eq:obs}) with the relevant constraints above. These are linear programs since each sorted sum represents an inequality for every subset of that size. Equivalently, optimize over fractional allocations of passes by row type (Appendix~\ref{ap:partial}).
+
+\paragraph{Corollary 2 (decision loss).}
+For rational, compatible interval reports, the exact worst loss from choosing $j$ is
+\begin{equation}
+ \rho_j=\max\{0,\max_{i\ne j} U_i-L_j\}.
+ \label{eq:loss}
+\end{equation}
+Indeed, choose a rational minimizing profile for $j$, a maximizing one for the strongest rival and any feasible profile for each other judge. Theorem~1 realizes them jointly. The witnesses may differ across proposed choices and target sizes. With literal rounding the loss is a supremum, since some rounding cells exclude an endpoint (Appendix~\ref{ap:gaps}). If the closed intervals just touch, the rounding rule can exclude the tie. Our reader flags this boundary. No census decision lands there.
+
+A positive guarantee remains valid at the original row count. A possible loss may require a larger panel. The fixed-answer construction in Section~\ref{sec:three} makes the stronger claim of ambiguity on the original rows under its particular disclosures.
+
+\subsection{Checking a certificate}
+
+The GPQA calculation combined two columns so that the remaining error depended on just two ranks. For a general upper or lower bound choose a sign $d\in\{-1,1\}$ and coefficients $a_s$. Let $v=d w_K-\sum_{s\in S}a_s w_s$. Then
+\begin{align}
+ d F_K \le{}& \sum_{s\in S}(a_s y_s+e_s|a_s|) \nonumber\\
+ &+\sum_{m=0}^T h_m\sum_{i=1}^{m}v_i^\downarrow .
+ \label{eq:reader}
+\end{align}
+The first term pays for rounding. The second puts the $m$ passing answers on the largest $m$ residual coefficients in each row. Use the adjacent-integer distribution when only the mean is known. A reader can check this inequality with arithmetic alone. Finding the coefficients may require optimization. To prove a reversal possible, supply feasible profiles instead. The anonymous supplement includes both kinds of evidence.

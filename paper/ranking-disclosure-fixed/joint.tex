@@ -1,0 +1,60 @@
+\section{Sixteen columns or two?}
+\label{sec:three}
+
+\paragraph{Selection from a fixed pool.}
+Each row contains $T$ answers to one question. A judge scores each answer independently of which others are offered. Draw $K$ slots uniformly without replacement, take the highest score and break top ties uniformly. Write $F_K$ for the expected grade, averaged over equally weighted rows. For binary pass labels this is selection accuracy. A panel consists of the same rows and grades for every judge.
+
+Let $x_i$ be the mean grade at rank $i$, best first. Within each row replace the grades in each tied block by their average before averaging across rows. Rank $i$ wins when all $K-1$ other slots rank lower. Thus \citep{hosseini2024vstar,gui2026,pickgap}
+\begin{equation}
+ F_K=w_Kx,\qquad w_{Ki}=\frac{\binom{T-i}{K-1}}{\binom TK}.
+ \label{eq:rank}
+\end{equation}
+A uniform random ordering within ties gives the same expectation. In particular $F_1$ is the overall pass rate and $F_T=x_1$. Equation~\ref{eq:rank} also works for grades in $[0,1]$.
+
+\subsection{A certificate a reader can check}
+
+Consider the following percentages from the 512 GPQA rows in PPE. The final column extrapolates one step using $2F_{31}-F_{30}$.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Judge & 30 & 31 & Estimate at 32\\
+\midrule
+Athene & 48.27 & 48.21 & 48.15\\
+Nemotron & 47.32 & 47.39 & 47.46\\
+Other eleven & & & $\le45.91$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Why trust the estimated 0.69 pp lead? When one or two slots are omitted, only the top three ranks can win. Substituting their weights gives
+\[
+ 2F_{31}-F_{30}=F_{32}+\frac{x_2-x_3}{496}.
+\]
+Each judge's error is at most $100/496$ pp plus $3(0.005)$ pp for rounding. Subtract the allowance twice. \textbf{Athene must lead by at least 0.256 pp.} Adding column 29 raises this to 0.579 pp (Appendix~\ref{ap:late}). The calculation establishes a fact about the evaluated answers. A claim about future prompts needs separate evidence.
+
+\subsection{Why the early columns fail}
+
+Could a different calculation certify a winner from columns one through sixteen? We rule out \emph{any} such calculation at the stated precision, even with unusually detailed information about the original evaluation.
+
+Each GPQA row contains 32 responses from one generator to one prompt. PPE tests five pass--failure pairs per row \citep{ppecode}. It selects the answer on the right at a tie. Keeping both scores of every tested pair fixed preserves each of these decisions. A \emph{completion} assigns scores to the remaining slots. We additionally keep each judge's distribution of scores on passes and on failures, separately for each pass count. This preserves pooled calibration within each group.
+
+\paragraph{Exchanging two scores.}
+Suppose a judge's unique highest score on one row and unique lowest on another are both on untested passes. Require the rows to have the same pass count $m$. Exchange the scores if each moves to the opposite extreme on its new row. The first row may now have a failure on top while the second already had a pass on top. Selection accuracy at 32 drops by one success.
+
+Even an exhaustive extra comparison can miss this change. In each row form $P$ mixed pairs, using each pass equally often and each failure equally often. For \emph{every} such balanced assignment the judge loses $P/m$ wins on one row and gains $P/m$ on the other. Its pooled total stays fixed. The same construction applies to failures. This cancellation concerns totals. Individual pair outcomes can change.
+
+\paragraph{Two witnesses.}
+Using disjoint exchanges for each of the two leaders, we obtain the following numbers of successes at 32, counting tied choices fractionally. The remaining judges score at most 235.
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Scores & Athene & Nemotron & Swaps\\
+\midrule
+Archived & 246.5 & 243 & 0\\
+Completion A & 250.5 & 239 & 18\\
+Completion B & 241.5 & 253 & 57\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both reproduce all 208 archived entries rounded to two decimals in percent. Athene wins in A and Nemotron in B, each by $11.5/512$. These hypothetical movements between extremes can cross generators. They show what a report allows. We have no evidence that retraining would produce them. Three decimal places distinguish this particular pair already at $K=3$, leaving open whether that precision suffices in general (Appendix~\ref{ap:gpqa}).
+
+More generally, with strict scores and fixed nontrivial grade counts on at least two rows, even all indexed balanced pairing totals pooled across rows universally identify only $F_1,F_2$ among the $F_K$. They recover each row's grades around a circle while potentially hiding where the top lies (Appendix~\ref{sec:inverse}). This is a different report from the five PPE pairs or a table of selection accuracies.
