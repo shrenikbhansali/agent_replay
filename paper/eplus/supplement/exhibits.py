@@ -384,6 +384,8 @@ for m, label in models.items():
                 num(x["Independent"][:, 0].mean()),
                 num(z["mean"]),
                 interval(z["joint"]),
+                num(z["error"]["mean"]),
+                interval(z["error"]["joint"]),
                 "Yes" if z["strict"] else "No",
             ]
         )
@@ -406,3 +408,73 @@ for name, rows in [
     ("base", base),
 ]:
     table(name, rows)
+
+# New descriptive check. Pair different seeds of the same history in both directions.
+stability = []
+control_n = 0
+control_x = 0
+for t, name in tasks.items():
+    a = read("heading_" + t)
+    for m, reader in models.items():
+        w = a[m + "_winner"]
+        pattern = np.r_[
+            w[None, :] == np.arange(2)[:, None], w[None, :] != np.arange(2)[:, None]
+        ]
+        rec = [name, reader]
+        for arm in "FL":
+            g = a[m + "_Whole" + arm + "_grade"]
+            rec.append(num(100 * g[:, :2].mean()))
+            plus = (g[:, 2:] == pattern).all(1)
+            minus = (g[:, 2:] != pattern).all(1)
+            rec.append(
+                int(
+                    sum(
+                        np.sum(plus[i] & minus[j])
+                        for i in range(3)
+                        for j in range(3)
+                        if i != j
+                    )
+                )
+            )
+            control_n += len(w) * 6
+            control_x += rec[-1]
+        stability.append(rec)
+table("stability", stability)
+print("Within-history comparisons", control_x, control_n)
+
+# Partition every grade failure without conditioning on model output.
+parts = []
+odds = []
+for t, task in tasks.items():
+    arr = read("heading_" + t)
+    for m, name in models.items():
+        w = arr[m + "_winner"]
+        sign = 2 * (w[None, :] == np.arange(2)[:, None]).astype(int) - 1
+
+        def gap(mat):
+            return 100 * (mat.reshape(3, 3, 2, -1) * sign).sum(2).mean((0, 2))
+
+        def pieces(history):
+            a = m + "_Whole" + history
+            g = arr[a + "_grade"].astype(int)
+            wrong_copy = (1 - g) * (arr[a + "_copy"] == 1 - w)
+            return np.stack([gap(g), -gap(wrong_copy), -gap(1 - g - wrong_copy)])
+
+        f, l = pieces("F"), pieces("L")
+        c = (f - l) / 2
+        assert np.allclose(c[1] + c[2], c[0])
+        for j, mode in enumerate(["Free", "Answer", "Solution"]):
+            parts.append([task, name, mode, *map(num, [f[0, j], l[0, j], *c[:, j]])])
+        d0 = extra[t + "_" + m]
+        odds.append(
+            [
+                task,
+                name,
+                num(d0["shift"]["point"]),
+                interval(d0["shift"]["adjusted"]),
+                interval(d0["low"]["ci90"]),
+                interval(d0["high"]["ci90"]),
+            ]
+        )
+table("components", parts)
+table("matching", odds)

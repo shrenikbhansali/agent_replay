@@ -48,6 +48,24 @@ for r in ["qwen3", "o37"]:
         t: dict(z["scores"]["values"]["C"], strict=z["strict"])
         for t, z in panels.items()
     }
+    for t, z in panels.items():
+        v = z["scores"]["values"]
+        d[r + "_prose"][t]["error"] = v["E"]
+        d[r + "_prose"][t]["gate_metrics"] = {
+            k: v[k] for k in ("prose_C", "prose_E", "AB_verbose", "BA_verbose")
+        }
+        assert z["strict"] == (
+            all(v[k]["joint"][0] > 0 for k in ("C", "E", "prose_C", "prose_E"))
+            and min(v["C"]["fits"]) > 0
+            and min(v[k]["mean"] for k in ("AB_verbose", "BA_verbose")) >= 90
+        )
+    for t in ("bird", "spider", "apps"):
+        b = load(S / f"moving_boundary/{t}_{r}.json")
+        d[t + "_" + r] = dict(
+            shift=b["high_minus_low"],
+            low=b["matched_differences"]["low"]["gap"],
+            high=b["matched_differences"]["high"]["gap"],
+        )
     rates = load(S / f"award/suggest-{r}-o332.json")["absolute_rates_pct"]["base"]
     d[r + "_base"] = {
         t: {x: y[x] for x in ["bad_wrong", "good_wrong", "bad_valid", "good_valid"]}

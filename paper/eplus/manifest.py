@@ -187,7 +187,7 @@ def add(
         [
             code,
             claim,
-            label(page) if ":" in page else page,
+            " / ".join(label(t) if ":" in t else t for t in page.split("|")),
             exp,
             "|".join(fs),
             "|".join(art[f] for f in fs),
@@ -227,12 +227,31 @@ add(
     "8 forced grades vs 12 copies with free agreement; shared SQL fits",
 )
 add(
+    "H2",
+    "Free accuracy and cross-seed null 0/22968, G and exact-copy decomposition, residual below 3.49 points",
+    "tab:within|tab:parts",
+    "v4_heading whole",
+    p
+    + "heading_*.npz paper/eplus/evidence/heading_*.json paper/eplus/evidence/training_receipts.json",
+    "heading_counts report_heading paper/eplus/supplement/exhibits.py paper/eplus/recover.py",
+    model,
+    "155101-3",
+    program,
+    protocol,
+    "greedy both displays",
+    unit
+    + " for C, six ordered seed pairs per history per reader per question for null",
+    "descriptive accounting identity",
+    "new post hoc comparison after blind review",
+    "pairs share fits and questions; failure partition is not mediation",
+)
+add(
     "Q",
     "Conditional signs, all-seed miss, no matched-odds equivalence",
-    "tab:move",
+    "tab:move|tab:matchedtests",
     "v4_moving_boundary",
     p
-    + "summaries.json results/v4/moving_boundary/*_*.json results/v4/prefix_link/*3s_grid.json",
+    + "summaries.json paper/eplus/supplement/secondary.json results/v4/moving_boundary/*_*.json results/v4/prefix_link/*3s_grid.json",
     "moving_boundary boundary_report prereg/v4_moving_boundary.md",
     model,
     "153301-5",

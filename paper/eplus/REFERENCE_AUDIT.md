@@ -1,6 +1,6 @@
 # E+ reference audit
 
-Checked the 28 cited entries on 1 January 2027. These are the records used for identity, venue and scope. Some links point to author copies of conference papers. Technical reports and the model card are cited as such. Spelling and capitalization follow the records where possible. Long team author lists are abbreviated. The audit checks bibliographic identity and relevance. It supplies no independent verification of those papers’ findings. The final BibTeX run resolved all 28 keys.
+Checked the 31 cited entries on 1 January 2027. These are the records used for identity, venue and scope. Some links point to author copies of conference papers. Technical reports and the model card are cited as such. Spelling and capitalization follow the records where possible. Long team author lists are abbreviated. The audit checks bibliographic identity and relevance. It supplies no independent verification of those papers’ findings. The final BibTeX run resolved all 31 keys.
 
 | Key and source | Record and role |
 |---|---|
@@ -32,3 +32,6 @@ Checked the 28 cited entries on 1 January 2027. These are the records used for i
 | [sharma](https://arxiv.org/abs/2310.13548) | Sharma et al. · ICLR 2024. Sycophancy. |
 | [gur](https://aclanthology.org/N18-2017/) | Gururangan et al. · NAACL 2018 short. Annotation artifacts. |
 | [rft](https://arxiv.org/abs/2308.01825) | Yuan et al. · arXiv 2023 version. Rejection sampling. |
+| [wei](https://arxiv.org/abs/2308.03958) | Wei et al. · 2023 arXiv, §3. Synthetic opinions for reducing sycophancy. |
+| [turpin](https://proceedings.neurips.cc/paper_files/paper/2023/hash/ed3fea9033a80fea1376299fa7863f4a-Abstract-Conference.html) | Turpin et al. · NeurIPS 2023. Biased prompts and explanations. |
+| [kaushik](https://arxiv.org/abs/1909.12434) | Kaushik et al. · ICLR 2020. Human revision for counterfactual labels. |

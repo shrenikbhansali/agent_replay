@@ -42,13 +42,13 @@ Consider Qwen on BIRD. With free generation, F succeeds on 95.1\% of conflicts w
 
 A positive mean under one heading and a negative mean under the other could come from disjoint groups of problems. We therefore require all four combinations of history and order to change grade on the \emph{same} question and seed. After \texttt{Answer}, F must pass exactly when the passing proposal comes first and L exactly when it comes last. After \texttt{Solution}, both must do the opposite. The mirror exchanges F and L throughout.
 
-Across the two forced headings, Table~\ref{tab:heading} shows 2,106 such joint flips and zero mirrors. The rate differs sharply by domain. SQL contributes 1,998 of 4,590 observations and Python 108 of 1,152. The strict subset further requires the free grades to agree with the \texttt{Answer} prediction and every forced and free program to reproduce the corresponding proposal exactly. This leaves 1,854 cases, 1,764 SQL and 90 Python. The grade requirement alone permits rewrites. Literal reproduction accounts for much of the effect.
+Across the two forced headings, Table~\ref{tab:heading} shows 2,106 such joint flips and zero mirrors. The rate differs sharply by domain. SQL contributes 1,998 of 4,590 observations and Python 108 of 1,152. The strict subset further requires the free grades to agree with the \texttt{Answer} prediction and every forced and free program to reproduce the corresponding proposal exactly. This leaves 1,854 cases, 1,764 SQL and 90 Python. Pairing fits of the same history gives zero joint flips. Across all conflicts, exact copies of the failing proposal account for most of $C$. Other failures contribute at most 3.49 points in absolute value in any cell (retrospective, Tables~\ref{tab:within}--\ref{tab:parts}).
 
 \subsection{Can we predict a reversal?}
 
 We separate two decisions that could otherwise be conflated. Give proposals arbitrary tags X and Y that travel with them when the order changes. Require a tag followed by a program, allowing either body under either tag. For each tie, include all combinations in both orders. Let $s$ be the first slot in F and the last slot in L.
 
-At the tag decision, give the tag attached to $s$ three quarters of the credit. At the first difference between program bodies, give the program in $s$ a minority share $q$. Allocate a fraction $\rho$ of each body's weight after its own tag and the remainder after the other tag. All other token weights stay fixed. The marginal preferences disagree. A greedy conditional fit favors the tag for $s$, after which the odds for its program are
+At the tag decision, give the tag attached to $s$ three quarters of the credit. At the first difference between program bodies, give the program in $s$ a minority share $q$. Allocate a fraction $\rho$ of each body's weight after its own tag and the remainder after the other tag. All other token weights stay fixed. The marginal preferences disagree. The tag for $s$ wins. Under this tag, the two bodies receive $q\rho$ and $(1-q)(1-\rho)$, giving odds
 \begin{equation}
   \frac{q\rho}{(1-q)(1-\rho)}.
   \label{eq:odds}
