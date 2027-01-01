@@ -38,10 +38,12 @@ assert attempts[0]['model']=='claude-opus-5-5' and attempts[0]['effort']=='high'
 assert attempts[0]['role_sha256']==json.loads((here/'codex-1.json').read_text())['role_sha256']
 for field in ('request_sha256','stdin_sha256','role_sha256','model','effort','images_sha256'):
     assert all(attempt[field]==attempts[0][field] for attempt in attempts)
-assert not (here/'claude.md').exists()
-for provider in ('codex',):
-    check(here,provider,1,here/'ROLE.md',digest(here/'REQUEST.md'),images)
+later=json.loads((here/'claude-4.json').read_text())
+for field in ('request_sha256','stdin_sha256','role_sha256','model','effort','images_sha256'):
+    assert later[field]==attempts[0][field]
+for provider in ('codex','claude'):
+    check(here,provider,4 if provider=='claude' else 1,here/'ROLE.md',digest(here/'REQUEST.md'),images)
     print(provider,'soundness, excitement, overall',scores(here/f'{provider}.md'))
 for link in re.findall(r'\]\(([^)]+)\)',(here/'README.md').read_text()):
     assert (here/link.split('#')[0]).exists(), link
-print('Verified V9 text, review requests, archive, links and Codex. Claude returned no review.')
+print('Verified V9 text, review requests, archive, links and both final reviews.')

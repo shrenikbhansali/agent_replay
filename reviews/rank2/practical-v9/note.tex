@@ -1,0 +1,86 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=22mm,bottom=23mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times,amsmath,amssymb,booktabs,xcolor,microtype}
+\definecolor{ink}{HTML}{172D42}
+\definecolor{accent}{HTML}{046962}
+\definecolor{pale}{HTML}{ECF6F4}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\fboxsep}{9pt}
+\newcommand{\kicker}[1]{{\sffamily\small\bfseries\color{accent}PAPER 2\quad / \quad RESEARCH NOTE \hfill #1}\par\vspace{6pt}}
+\newcommand{\headline}[1]{{\fontsize{22}{25}\selectfont\bfseries #1\par}\vspace{3pt}}
+\newcommand{\topic}[1]{\par\vspace{4pt}{\large\bfseries\color{accent}#1}\par\nobreak}
+\newcommand{\callout}[1]{\par\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par}
+\newcommand{\smalltitle}[1]{{\bfseries #1}\quad}
+\begin{document}
+\color{ink}
+\kicker{AFTER V9 \quad / \quad 1 JANUARY 2027}
+\headline{What a pass-count histogram reveals}
+A reader wants to know which judge best selects one passing answer from $K$ candidates. The leaderboard prints selection accuracy at powers of two. Can the reader establish the winner at an omitted size without obtaining the judges' scores?
+
+\callout{\textbf{A single histogram shared by all judges settles 126 additional choices.}
+It tells the reader what fraction of questions have zero passing answers, one passing answer, and so on. It requires no new judge scores. Of the 515 omitted sizes we audited, 377 winners now follow from the report. All 58 measured leads above the paired prompt band are among them.}
+
+\topic{The same 515 decisions under two reports}
+We used V9's 16 archived panels, with the exact overall pass fraction and selection percentages rounded to two decimals. Each case is one panel and one unprinted size. A strict certificate proves the same judge wins for every compatible panel. We consider each missing size separately.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+& Short table & With pass histogram\\
+\midrule
+Strict winner follows & 251 & \textbf{377}\\
+Archived winner can lose & 264 & 138\\
+Every fixed choice can lose more than 1 percentage point & 183 & 80\\
+Strict winners among the 58 measured leads above the band & 38 & \textbf{58}\\
+Guaranteed lead itself exceeds the band & 2 & \textbf{15}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\smalltitle{What stays fixed} The histogram fixes the proportions of questions with each number of passes. The 377 guarantees continue to hold at the original row counts. To witness possible losses we allow an arbitrary common replication of those proportions. The count of 138 is an upper bound on remaining ambiguities at the original number of rows.
+
+\topic{What could a reader responsibly claim?}
+For each panel, $b$ is the archived 95\% paired bootstrap half-width, simultaneous over judge differences and budgets within the panel. Compare the measured lead $g$ on the full archive with $b$. Separately, ask whether the minimum lead allowed by the short report exceeds zero or exceeds $b$. A reader needs the additional band to make the last comparison.
+
+At sizes 20--29 on the two MATH panels M1 and M7, $g>b$ but the short table alone permits a reversal. The histogram certifies all 20 winners, each by at least 1.15 percentage points. Only two of those minimum leads clear $b$. Thus a guarantee on the archived answers can still leave a claim about future prompts unresolved.
+
+\topic{Why this does not show better model selection}
+Linear and log-linear interpolation picked every archived winner. Asking for a rounded target column only when strict proof failed would have required 264 requests and changed no choices. If the same judge is then used on the same new prompts, both policies have identical accuracy. A benefit from collecting \emph{fresh} evidence is a different question.
+
+These are retrospective calculations. Nearby sizes share questions and judges, and all 20 cases above come from just two panels. The counts do not estimate a population prevalence.
+\newpage
+\kicker{PROOF AND VERIFICATION \quad / \quad 2}
+\headline{Why the histogram tightens the bounds}
+\topic{One constraint for every group of ranks}
+Let $T$ be the answer count, $h_m$ the fraction of questions with $m$ passing answers and $x_i$ the mean grade at rank $i$, averaged within ties. Define $c_i=\sum_{m\ge i} h_m$. Any $r$ ranks together contain at most $\min(m,r)$ passes on a question with $m$ passes. Writing $x^\downarrow$ for decreasing order gives
+\[
+ \sum_{i=1}^r x^\downarrow_i \le \sum_{m=0}^T h_m\min(m,r)=\sum_{i=1}^r c_i,
+ \qquad r=1,\dots,T,
+\]
+with equality at $T$. We impose no monotonicity on $x$ in the judge's actual order.
+
+\smalltitle{Joint realization} For rational profiles these inequalities suffice when replication is allowed. Choose a common multiple $N$ of the denominators of the histogram and all judges' profiles. Make $Nh_m$ rows with $m$ passes. For each judge, assign $Nx_i$ passes to each rank via a flow from ranks to rows. Each rank--row edge has capacity one, and each row accepts its prescribed pass count. For a subset of $r$ ranks, the available capacity is the sum of $\min(m,r)$ over rows. The inequalities above are exactly the cut conditions, since the largest demand at size $r$ uses the $r$ largest coordinates. An integral maximum flow yields a binary matrix. Each judge can rank the same passing and failing slots to realize its matrix. This proof may require more rows than the original panel.
+
+\topic{Checking a winner without trusting an optimizer}
+For a uniform subset of $K$ slots without replacement, the expected grade is $F_K=w_K x$, where $w_{Ki}=\binom{T-i}{K-1}/\binom{T}{K}$. Each printed column $s$ gives a center $y_s$ with error at most $e=1/20000$ in accuracy units. Choose any coefficients $a_s$ and sign $d\in\{-1,1\}$. Set $v=d w_K-\sum_s a_s w_s$. Then
+\[
+ d F_K \le \sum_s(a_s y_s+e|a_s|) + \sum_m h_m\sum_{i=1}^m v^\downarrow_i .
+\]
+The first term uses the printed intervals. The second puts each row's passes on its largest residual coefficients. This bounds every compatible ordering, including ties. Upper and lower certificates for different judges can therefore be subtracted to prove a strict lead.
+
+To prove a loss is possible, we instead supply rational profiles that satisfy every prefix inequality and reproduce the rounded table under ties-to-even rounding. The joint construction realizes a low value for a proposed choice and a high value for a rival on shared answers. The two directions bracket the thresholds of zero, one percentage point and the saved prompt band in all 515 cases.
+
+\topic{Scope and reproducibility}
+The band is a separately supplied estimate from the full panel. The proof does not turn an estimated band into an exact coverage guarantee. The 15 cases on page 1 compare the worst compatible lead to this fixed allowance. We do not require synthetic alternatives to reproduce the original bootstrap distribution.
+
+Two independent checkers replay the counts from the archived summaries, V9 witnesses and 412 additional certificates. Neither requires an optimizer. Run both from the note directory.
+
+\texttt{python3 -B histogram\_check.py}\\
+\texttt{python3 -B crosscheck.py}
+\end{document}

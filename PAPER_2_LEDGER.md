@@ -2,7 +2,7 @@
 
 ## Restart
 
-Start 2026-12-31 09:30 UTC. Checkpoint 2026-12-31 21:30 UTC. Deadline 2027-01-01 09:30 UTC. At 2027-01-01 00:00 UTC. Experiments STOPPED at author request since 2026-12-31 19:22 UTC. All 12 jobs cancelled, watch paused. No restart. V6 active. V9 is a separate development candidate. See reviews/rank2/draft-v9/README.md.
+Start 2026-12-31 09:30 UTC. Checkpoint 2026-12-31 21:30 UTC. Deadline 2027-01-01 09:30 UTC. At 2027-01-01 07:16 UTC. Experiments STOPPED at author request since 2026-12-31 19:22 UTC. No restart. V6 active. V9 fully reviewed at 4/3.5. See reviews/rank2/practical-v9/README.md for the consultations and subsequent histogram audit.
 
 ## 2026-12-31
 
@@ -913,3 +913,5 @@ Start 2026-12-31 09:30 UTC. Checkpoint 2026-12-31 21:30 UTC. Deadline 2027-01-01
 ## 2027-01-01
 
 - 00:00 UTC. Editorial summary and review status in reviews/rank2/draft-v9/README.md. V6 remains the active baseline. V8 last complete pair 4/3.5, V9 separate candidate 4/unavailable. No jobs or further reviews queued.
+- 07:01–07:16 UTC. At the author's request, recovered the first completed blind Claude V9 review with exactly the original input (3.5 overall, 4 soundness, 3 excitement). Codex V9 4, 4.5, 4.5. Two separate strategy sessions with the same question recommend writing now. Both put the emphasis on what can be established from reports. See reviews/rank2/practical-v9/README.md.
+- 07:16 UTC. Checked existing summaries only. Obtaining all 264 missing columns where strict certification failed changes zero interpolation choices. Disclosing the shared pass histogram proves 377 of 515 winners including all 58 observed leads above the paired band. Only 15 guaranteed leads exceed it. With replication allowed, 138 alternatives and 80 cases over one point at risk supersede the earlier 51 and 22 lower bounds. Two rational replay programs agree on all thresholds. See reviews/rank2/practical-v9/note.pdf. No scores attach to this post-review analysis. V6 and V9 unchanged. No new evaluations, queued reviews or scheduled studies.
