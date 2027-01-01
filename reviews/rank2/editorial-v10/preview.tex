@@ -1,0 +1,89 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,top=20mm,bottom=19mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times,amsmath,amssymb,booktabs,xcolor,graphicx,microtype}
+\pagestyle{empty}
+\definecolor{ink}{HTML}{102C46}
+\definecolor{accent}{HTML}{006859}
+\definecolor{pale}{HTML}{E7F4EF}
+\definecolor{slate}{HTML}{42576A}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\fboxsep}{9pt}
+\newcommand{\kicker}[1]{{\sffamily\small\bfseries\color{accent}PAPER 2\quad / \quad PROPOSED EXCERPTS \hfill #1}\par\vspace{5pt}}
+\newcommand{\headline}[1]{{\fontsize{22}{25}\selectfont\bfseries #1\par}\vspace{3pt}}
+\newcommand{\topic}[1]{\par\vspace{4pt}{\large\bfseries\color{accent}#1\par}\nobreak}
+\newcommand{\callout}[1]{\par\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par}
+\newcommand{\smalltitle}[1]{{\bfseries #1}\quad}
+\begin{document}
+\color{ink}
+\kicker{01 \quad OPENING}
+\headline{When Does a Leaderboard Determine\\the Best-of-$K$ Winner?}
+\callout{\textbf{Abstract.} Interpolation picked the winning reward model at all 515 sizes omitted from short best-of-$K$ tables across 16 archived panels. With the pool width and pass rate fixed but the number of questions unrestricted, the rounded numbers established only 251 winners. We characterize which judges can win on common binary answers and give independently checkable proofs. Adding the distribution of passing answers per question raises the count to 377, including all 58 winners whose measured leads exceed a paired prompt bootstrap band. Only 15 guaranteed leads exceed that band. Even fixing the answers can leave the winner open. On GPQA, two hypothetical assignments preserve every tested score and all 208 rounded accuracies through size 16 yet give opposite winners at 32. Two later columns settle the comparison on those answers. No selection gain on new prompts follows.}
+\topic{Sixteen columns leave the winner open}
+Athene leads Nemotron when each selects one answer from two, four, eight or sixteen candidates. Could a reader cite this pattern as evidence that Athene must win at 32? The public GPQA scores settle the question. Athene wins by 0.684 percentage points (pp). Now suppose a reader sees only part of that evidence.
+
+\begin{minipage}[c]{.50\linewidth}
+\includegraphics[width=\linewidth]{sixteen.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{.46\linewidth}
+\textbf{Two possible answers.} Keep the 512 rows, their grades and every score used in the pair test. Change only untested scores. Two completions reproduce all 16 early columns for all 13 judges to two decimals in percent. At 32, each puts a different judge ahead by $100(11.5/512)=2.246$ pp. The curves show the unrounded Athene minus Nemotron gap.
+\end{minipage}
+
+These constructions move scores between extremes. Printing a third decimal distinguishes them already at three. In the released data the pairwise leader actually wins at 32 on all five tasks in Preference Proxy Evaluations (PPE).
+\topic{Two late columns settle it}
+For each judge, rank answers within each row by score. Let $x_i$ be the mean grade at rank $i$, averaging within ties. Let $F_K$ be the expected grade of the highest-scoring answer in a uniform sample of $K$ slots without replacement. Counting which of the top three slots survive when we omit one or two gives
+\[
+2F_{31}-F_{30}=F_{32}+\frac{x_2-x_3}{496}.
+\]
+\begin{center}\small
+\begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Judge & $F_{30}$ (\%) & $F_{31}$ (\%) & Extrapolation (\%)\\
+\midrule
+Athene & 48.27 & 48.21 & 48.15\\
+Nemotron & 47.32 & 47.39 & 47.46\\
+Other eleven & & & $\le 45.91$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Since $0\le x_i\le 1$, the error per judge is at most $100/496$ pp plus $3(0.005)$ pp for rounding. Even after subtracting this allowance twice, the estimated lead of 0.69 pp leaves \textbf{a guaranteed lead of at least 0.256 pp}. What could a reader establish from other tables?
+\newpage
+\kicker{02 \quad CENTRAL RESULT}
+\headline{Which of 515 correct predictions follow?}
+\smalltitle{A different report.} Across 16 panels, we now print each judge's accuracy at powers of two, including the full pool size $T$. A reader also knows $T$ and the exact pass rate across slots. Each of the 515 comparisons concerns one panel and one unprinted size. We round percentages to two decimals. Both linear and log-linear interpolation pick the unique archived winner at every omission. Only seven omissions have disjoint sets of leaders at the two neighboring columns.
+
+\topic{Can all the judges share the same answers?}
+An accuracy at size $K$ is a weighted average of grades by rank. For a judge with rank means $x$, the weight on rank $i$ is $\binom{T-i}{K-1}/\binom{T}{K}$. Each printed column therefore constrains $x$. To decide who must win, we need to know which combinations of profiles are jointly possible.
+
+\callout{\textbf{Joint feasibility.} Let $M$ be the number of passing answers in a row, with exact rational proportions $h_m$. For each judge, sort the coordinates of its rational profile in decreasing order, denoted by $x^\downarrow$. The profiles can coexist on common binary answers with those proportions, allowing replication, exactly when each satisfies
+\[
+\sum_{i=1}^{s}x_i^\downarrow\ \le\ \sum_{m=0}^{T} h_m\min(m,s)
+\quad(1\le s\le T),\qquad\text{with equality at }s=T.
+\]
+The sort checks the largest sum over any $s$ ranks. It imposes no shape on grades in score order.}
+
+\smalltitle{Proof idea.} Any $s$ ranks contain at most $\min(M,s)$ passes per row. Conversely, clear denominators and assign the prescribed passes to ranks by integer flow. For each group of ranks, the inequality gives exactly the capacity available from the rows. Each judge can place the same passing and failing slots in its own order. With only the mean of $M$ known, placing all mass on the adjacent integers around that mean maximizes every right-hand side at once.
+
+Thus a reader can minimize one judge's accuracy and maximize a rival's separately. If the first remains higher, the winner is certified. We compare this minimum lead and the measured lead with a separate estimate $b$, the simultaneous 95\% paired prompt bootstrap half-width within each panel.
+\topic{One set of pass counts for all judges}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+& Strict winners & Of 58 measured & Guaranteed lead\\
+Report & established / 515 & leads above $b$ & above $b$\\
+\midrule
+Short table & 251 & 38 & 2\\
+\quad plus full pass-count distribution & \textbf{377} & \textbf{58} & \textbf{15}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The second report adds the exact distribution once for all judges. It establishes all 58 winners with measured leads above $b$. Those cases come from just three panels. The 20 newly resolved cases are ten adjacent sizes each on two MATH panels. Only two of those 20 guaranteed leads exceed $b$ even with the full histogram.
+
+The full histogram adds 126 certificates across 12 panels. Of these, 106 concern measured leads inside the band. All 377 guarantees hold at the original row counts. The 138 remaining ambiguities may require replication. Requesting the missing column on the same answers whenever the original report lacked a certificate changed \textbf{zero} interpolated choices.
+\topic{What should a reader request?}
+If the size of interest is known, ask for that column. For reuse across sizes, ask for the full curve or mean grade at each rank, the rule for ties and paired estimates of prompt uncertainty. When only a few columns are available, the pass counts can help a reader establish which comparisons the evidence supports.
+\end{document}
