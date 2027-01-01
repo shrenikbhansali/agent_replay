@@ -218,6 +218,17 @@ def graph():
             90,
         )
     )
+    for mode in ("development", "transfer"):
+        parents = [f"sign-report-{r}-{src}-{mode}" for r in READERS for src in SOURCES]
+        add(
+            node(
+                "summary-" + mode,
+                WORK / f"summary-{mode}.json",
+                parents,
+                ["python3", "-m", "v4.signed_summary", mode],
+                15,
+            )
+        )
     return specs
 
 
