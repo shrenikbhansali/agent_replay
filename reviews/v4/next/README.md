@@ -2,6 +2,8 @@
 
 **Paper 1 research decision · 1 January 2027 UTC**
 
+**Later update.** All 440 fits finished. See the [results](../../../results/v4/signed_advice/RESULTS.md) and the [new independent consultations](../ceiling/README.md) before using this earlier plan.
+
 Develop a successor to [What Do Models Learn When Every Demonstration Is Correct?](../../../paper/correct/README.md) around a question that the current paper cannot answer.
 
 > If a student learns only from a teacher's correct decisions, can we predict which bad advice it will follow from the mistakes the teacher made on the examples we threw away?
