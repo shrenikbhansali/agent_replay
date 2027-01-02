@@ -1,5 +1,7 @@
 # Paper 1 · Current ACL submission choice
 
+[Paper 1 revision history and reviews behind the choice of D](../../PAPER_1_REVISION_HISTORY.md)
+
 [**One Token of Training Credit Can Decide When a Model Copies the Wrong Program**](https://github.com/shrenikbhansali/agent_replay/blob/safe-submission/paper/extensions/training.pdf) · [Anonymous review PDF](https://github.com/shrenikbhansali/agent_replay/blob/safe-submission/reviews/v4/extensions/training/anonymous.pdf)
 
 **Draft D remains the pinned ACL submission candidate.** The authors reaffirmed this choice on 2 January 2027 UTC after the E+ review round. The manuscript is frozen and remains unsubmitted.

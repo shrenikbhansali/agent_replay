@@ -1,5 +1,7 @@
 # Independent reviews of the leading manuscripts
 
+[Paper 1 revision history through E+ and the forecast experiments](../../PAPER_1_REVISION_HISTORY.md)
+
 **[Which direction is worth pursuing?](ceiling/README.md)** [Claude](ceiling/claude.md) and [Codex](ceiling/codex.md) considered both manuscripts after all 440 fits finished. [Read the results and failed tests](../../results/v4/signed_advice/RESULTS.md). [D remains pinned](../../paper/safe-submission/README.md).
 
 **[What survives verification?](next/README.md)** In the preceding round [Claude](next/claude.md) and [Codex](next/codex.md) recommended testing whether correct demonstrations carry the direction of a teacher’s reliance on advice. [Original launch record](../../results/v4/signed_advice/README.md).

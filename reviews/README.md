@@ -1,5 +1,7 @@
 # Paper reviews and revision history
 
+[Paper 1 revision history, all PDFs, scores and decisions](../PAPER_1_REVISION_HISTORY.md)
+
 [Reviews of the two front-runners](v4/README.md) · [Submission assessment](v3/SUBMISSION_READINESS.md) · [Reviewed draft · v3](../paper/v3/upgrade.pdf) · [V3 reviews](v3/README.md) · [Results ledger](../RESULTS_LEDGER.md) · [All research directions](../directions/README.md)
 
 This archive groups feedback by the work the reviewers saw. The original reviews and research proposals live here. The links below lead to the experiments they motivated, the findings that changed our decisions and the resulting manuscripts. Dates refer to the research sequence in December 2026. Historical launch instructions describe earlier campaigns.
