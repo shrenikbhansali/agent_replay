@@ -2,7 +2,11 @@
 
 Worktree on ICE is `/storage/ice1/7/0/sbhansali8/auto/research-acl-v4`, branch `paper1-eplus`. The starting acl-v4 and safe-submission pointers are unchanged. All new commits are local. Nothing was submitted or pushed.
 
-## Available now
+## Submission choice reaffirmed 2 January 2027 UTC
+
+[Draft D](paper/safe-submission/README.md) remains pinned. Use its [frozen anonymous PDF](reviews/v4/extensions/training/anonymous.pdf) for submission preparation. Keep the E+ supplement with E+.
+
+## E+ research materials
 
 Use [the E+ anonymous manuscript](paper/eplus/review.pdf) and [anonymous numerical supplement](paper/eplus/analysis.zip), frozen at e3cef1e6. The [reading copy](paper/eplus/correct.pdf), [sources](paper/eplus/correct.tex), [reader objections](paper/eplus/CLAIMS.md), [reference audit](paper/eplus/REFERENCE_AUDIT.md) and [reproduction limits](paper/eplus/README.md) accompany them. Commit 6ba0cbd5 first added [the private manifest](paper/eplus/evidence_manifest.csv) and receipt hashes. The current manifest also indexes the added post-review checks. Seven input PDFs match the archive exactly. The separate Mac review folders were unavailable. We relied on the supplied review synthesis and new critiques, with original artifacts taking precedence.
 
@@ -25,4 +29,4 @@ OPENBLAS_NUM_THREADS=1 python3 research/forecast/scorecard.py
 git status --short
 ```
 
-For a review upload, only use the anonymous PDF and inspected analysis package. Do not include this handoff, repository links or private manifests. The next submission step is an author cold read, checking all declarations and eligibility, then an explicit submission decision. No preprint or submission action has been taken. A research restart needs a distinct, pre-specified retrieval decision on fresh data. The primary unresolved question is whether the cheap reliability threshold can preserve useful passages and withstand an independently measured retrieval degradation.
+Check that any supplement matches the pinned manuscript before uploading. Do not include this handoff, repository links or private manifests. The next submission step is an author cold read, checking all declarations and eligibility, then an explicit submission decision. No preprint or submission action has been taken. A research restart needs a distinct, pre-specified retrieval decision on fresh data. The primary unresolved question is whether the cheap reliability threshold can preserve useful passages and withstand an independently measured retrieval degradation.
