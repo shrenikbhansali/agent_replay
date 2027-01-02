@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper 1 · Master results and source records</title>
+<style>
+:root {color-scheme:light;--ink:#142f38;--accent:#006961;--hint:#526774;--line:#c9d6da}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f7f9fa;font:16px/1.58 system-ui,sans-serif}
+main,nav{max-width:1130px;margin:auto;padding:18px clamp(14px,4vw,54px)}
+nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{background:#102f3b;color:white;position:sticky;top:0;z-index:2}
+nav strong{margin-right:auto;font-size:.94em;letter-spacing:.08em}
+button,input,select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:7px 12px;color:inherit;background:white}
+button{cursor:pointer;color:var(--accent);font-weight:600}button:disabled{color:var(--hint);opacity:.6;cursor:default}
+nav button{background:transparent;color:white;border-color:#638390}
+button[aria-pressed=true]{background:#c0f8e8;color:#063e40}
+button:hover{border-color:#11b6aa}a{color:var(--accent);text-underline-offset:3px}
+article,details{background:white;border:1px solid var(--line);border-radius:10px;margin:14px 0;padding:16px 24px}
+h1,h2,h3{line-height:1.23;letter-spacing:-.025em;scroll-margin-top:134px}
+h1{font-size:clamp(26px,4vw,40px)}h2{margin-top:1.65em;font-size:24px;border-top:1px solid var(--line);padding-top:24px}
+code{overflow-wrap:anywhere;color:#135563}table{display:block;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.91em;overflow:auto}
+th,td{border-bottom:1px solid #d8e1e3;padding:8px 10px;vertical-align:top}th{background:#e2eff0;text-align:left}
+tr:nth-child(even){background:#f5f9fa}
+small,.hint{color:var(--hint);font-size:.87em}.filters{display:flex;gap:8px;flex-wrap:wrap}input{flex:1;min-width:175px}
+select{max-width:100%}summary{cursor:pointer;font-weight:650;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;background:#f5f9fa;font:14px/1.54 ui-monospace,monospace}
+details p{overflow-wrap:anywhere}#cards p{margin:.5em 0}mark{background:#fbe3a2}
+#paging{display:flex;align-items:center;gap:1em;flex-wrap:wrap;margin-top:14px}
+#paging span{margin-right:auto}footer{padding-block:18px;color:var(--hint)}
+@media(max-width:660px){nav strong{display:none}nav{padding:10px}article,details{padding:10px}body{font-size:15px}}
+@media print{header,footer,#search{display:none}article{padding:0;border:none}table{font-size:10pt;overflow:visible}tr{break-inside:avoid}}
+</style></head>
+<body><header><nav><strong>PAPER 1 &nbsp; / &nbsp; EVIDENCE</strong>
+<button id="read" aria-pressed="true">Master results</button>
+<button id="find" aria-pressed="false">Search records</button></nav></header>
+<main><article id="master">@@MASTER@@</article>
+<section id="search" hidden>
+<h1>Search the research record</h1>
+<p id="coverage"></p>
+<p>Search terms must occur in the same entry. Try <button data-q="1247">1247</button>
+<button data-q="moving_boundary">moving_boundary</button>
+<button data-q="Mistral helpful">Mistral helpful</button> or
+<button data-q="B1_tables">B1_tables</button>.</p>
+<div class="filters"><input type="search" id="q" aria-label="Search text and paths" placeholder="Study ID, model, benchmark, outcome or filename">
+<select id="kind" aria-label="Filter by source type"><option value="">All source types</option></select><button id="reset">Reset</button></div>
+<p class="hint">Protocols describe intent. Later reports can supersede earlier logs. A path or a job is not a confirmed result. Some manuscripts share observations. Open a result for the original text, path and line range. Relative links work from the local checkout.</p>
+<div id="paging"><span id="num" aria-live="polite"></span><button id="prev">Previous</button><button id="next">Next</button></div>
+<div id="cards"></div></section>
+<footer>Internal record · Master SHA-256 prefix @@SOURCE@@ · No external service required</footer></main>
+<script type="application/json" id="records">@@DATA@@</script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id), rows=JSON.parse(byId("records").textContent);
+const q=byId("q"), kind=byId("kind"), cards=byId("cards");
+const counts=new Map(), paths=new Set(), indexed=[];
+for(const [category,path,span,title,body] of rows) {
+  counts.set(category,(counts.get(category)||0)+1); paths.add(path);
+  indexed.push((path+" "+title+" "+body).toLowerCase());
+}
+for (const k of [...counts.keys()].sort()) kind.add(new Option(k+" ("+counts.get(k)+")",k));
+byId("coverage").textContent=paths.size.toLocaleString("en-US")+" files indexed. Notes, protocols, review memos, manuscript text, table sources and ledgers are searchable in full. Scripts, other output files and PDFs are listed by path.";
+let matches=[], page=0, tokens=[], timer;
+const per=20;
+function element(tag,text,cl) {
+  const el=document.createElement(tag);
+  if(text!==undefined) el.textContent=text;
+  if(cl) el.className=cl;
+  return el;
+}
+function render() {
+  const start=page*per;
+  byId("prev").disabled=page===0; byId("next").disabled=start+per>=matches.length;
+  byId("num").textContent=matches.length?(start+1)+"–"+Math.min(matches.length,start+per)+" of "+matches.length+" entries":"No matching entries";
+  cards.replaceChildren();
+  for(const i of matches.slice(start,start+per)) {
+    const [category,path,span,title,body]=rows[i];
+    const entry=element("details"), summary=element("summary",title||path);
+    const label=element("p",category+" · "+path+(span?" · lines "+span:" · path only"),"hint");
+    summary.append(label); entry.append(summary);
+    const link=element("a","Open local source"); link.href="@@ROOT@@"+path.split("/").map(encodeURIComponent).join("/");
+    entry.append(link);
+    if(body) {
+      const lower=body.toLowerCase(), found=tokens.find(t=>lower.includes(t));
+      const pos=found?lower.indexOf(found):0, left=Math.max(0,pos-88);
+      const snippet=element("p",left?"…":"");
+      if(found) snippet.append(body.slice(left,pos),element("mark",body.slice(pos,pos+found.length)));
+      snippet.append(body.slice(pos+(found||"").length,left+300)+(left+300<body.length?"…":""));
+      summary.append(snippet);
+      entry.addEventListener("toggle",()=>{if(entry.open&&!entry.querySelector("pre"))entry.append(element("pre",body))});
+    }
+    cards.append(entry);
+  }
+}
+function apply(){
+  tokens=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);page=0;matches=[];
+  for(let i=0;i<rows.length;i++) if((!kind.value||kind.value===rows[i][0])&&tokens.every(t=>indexed[i].includes(t))) matches.push(i);
+  render();
+}
+function openSearch(enabled){
+  byId("master").hidden=enabled; byId("search").hidden=!enabled;
+  byId("read").setAttribute("aria-pressed",!enabled);byId("find").setAttribute("aria-pressed",enabled);
+  if(enabled){apply();q.focus()}window.scrollTo(0,0);
+}
+byId("read").onclick=()=>openSearch(false);byId("find").onclick=()=>openSearch(true);
+byId("reset").onclick=()=>{q.value="";kind.value="";apply()};
+q.oninput=()=>{clearTimeout(timer);timer=setTimeout(apply,160)};kind.onchange=apply;
+byId("prev").onclick=()=>{page--;render()};byId("next").onclick=()=>{page++;render()};
+document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{q.value=b.dataset.q;kind.value="";apply()});
+</script></body></html>

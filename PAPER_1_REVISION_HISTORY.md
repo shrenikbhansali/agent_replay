@@ -1,5 +1,7 @@
 # Paper 1 revision history
 
+[Paper 1 master results, methods and evidence](PAPER_1_MASTER_RESULTS.md)
+
 **Submission choice as of 2 January 2027 UTC — Draft D, [One Token of Training Credit Can Decide When a Model Copies the Wrong Program](paper/extensions/training.pdf).** [Anonymous PDF](reviews/v4/extensions/training/anonymous.pdf) · [Frozen tag, checksums and replacement criteria](paper/safe-submission/README.md) · [Latest alternative, E+](paper/eplus/review.pdf)
 
 D is frozen and unsubmitted. Its clearest result is that changing the credit assigned to a single token of a correct program can predict **which failing program a learner will copy on a new problem**. The later drafts ask a more general question about verification. They establish additional ways that correct training data can shape errors, but the evidence for a reliable way to predict or improve an ordinary collection procedure remains incomplete.

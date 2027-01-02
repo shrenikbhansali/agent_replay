@@ -1,5 +1,7 @@
 # Experimental Results Ledger & Paper Impact Analysis
 
+[Paper 1 master results, methods and evidence](PAPER_1_MASTER_RESULTS.md)
+
 - **Campaign directory:** `/storage/ice1/7/0/sbhansali8/auto/research` (`shrenikbhansali/agent_replay`, `main`)
 - **Baseline manuscript frozen at:** commit `8ef2cf6` (`paper/selection/selection.pdf` untouched; **no edits made to `paper/`**).
 - **Scope:** Complete chronological and thematic ledger of every experiment executed, completed, or independently double-verified since campaign takeover at `8ef2cf6`. Every number below is taken directly from verified, anonymized JSON artifacts under `results/program/`.

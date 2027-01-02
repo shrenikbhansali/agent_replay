@@ -1,5 +1,7 @@
 # ACL v4 · Live campaign log
 
+[Paper 1 master results, methods and evidence](PAPER_1_MASTER_RESULTS.md)
+
 **Paper 1 submission choice** · [Draft D, frozen at `safe-submission`](paper/safe-submission/README.md). Keep new experiments and revisions separate until a manuscript meets the replacement criteria.
 
 [Research plan](PAPER_V4_PLAN.md) · [Prior evidence](paper/v3/README.md) · [Slurm receipts](results/v4/jobs.csv) · [Frozen forecasts](prereg/v4_forecasts.md)

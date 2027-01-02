@@ -1,5 +1,7 @@
 # Paper reviews and revision history
 
+[Paper 1 master results, methods and evidence](../PAPER_1_MASTER_RESULTS.md)
+
 [Paper 1 revision history, all PDFs, scores and decisions](../PAPER_1_REVISION_HISTORY.md)
 
 [Reviews of the two front-runners](v4/README.md) · [Submission assessment](v3/SUBMISSION_READINESS.md) · [Reviewed draft · v3](../paper/v3/upgrade.pdf) · [V3 reviews](v3/README.md) · [Results ledger](../RESULTS_LEDGER.md) · [All research directions](../directions/README.md)
