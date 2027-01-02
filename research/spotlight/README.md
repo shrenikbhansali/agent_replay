@@ -1,13 +1,15 @@
 # Paper 1 chat handoff
 
-The frozen research snapshot is `paper1-eplus` at `77d79f20`, after the master results and revision history. Draft D is the pinned submission candidate. These ZIPs are private research handoffs. They contain internal reviews and provenance. They are excluded from Git and have not been submitted or uploaded.
+The frozen research snapshot is `paper1-eplus` at `77d79f20`, after the master results and revision history. Draft D is the pinned submission candidate. Both downloads contain internal reviews and provenance. Use them for research planning. They are unsuitable as anonymous submission files.
 
 Upload **one** file from `paper/archives/`.
 
 | File | Use |
 |---|---|
-| `paper-1-spotlight-full.zip` | Complete evidence. Includes the compact contents plus original machine-readable outputs, supplemental grades, protocols and analysis code. |
-| `paper-1-spotlight.zip` | Smaller upload for ideation. Same registered PDFs, page extracts, reviews, master, history, notes, campaign ledgers, manuscript table sources, E+ arrays and forecast reports. Detailed per-run JSON files and implementation files generally require the full copy. |
+| [paper-1-spotlight-full.zip](https://github.com/shrenikbhansali/agent_replay/raw/refs/heads/paper1-eplus/paper/archives/paper-1-spotlight-full.zip) (89.8 MiB) | Complete evidence. Includes the compact contents plus original machine-readable outputs, supplemental grades, protocols and analysis code. |
+| [paper-1-spotlight.zip](https://github.com/shrenikbhansali/agent_replay/raw/refs/heads/paper1-eplus/paper/archives/paper-1-spotlight.zip) (30.8 MiB) | Smaller upload for ideation. Same registered PDFs, page extracts, reviews, master, history, notes, campaign ledgers, manuscript table sources, E+ arrays and forecast reports. Detailed per-run JSON files and implementation files generally require the full copy. |
+
+[SHA-256 checksums](../../paper/archives/paper-1-spotlight.sha256)
 
 ## Copy into the receiving chat
 
